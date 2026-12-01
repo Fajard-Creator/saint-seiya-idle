@@ -7,330 +7,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --marble:#efe9dc; --marble-2:#d9d1bf; --ink:#1d2433; --ink-soft:#4a5468;
-  --bronze:#b07a3a; --bronze-2:#7d5224; --gold:#e6b84f; --gold-2:#f7dd8a;
-  --aegean:#13294b; --aegean-2:#1d3d6e; --aegean-3:#2c5a96; --wine:#7a1f2b;
-  --panel:rgba(16,28,52,.88); --panel-2:rgba(24,40,72,.94); --line:rgba(230,184,79,.45);
-  --txt:#f4ecd8; --txt-dim:#b9b2a0; --ok:#5fbf6a; --alert:#e0453a;
-  /* raridades */
-  --r-comum:#d8d8d8; --r-incomum:#4cbf5a; --r-raro:#3b82f6; --r-epico:#a855f7; --r-lendario:#f59e0b; --r-primervo:#dc2626;
-  --r-mitico:conic-gradient(from 0deg,#ff5f6d,#ffc371,#f9f871,#5ee7a0,#4fc3f7,#a78bfa,#ff5f6d);
-  --serif:'Cinzel',Georgia,serif; --sans:'Alegreya Sans',system-ui,sans-serif;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1424;color:var(--txt);font-family:var(--sans);font-size:15px}
-button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.serif{font-family:var(--serif)}
-
-/* ============ CENA ============ */
-#app{position:fixed;inset:0;overflow:hidden}
-#scene{position:absolute;inset:0;transition:transform .7s cubic-bezier(.6,0,.2,1), filter .5s;transform-origin:50% 60%}
-#scene.zoom{filter:saturate(1.1)}
-.bg{position:absolute;inset:0;transition:opacity 1.2s}
-.bg-training{background:
-  radial-gradient(ellipse at 50% 30%,rgba(255,210,140,.35),transparent 60%),
-  linear-gradient(#3a2a1e 0%,#5b4330 38%,#2b1f17 39%,#4a3626 100%)}
-.bg-acropolis{opacity:0;background:
-  radial-gradient(circle at 75% 22%,#ffd98a 0 4%,rgba(255,170,90,.6) 7%,transparent 25%),
-  linear-gradient(#2a3d72 0%,#c4626b 30%,#f0a868 40%,#6b5a52 41%,#8a7a6c 100%)}
-.scene-2 .bg-acropolis{opacity:1}
-.scene-2 .bg-training{opacity:0}
-/* paredes / colunas */
-.wall{position:absolute;left:0;right:0;top:6%;height:34%;display:flex;justify-content:space-around;padding:0 4%}
-.column{width:4.2%;min-width:22px;height:100%;position:relative;
-  background:linear-gradient(90deg,#b9b09d,#f2ecdf 30%,#fffaf0 45%,#d6ccb6 70%,#9f957f);
-  box-shadow:0 0 20px rgba(0,0,0,.35)}
-.column::before,.column::after{content:"";position:absolute;left:-22%;right:-22%;height:9%;background:linear-gradient(#fffaf0,#c9bfa8);border-radius:2px}
-.column::before{top:-4%}.column::after{bottom:-2%}
-.column i{position:absolute;inset:8% 0;background:repeating-linear-gradient(90deg,transparent 0 14%,rgba(0,0,0,.08) 14% 18%)}
-.frieze{position:absolute;left:0;right:0;top:0;height:7%;background:
-  repeating-linear-gradient(90deg,#d6ccb6 0 22px,#bfb39a 22px 24px),#d6ccb6;border-bottom:3px solid #8f8470}
-.frieze::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:10px;
-  background:repeating-linear-gradient(90deg,var(--bronze) 0 6px,transparent 6px 10px,var(--bronze) 10px 16px,transparent 16px 20px);opacity:.7}
-.scene-2 .frieze{opacity:0}
-.scene-2 .column{height:88%;margin-top:4%;filter:brightness(.92) sepia(.25)}
-.banner{position:absolute;top:10%;width:7%;min-width:40px;height:30%;background:linear-gradient(var(--wine),#4c1119);clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);opacity:.9}
-.banner::after{content:"";position:absolute;left:30%;right:30%;top:26%;aspect-ratio:1;border-radius:50%;border:3px solid var(--gold)}
-.banner.l{left:19%}.banner.r{right:19%}
-.scene-2 .banner{opacity:0}
-/* chão */
-.floor{position:absolute;left:-30%;right:-30%;top:39%;bottom:-10%;transform:perspective(500px) rotateX(58deg);transform-origin:50% 0;
-  background:
-   repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 80px),
-   repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 80px),
-   linear-gradient(#c9b99a,#a8946f)}
-.scene-2 .floor{background:
-   repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 2px,transparent 2px 120px),
-   repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 60px),
-   linear-gradient(#e7dccb,#b8a78d)}
-.arena-ring{position:absolute;left:50%;top:64%;width:62%;height:26%;transform:translate(-50%,-50%);border-radius:50%;
-  border:3px solid rgba(176,122,58,.55);box-shadow:inset 0 0 40px rgba(0,0,0,.25)}
-.scene-2 .arena-ring{border-color:rgba(255,230,180,.5)}
-/* braseiros */
-.brazier{position:absolute;bottom:40%;width:46px;height:70px}
-.brazier.l{left:4%}.brazier.r{right:4%}
-.brazier .bowl{position:absolute;bottom:0;left:6px;right:6px;height:52px;background:linear-gradient(90deg,#5a3b1a,var(--bronze),#5a3b1a);clip-path:polygon(0 0,100% 0,62% 30%,62% 100%,38% 100%,38% 30%)}
-.flame{position:absolute;left:50%;bottom:44px;width:26px;height:40px;transform:translateX(-50%);
-  background:radial-gradient(ellipse at 50% 80%,#fff3b0,#ffb340 40%,#e2531d 70%,transparent 72%);border-radius:50% 50% 45% 45%;
-  animation:flick .18s infinite alternate;filter:blur(.5px)}
-@keyframes flick{to{transform:translateX(-50%) scale(1.08,.94) skewX(3deg)}}
-.glow{position:absolute;left:50%;bottom:30px;width:180px;height:180px;transform:translateX(-50%);background:radial-gradient(rgba(255,170,60,.35),transparent 65%);pointer-events:none}
-.dummy{position:absolute;bottom:44%;width:26px;height:64px;opacity:.85}
-.dummy::before{content:"";position:absolute;left:11px;top:14px;width:4px;bottom:0;background:#5a3b1a}
-.dummy::after{content:"";position:absolute;left:3px;top:0;width:20px;height:38px;border-radius:10px 10px 4px 4px;background:#b59a6a;box-shadow:inset 0 -6px 0 #8f7448}
-.dummy.a{left:30%}.dummy.b{right:30%}
-.scene-2 .dummy,.scene-2 .brazier .bowl{filter:brightness(.8)}
-.scene-label{position:absolute;left:56%;top:44%;transform:translateX(-50%);font-family:var(--serif);font-size:12px;letter-spacing:.25em;color:rgba(255,240,210,.55);text-transform:uppercase;white-space:nowrap}
-
-/* ============ PERSONAGENS NO LOBBY ============ */
-.hero{position:absolute;transform:translate(-50%,-100%);width:clamp(70px,9.5vw,130px);cursor:pointer;transition:filter .2s}
-.hero svg{width:100%;display:block;overflow:visible;animation:idle 2.6s ease-in-out infinite}
-.hero:hover{filter:drop-shadow(0 0 10px rgba(255,220,140,.8))}
-.hero .shadow{position:absolute;left:15%;right:15%;bottom:-4px;height:12px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(2px)}
-.hero .tag{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;padding:2px 7px;border-radius:9px;
-  background:rgba(10,18,34,.75);border:1px solid var(--rc,#ccc);color:#fff;display:flex;gap:5px;align-items:center}
-.hero .tag b{font-family:var(--serif);font-size:11px}
-.hero.jump svg{animation:heroJump .7s ease-out}
-@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
-@keyframes heroJump{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-18%) scale(1.05) rotate(-4deg)}60%{transform:translateY(0) scale(.97,1.03)}100%{transform:none}}
-.aura{animation:pulse 1.8s ease-in-out infinite;transform-origin:50% 60%}
-@keyframes pulse{50%{opacity:.45;transform:scale(1.06)}}
-
-/* ============ HUD ============ */
-.hud{position:absolute;z-index:10;pointer-events:none}
-.hud>*{pointer-events:auto}
-.top{left:0;right:0;top:0;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
-.profile{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,var(--panel),rgba(16,28,52,.5));padding:6px 14px 6px 6px;border-radius:40px;border:1px solid var(--line)}
-.avatar{width:50px;height:50px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 40% 35%,#3c5f97,#13294b);display:grid;place-items:center;overflow:hidden;position:relative}
-.avatar .lvl{position:absolute;bottom:-2px;right:-2px;background:var(--gold);color:var(--ink);font-weight:700;font-size:11px;border-radius:9px;padding:0 5px;border:1px solid #fff6}
-.pname{font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.04em}
-.xpbar{width:130px;height:7px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden}
-.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold-2))}
-.xptxt{font-size:11px;color:var(--txt-dim);margin-top:2px}
-.resources{flex:1;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.res{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 4px 4px 8px;min-width:110px}
-.res .ico{width:22px;height:22px;flex:none}
-.res span{flex:1;font-weight:700;font-variant-numeric:tabular-nums}
-.res .plus{width:22px;height:22px;border-radius:50%;background:linear-gradient(var(--gold-2),var(--bronze));color:var(--ink);font-weight:900;line-height:22px;font-size:16px}
-.btn-events{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--wine),#a8323f);border:1px solid var(--gold);border-radius:20px;padding:5px 12px;font-family:var(--serif);font-weight:700;font-size:13px;position:relative}
-.corner{display:flex;gap:8px}
-.icon-btn{width:42px;height:42px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;position:relative}
-.icon-btn svg{width:22px;height:22px}
-.dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--alert);border:2px solid #0b1424;display:none}
-.dot.on{display:block}
-
-/* missões */
-.missions{left:12px;top:86px;width:250px;max-height:calc(100% - 200px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .3s}
-.missions.collapsed{transform:translateX(calc(-100% + 40px))}
-.missions.collapsed .mtabs,.missions.collapsed .mlist,.missions.collapsed .milestones{display:none!important}
-.mh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line);font-family:var(--serif);font-weight:700;letter-spacing:.06em}
-.mh button{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.07)}
-.mtabs{display:flex;gap:4px;padding:6px}
-.mtabs button{flex:1;padding:5px 0;border-radius:8px;font-size:12px;font-weight:700;color:var(--txt-dim);position:relative;background:rgba(255,255,255,.04)}
-.mtabs button.on{background:linear-gradient(var(--aegean-3),var(--aegean-2));color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
-.mtabs .dot{top:-2px;right:2px}
-.mlist{overflow:auto;padding:0 6px 6px;flex:1}
-.mitem{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:10px;background:rgba(255,255,255,.04);margin-top:5px;border:1px solid transparent}
-.mitem:hover{border-color:var(--line)}
-.mitem .t{flex:1;font-size:13px;line-height:1.2}
-.mitem small{display:block;color:var(--txt-dim);font-size:11px;margin-top:2px}
-.mitem .prog{font-size:11px;color:var(--gold-2);font-weight:700;white-space:nowrap}
-.mitem .go{font-size:11px;padding:3px 8px;border-radius:7px;background:var(--aegean-3);white-space:nowrap}
-.mitem .claim{background:linear-gradient(var(--gold-2),var(--bronze));color:var(--ink);font-weight:700;animation:pulse 1.4s infinite}
-.mitem.done{opacity:.5}
-.mitem .kind{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--txt-dim)}
-.milestones{padding:8px 10px 10px;border-top:1px solid var(--line)}
-.mbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:14px 6px 18px}
-.mbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--bronze),var(--gold-2))}
-.chest{position:absolute;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#24324f;border:1px solid var(--line)}
-.chest.ready{background:linear-gradient(var(--gold-2),var(--bronze));animation:pulse 1.2s infinite}
-.chest.got{opacity:.45}
-.chest em{position:absolute;bottom:-15px;font-style:normal;font-size:10px;color:var(--txt-dim)}
-.chest svg{width:20px;height:20px}
-
-/* AFK + inventário */
-.side-right{right:12px;top:86px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-.pill-btn{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 12px 6px 6px;position:relative;text-align:left}
-.pill-btn .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(var(--aegean-3),var(--aegean))}
-.pill-btn .ib svg{width:26px;height:26px}
-.pill-btn b{font-family:var(--serif);font-size:13px;display:block}
-.pill-btn small{color:var(--txt-dim);font-size:11px}
-.inv-btn .ib{background:linear-gradient(#8b5a2b,#4d2f14)}
-
-/* barra inferior */
-.bottom{left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:4px;padding:6px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,rgba(8,14,28,.85) 30%);}
-.navb{width:clamp(64px,10vw,96px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 4px;border-radius:12px;position:relative;
-  background:linear-gradient(var(--aegean-2),var(--aegean));border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.navb svg{width:30px;height:30px}
-.navb span{font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:.04em}
-.navb.gacha{background:linear-gradient(#6f2a8f,#3b145a)}
-.navb:active,.pill-btn:active,.icon-btn:active{transform:scale(.95)}
-
-/* ============ TELAS ============ */
-.screen{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;background:
-  radial-gradient(ellipse at 50% 0%,rgba(44,90,150,.45),transparent 60%),linear-gradient(#0e1b33,#0a1222);}
-.screen.on{display:flex;animation:fadeIn .25s}
-@keyframes fadeIn{from{opacity:0;transform:scale(.985)}}
-.sh{display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:rgba(8,14,28,.6)}
-.sh h2{margin:0;font-family:var(--serif);font-size:20px;letter-spacing:.08em;flex:1}
-.back{width:40px;height:40px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);font-size:20px}
-.sb{flex:1;overflow:auto;padding:14px}
-.meander{height:8px;background:repeating-linear-gradient(90deg,var(--bronze) 0 4px,transparent 4px 8px,var(--bronze) 8px 12px,transparent 12px 16px);opacity:.5}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{padding:7px 14px;border-radius:10px;background:var(--panel-2);border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:13px;color:var(--txt-dim)}
-.tabs button.on{border-color:var(--gold);color:var(--txt);background:linear-gradient(var(--aegean-3),var(--aegean-2))}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.card{position:relative;border-radius:12px;padding:8px;background:linear-gradient(160deg,var(--panel-2),#0d1a31);border:2px solid var(--rc,#555);text-align:center;overflow:hidden}
-.card.mitico{border-color:transparent;background:linear-gradient(160deg,var(--panel-2),#0d1a31) padding-box,var(--r-mitico) border-box}
-.card .portrait{height:120px;display:flex;align-items:flex-end;justify-content:center}
-.card .portrait svg{height:100%}
-.card .nm{font-family:var(--serif);font-weight:700;font-size:13px;margin-top:4px}
-.card .meta{font-size:11px;color:var(--txt-dim)}
-.card.locked .portrait{filter:grayscale(1) brightness(.55)}
-.card.locked::after{content:"";position:absolute;left:50%;top:38%;width:44px;height:52px;transform:translate(-50%,-50%);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M6 12V8a6 6 0 0 1 12 0v4' fill='none' stroke='%23e6b84f' stroke-width='2.5'/%3E%3Crect x='3' y='12' width='18' height='14' rx='3' fill='%23e6b84f'/%3E%3Ccircle cx='12' cy='19' r='2.2' fill='%231d2433'/%3E%3C/svg%3E") center/contain no-repeat;
-  filter:drop-shadow(0 2px 6px #000)}
-.rbadge{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;color:#111;background:var(--rc)}
-.rbadge.mitico{background:var(--r-mitico)}
-.el{display:inline-flex;align-items:center;gap:3px;font-size:11px}
-.el i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.btn{padding:9px 16px;border-radius:10px;font-weight:700;background:linear-gradient(var(--aegean-3),var(--aegean-2));border:1px solid var(--line)}
-.btn.gold{background:linear-gradient(var(--gold-2),var(--bronze));color:var(--ink);border-color:#fff5}
-.btn.red{background:linear-gradient(#b8323e,var(--wine))}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:not(:disabled):active{transform:scale(.97)}
-.note{font-size:12px;color:var(--txt-dim);border-left:3px solid var(--bronze);padding:6px 10px;background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;margin:10px 0}
-
-/* detalhes do personagem */
-.detail{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.3fr) minmax(260px,1.2fr);gap:14px;height:100%}
-.d-col{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;min-height:0;overflow:auto}
-.d-hero{display:flex;flex-direction:column;align-items:center;text-align:center}
-.d-hero .big{height:260px;display:flex;align-items:flex-end;position:relative}
-.d-hero .big svg{height:100%;animation:idle 2.6s ease-in-out infinite}
-.pedestal{width:180px;height:30px;margin-top:-10px;border-radius:50%;background:radial-gradient(#e9e1cf,#9c917b);box-shadow:0 6px 12px rgba(0,0,0,.5)}
-.stats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13px}
-.stats div{background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between}
-.stats b{color:var(--gold-2)}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.slot{aspect-ratio:1;border-radius:12px;border:2px dashed rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--txt-dim);position:relative;background:rgba(0,0,0,.2);padding:4px;text-align:center}
-.slot.filled{border-style:solid;border-color:var(--rc);color:var(--txt);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 30%,transparent),rgba(0,0,0,.25) 70%)}
-.slot.sel{outline:2px solid var(--gold-2);outline-offset:2px}
-.slot svg{width:36px;height:36px}
-.slot .lv{position:absolute;top:4px;right:6px;font-weight:700;font-size:10px;color:var(--gold-2)}
-.slot.primervo{box-shadow:0 0 14px rgba(220,38,38,.7),inset 0 0 12px rgba(220,38,38,.4);animation:primervo 1.6s ease-in-out infinite}
-@keyframes primervo{50%{box-shadow:0 0 22px rgba(255,60,40,.95),inset 0 0 18px rgba(220,38,38,.6)}}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
-.item{aspect-ratio:1;border-radius:10px;border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 25%,transparent),rgba(0,0,0,.3) 70%);position:relative;padding:3px;text-align:center;line-height:1.1}
-.item svg{width:30px;height:30px}
-.item .pw{position:absolute;bottom:2px;right:4px;font-weight:700;color:var(--gold-2)}
-.item.primervo{box-shadow:0 0 10px rgba(220,38,38,.7)}
-.item .up{position:absolute;top:2px;left:4px;color:var(--ok);font-weight:900;font-size:13px}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.legend span{font-size:10px;padding:1px 6px;border-radius:5px;color:#111;font-weight:700}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.sel-info{min-height:84px;border-radius:10px;background:rgba(0,0,0,.25);padding:10px;margin:10px 0;font-size:13px}
-.sel-info h4{margin:0 0 4px;font-family:var(--serif)}
-
-/* equipe */
-.formation{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto}
-.fcol h4{text-align:center;margin:0 0 6px;font-family:var(--serif);font-size:13px;color:var(--gold-2);letter-spacing:.1em}
-.fslot{height:150px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px;font-size:12px}
-.fslot.pick{border-color:var(--gold-2);box-shadow:0 0 14px rgba(247,221,138,.5)}
-.fslot svg{height:100px}
-.bonus{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-.bonus span{font-size:12px;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
-
-/* história */
-.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
-.stage{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;background:rgba(0,0,0,.25);font-size:16px}
-.stage.clear{border-color:var(--bronze);background:radial-gradient(#2c5a96,#13294b)}
-.stage.next{border-color:var(--gold-2);background:radial-gradient(#b07a3a,#5b3b19);animation:pulse 1.4s infinite}
-.stage.lock{opacity:.4}
-.stage small{font-size:10px;color:var(--gold-2);letter-spacing:-1px}
-
-/* inventário */
-.invgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.inv{border-radius:12px;background:var(--panel-2);border:1px solid rgba(255,255,255,.1);padding:10px;text-align:center;font-size:12px;position:relative}
-.inv .qty{position:absolute;top:6px;right:8px;font-weight:700;color:var(--gold-2)}
-.inv .ic{font-size:30px;height:40px;display:grid;place-items:center}
-.inv .ic svg{width:38px;height:38px}
-.inv button{margin-top:6px;font-size:11px;padding:4px 10px}
-
-/* gacha */
-.gacha-stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px}
-.altar{width:min(320px,80%);aspect-ratio:1.3;border-radius:50% 50% 12px 12px;background:radial-gradient(circle at 50% 40%,rgba(168,85,247,.5),transparent 60%),linear-gradient(#2a1840,#0f0a1c);border:2px solid var(--gold);display:grid;place-items:center;position:relative;overflow:hidden}
-.altar .orb{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c4a3ff 30%,#5b21b6 75%);box-shadow:0 0 40px #a855f7;animation:pulse 2s infinite}
-.altar.spin .orb{animation:spinOrb .9s ease-in}
-@keyframes spinOrb{to{transform:scale(1.8) rotate(360deg);opacity:0}}
-.results{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.results .card{width:130px;animation:reveal .5s backwards}
-@keyframes reveal{from{transform:rotateY(90deg) scale(.8);opacity:0}}
-.rates{font-size:12px;color:var(--txt-dim);text-align:center}
-
-/* modal / toast */
-#modal{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
-#modal.on{display:flex}
-.mbox{width:min(440px,100%);max-height:90%;overflow:auto;background:linear-gradient(var(--panel-2),#0c172c);border:2px solid var(--gold);border-radius:16px;padding:16px;box-shadow:0 20px 60px #000}
-.mbox h3{margin:0 0 8px;font-family:var(--serif);color:var(--gold-2)}
-#toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
-.toast-msg{background:rgba(10,18,34,.95);border:1px solid var(--gold);padding:8px 16px;border-radius:10px;font-weight:500;animation:toast 2.6s forwards;box-shadow:0 6px 20px #000}
-@keyframes toast{0%{opacity:0;transform:translateY(-10px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
-.mail{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:8px}
-.mail div{flex:1;font-size:13px}
-.mail small{color:var(--txt-dim);display:block}
-.evt{border-radius:12px;padding:14px;margin-bottom:10px;background:linear-gradient(120deg,var(--wine),#2a1032);border:1px solid var(--gold)}
-.evt h4{margin:0 0 4px;font-family:var(--serif)}
-.evt p{margin:0;font-size:13px;color:var(--txt-dim)}
-.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-
-/* responsivo */
-@media (max-width:900px){
-  .detail{grid-template-columns:1fr;height:auto}
-  .d-hero .big{height:200px}
-  .missions{width:220px}
-  .res{min-width:90px}
-  .pname{font-size:13px}.xpbar{width:90px}
-}
-@media (max-width:640px){
-  .top{flex-wrap:wrap}
-  .resources{order:3;width:100%;justify-content:flex-start}
-  .res{min-width:0;padding-left:6px}
-  .btn-events{font-size:11px;padding:4px 8px}
-  .missions{top:130px;width:min(240px,76vw)}
-  .side-right{top:130px}
-  .pill-btn{padding:4px}.pill-btn div{display:none}
-  .navb{width:58px}.navb svg{width:24px;height:24px}.navb span{font-size:8px;letter-spacing:0}
-  .hero{width:clamp(58px,15vw,90px)}
-  .hero .tag{font-size:9px}
-}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
-  <!-- CENA -->
+  <!-- ===== CENA DO LOBBY ===== -->
   <div id="scene">
     <div class="bg bg-training"></div>
     <div class="bg bg-acropolis"></div>
+    <div class="backwall"><div class="niche a"></div><div class="niche b"></div></div>
+    <div id="statue"></div>
     <div class="floor"></div>
+    <div class="mosaic"></div>
     <div class="wall"><div class="frieze"></div>
       <div class="column"><i></i></div><div class="column"><i></i></div><div class="column"><i></i></div>
       <div class="column"><i></i></div><div class="column"><i></i></div><div class="column"><i></i></div>
     </div>
     <div class="banner l"></div><div class="banner r"></div>
-    <div class="arena-ring"></div>
-    <div class="dummy a"></div><div class="dummy b"></div>
+    <div class="rays"><i></i><i></i><i></i></div>
     <div class="brazier l"><div class="glow"></div><div class="bowl"></div><div class="flame"></div></div>
     <div class="brazier r"><div class="glow"></div><div class="bowl"></div><div class="flame"></div></div>
     <div class="scene-label" id="sceneLabel"></div>
     <div id="heroes"></div>
+    <div id="dust"></div>
+    <div class="vignette"></div>
   </div>
 
-  <!-- HUD superior -->
+  <!-- ===== HUD ===== -->
   <div class="hud top">
-    <button class="profile" onclick="openProfile()">
+    <button class="profile orn" onclick="openProfile()">
       <div class="avatar" id="avatar"><span class="lvl" id="plvl"></span></div>
       <div style="text-align:left">
         <div class="pname" id="pname"></div>
@@ -339,21 +44,21 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
       </div>
     </button>
     <div class="resources">
-      <div class="res" title="Dracmas (moeda comum)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e6b84f" stroke="#7d5224" stroke-width="2"/><path d="M8 8h8M12 8v8M9 16h6" stroke="#7d5224" stroke-width="2" fill="none"/></svg><span id="gold"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
-      <div class="res" title="Diamantes (premium)"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#7fd3ff" stroke="#1d6fa5" stroke-width="1.5"/><path d="M2 9h20M9 3l3 18 3-18" stroke="#1d6fa5" stroke-width="1" fill="none"/></svg><span id="gems"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
+      <div class="power orn" title="Poder da equipe">⚔ <span id="powerTxt"></span></div>
+      <div class="res orn" title="Dracmas (moeda comum)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e6b84f" stroke="#7d5224" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#7d5224" stroke-width="1"/><path d="M12 7.5c-2 1.5-2 3 0 4.5s2 3 0 4.5" stroke="#7d5224" stroke-width="1.6" fill="none"/></svg><span id="gold"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
+      <div class="res orn" title="Diamantes (premium)"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#7fd3ff" stroke="#1d6fa5" stroke-width="1.5"/><path d="M2 9h20M9 3l3 18 3-18" stroke="#1d6fa5" stroke-width="1" fill="none"/><path d="M7 4l-3 5h5z" fill="#fff" opacity=".6"/></svg><span id="gems"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
       <button class="btn-events" onclick="openScreen('eventos')">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z" fill="#f7dd8a"/></svg>Eventos<span class="dot on"></span>
       </button>
     </div>
     <div class="corner">
-      <button class="icon-btn" title="Notificações" onclick="openNotif()"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="dotNotif"></span></button>
-      <button class="icon-btn" title="Correio" onclick="openScreen('correio')"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="dot" id="dotMail"></span></button>
-      <button class="icon-btn" title="Configurações" onclick="openScreen('config')"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+      <button class="icon-btn orn" title="Notificações" onclick="openNotif()"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="dotNotif"></span></button>
+      <button class="icon-btn orn" title="Correio" onclick="openScreen('correio')"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="dot" id="dotMail"></span></button>
+      <button class="icon-btn orn" title="Configurações" onclick="openScreen('config')"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
     </div>
   </div>
 
-  <!-- Missões -->
-  <div class="hud missions" id="missions">
+  <div class="hud missions orn" id="missions">
     <div class="mh"><span>Missões</span><button onclick="toggleMissions()" id="mtoggle">‹</button></div>
     <div class="mtabs">
       <button data-t="principal" onclick="setMTab('principal')">Principais<span class="dot" id="dotMP"></span></button>
@@ -364,649 +69,61 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="milestones" id="milestones"></div>
   </div>
 
-  <!-- Lado direito: AFK + Inventário -->
   <div class="hud side-right">
-    <button class="pill-btn" onclick="collectAfk()">
-      <div class="ib"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="#b07a3a" stroke="#4d2f14"/><path d="M3 9a9 5 0 0 1 18 0" fill="#d69a52" stroke="#4d2f14"/><rect x="10" y="11" width="4" height="4" rx="1" fill="#f7dd8a"/></svg></div>
-      <div><b>Recompensas AFK</b><small id="afkInfo"></small></div><span class="dot on" id="dotAfk"></span>
+    <button class="pill-btn orn afk-btn" onclick="openAfk()">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M5 20L19 4M7 22l-4-4M17 2l4 0 0 4" stroke="#f7dd8a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 20L5 4M17 22l4-4M7 2L3 2l0 4" stroke="#efe9dc" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div><b>Treino AFK</b><small id="afkInfo"></small></div><span class="dot on" id="dotAfk"></span>
     </button>
-    <button class="pill-btn inv-btn" onclick="openScreen('inventario')">
+    <button class="pill-btn orn inv-btn" onclick="openScreen('inventario')">
       <div class="ib"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="#c8955a" stroke="#3a2210" stroke-width="1.2"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#3a2210" stroke-width="1.8"/><path d="M5 12h14" stroke="#3a2210"/></svg></div>
       <div><b>Inventário</b><small id="invInfo"></small></div><span class="dot" id="dotInv"></span>
     </button>
   </div>
 
-  <!-- Barra inferior -->
   <nav class="hud bottom">
-    <button class="navb" onclick="openScreen('historia')"><svg viewBox="0 0 32 32"><path d="M6 4h16l4 4v20H6z" fill="#efe9dc" stroke="#7d5224" stroke-width="1.5"/><path d="M10 11h12M10 15h12M10 19h8" stroke="#7d5224" stroke-width="1.5"/></svg><span>História</span></button>
-    <button class="navb" onclick="openScreen('personagens')"><svg viewBox="0 0 32 32"><path d="M8 14a8 8 0 0 1 16 0v4H8z" fill="#b07a3a"/><path d="M16 2c-3 2-4 4-3 6h6c1-2 0-4-3-6z" fill="#7a1f2b"/><rect x="11" y="14" width="10" height="4" fill="#13294b"/><path d="M8 18h16l-2 10H10z" fill="#efe9dc"/></svg><span>Personagens</span></button>
-    <button class="navb" onclick="openScreen('equipe')"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#b07a3a" stroke="#f7dd8a" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="none" stroke="#f7dd8a" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#f7dd8a"/></svg><span>Equipe</span></button>
-    <button class="navb gacha" onclick="openScreen('gacha')"><svg viewBox="0 0 32 32"><circle cx="16" cy="14" r="9" fill="#c4a3ff"/><circle cx="13" cy="11" r="3" fill="#fff" opacity=".8"/><path d="M8 26h16l-3-5H11z" fill="#e6b84f"/></svg><span>Oráculo</span></button>
-    <button class="navb" onclick="openScreen('mercado')"><svg viewBox="0 0 32 32"><path d="M4 12l3-7h18l3 7z" fill="#7a1f2b"/><path d="M4 12h24v3H4z" fill="#efe9dc"/><rect x="6" y="15" width="20" height="13" fill="#d9d1bf"/><rect x="13" y="19" width="6" height="9" fill="#7d5224"/></svg><span>Mercado</span></button>
+    <button class="navb main" onclick="openScreen('historia')"><div class="med"><svg viewBox="0 0 32 32"><path d="M7 25L23 9M9 27l-4-4M21 7l5-2-2 5" stroke="#efe9dc" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M25 25L9 9M23 27l4-4M11 7L6 5l2 5" stroke="#f7dd8a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><span>História</span></button>
+    <button class="navb" onclick="openScreen('personagens')"><div class="med"><svg viewBox="0 0 32 32"><path d="M6 6q10-4 20 0l-2 16q-8 6-16 0z" fill="#d49c52" stroke="#3a2210"/><path d="M10 12h12v4h-5v6h-2v-6h-5z" fill="#1d2433"/></svg></div><span>Personagens</span></button>
+    <button class="navb" onclick="openScreen('equipe')"><div class="med"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#b07a3a" stroke="#f7dd8a" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="none" stroke="#f7dd8a" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#f7dd8a"/></svg></div><span>Equipe</span></button>
+    <button class="navb gacha" onclick="openScreen('gacha')"><div class="med"><svg viewBox="0 0 32 32"><circle cx="16" cy="13" r="8" fill="#c4a3ff"/><circle cx="13" cy="10" r="3" fill="#fff" opacity=".8"/><path d="M8 27h16l-3-6H11z" fill="#e6b84f"/></svg></div><span>Oráculo</span></button>
+    <button class="navb" onclick="openScreen('mercado')"><div class="med"><svg viewBox="0 0 32 32"><path d="M4 12l3-7h18l3 7z" fill="#a8323f"/><path d="M4 12h24v3H4z" fill="#efe9dc"/><rect x="6" y="15" width="20" height="12" fill="#d9d1bf"/><rect x="13" y="19" width="6" height="8" fill="#7d5224"/></svg></div><span>Mercado</span></button>
   </nav>
 
-  <!-- Telas -->
-  <section class="screen" id="s-personagens"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Personagens</h2></div><div class="meander"></div><div class="sb" id="b-personagens"></div></section>
-  <section class="screen" id="s-detalhe"><div class="sh"><button class="back" onclick="closeDetail()">‹</button><h2 id="detTitle">Herói</h2></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
-  <section class="screen" id="s-equipe"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Equipe</h2></div><div class="meander"></div><div class="sb" id="b-equipe"></div></section>
-  <section class="screen" id="s-historia"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
-  <section class="screen" id="s-gacha"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
-  <section class="screen" id="s-mercado"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
-  <section class="screen" id="s-inventario"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
-  <section class="screen" id="s-eventos"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
-  <section class="screen" id="s-correio"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
-  <section class="screen" id="s-config"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Configurações</h2></div><div class="meander"></div><div class="sb" id="b-config"></div></section>
-  <section class="screen" id="s-percurso"><div class="sh"><button class="back" onclick="closeScreens()">‹</button><h2>Percurso</h2></div><div class="meander"></div><div class="sb" id="b-percurso"></div></section>
+  <!-- ===== TELAS ===== -->
+  <section class="screen" id="s-personagens"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Personagens</h2></div><div class="meander"></div><div class="sb" id="b-personagens"></div></section>
+  <section class="screen" id="s-detalhe"><div class="sh"><button class="back orn" onclick="closeDetail()">‹</button><h2 id="detTitle">Herói</h2></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
+  <section class="screen" id="s-equipe"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Equipe</h2></div><div class="meander"></div><div class="sb" id="b-equipe"></div></section>
+  <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
+  <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
+  <section class="screen" id="s-mercado"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
+  <section class="screen" id="s-inventario"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
+  <section class="screen" id="s-eventos"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
+  <section class="screen" id="s-correio"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
+  <section class="screen" id="s-config"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Configurações</h2></div><div class="meander"></div><div class="sb" id="b-config"></div></section>
+  <section class="screen" id="s-percurso"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Percurso</h2></div><div class="meander"></div><div class="sb" id="b-percurso"></div></section>
 
-  <div id="modal"><div class="mbox" id="mbox"></div></div>
+  <!-- ===== BATALHA ===== -->
+  <section class="screen battle" id="s-batalha">
+    <div class="bf-bg" id="bfBg"><div class="bf-ground"></div><div class="bf-vig"></div></div>
+    <div class="b-top">
+      <div class="b-title" id="bTitle"></div>
+      <div class="turnbar" id="turnbar"></div>
+      <div class="b-ctrl"><button id="bAuto" onclick="toggleAuto()" title="Especiais automáticos">AUTO</button><button id="bSpeed" onclick="cycleSpeed()" title="Velocidade">1x</button><button onclick="exitBattle()" title="Sair">✕</button></div>
+    </div>
+    <div class="b-bonus" id="bBonus"></div>
+    <div class="field" id="field"><div class="fx" id="fxl"></div></div>
+    <div class="b-cards" id="bCards"></div>
+    <div class="afk-panel orn" id="afkPanel"></div>
+    <div class="cutin" id="cutin"></div>
+    <div id="bIntro"></div>
+    <div class="b-result" id="bResult"></div>
+  </section>
+
+  <div id="modal"><div class="mbox orn" id="mbox"></div></div>
   <div id="toast"></div>
 </div>
-
-<script>
-/* =========================================================
-   DADOS-BASE (protótipo — valores ilustrativos, não definitivos)
-   ========================================================= */
-const RAR = {
-  comum:{n:'Comum',c:'var(--r-comum)',hex:'#d8d8d8',m:1},
-  incomum:{n:'Incomum',c:'var(--r-incomum)',hex:'#4cbf5a',m:1.4},
-  raro:{n:'Raro',c:'var(--r-raro)',hex:'#3b82f6',m:2},
-  epico:{n:'Épico',c:'var(--r-epico)',hex:'#a855f7',m:3},
-  lendario:{n:'Lendário',c:'var(--r-lendario)',hex:'#f59e0b',m:4.5},
-  mitico:{n:'Mítico',c:'#fff',hex:'#ffffff',m:6},
-  primervo:{n:'Primérvo',c:'var(--r-primervo)',hex:'#dc2626',m:6.5},
-};
-const CHAR_RAR = ['comum','incomum','raro','epico','lendario','mitico'];
-const EQ_RAR = ['comum','incomum','raro','epico','lendario','primervo'];
-const ELEM = {
-  fogo:{n:'Fogo',c:'#e2531d'}, agua:{n:'Água',c:'#2f8fd8'}, gelo:{n:'Gelo',c:'#8fe0f2'},
-  natureza:{n:'Natureza',c:'#4c9b3c'}, terra:{n:'Terra',c:'#9a6b3c'}, metal:{n:'Metal',c:'#9aa3ad'},
-  luz:{n:'Luz',c:'#f7e28a'}, sombra:{n:'Sombra',c:'#5b3a8c'}
-};
-const CLASSES = {tanque:'Tanque',guerreiro:'Guerreiro',assassino:'Assassino',arqueiro:'Arqueiro',mago:'Mago',curandeiro:'Curandeiro'};
-/* Personagens originais */
-const ROSTER = [
-  {id:'leandros', n:'Leandros', cls:'tanque', el:'terra', r:'epico', hair:'#3b2a1a', skin:'#d9a878'},
-  {id:'kallias', n:'Kallias', cls:'guerreiro', el:'fogo', r:'raro', hair:'#1e140c', skin:'#c99568'},
-  {id:'ianthe', n:'Ianthe', cls:'curandeiro', el:'agua', r:'raro', hair:'#7a4a22', skin:'#f0c9a0'},
-  {id:'myron', n:'Myron', cls:'arqueiro', el:'natureza', r:'incomum', hair:'#4a3218', skin:'#d6a37a'},
-  {id:'phaedra', n:'Phaedra', cls:'assassino', el:'sombra', r:'lendario', hair:'#0e0b16', skin:'#e6bfa0'},
-  {id:'theron', n:'Theron', cls:'mago', el:'gelo', r:'epico', hair:'#cfd8e0', skin:'#e8c4a2'},
-  {id:'damon', n:'Damon', cls:'guerreiro', el:'metal', r:'comum', hair:'#2a2a2a', skin:'#c89060'},
-  {id:'eudora', n:'Eudora', cls:'mago', el:'fogo', r:'incomum', hair:'#a23a1a', skin:'#f2cfae'},
-  {id:'nikias', n:'Nikias', cls:'tanque', el:'metal', r:'raro', hair:'#5a4630', skin:'#b98258'},
-  {id:'chloris', n:'Chloris', cls:'curandeiro', el:'natureza', r:'epico', hair:'#d8b25a', skin:'#f3d4b4'},
-  {id:'lykos', n:'Lykos', cls:'assassino', el:'gelo', r:'raro', hair:'#e8eef2', skin:'#d8b090'},
-  {id:'thalassa', n:'Thalassa', cls:'arqueiro', el:'agua', r:'lendario', hair:'#1b3a5a', skin:'#e7c19c'},
-  {id:'helion', n:'Hélion', cls:'guerreiro', el:'luz', r:'lendario', hair:'#f2d27a', skin:'#f2cfae'},
-  {id:'erebos', n:'Érebo', cls:'mago', el:'sombra', r:'epico', hair:'#120d1a', skin:'#c7a088'},
-  {id:'aurelios', n:'Aurélios', cls:'guerreiro', el:'luz', r:'mitico', hair:'#fff2c0', skin:'#f4d6b8', special:true},
-  {id:'nyxara', n:'Nyxara', cls:'mago', el:'sombra', r:'mitico', hair:'#1a0f2e', skin:'#e0b9a0', special:true},
-];
-const SLOTS = [
-  {id:'arma',n:'Arma'},{id:'elmo',n:'Elmo'},{id:'peitoral',n:'Peitoral'},
-  {id:'grevas',n:'Grevas'},{id:'anel',n:'Anel'},{id:'amuleto',n:'Amuleto'}
-];
-const EQ_NAMES = {
-  arma:['Xiphos','Kopis','Dory','Lança de Hoplita','Machado Lábris'],
-  elmo:['Elmo Coríntio','Elmo Ático','Elmo da Coruja','Elmo de Crina'],
-  peitoral:['Linotórax','Couraça de Bronze','Couraça Muscular','Égide de Couro'],
-  grevas:['Cnêmides','Grevas de Bronze','Grevas do Corredor'],
-  anel:['Anel de Hélio','Anel do Oráculo','Anel de Ônix','Anel da Maré'],
-  amuleto:['Amuleto da Coruja','Pingente de Louro','Olho de Argos','Medalhão do Labirinto']
-};
-const PRIMERVO_NAMES = {arma:'Lâmina do Primeiro Fogo',elmo:'Coroa do Abismo Ancestral',peitoral:'Couraça do Titã Caído',grevas:'Grevas do Tártaro',anel:'Anel do Juramento Rubro',amuleto:'Coração de Magma Primevo'};
-/* Posições fixas no lobby (% da tela): fileira de trás e da frente */
-const POS = [
-  {x:38,y:60},{x:56,y:57},{x:74,y:60},
-  {x:34,y:84},{x:56,y:87},{x:78,y:84}
-];
-
-/* =========================================================
-   ESTADO
-   ========================================================= */
-const SAVE_KEY='agora-herois-v06';
-const today=()=>new Date().toISOString().slice(0,10);
-let uid=1;
-function newItem(slot, rarity, lvl=0){
-  const name = rarity==='primervo' ? PRIMERVO_NAMES[slot] : pick(EQ_NAMES[slot]);
-  return {id:'i'+(Date.now().toString(36))+(uid++), slot, r:rarity, name, lvl, base:Math.round((20+Math.random()*10)*RAR[rarity].m)};
-}
-function defaultState(){
-  const s={
-    nick:'Arconte', plevel:12, pxp:340,
-    gold:18500, gems:3200,
-    owned:{}, team:['leandros','kallias','theron','myron','phaedra','ianthe'],
-    stage:26, chapter:1, stars:{},
-    storage:[], inv:{bau_eq:2,bau_rec:1,frag:{},kit_evento:1,pocao:5,elixir:2,minerio:40,essencia:12,pergaminho:3},
-    lastAfk:Date.now()-2.5*3600e3,
-    daily:{date:today(),p:{afk:0,battle:0,challenge:0,levelup:0,enhance:0},claimed:{},mclaimed:{}},
-    side:{elemental:0,epicGot:0,claimed:{}},
-    mainClaimed:{},
-    mail:[{id:1,from:'Conselho da Ágora',t:'Bem-vindo, Arconte!',body:'Uma oferenda para começar sua jornada.',gems:300,read:false},
-          {id:2,from:'Oráculo',t:'Manutenção concluída',body:'Agradecemos a paciência.',gold:2000,read:false}],
-  };
-  ['leandros','kallias','ianthe','myron','phaedra','theron','damon','eudora','nikias'].forEach((id,i)=>{
-    s.owned[id]={lvl:[18,15,14,11,19,16,6,8,9][i], stars:1, eq:{}};
-  });
-  // alguns equipamentos já equipados e no armazenamento
-  const give=(cid,slot,r)=>{const it=newItem(slot,r,Math.floor(Math.random()*3));s.storage.push(it);s.owned[cid].eq[slot]=it.id;};
-  give('leandros','peitoral','epico'); give('leandros','elmo','raro');
-  give('kallias','arma','raro'); give('phaedra','arma','lendario'); give('theron','amuleto','epico');
-  [['arma','comum'],['arma','epico'],['elmo','incomum'],['elmo','lendario'],['peitoral','raro'],['grevas','incomum'],['grevas','raro'],
-   ['anel','comum'],['anel','epico'],['amuleto','raro'],['arma','primervo'],['peitoral','incomum']].forEach(([sl,r])=>s.storage.push(newItem(sl,r)));
-  return s;
-}
-let S;
-function load(){
-  try{const raw=localStorage.getItem(SAVE_KEY); if(raw){S=JSON.parse(raw);} }catch(e){}
-  if(!S) S=defaultState();
-  if(S.daily.date!==today()) S.daily={date:today(),p:{afk:0,battle:0,challenge:0,levelup:0,enhance:0},claimed:{},mclaimed:{}};
-}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
-
-/* =========================================================
-   UTILIDADES
-   ========================================================= */
-const $=id=>document.getElementById(id);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n).toLocaleString('pt-BR');
-const C=id=>ROSTER.find(c=>c.id===id);
-function toast(msg){const d=document.createElement('div');d.className='toast-msg';d.innerHTML=msg;$('toast').appendChild(d);setTimeout(()=>d.remove(),2700);}
-function modal(html){$('mbox').innerHTML=html;$('modal').classList.add('on');}
-function closeModal(){$('modal').classList.remove('on');}
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
-function rbadge(r){return `<span class="rbadge ${r==='mitico'?'mitico':''}" style="--rc:${RAR[r].c}">${RAR[r].n}</span>`;}
-function elTag(el){return `<span class="el"><i style="background:${ELEM[el].c}"></i>${ELEM[el].n}</span>`;}
-function itemById(id){return S.storage.find(i=>i.id===id);}
-function itemPower(it){return Math.round(it.base*(1+it.lvl*0.12));}
-function equippedBy(itemId){for(const cid in S.owned){for(const sl in S.owned[cid].eq){if(S.owned[cid].eq[sl]===itemId)return cid;}}return null;}
-function charPower(cid){const o=S.owned[cid];let p=o.lvl*55*RAR[C(cid).r].m*.6;for(const sl in o.eq){const it=itemById(o.eq[sl]);if(it)p+=itemPower(it)*3;}return Math.round(p);}
-function tier(cid){const l=S.owned[cid]?.lvl||0;return l>=30?2:l>=20?1:0;}
-function addDaily(k,n=1){S.daily.p[k]=(S.daily.p[k]||0)+n;}
-
-/* =========================================================
-   ARTE DOS PERSONAGENS (SVG procedural, estilo hoplita)
-   ========================================================= */
-function heroSVG(c, t=0, gray=false){
-  const e=ELEM[c.el].c, r=c.r==='mitico'?'#f7dd8a':RAR[c.r].hex;
-  const bronze = c.el==='metal'?'#b8c0c8': c.el==='luz'?'#f0d27a':'#c08a45';
-  const dark='#2a1d10';
-  const gid='g'+c.id+t+(gray?'x':'');
-  let weapon='', back='';
-  switch(c.cls){
-    case 'tanque': weapon=`<circle cx="30" cy="92" r="22" fill="${bronze}" stroke="${dark}" stroke-width="2"/><circle cx="30" cy="92" r="15" fill="none" stroke="${e}" stroke-width="3"/><circle cx="30" cy="92" r="5" fill="${e}"/>`;
-      back=`<rect x="74" y="30" width="3" height="110" fill="#6b4a2a"/><path d="M75.5 22l5 10h-10z" fill="${bronze}"/>`;break;
-    case 'guerreiro': weapon=`<rect x="73" y="70" width="4" height="10" fill="${dark}"/><rect x="68" y="78" width="14" height="3" fill="${bronze}"/><path d="M72 81h6l-1 46-2 6-2-6z" fill="#dfe6ea" stroke="#6b7680"/>`;
-      back=`<ellipse cx="30" cy="96" rx="15" ry="19" fill="${bronze}" stroke="${dark}" stroke-width="2"/><path d="M30 80v32" stroke="${e}" stroke-width="3"/>`;break;
-    case 'assassino': weapon=`<path d="M74 86l4 0 0 22-2 5-2-5z" fill="#cfd6dc"/><path d="M22 88l4 0 0 20-2 5-2-5z" fill="#cfd6dc"/><rect x="72" y="83" width="8" height="3" fill="${e}"/><rect x="20" y="85" width="8" height="3" fill="${e}"/>`;break;
-    case 'arqueiro': weapon=`<path d="M80 50 Q100 92 80 134" fill="none" stroke="#6b4a2a" stroke-width="4"/><path d="M80 50 L80 134" stroke="#eee" stroke-width="1"/>`;
-      back=`<rect x="22" y="52" width="8" height="36" rx="3" fill="#6b4a2a" transform="rotate(-15 26 70)"/><path d="M20 48l3 8M25 47l2 8M29 48l1 8" stroke="${e}" stroke-width="2"/>`;break;
-    case 'mago': weapon=`<rect x="75" y="44" width="4" height="100" fill="#5a3b1a"/><circle cx="77" cy="40" r="9" fill="${e}" stroke="${bronze}" stroke-width="2"/><circle cx="77" cy="40" r="14" fill="${e}" opacity=".25"/>`;break;
-    case 'curandeiro': weapon=`<rect x="75" y="46" width="4" height="98" fill="#e8dcc2"/><path d="M77 46c-10-4-12-12-6-16M77 46c10-4 12-12 6-16" fill="none" stroke="#5f9b4c" stroke-width="3"/><circle cx="77" cy="34" r="6" fill="${e}"/>`;break;
-  }
-  const crest = c.cls==='mago'||c.cls==='curandeiro' ? `<path d="M36 30 Q50 12 64 30 Q50 22 36 30" fill="${e}"/>` :
-                c.cls==='assassino' ? `<path d="M38 34 Q50 26 62 34 L62 40 L38 40z" fill="${dark}" opacity=".85"/>` :
-                `<path d="M34 28 Q50 -2 72 22 Q60 16 50 18 Q40 20 34 28z" fill="${t>=1?r:'#8b1e2b'}" stroke="${dark}" stroke-width="1"/>`;
-  const helmet = (c.cls==='mago'||c.cls==='curandeiro') ?
-     `<path d="M38 38 Q38 22 50 22 Q62 22 62 38 L62 44 Q50 36 38 44z" fill="${c.hair}"/><path d="M37 36 Q50 30 63 36" fill="none" stroke="${t>=1?r:'#5f9b4c'}" stroke-width="3"/>`
-   : `<path d="M37 44 Q36 24 50 24 Q64 24 63 44 L60 56 L56 56 L56 44 L44 44 L44 56 L40 56z" fill="${bronze}" stroke="${dark}" stroke-width="1.5"/><path d="M50 44v12" stroke="${dark}" stroke-width="2"/>`;
-  const cape = t>=1 ? `<path d="M36 58 Q20 100 26 142 L74 142 Q80 100 64 58z" fill="${r}" opacity=".85"/>` : `<path d="M38 58 Q28 96 32 132 L68 132 Q72 96 62 58z" fill="#7a1f2b"/>`;
-  const aura = t>=2 ? `<ellipse class="aura" cx="50" cy="96" rx="44" ry="64" fill="url(#${gid})"/>` : '';
-  return `<svg viewBox="0 0 100 160" ${gray?'style="filter:grayscale(1)"':''}>
-    <defs><radialGradient id="${gid}"><stop offset="0" stop-color="${e}" stop-opacity=".55"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient></defs>
-    ${aura}${back}${cape}
-    <rect x="41" y="118" width="7" height="30" fill="${c.skin}"/><rect x="52" y="118" width="7" height="30" fill="${c.skin}"/>
-    <rect x="40" y="128" width="9" height="16" rx="2" fill="${bronze}" stroke="${dark}"/><rect x="51" y="128" width="9" height="16" rx="2" fill="${bronze}" stroke="${dark}"/>
-    <path d="M38 148h11v6H36zM51 148h11l2 6H51z" fill="#5a3b1a"/>
-    <path d="M36 98 L64 98 L68 124 L32 124z" fill="${e}"/>
-    <path d="M32 124 L36 98 M40 124 L42 98 M48 124 L49 98 M56 124 L56 98 M64 124 L60 98" stroke="rgba(0,0,0,.25)"/>
-    <path d="M36 60 Q50 54 64 60 L66 100 L34 100z" fill="${bronze}" stroke="${dark}" stroke-width="1.5"/>
-    <path d="M42 70 Q46 76 50 70 Q54 76 58 70 M44 84 Q50 90 56 84" fill="none" stroke="${dark}" stroke-width="1.2" opacity=".6"/>
-    <rect x="34" y="96" width="32" height="5" fill="${t>=1?r:'#5a3b1a'}"/>
-    <rect x="26" y="62" width="9" height="30" rx="4" fill="${c.skin}"/><rect x="65" y="62" width="9" height="30" rx="4" fill="${c.skin}"/>
-    <circle cx="30" cy="62" r="7" fill="${bronze}" stroke="${dark}"/><circle cx="70" cy="62" r="7" fill="${bronze}" stroke="${dark}"/>
-    <rect x="46" y="50" width="8" height="8" fill="${c.skin}"/>
-    <ellipse cx="50" cy="42" rx="11" ry="13" fill="${c.skin}"/>
-    <circle cx="46" cy="42" r="1.4" fill="${dark}"/><circle cx="54" cy="42" r="1.4" fill="${dark}"/>
-    ${helmet}${crest}${weapon}
-  </svg>`;
-}
-function itemSVG(slot, r){
-  const col=RAR[r].hex, d='#2a1d10';
-  const m={
-    arma:`<path d="M12 28l3-3 14-17 3-3-3 3-17 14z" fill="${col}" stroke="${d}"/><path d="M8 24l8 8M6 30l4-4" stroke="${d}" stroke-width="3"/>`,
-    elmo:`<path d="M8 22Q8 6 18 6t10 16l-2 8h-4v-8h-8v8H10z" fill="${col}" stroke="${d}"/><path d="M10 10Q18-2 30 8" fill="none" stroke="#8b1e2b" stroke-width="4"/>`,
-    peitoral:`<path d="M8 6q10 4 20 0l2 22H6z" fill="${col}" stroke="${d}"/><path d="M12 14q3 4 6 0 3 4 6 0" fill="none" stroke="${d}"/>`,
-    grevas:`<rect x="8" y="6" width="8" height="24" rx="3" fill="${col}" stroke="${d}"/><rect x="20" y="6" width="8" height="24" rx="3" fill="${col}" stroke="${d}"/>`,
-    anel:`<circle cx="18" cy="20" r="9" fill="none" stroke="${col}" stroke-width="4"/><path d="M14 9l4-5 4 5-4 3z" fill="#7fd3ff" stroke="${d}"/>`,
-    amuleto:`<path d="M8 4q10 12 20 0" fill="none" stroke="#c08a45" stroke-width="2"/><circle cx="18" cy="20" r="9" fill="${col}" stroke="${d}"/><circle cx="18" cy="20" r="4" fill="${d}" opacity=".5"/>`
-  };
-  return `<svg viewBox="0 0 36 36">${m[slot]}</svg>`;
-}
-
-/* =========================================================
-   LOBBY
-   ========================================================= */
-function renderHeroes(){
-  const box=$('heroes'); box.innerHTML='';
-  S.team.forEach((cid,i)=>{
-    if(!cid) return;
-    const c=C(cid), p=POS[i];
-    const el=document.createElement('div');
-    el.className='hero'; el.style.left=p.x+'%'; el.style.top=p.y+'%';
-    el.style.zIndex=i<3?2:3;
-    if(i<3) el.style.width='clamp(60px,8vw,112px)';
-    el.innerHTML=`<div class="shadow"></div>${heroSVG(c,tier(cid))}<div class="tag" style="--rc:${c.r==='mitico'?'#fff':RAR[c.r].hex}"><i style="width:8px;height:8px;border-radius:50%;background:${ELEM[c.el].c}"></i><b>${c.n}</b> Nv${S.owned[cid].lvl}</div>`;
-    el.querySelector('svg').style.animationDelay=(i*-.43)+'s';
-    el.onclick=()=>focusHero(cid,i,el);
-    box.appendChild(el);
-  });
-  const sc=$('scene'); sc.classList.toggle('scene-2', S.chapter>=2);
-  $('sceneLabel').textContent = S.chapter>=2 ? 'Acrópole ao Entardecer' : 'Sala de Treinamento';
-}
-function renderHud(){
-  $('pname').textContent=S.nick;
-  $('plvl').textContent=S.plevel;
-  const need=S.plevel*70;
-  $('pxp').style.width=Math.min(100,S.pxp/need*100)+'%';
-  $('pxptxt').textContent=`Nível ${S.plevel} · ${S.pxp}/${need} XP`;
-  if(!$('avatar').querySelector('svg')) $('avatar').insertAdjacentHTML('afterbegin',`<svg viewBox="22 14 56 56" width="50" height="50">${heroSVG(C('helion')).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`);
-  $('gold').textContent=fmt(S.gold); $('gems').textContent=fmt(S.gems);
-  $('dotMail').classList.toggle('on',S.mail.some(m=>!m.read));
-  const invCount=S.inv.bau_eq+S.inv.bau_rec+S.inv.kit_evento;
-  $('invInfo').textContent=`${invCount} baús/kits`;
-  $('dotInv').classList.toggle('on',invCount>0);
-  $('dotNotif').classList.toggle('on',S.mail.some(m=>!m.read)||afkAmount().gold>500);
-  renderAfk(); renderMissions();
-}
-function gainXp(n){S.pxp+=n;while(S.pxp>=S.plevel*70){S.pxp-=S.plevel*70;S.plevel++;toast(`⬆ Nível de conta ${S.plevel}!`);}}
-
-/* Toque no personagem: câmera aproxima, animação curta, abre detalhes */
-let focusing=false;
-function focusHero(cid,i,el){
-  if(focusing) return; focusing=true;
-  const p=POS[i], sc=$('scene');
-  sc.style.transformOrigin=`${p.x}% ${p.y-12}%`;
-  sc.style.transform='scale(2.1)'; sc.classList.add('zoom');
-  document.querySelectorAll('.hud').forEach(h=>h.style.opacity='0');
-  el.classList.add('jump');
-  setTimeout(()=>{openDetail(cid,true);},800);
-}
-function resetCamera(){
-  const sc=$('scene'); sc.style.transform=''; sc.classList.remove('zoom');
-  document.querySelectorAll('.hud').forEach(h=>h.style.opacity='');
-  document.querySelectorAll('.hero.jump').forEach(h=>h.classList.remove('jump'));
-  focusing=false;
-}
-
-/* =========================================================
-   AFK
-   ========================================================= */
-function afkAmount(){
-  const mins=Math.min(12*60,(Date.now()-S.lastAfk)/60000);
-  const rate=8+S.stage*0.6+(S.chapter-1)*20;
-  return {mins, gold:Math.floor(mins*rate), xp:Math.floor(mins*1.5), mat:Math.floor(mins/20)};
-}
-function renderAfk(){
-  const a=afkAmount(); const h=Math.floor(a.mins/60), m=Math.floor(a.mins%60);
-  $('afkInfo').textContent=`${h}h${String(m).padStart(2,'0')} · ${fmt(a.gold)} dracmas`;
-  $('dotAfk').classList.toggle('on',a.gold>200);
-}
-function collectAfk(){
-  const a=afkAmount();
-  if(a.gold<10){toast('Ainda não há recompensas acumuladas.');return;}
-  S.gold+=a.gold; S.inv.minerio+=a.mat; S.lastAfk=Date.now(); gainXp(a.xp);
-  S.team.forEach(cid=>{ if(cid&&Math.random()<.25){ S.owned[cid].lvl++; } });
-  let drop=''; if(a.mins>60){const it=newItem(pick(SLOTS).id,pickRarity(EQ_RAR,[40,30,18,8,3.5,.5]));S.storage.push(it);drop=`<br>+ ${it.name} <span style="color:${RAR[it.r].hex}">(${RAR[it.r].n})</span>`;}
-  addDaily('afk'); save();
-  modal(`<h3>Recompensas AFK</h3><p>A equipe treinou por ${Math.floor(a.mins/60)}h${String(Math.floor(a.mins%60)).padStart(2,'0')}.</p>
-    <p>+${fmt(a.gold)} dracmas<br>+${a.xp} XP de conta e XP para os 6 integrantes<br>+${a.mat} minério de bronze${drop}</p>
-    <div class="note">Os seis integrantes da equipe recebem experiência juntos (evolução coletiva).</div>
-    <button class="btn gold" onclick="closeModal()">Coletar</button>`);
-  renderAll();
-}
-function pickRarity(list,weights){let t=weights.reduce((a,b)=>a+b),x=Math.random()*t;for(let i=0;i<list.length;i++){x-=weights[i];if(x<=0)return list[i];}return list[0];}
-
-/* =========================================================
-   MISSÕES
-   ========================================================= */
-let mtab='diaria';
-const DAILY = ()=>{
-  const fixed=[
-    {k:'afk',t:'Coletar recompensas AFK',goal:1,go:()=>collectAfk(),fixed:1},
-    {k:'battle',t:'Participar de 2 batalhas',goal:2,go:()=>openScreen('historia'),fixed:1},
-    {k:'challenge',t:'Concluir o desafio diário',goal:1,go:()=>openScreen('historia'),fixed:1},
-  ];
-  // variáveis: adaptadas ao progresso/desbloqueios
-  const pool=[
-    {k:'levelup',t:'Evoluir um personagem',goal:1,go:()=>openScreen('personagens')},
-    {k:'enhance',t:'Aprimorar um equipamento',goal:1,go:()=>openDetail(S.team[0])},
-  ];
-  if(S.chapter>=2) pool.push({k:'percurso',t:'Participar do Percurso',goal:1,go:()=>openScreen('percurso')});
-  const seed=[...S.daily.date].reduce((a,ch)=>a+ch.charCodeAt(0),0);
-  const vars = pool.length>2 ? [pool[seed%3], pool[(seed+1)%3]] : pool;
-  return [...fixed,...vars];
-};
-const MILESTONES=[{n:2,rw:{gold:3000}},{n:3,rw:{gems:50}},{n:5,rw:{bau:1,gems:100}}];
-function mainMissions(){
-  const list=[];
-  if(S.chapter===1) list.push({id:'ch1',t:`Capítulo 1 · Fase ${S.stage+1}`,sub:'Avance na campanha',p:S.stage,goal:30,go:()=>openScreen('historia'),rw:{gems:200}});
-  else list.push({id:'ch2',t:`Capítulo 2 · Fase ${S.stage+1}`,sub:'Os ventos da Acrópole',p:S.stage,goal:30,go:()=>openScreen('historia'),rw:{gems:200}});
-  list.push({id:'lvl20',t:'Elevar um herói ao Nv 20',sub:'Desbloqueia nova aparência',p:Math.max(...Object.values(S.owned).map(o=>o.lvl)),goal:20,go:()=>openScreen('personagens'),rw:{gold:5000}});
-  return list;
-}
-function sideMissions(){
-  return [
-    {id:'elem',t:'Vencer 3 desafios elementais',sub:'Atividade complementar',p:S.side.elemental,goal:3,go:()=>openScreen('historia'),rw:{gold:4000}},
-    {id:'epic',t:'Obter um equipamento Épico+',sub:'Abra baús ou invoque',p:S.side.epicGot,goal:1,go:()=>openScreen('inventario'),rw:{gems:80}},
-    {id:'team',t:'Montar equipe com 2 do mesmo elemento',sub:'Bônus elemental',p:Math.max(...Object.values(elemCount())),goal:2,go:()=>openScreen('equipe'),rw:{gold:2500}},
-  ];
-}
-function elemCount(){const m={};S.team.forEach(c=>{if(c){const e=C(c).el;m[e]=(m[e]||0)+1;}});return m;}
-function rwTxt(rw){const a=[];if(rw.gold)a.push(fmt(rw.gold)+' dracmas');if(rw.gems)a.push(rw.gems+' diamantes');if(rw.bau)a.push('Baú especial');return a.join(' + ');}
-function giveRw(rw){if(rw.gold)S.gold+=rw.gold;if(rw.gems)S.gems+=rw.gems;if(rw.bau)S.inv.bau_rec+=rw.bau;}
-function setMTab(t){mtab=t;renderMissions();}
-function toggleMissions(){const m=$('missions');m.classList.toggle('collapsed');$('mtoggle').textContent=m.classList.contains('collapsed')?'›':'‹';}
-function renderMissions(){
-  document.querySelectorAll('.mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===mtab));
-  const L=$('mlist'); L.innerHTML='';
-  const daily=DAILY();
-  const dClaim=daily.some(d=>(S.daily.p[d.k]||0)>=d.goal&&!S.daily.claimed[d.k]);
-  const claimedCount=Object.keys(S.daily.claimed).length;
-  const mileReady=MILESTONES.some(m=>claimedCount>=m.n&&!S.daily.mclaimed[m.n]);
-  $('dotMD').classList.toggle('on',dClaim||mileReady);
-  const mains=mainMissions(), sides=sideMissions();
-  $('dotMP').classList.toggle('on',mains.some(m=>m.p>=m.goal&&!S.mainClaimed[m.id]));
-  $('dotMS').classList.toggle('on',sides.some(m=>m.p>=m.goal&&!S.side.claimed[m.id]));
-  const mk=(o,done,claimed,onClaim,kind)=>{
-    const b=document.createElement('div'); b.className='mitem'+(claimed?' done':'');
-    b.innerHTML=`<div class="t">${kind?`<div class="kind">${kind}</div>`:''}${o.t}<small>${o.sub||('Recompensa: '+(o.rwt||''))}</small></div>
-      <span class="prog">${Math.min(o.p,o.goal)}/${o.goal}</span>`;
-    const btn=document.createElement('button');
-    if(claimed){btn.className='go';btn.textContent='✓';btn.disabled=true;}
-    else if(done){btn.className='go claim';btn.textContent='Coletar';btn.onclick=e=>{e.stopPropagation();onClaim();};}
-    else {btn.className='go';btn.textContent='Ir';btn.onclick=e=>{e.stopPropagation();o.go();};}
-    b.appendChild(btn);
-    b.onclick=()=>{ if(!done) o.go(); };
-    L.appendChild(b);
-  };
-  if(mtab==='diaria'){
-    daily.forEach(d=>{const p=S.daily.p[d.k]||0;mk({...d,p,sub:(d.fixed?'Fixa':'Variável')+' · 30 diamantes'},p>=d.goal,S.daily.claimed[d.k],()=>{S.daily.claimed[d.k]=1;S.gems+=30;gainXp(40);toast('+30 diamantes');save();renderAll();});});
-  } else if(mtab==='principal'){
-    mains.forEach(m=>mk({...m,sub:m.sub+' · '+rwTxt(m.rw)},m.p>=m.goal,S.mainClaimed[m.id],()=>{S.mainClaimed[m.id]=1;giveRw(m.rw);toast('Recompensa: '+rwTxt(m.rw));save();renderAll();}));
-  } else {
-    sides.forEach(m=>mk({...m,sub:m.sub+' · '+rwTxt(m.rw)},m.p>=m.goal,S.side.claimed[m.id],()=>{S.side.claimed[m.id]=1;giveRw(m.rw);toast('Recompensa: '+rwTxt(m.rw));save();renderAll();}));
-  }
-  // marcos progressivos das diárias
-  const M=$('milestones');
-  if(mtab!=='diaria'){M.style.display='none';return;}
-  M.style.display='';
-  const total=daily.length;
-  M.innerHTML=`<div style="font-size:12px;color:var(--txt-dim)">Concluídas e coletadas: <b style="color:var(--gold-2)">${claimedCount}/${total}</b></div>
-    <div class="mbar"><i style="width:${claimedCount/total*100}%"></i>${MILESTONES.map(m=>{
-      const ready=claimedCount>=m.n&&!S.daily.mclaimed[m.n], got=S.daily.mclaimed[m.n];
-      return `<button class="chest ${ready?'ready':''} ${got?'got':''}" style="left:${m.n/total*100}%" title="${rwTxt(m.rw)}" onclick="claimMile(${m.n})">
-        <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="${m.n===5?'#dc2626':'#b07a3a'}"/><path d="M3 9a9 5 0 0 1 18 0" fill="${m.n===5?'#f87171':'#d69a52'}"/><rect x="10" y="11" width="4" height="4" fill="#f7dd8a"/></svg><em>${m.n}</em></button>`;}).join('')}</div>`;
-}
-function claimMile(n){
-  const claimedCount=Object.keys(S.daily.claimed).length, m=MILESTONES.find(x=>x.n===n);
-  if(S.daily.mclaimed[n]){toast('Já coletado.');return;}
-  if(claimedCount<n){toast(`Colete ${n} missões diárias para abrir. Recompensa: ${rwTxt(m.rw)}`);return;}
-  S.daily.mclaimed[n]=1; giveRw(m.rw); toast((n===5?'🏆 Baú especial! ':'')+rwTxt(m.rw)); save(); renderAll();
-}
-
-/* =========================================================
-   NAVEGAÇÃO
-   ========================================================= */
-function openScreen(n){
-  closeModal();
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
-  const f=window['render_'+n]; if(f) f();
-  $('s-'+n).classList.add('on');
-}
-function closeScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));resetCamera();renderAll();}
-let detailFromLobby=false, detailReturn=null;
-function closeDetail(){
-  $('s-detalhe').classList.remove('on');
-  if(detailReturn){const r=detailReturn;detailReturn=null;openScreen(r);} else closeScreens();
-}
-
-/* ---------- Personagens / Coleção ---------- */
-let pTab='meus';
-function render_personagens(){
-  const B=$('b-personagens');
-  const owned=Object.keys(S.owned).sort((a,b)=>charPower(b)-charPower(a));
-  const tabs=`<div class="tabs"><button class="${pTab==='meus'?'on':''}" onclick="pTab='meus';render_personagens()">Meus personagens (${owned.length})</button><button class="${pTab==='colecao'?'on':''}" onclick="pTab='colecao';render_personagens()">Coleção (${owned.length}/${ROSTER.length})</button></div>`;
-  let html='';
-  if(pTab==='meus'){
-    html=`<div class="grid">${owned.map(id=>{const c=C(id),o=S.owned[id];return `<button class="card ${c.r==='mitico'?'mitico':''}" style="--rc:${RAR[c.r].hex}" onclick="detailReturn='personagens';openDetail('${id}')">
-      <div class="portrait">${heroSVG(c,tier(id))}</div><div class="nm">${c.n}</div>
-      <div class="meta">${rbadge(c.r)} ${elTag(c.el)}</div><div class="meta">${CLASSES[c.cls]} · Nv ${o.lvl} · ⚔ ${fmt(charPower(id))}</div>
-      ${S.team.includes(id)?'<div class="meta" style="color:var(--gold-2)">Na equipe</div>':''}</button>`;}).join('')}</div>`;
-  } else {
-    html=`<div class="note">Catálogo de todos os personagens do jogo. Não obtidos aparecem em preto e branco com cadeado.</div>
-      <div class="grid">${ROSTER.map(c=>{const has=!!S.owned[c.id];const fr=S.inv.frag[c.id]||0;return `<div class="card ${has?'':'locked'} ${c.r==='mitico'?'mitico':''}" style="--rc:${has?RAR[c.r].hex:'#444'}">
-      <div class="portrait">${heroSVG(c,0)}</div><div class="nm">${has?c.n:c.n}</div><div class="meta">${rbadge(c.r)} ${elTag(c.el)}</div>
-      <div class="meta">${CLASSES[c.cls]}${c.special?' · <b style="color:var(--gold-2)">Categoria Lendária</b>':''}</div>
-      ${!has&&fr?`<div class="meta">Fragmentos: ${fr}/30</div>`:''}</div>`;}).join('')}</div>`;
-  }
-  B.innerHTML=tabs+html;
-}
-
-/* ---------- Detalhes + equipamentos ---------- */
-let detCid=null, selItem=null, selSlot=null, eqFilter='todos';
-function openDetail(cid,fromLobby){
-  if(!S.owned[cid]) return;
-  detCid=cid; selItem=null; selSlot=null; eqFilter='todos';
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
-  render_detalhe(); $('s-detalhe').classList.add('on');
-}
-function bestFor(slot,cid){
-  return S.storage.filter(i=>i.slot===slot&&(!equippedBy(i.id)||equippedBy(i.id)===cid)).sort((a,b)=>itemPower(b)-itemPower(a))[0];
-}
-function render_detalhe(){
-  const cid=detCid,c=C(cid),o=S.owned[cid];
-  $('detTitle').textContent=c.n;
-  const cost=o.lvl*120, cap=o.lvl>=20&&o.lvl%10===0 && (o.capOpen||0)<o.lvl;
-  const avail=S.storage.filter(i=>!equippedBy(i.id)&&(eqFilter==='todos'||i.slot===eqFilter)).sort((a,b)=>EQ_RAR.indexOf(b.r)-EQ_RAR.indexOf(a.r)||itemPower(b)-itemPower(a));
-  const sel = selItem?itemById(selItem):(selSlot&&o.eq[selSlot]?itemById(o.eq[selSlot]):null);
-  const cur = sel?(o.eq[sel.slot]?itemById(o.eq[sel.slot]):null):null;
-  const isEquipped = sel && o.eq[sel.slot]===sel.id;
-  const nextT = o.lvl<20?`Nv 20: capa na cor da raridade`:o.lvl<30?`Nv 30: aura elemental`:'Aparência máxima do protótipo';
-  $('b-detalhe').innerHTML=`<div class="detail">
-   <div class="d-col d-hero">
-     <div class="big">${heroSVG(c,tier(cid))}</div><div class="pedestal"></div>
-     <div style="margin-top:8px">${rbadge(c.r)} ${elTag(c.el)} · ${CLASSES[c.cls]}</div>
-     <div class="stats">
-       <div>Nível<b>${o.lvl}</b></div><div>Poder<b>${fmt(charPower(cid))}</b></div>
-       <div>Vida<b>${fmt(o.lvl*180*RAR[c.r].m)}</b></div><div>Ataque<b>${fmt(o.lvl*24*RAR[c.r].m)}</b></div>
-       <div>Defesa<b>${fmt(o.lvl*12*RAR[c.r].m)}</b></div><div>Velocidade<b>${90+Math.round(RAR[c.r].m*6)}</b></div>
-     </div>
-     <div class="note" style="text-align:left;width:100%">Evolução visual: ${nextT}. O modelo no lobby atualiza automaticamente, mantendo a posição fixa.</div>
-     ${cap?`<button class="btn red" onclick="breakCap()">Romper limite Nv ${o.lvl} (10 minério)</button>`:
-     `<button class="btn gold" ${S.gold<cost?'disabled':''} onclick="levelUp()">Evoluir · ${fmt(cost)} dracmas</button>`}
-   </div>
-   <div class="d-col">
-     <div class="row" style="justify-content:space-between;margin-bottom:10px"><b class="serif">Equipamentos</b>
-       <div class="row"><button class="btn" onclick="autoEquip()">⚡ Melhor equipamento</button><button class="btn" onclick="unequipAll()">Remover tudo</button></div></div>
-     <div class="slots">${SLOTS.map(sl=>{const it=o.eq[sl.id]?itemById(o.eq[sl.id]):null;
-       return it?`<button class="slot filled ${it.r==='primervo'?'primervo':''} ${selSlot===sl.id?'sel':''}" style="--rc:${RAR[it.r].hex}" onclick="selectSlot('${sl.id}')">${itemSVG(sl.id,it.r)}<span class="lv">+${it.lvl}</span><span>${it.name}</span></button>`
-       :`<button class="slot ${selSlot===sl.id?'sel':''}" onclick="selectSlot('${sl.id}')"><span style="font-size:24px;opacity:.4">+</span>${sl.n}<br><small>vazio</small></button>`;}).join('')}</div>
-     <div class="sel-info">${sel?`<h4 style="color:${RAR[sel.r].hex}">${sel.name} +${sel.lvl}</h4>
-        <div>${rbadge(sel.r)} · ${SLOTS.find(s=>s.id===sel.slot).n} · Poder <b>${itemPower(sel)}</b>
-        ${!isEquipped&&cur?` <span style="color:${itemPower(sel)>=itemPower(cur)?'var(--ok)':'var(--alert)'}">(${itemPower(sel)>=itemPower(cur)?'+':''}${itemPower(sel)-itemPower(cur)} vs. equipado)</span>`:''}</div>
-        ${sel.r==='primervo'?'<div style="color:#f87171;font-size:12px;margin-top:4px">Relíquia Primérva — forjada antes dos deuses.</div>':''}
-        <div class="row" style="margin-top:8px">
-          ${isEquipped?`<button class="btn" onclick="unequip('${sel.slot}')">Remover</button>`:`<button class="btn gold" onclick="equip('${sel.id}')">Equipar</button>`}
-          <button class="btn" ${S.gold<enhCost(sel)?'disabled':''} onclick="enhance('${sel.id}')">Aprimorar · ${fmt(enhCost(sel))}</button>
-        </div>`
-       : selSlot?`<h4>${SLOTS.find(s=>s.id===selSlot).n}</h4><div style="color:var(--txt-dim)">Escolha uma peça disponível ao lado para equipar.</div>`
-       : `<div style="color:var(--txt-dim)">Toque em um espaço ou em uma peça para ver detalhes. Use “Melhor equipamento” para equipar automaticamente.</div>`}</div>
-     <div class="legend">${EQ_RAR.map(r=>`<span style="background:${RAR[r].hex}">${RAR[r].n}</span>`).join('')}</div>
-     <div class="note">Raridade do equipamento é independente da do personagem. Equipamentos não funcionam como coringa elemental. Atributos, slots e custos são provisórios.</div>
-   </div>
-   <div class="d-col">
-     <div class="row" style="justify-content:space-between"><b class="serif">Armazenamento</b><small style="color:var(--txt-dim)">${avail.length} peças livres</small></div>
-     <div class="tabs" style="margin:8px 0">${['todos',...SLOTS.map(s=>s.id)].map(f=>`<button class="${eqFilter===f?'on':''}" style="padding:4px 8px;font-size:11px" onclick="eqFilter='${f}';render_detalhe()">${f==='todos'?'Todos':SLOTS.find(s=>s.id===f).n}</button>`).join('')}</div>
-     <div class="items">${avail.map(it=>{const cur=o.eq[it.slot]?itemById(o.eq[it.slot]):null;const up=!cur||itemPower(it)>itemPower(cur);
-       return `<button class="item ${it.r==='primervo'?'primervo':''}" style="--rc:${RAR[it.r].hex};${selItem===it.id?'outline:2px solid var(--gold-2)':''}" onclick="selectItem('${it.id}')">${up?'<span class="up">▲</span>':''}${itemSVG(it.slot,it.r)}<span>${it.name}</span><span class="pw">${itemPower(it)}</span></button>`;}).join('')||'<div style="color:var(--txt-dim)">Nada disponível. Obtenha peças no farm, baús ou AFK.</div>'}</div>
-   </div></div>`;
-}
-const enhCost=it=>Math.round(300*(it.lvl+1)*RAR[it.r].m);
-function selectSlot(s){selSlot=s;selItem=null;eqFilter=s;render_detalhe();}
-function selectItem(id){selItem=id;selSlot=itemById(id).slot;render_detalhe();}
-function equip(id){const it=itemById(id);S.owned[detCid].eq[it.slot]=id;selItem=null;save();render_detalhe();toast(`${it.name} equipado`);}
-function unequip(slot){delete S.owned[detCid].eq[slot];selItem=null;save();render_detalhe();}
-function unequipAll(){S.owned[detCid].eq={};save();render_detalhe();}
-function autoEquip(){let n=0;SLOTS.forEach(sl=>{const b=bestFor(sl.id,detCid);if(b&&S.owned[detCid].eq[sl.id]!==b.id){S.owned[detCid].eq[sl.id]=b.id;n++;}});save();render_detalhe();toast(n?`${n} peça(s) trocada(s) pelo melhor equipamento`:'Já está com o melhor equipamento disponível');}
-function enhance(id){const it=itemById(id),c=enhCost(it);if(S.gold<c)return;S.gold-=c;it.lvl++;addDaily('enhance');save();renderHud();render_detalhe();toast(`${it.name} +${it.lvl}`);}
-function levelUp(){const o=S.owned[detCid],cost=o.lvl*120;if(S.gold<cost)return;
-  if(o.lvl>=20&&o.lvl%10===0&&(o.capOpen||0)<o.lvl){return;}
-  const before=tier(detCid);S.gold-=cost;o.lvl++;addDaily('levelup');gainXp(10);save();renderHud();render_detalhe();
-  if(tier(detCid)>before) toast('✨ Nova aparência desbloqueada!');}
-function breakCap(){const o=S.owned[detCid];if(S.inv.minerio<10){toast('Minério insuficiente — farme em fases da História.');return;}S.inv.minerio-=10;o.capOpen=o.lvl;save();render_detalhe();toast(`Limite rompido! Agora até Nv ${o.lvl+10}`);}
-
-/* ---------- Equipe ---------- */
-let pickSlot=null;
-function render_equipe(){
-  const B=$('b-equipe'); const ec=elemCount();
-  const rows=[['Frente',[3,4,5]],['Meio',[1]],['Trás',[0,2]]];
-  const labels=['Trás-E','Meio','Trás-D','Frente-E','Frente','Frente-D'];
-  const slot=i=>{const cid=S.team[i];return `<button class="fslot ${pickSlot===i?'pick':''}" onclick="pickSlot=${pickSlot===i?'null':i};render_equipe()">${cid?heroSVG(C(cid),tier(cid))+`<b class="serif">${C(cid).n}</b>`:'<span style="opacity:.5">Vazio</span>'}<small style="color:var(--txt-dim)">${labels[i]}</small></button>`;};
-  B.innerHTML=`<div class="note">Formação provisória com seis posições fixas (mesmas posições do lobby). Toque em uma posição e depois em um personagem para trocar.</div>
-   <div class="bonus">${Object.entries(ec).map(([e,n])=>`<span style="border-color:${ELEM[e].c}">${ELEM[e].n} ×${n}${n>=2?' · bônus ativo':''}</span>`).join('')}</div>
-   <div class="formation">
-     <div class="fcol"><h4>TRÁS</h4>${slot(0)}${slot(2)}</div>
-     <div class="fcol"><h4>MEIO</h4>${slot(1)}<div style="text-align:center;color:var(--txt-dim);font-size:12px;padding-top:30px">Poder total<br><b style="font-size:20px;color:var(--gold-2)">${fmt(S.team.reduce((a,c)=>a+(c?charPower(c):0),0))}</b></div></div>
-     <div class="fcol"><h4>FRENTE</h4>${slot(3)}${slot(4)}${slot(5)}</div>
-   </div>
-   ${pickSlot!==null?`<h3 class="serif" style="margin-top:16px">Escolha para ${labels[pickSlot]}</h3><div class="grid">${Object.keys(S.owned).map(id=>{const c=C(id);return `<button class="card" style="--rc:${RAR[c.r].hex};${S.team.includes(id)?'opacity:.55':''}" onclick="setTeam('${id}')"><div class="portrait" style="height:90px">${heroSVG(c,tier(id))}</div><div class="nm">${c.n}</div><div class="meta">${elTag(c.el)} · ${CLASSES[c.cls]}</div></button>`;}).join('')}</div>`:''}`;
-}
-function setTeam(id){const j=S.team.indexOf(id);if(j>=0)S.team[j]=S.team[pickSlot];S.team[pickSlot]=id;pickSlot=null;save();render_equipe();}
-
-/* ---------- História ---------- */
-function render_historia(){
-  const B=$('b-historia');
-  B.innerHTML=`<div class="row" style="justify-content:space-between"><h3 class="serif" style="margin:0">Capítulo ${S.chapter} — ${S.chapter===1?'O Juramento do Hoplita':'Os Ventos da Acrópole'}</h3>
-     <div class="row"><button class="btn" onclick="dailyChallenge()">Desafio diário ${S.daily.p.challenge?'✓':''}</button><button class="btn" onclick="elemChallenge()">Desafio elemental</button>
-     ${S.chapter>=2?`<button class="btn" onclick="openScreen('percurso')">Percurso</button>`:`<button class="btn" disabled title="Liberado após o Capítulo 1">Percurso 🔒</button>`}</div></div>
-   <div class="note">30 fases por capítulo, até 3 estrelas cada. Concluir o capítulo muda o cenário do lobby e libera o Percurso.</div>
-   <div class="stages">${Array.from({length:30},(_,i)=>{const n=i+1,cl=n<=S.stage,nx=n===S.stage+1;const st=S.stars[S.chapter+'-'+n]||(cl?2:0);
-     return `<button class="stage ${cl?'clear':nx?'next':'lock'}" ${nx||cl?`onclick="battle(${n})"`:''}>${n}<small>${cl?'★'.repeat(st)+'☆'.repeat(3-st):''}</small></button>`;}).join('')}</div>`;
-}
-function battle(n){
-  const won=Math.random()<.92, hp=Math.round(35+Math.random()*65);
-  addDaily('battle');
-  if(!won){save();modal(`<h3>Derrota</h3><p>A equipe recuou. Evolua seus heróis ou ajuste a formação.</p><button class="btn" onclick="closeModal();render_historia()">Ok</button>`);renderHud();return;}
-  const stars=hp>60?(Math.random()<.5?3:2):hp>=30?1:1;
-  const key=S.chapter+'-'+n; S.stars[key]=Math.max(S.stars[key]||0,stars);
-  const gold=400+n*40; S.gold+=gold; gainXp(30);
-  const it=newItem(pick(SLOTS).id,pickRarity(EQ_RAR,[35,30,20,10,4.6,.4])); S.storage.push(it);
-  if(['epico','lendario','primervo'].includes(it.r)) S.side.epicGot=1;
-  let extra='';
-  if(n===S.stage+1){S.stage++;
-    if(S.stage>=30){S.chapter++;S.stage=0;extra=`<div class="note" style="color:var(--gold-2)">Capítulo concluído! O cenário do lobby evoluiu e o <b>Percurso</b> foi liberado.</div>`;}
-  }
-  save();
-  modal(`<h3>Vitória! ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</h3><p>Vida restante da equipe: ${hp}%</p>
-    <p>+${gold} dracmas · +30 XP<br>Drop: <b style="color:${RAR[it.r].hex}">${it.name}</b> (${RAR[it.r].n}) → armazenamento</p>${extra}
-    <button class="btn gold" onclick="closeModal();${extra?'closeScreens()':'render_historia()'}">Continuar</button>`);
-  renderHud();
-}
-function dailyChallenge(){if(S.daily.p.challenge){toast('Desafio diário já concluído hoje.');return;}addDaily('challenge');addDaily('battle');S.gold+=1500;S.inv.essencia+=3;save();toast('Desafio diário concluído! +1.500 dracmas, +3 essências');renderHud();render_historia();}
-function elemChallenge(){S.side.elemental++;addDaily('battle');S.inv.essencia+=1;save();toast(`Desafio elemental vencido (${Math.min(3,S.side.elemental)}/3)`);renderHud();}
-
-/* ---------- Percurso ---------- */
-function render_percurso(){
-  $('b-percurso').innerHTML = S.chapter<2 ? `<div class="note">Liberado após concluir o Capítulo 1 da História.</div>` :
-  `<div class="note">Um herói avança por um caminho enfrentando inimigos. O ativo recebe a XP principal; os demais recebem uma porcentagem (a definir).</div>
-   <p>Níveis de percurso liberados: ${Array.from({length:S.chapter-1},(_,i)=>`<b>${i+1}</b>`).join(', ')}</p>
-   <button class="btn gold" onclick="addDaily('percurso');save();toast('Expedição iniciada (protótipo)');renderHud()">Iniciar expedição</button>`;
-}
-
-/* ---------- Inventário ---------- */
-let invTab='baus';
-function render_inventario(){
-  const I=S.inv, B=$('b-inventario');
-  const tabs=[['baus','Baús'],['frag','Fragmentos'],['kits','Kits de eventos'],['cons','Consumíveis'],['mat','Materiais de evolução']];
-  const box=(ic,n,q,act='')=>`<div class="inv"><span class="qty">×${q}</span><div class="ic">${ic}</div>${n}${act}</div>`;
-  const chest=c=>`<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="${c}" stroke="#3a2210"/><path d="M3 9a9 5 0 0 1 18 0" fill="${c}" stroke="#3a2210"/><rect x="10" y="11" width="4" height="4" fill="#f7dd8a"/></svg>`;
-  let c='';
-  if(invTab==='baus') c=box(chest('#b07a3a'),'Baú de equipamentos',I.bau_eq,I.bau_eq?`<br><button class="btn gold" onclick="openChest('bau_eq')">Abrir</button>`:'')+box(chest('#7a1f2b'),'Baú de recompensas',I.bau_rec,I.bau_rec?`<br><button class="btn gold" onclick="openChest('bau_rec')">Abrir</button>`:'');
-  if(invTab==='frag'){const f=Object.entries(I.frag);c=f.length?f.map(([id,q])=>box(`<div style="height:40px;width:30px">${heroSVG(C(id))}</div>`,'Fragmento: '+C(id).n,q)).join(''):'<div class="note">Nenhum fragmento. Duplicatas do Oráculo viram fragmentos.</div>';}
-  if(invTab==='kits') c=box('🎁','Kit do Festival Panatenaico',I.kit_evento,I.kit_evento?`<br><button class="btn gold" onclick="openChest('kit_evento')">Abrir</button>`:'');
-  if(invTab==='cons') c=box('🧪','Poção de vida',I.pocao)+box('⚗️','Elixir de energia',I.elixir)+box('📜','Pergaminho de XP',I.pergaminho);
-  if(invTab==='mat') c=box('🪨','Minério de bronze',I.minerio)+box('✨','Essência elemental',I.essencia);
-  B.innerHTML=`<div class="tabs">${tabs.map(([k,n])=>`<button class="${invTab===k?'on':''}" onclick="invTab='${k}';render_inventario()">${n}</button>`).join('')}</div>
-   <div class="invgrid">${c}</div>
-   <div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, acessível pela tela de cada personagem.</div>
-   <button class="btn" onclick="detailReturn='inventario';openDetail(S.team[0])">Ir ao armazenamento (${S.storage.filter(i=>!equippedBy(i.id)).length} peças)</button>`;
-}
-function openChest(k){
-  if(!S.inv[k])return; S.inv[k]--;
-  let got=[];
-  if(k==='bau_eq'){for(let i=0;i<3;i++){const it=newItem(pick(SLOTS).id,pickRarity(EQ_RAR,[25,30,25,13,6,1]));S.storage.push(it);got.push(`<b style="color:${RAR[it.r].hex}">${it.name}</b> (${RAR[it.r].n})`);if(['epico','lendario','primervo'].includes(it.r))S.side.epicGot=1;}}
-  else if(k==='bau_rec'){S.gold+=5000;S.gems+=50;S.inv.minerio+=15;got=['5.000 dracmas','50 diamantes','15 minério de bronze'];}
-  else {S.gems+=150;S.inv.pergaminho+=2;const it=newItem('amuleto','epico');S.storage.push(it);S.side.epicGot=1;got=['150 diamantes','2 pergaminhos de XP',`<b style="color:${RAR.epico.hex}">${it.name}</b>`];}
-  save(); modal(`<h3>Conteúdo</h3><p>${got.join('<br>')}</p><button class="btn gold" onclick="closeModal();render_inventario()">Ok</button>`); renderHud();
-}
-
-/* ---------- Oráculo (gacha) ---------- */
-const GACHA_W=[0,38,34,19,8,1]; // comum..mítico (%), ilustrativo
-function render_gacha(){
-  $('b-gacha').innerHTML=`<div class="gacha-stage">
-   <div class="altar" id="altar"><div class="orb"></div></div>
-   <div class="row"><button class="btn gold" onclick="summon(1)" ${S.gems<300?'disabled':''}>Invocar ×1 · 300 💎</button><button class="btn gold" onclick="summon(10)" ${S.gems<2700?'disabled':''}>Invocar ×10 · 2.700 💎</button></div>
-   <div class="rates">Taxas ilustrativas: Incomum 38% · Raro 34% · Épico 19% · Lendário 8% · Mítico 1%<br>Duplicatas viram fragmentos. Probabilidades e garantias finais em aberto.</div>
-   <div class="results" id="gres"></div></div>`;
-}
-function summon(n){
-  const cost=n===1?300:2700; if(S.gems<cost)return; S.gems-=cost;
-  const res=[];
-  for(let i=0;i<n;i++){const r=pickRarity(CHAR_RAR,GACHA_W);const c=pick(ROSTER.filter(x=>x.r===r));const isNew=!S.owned[c.id];
-    if(isNew)S.owned[c.id]={lvl:1,stars:1,eq:{}};else S.inv.frag[c.id]=(S.inv.frag[c.id]||0)+10;res.push({c,isNew});}
-  save(); renderHud();
-  const a=$('altar'); a.classList.remove('spin'); void a.offsetWidth; a.classList.add('spin');
-  $('gres').innerHTML='';
-  setTimeout(()=>{a.classList.remove('spin');
-    $('gres').innerHTML=res.map((x,i)=>`<div class="card ${x.c.r==='mitico'?'mitico':''}" style="--rc:${RAR[x.c.r].hex};animation-delay:${i*.08}s;${['lendario','mitico'].includes(x.c.r)?'box-shadow:0 0 24px '+RAR[x.c.r].hex:''}">
-      <div class="portrait">${heroSVG(x.c)}</div><div class="nm">${x.c.n}</div><div class="meta">${rbadge(x.c.r)}</div><div class="meta">${x.isNew?'<b style="color:var(--ok)">NOVO!</b>':'+10 fragmentos'}</div></div>`).join('');
-    document.querySelectorAll('#b-gacha .btn').forEach(b=>{b.disabled=S.gems<(b.textContent.includes('×10')?2700:300);});
-  },900);
-}
-
-/* ---------- Mercado ---------- */
-function render_mercado(){
-  const items=[['Baú de equipamentos','bau_eq',4000,'gold'],['Poção de vida ×5','pocao',1200,'gold'],['Minério de bronze ×20','minerio',2500,'gold'],['Essência elemental ×5','essencia',150,'gems'],['Pergaminho de XP ×3','pergaminho',90,'gems'],['Kit do Festival','kit_evento',300,'gems']];
-  $('b-mercado').innerHTML=`<div class="note">Valores ilustrativos. Monetização (VIP, passe, pacotes) ainda em estudo.</div><div class="shop">${items.map(([n,k,p,cur],i)=>`<div class="inv"><div class="ic">${cur==='gold'?'🏺':'💎'}</div><b>${n}</b><br><button class="btn ${cur==='gold'?'gold':''}" onclick="buy(${i})">${fmt(p)} ${cur==='gold'?'dracmas':'💎'}</button></div>`).join('')}</div>`;
-  window._shop=items;
-}
-function buy(i){const [n,k,p,cur]=window._shop[i];if(S[cur]<p){toast('Recursos insuficientes');return;}S[cur]-=p;const q={pocao:5,minerio:20,essencia:5,pergaminho:3}[k]||1;S.inv[k]+=q;save();renderHud();toast('Comprado: '+n);}
-
-/* ---------- Eventos / Correio / Config ---------- */
-function render_eventos(){$('b-eventos').innerHTML=`
-  <div class="evt"><h4>Festival Panatenaico</h4><p>Vença batalhas para acumular ramos de oliveira e troque por kits exclusivos. (protótipo)</p></div>
-  <div class="evt" style="background:linear-gradient(120deg,#13294b,#3b145a)"><h4>Invocação em Destaque: Aurélios</h4><p>Personagem Mítico da categoria Lendária com chance aumentada no Oráculo.</p><br><button class="btn gold" onclick="openScreen('gacha')">Ir ao Oráculo</button></div>
-  <div class="evt" style="background:linear-gradient(120deg,#5a1010,#1a0606)"><h4>Forja do Tártaro</h4><p>Masmorra temporária com chance de equipamentos <b style="color:#f87171">Primérvos</b>.</p></div>`;}
-function render_correio(){$('b-correio').innerHTML=S.mail.map(m=>`<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read?'#777':'#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-  <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems?`<small>🎁 ${m.gems} diamantes</small>`:''}${m.gold?`<small>🎁 ${fmt(m.gold)} dracmas</small>`:''}</div>
-  ${m.read?'<span style="color:var(--txt-dim);font-size:12px">Coletado</span>':`<button class="btn gold" onclick="readMail(${m.id})">Coletar</button>`}</div>`).join('');}
-function readMail(id){const m=S.mail.find(x=>x.id===id);m.read=true;if(m.gems)S.gems+=m.gems;if(m.gold)S.gold+=m.gold;save();renderHud();render_correio();}
-function render_config(){$('b-config').innerHTML=`
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Nick</b><br><input id="nickIn" value="${S.nick}" maxlength="16" style="margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0b1424;color:var(--txt);font:inherit"> <button class="btn" onclick="S.nick=$('nickIn').value.trim()||'Arconte';save();renderHud();toast('Nick salvo')">Salvar</button></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Pré-visualizar evolução do cenário</b><br><small style="color:var(--txt-dim)">O cenário evolui com a História (independente dos personagens). Posições dos seis permanecem fixas.</small><br>
-    <button class="btn" onclick="S.chapter=1;save();closeScreens()">Sala de Treinamento (Cap. 1)</button> <button class="btn" onclick="S.chapter=Math.max(2,S.chapter);S.stage=S.chapter===2?S.stage:0;save();closeScreens()">Acrópole (Cap. 2+)</button></div>
-  <div class="inv" style="text-align:left"><b>Dados do protótipo</b><br><small style="color:var(--txt-dim)">Salvo apenas neste navegador.</small><br><button class="btn red" onclick="if(confirm('Reiniciar progresso?')){try{localStorage.removeItem(SAVE_KEY)}catch(e){};S=defaultState();save();closeScreens();}">Reiniciar progresso</button></div>`;}
-function openProfile(){modal(`<h3>${S.nick}</h3><p>Nível de conta ${S.plevel}<br>Personagens: ${Object.keys(S.owned).length}/${ROSTER.length}<br>Capítulo atual: ${S.chapter} · Fase ${S.stage}/30<br>Poder da equipe: ${fmt(S.team.reduce((a,c)=>a+(c?charPower(c):0),0))}</p><button class="btn" onclick="closeModal();openScreen('config')">Editar nick</button> <button class="btn" onclick="closeModal()">Fechar</button>`);}
-function openNotif(){const n=[];if(S.mail.some(m=>!m.read))n.push('📬 Você tem correspondência não coletada.');const a=afkAmount();if(a.gold>500)n.push(`⏳ ${fmt(a.gold)} dracmas acumuladas no AFK.`);const d=DAILY().filter(x=>(S.daily.p[x.k]||0)<x.goal).length;if(d)n.push(`📜 ${d} missão(ões) diária(s) pendente(s).`);modal(`<h3>Notificações</h3><p>${n.join('<br>')||'Nada novo por aqui.'}</p><button class="btn" onclick="closeModal()">Fechar</button>`);}
-
-/* =========================================================
-   INICIALIZAÇÃO
-   ========================================================= */
-function renderAll(){renderHeroes();renderHud();}
-load(); renderAll();
-if(innerWidth<640) toggleMissions();
-setInterval(()=>{renderAfk();},5000);
-</script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
