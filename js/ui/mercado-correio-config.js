@@ -17,7 +17,7 @@ function render_config(){ $('b-config').innerHTML = `
   <div class="inv" style="text-align:left;margin-bottom:10px"><b>Perfil</b><br><small style="color:var(--txt-dim)">Nickname, avatar, moldura, título e estatísticas.</small><br><button class="btn" onclick="openProfile()">Abrir perfil</button></div>
   <div class="inv" style="text-align:left;margin-bottom:10px"><b>Pré-visualizar evolução do cenário</b><br><small style="color:var(--txt-dim)">O cenário evolui com a História (independente dos personagens). Posições dos seis permanecem fixas.</small><br>
     <button class="btn" onclick="S.chapter=1;save();closeScreens()">Sala de Treinamento (Cap. 1)</button> <button class="btn" onclick="S.chapter=Math.max(2,S.chapter);save();closeScreens()">Acrópole (Cap. 2+)</button></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Dados do protótipo</b><br><small style="color:var(--txt-dim)">Salvo apenas neste navegador (versão de save ${S.v}).</small><br><button class="btn red" onclick="askReset()">Reiniciar progresso</button></div>
+  <div class="inv" style="text-align:left;margin-bottom:10px"><b>KLEOS — Glória dos Heróis</b> <small style="color:var(--txt-dim)">· dados do protótipo</small><br><small style="color:var(--txt-dim)">Salvo apenas neste navegador (versão de save ${S.v}).</small><br><button class="btn red" onclick="askReset()">Reiniciar progresso</button></div>
   <div class="inv" style="text-align:left"><b>Desenvolvimento</b><br><small style="color:var(--txt-dim)">Guia de tokens e componentes reutilizáveis da interface.</small><br><button class="btn" onclick="openScreen('design')">Abrir sistema visual</button></div>`; }
 /* tokens de cor gerados a partir da configuração (fonte única: RAR e ELEM) */
 function applyThemeTokens(){

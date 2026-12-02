@@ -1,6 +1,8 @@
-# Ágora dos Heróis — protótipo do RPG Gacha + AFK
+# KLEOS — Glória dos Heróis
 
-Protótipo jogável no navegador, baseado no documento de conceito v0.7 (`docs/`).
+Protótipo jogável no navegador de um RPG Gacha + AFK de mitologia grega, baseado nos documentos de conceito (`docs/`).
+
+*Kléos* (κλέος) é a palavra grega para a glória imortal que um herói conquista com seus feitos. A Ágora é a cidade-base do jogo.
 Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md).
 
 ## Como abrir
@@ -14,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File tools\testar.ps1 -Capturas  # + captura
 
 ## Como gerar o arquivo único (página publicada)
 ```
-powershell -ExecutionPolicy Bypass -File tools\build.ps1             # gera dist\agora-dos-herois.html
+powershell -ExecutionPolicy Bypass -File tools\build.ps1             # gera dist\kleos.html
 ```
 
 ## Estrutura
@@ -37,6 +39,14 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1             # gera dist
 | `js/ui/perfil.js` | Perfil do jogador: avatar, moldura, título, conquistas, estatísticas |
 | `js/main.js` | Inicialização (carregado por último) |
 | `tests/testes.js` | Testes automatizados |
-| `tools/` | Executor de testes (Chrome sem janela), build e cliente CDP |
+| `tools/` | Executor de testes (Chrome sem janela), build, cliente CDP e `astra.ps1` (ponte com o GPT-6.2-Astra) |
+| `assets/gerados/` | Imagens geradas pelo Astra (provisórias), com a origem de cada uma em `ORIGEM.md` |
+
+## Assistência do GPT-6.2-Astra
+`tools\astra.ps1` chama o Codex da extensão do ChatGPT (conta do usuário, já logada) em modo **somente leitura**: o Astra gera imagens ou responde consultas, mas não altera arquivos. O Claude revisa cada resultado antes de integrar. Consome a cota do plano ChatGPT; nenhum token fica no projeto.
+```
+powershell -ExecutionPolicy Bypass -File tools\astra.ps1 -Imagem -Nome fx\fogo.png -Pedido "..."   # imagem
+powershell -ExecutionPolicy Bypass -File tools\astra.ps1 -Pedido "..."                              # consulta
+```
 
 Os scripts são clássicos (sem build obrigatório) e compartilham o escopo global na ordem do `index.html`.

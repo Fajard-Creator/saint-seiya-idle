@@ -1,4 +1,6 @@
-# Acompanhamento do desenvolvimento — Ágora dos Heróis
+# Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
+
+> Nome do jogo: **KLEOS — Glória dos Heróis** (escolhido em 2026-12-01; antes "Ágora dos Heróis"). A Ágora continua como a cidade-base dentro do jogo. A pasta local segue `agora-dos-herois` e o save do navegador não mudou de chave, para não perder progresso.
 
 Fonte de verdade: `docs/projeto_rpg_gacha_afk_v07.pdf` (v0.7, com anexos v0.6 e v0.5). Em divergência, vale a decisão mais recente.
 Marcação usada no código e aqui: **[v0.7]** = decisão aprovada no documento; **provisório** = valor de teste, não aprovado.
