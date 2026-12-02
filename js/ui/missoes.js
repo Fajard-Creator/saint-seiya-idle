@@ -1,0 +1,88 @@
+/* ---------------- MISSÕES ---------------- */
+let mtab = 'diaria';
+const DAILY = () => {
+  const fixed = [
+    {k:'afk', t:'Coletar recompensas AFK', goal:1, go:() => openAfk(), fixed:1},
+    {k:'battle', t:'Participar de 2 batalhas', goal:2, go:() => openScreen('historia'), fixed:1},
+    {k:'challenge', t:'Concluir o desafio diário', goal:1, go:() => openScreen('historia'), fixed:1},
+  ];
+  const pool = [
+    {k:'levelup', t:'Evoluir um personagem', goal:1, go:() => openScreen('personagens')},
+    {k:'enhance', t:'Aprimorar um equipamento', goal:1, go:() => openDetail(S.team.find(Boolean))},
+  ];
+  if (S.chapter >= 2) pool.push({k:'percurso', t:'Participar do Percurso', goal:1, go:() => openScreen('percurso')});
+  const seed = [...S.daily.date].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  const vars = pool.length > 2 ? [pool[seed % 3], pool[(seed + 1) % 3]] : pool;
+  return [...fixed, ...vars];
+};
+const MILESTONES = CONFIG.missoes.marcos;
+/* coletas idempotentes: um segundo clique (ou recarga) não duplica a recompensa */
+function claimDaily(k){
+  const d = DAILY().find(x => x.k === k); if (!d || S.daily.claimed[k] || (S.daily.p[k] || 0) < d.goal) return false;
+  S.daily.claimed[k] = 1; S.gems += CONFIG.missoes.diariaGemas; gainXp(CONFIG.missoes.diariaXp); save(); return true;
+}
+function claimMain(id){ const m = mainMissions().find(x => x.id === id); if (!m || S.mainClaimed[id] || m.p < m.goal) return false; S.mainClaimed[id] = 1; giveRw(m.rw); save(); return true; }
+function claimSide(id){ const m = sideMissions().find(x => x.id === id); if (!m || S.side.claimed[id] || m.p < m.goal) return false; S.side.claimed[id] = 1; giveRw(m.rw); save(); return true; }
+function mainMissions(){
+  const list = [];
+  list.push({id:'ch' + S.chapter, t:`Capítulo ${S.chapter} · Fase ${S.stage + 1}`, sub:S.chapter === 1 ? 'Avance na campanha' : 'Os ventos da Acrópole', p:S.stage, goal:30, go:() => openScreen('historia'), rw:{gems:200}});
+  list.push({id:'lvl20', t:'Elevar um herói ao Nv 20', sub:'Desbloqueia nova aparência', p:Math.max(...Object.values(S.owned).map(o => o.lvl)), goal:20, go:() => openScreen('personagens'), rw:{gold:5000}});
+  return list;
+}
+function sideMissions(){
+  return [
+    {id:'elem', t:'Vencer 3 desafios elementais', sub:'Atividade complementar', p:S.side.elemental, goal:3, go:() => openScreen('historia'), rw:{gold:4000}},
+    {id:'epic', t:'Obter um equipamento Épico+', sub:'Abra baús ou vença fases', p:S.side.epicGot, goal:1, go:() => openScreen('inventario'), rw:{gems:80}},
+    {id:'team', t:'Montar equipe com 2 do mesmo elemento', sub:'Bônus elemental', p:Math.max(...Object.values(elemCount())), goal:2, go:() => openScreen('equipe'), rw:{gold:2500}},
+  ];
+}
+function elemCount(){ const m = {}; S.team.forEach(c => { if (c){ const e = C(c).el; m[e] = (m[e] || 0) + 1; } }); return m; }
+function rwTxt(rw){ const a = []; if (rw.gold) a.push(fmt(rw.gold) + ' dracmas'); if (rw.gems) a.push(rw.gems + ' diamantes'); if (rw.bau) a.push('Baú especial'); return a.join(' + '); }
+function giveRw(rw){ if (rw.gold) S.gold += rw.gold; if (rw.gems) S.gems += rw.gems; if (rw.bau) S.inv.bau_rec += rw.bau; }
+function setMTab(t){ mtab = t; renderMissions(); }
+function toggleMissions(){ const m = $('missions'); m.classList.toggle('collapsed'); $('mtoggle').textContent = m.classList.contains('collapsed') ? '›' : '‹'; }
+function renderMissions(){
+  document.querySelectorAll('.mtabs button').forEach(b => b.classList.toggle('on', b.dataset.t === mtab));
+  const L = $('mlist'); L.innerHTML = '';
+  const daily = DAILY();
+  const claimedCount = Object.keys(S.daily.claimed).length;
+  const dClaim = daily.some(d => (S.daily.p[d.k] || 0) >= d.goal && !S.daily.claimed[d.k]) || MILESTONES.some(m => claimedCount >= m.n && !S.daily.mclaimed[m.n]);
+  $('dotMD').classList.toggle('on', dClaim);
+  const mains = mainMissions(), sides = sideMissions();
+  $('dotMP').classList.toggle('on', mains.some(m => m.p >= m.goal && !S.mainClaimed[m.id]));
+  $('dotMS').classList.toggle('on', sides.some(m => m.p >= m.goal && !S.side.claimed[m.id]));
+  const mk = (o, done, claimed, onClaim) => {
+    const b = document.createElement('div'); b.className = 'mitem' + (claimed ? ' done' : '');
+    b.innerHTML = `<div class="t">${o.t}<small>${o.sub}</small><div class="mprog"><i style="width:${Math.min(1, o.p / o.goal) * 100}%"></i></div></div><span class="prog">${Math.min(o.p, o.goal)}/${o.goal}</span>`;
+    const btn = document.createElement('button');
+    if (claimed){ btn.className = 'go'; btn.textContent = '✓'; btn.disabled = true; }
+    else if (done){ btn.className = 'go claim'; btn.textContent = 'Coletar'; btn.onclick = e => { e.stopPropagation(); onClaim(); }; }
+    else { btn.className = 'go'; btn.textContent = 'Ir'; btn.onclick = e => { e.stopPropagation(); o.go(); }; }
+    b.appendChild(btn);
+    b.onclick = () => { if (!done) o.go(); };
+    L.appendChild(b);
+  };
+  if (mtab === 'diaria'){
+    const dg = CONFIG.missoes.diariaGemas;
+    daily.forEach(d => { const p = S.daily.p[d.k] || 0; mk({...d, p, sub:(d.fixed ? 'Fixa' : 'Variável') + ` · ${dg} 💎`}, p >= d.goal, S.daily.claimed[d.k], () => { if (claimDaily(d.k)){ toast(`+${dg} diamantes`); renderAll(); } }); });
+  } else if (mtab === 'principal'){
+    mains.forEach(m => mk({...m, sub:m.sub + ' · ' + rwTxt(m.rw)}, m.p >= m.goal, S.mainClaimed[m.id], () => { if (claimMain(m.id)){ toast('Recompensa: ' + rwTxt(m.rw)); renderAll(); } }));
+  } else {
+    sides.forEach(m => mk({...m, sub:m.sub + ' · ' + rwTxt(m.rw)}, m.p >= m.goal, S.side.claimed[m.id], () => { if (claimSide(m.id)){ toast('Recompensa: ' + rwTxt(m.rw)); renderAll(); } }));
+  }
+  const M = $('milestones');
+  if (mtab !== 'diaria'){ M.style.display = 'none'; return; }
+  M.style.display = '';
+  const total = daily.length;
+  M.innerHTML = `<div class="ms-h">Coletadas hoje: <b>${claimedCount}/${total}</b></div>
+    <div class="mbar"><i style="width:${claimedCount / total * 100}%"></i>${MILESTONES.map(m => {
+      const ready = claimedCount >= m.n && !S.daily.mclaimed[m.n], got = S.daily.mclaimed[m.n];
+      return `<button class="chest ${ready ? 'ready' : ''} ${got ? 'got' : ''}" style="left:${m.n / total * 100}%" title="${rwTxt(m.rw)}" onclick="claimMile(${m.n})">
+        <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="${m.n === 5 ? '#b51f2a' : '#a8702f'}" stroke="#2a1608"/><path d="M3 9a9 5 0 0 1 18 0" fill="${m.n === 5 ? '#e0505a' : '#d69a52'}" stroke="#2a1608"/><rect x="10" y="11" width="4" height="4" fill="#f7dd8a"/></svg><em>${m.n}</em></button>`; }).join('')}</div>`;
+}
+function claimMile(n){
+  const claimedCount = Object.keys(S.daily.claimed).length, m = MILESTONES.find(x => x.n === n);
+  if (S.daily.mclaimed[n]){ toast('Já coletado.'); return; }
+  if (claimedCount < n){ toast(`Colete ${n} missões diárias para abrir. Recompensa: ${rwTxt(m.rw)}`); return; }
+  S.daily.mclaimed[n] = 1; giveRw(m.rw); toast((n === 5 ? '🏆 Baú especial! ' : '') + rwTxt(m.rw)); save(); renderAll();
+}

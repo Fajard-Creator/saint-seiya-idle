@@ -1,0 +1,29 @@
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1e4 ? (n/1e3).toFixed(1) + 'K' : Math.floor(n).toLocaleString('pt-BR');
+const C = id => ROSTER.find(c => c.id === id);
+function itemById(id){ return S.storage.find(i => i.id === id); }
+function itemPower(it){ return Math.round(it.base * (1 + it.lvl * 0.12)); }
+function equippedBy(itemId){ for (const cid in S.owned){ for (const sl in S.owned[cid].eq){ if (S.owned[cid].eq[sl] === itemId) return cid; } } return null; }
+function tier(cid){ const l = S.owned[cid]?.lvl || 0; return l >= 30 ? 2 : l >= 20 ? 1 : 0; }
+/* ---- regras de progressão (fonte única) ---- */
+function levelCapOf(o){ const P = CONFIG.progressao; return Math.min(P.nivelMax, Math.max(P.capInicial, (o.capOpen || 0) + P.passoCap)); }
+const canLevel = o => o.lvl < levelCapOf(o);
+/* [v0.7] o Capítulo 1 concluído libera o Percurso nível 1; cada capítulo seguinte libera o nível correspondente */
+function percursoMaxLevel(){ const n = Math.max(0, S.chapter - 1); return n >= 1 ? n : (CONFIG.dev.percursoTeste ? 1 : 0); }
+const percursoLiberadoDeVerdade = () => S.chapter - 1 >= 1;
+/* conclusão de fase da História: só estado, sem tela (usado pelo resultado da batalha e pelos testes) */
+function applyStageClear(n, stars){
+  const key = S.chapter + '-' + n, out = {chapterDone:false};
+  S.stars[key] = Math.max(S.stars[key] || 0, stars);
+  if (n === S.stage + 1){ S.stage++; if (S.stage >= 30){ S.chapter++; S.stage = 0; out.chapterDone = true; } }
+  return out;
+}
+function addDaily(k, n = 1){ S.daily.p[k] = (S.daily.p[k] || 0) + n; }
+/* nunca devolve uma raridade de peso 0 (antes, um sorteio exatamente 0 podia cair nela) */
+function pickRarity(list, weights){ let t = weights.reduce((a,b)=>a+b, 0), x = Math.random()*t, last = list[0];
+  for (let i=0;i<list.length;i++){ if (!(weights[i] > 0)) continue; last = list[i]; x -= weights[i]; if (x <= 0) return list[i]; } return last; }
+function seeded(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }

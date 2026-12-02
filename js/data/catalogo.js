@@ -1,0 +1,104 @@
+/* =========================================================
+   DADOS-BASE (protótipo — valores ilustrativos, não definitivos)
+   ========================================================= */
+const RAR = {
+  comum:{n:'Comum',c:'var(--r-comum)',hex:'#d8d8d8',m:1},
+  incomum:{n:'Incomum',c:'var(--r-incomum)',hex:'#4cbf5a',m:1.4},
+  raro:{n:'Raro',c:'var(--r-raro)',hex:'#3b82f6',m:2},
+  epico:{n:'Épico',c:'var(--r-epico)',hex:'#a855f7',m:3},
+  lendario:{n:'Lendário',c:'var(--r-lendario)',hex:'#f59e0b',m:4.5},
+  mitico:{n:'Mítico',c:'#fff',hex:'#ffffff',m:6},
+  primevo:{n:'Primevo',c:'var(--r-primevo)',hex:'#dc2626',m:6.5},
+};
+const CHAR_RAR = ['comum','incomum','raro','epico','lendario','mitico'];
+const EQ_RAR = ['comum','incomum','raro','epico','lendario','primevo'];
+const ELEM = {
+  fogo:{n:'Fogo',c:'#e2531d'}, agua:{n:'Água',c:'#2f8fd8'}, gelo:{n:'Gelo',c:'#7fd6ee'},
+  natureza:{n:'Natureza',c:'#4c9b3c'}, terra:{n:'Terra',c:'#9a6b3c'}, metal:{n:'Metal',c:'#9aa3ad'},
+  luz:{n:'Luz',c:'#f2d46a'}, sombra:{n:'Sombra',c:'#6a44a8'}
+};
+const CLASSES = {tanque:'Tanque',guerreiro:'Guerreiro',assassino:'Assassino',arqueiro:'Arqueiro',mago:'Mago',curandeiro:'Curandeiro'};
+const ROSTER = [
+  {id:'leandros', n:'Leandros', cls:'tanque', el:'terra', r:'epico', hair:'#3b2a1a', skin:'#d9a878'},
+  {id:'kallias', n:'Kallias', cls:'guerreiro', el:'fogo', r:'raro', hair:'#1e140c', skin:'#c99568'},
+  {id:'ianthe', n:'Ianthe', cls:'curandeiro', el:'agua', r:'raro', hair:'#7a4a22', skin:'#f0c9a0'},
+  {id:'myron', n:'Myron', cls:'arqueiro', el:'natureza', r:'incomum', hair:'#4a3218', skin:'#d6a37a'},
+  {id:'phaedra', n:'Phaedra', cls:'assassino', el:'sombra', r:'lendario', hair:'#0e0b16', skin:'#e6bfa0'},
+  {id:'theron', n:'Theron', cls:'mago', el:'gelo', r:'epico', hair:'#cfd8e0', skin:'#e8c4a2'},
+  {id:'damon', n:'Damon', cls:'guerreiro', el:'metal', r:'comum', hair:'#2a2a2a', skin:'#c89060'},
+  {id:'eudora', n:'Eudora', cls:'mago', el:'fogo', r:'incomum', hair:'#a23a1a', skin:'#f2cfae'},
+  {id:'nikias', n:'Nikias', cls:'tanque', el:'metal', r:'raro', hair:'#5a4630', skin:'#b98258'},
+  {id:'chloris', n:'Chloris', cls:'curandeiro', el:'natureza', r:'epico', hair:'#d8b25a', skin:'#f3d4b4'},
+  {id:'lykos', n:'Lykos', cls:'assassino', el:'gelo', r:'raro', hair:'#e8eef2', skin:'#d8b090'},
+  {id:'thalassa', n:'Thalassa', cls:'arqueiro', el:'agua', r:'lendario', hair:'#1b3a5a', skin:'#e7c19c'},
+  {id:'helion', n:'Hélion', cls:'guerreiro', el:'luz', r:'lendario', hair:'#f2d27a', skin:'#f2cfae'},
+  {id:'erebos', n:'Érebo', cls:'mago', el:'sombra', r:'epico', hair:'#120d1a', skin:'#c7a088'},
+  {id:'aurelios', n:'Aurélios', cls:'guerreiro', el:'luz', r:'mitico', hair:'#fff2c0', skin:'#f4d6b8', cat:'lendaria'},
+  {id:'nyxara', n:'Nyxara', cls:'mago', el:'sombra', r:'mitico', hair:'#1a0f2e', skin:'#e0b9a0', cat:'lendaria'},
+  {id:'hades', n:'Hades', cls:'guerreiro', el:'sombra', r:'mitico', hair:'#120d1c', skin:'#efe4ec', cat:'lendaria', art:'hades',
+   skill:'Julgamento do Submundo', title:'Senhor do Submundo',
+   /* texto provisório: a identidade narrativa definitiva ainda não foi aprovada */
+   lore:'Rei do mundo dos mortos. Veste a Regalia do Eclipse Eterno, empunha a Lâmina do Último Eclipse e comanda as almas que atravessam o Estige. Seu cão de três cabeças, Cérbero, guarda os portões.'},
+];
+const SLOTS = [
+  {id:'arma',n:'Arma'},{id:'elmo',n:'Elmo'},{id:'peitoral',n:'Peitoral'},
+  {id:'grevas',n:'Grevas'},{id:'anel',n:'Anel'},{id:'amuleto',n:'Amuleto'}
+];
+const EQ_NAMES = {
+  arma:['Xiphos','Kopis','Dory','Lança de Hoplita','Machado Lábris'],
+  elmo:['Elmo Coríntio','Elmo Ático','Elmo da Coruja','Elmo de Crina'],
+  peitoral:['Linotórax','Couraça de Bronze','Couraça Muscular','Égide de Couro'],
+  grevas:['Cnêmides','Grevas de Bronze','Grevas do Corredor'],
+  anel:['Anel de Hélio','Anel do Oráculo','Anel de Ônix','Anel da Maré'],
+  amuleto:['Amuleto da Coruja','Pingente de Louro','Olho de Argos','Medalhão do Labirinto']
+};
+const PRIMEVO_NAMES = {arma:'Lâmina do Primeiro Fogo',elmo:'Coroa do Abismo Ancestral',peitoral:'Couraça do Titã Caído',grevas:'Grevas do Tártaro',anel:'Anel do Juramento Rubro',amuleto:'Coração de Magma Primevo'};
+
+/* Linhas: cada classe luta na sua linha */
+const ROW_NAME = {tras:'Trás', meio:'Meio', frente:'Frente'};
+const ROW_ORDER = ['tras','meio','frente'];
+const CLASS_ROW = {tanque:'frente', guerreiro:'frente', arqueiro:'meio', mago:'meio', assassino:'tras', curandeiro:'tras'};
+/* Formações: mudam quantas vagas cada linha tem e dão bônus (valores provisórios) */
+const FORMATIONS = [
+  {id:'equilibrio', n:'Equilíbrio de Atena', tipo:'Equilibrada', rows:{tras:2, meio:2, frente:2}, lvl:1,
+   bonus:[{row:'all', hp:.05, atk:.05}], desc:'+5% vida e +5% ataque para todos'},
+  {id:'falange', n:'Falange Hoplita', tipo:'Defensiva', rows:{tras:1, meio:2, frente:3}, lvl:5,
+   bonus:[{row:'frente', def:.20}, {row:'all', hp:.06}], desc:'+20% defesa na frente · +6% vida para todos'},
+  {id:'arco', n:'Arco de Ártemis', tipo:'Ofensiva', rows:{tras:1, meio:3, frente:2}, lvl:10,
+   bonus:[{row:'meio', atk:.15, spd:.06}], desc:'+15% ataque e +6% velocidade no meio'},
+  {id:'nix', n:'Lâminas de Nix', tipo:'Ofensiva', rows:{tras:3, meio:1, frente:2}, lvl:15,
+   bonus:[{row:'tras', crit:.12, spd:.10}], desc:'+12% crítico e +10% velocidade atrás'},
+  {id:'tebas', n:'Muralha de Tebas', tipo:'Defensiva', rows:{tras:2, meio:1, frente:3}, lvl:20,
+   bonus:[{row:'all', def:.12}, {row:'tras', hp:.15}], desc:'+12% defesa para todos · +15% vida atrás'},
+];
+const formById = id => FORMATIONS.find(f => f.id === id) || FORMATIONS[0];
+const curForm = () => formById(S.formation);
+function formSlots(f){ const out = []; ROW_ORDER.forEach(r => { for (let i = 0; i < f.rows[r]; i++) out.push(r); }); return out; }
+const slotRow = i => formSlots(curForm())[i];
+function slotPlace(slots, i){ const r = slots[i], same = []; slots.forEach((x, j) => { if (x === r) same.push(j); }); return {r, k:same.indexOf(i), n:same.length}; }
+/* Posições fixas no lobby, derivadas da formação */
+const LOBBY_X = {tras:{1:[56], 2:[49,64], 3:[43,56,69]}, meio:{1:[56], 2:[30,82], 3:[27,49,85]}, frente:{1:[56], 2:[38,74], 3:[34,58,79]}};
+const LOBBY_Y = {tras:58, meio:72, frente:88};
+function lobbyPos(i){
+  const f = curForm(), p = slotPlace(formSlots(f), i);
+  const x = p.r === 'meio' && p.n === 1 && f.rows.tras === 3 ? 26 : LOBBY_X[p.r][p.n][p.k];
+  return {r:p.r, x, y:LOBBY_Y[p.r] + (p.n === 3 && p.k === 1 ? 2 : 0)};
+}
+
+/* Inimigos (mitologia grega — domínio público) */
+const ENEMIES = {
+  esqueleto:{n:'Espartoi',el:'sombra',kind:'melee',art:'esqueleto',hp:.85,atk:1,def:1,spd:96},
+  harpia:{n:'Harpia',el:'natureza',kind:'flyer',art:'harpia',hp:.7,atk:1.05,def:.8,spd:118},
+  satiro:{n:'Sátiro Selvagem',el:'fogo',kind:'melee',art:'satiro',hp:1.05,atk:.95,def:.9,spd:102},
+  hoplita:{n:'Hoplita Corrompido',el:'metal',kind:'melee',art:'humano',hp:1.25,atk:.8,def:1.4,spd:88,
+    look:{cls:'tanque',el:'metal',hair:'#222',skin:'#8d93a0',corrupted:true,r:'comum'}},
+  sacerdote:{n:'Sacerdote do Abismo',el:'gelo',kind:'ranged',art:'humano',hp:.75,atk:1.15,def:.8,spd:106,
+    look:{cls:'mago',el:'gelo',hair:'#1a1a2a',skin:'#9aa3b5',corrupted:true,r:'comum'}},
+  lamina:{n:'Lâmina do Erebo',el:'sombra',kind:'flyer',art:'humano',hp:.75,atk:1.2,def:.8,spd:122,
+    look:{cls:'assassino',el:'sombra',hair:'#111',skin:'#9a8f9e',corrupted:true,r:'comum'}},
+  ciclope:{n:'Ciclope Ancião',el:'terra',kind:'melee',art:'ciclope',hp:4.5,atk:1.5,def:1.3,spd:84,boss:true},
+};
+const ENEMY_POOLS = {
+  1:['esqueleto','satiro','harpia','hoplita','esqueleto'],
+  2:['harpia','sacerdote','lamina','hoplita','satiro'],
+};

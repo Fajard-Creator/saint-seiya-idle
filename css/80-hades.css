@@ -1,0 +1,12 @@
+/* ================= HADES ================= */
+.wisp{animation:wisp 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wisp{0%,100%{transform:translateY(0) scale(1);opacity:1}50%{transform:translateY(-5px) scale(1.12);opacity:.65}}
+.d-hero>*{flex-shrink:0}
+.lore{width:100%;text-align:left;font-size:12.5px;line-height:1.45;color:#d8cfe8;background:linear-gradient(90deg,rgba(90,42,154,.28),rgba(0,0,0,.2));border-left:3px solid #9a5cff;border-radius:0 8px 8px 0;padding:8px 10px;margin:10px 0 8px}
+.lore b{display:block;font-family:var(--serif);color:#d2adff;letter-spacing:.08em;margin-bottom:2px}
+.hd-intro{text-align:center}
+.hd-intro .hd-art{height:300px;display:flex;justify-content:center;margin:-6px 0 4px;filter:drop-shadow(0 0 24px rgba(154,92,255,.55))}
+.hd-intro .hd-art svg{height:100%}
+.hd-intro h3{font-size:30px;margin:2px 0 4px;background:linear-gradient(#f1e6ff,#9a5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd-intro p{font-size:13px;color:var(--txt-dim);line-height:1.45}
+@media (prefers-reduced-motion:reduce){ .wisp{animation:none} }

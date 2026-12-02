@@ -1,0 +1,211 @@
+/* =========================================================
+   APRESENTAÇÃO DA BATALHA
+   ========================================================= */
+function openBattle(o){
+  if (BT) BT.cancel = true;
+  const b = newBattle(o);
+  BT = b;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  const scr = $('s-batalha'); scr.classList.add('on');
+  scr.classList.toggle('afk', o.mode === 'afk');
+  $('bfBg').className = 'bf-bg ch' + Math.min(2, o.chapter);
+  $('bTitle').innerHTML = o.title;
+  $('bBonus').innerHTML = `<span class="bon">⛨ ${curForm().n}</span>` + (bonusText(teamBonus(S.team)) || '<span class="bon">Sem bônus elemental</span>');
+  $('bResult').classList.remove('on');
+  $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
+  $('bSpeed').textContent = b.speed + 'x';
+  buildField(b); buildCards(b); renderTurnbar(b);
+  if (o.mode === 'afk') renderAfkPanel();
+  intro(b).then(() => battleLoop(b));
+  return b;
+}
+async function intro(b){
+  const el = $('bIntro');
+  el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>' : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  try { await sleep(b, 1100); } catch(e){}
+}
+function closeBattle(){
+  if (BT){ BT.cancel = true; BT = null; }
+  $('s-batalha').classList.remove('on');
+}
+function zOf(u){ return Math.round(u.py); }
+function unitHTML(u){
+  return `<div class="u-plat"></div><div class="u-body">${unitSVG(u)}</div>
+    <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
+}
+function placeUnit(b, u){
+  const x = u.side === 'hero' ? u.px : 100 - u.px;
+  const d = document.createElement('div');
+  d.className = `unit side-${u.side}${u.boss ? ' boss' : ''}`;
+  d.style.left = x + '%'; d.style.top = u.py + '%'; d.style.zIndex = zOf(u);
+  d.style.setProperty('--ec', ELEM[u.elem].c);
+  d.innerHTML = unitHTML(u);
+  u.dom = d; u.bd = d.querySelector('.u-body');
+  $('field').appendChild(d);
+  refresh(b, u);
+  return d;
+}
+function buildField(b){
+  const f = $('field'); f.querySelectorAll('.unit').forEach(n => n.remove()); $('fxl').innerHTML = '';
+  b.heroes.forEach(u => placeUnit(b, u));
+  b.enemies.forEach(u => placeUnit(b, u));
+}
+function spawnEnemies(b){
+  $('field').querySelectorAll('.unit.side-enemy').forEach(n => n.remove());
+  b.enemies.forEach((u,i) => { const d = placeUnit(b, u); d.animate([{opacity:0, transform:'translate(-50%,-100%) translateX(120px)'},{opacity:1, transform:'translate(-50%,-100%)'}], {duration:500, delay:i*70, easing:'ease-out', fill:'backwards'}); });
+  renderTurnbar(b);
+}
+function buildCards(b){
+  const box = $('bCards'); box.innerHTML = '';
+  const ro = {frente:0, meio:1, tras:2};
+  [...b.heroes].sort((x,y) => ro[x.row] - ro[y.row] || x.pos - y.pos).forEach(u => {
+    const c = document.createElement('button');
+    c.className = 'bcard'; c.style.setProperty('--ec', ELEM[u.elem].c);
+    c.innerHTML = `<div class="bc-face">${unitSVG(u, true)}</div><div class="bc-info"><b>${u.name}</b><div class="bc-hp"><i></i></div><div class="bc-en"><i></i></div><small>${heroSkill(u.cid)}</small></div>`;
+    c.onclick = () => {
+      if (!b.over && u.alive && u.energy >= 100 && !b.queue.includes(u)){ b.queue.push(u); c.classList.add('queued'); }
+    };
+    u.card = c; box.appendChild(c); refresh(b, u);
+  });
+}
+function refresh(b, u){
+  if (b.fast || !u.dom) return;
+  const pct = Math.max(0, u.hp / u.maxHp * 100);
+  u.dom.querySelector('.u-hp i').style.width = pct + '%';
+  u.dom.querySelector('.u-hp s').style.width = Math.min(100, u.shield / u.maxHp * 100) + '%';
+  u.dom.querySelector('.u-en i').style.width = u.energy + '%';
+  u.dom.classList.toggle('full', u.energy >= 100);
+  u.dom.classList.toggle('shielded', u.shield > 0);
+  u.dom.classList.toggle('taunt', has(u,'provocar'));
+  u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}</span>`).join('');
+  if (u.card){
+    u.card.querySelector('.bc-hp i').style.width = pct + '%';
+    u.card.querySelector('.bc-en i').style.width = u.energy + '%';
+    u.card.classList.toggle('ready', u.alive && u.energy >= 100);
+    u.card.classList.toggle('dead', !u.alive);
+    if (u.energy < 100) u.card.classList.remove('queued');
+  }
+}
+function renderTurnbar(b){
+  const tb = $('turnbar'); if (!tb) return;
+  tb.innerHTML = previewOrder(b, 8).map((u,i) => `<div class="tb-i tb-${u.side}${i === 0 ? ' now' : ''}">${unitSVG(u, true)}</div>`).join('');
+}
+
+/* ---------- efeitos ---------- */
+function anim(b, el, kf, ms, easing = 'ease', extra = {}){ return el.animate(kf, Object.assign({duration:ms / b.speed, easing, fill:'forwards'}, extra)); }
+function center(b, u){
+  const r = u.bd.getBoundingClientRect(), f = $('field').getBoundingClientRect();
+  return {x:r.left - f.left + r.width / 2, y:r.top - f.top + r.height * .5, w:r.width, h:r.height};
+}
+function fxEl(cls, x, y, html = ''){
+  const d = document.createElement('div'); d.className = 'fx-i ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html;
+  $('fxl').appendChild(d); return d;
+}
+async function lunge(b, u, t, onHit, big, blink){
+  if (b.fast){ onHit(); return; }
+  const a = center(b, u), z = center(b, t), dir = u.side === 'hero' ? 1 : -1;
+  const dx = z.x - a.x - dir * z.w * .55, dy = z.y - a.y;
+  u.dom.style.zIndex = 500;
+  let a1;
+  if (blink){
+    u.bd.style.opacity = 0; fxBurst(b, a, ELEM[u.elem].c, 70);
+    a1 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`}], 60);
+    await a1.finished; u.bd.style.opacity = 1; fxBurst(b, {x:a.x + dx, y:a.y + dy}, ELEM[u.elem].c, 70);
+  } else {
+    a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
+    await a1.finished;
+  }
+  onHit(); fxSlash(b, t, ELEM[u.elem].c, big);
+  await sleep(b, big ? 300 : 180);
+  const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
+  await a2.finished; a1.cancel(); a2.cancel();
+  u.dom.style.zIndex = zOf(u);
+}
+async function shoot(b, u, t, type, onHit){
+  if (b.fast){ onHit(); return; }
+  const a = center(b, u), z = center(b, t);
+  const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -8 : 8}px)`}, {transform:'none'}], 220);
+  await projectile(b, u, a, z, type);
+  onHit();
+  if (type !== 'arrow') fxBurst(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
+  await sleep(b, 160); rec.cancel();
+}
+async function projectile(b, u, a, z, type){
+  const ec = type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c;
+  const ang = Math.atan2(z.y - a.y, z.x - a.x) * 180 / Math.PI;
+  const p = fxEl('proj ' + type, a.x, a.y - (type === 'arrow' ? 10 : 30));
+  p.style.setProperty('--ec', ec);
+  if (type === 'arrow') p.style.transform = `rotate(${ang}deg)`;
+  const dx = z.x - a.x, dy = z.y - a.y + (type === 'arrow' ? 10 : 30);
+  const tr = type === 'arrow' ? r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 40}px) rotate(${ang - 18 + r * 36}deg)` : r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 25}px)`;
+  const an = anim(b, p, [0, .25, .5, .75, 1].map(r => ({transform:tr(r)})), type === 'arrow' ? 300 : 380, 'linear');
+  await an.finished; p.remove();
+}
+async function volley(b, u, foes, type, onHit){
+  if (b.fast){ foes.forEach(onHit); return; }
+  const a = center(b, u);
+  await Promise.all(foes.map((t,i) => new Promise(r => setTimeout(r, i * 70 / b.speed)).then(() => projectile(b, u, a, center(b, t), type)).then(() => { onHit(t); if (type !== 'arrow') fxBurst(b, center(b, t), ELEM[u.elem].c, 100); })));
+  await sleep(b, 250);
+}
+function fxNum(b, u, txt, cls, color){
+  const z = center(b, u);
+  const d = fxEl('num ' + cls, z.x + (Math.random() * 30 - 15), z.y - z.h * .25, txt);
+  if (color) d.style.color = color;
+  anim(b, d, [{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-22px) scale(1.15)', opacity:1, offset:.18}, {transform:'translate(-50%,-60px) scale(1)', opacity:0}], cls.startsWith('crit') ? 1200 : 1000, 'ease-out').finished.then(() => d.remove());
+}
+function fxFlash(b, u){
+  anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translateX(0)'}, {transform:`translateX(${u.side === 'hero' ? -7 : 7}px)`, offset:.3}, {filter:'none', transform:'translateX(0)'}], 260).finished.then(a => a.cancel && a.cancel());
+}
+function fxSlash(b, t, color, big){
+  const z = center(b, t);
+  const s = fxEl('slash', z.x, z.y, `<svg viewBox="-50 -50 100 100"><path d="M-42 26 Q-6 -40 44 -26" stroke="${color}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/><path d="M-42 26 Q-6 -40 44 -26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`);
+  const r = Math.random() * 60 - 30, sc = big ? 1.8 : 1.1;
+  anim(b, s, [{transform:`translate(-50%,-50%) rotate(${r}deg) scale(${sc * .4})`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r + 25}deg) scale(${sc})`, opacity:0}], 320, 'ease-out').finished.then(() => s.remove());
+  if (big) fxBurst(b, z, color, 160);
+}
+function fxBurst(b, z, color, size){
+  const s = fxEl('burst', z.x, z.y); s.style.setProperty('--ec', color); s.style.width = s.style.height = size + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.2)', opacity:1}, {transform:'translate(-50%,-50%) scale(1.2)', opacity:0}], 420, 'ease-out').finished.then(() => s.remove());
+}
+function fxHeal(b, u){
+  const z = center(b, u);
+  for (let i = 0; i < 6; i++){
+    const s = fxEl('spark', z.x + (Math.random() * 50 - 25), z.y + Math.random() * 30, '+');
+    anim(b, s, [{transform:'translateY(0)', opacity:1}, {transform:'translateY(-50px)', opacity:0}], 700 + i * 60, 'ease-out', {delay:i * 40}).finished.then(() => s.remove());
+  }
+}
+function fxDeath(b, u){
+  u.dom.classList.add('dead');
+  fxBurst(b, center(b, u), '#222', 120);
+}
+function fxWave(b, side, color){
+  const f = $('field').getBoundingClientRect();
+  const w = fxEl('wave', side === 'enemy' ? f.width * .78 : f.width * .22, f.height * .62); w.style.setProperty('--ec', color);
+  anim(b, w, [{transform:'translate(-50%,-50%) scale(.2)', opacity:.9}, {transform:'translate(-50%,-50%) scale(1)', opacity:.8, offset:.5}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 800, 'ease-out').finished.then(() => w.remove());
+}
+function fxQuake(b){ anim(b, $('field'), [0,1,2,3,4,5,6].map(i => ({transform:`translate(${i % 2 ? 8 : -8}px,${i % 3 ? 4 : -4}px)`})).concat([{transform:'none'}]), 500).finished.then(a => a.cancel && a.cancel()); }
+async function cutIn(b, u, skill){
+  if (b.fast) return;
+  const el = $('cutin');
+  el.className = 'cutin ci-' + u.side;
+  el.style.setProperty('--ec', ELEM[u.elem].c);
+  el.innerHTML = `<div class="ci-band"></div><div class="ci-art">${unitSVG(u)}</div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;
+  void el.offsetWidth; el.classList.add('on');
+  await sleep(b, 900);
+  el.classList.remove('on');
+}
+
+/* ---------- controles ---------- */
+function toggleAuto(){ if (!BT) return; BT.auto = !BT.auto; S.settings.auto = BT.auto; save(); $('bAuto').classList.toggle('on', BT.auto); }
+function cycleSpeed(){ if (!BT) return; BT.speed = BT.speed >= 3 ? 1 : BT.speed + 1; S.settings.speed = BT.speed; save(); $('bSpeed').textContent = BT.speed + 'x'; }
+function exitBattle(){
+  if (!BT) return;
+  if (BT.mode === 'story' && !BT.over){
+    BT.paused = true;
+    modal(`<h3>Abandonar batalha?</h3><p>O progresso desta luta será perdido.</p><div class="row"><button class="btn red" onclick="closeModal();closeBattle();openScreen(BT_RETURN||'historia')">Abandonar</button><button class="btn" onclick="closeModal();BT.paused=false">Continuar lutando</button></div>`);
+    return;
+  }
+  closeBattle(); BT_RETURN === 'lobby' ? closeScreens() : openScreen(BT_RETURN || 'historia');
+}
+let BT_RETURN = 'historia';

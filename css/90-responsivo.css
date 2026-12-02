@@ -1,0 +1,33 @@
+/* ================= RESPONSIVO ================= */
+@media (max-width:900px){
+  .detail{grid-template-columns:1fr;height:auto}
+  .d-hero .big{height:210px}
+  .missions{width:226px}
+  .res{min-width:92px}
+  .pname{font-size:13px}.xpbar{width:90px}
+  .power{display:none}
+  .bcard{width:auto;flex:1;min-width:0}.bc-info small{display:none}
+  .b-title{min-width:0;font-size:12px}
+  .tb-i{width:30px;height:30px}.tb-i.now{width:40px;height:40px}
+}
+@media (max-width:640px){
+  .top{flex-wrap:wrap}
+  .resources{order:3;width:100%;justify-content:flex-start}
+  .res{min-width:0;padding-left:6px}
+  .btn-events{font-size:11px;padding:4px 8px}
+  .missions{top:134px;width:min(240px,76vw)}
+  .side-right{top:134px}
+  .pill-btn{padding:4px}.pill-btn>div:not(.ib){display:none}
+  .navb{width:60px}.navb .med{width:44px;height:44px}.navb.main .med{width:52px;height:52px}.navb svg{width:24px;height:24px}.navb span{font-size:8px;letter-spacing:0}
+  .hero{width:clamp(60px,16vw,96px)}.hero.back{width:clamp(52px,13vw,80px)}
+  .hero .tag{font-size:9px}
+  .b-top{flex-wrap:wrap}.turnbar{order:3;width:100%;flex:none}
+  .b-bonus{top:104px}
+  .field{top:16%;bottom:96px}
+  .unit{min-width:48px;width:15vw}
+  .unit.boss{width:22vw}
+  .u-name{display:none}
+  .bc-face{width:34px;height:34px}.bcard{padding:4px;gap:4px}.bc-info b{font-size:10px}
+  .afk-panel{left:8px;right:8px;width:auto;top:auto;bottom:86px;padding:8px}
+  .ci-txt{left:30%}
+}

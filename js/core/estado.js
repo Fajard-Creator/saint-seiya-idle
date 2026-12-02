@@ -1,0 +1,124 @@
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const SAVE_KEY = 'agora-herois-v07';   /* chave mantida para não perder saves existentes */
+const SAVE_VERSION = 4;
+/* v0.9: estruturas de estrelas/cópias, cartas, bilhetes, pontos, pity, benefícios diários e Provação.
+   Só acrescenta o que falta; nada existente é apagado (fragmentos antigos continuam valendo). */
+function prepararV09(s){
+  const I = ECO.inicial;
+  Object.values(s.owned || {}).forEach(o => { if (!o.stars) o.stars = 1; if (o.copias == null) o.copias = 0; if (!Array.isArray(o.cartas)) o.cartas = [null, null, null, null, null]; });
+  s.inv = s.inv || {}; s.inv.frag = s.inv.frag || {};
+  [['bilhetePers', I.bilhetePers], ['bilheteCarta', I.bilheteCarta], ['fragAleat', I.fragAleat], ['bauFrag', I.bauFrag], ['seletorFrag', I.seletorFrag]].forEach(([k, v]) => { if (s.inv[k] == null) s.inv[k] = v; });
+  if (!Array.isArray(s.cartas)) s.cartas = I.cartas.map(id => novaCarta(id));
+  s.pontos = s.pontos || {personagem:0, carta:0}; s.pity = s.pity || {}; s.bannerDia = s.bannerDia || {};
+  s.historicoInv = s.historicoInv || []; s.relogio = s.relogio || {ult:0}; s.transacoes = s.transacoes || {};
+  return s;
+}
+/* migrações: MIGRATIONS[n] leva um save da versão n para n+1 */
+const MIGRATIONS = {
+  1: s => { /* v1 → v2: grafia Primevo [v0.7] e versão registrada */
+    (s.storage || []).forEach(it => { if (it.r === 'primervo') it.r = 'primevo'; });
+    return s; },
+  2: s => { /* v2 → v3: perfil do jogador (avatar, moldura, título, conquistas) */
+    if (!s.perfil) s.perfil = perfilPadrao(s);
+    return s; },
+  3: s => prepararV09(s), /* v3 → v4: sistemas da v0.9 */
+};
+function migrateSave(s){
+  let v = s.v || 1;
+  while (v < SAVE_VERSION){ const m = MIGRATIONS[v]; if (m) s = m(s) || s; v++; }
+  s.v = SAVE_VERSION; return s;
+}
+/* validação de consistência dos dados (usada pelos testes e no boot em modo dev) */
+function validateData(){
+  const err = [];
+  ROSTER.forEach(c => {
+    if (!CLASSES[c.cls]) err.push(`${c.id}: classe inválida`);
+    if (!ELEM[c.el]) err.push(`${c.id}: elemento inválido`);
+    if (!CHAR_RAR.includes(c.r)) err.push(`${c.id}: raridade inválida`);
+    if (c.r === 'mitico' && !isLendaria(c)) err.push(`${c.id}: Mítico só para a categoria Lendária [v0.6]`);
+    if (isLendaria(c) && c.r !== 'mitico') err.push(`${c.id}: categoria Lendária deveria ser Mítico`);
+    if (c.cat && !CATEGORIAS[c.cat]) err.push(`${c.id}: categoria desconhecida`);
+  });
+  if (EQ_RAR.includes('mitico')) err.push('equipamento não pode ser Mítico [v0.6]');
+  if (!EQ_RAR.includes('primevo')) err.push('falta a raridade Primevo [v0.7]');
+  FORMATIONS.forEach(f => { const n = f.rows.tras + f.rows.meio + f.rows.frente; if (n !== 6) err.push(`formação ${f.id} tem ${n} vagas`); });
+  if (new Set(ROSTER.map(c => c.id)).size !== ROSTER.length) err.push('ids de personagem duplicados');
+  return err;
+}
+const today = () => new Date().toISOString().slice(0,10);
+let uid = 1;
+function newItem(slot, rarity, lvl = 0){
+  const name = rarity === 'primevo' ? PRIMEVO_NAMES[slot] : pick(EQ_NAMES[slot]);
+  return {id:'i' + Date.now().toString(36) + (uid++), slot, r:rarity, name, lvl, base:Math.round((20 + Math.random() * 10) * RAR[rarity].m)};
+}
+function freshDaily(){ return {date:today(), p:{afk:0,battle:0,challenge:0,levelup:0,enhance:0}, claimed:{}, mclaimed:{}}; }
+function defaultState(){
+  const s = {
+    v:SAVE_VERSION, nick:'Arconte', plevel:12, pxp:340,
+    gold:18500, gems:3200,
+    owned:{}, team:['phaedra','ianthe','myron','theron','leandros','hades'], formation:'equilibrio', showHades:true,
+    stage:26, chapter:1, stars:{},
+    storage:[], inv:{bau_eq:2,bau_rec:1,frag:{},kit_evento:1,pocao:5,elixir:2,minerio:40,essencia:12,pergaminho:3},
+    lastAfk:Date.now() - 2.5 * 3600e3,
+    daily:freshDaily(),
+    side:{elemental:0,epicGot:0,claimed:{}},
+    mainClaimed:{},
+    settings:{auto:true, speed:1},
+    mail:[{id:1,from:'Conselho da Ágora',t:'Bem-vindo, Arconte!',body:'Uma oferenda para começar sua jornada.',gems:300,read:false},
+          {id:2,from:'Oráculo',t:'Manutenção concluída',body:'Agradecemos a paciência.',gold:2000,read:false}],
+  };
+  ['leandros','kallias','ianthe','myron','phaedra','theron','damon','eudora','nikias'].forEach((id,i)=>{
+    s.owned[id] = {lvl:[18,15,14,11,19,16,6,8,9][i], stars:1, eq:{}};
+  });
+  s.owned.hades = {lvl:22, stars:1, eq:{}, capOpen:20};
+  for (let i = 1; i <= 26; i++) s.stars['1-' + i] = i % 7 === 0 ? 2 : 3;
+  s.perfil = perfilPadrao(s);
+  prepararV09(s);
+  const give = (cid,slot,r)=>{ const it = newItem(slot, r, Math.floor(Math.random()*3)); s.storage.push(it); s.owned[cid].eq[slot] = it.id; };
+  give('leandros','peitoral','epico'); give('leandros','elmo','raro');
+  give('kallias','arma','raro'); give('phaedra','arma','lendario'); give('theron','amuleto','epico');
+  [['arma','comum'],['arma','epico'],['elmo','incomum'],['elmo','lendario'],['peitoral','raro'],['grevas','incomum'],['grevas','raro'],
+   ['anel','comum'],['anel','epico'],['amuleto','raro'],['arma','primevo'],['peitoral','incomum']].forEach(([sl,r])=>s.storage.push(newItem(sl,r)));
+  return s;
+}
+let S;
+function load(){
+  S = null;
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch(e){}
+  if (raw){
+    try { S = migrateSave(JSON.parse(raw)); }
+    catch(e){ /* save corrompido: guarda uma cópia e começa de novo, sem apagar o original silenciosamente */
+      try { localStorage.setItem(SAVE_KEY + '-corrompido-' + Date.now(), raw); } catch(_){}
+      console.warn('save inválido, iniciando novo progresso:', e.message); S = null; }
+  }
+  if (!S) S = defaultState();
+  if (!S.settings) S.settings = {auto:true, speed:1};
+  if (S.daily.date !== today()) S.daily = freshDaily();
+  if (!S.formation || !FORMATIONS.some(f => f.id === S.formation)) S.formation = 'equilibrio';
+  if (!S.owned.hades){ /* saves antigos: Hades chega e entra na linha da frente */
+    S.owned.hades = {lvl:22, stars:1, eq:{}, capOpen:20}; S.showHades = true;
+    S.mail.push({id:99, from:'Oráculo', t:'Hades atendeu ao chamado', body:'O Senhor do Submundo agora luta ao seu lado.', gems:500, read:false});
+    const slots = formSlots(curForm()), fr = slots.map((r, i) => r === 'frente' ? i : -1).filter(i => i >= 0);
+    const empty = fr.find(i => !S.team[i]);
+    const at = empty != null ? empty : fr.sort((a, b) => charPower(S.team[a]) - charPower(S.team[b]))[0];
+    if (at != null) S.team[at] = 'hades';
+  }
+  S.team = arrangeTeam(S.team);
+  if (!S.perfil) S.perfil = perfilPadrao(S);
+  prepararV09(S);
+  ['vistos', 'obtidas'].forEach(k => { if (!Array.isArray(S.perfil[k])) S.perfil[k] = []; });
+}
+/* Coloca cada herói na linha da sua classe, conforme a formação (saves antigos são reorganizados) */
+function arrangeTeam(list){
+  const slots = formSlots(curForm()), t = [null, null, null, null, null, null];
+  list.forEach(cid => {
+    if (!cid || !S.owned[cid] || t.includes(cid)) return;
+    const free = slots.findIndex((r, i) => r === CLASS_ROW[C(cid).cls] && !t[i]);
+    if (free >= 0) t[free] = cid;
+  });
+  return t;
+}
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }

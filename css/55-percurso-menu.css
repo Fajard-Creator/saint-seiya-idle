@@ -1,0 +1,22 @@
+/* ================= PERCURSO: SELEÇÃO ================= */
+.perc{display:grid;grid-template-columns:minmax(240px,1fr) minmax(300px,1.6fr);gap:16px}
+.perc-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid rgba(230,184,79,.2)}
+.perc-hero .big{height:240px;display:flex;align-items:flex-end;position:relative}
+.perc-hero .big svg{height:100%;position:relative;animation:idle 2.6s ease-in-out infinite}
+.perc-hero h3{margin:8px 0 4px}
+.kit{list-style:none;padding:0;margin:10px 0 0;text-align:left;font-size:13px;width:100%;display:flex;flex-direction:column;gap:5px}
+.kit li{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 9px;color:var(--txt-dim)}
+.kit b{color:var(--gold-2);margin-right:4px}
+.perc-side{min-width:0;display:flex;flex-direction:column;gap:6px}
+.perc-side h4{margin:4px 0 0;letter-spacing:.06em}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:4px 0}
+.pg{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:12px;border:2px solid rgba(255,255,255,.08);background:rgba(0,0,0,.25)}
+.pg svg{width:52px;height:52px;border-radius:50%;border:2px solid var(--ec);background:radial-gradient(#2c4a7a,#0d1a33)}
+.pg small{font-size:10px}
+.pg.on{border-color:var(--gold-2);box-shadow:0 0 12px rgba(247,221,138,.45)}
+.perc-side .btn.big{align-self:flex-start;margin-top:6px}
+.xpl{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.xpl li{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:9px;padding:5px 8px}
+.xl-face{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;background:radial-gradient(#2c4a7a,#0d1a33)}
+.xl-face svg{width:100%;height:100%}
+.lvup{color:var(--ok)}

@@ -1,0 +1,193 @@
+# Acompanhamento do desenvolvimento — Ágora dos Heróis
+
+Fonte de verdade: `docs/projeto_rpg_gacha_afk_v07.pdf` (v0.7, com anexos v0.6 e v0.5). Em divergência, vale a decisão mais recente.
+Marcação usada no código e aqui: **[v0.7]** = decisão aprovada no documento; **provisório** = valor de teste, não aprovado.
+
+Última atualização: 01/12/2026 — Etapa 1 concluída; etapa **v0.8-A** (Hades como personagem-piloto + perfil do jogador) entregue. Ver seção 9.
+
+---
+
+## 1. Sistemas existentes (antes da Etapa 1)
+
+| Sistema | Estado encontrado |
+|---|---|
+| Lobby | Sala de treinamento 2D em camadas, 6 heróis em posições fixas por formação, zoom ao tocar, HUD completo, atalho de Inventário separado |
+| Missões | Principais, secundárias e diárias (3 fixas + 2 variáveis), marcos 2/3/5 com baús, atalho "Ir" |
+| Personagens / Coleção | Abas separadas; não obtidos em P&B com cadeado; sem filtros |
+| Tela do herói | Atributos, evolução, romper limite, equipamentos, armazenamento, "melhor equipamento" |
+| Equipe | 5 formações (2 bloqueadas por nível), linhas por classe, montagem automática, banco com toque |
+| História | 30 fases por capítulo, chefe a cada 10, 3 estrelas, desafio diário e elemental |
+| Batalha por turnos | Ordem por velocidade, energia, especiais, efeitos elementais, cut-in, resultado com estrelas |
+| AFK em equipe | Batalha automática em ondas, acúmulo de até 12h, coleta |
+| Percurso 3D | Three.js, combate em tempo real, manual/AUTO, chefe a cada 5 grupos, troca de herói, XP dividida, bloom |
+| Oráculo (Gacha) | ×1 e ×10, fragmentos para duplicatas |
+| Mercado, Correio, Eventos, Config | Básicos |
+| Persistência | localStorage, sem versão de save |
+
+## 2. Diagnóstico da Etapa 1
+
+**Arquitetura**
+- Tudo em um único HTML de 323 KB / 3.948 linhas, numa pasta temporária. Sem Git nesta máquina; repositório no GitHub desatualizado.
+- Valores de balanceamento espalhados no código.
+- Lógica de jogo misturada com telas (ex.: avanço de fase dentro da tela de resultado), o que impedia testes.
+
+**Divergências com o v0.7**
+1. Grafia "Primérvo" → deve ser **Primevo**. *(corrigido)*
+2. Percurso aberto antes do Capítulo 1. *(virou ajuste de desenvolvimento explícito: `CONFIG.dev.percursoTeste`)*
+3. Categoria Lendária era só uma flag. *(virou campo `cat` independente de raridade/classe/elemento)*
+4. Percurso revive o herói de graça. **Pendente — Etapa 6** (revives como consumíveis; sem revive, o farm para).
+5. Lobby muda só no Capítulo 2. **Pendente — Etapa 7** (melhoria a cada 2 capítulos, transformação por arco, personalização após o 1º arco).
+
+**Bugs encontrados**
+| Bug | Situação |
+|---|---|
+| Treino AFK subia nível ignorando o limite (20/30…) | Corrigido + teste |
+| Correio podia creditar a mesma recompensa duas vezes | Corrigido + teste |
+| AFK aceitava relógio voltado (e valor inválido) | Corrigido + teste (adiantar o relógio só se resolve com horário do servidor) |
+| Sem versão de save/migração; save corrompido quebrava o carregamento | Corrigido + testes |
+| Oráculo aceitava cliques repetidos durante a animação | Corrigido (trava) |
+| Coletas de missão dependiam do redesenho da tela para não duplicar | Corrigido (funções idempotentes) + testes |
+
+## 3. Implementado na Etapa 1
+
+- **Pasta de projeto durável** em `Documents\agora-dos-herois` e separação em 36 arquivos por responsabilidade (ver README).
+- **Configuração central** `js/config/config.js`: progressão, AFK, Oráculo, missões, mercado, Percurso, lobby e revive, cada valor marcado como [v0.7] ou provisório.
+- **Regras únicas e testáveis**: `levelCapOf/canLevel`, `percursoMaxLevel`, `applyStageClear`, `rollGacha`, `claimDaily/claimMain/claimSide`, `collectMail`.
+- **Save versionado** (`SAVE_VERSION`, `MIGRATIONS`, `migrateSave`) com cópia de segurança de save corrompido; a chave antiga foi mantida para não perder progresso.
+- **Validação de dados** (`validateData`) executada no boot e nos testes.
+- **Sistema visual**: tokens de espaçamento, raio, tipografia, sombra, movimento e camadas; cores de raridade e elemento geradas da configuração (fonte única); foco visível para teclado; respeito a "reduzir movimento"; tela de referência em Configurações → Sistema visual.
+- **Testes automatizados** (34) e executor no Chrome sem janela; build de arquivo único.
+
+## 4. Testes
+
+Executar: `powershell -ExecutionPolicy Bypass -File tools\testar.ps1` (opcional `-Capturas`).
+
+Resultado da Etapa 1 (01/12/2026): **34/34 passaram, nenhum erro na página**. Controle negativo feito: ao injetar equipamento Mítico, 2 testes falharam como esperado.
+
+Cobertos: dados e regras do documento, formação com 6, linhas por classe, progressão de capítulo, desbloqueio do Percurso, limite de nível, AFK (teto e relógio), coletas sem duplicação, missões sem modo bloqueado, Oráculo (custo, pesos, Mítico, duplicatas), equipamento automático, save (migração, ida e volta, corrompido), tokens visuais, navegação, telas de herói, lobby com 6, batalha simulada.
+
+Ainda **sem teste automatizado**: Percurso 3D (verificado manualmente por capturas em etapas anteriores), responsividade (verificada por captura em 390×844).
+
+## 5. Decisões aprovadas (aplicadas)
+
+- Equipe de 6; classes; elementos (Luz/Sombra especiais); campanha de 30 fases; estrelas 30%/60% (métricas configuráveis).
+- Raridades de personagem até Mítico; Mítico só na categoria Lendária. Raridades de equipamento até **Primevo**; sem equipamento coringa.
+- Percurso: capítulo N libera nível N; personagem fora da equipe; troca durante a atividade; XP principal ao ativo; farm sem stamina, limite ou duração.
+- Inventário separado; equipamentos por personagem; missões híbridas.
+
+## 6. Decisões provisórias (configuráveis, não aprovadas)
+
+Taxas do Oráculo, custos e fragmentos; recompensas e taxas do AFK (teto de 12h incluso); fração de XP do Percurso (30%); custos de nível e de romper limite; recompensas de missões e marcos; preços do Mercado; limite diário de revive comum (50); formações e seus bônus; atributos e slots de equipamento; arte e nomes de personagens (não há narrativa aprovada).
+
+## 7. Pendências e riscos
+
+- **Etapa 6**: revives (comum 50%, superior 100%, limite diário, ressurreição automática configurável, parar sem revive), poções com gatilho de %, sem compra automática.
+- **Etapa 7**: evolução do lobby por capítulos/arcos e personalização modular (oculta até o 1º arco).
+- Lógica da batalha por turnos ainda acoplada à apresentação em parte (Etapa 4).
+- `js/percurso/motor.js` com 1.255 linhas em uma função: dividir na Etapa 5.
+- Sem servidor: Oráculo, compras, horário do AFK e moedas são validados só no cliente — **obrigatório mover para servidor antes de qualquer lançamento**.
+- Sem Git nesta máquina: instalar o Git para versionar e sincronizar com o GitHub.
+
+## 8. Próximas etapas
+
+2. Lobby, navegação e interação com os 6 personagens (animações de apresentação por classe, organização das laterais).
+3. Coleção (filtros), personagens, equipamentos (slots e atributos), inventário (categorias, ordenação, revives/poções) e formação com arrastar.
+4. História (arcos e mapa) e combate por turnos com lógica separada da apresentação.
+5. Percurso: dividir o motor, máquina de estados de animação, controles.
+6. Mercado, poções, revives e economia.
+7. Evolução visual e personalização do lobby.
+8. Oráculo (banners, histórico, garantias), progressão e missões integradas.
+9. Animações, efeitos, otimização, sessões longas e polimento.
+
+---
+
+## 9. Etapa v0.8-A — Hades como personagem-piloto + perfil do jogador
+
+Base: "Prompt Mestre v0.8" (recebido **cortado na seção 26**, em "Não utilize números…"; as seções seguintes não chegaram).
+As **imagens de referência citadas no prompt não foram recebidas**; a reformulação seguiu só a descrição escrita (seções 4–19).
+
+### Auditoria
+- Motor: Three.js r128 (CDN), pós-processamento com bloom e ACES; sombras PCF suaves; mapa de ambiente PMREM. Suporta PBR, mapas de normal/rugosidade, emissivos, glTF.
+- Hades 3D anterior: ~150 primitivas soltas (esferas, cones, cilindros), ~6 cabeças de altura, paleta violeta/dourada, bidente; animação por rotação de grupos inteiros. Confirmado o "aspecto de brinquedo" descrito no prompt.
+- Nenhuma alteração do usuário desde a Etapa 1 (sem Git nesta máquina; datas dos arquivos conferidas).
+
+### Implementado
+| Item | Arquivos |
+|---|---|
+| Registro de modelos 3D orientado a dados (peças, ossos, clipes, paleta, iluminação por contexto) | `js/personagens/modelos.js` |
+| Infraestrutura de importação **.glb/glTF** (GLTFLoader, AnimationMixer, peças por nome, ossos por nome, reserva procedural) | `js/personagens/modelos.js` |
+| Máquina de estados de animação: idle, walk, run, attack (3 golpes), skill (3 variações), dodge, hit (camada aditiva), death, revive, victory; blending entre estados; antecipação → execução → impacto (k≈0,42) → recuperação | `js/personagens/animacao.js` |
+| Hades procedural reconstruído: ~2,25 m, ~8 cabeças; placas curvas com espessura ajustadas ao corpo; bordas de prata; 15 peças separadas (corpo, rosto, cabelo, regalia, peitoral, ombreiras, braçadeiras, manoplas, cintura, grevas, botas, asas, capa, espada, aura); dedos individualizados com articulação; asas metálicas em 3 grupos por lado (10 lâminas) com estados de abertura; capa negra/carmesim com movimento e afastamento das pernas; cabelo em mechas (até a cintura, franja angular, mechas frontais) com movimento secundário; Lâmina do Último Eclipse com núcleo de runas emissivas, energia carmesim, brasas e rastro; olhos com íris detalhada e camada de brilho independente; aura (névoa, partículas espectrais); materiais PBR com mapas gerados em código; fusão de malhas estáticas (≈98 mil triângulos, ≈240 malhas) | `js/personagens/hades-3d.js` |
+| Visualizador 3D individual: 13 ações, 5 iluminações (tela, lobby, combate, invocação, peças), 5 câmeras, liga/desliga de peças, giro, pinça/roda para zoom | `js/personagens/visualizador.js`, `css/85-perfil-visualizador.css` |
+| Percurso usa o novo Hades (ações do jogo → estados da animação, sincronizadas com o dano); energia carmesim e verde espectral no lugar do violeta | `js/percurso/motor.js` |
+| Perfil do jogador: nickname (validação), avatar de qualquer personagem conquistado, molduras (estática/animada/partículas), títulos (com opção "sem título"), conquistas registradas no save, estatísticas reais; HUD superior esquerdo com avatar, moldura, nickname, título, nível e poder; título acima do personagem representativo no lobby; indicador de novidades | `js/ui/perfil.js`, `js/ui/lobby.js`, `index.html` |
+| Save v3 com migração do perfil | `js/core/estado.js` |
+| Requisitos do modelo profissional | `docs/ASSETS-HADES.md` |
+
+### Limites honestos
+- O modelo procedural **não é o resultado gráfico definitivo**: rosto e anatomia gerados em código ficam aquém de um modelo esculpido; não há skinning (articulação por grupos), nem AO assado, nem normal maps esculpidos. O caminho previsto é o .glb profissional (`docs/ASSETS-HADES.md`).
+- Simulação de tecido real não foi feita: capa e cabelo usam deformação procedural com restrições simples (podem atravessar em poses extremas).
+- O desempenho real a 60 fps não pôde ser medido aqui (o Chrome de teste não tem GPU e roda a ~1 fps); precisa ser conferido em aparelhos reais.
+- Retratos e cartas 2D do Hades ainda usam a arte antiga (violeta); a ilustração 2D nova é pendência.
+
+### Testes (13 novos; total 47)
+Perfil (avatar só conquistado e persistente, moldura bloqueada, sem título, conquista não se perde, estatísticas reais, nickname, título no lobby), migração v2→v3, registro do modelo, blending/retorno ao idle, montagem do Hades (peças, ossos, altura 2,1–2,4 m, 7,3–8,8 cabeças, limite de triângulos), os 10 estados sem valores inválidos, e ida e volta glTF (exporta o procedural com um clipe e reimporta pelo caminho .glb).
+
+### Pendências da v0.8 (não feitas nesta etapa)
+- Sistemas individuais do Hades: afinidade, ilustração 2D desbloqueável, armadura exclusiva, forja, nível da armadura, refinamento, aprimoramento, despertar, ressonância, demonstrações de habilidades.
+- Seção 23–25: reformulação visual de todas as interfaces e ícones; missões com objetivo/recompensa/atalho direto no lobby (parcialmente existente); evolução e personalização modular do lobby (Etapa 7).
+- Lobby 3D (o lobby continua 2D; a aproximação de câmera ao tocar já existe).
+- Seções 27+ do prompt (não recebidas).
+
+---
+
+## 10. Atualização v0.9 — estrelas, fragmentos, cartas, banners, garantias e lojas (+ arte 3D do Hades e desempenho)
+
+Base: `prompt_claude_code_rpg_gacha_afk_v09.pdf` + pedidos do usuário: "a imagem do Hades do modo 3D em todo o jogo" e "no mínimo 60 fps".
+
+### Auditoria
+- Oráculo era um banner único pago em diamantes; duplicata virava 10 fragmentos; estrelas existiam no save sem efeito; sem cartas, pity, pontos ou lojas. Cálculo de atributos centralizado em `heroStats`.
+- **Afinidade e armadura exclusiva da v0.8 não tinham sido iniciadas** (não havia trabalho a preservar; continuam pendentes).
+- Bug encontrado e corrigido: `pickRarity` podia devolver raridade de peso 0 num sorteio exatamente 0.
+
+### Implementado
+| Sistema | Arquivos |
+|---|---|
+| Configuração v0.9 separando **[v0.9]** (confirmado) de **provisório** | `js/config/economia.js` |
+| Estrelas e cópias idênticas (1★; 1/2/3/4/5 cópias; 16 obtenções; teto 6), ganho por classe, potência do especial por estrela | `js/core/progressao.js`, `js/batalha/logica.js` |
+| Desbloqueio gradual de sistemas com requisitos de nível + estrelas (oculta desbloqueios narrativos) | `js/core/progressao.js`, `js/ui/cartas.js` |
+| Fragmentos: formar personagem ou cópia; fragmento aleatório, baú e seletor | `js/core/progressao.js`, inventário |
+| Cartas: 18 cartas (6 raridades), instâncias com nível/estrelas, teto por raridade, 5 espaços com requisitos, universais, sem instância em dois personagens, comparação, roubo de vida no combate | `progressao.js`, `cartas.js` |
+| Provação de Equipe: 3 desafios/dia, pacotes de cartas, **sem Primevas** | `js/core/invocacao.js`, `js/ui/cartas.js` |
+| Banners: permanente geral, permanente por elemento (Fogo), sazonal com rotação de 14 dias e transferência das estreias a cada 2 banners (exceto categoria superior); banner de cartas | `js/core/invocacao.js` |
+| Garantias: múltipla com personagem completo Épico+, Lendário em 40, superior em 120 (só em banner que oferece), contadores independentes por família, preservados entre sazonais; coincidência sem perder garantia | `invocacao.js` |
+| Benefícios diários por banner: 1ª individual grátis, 1ª múltipla por 9, depois 10; sem acumular; relógio que não volta | `invocacao.js`, `progressao.js` |
+| Pontos de invocação separados (personagens/cartas), 1 por resultado; loja de cartas (12 modalidades, ordem estritamente crescente) e de personagens (fragmentos, baú, personagem aleatório/à escolha); transações à prova de duplicação | `invocacao.js`, `js/ui/gacha.js` |
+| Telas: Oráculo (banners com relógio, taxas, garantias e contadores, resultado, loja com abas, histórico), tela do herói com abas (Equipamentos/Cartas/Estrelas), inventário de cartas e fragmentos, Provação | `js/ui/gacha.js`, `js/ui/cartas.js`, `css/95-v09.css` |
+| Simulação econômica com as regras reais | `js/core/simulacao.js` |
+| Save v4 com migração (nada é apagado; fragmentos antigos continuam valendo) | `js/core/estado.js` |
+| **Arte do Hades vinda do modelo 3D em todo o jogo** (lobby, cartas, tela do herói, batalha, retratos, avatar, banners, cut-in); reserva SVG recolorida sem violeta | `js/personagens/retratos3d.js`, `js/arte/*` |
+| **Desempenho**: GPU de alto desempenho, sem trava de fps (segue 60/120/144 Hz), resolução dinâmica para manter ≥ 60 fps, perfil leve no celular (sombra 1024, sem MSAA, modelo leve), animações do lobby/batalha em camadas da GPU | `js/core/desempenho.js`, `motor.js`, `visualizador.js` |
+
+### Divergência registrada (sem renomear nada)
+O v0.9 chama a categoria superior de personagens de **Primevo** (40 Lendário / 120 Primevo). O projeto usa **Mítico** para essa categoria e **Primevo** para equipamentos e cartas. A garantia superior usa `ECO.pityPersonagem.raridadeSuperior = 'mitico'`, configurável até a nomenclatura final.
+
+### Simulação econômica (estimativas, NÃO valores definitivos)
+Premissas: 365 dias, 40 jogadores simulados, catálogo atual, taxas e preços provisórios, só recursos gratuitos + X bilhetes/dia (a fonte desses bilhetes ainda não existe). Alvo: Phaedra (Lendária do permanente).
+
+| Bilhetes/dia | 40 invocações (sazonal) | 120 invocações | 3★ | 4★ | 6★ |
+|---|---|---|---|---|---|
+| 0 (só grátis: 3/dia, 1 por banner) | 40 dias | 120 dias | 33 dias | 75 dias | 224 dias (98% chegam) |
+| 1 | 20 | 60 | 20 | 54 | 142 |
+| 3 | 10 | 30 | 10 | 21 | 68 |
+
+Leitura: hoje o permanente tem **um único Lendário**, então todo pity de 40 entrega o mesmo personagem — o ritmo de estrelas fica rápido demais. Os números precisam ser refeitos quando o catálogo crescer e quando as fontes de bilhetes forem definidas. Rodar: `simularEconomia({dias, jogadores, bilhetesPorDia})` no console.
+
+### Testes (total 67, todos passando)
+Novos de aceitação: estrelas (16 obtenções, trava em 6★, persistência, ganho por classe); fragmentos (novo, cópia, sem consumo duplicado); cartas (universais, independentes dos equipamentos, 5 espaços e requisitos, instância única, estrelas só com cópias idênticas, teto de nível, cálculo central); Provação (3/dia, sem Primevas); garantias (Épico+ na múltipla, 40/120, coincidência, família sazonal preservada); benefícios diários (grátis, 9→10, renovação sem acúmulo, pontos e pity, relógio voltado); rotação (dia 29, loja, exceção do superior); lojas (12 modalidades crescentes, saldos separados, escolha/sorteio, repetíveis, sem duplicar transação, sem saldo negativo, persistência); arte 3D do Hades usada nas telas.
+
+### Limites e pendências
+- **Servidor autoritativo obrigatório antes do lançamento**: sorteios, saldos, compras, conversões e horário de reset rodam no cliente (o relógio só impede voltar a hora; adiantar exige servidor).
+- **60 fps não foi medido em hardware real**: o Chrome de teste não tem GPU. A resolução dinâmica garante o mecanismo; conferir em PC e celular reais.
+- Provação usa batalha rápida (sem animação); efeitos passivos das cartas e cura por estrela ainda não definidos (cura não aplicada no combate).
+- Pendentes de aprovação (todos em `economia.js`): fragmentos por raridade, preços, taxas, escalas de pontos, Provação, níveis dos espaços (espaço 5 exige Nv 110, acima do teto atual 100), tetos de nível das cartas, atributos, bônus por estrela, pity de cartas, reinício antecipado, coincidência, nomenclatura superior, catálogo/retorno de superiores, horário de reset.

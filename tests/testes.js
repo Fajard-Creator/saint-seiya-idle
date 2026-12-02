@@ -1,0 +1,256 @@
+/* =========================================================
+   TESTES AUTOMATIZADOS — rodam dentro da página do jogo.
+   Uso recomendado: tools/testar.ps1 (Chrome sem janela, perfil temporário).
+   Uso manual: abra index.html, cole este arquivo no console e chame runTests().
+   O save do navegador é guardado antes e restaurado no fim.
+   ========================================================= */
+(function(){
+  const T = [];
+  const test = (nome, fn) => T.push({nome, fn});
+  const eq = (a, b, msg) => { if (a !== b) throw new Error(`${msg ? msg + ': ' : ''}esperado ${JSON.stringify(b)}, obtido ${JSON.stringify(a)}`); };
+  const ok = (v, msg) => { if (!v) throw new Error(msg || 'condição falsa'); };
+  const fresh = () => { S = defaultState(); S.showHades = false; };
+  const withRandom = (val, fn) => { const r = Math.random; Math.random = () => val; try { return fn(); } finally { Math.random = r; } };
+
+  /* ---------- dados e regras do documento ---------- */
+  test('Dados consistentes (classe, elemento, raridade, categoria, formações)', () => { const e = validateData(); eq(e.length, 0, e.join('; ')); });
+  test('Mítico existe e é exclusivo da categoria Lendária', () => { ok(ROSTER.some(isLendaria)); ROSTER.forEach(c => ok(c.r !== 'mitico' || isLendaria(c), c.id)); });
+  test('Equipamentos: raridade Primevo (grafia v0.7) e sem Mítico', () => { ok(EQ_RAR.includes('primevo')); ok(!EQ_RAR.includes('mitico')); eq(RAR.primevo.n, 'Primevo'); });
+  test('Raridade, classe, elemento e categoria são campos independentes', () => { const h = C('hades'); eq(h.r, 'mitico'); eq(h.cls, 'guerreiro'); eq(h.el, 'sombra'); eq(h.cat, 'lendaria'); });
+
+  /* ---------- equipe e formações ---------- */
+  test('Toda formação tem 6 vagas', () => FORMATIONS.forEach(f => eq(formSlots(f).length, 6, f.id)));
+  test('Montagem automática forma equipe de 6 respeitando as linhas', () => {
+    fresh(); S.formation = 'equilibrio'; autoTeam(); eq(S.team.filter(Boolean).length, 6);
+    const sl = formSlots(curForm()); S.team.forEach((cid, i) => eq(CLASS_ROW[C(cid).cls], sl[i], cid)); });
+  test('Trocar de formação mantém cada herói na linha da sua classe', () => {
+    fresh(); autoTeam();
+    FORMATIONS.forEach(f => { S.formation = f.id; S.team = arrangeTeam(S.team.concat(Object.keys(S.owned)));
+      const sl = formSlots(f); S.team.forEach((cid, i) => { if (cid) eq(CLASS_ROW[C(cid).cls], sl[i], f.id + '/' + cid); }); }); });
+  test('Herói não aparece duas vezes na equipe', () => { fresh(); S.team = arrangeTeam(['kallias', 'kallias', 'leandros']); eq(S.team.filter(x => x === 'kallias').length, 1); });
+
+  /* ---------- História ---------- */
+  test('Fase 30 conclui o capítulo e avança', () => { fresh(); S.chapter = 1; S.stage = 29; const r = applyStageClear(30, 3); ok(r.chapterDone); eq(S.chapter, 2); eq(S.stage, 0); eq(S.stars['1-30'], 3); });
+  test('Repetir fase antiga não avança e guarda a melhor estrela', () => { fresh(); S.stage = 10; S.stars['1-5'] = 3; applyStageClear(5, 1); eq(S.stage, 10); eq(S.stars['1-5'], 3); });
+
+  /* ---------- Percurso (desbloqueio v0.7) ---------- */
+  test('Percurso: capítulo N concluído libera o nível N', () => {
+    fresh(); const dev = CONFIG.dev.percursoTeste; CONFIG.dev.percursoTeste = false;
+    try { S.chapter = 1; eq(percursoMaxLevel(), 0, 'antes do cap. 1'); S.chapter = 2; eq(percursoMaxLevel(), 1); S.chapter = 4; eq(percursoMaxLevel(), 3); }
+    finally { CONFIG.dev.percursoTeste = dev; } });
+  test('Percurso: ajuste de desenvolvimento abre só o nível 1 antes do capítulo 1', () => {
+    fresh(); const dev = CONFIG.dev.percursoTeste; CONFIG.dev.percursoTeste = true;
+    try { S.chapter = 1; eq(percursoMaxLevel(), 1); ok(!percursoLiberadoDeVerdade()); } finally { CONFIG.dev.percursoTeste = dev; } });
+
+  /* ---------- progressão de nível ---------- */
+  test('Limite de nível: 20 bloqueia até romper; romper libera até 30', () => {
+    fresh(); const o = S.owned.kallias; o.lvl = 20; delete o.capOpen; ok(!canLevel(o)); eq(levelCapOf(o), 20);
+    o.capOpen = 20; ok(canLevel(o)); eq(levelCapOf(o), 30); o.lvl = 30; ok(!canLevel(o)); });
+  test('Treino AFK não ultrapassa o limite de nível (bug corrigido)', () => {
+    fresh(); S.team.forEach(c => { if (c){ S.owned[c].lvl = 20; delete S.owned[c].capOpen; } }); S.lastAfk = Date.now() - 12 * 3600e3;
+    withRandom(0, () => collectAfk()); closeModal(); S.team.forEach(c => { if (c) eq(S.owned[c].lvl, 20, c); }); });
+
+  /* ---------- AFK ---------- */
+  test('AFK: acúmulo limitado ao teto configurado (12h)', () => { fresh(); S.lastAfk = Date.now() - 48 * 3600e3; eq(Math.round(afkAmount().mins), CONFIG.afk.capMin); });
+  test('AFK: relógio voltado não gera recompensa', () => { fresh(); S.lastAfk = Date.now() + 5 * 3600e3; eq(afkAmount().mins, 0); ok(S.lastAfk <= Date.now()); });
+
+  /* ---------- recompensas sem duplicação ---------- */
+  test('Correio: coletar duas vezes credita uma vez', () => { fresh(); const m = S.mail.find(x => x.gems); const g0 = S.gems; ok(collectMail(m.id)); ok(!collectMail(m.id)); eq(S.gems, g0 + m.gems); });
+  test('Missão diária: coleta idempotente', () => { fresh(); S.daily.p.afk = 1; const g0 = S.gems; ok(claimDaily('afk')); ok(!claimDaily('afk')); eq(S.gems, g0 + CONFIG.missoes.diariaGemas); });
+  test('Missão diária incompleta não pode ser coletada', () => { fresh(); ok(!claimDaily('battle')); });
+  test('Missões diárias não exigem modo bloqueado (Percurso antes do cap. 1)', () => { fresh(); S.chapter = 1; ok(!DAILY().some(d => d.k === 'percurso')); S.chapter = 2; ok(DAILY().length >= 5); });
+
+  /* ---------- Oráculo ---------- */
+  /* ---------- v0.9: helpers ---------- */
+  const DIA0 = Date.parse(ECO.banners.inicio + 'T12:00:00Z');
+  const noDia = (d, fn) => { const a = window.__tempoSim; window.__tempoSim = DIA0 + d * 86400e3; try { return fn(); } finally { if (a == null) delete window.__tempoSim; else window.__tempoSim = a; } };
+  const fresh9 = () => { fresh(); S.relogio = {ult:0}; S.pity = {}; S.bannerDia = {}; S.pontos = {personagem:0, carta:0}; S.inv.bilhetePers = 1e5; S.inv.bilheteCarta = 1e5; };
+
+  /* ---------- Oráculo v0.9: banners, garantias e benefícios ---------- */
+  test('Oráculo: invocação só sorteia raridades com peso e superior só em banner que a oferece', () => noDia(1, () => {
+    fresh9(); for (let i = 0; i < 30; i++){ invocar('perm-geral', 10); invocar('saz-submundo', 10); }
+    (S.historicoInv || []).forEach(x => { if (x.b === 'perm-geral') ok(x.r !== 'mitico', 'superior no permanente: ' + x.id); ok(ECO.taxasPersonagem[x.r] > 0, 'raridade sem peso ' + x.r); }); }));
+  test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
+    const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
+  test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);
+    for (let i = 0; i < 20; i++) invocar('perm-geral', 10); ok(Object.values(S.owned).some(o => o.copias > 0), 'nenhuma cópia'); eq(JSON.stringify(S.inv.frag), f0); }));
+  test('Garantia: múltipla ×10 traz ao menos um personagem completo Épico+', () => noDia(1, () => { fresh9();
+    const r = withRandom(.0001, () => invocar('perm-geral', 10)); ok(r.ok); eq(r.res.length, 10);
+    ok(r.res.some(x => CHAR_RAR.indexOf(x.r) >= CHAR_RAR.indexOf('epico')), 'sem Épico+'); ok(r.res.every(x => C(x.id)), 'resultado não é personagem completo'); }));
+  test('Garantia: Lendário na 40ª e superior na 120ª; contadores independentes; coincidência não perde garantia', () => noDia(1, () => {
+    fresh9(); const rs = [];
+    withRandom(.0001, () => { for (let i = 0; i < 121; i++) rs.push(invocar('saz-submundo', 1).res[0]); });
+    eq(rs[39].r, 'lendario', '40ª'); eq(rs[79].r, 'lendario', '80ª'); ok(!rs.slice(0, 119).some(x => x.r === 'mitico'), 'superior antes da 120ª');
+    eq(rs[119].r, 'mitico', '120ª'); eq(rs[120].r, 'lendario', 'Lendário adiado para a 121ª (não eliminado)'); }));
+  test('Garantia: progresso preservado entre banners sazonais da mesma família', () => {
+    fresh9(); noDia(1, () => { for (let i = 0; i < 25; i++) withRandom(.0001, () => invocar('saz-submundo', 1)); });
+    const lend = S.pity.sazonal.lend, b2 = noDia(15, () => bannersAtivos().find(b => b.sazonal)); ok(b2.id !== 'saz-submundo', 'não rotacionou');
+    noDia(15, () => withRandom(.0001, () => invocar(b2.id, 1))); eq(S.pity.sazonal.lend, lend + 1); });
+  test('Benefícios diários: 1 grátis por banner, 9 na 1ª múltipla, 10 depois, renova sem acumular', () => {
+    fresh9(); const t0 = S.inv.bilhetePers;
+    noDia(1, () => { invocar('perm-geral', 1); eq(S.inv.bilhetePers, t0, 'grátis'); invocar('perm-geral', 1); eq(S.inv.bilhetePers, t0 - 1);
+      invocar('perm-fogo', 1); eq(S.inv.bilhetePers, t0 - 1, 'grátis em outro banner');
+      invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 10, '1ª múltipla = 9'); invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 20, 'seguinte = 10'); });
+    noDia(5, () => { const a = S.inv.bilhetePers; invocar('perm-geral', 1); eq(S.inv.bilhetePers, a, 'renovou'); invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'não acumulou dias sem uso'); }); });
+  test('Benefícios diários: grátis e desconto contam pontos e pity integralmente', () => noDia(1, () => { fresh9();
+    invocar('perm-geral', 1); eq(S.pontos.personagem, 1); eq(S.pity.permanente.lend, 1); invocar('perm-geral', 10); eq(S.pontos.personagem, 11); ok(S.pity.permanente.lend === 11 || S.pity.permanente.lend < 11); }));
+  test('Relógio: voltar a hora do aparelho não reabre benefícios', () => { fresh9(); noDia(3, () => invocar('perm-geral', 1)); const a = S.inv.bilhetePers;
+    noDia(2, () => { invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'dia voltou'); }); });
+  test('Rotação: após dois sazonais as estreias não superiores entram no permanente e na loja', () => {
+    ok(!noDia(1, () => poolPermanente()).includes('thalassa')); ok(!noDia(20, () => poolPermanente()).includes('thalassa'));
+    ok(noDia(29, () => poolPermanente()).includes('thalassa'), 'dia 29'); ok(noDia(29, () => personagensElegiveisLoja()).includes('thalassa'), 'loja');
+    for (const d of [1, 29, 60, 200]) ok(!noDia(d, () => poolPermanente()).some(c => C(c).r === 'mitico'), 'superior no permanente no dia ' + d); });
+
+  /* ---------- estrelas, fragmentos e cartas ---------- */
+  test('Estrelas: 1★ na obtenção, 1/2/3/4/5 cópias, 16 obtenções, trava em 6★ e persiste', () => {
+    fresh(); delete S.owned.lykos; eq(ganharPersonagem('lykos'), 'novo'); eq(S.owned.lykos.stars, 1);
+    for (let i = 0; i < 15; i++) ganharPersonagem('lykos');
+    const gastos = []; while (checarEstrela('lykos').ok){ gastos.push(copiasParaProxima(S.owned.lykos)); evoluirEstrela('lykos'); }
+    eq(JSON.stringify(gastos), '[1,2,3,4,5]'); eq(S.owned.lykos.stars, 6); eq(S.owned.lykos.copias, 0);
+    ganharPersonagem('lykos'); ok(!evoluirEstrela('lykos'), 'passou de 6★'); save(); load(); eq(S.owned.lykos.stars, 6); });
+  test('Estrelas: aumentos diferentes por classe (tanque vida/defesa, assassino dano/crítico)', () => {
+    fresh(); const d = (cid, f) => { S.owned[cid].stars = 1; const a = heroStats(cid); S.owned[cid].stars = 4; const b = heroStats(cid); S.owned[cid].stars = 1; return f(a, b); };
+    ok(d('leandros', (a, b) => b.def / a.def > b.atk / a.atk), 'tanque'); ok(d('phaedra', (a, b) => b.crit > a.crit && b.atk / a.atk > b.def / a.def), 'assassino'); });
+  test('Fragmentos: forma personagem novo e cópia de um já possuído; sem consumo duplicado', () => {
+    fresh(); delete S.owned.lykos; const n = fragNecessarios('lykos'); S.inv.frag.lykos = n * 2 - 1;
+    eq(formarComFragmentos('lykos'), 'novo'); eq(S.inv.frag.lykos, n - 1); eq(formarComFragmentos('lykos'), null, 'formou sem fragmentos suficientes'); eq(S.inv.frag.lykos, n - 1);
+    S.inv.frag.lykos += 1; eq(formarComFragmentos('lykos'), 'copia'); eq(S.owned.lykos.copias, 1); eq(S.inv.frag.lykos, 0); });
+  test('Cartas: universais, independentes dos equipamentos, cinco espaços e instância única', () => {
+    fresh(); const k = ganharCarta('c-olho-ciclope'); S.owned.leandros.lvl = 20; S.owned.phaedra.lvl = 20; const eq0 = JSON.stringify(S.owned.leandros.eq);
+    ok(equiparCarta('leandros', 0, k.uid).ok, 'tanque'); eq(JSON.stringify(S.owned.leandros.eq), eq0, 'mexeu nos equipamentos');
+    ok(!equiparCarta('phaedra', 0, k.uid).ok, 'mesma instância em dois personagens'); desequiparCarta('leandros', 0); ok(equiparCarta('phaedra', 0, k.uid).ok, 'assassino (universal)');
+    eq(ECO.cartas.slots.length, 5); ok(!slotCartaLiberado('phaedra', 1), 'espaço 2 antes do nível'); S.owned.phaedra.lvl = 100; S.owned.phaedra.stars = 3; ok(slotCartaLiberado('phaedra', 2)); ok(!slotCartaLiberado('phaedra', 3), 'espaço 4 exige 4★'); S.owned.phaedra.stars = 4; ok(slotCartaLiberado('phaedra', 3)); });
+  test('Cartas: atributos entram no cálculo central (combate e prévia iguais)', () => {
+    fresh(); S.owned.hades.lvl = 22; S.owned.hades.cartas = [null, null, null, null, null]; const a = heroStats('hades'); const k = ganharCarta('c-forja-hefesto'); equiparCarta('hades', 0, k.uid);
+    const b = heroStats('hades'); ok(b.atk > a.atk && b.def > a.def); const u = buildHeroes().find(x => x.cid === 'hades'); if (u) ok(u.atk >= b.atk * .9, 'combate usa outro cálculo'); });
+  test('Cartas: estrelas com 1/2/3/4/5 cópias idênticas (16), diferentes não servem', () => {
+    fresh(); S.cartas = []; const k = ganharCarta('c-pena-harpia'); for (let i = 0; i < 5; i++) ganharCarta('c-lanca-hoplita');
+    ok(!evoluirEstrelaCarta(k.uid), 'aceitou carta diferente'); for (let i = 0; i < 15; i++) ganharCarta('c-pena-harpia');
+    let n = 0; while (evoluirEstrelaCarta(k.uid)) n++; eq(n, 5); eq(cartaPorUid(k.uid).stars, 6); eq(S.cartas.filter(x => x.id === 'c-pena-harpia').length, 1); });
+  test('Cartas: nível respeita o teto da raridade', () => { fresh(); S.gold = 1e9; const k = ganharCarta('c-bronze-vigor'); while (subirNivelCarta(k.uid)); eq(k.lvl, ECO.cartas.tetoNivel.comum); });
+  test('Provação: 3 desafios por dia e nunca Primevas', async () => {
+    fresh(); S.provacao = null; Object.values(S.owned).forEach(o => o.lvl = 90); let ok3 = 0;
+    for (let i = 0; i < 3; i++){ const r = await jogarProvacao(i); if (r.ok && r.win) ok3++; }
+    eq(ok3, 3, 'equipe forte deveria vencer'); const r4 = await jogarProvacao(0); ok(!r4.ok, 'quarto desafio aceito');
+    for (let i = 0; i < 300; i++) pacoteProvacao(2).forEach(k => ok(CARTA(k.id).r !== 'primevo', 'Primeva na Provação')); });
+
+  /* ---------- lojas de pontos ---------- */
+  test('Loja de cartas: 12 modalidades em ordem estritamente crescente', () => {
+    const p = ECO.cartas.raridades.flatMap(r => ECO.lojaCartas[r]); eq(p.length, 12); for (let i = 1; i < p.length; i++) ok(p[i] > p[i - 1], 'ordem quebrada em ' + i);
+    ok(ECO.lojaCartas.lendario[1] < ECO.lojaCartas.primevo[0]); });
+  test('Lojas: saldos separados, sorteio ou escolha, compras repetíveis e sem duplicar a mesma transação', () => {
+    fresh9(); S.pontos = {personagem:1000, carta:2000};
+    const tx = 'tx-teste-1'; const a = comprarCartaLoja('primevo', 'escolha', 'c-noite-nyx', tx); ok(a.ok); eq(a.carta.id, 'c-noite-nyx');
+    const b = comprarCartaLoja('primevo', 'escolha', 'c-noite-nyx', tx); ok(b.repetida); eq(S.pontos.carta, 2000 - ECO.lojaCartas.primevo[1], 'cobrou duas vezes'); eq(S.pontos.personagem, 1000, 'misturou saldos');
+    ok(comprarCartaLoja('comum', 'aleatoria', null, 'tx2').ok); ok(comprarCartaLoja('comum', 'aleatoria', null, 'tx3').ok, 'compra repetida bloqueada');
+    ok(!comprarCartaLoja('comum', 'escolha', 'c-noite-nyx', 'tx4').ok, 'escolheu carta de outra raridade');
+    const antes = S.pontos.personagem; ok(comprarLojaPersonagem('pers-raro-escolha', 'nikias', 'tx5').ok); eq(S.pontos.personagem, antes - ECO.lojaPersonagens.personagem.raro[1]);
+    ok(!comprarLojaPersonagem('pers-raro-escolha', 'hades', 'tx6').ok, 'superior no catálogo');
+    S.pontos.carta = 0; ok(!comprarCartaLoja('comum', 'aleatoria', null, 'tx7').ok); eq(S.pontos.carta, 0, 'saldo negativo'); save(); load(); eq(S.pontos.personagem, antes - ECO.lojaPersonagens.personagem.raro[1]); });
+  test('Simulação econômica executa com as regras reais (estimativa)', () => { const r = simularEconomia({dias:60, jogadores:3});
+    ok(r.premissas && r.medianaDias); eq(r.premissas.gratisPorDia, 3); ok(r.medianaDias.invocacoes40 <= 41, 'grátis diárias não chegam a 40 em ~40 dias'); });
+
+  /* ---------- equipamentos ---------- */
+  test('Melhor equipamento: nenhuma peça fica em dois heróis', () => {
+    fresh(); Object.keys(S.owned).forEach(cid => { detCid = cid; autoEquip(); });
+    const used = {}; Object.values(S.owned).forEach(o => Object.values(o.eq).forEach(id => { ok(!used[id], 'peça repetida ' + id); used[id] = 1; })); });
+  test('Melhor equipamento escolhe a peça livre de maior poder', () => {
+    fresh(); Object.values(S.owned).forEach(o => o.eq = {}); detCid = 'kallias'; autoEquip();
+    const it = itemById(S.owned.kallias.eq.arma), best = Math.max(...S.storage.filter(i => i.slot === 'arma').map(itemPower)); eq(itemPower(it), best); });
+
+  /* ---------- save ---------- */
+  test('Save: migração da versão 1 converte Primérvo e registra a versão', () => {
+    const m = migrateSave({nick:'x', storage:[{id:'a', r:'primervo'}, {id:'b', r:'raro'}]}); eq(m.v, SAVE_VERSION); eq(m.storage[0].r, 'primevo'); eq(m.storage[1].r, 'raro'); });
+  test('Save: gravar e carregar preserva o estado', () => { fresh(); S.gold = 12345; save(); S.gold = 0; load(); eq(S.gold, 12345); eq(S.v, SAVE_VERSION); });
+  test('Save corrompido não trava o jogo', () => { localStorage.setItem(SAVE_KEY, '{quebrado'); load(); ok(S && S.v === SAVE_VERSION); });
+
+  /* ---------- interface ---------- */
+  test('Tokens de cor gerados a partir da configuração', () => eq(getComputedStyle(document.documentElement).getPropertyValue('--r-primevo').trim(), RAR.primevo.hex));
+  test('Navegação: todas as telas abrem', () => {
+    fresh(); ['personagens', 'equipe', 'historia', 'gacha', 'mercado', 'inventario', 'eventos', 'correio', 'config', 'design', 'percurso', 'perfil', 'provacao'].forEach(n => { openScreen(n); ok($('s-' + n).classList.contains('on'), n); });
+    closeScreens(); });
+  test('Tela de cada herói abre', () => { fresh(); Object.keys(S.owned).forEach(id => { openDetail(id); ok($('s-detalhe').classList.contains('on'), id); }); closeScreens(); });
+  test('Lobby mostra os 6 heróis da equipe', () => { fresh(); renderAll(); eq(document.querySelectorAll('#heroes .hero').length, 6); });
+  test('Sem equipe, a batalha não começa', () => { fresh(); S.team = [null, null, null, null, null, null]; startStoryBattle(1); ok(!BT); closeScreens(); });
+  test('Batalha por turnos roda até o fim (simulação)', async () => { fresh(); const r = await simulate(5, 1); ok(r && typeof r.win === 'boolean'); });
+
+  /* ---------- perfil do jogador (v0.8) ---------- */
+  test('Save: migração v2 → v3 cria o perfil', () => { const m = migrateSave({v:2, nick:'x', team:['kallias'], owned:{kallias:{}}}); eq(m.v, SAVE_VERSION); ok(m.perfil); eq(m.perfil.avatar, 'kallias'); });
+  test('Perfil: avatar só de personagem conquistado e persiste no save', () => {
+    fresh(); const nao = ROSTER.find(c => !S.owned[c.id]).id; ok(!escolherAvatar(nao), 'aceitou personagem não obtido'); ok(avatarCid() !== nao);
+    const fora = Object.keys(S.owned).find(c => !S.team.includes(c)); ok(escolherAvatar(fora), 'recusou personagem fora da equipe'); save(); load(); eq(avatarCid(), fora); closeScreens(); });
+  test('Perfil: moldura bloqueada não pode ser escolhida; liberada pode', () => {
+    fresh(); S.chapter = 1; ok(!escolherMoldura('prata')); eq(molduraAtual(), 'bronze'); S.chapter = 2; ok(escolherMoldura('prata')); eq(molduraAtual(), 'prata'); closeScreens(); });
+  test('Perfil: é possível não usar título; título bloqueado é recusado', () => { fresh(); ok(escolherTitulo(null)); eq(tituloAtual(), null); S.chapter = 1; ok(!escolherTitulo('veterano')); closeScreens(); });
+  test('Perfil: conquista obtida continua disponível se o progresso mudar', () => {
+    fresh(); S.chapter = 2; sincronizarConquistas(); ok(liberados('moldura').includes('prata')); S.chapter = 1; ok(liberados('moldura').includes('prata'), 'perdeu a moldura'); });
+  test('Perfil: estatísticas usam valores reais do save', () => { fresh(); const e = Object.fromEntries(estatisticasConta());
+    eq(e['Nível da conta'], S.plevel); eq(e['Personagens conquistados'], `${Object.keys(S.owned).length}/${ROSTER.length}`); eq(e['Poder da equipe'], fmt(poderEquipe())); });
+  test('Perfil: validação do nickname', () => { ok(!validarNick('ab').ok); ok(!validarNick('x'.repeat(CONFIG.perfil.nickMax + 1)).ok); ok(!validarNick('<b>oi').ok); eq(validarNick('  Arconte   Real ').nick, 'Arconte Real'); });
+  test('Perfil: tela abre e o título aparece acima do personagem representativo', () => {
+    fresh(); S.perfil.avatar = S.team.find(Boolean); S.perfil.titulo = 'aspirante'; renderAll(); ok(document.querySelector('#heroes .h-titulo'), 'sem título no lobby');
+    ['resumo', 'avatar', 'moldura', 'titulo', 'conquistas'].forEach(a => { perfilAba = a; openScreen('perfil'); ok($('s-perfil').classList.contains('on')); }); closeScreens(); });
+
+  /* ---------- Hades: modelo 3D, animação e importação (v0.8) ---------- */
+  test('Modelo 3D: registro do Hades cobre estados, ossos e peças', () => {
+    const d = MODELOS_3D.hades; ANIM_ESTADOS.forEach(e => ok(d.clipes[e], 'sem clipe ' + e)); ANIM_OSSOS.forEach(o => ok(d.ossos[o], 'sem osso ' + o));
+    ok(Object.keys(d.paleta).length >= 10); eq(d.status, 'provisorio'); });
+  test('Animação: transição suave entre estados e retorno ao idle', () => {
+    const rig = {aplicarPose(p){ this.p = p; }}, an = criarAnimador(rig);
+    for (let i = 0; i < 30; i++) an.atualizar(1 / 60);
+    const antes = rig.p.bracoD[0]; an.definir('attack', {variante:2}); an.atualizar(1 / 60);
+    const meio = rig.p.bracoD[0]; ok(meio !== antes, 'não mudou'); ok(Math.abs(meio - antes) < 1, 'salto brusco sem blending');
+    for (let i = 0; i < 60; i++) an.atualizar(1 / 60); eq(an.estado(), 'idle');
+    an.definir('death'); for (let i = 0; i < 200; i++) an.atualizar(1 / 60); eq(an.estado(), 'death', 'morte deve permanecer'); });
+  test('Hades 3D: monta com todas as peças, ossos e proporções adultas', async () => {
+    await loadThree(); const r = criarModeloProcedural('hades', {qualidade:'media'});
+    try {
+      MODELOS_3D.hades.pecas.forEach(p => ok(r.pecas[p] && r.pecas[p].length, 'peça ausente: ' + p));
+      ANIM_OSSOS.forEach(o => ok(r.ossos[o], 'osso ausente: ' + o));
+      r.root.updateMatrixWorld(true);
+      const box = p => { const b = new THREE.Box3(); r.pecas[p].forEach(o => o.isMesh && b.expandByObject(o)); return b; };
+      const cab = box('rosto'), pes = box('botas'), alt = cab.max.y - pes.min.y, hCab = cab.max.y - cab.min.y;
+      ok(alt > 2.1 && alt < 2.4, 'altura ' + alt.toFixed(2)); ok(alt / hCab > 7.3 && alt / hCab < 8.8, 'cabeças de altura: ' + (alt / hCab).toFixed(2));
+      ok(r.info.triangulos < 400000, 'triângulos demais: ' + r.info.triangulos);
+    } finally { r.dispose(); } });
+  test('Hades 3D: os 10 estados animam sem valores inválidos', async () => {
+    await loadThree(); const r = criarModeloProcedural('hades', {qualidade:'baixa'});
+    try {
+      ANIM_ESTADOS.forEach(e => { r.anim.definir(e, {reiniciar:true, variante:1});
+        for (let i = 0; i <= 12; i++) r.update(1 / 30, {k:['attack', 'skill', 'dodge', 'death', 'revive'].includes(e) ? i / 12 : undefined, trilha:e === 'attack', velExtra:e === 'run' ? new THREE.Vector3(0, 0, 6) : null});
+        r.root.traverse(o => { ok(isFinite(o.rotation.x + o.rotation.y + o.rotation.z + o.position.x + o.position.y + o.position.z), e + ': transformação inválida em ' + o.name);
+          if (o.isMesh && o.userData.dyn){ const a = o.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 7) ok(isFinite(a[i]), e + ': vértice inválido em ' + o.name); } }); });
+      r.mostrarPeca('regalia', false); ok(r.pecas.regalia.every(o => !o.visible)); r.mostrarPeca('regalia', true);
+    } finally { r.dispose(); } });
+  test('Importação glTF: exporta o procedural com um clipe e reimporta pelo caminho .glb', async () => {
+    await loadGLTFTools(true); const r = criarModeloProcedural('hades', {qualidade:'baixa'});
+    try {
+      const clip = new THREE.AnimationClip('Idle', 1, [new THREE.NumberKeyframeTrack('cabeca.position[y]', [0, 1], [r.ossos.cabeca.position.y, r.ossos.cabeca.position.y + .01])]);
+      const buf = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(r.root, res, {binary:true, animations:[clip], onlyVisible:false}); } catch (e){ rej(e); } });
+      ok(buf instanceof ArrayBuffer && buf.byteLength > 1000, 'exportação vazia');
+      const m = embrulharGLTF(THREE, await carregarGLTF(buf), 'hades');
+      ok(m.pecas.peitoral && m.pecas.peitoral.length, 'peitoral não encontrado no .glb'); ok(m.pecas.asas && m.pecas.asas.length, 'asas não encontradas'); ok(m.ossos.cabeca, 'osso da cabeça não encontrado');
+      ok(m.anim.clipes.includes('idle'), 'clipe Idle não associado'); m.update(.1); m.anim.definir('attack'); m.update(.1); m.dispose();
+    } finally { r.dispose(); } });
+
+  test('Arte do Hades: reserva (sem 3D) usa a paleta nova, sem violeta', () => {
+    const svg = hadesSVG(C('hades')) + buildDefs(); ['#b27cff', '#a46bff', '#9a5cff', '#8a4dff', '#5a2a9a'].forEach(h => ok(!svg.toLowerCase().includes(h), 'cor antiga ' + h)); });
+  test('Arte do Hades: gerada do modelo 3D e usada em todo o jogo', async () => {
+    ok(await gerarRetratos3D(true), 'não gerou'); ['corpo', 'rosto'].forEach(t => ok(/^data:image\/(webp|png)/.test(retrato3D('hades', t) || ''), 'sem imagem ' + t));
+    ok(heroSVG(C('hades')).includes('<image'), 'corpo inteiro não usa o 3D'); ok(heroSVG(C('hades'), {head:true}).includes('<image'), 'retrato não usa o 3D');
+    ok(!heroSVG(C('kallias')).includes('<image'), 'outros personagens não devem mudar');
+    fresh(); renderAll(); const h = [...document.querySelectorAll('#heroes .hero')].find(e => e.textContent.includes('Hades')); ok(h && h.querySelector('image'), 'lobby sem a arte 3D');
+    openDetail('hades'); ok($('b-detalhe').querySelector('image'), 'tela do herói sem a arte 3D'); closeScreens(); });
+
+  window.runTests = async function(){
+    let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
+    const out = [];
+    for (const t of T){
+      try { await t.fn(); out.push({nome:t.nome, ok:true}); }
+      catch (e){ out.push({nome:t.nome, ok:false, erro:e.message}); }
+    }
+    try { if (backup != null) localStorage.setItem(SAVE_KEY, backup); else localStorage.removeItem(SAVE_KEY); } catch (_){}
+    load(); closeScreens();
+    return {total:out.length, passou:out.filter(x => x.ok).length, falhou:out.filter(x => !x.ok).length, resultados:out};
+  };
+})();

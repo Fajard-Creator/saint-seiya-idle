@@ -1,0 +1,19 @@
+/* ---------------- INICIALIZAÇÃO ---------------- */
+function renderAll(){ renderHeroes(); renderHud(); }
+document.body.insertAdjacentHTML('afterbegin', buildDefs());
+applyThemeTokens();
+load(); decorateScene(); renderAll();
+{ const dataIssues = validateData(); if (dataIssues.length) console.warn('Dados inconsistentes:', dataIssues); }
+function showHadesIntro(){
+  const c = C('hades');
+  modal(`<div class="hd-intro"><div class="hd-art">${heroSVG(c)}</div>
+    <small class="kicker">Novo herói</small><h3>Hades</h3><div>${rbadge(c.r)} ${elTag(c.el)} · ${CLASSES[c.cls]} · Categoria Lendária</div>
+    <p>${c.lore}</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" onclick="closeModal();soloPick='hades';openScreen('percurso')">🏃 Jogar no Percurso 3D</button><button class="btn" onclick="closeModal();openDetail('hades')">Ver detalhes</button></div></div>`);
+}
+if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+if (innerWidth < 640) toggleMissions();
+setInterval(() => { renderAfk(); renderAfkPanel(); }, 5000);
+/* arte dos personagens com modelo 3D: gerada do próprio modelo (uma vez; depois vem do cache) */
+setTimeout(prepararArte3D, 300);

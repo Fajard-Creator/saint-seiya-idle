@@ -1,0 +1,102 @@
+/* =========================================================
+   PERFIL DO JOGADOR (sistema global da conta)
+   Nickname, avatar (retrato de qualquer personagem conquistado), moldura,
+   título, conquistas e estatísticas reais.
+   Conquistas, molduras e títulos são EXEMPLOS PROVISÓRIOS para validar o sistema.
+   As condições derivam do progresso salvo, que nunca regride: o que foi
+   conquistado continua disponível.
+   ========================================================= */
+const _qtdPersonagens = s => Object.keys(s.owned || {}).length;
+const CONQUISTAS = [
+  {id:'chamado', n:'Primeiro chamado', d:'Comece sua jornada na Ágora.', cond:() => true, rw:{moldura:'bronze', titulo:'aspirante'}},
+  {id:'cap1', n:'Capítulo I', d:'Conclua o Capítulo 1 da História.', cond:s => s.chapter > 1, rw:{moldura:'prata', titulo:'desbravador'}},
+  {id:'cap2', n:'Capítulo II', d:'Conclua o Capítulo 2 da História.', cond:s => s.chapter > 2, rw:{moldura:'ouro'}},
+  {id:'arco1', n:'Primeiro arco', d:() => `Conclua o primeiro arco narrativo (${CONFIG.perfil.capitulosPorArco} capítulos, valor provisório).`, cond:s => s.chapter > CONFIG.perfil.capitulosPorArco, rw:{moldura:'arco1', titulo:'veterano'}},
+  {id:'col10', n:'Colecionador', d:'Conquiste 10 personagens.', cond:s => _qtdPersonagens(s) >= 10, rw:{moldura:'brasas', titulo:'colecionador'}},
+  {id:'col15', n:'Grande coleção', d:'Conquiste 15 personagens.', cond:s => _qtdPersonagens(s) >= 15, rw:{titulo:'curador'}},
+  {id:'epico', n:'Brilho épico', d:'Tenha um personagem Épico ou de raridade superior.', cond:s => Object.keys(s.owned || {}).some(c => ['epico', 'lendario', 'mitico'].includes(C(c).r)), rw:{moldura:'epica'}},
+  {id:'lendaria', n:'Chamado lendário', d:'Tenha um personagem da categoria Lendária.', cond:s => Object.keys(s.owned || {}).some(c => isLendaria(C(c))), rw:{moldura:'eclipse', titulo:'arauto'}},
+];
+/* tipo: estatica | animada | particulas (suporte preparado para as três) */
+const MOLDURAS = {
+  bronze:{n:'Bronze da Ágora', tipo:'estatica'}, prata:{n:'Prata do Desbravador', tipo:'estatica'}, ouro:{n:'Ouro Antigo', tipo:'estatica'},
+  epica:{n:'Brilho Épico', tipo:'animada'}, eclipse:{n:'Eclipse', tipo:'animada'}, brasas:{n:'Brasas do Colecionador', tipo:'particulas'}, arco1:{n:'Coroa do Primeiro Arco', tipo:'particulas'},
+};
+const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse'};
+
+/* conquistas obtidas ficam registradas no save: continuam valendo mesmo que o progresso
+   seja alterado depois (ex.: ferramentas de teste do cenário) */
+const conquistasFeitas = (s = S) => { const ob = (s.perfil && s.perfil.obtidas) || []; return CONQUISTAS.filter(c => ob.includes(c.id) || c.cond(s)).map(c => c.id); };
+function sincronizarConquistas(){ const f = conquistasFeitas(), ob = S.perfil.obtidas || (S.perfil.obtidas = []); const novas = f.filter(id => !ob.includes(id)); if (novas.length){ ob.push(...novas); save(); } return novas; }
+function liberados(tipo, s = S){ const f = conquistasFeitas(s); return CONQUISTAS.filter(c => f.includes(c.id) && c.rw[tipo]).map(c => c.rw[tipo]); }
+const conquistaDe = (tipo, id) => CONQUISTAS.find(c => c.rw[tipo] === id);
+function perfilPadrao(s){ const av = (s.team || []).find(c => c && s.owned[c]) || Object.keys(s.owned || {})[0] || null; return {avatar:av, moldura:'bronze', titulo:'aspirante', vistos:['chamado'], obtidas:[]}; }
+/* avatar efetivo: o escolhido, se ainda for um personagem conquistado */
+function avatarCid(){ const p = S.perfil || {}; if (p.avatar && S.owned[p.avatar]) return p.avatar; return perfilPadrao(S).avatar; }
+const molduraAtual = () => (S.perfil && liberados('moldura').includes(S.perfil.moldura)) ? S.perfil.moldura : 'bronze';
+const tituloAtual = () => (S.perfil && S.perfil.titulo && liberados('titulo').includes(S.perfil.titulo)) ? S.perfil.titulo : null;
+const novidadesPerfil = () => conquistasFeitas().filter(id => !(S.perfil.vistos || []).includes(id));
+const poderEquipe = () => S.team.reduce((a, c) => a + (c ? charPower(c) : 0), 0);
+function estatisticasConta(){
+  const estrelas = Object.values(S.stars || {}).reduce((a, b) => a + b, 0);
+  return [
+    ['Nível da conta', S.plevel], ['História', `Capítulo ${S.chapter} · Fase ${S.stage}/30`], ['Estrelas na História', estrelas],
+    ['Personagens conquistados', `${_qtdPersonagens(S)}/${ROSTER.length}`], ['Poder da equipe', fmt(poderEquipe())],
+    ['Conquistas concluídas', `${conquistasFeitas().length}/${CONQUISTAS.length}`],
+  ];
+}
+function avatarHTML(cid, moldura, extra = ''){
+  const c = cid ? C(cid) : null, m = MOLDURAS[moldura] || MOLDURAS.bronze;
+  return `<span class="av-frame mold-${moldura} tipo-${m.tipo} ${extra}" style="--ec:${c ? ELEM[c.el].c : '#888'}">${m.tipo === 'particulas' ? '<i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i>' : ''}<span class="av-img">${c ? heroSVG(c, {head:true}) : ''}</span></span>`;
+}
+/* HUD superior esquerdo */
+function renderPerfilHud(){
+  sincronizarConquistas();
+  const av = $('avatar'); av.innerHTML = avatarHTML(avatarCid(), molduraAtual()) + `<span class="lvl" id="plvl">${S.plevel}</span>`;
+  $('pname').textContent = S.nick;
+  const t = tituloAtual(); $('ptitulo').textContent = t ? TITULOS[t] : ''; $('ptitulo').hidden = !t;
+  $('powerTxt').textContent = fmt(poderEquipe());
+  $('dotPerfil').classList.toggle('on', novidadesPerfil().length > 0);
+}
+let perfilAba = 'resumo';
+function openProfile(){ perfilAba = 'resumo'; openScreen('perfil'); }
+function render_perfil(){
+  const abas = [['resumo', 'Resumo'], ['avatar', 'Avatar'], ['moldura', 'Moldura'], ['titulo', 'Título'], ['conquistas', 'Conquistas']];
+  const novas = novidadesPerfil(), feitas = conquistasFeitas(), cidAv = avatarCid(), mold = molduraAtual(), tit = tituloAtual();
+  let corpo = '';
+  if (perfilAba === 'resumo'){
+    corpo = `<div class="pf-cartao">${avatarHTML(cidAv, mold, 'grande')}
+      <div class="pf-nome"><b>${escHTML(S.nick)}</b>${tit ? `<span class="pf-tit">${TITULOS[tit]}</span>` : '<span class="pf-tit vazio">Sem título</span>'}
+      <div class="pf-nick"><input id="nickIn" class="inp" maxlength="${CONFIG.perfil.nickMax}" value="${escHTML(S.nick)}" aria-label="Nickname"><button class="btn" onclick="salvarNick()">Salvar nickname</button></div></div></div>
+      <div class="pf-stats">${estatisticasConta().map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+  } else if (perfilAba === 'avatar'){
+    corpo = `<p class="note">Use o retrato de qualquer personagem conquistado (não precisa estar na equipe). Personagens não obtidos ficam bloqueados.</p>
+      <div class="pf-grade">${ROSTER.map(c => { const tem = !!S.owned[c.id];
+        return `<button class="pf-op ${c.id === cidAv ? 'on' : ''} ${tem ? '' : 'bloq'}" ${tem ? `onclick="escolherAvatar('${c.id}')"` : 'disabled'} title="${tem ? c.n : 'Bloqueado: conquiste ' + c.n}">${avatarHTML(tem ? c.id : null, mold)}<span>${tem ? c.n : '🔒 Bloqueado'}</span></button>`; }).join('')}</div>`;
+  } else if (perfilAba === 'moldura'){
+    const lib = liberados('moldura');
+    corpo = `<div class="pf-grade">${Object.keys(MOLDURAS).map(id => { const ok = lib.includes(id), cq = conquistaDe('moldura', id), m = MOLDURAS[id];
+      return `<button class="pf-op ${id === mold ? 'on' : ''} ${ok ? '' : 'bloq'}" ${ok ? `onclick="escolherMoldura('${id}')"` : 'disabled'}>${avatarHTML(cidAv, id)}<span>${m.n}</span><small>${ok ? {estatica:'Estática', animada:'Animada', particulas:'Com partículas'}[m.tipo] : '🔒 ' + (cq ? cq.n : '')}</small></button>`; }).join('')}</div>`;
+  } else if (perfilAba === 'titulo'){
+    const lib = liberados('titulo');
+    corpo = `<div class="pf-lista"><button class="pf-tit-op ${!tit ? 'on' : ''}" onclick="escolherTitulo(null)">Não usar título</button>
+      ${Object.keys(TITULOS).map(id => { const ok = lib.includes(id), cq = conquistaDe('titulo', id);
+        return `<button class="pf-tit-op ${id === tit ? 'on' : ''}" ${ok ? `onclick="escolherTitulo('${id}')"` : 'disabled'}>${ok ? TITULOS[id] : '🔒 ' + TITULOS[id]}<small>${ok ? 'Exibido no perfil, ao lado do nickname e acima do seu personagem representativo no lobby' : (cq ? 'Conquista: ' + cq.n : '')}</small></button>`; }).join('')}</div>`;
+  } else {
+    corpo = `<div class="pf-lista">${CONQUISTAS.map(c => { const ok = feitas.includes(c.id), d = typeof c.d === 'function' ? c.d() : c.d, rw = [c.rw.moldura && 'Moldura ' + MOLDURAS[c.rw.moldura].n, c.rw.titulo && 'Título ' + TITULOS[c.rw.titulo]].filter(Boolean).join(' · ');
+      return `<div class="pf-cq ${ok ? 'ok' : ''}">${ok ? '✔' : '○'} <b>${c.n}</b>${novas.includes(c.id) ? '<span class="pf-novo">Novo</span>' : ''}<small>${d}</small><small class="rw">${rw}</small></div>`; }).join('')}</div>
+      <p class="note">Conquistas, molduras e títulos são exemplos provisórios para validar o sistema.</p>`;
+  }
+  $('b-perfil').innerHTML = `<div class="tabs pf-abas">${abas.map(([k, n]) => `<button class="${perfilAba === k ? 'on' : ''}" onclick="perfilAba='${k}';render_perfil()">${n}${k === 'conquistas' && novas.length ? ' <span class="pf-novo">' + novas.length + '</span>' : ''}</button>`).join('')}</div>${corpo}`;
+  if (perfilAba === 'conquistas' && novas.length){ S.perfil.vistos = [...new Set([...(S.perfil.vistos || []), ...novas])]; save(); renderPerfilHud(); }
+}
+const escHTML = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+function validarNick(n){ n = String(n || '').trim().replace(/\s+/g, ' '); const P = CONFIG.perfil;
+  if (n.length < P.nickMin) return {ok:false, msg:`O nickname precisa de pelo menos ${P.nickMin} caracteres.`};
+  if (n.length > P.nickMax) return {ok:false, msg:`Máximo de ${P.nickMax} caracteres.`};
+  if (/[<>]/.test(n)) return {ok:false, msg:'Caracteres < e > não são permitidos.'};
+  return {ok:true, nick:n}; }
+function salvarNick(){ const r = validarNick($('nickIn').value); if (!r.ok){ toast(r.msg); return; } S.nick = r.nick; save(); renderHud(); render_perfil(); toast('Nickname salvo'); }
+function escolherAvatar(cid){ if (!S.owned[cid]) return false; S.perfil.avatar = cid; save(); renderHud(); renderHeroes(); render_perfil(); return true; }
+function escolherMoldura(id){ if (!liberados('moldura').includes(id)) return false; S.perfil.moldura = id; save(); renderHud(); render_perfil(); return true; }
+function escolherTitulo(id){ if (id && !liberados('titulo').includes(id)) return false; S.perfil.titulo = id; save(); renderHud(); renderHeroes(); render_perfil(); return true; }

@@ -1,0 +1,11 @@
+/* ================= GUIA DO SISTEMA VISUAL (dev) ================= */
+.ds-sec{margin-bottom:var(--sp-5)}
+.ds-sec h3{font-family:var(--serif);font-size:var(--fs-lg);margin:0 0 var(--sp-2);color:var(--gold-2);letter-spacing:.06em}
+.ds-row{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.ds-sw{display:flex;flex-direction:column;gap:4px;width:110px;font-size:var(--fs-xs);color:var(--txt-dim)}
+.ds-sw i{display:block;height:44px;border-radius:var(--rad-md);border:1px solid rgba(255,255,255,.15);box-shadow:var(--sh-1)}
+.ds-sw b{color:var(--txt);font-size:var(--fs-sm)}
+.ds-type div{margin:2px 0}
+.ds-tok{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--txt-dim);background:rgba(0,0,0,.3);border-radius:var(--rad-md);padding:var(--sp-2) var(--sp-3);white-space:pre-wrap}
+.dev-note{border-left-color:#5fbf6a}
+.dev-note code{font-size:11px;background:rgba(0,0,0,.35);padding:0 4px;border-radius:4px}

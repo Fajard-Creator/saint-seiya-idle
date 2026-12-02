@@ -1,1 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ágora dos Heróis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/00-tokens-base.css">
+<link rel="stylesheet" href="css/10-lobby.css">
+<link rel="stylesheet" href="css/20-hud.css">
+<link rel="stylesheet" href="css/30-telas.css">
+<link rel="stylesheet" href="css/40-batalha.css">
+<link rel="stylesheet" href="css/50-equipe.css">
+<link rel="stylesheet" href="css/55-percurso-menu.css">
+<link rel="stylesheet" href="css/60-percurso-3d.css">
+<link rel="stylesheet" href="css/70-sistema-visual.css">
+<link rel="stylesheet" href="css/80-hades.css">
+<link rel="stylesheet" href="css/85-perfil-visualizador.css">
+<link rel="stylesheet" href="css/90-responsivo.css">
+<link rel="stylesheet" href="css/95-v09.css">
+</head>
+<body>
+<div id="app">
+  <!-- ===== CENA DO LOBBY ===== -->
+  <div id="scene">
+    <div class="bg bg-training"></div>
+    <div class="bg bg-acropolis"></div>
+    <div class="backwall"><div class="niche a"></div><div class="niche b"></div></div>
+    <div id="statue"></div>
+    <div class="floor"></div>
+    <div class="mosaic"></div>
+    <div class="wall"><div class="frieze"></div>
+      <div class="column"><i></i></div><div class="column"><i></i></div><div class="column"><i></i></div>
+      <div class="column"><i></i></div><div class="column"><i></i></div><div class="column"><i></i></div>
+    </div>
+    <div class="banner l"></div><div class="banner r"></div>
+    <div class="rays"><i></i><i></i><i></i></div>
+    <div class="brazier l"><div class="glow"></div><div class="bowl"></div><div class="flame"></div></div>
+    <div class="brazier r"><div class="glow"></div><div class="bowl"></div><div class="flame"></div></div>
+    <div class="scene-label" id="sceneLabel"></div>
+    <div id="heroes"></div>
+    <div id="dust"></div>
+    <div class="vignette"></div>
+  </div>
 
+  <!-- ===== HUD ===== -->
+  <div class="hud top">
+    <button class="profile orn" onclick="openProfile()" aria-label="Perfil do jogador">
+      <div class="avatar" id="avatar"></div>
+      <div style="text-align:left">
+        <div class="pname"><span id="pname"></span><span class="ptitulo" id="ptitulo" hidden></span></div>
+        <div class="xpbar"><i id="pxp"></i></div>
+        <div class="xptxt"><span id="pxptxt"></span><span class="ppower" title="Poder da equipe">⚔ <span id="powerTxt"></span></span></div>
+      </div>
+      <span class="dot" id="dotPerfil"></span>
+    </button>
+    <div class="resources">
+      <div class="res orn" title="Dracmas (moeda comum)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e6b84f" stroke="#7d5224" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#7d5224" stroke-width="1"/><path d="M12 7.5c-2 1.5-2 3 0 4.5s2 3 0 4.5" stroke="#7d5224" stroke-width="1.6" fill="none"/></svg><span id="gold"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
+      <div class="res orn" title="Diamantes (premium)"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#7fd3ff" stroke="#1d6fa5" stroke-width="1.5"/><path d="M2 9h20M9 3l3 18 3-18" stroke="#1d6fa5" stroke-width="1" fill="none"/><path d="M7 4l-3 5h5z" fill="#fff" opacity=".6"/></svg><span id="gems"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
+      <button class="btn-events" onclick="openScreen('eventos')">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z" fill="#f7dd8a"/></svg>Eventos<span class="dot on"></span>
+      </button>
+    </div>
+    <div class="corner">
+      <button class="icon-btn orn" title="Notificações" onclick="openNotif()"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="dotNotif"></span></button>
+      <button class="icon-btn orn" title="Correio" onclick="openScreen('correio')"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="dot" id="dotMail"></span></button>
+      <button class="icon-btn orn" title="Configurações" onclick="openScreen('config')"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ecd8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
+  </div>
+
+  <div class="hud missions orn" id="missions">
+    <div class="mh"><span>Missões</span><button onclick="toggleMissions()" id="mtoggle">‹</button></div>
+    <div class="mtabs">
+      <button data-t="principal" onclick="setMTab('principal')">Principais<span class="dot" id="dotMP"></span></button>
+      <button data-t="secundaria" onclick="setMTab('secundaria')">Secundárias<span class="dot" id="dotMS"></span></button>
+      <button data-t="diaria" onclick="setMTab('diaria')">Diárias<span class="dot" id="dotMD"></span></button>
+    </div>
+    <div class="mlist" id="mlist"></div>
+    <div class="milestones" id="milestones"></div>
+  </div>
+
+  <div class="hud side-right">
+    <button class="pill-btn orn afk-btn" onclick="openAfk()">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M5 20L19 4M7 22l-4-4M17 2l4 0 0 4" stroke="#f7dd8a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 20L5 4M17 22l4-4M7 2L3 2l0 4" stroke="#efe9dc" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div><b>Treino AFK</b><small id="afkInfo"></small></div><span class="dot on" id="dotAfk"></span>
+    </button>
+    <button class="pill-btn orn inv-btn" onclick="openScreen('inventario')">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="#c8955a" stroke="#3a2210" stroke-width="1.2"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#3a2210" stroke-width="1.8"/><path d="M5 12h14" stroke="#3a2210"/></svg></div>
+      <div><b>Inventário</b><small id="invInfo"></small></div><span class="dot" id="dotInv"></span>
+    </button>
+    <button class="pill-btn orn solo-btn" onclick="openScreen('percurso')">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M3 20l6-8 4 5 3-4 5 7z" fill="#7c7392"/><path d="M12 4l1.5 3 3 .4-2.2 2 .6 3L12 11l-2.9 1.4.6-3-2.2-2 3-.4z" fill="#f7dd8a"/></svg></div>
+      <div><b>Percurso 3D</b><small>Farm solo · teste</small></div>
+    </button>
+  </div>
+
+  <nav class="hud bottom">
+    <button class="navb main" onclick="openScreen('historia')"><div class="med"><svg viewBox="0 0 32 32"><path d="M7 25L23 9M9 27l-4-4M21 7l5-2-2 5" stroke="#efe9dc" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M25 25L9 9M23 27l4-4M11 7L6 5l2 5" stroke="#f7dd8a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><span>História</span></button>
+    <button class="navb" onclick="openScreen('personagens')"><div class="med"><svg viewBox="0 0 32 32"><path d="M6 6q10-4 20 0l-2 16q-8 6-16 0z" fill="#d49c52" stroke="#3a2210"/><path d="M10 12h12v4h-5v6h-2v-6h-5z" fill="#1d2433"/></svg></div><span>Personagens</span></button>
+    <button class="navb" onclick="openScreen('equipe')"><div class="med"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#b07a3a" stroke="#f7dd8a" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="none" stroke="#f7dd8a" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#f7dd8a"/></svg></div><span>Equipe</span></button>
+    <button class="navb gacha" onclick="openScreen('gacha')"><div class="med"><svg viewBox="0 0 32 32"><circle cx="16" cy="13" r="8" fill="#c4a3ff"/><circle cx="13" cy="10" r="3" fill="#fff" opacity=".8"/><path d="M8 27h16l-3-6H11z" fill="#e6b84f"/></svg></div><span>Oráculo</span></button>
+    <button class="navb" onclick="openScreen('mercado')"><div class="med"><svg viewBox="0 0 32 32"><path d="M4 12l3-7h18l3 7z" fill="#a8323f"/><path d="M4 12h24v3H4z" fill="#efe9dc"/><rect x="6" y="15" width="20" height="12" fill="#d9d1bf"/><rect x="13" y="19" width="6" height="8" fill="#7d5224"/></svg></div><span>Mercado</span></button>
+  </nav>
+
+  <!-- ===== TELAS ===== -->
+  <section class="screen" id="s-personagens"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Personagens</h2></div><div class="meander"></div><div class="sb" id="b-personagens"></div></section>
+  <section class="screen" id="s-detalhe"><div class="sh"><button class="back orn" onclick="closeDetail()">‹</button><h2 id="detTitle">Herói</h2></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
+  <section class="screen" id="s-equipe"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Equipe</h2></div><div class="meander"></div><div class="sb" id="b-equipe"></div></section>
+  <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
+  <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
+  <section class="screen" id="s-mercado"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
+  <section class="screen" id="s-inventario"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
+  <section class="screen" id="s-eventos"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
+  <section class="screen" id="s-correio"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
+  <section class="screen" id="s-config"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Configurações</h2></div><div class="meander"></div><div class="sb" id="b-config"></div></section>
+  <section class="screen" id="s-design"><div class="sh"><button class="back orn" onclick="openScreen('config')">‹</button><h2>Sistema visual</h2></div><div class="meander"></div><div class="sb" id="b-design"></div></section>
+  <section class="screen" id="s-percurso"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Percurso</h2></div><div class="meander"></div><div class="sb" id="b-percurso"></div></section>
+  <section class="screen" id="s-provacao"><div class="sh"><button class="back orn" onclick="openScreen('historia')">‹</button><h2>Provação de Equipe</h2></div><div class="meander"></div><div class="sb" id="b-provacao"></div></section>
+  <section class="screen" id="s-perfil"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Perfil</h2></div><div class="meander"></div><div class="sb" id="b-perfil"></div></section>
+
+  <!-- ===== VISUALIZADOR 3D INDIVIDUAL ===== -->
+  <section class="screen v3d" id="s-visual3d">
+    <div class="v3d-view" id="v3dView"></div>
+    <div class="v3d-top"><button class="back orn" onclick="fecharVisualizador3D()" aria-label="Voltar">‹</button><h2 id="v3dTitulo"></h2><span class="v3d-fps" id="v3dFps"></span></div>
+    <div class="v3d-painel v3d-esq orn"><b class="kicker">Animação</b><div class="v3d-bts" id="v3dAcoes"></div></div>
+    <div class="v3d-painel v3d-dir orn">
+      <b class="kicker">Iluminação</b><div class="v3d-bts" id="v3dLuzes"></div>
+      <b class="kicker">Câmera</b><div class="v3d-bts" id="v3dCams"></div>
+      <b class="kicker">Peças</b><div class="v3d-pecas" id="v3dPecas"></div>
+    </div>
+    <div class="v3d-info" id="v3dInfo"></div>
+  </section>
+
+  <!-- ===== BATALHA ===== -->
+  <section class="screen battle" id="s-batalha">
+    <div class="bf-bg" id="bfBg"><div class="bf-ground"></div><div class="bf-vig"></div></div>
+    <div class="b-top">
+      <div class="b-title" id="bTitle"></div>
+      <div class="turnbar" id="turnbar"></div>
+      <div class="b-ctrl"><button id="bAuto" onclick="toggleAuto()" title="Especiais automáticos">AUTO</button><button id="bSpeed" onclick="cycleSpeed()" title="Velocidade">1x</button><button onclick="exitBattle()" title="Sair">✕</button></div>
+    </div>
+    <div class="b-bonus" id="bBonus"></div>
+    <div class="field" id="field"><div class="fx" id="fxl"></div></div>
+    <div class="b-cards" id="bCards"></div>
+    <div class="afk-panel orn" id="afkPanel"></div>
+    <div class="cutin" id="cutin"></div>
+    <div id="bIntro"></div>
+    <div class="b-result" id="bResult"></div>
+  </section>
+
+
+  <!-- ===== PERCURSO 3D ===== -->
+  <section class="screen solo" id="s-solo">
+    <div class="solo-view" id="soloView"></div>
+    <div class="solo-fx" id="soloFx"></div>
+    <div class="solo-hud">
+      <div class="sl-hero orn" id="soloHero"></div>
+      <div class="sl-mid" id="soloInfo"></div>
+      <div class="sl-ctrl"><span class="sl-fps" id="soloFps"></span><button id="soloAuto" class="on" onclick="soloToggleAuto()" title="Farm automático (T)">AUTO</button><button id="soloQ" onclick="soloQuality()" title="Resolução de renderização">1080p</button><button onclick="exitSolo()" title="Encerrar expedição (Esc)">✕</button></div>
+    </div>
+    <div class="solo-boss" id="soloBoss" hidden><b id="soloBossName"></b><div class="sb-bar"><i id="soloBossHp"></i></div></div>
+    <div class="solo-party" id="soloParty"></div>
+    <div class="solo-skills" id="soloSkills"></div>
+    <div class="solo-joy" id="soloJoy"><i></i></div>
+    <div class="solo-keys">WASD mover · J atacar · K/L habilidades · U especial · Shift esquiva · T liga/desliga AUTO</div>
+    <div class="solo-banner" id="soloBanner"></div>
+    <div class="cutin" id="soloCut"></div>
+    <div class="solo-pick" id="soloPick" hidden></div>
+    <div class="solo-msg" id="soloMsg" hidden></div>
+  </section>
+
+  <div id="modal"><div class="mbox orn" id="mbox"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="js/config/config.js"></script>
+<script src="js/config/economia.js"></script>
+<script src="js/data/catalogo.js"></script>
+<script src="js/core/estado.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/desempenho.js"></script>
+<script src="js/core/progressao.js"></script>
+<script src="js/core/invocacao.js"></script>
+<script src="js/core/simulacao.js"></script>
+<script src="js/arte/herois.js"></script>
+<script src="js/arte/hades.js"></script>
+<script src="js/arte/inimigos-itens.js"></script>
+<script src="js/batalha/logica.js"></script>
+<script src="js/batalha/apresentacao.js"></script>
+<script src="js/ui/base.js"></script>
+<script src="js/ui/lobby.js"></script>
+<script src="js/ui/afk.js"></script>
+<script src="js/ui/missoes.js"></script>
+<script src="js/ui/navegacao.js"></script>
+<script src="js/ui/personagens.js"></script>
+<script src="js/ui/detalhe-equipamentos.js"></script>
+<script src="js/ui/equipe.js"></script>
+<script src="js/ui/historia.js"></script>
+<script src="js/ui/inventario.js"></script>
+<script src="js/ui/gacha.js"></script>
+<script src="js/ui/cartas.js"></script>
+<script src="js/ui/mercado-correio-config.js"></script>
+<script src="js/ui/perfil.js"></script>
+<script src="js/percurso/menu.js"></script>
+<script src="js/percurso/motor.js"></script>
+<script src="js/personagens/modelos.js"></script>
+<script src="js/personagens/animacao.js"></script>
+<script src="js/personagens/hades-3d.js"></script>
+<script src="js/personagens/visualizador.js"></script>
+<script src="js/personagens/retratos3d.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+/* ---------------- LOBBY ---------------- */
+function decorateScene(){
+  const st = $('statue');
+  st.innerHTML = heroSVG({cls:'tanque', el:'luz', hair:'#ddd', skin:'#e8e2d4', r:'comum'});
+  const dust = $('dust');
+  for (let i = 0; i < 28; i++){
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%'; s.style.top = 20 + Math.random() * 70 + '%';
+    s.style.animationDuration = 8 + Math.random() * 10 + 's'; s.style.animationDelay = -Math.random() * 15 + 's';
+    s.style.opacity = .3 + Math.random() * .5; s.style.transform = `scale(${.5 + Math.random()})`;
+    dust.appendChild(s);
+  }
+}
+function renderHeroes(){
+  const box = $('heroes'); box.innerHTML = '';
+  S.team.forEach((cid, i) => {
+    if (!cid) return;
+    const c = C(cid), p = lobbyPos(i);
+    const el = document.createElement('div');
+    el.className = 'hero' + (p.r === 'tras' ? ' back' : '');
+    el.style.left = p.x + '%'; el.style.top = p.y + '%';
+    el.style.zIndex = {tras:2, meio:3, frente:4}[p.r];
+    el.style.setProperty('--ec', ELEM[c.el].c);
+    const tit = cid === avatarCid() && tituloAtual() ? `<div class="h-titulo">${TITULOS[tituloAtual()]}</div>` : '';
+    el.innerHTML = `<div class="plat"></div>${heroSVG(c, tier(cid))}${tit}<div class="tag" style="--rc:${c.r === 'mitico' ? '#fff' : RAR[c.r].hex}">${emblemIcon(c.el, 11)}<b>${c.n}</b><span>Nv${S.owned[cid].lvl}</span></div>`;
+    el.querySelector('svg').style.animationDelay = (i * -.43) + 's';
+    el.onclick = () => focusHero(cid, i, el);
+    box.appendChild(el);
+  });
+  $('scene').classList.toggle('scene-2', S.chapter >= 2);
+  $('sceneLabel').textContent = S.chapter >= 2 ? 'Acrópole ao Entardecer' : 'Sala de Treinamento';
+}
+function renderHud(){
+  renderPerfilHud();
+  const need = S.plevel * 70;
+  $('pxp').style.width = Math.min(100, S.pxp / need * 100) + '%';
+  $('pxptxt').textContent = `Nível ${S.plevel} · ${S.pxp}/${need} XP`;
+  $('gold').textContent = fmt(S.gold); $('gems').textContent = fmt(S.gems);
+  $('dotMail').classList.toggle('on', S.mail.some(m => !m.read));
+  const invCount = S.inv.bau_eq + S.inv.bau_rec + S.inv.kit_evento;
+  $('invInfo').textContent = `${invCount} baús/kits`;
+  $('dotInv').classList.toggle('on', invCount > 0);
+  $('dotNotif').classList.toggle('on', S.mail.some(m => !m.read) || afkAmount().gold > 500 || novidadesPerfil().length > 0);
+  renderAfk(); renderMissions();
+}
+
+let focusing = false;
+function focusHero(cid, i, el){
+  if (focusing) return; focusing = true;
+  const p = lobbyPos(i), sc = $('scene');
+  sc.style.transformOrigin = `${p.x}% ${p.y - 12}%`;
+  sc.style.transform = 'scale(2.1)';
+  document.querySelectorAll('.hud').forEach(h => h.style.opacity = '0');
+  el.classList.add('jump');
+  setTimeout(() => openDetail(cid), 800);
+}
+function resetCamera(){
+  const sc = $('scene'); sc.style.transform = '';
+  document.querySelectorAll('.hud').forEach(h => h.style.opacity = '');
+  document.querySelectorAll('.hero.jump').forEach(h => h.classList.remove('jump'));
+  focusing = false;
+}
