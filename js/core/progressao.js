@@ -46,6 +46,7 @@ const fragNecessarios = cid => ECO.fragmentos.paraFormar[C(cid).r] || 50;
 const fragDisponiveis = cid => (S.inv.frag || {})[cid] || 0;
 /* forma o personagem (se não tiver) ou uma cópia (se já tiver). Consumo validado: sem fragmentos suficientes, nada acontece */
 function formarComFragmentos(cid){
+  if (!C(cid)) return null; /* id inexistente quebrava ao ler a raridade */
   const need = fragNecessarios(cid), q = fragDisponiveis(cid);
   if (q < need) return null;
   S.inv.frag[cid] = q - need;
@@ -73,7 +74,7 @@ function novaCarta(id){ return {uid:'k' + Date.now().toString(36) + (++_cartaSeq
 function ganharCarta(id){ if (!CARTA(id)) return null; S.cartas = S.cartas || []; const k = novaCarta(id); S.cartas.push(k); return k; }
 const cartaPorUid = uid => (S.cartas || []).find(k => k.uid === uid);
 function cartaEquipadaEm(uid){ for (const cid in S.owned){ const c = S.owned[cid].cartas; if (c && c.includes(uid)) return cid; } return null; }
-const slotCartaLiberado = (cid, i) => sistemaLiberado(cid, 'cartas') && reqOk(ECO.cartas.slots[i], S.owned[cid]);
+const slotCartaLiberado = (cid, i) => Number.isInteger(i) && i >= 0 && i < ECO.cartas.slots.length && sistemaLiberado(cid, 'cartas') && reqOk(ECO.cartas.slots[i], S.owned[cid]);
 function equiparCarta(cid, i, uid){
   const o = garantirPersonagem(S.owned[cid]), k = cartaPorUid(uid);
   if (!o || !k || !slotCartaLiberado(cid, i)) return {ok:false, msg:'Espaço bloqueado ou carta inexistente'};
@@ -101,10 +102,12 @@ function checarEstrelaCarta(uid){
   if (k.stars >= ECO.estrelas.teto) return {ok:false, msg:'Estrela máxima', max:true};
   const need = ECO.estrelas.copiasPorAvanco[k.stars - 1], livres = copiasLivresCarta(k);
   if (livres.length < need) return {ok:false, msg:`Faltam ${need - livres.length} cópia(s) idêntica(s) livre(s)`, need};
-  return {ok:true, need, consumir:livres.slice(0, need).map(x => x.uid)};
+  const cons = livres.slice(0, need);
+  return {ok:true, need, consumir:cons.map(x => x.uid), investidas:cons.filter(x => x.lvl > 1 || x.stars > 1).length};
 }
-function evoluirEstrelaCarta(uid){
-  const v = checarEstrelaCarta(uid); if (!v.ok) return false;
+/* cópias já aprimoradas (nível/estrela) só são consumidas com confirmação explícita: antes o investimento sumia sem aviso */
+function evoluirEstrelaCarta(uid, aceitarInvestidas = false){
+  const v = checarEstrelaCarta(uid); if (!v.ok || (v.investidas && !aceitarInvestidas)) return false;
   S.cartas = S.cartas.filter(x => !v.consumir.includes(x.uid)); cartaPorUid(uid).stars++; save(); return true;
 }
 function somaCartas(cid){

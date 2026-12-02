@@ -32,7 +32,20 @@ function htmlAbaCartas(cid){
 function botoesEvolucaoCarta(k, refaz){
   const custo = ECO.cartas.custoNivel(k.lvl, CARTA(k.id).r), maxN = k.lvl >= tetoNivelCarta(k), ve = checarEstrelaCarta(k.uid);
   return `<button class="btn" ${maxN || S.gold < custo ? 'disabled' : ''} onclick="subirNivelCarta('${k.uid}');renderHud();${refaz}">${maxN ? 'Nível máximo' : `Subir nível · ${fmt(custo)} 🪙`}</button>
-    <button class="btn" ${ve.ok ? '' : 'disabled'} title="${ve.msg || ''}" onclick="evoluirEstrelaCarta('${k.uid}');${refaz}">${ve.max ? 'Estrela máxima' : `Evoluir ★ (${ve.need} cópia${ve.need > 1 ? 's' : ''} idêntica${ve.need > 1 ? 's' : ''})`}</button>`;
+    <button class="btn" ${ve.ok ? '' : 'disabled'} title="${ve.msg || ''}" onclick="evoluirCartaUI('${k.uid}', () => ${refaz})">${ve.max ? 'Estrela máxima' : `Evoluir ★ (${ve.need} cópia${ve.need > 1 ? 's' : ''} idêntica${ve.need > 1 ? 's' : ''})`}</button>`;
+}
+/* se a evolução for consumir cópias já aprimoradas, pede confirmação mostrando o que será perdido */
+let _evoluirCartaPend = null;
+function evoluirCartaUI(uid, refaz, confirmado){
+  const v = checarEstrelaCarta(uid); if (!v.ok){ toast(v.msg); return; }
+  if (v.investidas && !confirmado){
+    _evoluirCartaPend = refaz;
+    const lista = v.consumir.map(cartaPorUid).map(x => `<li>${CARTA(x.id).n} · Nv ${x.lvl} · ${'★'.repeat(x.stars)}${x.lvl > 1 || x.stars > 1 ? ' <b style="color:var(--gold-2)">(aprimorada)</b>' : ''}</li>`).join('');
+    modal(`<h3>Consumir cartas aprimoradas?</h3><p>Esta evolução usa ${v.need} cópia(s), e ${v.investidas} delas já recebeu nível ou estrela. Esse investimento será perdido.</p><ul style="text-align:left">${lista}</ul>
+      <div class="row"><button class="btn red" onclick="closeModal();evoluirCartaUI('${uid}', _evoluirCartaPend, true)">Evoluir mesmo assim</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+    return;
+  }
+  if (evoluirEstrelaCarta(uid, !!confirmado)) toast('Carta evoluída ★'); if (refaz) refaz();
 }
 function equiparCartaUI(cid){ const r = equiparCarta(cid, cartaSlotSel, cartaSel); if (!r.ok) toast(r.msg); else { cartaSel = null; toast('Carta equipada'); } render_detalhe(); }
 /* ----- aba Estrelas: cópias, evolução, desbloqueios e fragmentos ----- */

@@ -66,8 +66,8 @@ function gerarRetratos3D(forcar){
       if (scene.environment) scene.environment.dispose();
       return true;
     } catch (e){ console.warn('retratos 3D: falha ao gerar:', e.message); return false; }
-    finally { renderer.dispose(); try { renderer.forceContextLoss(); } catch (e){} gerandoRetratos = null; }
-  })();
+    finally { renderer.dispose(); try { renderer.forceContextLoss(); } catch (e){} }
+  })().finally(() => { gerandoRetratos = null; }); /* libera a trava em QUALQUER saída (antes, falha do motor/WebGL travava novas tentativas) */
   return gerandoRetratos;
 }
 /* depois de gerar, redesenha o que estiver visível */

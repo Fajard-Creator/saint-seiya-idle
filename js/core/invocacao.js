@@ -41,6 +41,7 @@ const personagensElegiveisLoja = t => poolPermanente(null, t); /* mesma elegibil
 function bannersAtivos(t){
   const cs = cicloSazonal(t), saz = sazonalDoCiclo(cs.idx);
   const lista = ECO.banners.permanentes.map(b => Object.assign({permanente:true}, b));
+  if ((t != null ? t : agoraConfiavel()) < Date.parse(ECO.banners.inicio + 'T00:00:00Z')) return lista; /* antes da estreia: só permanentes */
   lista.splice(1, 0, Object.assign({}, saz, {id:saz.id, tipo:'personagem', familia:'sazonal', sazonal:true, fim:cs.fim, ciclo:cs.idx}));
   return lista;
 }
@@ -56,6 +57,16 @@ function taxasBanner(b, t){
   return rars.map(r => ({r, w:pool.some(id => raridadeDe(b, id) === r) ? (base[r] || 0) : 0}));
 }
 const pityCfg = b => b.tipo === 'carta' ? ECO.pityCarta : ECO.pityPersonagem;
+/* um banner só abre se o catálogo dele consegue cumprir as garantias aprovadas; senão fica "em breve"
+   (ex.: Chama Eterna sem Épico/Lendário de Fogo travava na múltipla e na garantia de 40). As regras não mudam. */
+function bannerPendencia(b, t){
+  if (!b) return 'banner inexistente';
+  const P = pityCfg(b), pool = poolBanner(b, t);
+  if (!pool.length) return 'ainda não há conteúdo neste banner';
+  if (!pool.some(id => ordemRar(b, raridadeDe(b, id)) >= ordemRar(b, P.multiplaMinimo))) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} ${RAR[P.multiplaMinimo].n} ou superior para a garantia da múltipla`;
+  if (P.lendario && !pool.some(id => raridadeDe(b, id) === 'lendario')) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} Lendário para a garantia de ${P.lendario} invocações`;
+  return null;
+}
 const ofereceSuperior = (b, t) => { const P = pityCfg(b); return !!P.superior && poolBanner(b, t).some(id => raridadeDe(b, id) === P.raridadeSuperior); };
 function estadoPity(fam){ S.pity = S.pity || {}; return S.pity[fam] = S.pity[fam] || {lend:0, sup:0}; }
 function estadoDiaBanner(id){ S.bannerDia = S.bannerDia || {}; const d = diaChave(); let e = S.bannerDia[id]; if (!e || e.dia !== d) e = S.bannerDia[id] = {dia:d, gratis:false, multi:false}; return e; }
@@ -92,6 +103,7 @@ function invocar(bannerId, n, txId){
   return transacao(txId, () => {
     const t = agoraConfiavel(), b = bannerPorId(bannerId, t);
     if (!b || (n !== 1 && n !== 10)) return {ok:false, msg:'Banner ou quantidade inválida'};
+    const pend = bannerPendencia(b, t); if (pend) return {ok:false, msg:'Em breve: ' + pend};
     const custo = custoInvocacao(b, n), tk = bilheteDe(b);
     if ((S.inv[tk] || 0) < custo.bilhetes) return {ok:false, msg:'Bilhetes insuficientes'};
     const P = pityCfg(b), res = [], pityAntes = JSON.stringify(estadoPity(b.familia));
@@ -112,8 +124,11 @@ function invocar(bannerId, n, txId){
   });
 }
 function comprarBilhetes(tipo, qtd, txId){
-  return transacao(txId, () => { const preco = ECO.invocacao.bilheteEmDiamantes[tipo] * qtd, k = tipo === 'carta' ? 'bilheteCarta' : 'bilhetePers';
-    if (!(qtd > 0) || S.gems < preco) return {ok:false, msg:'Diamantes insuficientes'};
+  return transacao(txId, () => {
+    /* tipo e quantidade validados: tipo desconhecido gerava preço NaN e corrompia os diamantes */
+    if (!['personagem', 'carta'].includes(tipo) || !Number.isInteger(qtd) || qtd <= 0 || qtd > 1000) return {ok:false, msg:'Compra inválida'};
+    const preco = ECO.invocacao.bilheteEmDiamantes[tipo] * qtd, k = tipo === 'carta' ? 'bilheteCarta' : 'bilhetePers';
+    if (!Number.isFinite(preco) || S.gems < preco) return {ok:false, msg:'Diamantes insuficientes'};
     S.gems -= preco; S.inv[k] = (S.inv[k] || 0) + qtd; save(); return {ok:true}; });
 }
 
@@ -121,6 +136,7 @@ function comprarBilhetes(tipo, qtd, txId){
 function comprarCartaLoja(r, modo, cartaId, txId){
   return transacao(txId, () => {
     const precos = ECO.lojaCartas[r]; if (!precos) return {ok:false, msg:'Raridade inválida'};
+    if (modo !== 'aleatoria' && modo !== 'escolha') return {ok:false, msg:'Modalidade inválida'}; /* antes, qualquer outro valor virava compra aleatória */
     const preco = precos[modo === 'escolha' ? 1 : 0], pool = CARTAS.filter(c => c.r === r);
     if (modo === 'escolha' && !(cartaId && CARTA(cartaId) && CARTA(cartaId).r === r)) return {ok:false, msg:'Escolha uma carta desta raridade'};
     S.pontos = S.pontos || {personagem:0, carta:0};
@@ -164,7 +180,8 @@ function pacoteProvacao(i){
 }
 let provacaoEmCurso = false;
 async function jogarProvacao(i){
-  const st = estadoProvacao(), E = ECO.provacao.estagios[i];
+  i = Number(i); if (!Number.isInteger(i)) return {ok:false, msg:'Desafio inválido'}; /* "0" e 0 contavam como estágios diferentes */
+  const st = estadoProvacao(), E = ECO.provacao.estagios[i], dia = st.dia;
   if (!E || provacaoEmCurso) return {ok:false, msg:'Indisponível'};
   if (st.feitos.includes(i)) return {ok:false, msg:'Desafio já concluído hoje'};
   if (st.feitos.length >= ECO.provacao.desafiosPorDia) return {ok:false, msg:'Limite diário atingido'};
@@ -173,6 +190,7 @@ async function jogarProvacao(i){
   try {
     const r = await simulate(E.stage, Math.max(1, S.chapter));
     if (!r.win) return {ok:true, win:false};
+    if (estadoProvacao().dia !== dia) return {ok:false, msg:'O dia virou durante o desafio; tente de novo'}; /* a vitória pertence ao dia em que começou */
     if (estadoProvacao().feitos.includes(i)) return {ok:false, msg:'Desafio já concluído hoje'};
     estadoProvacao().feitos.push(i); const cartas = pacoteProvacao(i); save();
     return {ok:true, win:true, cartas};

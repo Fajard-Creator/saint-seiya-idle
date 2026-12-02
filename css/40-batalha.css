@@ -63,7 +63,7 @@
 .num.crit{font-size:30px;color:#ffd84a}
 .num.crit::before{content:"CRÍTICO ";font-size:14px}
 .num.heal{color:#8ff0a0}
-.num.dot{font-size:16px;color:#ffb070}.num.dot.veneno{color:#a6e06a}
+.num.dano-periodico{font-size:16px;color:#ffb070}.num.dano-periodico.veneno{color:#a6e06a}
 .num.st{font-size:14px;font-family:var(--sans);font-weight:700;letter-spacing:.05em}
 .num.shieldn{font-size:15px;color:#9fe0ff}
 .slash{width:150px;height:150px}

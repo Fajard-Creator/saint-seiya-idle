@@ -12,7 +12,8 @@ function showHadesIntro(){
     <div class="row" style="justify-content:center"><button class="btn gold" onclick="closeModal();soloPick='hades';openScreen('percurso')">🏃 Jogar no Percurso 3D</button><button class="btn" onclick="closeModal();openDetail('hades')">Ver detalhes</button></div></div>`);
 }
 if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
-$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+/* tocar fora do aviso = "Continuar lutando" (antes a luta ficava pausada sem botão para retomar) */
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal'){ closeModal(); if (BT && BT.paused && !BT.over) BT.paused = false; } });
 if (innerWidth < 640) toggleMissions();
 setInterval(() => { renderAfk(); renderAfkPanel(); }, 5000);
 /* arte dos personagens com modelo 3D: gerada do próprio modelo (uma vez; depois vem do cache) */

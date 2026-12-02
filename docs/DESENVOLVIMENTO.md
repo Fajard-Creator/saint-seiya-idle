@@ -193,3 +193,41 @@ Novos de aceitação: estrelas (16 obtenções, trava em 6★, persistência, ga
 - **60 fps não foi medido em hardware real**: o Chrome de teste não tem GPU. A resolução dinâmica garante o mecanismo; conferir em PC e celular reais.
 - Provação usa batalha rápida (sem animação); efeitos passivos das cartas e cura por estrela ainda não definidos (cura não aplicada no combate).
 - Pendentes de aprovação (todos em `economia.js`): fragmentos por raridade, preços, taxas, escalas de pontos, Provação, níveis dos espaços (espaço 5 exige Nv 110, acima do teto atual 100), tetos de nível das cartas, atributos, bônus por estrela, pity de cartas, reinício antecipado, coincidência, nomenclatura superior, catálogo/retorno de superiores, horário de reset.
+
+## 11. Análise com o GPT-6.2-Astra e correções (2026-12-02)
+
+O usuário pediu que o Claude trabalhasse junto com o GPT-6.2-Astra (ChatGPT/Codex do usuário). Ponte: `tools/astra.ps1` (Codex em modo **somente leitura**; arquivos vão dentro do pedido porque o isolamento do Codex no Windows não deixa ler a pasta). Relatório bruto do Astra: `docs/ANALISE-ASTRA.md`. Cada item abaixo foi **conferido no código pelo Claude** antes de corrigir; o que não foi conferido continua só no relatório.
+
+### Corrigido
+| Problema (confirmado) | Correção | Arquivo |
+|---|---|---|
+| "Pré-visualizar cenário" gravava o capítulo: voltava o progresso ao Cap. 1 ou liberava o Cap. 2 | Prévia só visual e só na sessão | `ui/lobby.js`, `ui/mercado-correio-config.js` |
+| Chama Eterna (Fogo) sem Épico/Lendário: múltipla sempre falhava e a garantia de 40 travava o banner para sempre | Banner que não consegue cumprir as garantias fica **"Em breve"** e não cobra (regras não mudaram) | `core/invocacao.js`, `ui/gacha.js` |
+| Trocar de aba/banner durante a revelação travava o Oráculo até recarregar | Resultado guardado com o banner de origem; trava sempre liberada | `ui/gacha.js` |
+| Sair até 0,7 s após vencer perdia a recompensa; "Repetir" do diário pagava de novo | Recompensa registrada no fim da luta; diário paga 1×/dia; sem "Repetir" no diário | `ui/historia.js` |
+| Tocar fora de "Abandonar batalha?" deixava a luta pausada sem botão | Fora do aviso = Continuar lutando | `main.js` |
+| Treino AFK encerrava sozinho após 500 ações | Limite por onda; no AFK só reinicia a onda | `batalha/logica.js` |
+| Números de queimadura/veneno invisíveis (classe `.dot` da notificação) | Classe própria `dano-periodico` | `batalha/logica.js`, `css/40-batalha.css` |
+| Percurso: trocar de herói no meio de um golpe passava o dano ao novo herói (Correntes) ou anulava o Julgamento já pago | Troca só depois da ação | `percurso/motor.js` |
+| Percurso: chefe acertava fora do aviso no chão | Impacto usa o centro do aviso | `percurso/motor.js` |
+| Percurso: atacar logo após reviver ficava escondido pela pose de ressurreição | Agir encerra a pose | `percurso/motor.js` |
+| Retratos 3D: falha na 1ª geração impedia nova tentativa | Trava liberada em qualquer saída | `personagens/retratos3d.js` |
+| Resolução automática: aparelho a 1–2 fps nunca baixava; tela de 60 Hz estável nunca subia | Quadros lentos contam; sonda subida após ~3 s estável e recua 10 s se piorar | `core/desempenho.js` |
+| Entradas inválidas: tipo de bilhete desconhecido gerava NaN nos diamantes; modo de loja desconhecido virava compra; Provação "0" ≠ 0; vitória que atravessa o reset; sazonal antes da estreia; id/índice inválidos | Validações | `core/invocacao.js`, `core/progressao.js` |
+| Evoluir carta consumia cópia já aprimorada sem aviso | Pede confirmação listando o que será perdido | `core/progressao.js`, `ui/cartas.js` |
+
+### Melhorias do Hades (único personagem alterado)
+- Efeitos gerados pelo Astra e revisados: **selo do Julgamento** (chão do especial), **faísca de impacto** da lâmina e **rastro do corte** (Fio do Eclipse). Ficam em `assets/gerados/vfx/` (origem em `ORIGEM.md`) e são embutidos por `tools/embutir-assets.ps1` em `js/data/assets-embutidos.js` (JPEG, 57 KB no total). Sem eles, voltam os efeitos procedurais.
+- Peso do golpe: o 3º golpe só treme/pausa quando acerta (antes tremia no vazio); especial com tremor/pausa um pouco mais contidos (1 → 0,65; 160 → 120 ms). **Provisório**: precisa ser sentido em aparelho real.
+- Visualizador no celular usa qualidade média (antes forçava a alta).
+
+### Testes (total 76, todos passando)
+Novos: banner "em breve" sem cobrança e todos os sazonais viáveis; prévia de cenário; diário 1×/dia; recompensa ao sair cedo; aviso de abandono; dano contínuo visível; revelação do Oráculo sem trava; resolução automática (lento/60 Hz/recuo); validações da economia e confirmação de carta aprimorada.
+
+### Ainda pendente (do relatório do Astra, não conferido ou não feito)
+- Barra de turnos mostrando o próximo em vez do atual; cut-in a 3× dessincronizado; números de dano em posição fixa.
+- Bloqueio real de Equipamentos (hoje só visual); missão de sinergia `-Infinity/2` após limpar a equipe.
+- Reduzir chamadas de desenho da esquiva/Correntes, alocações por quadro na animação, sombras em detalhes pequenos.
+- Transação e recibo gravados juntos / duas abas; unificar o relógio diário das missões com o da economia.
+- Simulação: semente fixa, falhas explícitas e proporção da coorte.
+- Interface (Oráculo compacto no celular, rótulos, Provação, Perfil) e assets de interface sugeridos.

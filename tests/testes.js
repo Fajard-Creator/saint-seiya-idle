@@ -89,7 +89,7 @@
   test('Benefícios diários: 1 grátis por banner, 9 na 1ª múltipla, 10 depois, renova sem acumular', () => {
     fresh9(); const t0 = S.inv.bilhetePers;
     noDia(1, () => { invocar('perm-geral', 1); eq(S.inv.bilhetePers, t0, 'grátis'); invocar('perm-geral', 1); eq(S.inv.bilhetePers, t0 - 1);
-      invocar('perm-fogo', 1); eq(S.inv.bilhetePers, t0 - 1, 'grátis em outro banner');
+      invocar('saz-submundo', 1); eq(S.inv.bilhetePers, t0 - 1, 'grátis em outro banner');
       invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 10, '1ª múltipla = 9'); invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 20, 'seguinte = 10'); });
     noDia(5, () => { const a = S.inv.bilhetePers; invocar('perm-geral', 1); eq(S.inv.bilhetePers, a, 'renovou'); invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'não acumulou dias sem uso'); }); });
   test('Benefícios diários: grátis e desconto contam pontos e pity integralmente', () => noDia(1, () => { fresh9();
@@ -173,6 +173,55 @@
   test('Lobby mostra os 6 heróis da equipe', () => { fresh(); renderAll(); eq(document.querySelectorAll('#heroes .hero').length, 6); });
   test('Sem equipe, a batalha não começa', () => { fresh(); S.team = [null, null, null, null, null, null]; startStoryBattle(1); ok(!BT); closeScreens(); });
   test('Batalha por turnos roda até o fim (simulação)', async () => { fresh(); const r = await simulate(5, 1); ok(r && typeof r.win === 'boolean'); });
+
+  /* ---------- correções da análise de 2026-12-02 (Astra + Claude) ---------- */
+  const VENCEU = {win:true, hp:1, deaths:0, conds:[true, true, true], stars:3, actions:10, stats:{dealt:1, taken:0, specials:0}};
+  test('Correção: banner sem catálogo para as garantias fica "em breve" e não cobra', () => noDia(1, () => {
+    fresh9(); const t0 = S.inv.bilhetePers, p0 = JSON.stringify(S.pity);
+    ok(bannerPendencia(bannerPorId('perm-fogo')), 'Chama Eterna deveria estar pendente');
+    ok(!invocar('perm-fogo', 10).ok); ok(!invocar('perm-fogo', 1).ok);
+    eq(S.inv.bilhetePers, t0, 'cobrou'); eq(JSON.stringify(S.pity), p0, 'mexeu no pity');
+    ['perm-geral', 'cartas-geral'].forEach(id => eq(bannerPendencia(bannerPorId(id)), null, id));
+    for (let d = 0; d < 112; d += 14) noDia(d + 1, () => { const s = bannersAtivos().find(b => b.sazonal); eq(bannerPendencia(s), null, s.id); }); }));
+  test('Correção: prévia do cenário não altera o capítulo salvo', () => {
+    fresh(); S.chapter = 3; previsualizarCena(1); eq(S.chapter, 3); ok(!$('scene').classList.contains('scene-2'), 'prévia cap. 1');
+    previsualizarCena(null); ok($('scene').classList.contains('scene-2'), 'voltou ao real'); });
+  test('Correção: desafio diário paga uma vez por dia', () => {
+    fresh(); S.daily.p.challenge = 0; const g0 = S.gold; aplicarResultadoHistoria(1, VENCEU, 'daily'); ok(S.gold > g0, 'primeira vez não pagou'); ok(S.daily.p.challenge);
+    const g1 = S.gold, e1 = S.inv.essencia; aplicarResultadoHistoria(1, VENCEU, 'daily'); eq(S.gold, g1, 'pagou de novo'); eq(S.inv.essencia, e1); });
+  test('Correção: sair logo após vencer não perde a recompensa da fase', () => {
+    fresh(); autoTeam(); S.stage = 0; startStoryBattle(1); const b = BT; ok(b, 'luta não abriu');
+    b.onEnd(VENCEU); closeBattle(); eq(S.stage, 1, 'fase não registrada'); closeScreens(); });
+  test('Correção: tocar fora do aviso de abandono retoma a luta', () => {
+    fresh(); autoTeam(); startStoryBattle(1); exitBattle(); ok(BT.paused); $('modal').dispatchEvent(new MouseEvent('click', {bubbles:true}));
+    ok(!BT.paused, 'continuou pausada'); closeBattle(); closeScreens(); });
+  test('Correção: número de dano contínuo (queimadura/veneno) fica visível', () => {
+    const d = document.createElement('div'); d.className = 'num dano-periodico veneno'; $('field').appendChild(d);
+    try { ok(getComputedStyle(d).display !== 'none'); } finally { d.remove(); } });
+  test('Correção: entradas inválidas na economia são recusadas sem corromper saldos', async () => {
+    fresh9(); S.gems = 5000; S.pontos.carta = 500;
+    ok(!comprarBilhetes('xyz', 10).ok); ok(!comprarBilhetes('personagem', '10').ok); ok(!comprarBilhetes('personagem', -1).ok); eq(S.gems, 5000, 'diamantes');
+    ok(!comprarCartaLoja('comum', 'qualquer', null).ok); eq(S.pontos.carta, 500, 'pontos');
+    eq(formarComFragmentos('nao-existe'), null); ok(!slotCartaLiberado(Object.keys(S.owned)[0], 99));
+    ok(!(await jogarProvacao('abc')).ok);
+    ok(!noDia(-3, () => bannersAtivos().some(b => b.sazonal)), 'sazonal antes da estreia');
+    S.cartas = []; const k = ganharCarta('c-pena-harpia'), cp = ganharCarta('c-pena-harpia'); cp.lvl = 5;
+    ok(!evoluirEstrelaCarta(k.uid), 'consumiu cópia aprimorada sem confirmar'); eq(cartaPorUid(k.uid).stars, 1);
+    ok(evoluirEstrelaCarta(k.uid, true), 'com confirmação deveria evoluir'); eq(cartaPorUid(k.uid).stars, 2); });
+  test('Correção: resolução automática baixa com quadros muito lentos e sobe numa tela de 60 Hz estável', () => {
+    const lento = criarResolucaoDinamica(DESEMPENHO.prMax); for (let i = 0; i < 6; i++) lento.amostra(.6, i * 600);
+    ok(lento.pr < DESEMPENHO.prMax, 'não baixou com 1–2 fps');
+    const liso = criarResolucaoDinamica(DESEMPENHO.prMin); let t = 0; for (let i = 0; i < 60 * 8; i++){ t += 1000 / 60; liso.amostra(1 / 60, t); }
+    ok(liso.pr > DESEMPENHO.prMin, 'não subiu estável a 60 fps');
+    const ruim = criarResolucaoDinamica(DESEMPENHO.prMin); ruim.sondando = true; ruim.amostra(.05, 1000); ruim.amostra(.05, 1050);
+    for (let i = 0; i < 16; i++) ruim.amostra(.05, 1100 + i * 50); ok(ruim.travaAte > 1000, 'não recuou após piorar'); });
+  test('Correção: trocar de aba durante a revelação do Oráculo não trava', async () => {
+    fresh9(); window.__tempoSim = DIA0 + 86400e3;
+    try { openScreen('gacha'); oraculoAba = 'invocar'; bannerSel = 'perm-geral'; render_gacha(); summon(1); ok(summoning);
+      oraculoAba = 'historico'; render_gacha(); await new Promise(r => setTimeout(r, 1000));
+      ok(!summoning, 'ficou travado'); oraculoAba = 'invocar'; render_gacha(); const n0 = S.historicoInv.length; summon(1); eq(S.historicoInv.length, n0 + 1, 'nova invocação');
+      await new Promise(r => setTimeout(r, 1000)); }
+    finally { delete window.__tempoSim; closeScreens(); } });
 
   /* ---------- perfil do jogador (v0.8) ---------- */
   test('Save: migração v2 → v3 cria o perfil', () => { const m = migrateSave({v:2, nick:'x', team:['kallias'], owned:{kallias:{}}}); eq(m.v, SAVE_VERSION); ok(m.perfil); eq(m.perfil.avatar, 'kallias'); });

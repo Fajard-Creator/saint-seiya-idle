@@ -27,9 +27,15 @@ function renderHeroes(){
     el.onclick = () => focusHero(cid, i, el);
     box.appendChild(el);
   });
-  $('scene').classList.toggle('scene-2', S.chapter >= 2);
-  $('sceneLabel').textContent = S.chapter >= 2 ? 'Acrópole ao Entardecer' : 'Sala de Treinamento';
+  const cap = capituloDaCena();
+  $('scene').classList.toggle('scene-2', cap >= 2);
+  $('sceneLabel').textContent = (cap >= 2 ? 'Acrópole ao Entardecer' : 'Sala de Treinamento') + (cenaPreview ? ' · prévia' : '');
 }
+/* prévia do cenário: só visual e só nesta sessão — nunca altera o capítulo salvo
+   (antes o botão gravava S.chapter: voltava o progresso ao Cap. 1 ou liberava o Cap. 2) */
+let cenaPreview = null;
+const capituloDaCena = () => cenaPreview || S.chapter;
+function previsualizarCena(cap){ cenaPreview = cap; closeScreens(); renderHeroes(); }
 function renderHud(){
   renderPerfilHud();
   const need = S.plevel * 70;

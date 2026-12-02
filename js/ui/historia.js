@@ -23,14 +23,20 @@ function startStoryBattle(n, kind = 'story'){
   const opt = kind === 'daily' ? {level:6 + S.stage * .75 + (S.chapter - 1) * 18, mult:1.1, noBoss:true, seed:777}
             : kind === 'elem' ? {elem:pick(Object.keys(ELEM).filter(e => Object.values(ENEMIES).some(x => x.el === e && !x.boss))), noBoss:true, seed:S.side.elemental * 31 + 5} : {};
   const title = kind === 'daily' ? 'Desafio Diário' : kind === 'elem' ? 'Desafio Elemental' : `Capítulo ${S.chapter} · Fase ${n}`;
-  openBattle({mode:'story', chapter:S.chapter, stage:n, title, opt, onEnd:res => setTimeout(() => storyResult(n, res, kind), 700)});
+  /* a recompensa é registrada NO FIM da luta; só a tela de resultado espera 0,7 s.
+     (antes, sair nesse intervalo descartava a vitória, e o callback podia cair em outra luta) */
+  openBattle({mode:'story', chapter:S.chapter, stage:n, title, opt, onEnd:res => {
+    const luta = BT, out = aplicarResultadoHistoria(n, res, kind);
+    setTimeout(() => { if (BT && BT === luta) storyResult(n, res, kind, out); }, 700); }});
 }
 function dailyChallenge(){ if (S.daily.p.challenge){ toast('Desafio diário já concluído hoje.'); return; } startStoryBattle(Math.max(1, S.stage), 'daily'); }
 function elemChallenge(){ startStoryBattle(Math.max(1, S.stage), 'elem'); }
-function storyResult(n, res, kind){
-  if (!BT) return;
+function aplicarResultadoHistoria(n, res, kind){
   addDaily('battle');
   let rw = [], extra = '';
+  if (res.win && kind === 'daily' && S.daily.p.challenge){   /* o diário só paga uma vez por dia */
+    save(); renderHud(); return {rw, extra:'<div class="note">Desafio diário já concluído hoje: sem nova recompensa.</div>'};
+  }
   if (res.win){
     const gold = kind === 'story' ? 400 + n * 40 : 1500; S.gold += gold; gainXp(30); rw.push(`🪙 ${fmt(gold)} dracmas`, '✦ 30 XP');
     if (kind === 'story'){
@@ -43,6 +49,10 @@ function storyResult(n, res, kind){
     if (kind === 'elem'){ S.side.elemental++; S.inv.essencia += 1; rw.push('✨ 1 essência'); }
   }
   save(); renderHud();
+  return {rw, extra};
+}
+function storyResult(n, res, kind, out){
+  const {rw, extra} = out;
   const condTxt = ['Vencer com ≥30% de vida', 'Vencer com mais de 60% de vida', 'Nenhum herói derrotado'];
   const nextBtn = res.win && kind === 'story' && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
   const R = $('bResult');
@@ -55,7 +65,7 @@ function storyResult(n, res, kind){
     ${extra}
     <div class="row" style="justify-content:center;margin-top:12px">
       ${res.win ? '' : `<button class="btn" onclick="closeBattle();openScreen('equipe')">Ajustar equipe</button>`}
-      <button class="btn" onclick="startStoryBattle(${n},'${kind}')">↻ Repetir</button>${nextBtn}
+      ${kind === 'daily' ? '' : `<button class="btn" onclick="startStoryBattle(${n},'${kind}')">↻ Repetir</button>`}${nextBtn}
       <button class="btn" onclick="closeBattle();${extra ? 'closeScreens()' : "openScreen('historia')"}">Voltar</button>
     </div></div>`;
   R.classList.add('on');

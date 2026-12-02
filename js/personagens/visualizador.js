@@ -82,7 +82,8 @@ async function abrirVisualizador3D(cid){
   let pos = null;
   try { pos = criarPosProcesso(T, renderer, scene, camera, {bloom:.45}); } catch (e){ console.warn('bloom indisponível no visualizador:', e.message); }
   let modelo;
-  try { modelo = await criarModelo3D(cid, {qualidade:'alta', escalaAsas:MODELOS_3D[cid].escalaAsas.visualizador}); }
+  /* celular: qualidade média (o visualizador forçava a alta em qualquer aparelho) */
+  try { modelo = await criarModelo3D(cid, {qualidade:DESEMPENHO.movel ? 'media' : 'alta', escalaAsas:MODELOS_3D[cid].escalaAsas.visualizador}); }
   catch (e){ $('v3dInfo').textContent = 'Falha ao montar o modelo: ' + e.message; console.error(e); return; }
   scene.add(modelo.root, modelo.fxRoot);
   modelo.mats.forEach(m => { if (m.envMapIntensity != null) m.userData.envBase = m.envMapIntensity; });

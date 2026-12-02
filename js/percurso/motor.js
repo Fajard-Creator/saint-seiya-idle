@@ -155,6 +155,11 @@ function createSolo(startCid, level){
   const WORLD_MATS = [];
   const mat = (hex, o, list) => { const m = new T.MeshStandardMaterial(Object.assign({color:LC(hex), roughness:.65, metalness:0}, o || {})); (list || WORLD_MATS).push(m); return m; };
   function mesh(gm, m, x, y, z, parent, shadow = true){ const o = new T.Mesh(gm, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = shadow; o.receiveShadow = shadow; if (parent) parent.add(o); return o; }
+  /* imagens de efeito geradas (Astra) e embutidas no jogo; sem elas, ficam os efeitos procedurais */
+  const texAsset = k => { const url = typeof ASSETS_IMG === 'object' && ASSETS_IMG[k]; if (!url) return null;
+    const t = new T.TextureLoader().load(url); t.encoding = T.sRGBEncoding; t.anisotropy = aniso; return t; };
+  const seloTex = texAsset('vfx/hades-selo-julgamento'), impactoTex = texAsset('vfx/hades-impacto'), corteTex = texAsset('vfx/hades-corte');
+  const ehHades = () => !!(H.c && H.c.art === 'hades');
   const addMat = (hex, op = 1, map) => new T.MeshBasicMaterial({color:new T.Color(hex), map:map || null, transparent:true, opacity:op, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide});
   const glowSprite = (hex, size, op = 1) => { const s = new T.Sprite(new T.SpriteMaterial({map:glowTex, color:new T.Color(hex), blending:T.AdditiveBlending, depthWrite:false, transparent:true, opacity:op, fog:false})); s.scale.set(size, size, 1); return s; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -251,8 +256,8 @@ function createSolo(startCid, level){
   }
   function fxSlash(pos, yaw, tilt, hex, r = 1.9, arc = 2.3, dur = .24, y = 1.1){
     const grp = new T.Group(); grp.position.set(pos.x, y, pos.z); grp.rotation.y = yaw - Math.PI / 2;
-    const key = 'arc' + r.toFixed(1) + '_' + arc.toFixed(2);
-    const m = new T.Mesh(geo(key, () => arcGeo(r * .42, r, -arc / 2, arc / 2, 28)), addMat(hex, 1, slashTex));
+    const key = 'arc' + r.toFixed(1) + '_' + arc.toFixed(2), corte = corteTex && ehHades(); /* Hades: rastro pintado (Fio do Eclipse) */
+    const m = new T.Mesh(geo(key, () => arcGeo(r * .42, r, -arc / 2, arc / 2, 28)), corte ? addMat('#ffffff', 1, corteTex) : addMat(hex, 1, slashTex));
     const w = new T.Mesh(geo(key + 'w', () => arcGeo(r * .82, r * 1.02, -arc / 2, arc / 2, 28)), addMat('#ffffff', .9, slashTex));
     m.rotation.x = w.rotation.x = -Math.PI / 2 + tilt; grp.add(m, w);
     addFx(grp, dur, k => { const o = k < .35 ? 1 : 1 - (k - .35) / .65; m.material.opacity = o; w.material.opacity = o * .9; grp.scale.setScalar(.82 + k * .32); m.rotation.z = w.rotation.z = (k - .3) * .5; });
@@ -321,9 +326,17 @@ function createSolo(startCid, level){
       lm.opacity = k < .7 ? 1 : 1 - (k - .7) / .3; tip.position.copy(links[n - 1].position); tip.material.opacity = 1 - k; });
   }
   /* círculo de runas no chão (especial do Hades) */
+  /* faísca de impacto da lâmina do Hades (imagem gerada) */
+  function fxImpacto(pos, y, size){
+    if (!impactoTex) return;
+    const s = new T.Sprite(new T.SpriteMaterial({map:impactoTex, color:new T.Color('#ffffff'), blending:T.AdditiveBlending, depthWrite:false, transparent:true, fog:false, rotation:Math.random() * 6.283}));
+    s.position.set(pos.x, y, pos.z);
+    addFx(s, .2, k => { s.scale.setScalar(size * (.7 + k * .6)); s.material.opacity = k < .3 ? 1 : 1 - (k - .3) / .7; });
+  }
   function runeFx(c, r, dur){
     const grp = new T.Group(); grp.position.set(c.x, .06, c.z);
-    const m1 = new T.Mesh(discG(), addMat('#c51f36', 0, runeTex)), m2 = new T.Mesh(discG(), addMat('#66D6C2', 0, runeTex));
+    /* com o selo gerado: selo principal em cores próprias + cópia menor girando ao contrário */
+    const m1 = new T.Mesh(discG(), seloTex ? addMat('#ffffff', 0, seloTex) : addMat('#c51f36', 0, runeTex)), m2 = new T.Mesh(discG(), seloTex ? addMat('#9fe8db', 0, seloTex) : addMat('#66D6C2', 0, runeTex));
     m1.rotation.x = m2.rotation.x = -Math.PI / 2; m1.scale.setScalar(r); m2.scale.setScalar(r * .55); m2.position.y = .02; grp.add(m1, m2);
     addFx(grp, dur, (k, dt) => { const o = k < .15 ? k / .15 : k > .8 ? (1 - k) / .2 : 1; m1.material.opacity = .9 * o; m2.material.opacity = .8 * o; m1.rotation.z += dt * 1.2; m2.rotation.z -= dt * 2; grp.scale.setScalar(.9 + k * .1); });
   }
@@ -725,6 +738,7 @@ function createSolo(startCid, level){
     e.hp -= d; e.flash = 1; e.aggro = true; e.hitT = .16;
     if (o.kb){ v1.copy(e.pos).sub(o.from || H.pos); v1.y = 0; if (v1.lengthSq() < .0001) v1.set(0, 0, 1); v1.normalize().multiplyScalar(o.kb * (e.d.boss ? .12 : 1)); e.kb.add(v1); }
     dmgNum(e.pos, e.d.barY - .2, d, crit ? 'crit' : '');
+    if (ehHades() && !o.semFaisca) fxImpacto(e.pos, e.d.boss ? 2 : 1.1, (e.d.boss ? 3.2 : 1.9) * (crit ? 1.35 : 1));
     fxBurst(v2.set(e.pos.x, 0, e.pos.z), ELEM[H.c.el].c, crit ? 16 : 9, crit ? 7 : 5, .26, .35, -9, .5, e.d.boss ? 2.6 : 1.1);
     H.energy = Math.min(100, H.energy + (o.en != null ? o.en : 2.5));
     if (crit) g.hitStop = Math.max(g.hitStop, .045);
@@ -823,7 +837,7 @@ function createSolo(startCid, level){
 
   /* ---------- ações do herói ---------- */
   function faceTo(p){ H.yaw = Math.atan2(p.x - H.pos.x, p.z - H.pos.z); }
-  function startAct(type, dur, upd, end, extra){ H.act = Object.assign({type, t:0, dur, upd:upd || (() => {}), end}, extra || {}); return H.act; }
+  function startAct(type, dur, upd, end, extra){ H.reviveT = 0; /* agir encerra a pose de ressurreição (antes ela escondia o golpe) */ H.act =Object.assign({type, t:0, dur, upd:upd || (() => {}), end}, extra || {}); return H.act; }
   function once(a, key, k, thr, fn){ if (!a[key] && k >= thr){ a[key] = true; fn(); } }
   /* Hades usa a paleta da Regalia: energia carmesim nos golpes */
   const hexE = () => H.c.art === 'hades' ? MODELOS_3D.hades.paleta.rubro : ELEM[H.c.el].c;
@@ -835,10 +849,12 @@ function createSolo(startCid, level){
       once(a, 'hit', kk, .42, () => {
         if (k.basic === 'melee'){
           const mult = k.combo[idx], last = idx === 2;
-          hitCone(k.range + .4, last ? .35 : .5, mult, {kb:last ? 3 : .9, en:3});
+          const acertou = hitCone(k.range + .4, last ? .35 : .5, mult, {kb:last ? 3 : .9, en:3});
           const tilt = idx === 0 ? .25 : idx === 1 ? 1.35 : .7;
           fxSlash(H.pos, H.yaw, tilt, hexE(), k.range * (last ? 1.15 : 1), last ? 2.8 : 2.3, .24);
-          if (last){ fxRing(v1.set(H.pos.x + Math.sin(H.yaw) * 1.4, 0, H.pos.z + Math.cos(H.yaw) * 1.4), hexE(), .3, 2.4, .35); g.shake = Math.max(g.shake, .12); }
+          /* peso do golpe final: tremor e pausa só quando acerta (antes tremia até no vazio) */
+          if (last){ fxRing(v1.set(H.pos.x + Math.sin(H.yaw) * 1.4, 0, H.pos.z + Math.cos(H.yaw) * 1.4), hexE(), .3, 2.4, .35);
+            if (acertou){ g.shake = Math.max(g.shake, .14); g.hitStop = Math.max(g.hitStop, .05); } }
         } else {
           const t2 = tgt && !tgt.dead ? tgt.pos : null;
           v2.set(Math.sin(H.yaw), 0, Math.cos(H.yaw)); if (t2) v2.copy(t2).sub(H.pos).setY(0).normalize();
@@ -896,7 +912,7 @@ function createSolo(startCid, level){
         () => { hitCircle(c, 7.5, 6.5, {kb:7, en:0}); fxPillar(c, '#c51f36', 3.4, 20, 1.2); fxPillar(c, '#ffffff', 1.4, 15, .6);
           fxRing(c, '#66D6C2', .5, 9.5, .8); fxRing(c, '#ff3d39', .5, 6.8, .6); fxRing(c, '#ffffff', .3, 4.6, .4);
           fxBurst(c, '#c51f36', 90, 13, .6, 1.2, -6, .9, .5); fxBurst(c, '#dce5ea', 40, 9, .4, .9, -8, .7, .4); soulsRise(c, 18);
-          g.shake = 1; g.hitStop = .16; g.fov = 1; }); },
+          g.shake = .65; g.hitStop = .12; g.fov = 1; }); }, /* um pouco mais contido: o impacto continua forte sem borrar a leitura */
     leap(tgt){ const st = H.pos.clone(), end = tgt ? tgt.pos.clone().setY(0) : new T.Vector3(H.pos.x + Math.sin(H.yaw) * 5, 0, H.pos.z + Math.cos(H.yaw) * 5);
       faceTo(end); H.iframe = 1.1; fxDisc(end, '#ff5a3a', 5.5, .7, .28);
       startAct('leap', .72, a => { const k = a.t / a.dur; H.pos.lerpVectors(st, end, k); H.y = Math.sin(k * Math.PI) * 4.6; },
@@ -1161,7 +1177,7 @@ function createSolo(startCid, level){
       let moving = false;
       if (e.state === 'wind'){ e.wind -= dt; e.yaw = lerpAng(e.yaw, Math.atan2(v1.x, v1.z), Math.min(1, dt * 6));
         if (e.wind <= 0){ e.state = 'strike'; e.t = 0; e.cd = e.d.cd + Math.random() * .4;
-          if (e.d.boss){ const p = v2.set(e.pos.x + Math.sin(e.yaw) * 2.4, 0, e.pos.z + Math.cos(e.yaw) * 2.4);
+          if (e.d.boss){ const p = e.alvo ? v2.copy(e.alvo) : v2.set(e.pos.x + Math.sin(e.yaw) * 2.4, 0, e.pos.z + Math.cos(e.yaw) * 2.4); /* acerta onde o aviso foi desenhado */
             fxRing(p, '#ffb070', .5, 5, .5); fxBurst(p, '#c9a77d', 40, 9, .5, .8, -14, .8, .3); g.shake = Math.max(g.shake, .5);
             if (flatDist(H.pos, p) < 4.3) hurtHero(e.atk); }
           else if (dist < e.d.range + .7) hurtHero(e.atk); } }
@@ -1170,7 +1186,7 @@ function createSolo(startCid, level){
         e.yaw = lerpAng(e.yaw, Math.atan2(v1.x, v1.z), Math.min(1, dt * 7));
         if (dist > e.d.range){ e.pos.addScaledVector(v1, e.d.spd * dt / dist); moving = true; e.state = 'move'; }
         else { e.state = 'idle'; if (e.cd <= 0){ e.state = 'wind'; e.wind = e.d.wind;
-          if (e.d.boss) fxDisc(v2.set(e.pos.x + Math.sin(e.yaw) * 2.4, 0, e.pos.z + Math.cos(e.yaw) * 2.4), '#ff3a2a', 4.3, e.d.wind, .3); } }
+          if (e.d.boss){ e.alvo = (e.alvo || new T.Vector3()).set(e.pos.x + Math.sin(e.yaw) * 2.4, 0, e.pos.z + Math.cos(e.yaw) * 2.4); fxDisc(e.alvo, '#ff3a2a', 4.3, e.d.wind, .3); } } }
       }
       for (const o of EN){ if (o === e || o.dead) continue; const dx = e.pos.x - o.pos.x, dz = e.pos.z - o.pos.z, d2 = dx * dx + dz * dz, min = eRad(e) + eRad(o) + .3;
         if (d2 < min * min && d2 > .0001){ const d = Math.sqrt(d2), push = (min - d) * .5; e.pos.x += dx / d * push; e.pos.z += dz / d * push; } }
@@ -1257,6 +1273,9 @@ function createSolo(startCid, level){
     if (cid === H.cid || !S.owned[cid]) return;
     if (g.swapCd > 0){ toast('Aguarde para trocar de novo.'); return; }
     if (H.dead){ toast('Espere o herói se recuperar.'); return; }
+    /* trocar no meio de uma ação passava o golpe pendente ao herói que entrou (Correntes) ou
+       cancelava o impacto final já pago com energia (Julgamento) */
+    if (H.act){ toast('Aguarde o golpe terminar para trocar.'); return; }
     g.swapCd = 2; $('soloPick').hidden = true;
     fxPillar(H.pos, '#ffffff', 1.2, 6, .5); fxBurst(H.pos, ELEM[C(cid).el].c, 40, 7, .4, .6);
     setHero(cid, H.hp / H.maxHp); H.iframe = .8; banner(C(cid).n, 'entrou na expedição', false);

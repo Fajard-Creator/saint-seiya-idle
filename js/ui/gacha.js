@@ -24,9 +24,10 @@ function htmlInvocar(){
   const bs = bannersAtivos(); if (!bs.some(b => b.id === bannerSel)) bannerSel = bs[0].id;
   const b = bs.find(x => x.id === bannerSel), P = pityCfg(b), st = estadoPity(b.familia), rs = taxasBanner(b), tot = rs.reduce((a, x) => a + x.w, 0);
   const sup = ofereceSuperior(b), c1 = custoInvocacao(b, 1), c10 = custoInvocacao(b, 10), tk = S.inv[bilheteDe(b)] || 0, tkIco = b.tipo === 'carta' ? '🃏' : '🎟';
-  const lista = bs.map(x => `<button class="or-ban ${x.id === bannerSel ? 'on' : ''} ${x.sazonal ? 'saz' : ''}" onclick="bannerSel='${x.id}';render_gacha()"><b>${x.n}</b>
+  const pend = bannerPendencia(b), trava = pend || summoning ? 'disabled' : '';
+  const lista = bs.map(x => { const px = bannerPendencia(x); return `<button class="or-ban ${x.id === bannerSel ? 'on' : ''} ${x.sazonal ? 'saz' : ''} ${px ? 'breve' : ''}" onclick="bannerSel='${x.id}';render_gacha()"><b>${x.n}</b>
     <small>${x.tipo === 'carta' ? 'Cartas · permanente' : x.sazonal ? 'Sazonal · termina em ' + tempoRestante(x.fim) : 'Permanente' + (x.elemento ? ' · ' + ELEM[x.elemento].n : '')}</small>
-    ${!estadoDiaBanner(x.id).gratis ? '<span class="or-free">Grátis hoje</span>' : ''}</button>`).join('');
+    ${px ? '<span class="or-free or-breve">Em breve</span>' : !estadoDiaBanner(x.id).gratis ? '<span class="or-free">Grátis hoje</span>' : ''}</button>`; }).join('');
   const dest = b.sazonal ? `<div class="or-dest">${b.destaque.map(cid => `<div class="or-d"><div class="or-port">${heroSVG(C(cid))}</div><b>${C(cid).n}</b>${rbadge(C(cid).r)}</div>`).join('')}</div>` : '';
   const pool = b.tipo === 'carta' ? `<div class="or-pool">${ECO.cartas.raridades.map(r => `<span style="color:${RAR[r].hex}">${RAR[r].n}: ${CARTAS.filter(c => c.r === r).length}</span>`).join(' · ')}</div>`
     : `<div class="or-pool"><small>Personagens disponíveis (${poolBanner(b).length}):</small> ${poolBanner(b).map(id => `<span style="color:${RAR[C(id).r].hex}">${C(id).n}</span>`).join(', ')}</div>`;
@@ -38,25 +39,37 @@ function htmlInvocar(){
       ${P.lendario ? `<div>Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b> invocação(ões) <small>(${st.lend}/${P.lendario})</small></div>` : ''}
       ${sup ? `<div>${RAR[P.raridadeSuperior].n} garantido em <b>${Math.max(0, P.superior - st.sup)}</b> <small>(${st.sup}/${P.superior}, contador independente)</small></div>` : ''}
       <small>Contadores da família "${b.familia}"${b.sazonal ? ' — preservados entre banners sazonais' : ''}.</small></div>
+    ${pend ? `<div class="note or-pend">🔒 <b>Em breve.</b> Este banner abre quando o catálogo puder cumprir as garantias: ${pend}.</div>` : ''}
     <div class="altar" id="altar"><div class="ray"></div><div class="orb"></div><div class="tripod"></div></div>
     <div class="row or-bts">
-      <button class="btn gold" onclick="summon(1)" ${c1.bilhetes > tk ? 'disabled' : ''}>${c1.gratis ? 'Grátis ×1' : `×1 · ${c1.bilhetes} ${tkIco}`}</button>
-      <button class="btn gold" onclick="summon(10)" ${c10.bilhetes > tk ? 'disabled' : ''}>×10 · ${c10.bilhetes} ${tkIco}${c10.desconto ? ' <small>(1ª do dia)</small>' : ''}</button>
+      <button class="btn gold" onclick="summon(1)" ${c1.bilhetes > tk || trava ? 'disabled' : ''}>${c1.gratis ? 'Grátis ×1' : `×1 · ${c1.bilhetes} ${tkIco}`}</button>
+      <button class="btn gold" onclick="summon(10)" ${c10.bilhetes > tk || trava ? 'disabled' : ''}>×10 · ${c10.bilhetes} ${tkIco}${c10.desconto ? ' <small>(1ª do dia)</small>' : ''}</button>
       <button class="btn" onclick="comprarBilhetesUI('${b.tipo === 'carta' ? 'carta' : 'personagem'}', 10)">+10 ${tkIco} · ${fmt(ECO.invocacao.bilheteEmDiamantes[b.tipo === 'carta' ? 'carta' : 'personagem'] * 10)} 💎</button></div>
     <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC, provisório) e não acumulam.</small>
     <div class="results" id="gres"></div></div></div>`;
 }
+/* a revelação fica guardada com o banner de origem: trocar de aba/banner durante a animação
+   não perde o resultado nem trava as próximas invocações (antes o summoning ficava preso) */
+let ultimaRevelacao = null;
 function summon(n){
-  if (summoning) return; const tx = novaTx(); const r = invocar(bannerSel, n, tx);
+  if (summoning) return; const banner = bannerSel, r = invocar(banner, n, novaTx());
   if (!r.ok){ toast(r.msg); return; }
-  summoning = true; renderHud(); render_gacha();
-  const a = $('altar'); a.classList.add('spin');
-  setTimeout(() => { a.classList.remove('spin');
-    $('gres').innerHTML = r.res.map((x, i) => { const carta = !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, hx = RAR[x.r].hex;
+  summoning = true; ultimaRevelacao = {banner, res:r.res, vista:false}; renderHud(); render_gacha();
+  const a = $('altar'); if (a) a.classList.add('spin');
+  setTimeout(() => { summoning = false; mostrarRevelacao(); }, 900);
+}
+function mostrarRevelacao(){
+  const rv = ultimaRevelacao; if (!rv || rv.vista) return; rv.vista = true;
+  const aberto = $('s-gacha').classList.contains('on');
+  if (aberto) render_gacha();   /* religa os botões (summoning já é false) */
+  if (aberto && oraculoAba === 'invocar' && bannerSel === rv.banner && $('gres')) $('gres').innerHTML = htmlRevelacao(rv.res);
+  else toast(`Invocação concluída: ${rv.res.length} resultado(s). Veja em Histórico.`);
+}
+function htmlRevelacao(res){
+  return res.map((x, i) => { const carta = !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, hx = RAR[x.r].hex;
       return `<div class="card ${x.r === 'mitico' ? 'mitico' : ''}" style="--rc:${hx};animation-delay:${i * .08}s;${['lendario', 'mitico', 'primevo'].includes(x.r) ? 'box-shadow:0 0 24px ' + hx : ''}">
         <div class="portrait">${carta ? cartaSVG(x.id) : heroSVG(C(x.id))}</div><div class="nm">${nm}</div><div class="meta">${rbadge(x.r)}</div>
         <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
-    summoning = false; }, 900);
 }
 function comprarBilhetesUI(tipo, q){ const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} bilhetes` : r.msg); renderHud(); render_gacha(); }
 function htmlLoja(){

@@ -185,7 +185,7 @@ function damage(b, tgt, amount, o = {}){
   tgt.hp -= d;
   b.stats[tgt.side === 'hero' ? 'taken' : 'dealt'] += d;
   if (!o.dot) gainE(b, tgt, 6 + d / tgt.maxHp * 40);
-  if (!b.fast && d > 0) fxNum(b, tgt, fmt(d), o.crit ? 'crit' : o.dot ? 'dot ' + o.dot : 'dmg');
+  if (!b.fast && d > 0) fxNum(b, tgt, fmt(d), o.crit ? 'crit' : o.dot ? 'dano-periodico ' + o.dot : 'dmg');
   if (tgt.hp <= 0){ tgt.hp = 0; tgt.alive = false; tgt.status = []; tgt.shield = 0; if (!b.fast) fxDeath(b, tgt); }
   else if (!b.fast && !o.dot) fxFlash(b, tgt);
   refresh(b, tgt);
@@ -330,7 +330,10 @@ async function battleLoop(b){
       await takeTurn(b, u);
       b.actions++;
       if (await endCheck(b)) return;
-      if (b.actions > 500){ finish(b, false); return; }
+      if (b.actions > 500){   /* trava contra empate infinito; no AFK conta por onda e só reinicia a onda (antes encerrava o treino) */
+        if (b.mode !== 'afk'){ finish(b, false); return; }
+        b.heroes.forEach(u => { u.alive = false; }); await endCheck(b); continue;
+      }
       await sleep(b, 120);
     }
   } catch (e){ if (e !== 'cancel') console.error(e); }
@@ -339,6 +342,7 @@ async function endCheck(b){
   const hAlive = b.heroes.some(u => u.alive), eAlive = b.enemies.some(u => u.alive);
   if (hAlive && eAlive) return false;
   if (b.mode === 'afk'){
+    b.actions = 0;
     await sleep(b, 700);
     if (!hAlive){ b.heroes.forEach(u => { u.alive = true; u.hp = u.maxHp; u.status = []; u.energy = 20; if (!b.fast) u.dom.classList.remove('dead'); refresh(b, u); }); b.afkFails++; }
     else { b.wave++; b.heroes.forEach(u => { if (u.alive) healUnit(b, u, u.maxHp * .35); }); }
