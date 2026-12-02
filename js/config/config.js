@@ -7,6 +7,9 @@ const CONFIG = {
   dev:{
     percursoTeste:true,      /* DESENVOLVIMENTO: abre o Percurso nível 1 antes do Capítulo 1 só para teste.
                                 Contraria o [v0.7] enquanto true; desligar antes de qualquer versão para jogadores. */
+    todosDesbloqueados:true, /* DESENVOLVIMENTO (pedido do usuário para avaliar a arte): ao carregar, todo personagem ainda
+                                não obtido entra na coleção marcado como "teste" (no nível da equipe). Pode ser desligado
+                                em Configurações; obter de verdade pelo Oráculo remove a marca. Desligar antes de lançar. */
   },
   progressao:{ capInicial:20, passoCap:10, nivelMax:100, materialRomper:10, custoNivelPorNivel:120 },  /* [v0.5] cap 20 e etapas de 10; custos provisórios */
   afk:{ capMin:12 * 60, ouroBasePorMin:8, ouroPorFase:.6, ouroPorCapitulo:20, xpPorMin:1.5, minPorMaterial:20, chanceNivelPorMin:1 / 200, chanceNivelMax:.9 },

@@ -29,7 +29,30 @@ const copiasParaProxima = o => ECO.estrelas.copiasPorAvanco[(o.stars || 1) - 1];
 function ganharPersonagem(cid){
   if (!C(cid)) return null;
   if (!S.owned[cid]){ S.owned[cid] = garantirPersonagem({lvl:1, stars:1, eq:{}}); return 'novo'; }
+  if (S.owned[cid].teste){ delete S.owned[cid].teste; return 'novo'; }   /* era só desbloqueio de teste: agora é dele de verdade */
   garantirPersonagem(S.owned[cid]).copias++; return 'copia';
+}
+/* ---------- desbloqueio de teste (CONFIG.dev.todosDesbloqueados) ---------- */
+function aplicarDesbloqueioTeste(s){
+  const reais = Object.values(s.owned).filter(o => !o.teste).map(o => o.lvl || 1);
+  const lvl = Math.max(20, ...reais);
+  let n = 0;
+  ROSTER.forEach(c => { if (!s.owned[c.id]){ s.owned[c.id] = garantirPersonagem({lvl, stars:1, eq:{}, teste:true}); n++; } });
+  return n;
+}
+function removerDesbloqueioTeste(s){
+  let n = 0;
+  Object.keys(s.owned).forEach(cid => { if (s.owned[cid].teste){ delete s.owned[cid]; n++; } });
+  s.team = s.team.map(cid => cid && s.owned[cid] ? cid : null);
+  if (s.escadaria) s.escadaria.equipe = s.escadaria.equipe.filter(cid => s.owned[cid] || ['zeus', 'poseidon'].includes(cid));
+  return n;
+}
+function alternarDesbloqueioTeste(){
+  const ligar = S.settings.todosTeste === false;
+  S.settings.todosTeste = ligar;
+  const n = ligar ? aplicarDesbloqueioTeste(S) : removerDesbloqueioTeste(S);
+  save(); renderAll(); render_config();
+  toast(ligar ? `${n} personagem(ns) desbloqueado(s) para teste` : `${n} personagem(ns) de teste removido(s)`);
 }
 function checarEstrela(cid){
   const o = S.owned[cid]; if (!o) return {ok:false, msg:'Personagem não obtido'};

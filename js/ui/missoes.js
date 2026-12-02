@@ -19,7 +19,7 @@ const MILESTONES = CONFIG.missoes.marcos;
 /* coletas idempotentes: um segundo clique (ou recarga) não duplica a recompensa */
 function claimDaily(k){
   const d = DAILY().find(x => x.k === k); if (!d || S.daily.claimed[k] || (S.daily.p[k] || 0) < d.goal) return false;
-  S.daily.claimed[k] = 1; S.gems += CONFIG.missoes.diariaGemas; gainXp(CONFIG.missoes.diariaXp); save(); return true;
+  S.daily.claimed[k] = 1; S.gems += CONFIG.missoes.diariaGemas; gainXp(CONFIG.missoes.diariaXp); registrarSemanal(); save(); return true;
 }
 function claimMain(id){ const m = mainMissions().find(x => x.id === id); if (!m || S.mainClaimed[id] || m.p < m.goal) return false; S.mainClaimed[id] = 1; giveRw(m.rw); save(); return true; }
 function claimSide(id){ const m = sideMissions().find(x => x.id === id); if (!m || S.side.claimed[id] || m.p < m.goal) return false; S.side.claimed[id] = 1; giveRw(m.rw); save(); return true; }

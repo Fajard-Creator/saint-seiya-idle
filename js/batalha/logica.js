@@ -282,11 +282,15 @@ async function specialCore(b, u){
     return;
   }
   if (C(u.cid).art === 'hades'){ /* Julgamento do Submundo: atinge todos os inimigos */
-    if (!b.fast){ fxQuake(b); fxWave(b, 'enemy', '#C51F36'); }
+    if (u.sp) u.sp.acao('habilidade');
+    if (!b.fast){ fxQuake(b); fxWave(b, 'enemy', '#C51F36'); fxSelo(b); som('sombra'); }
     await sleep(b, 420);
-    foes.forEach(t => { if (!b.fast) fxBurst(b, center(b, t), '#66D6C2', 150); hit(b, u, t, 1.75, .7); });
+    if (u.sp) u.sp.acao('impacto');
+    foes.forEach(t => { if (!b.fast){ fxBurst(b, center(b, t), '#66D6C2', 150); if (u.sp) fxCorteArte(b, t, true); } hit(b, u, t, 1.75, .7); });
     if (!b.fast) fxWave(b, 'enemy', '#FF3D39');
-    await sleep(b, 450); return;
+    await sleep(b, 450);
+    if (u.sp) u.sp.acao('idle');
+    return;
   }
   switch (u.cls){
     case 'tanque':

@@ -31,7 +31,8 @@ function closeBattle(){
 }
 function zOf(u){ return Math.round(u.py); }
 function unitHTML(u){
-  return `<div class="u-plat"></div><div class="u-body">${unitSVG(u)}</div>
+  const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
+  return `<div class="u-plat"></div><div class="u-body">${sp ? `<canvas class="sp2d" data-sp="${sp}"></canvas>` : unitSVG(u)}</div>
     <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
 }
 function placeUnit(b, u){
@@ -43,6 +44,12 @@ function placeUnit(b, u){
   d.innerHTML = unitHTML(u);
   u.dom = d; u.bd = d.querySelector('.u-body');
   $('field').appendChild(d);
+  const cv = d.querySelector('canvas.sp2d');
+  u.sp = null;
+  if (cv){
+    d.classList.add('u2d'); u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy'});
+    ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
+  }
   refresh(b, u);
   return d;
 }
@@ -107,7 +114,13 @@ async function lunge(b, u, t, onHit, big, blink){
   const a = center(b, u), z = center(b, t), dir = u.side === 'hero' ? 1 : -1;
   const dx = z.x - a.x - dir * z.w * .55, dy = z.y - a.y;
   u.dom.style.zIndex = 500;
+  const sp = u.sp;
   let a1;
+  if (sp && !blink){   /* antecipação: a pose de preparo segura um instante antes do avanço */
+    sp.acao('preparo');
+    await sleep(b, big ? 260 : 150);
+  }
+  som(blink ? 'esquiva' : 'golpe');
   if (blink){
     u.bd.style.opacity = 0; fxBurst(b, a, ELEM[u.elem].c, 70);
     a1 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`}], 60);
@@ -116,8 +129,12 @@ async function lunge(b, u, t, onHit, big, blink){
     a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
     await a1.finished;
   }
-  onHit(); fxSlash(b, t, ELEM[u.elem].c, big);
-  await sleep(b, big ? 300 : 180);
+  if (sp) sp.acao('impacto');
+  som(sp ? 'corte' : 'impacto'); if (big) som('pesado');
+  onHit();
+  if (!(sp && fxCorteArte(b, t, big))) fxSlash(b, t, ELEM[u.elem].c, big);
+  await sleep(b, big ? 320 : 200);
+  if (sp) sp.acao('idle');
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
   await a2.finished; a1.cancel(); a2.cancel();
   u.dom.style.zIndex = zOf(u);
@@ -125,15 +142,18 @@ async function lunge(b, u, t, onHit, big, blink){
 async function shoot(b, u, t, type, onHit){
   if (b.fast){ onHit(); return; }
   const a = center(b, u), z = center(b, t);
+  if (u.sp) u.sp.acao('habilidade');
   const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -8 : 8}px)`}, {transform:'none'}], 220);
   await projectile(b, u, a, z, type);
   onHit();
   if (type !== 'arrow') fxBurst(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
   await sleep(b, 160); rec.cancel();
+  if (u.sp) u.sp.acao('idle');
 }
 async function projectile(b, u, a, z, type){
   const ec = type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c;
   const ang = Math.atan2(z.y - a.y, z.x - a.x) * 180 / Math.PI;
+  som(type === 'arrow' ? 'esquiva' : type === 'heal' ? 'cura' : 'magia', {intervalo:60});
   const p = fxEl('proj ' + type, a.x, a.y - (type === 'arrow' ? 10 : 30));
   p.style.setProperty('--ec', ec);
   if (type === 'arrow') p.style.transform = `rotate(${ang}deg)`;
@@ -145,8 +165,10 @@ async function projectile(b, u, a, z, type){
 async function volley(b, u, foes, type, onHit){
   if (b.fast){ foes.forEach(onHit); return; }
   const a = center(b, u);
+  if (u.sp) u.sp.acao('habilidade');
   await Promise.all(foes.map((t,i) => new Promise(r => setTimeout(r, i * 70 / b.speed)).then(() => projectile(b, u, a, center(b, t), type)).then(() => { onHit(t); if (type !== 'arrow') fxBurst(b, center(b, t), ELEM[u.elem].c, 100); })));
   await sleep(b, 250);
+  if (u.sp) u.sp.acao('idle');
 }
 function fxNum(b, u, txt, cls, color){
   const z = center(b, u);
@@ -155,6 +177,8 @@ function fxNum(b, u, txt, cls, color){
   anim(b, d, [{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-22px) scale(1.15)', opacity:1, offset:.18}, {transform:'translate(-50%,-60px) scale(1)', opacity:0}], cls.startsWith('crit') ? 1200 : 1000, 'ease-out').finished.then(() => d.remove());
 }
 function fxFlash(b, u){
+  if (u.sp) u.sp.acao('dano');
+  som('impacto', {intervalo:70});
   anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translateX(0)'}, {transform:`translateX(${u.side === 'hero' ? -7 : 7}px)`, offset:.3}, {filter:'none', transform:'translateX(0)'}], 260).finished.then(a => a.cancel && a.cancel());
 }
 function fxSlash(b, t, color, big){
@@ -164,11 +188,60 @@ function fxSlash(b, t, color, big){
   anim(b, s, [{transform:`translate(-50%,-50%) rotate(${r}deg) scale(${sc * .4})`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r + 25}deg) scale(${sc})`, opacity:0}], 320, 'ease-out').finished.then(() => s.remove());
   if (big) fxBurst(b, z, color, 160);
 }
+/* efeitos pintados pelo Astra: vêm em JPEG sobre preto (mistura aditiva no 3D).
+   A camada .fx isola a mistura "screen", então aqui o preto vira transparência
+   (alfa = brilho), uma vez por imagem, e o efeito é desenhado como PNG comum. */
+const VFX_ALFA = {};
+function vfxAlfa(k){
+  if (VFX_ALFA[k] !== undefined || typeof ASSETS_IMG !== 'object' || !ASSETS_IMG[k]) return VFX_ALFA[k] || null;
+  VFX_ALFA[k] = null;
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4){
+        const a = Math.max(p[i], p[i + 1], p[i + 2]);
+        if (a < 8){ p[i + 3] = 0; continue; }
+        p[i] = p[i] * 255 / a; p[i + 1] = p[i + 1] * 255 / a; p[i + 2] = p[i + 2] * 255 / a; p[i + 3] = a;
+      }
+      g.putImageData(d, 0, 0);
+      VFX_ALFA[k] = c.toDataURL('image/png');
+    } catch (e){ VFX_ALFA[k] = undefined; }
+  };
+  im.src = ASSETS_IMG[k];
+  return null;
+}
+function fxArte(b, k, z, w, h, kf, ms){
+  const src = vfxAlfa(k);
+  if (!src) return null;   /* ainda convertendo (só na primeira vez): o efeito antigo cobre */
+  const s = fxEl('arte', z.x, z.y, `<img src="${src}" alt="">`);
+  s.style.width = w + 'px'; s.style.height = h + 'px';
+  anim(b, s, kf, ms, 'ease-out').finished.then(() => s.remove());
+  return s;
+}
+function fxCorteArte(b, t, big){
+  const z = center(b, t), w = z.w * (big ? 3.2 : 2.3), r = -18 + Math.random() * 22;
+  const ok = !!fxArte(b, 'vfx/hades-corte', z, w, w / 4,
+    [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(.25)`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.05)`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.2)`, opacity:0}], 360);
+  fxArte(b, 'vfx/hades-impacto', z, z.w * (big ? 1.9 : 1.3), z.w * (big ? 1.9 : 1.3),
+    [{transform:`translate(-50%,-50%) rotate(${Math.random() * 360}deg) scale(.4)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 300);
+  return ok;
+}
+function fxSelo(b){
+  const f = $('field').getBoundingClientRect(), d = Math.min(f.width * .5, f.height * 1.1);
+  /* selo deitado no chão: gira no plano (rotate) antes de achatar (scaleY) */
+  const T = (s, a) => `translate(-50%,-50%) scale(${s}) scaleY(.4) rotate(${a}deg)`;
+  return fxArte(b, 'vfx/hades-selo-julgamento', {x:f.width * .76, y:f.height * .72}, d, d,
+    [{transform:T(.2, 0), opacity:0}, {transform:T(1, 25), opacity:1, offset:.3}, {transform:T(1.05, 60), opacity:.9, offset:.75}, {transform:T(1.2, 80), opacity:0}], 1300);
+}
 function fxBurst(b, z, color, size){
   const s = fxEl('burst', z.x, z.y); s.style.setProperty('--ec', color); s.style.width = s.style.height = size + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.2)', opacity:1}, {transform:'translate(-50%,-50%) scale(1.2)', opacity:0}], 420, 'ease-out').finished.then(() => s.remove());
 }
 function fxHeal(b, u){
+  som('cura', {intervalo:120});
   const z = center(b, u);
   for (let i = 0; i < 6; i++){
     const s = fxEl('spark', z.x + (Math.random() * 50 - 25), z.y + Math.random() * 30, '+');
@@ -176,6 +249,7 @@ function fxHeal(b, u){
   }
 }
 function fxDeath(b, u){
+  som('morte');
   u.dom.classList.add('dead');
   fxBurst(b, center(b, u), '#222', 120);
 }
@@ -184,15 +258,23 @@ function fxWave(b, side, color){
   const w = fxEl('wave', side === 'enemy' ? f.width * .78 : f.width * .22, f.height * .62); w.style.setProperty('--ec', color);
   anim(b, w, [{transform:'translate(-50%,-50%) scale(.2)', opacity:.9}, {transform:'translate(-50%,-50%) scale(1)', opacity:.8, offset:.5}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 800, 'ease-out').finished.then(() => w.remove());
 }
-function fxQuake(b){ anim(b, $('field'), [0,1,2,3,4,5,6].map(i => ({transform:`translate(${i % 2 ? 8 : -8}px,${i % 3 ? 4 : -4}px)`})).concat([{transform:'none'}]), 500).finished.then(a => a.cancel && a.cancel()); }
+function fxQuake(b){ som('pesado');anim(b, $('field'), [0,1,2,3,4,5,6].map(i => ({transform:`translate(${i % 2 ? 8 : -8}px,${i % 3 ? 4 : -4}px)`})).concat([{transform:'none'}]), 500).finished.then(a => a.cancel && a.cancel()); }
 async function cutIn(b, u, skill){
   if (b.fast) return;
   const el = $('cutin');
   el.className = 'cutin ci-' + u.side;
   el.style.setProperty('--ec', ELEM[u.elem].c);
-  el.innerHTML = `<div class="ci-band"></div><div class="ci-art">${unitSVG(u)}</div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;
+  const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
+  if (u.sp) u.sp.acao('habilidade');
+  som('especial');
+  if (sp && SP2D.temEspecial(sp)){   /* ilustração pintada do especial */
+    el.classList.add('ci-ilustrada');
+    el.innerHTML = `<div class="ci-splash r-${sp}"></div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;
+  } else {
+    el.innerHTML = `<div class="ci-band"></div><div class="ci-art">${unitSVG(u)}</div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;
+  }
   void el.offsetWidth; el.classList.add('on');
-  await sleep(b, 900);
+  await sleep(b, sp ? 1150 : 900);
   el.classList.remove('on');
 }
 

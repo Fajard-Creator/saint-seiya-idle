@@ -39,6 +39,14 @@ const ROSTER = [
    skill:'Julgamento do Submundo', title:'Senhor do Submundo',
    /* texto provisório: a identidade narrativa definitiva ainda não foi aprovada */
    lore:'Rei do mundo dos mortos. Veste a Regalia do Eclipse Eterno, empunha a Lâmina do Último Eclipse e comanda as almas que atravessam o Estige. Seu cão de três cabeças, Cérbero, guarda os portões.'},
+  /* deuses da Escadaria do Olimpo (arte pintada pelo Astra). Ainda fora dos banners: jogáveis como
+     "prévia" na Escadaria; a forma de obtenção é decisão pendente (textos provisórios) */
+  {id:'zeus', n:'Zeus', cls:'mago', el:'luz', r:'mitico', hair:'#e8e8f0', skin:'#e2b48e', cat:'lendaria', art:'zeus',
+   skill:'Ira do Trovão', title:'Rei do Olimpo',
+   lore:'Senhor do céu e do trovão. Empunha a Lança do Relâmpago, forjada no coração de uma tempestade, e julga do alto do Olimpo quem ousa subir a Escadaria.'},
+  {id:'poseidon', n:'Poseidon', cls:'tanque', el:'agua', r:'mitico', hair:'#13324a', skin:'#c99568', cat:'lendaria', art:'poseidon',
+   skill:'Fúria das Marés', title:'Senhor dos Mares',
+   lore:'Soberano dos oceanos. Seu tridente ergue ondas do tamanho de montanhas e acalma tempestades com um só gesto.'},
 ];
 const SLOTS = [
   {id:'arma',n:'Arma'},{id:'elmo',n:'Elmo'},{id:'peitoral',n:'Peitoral'},

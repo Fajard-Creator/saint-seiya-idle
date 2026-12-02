@@ -7,7 +7,7 @@ function render_historia(){
      <div><small class="kicker">Capítulo ${S.chapter}</small><h3 class="serif">${S.chapter === 1 ? 'O Juramento do Hoplita' : 'Os Ventos da Acrópole'}</h3></div>
      <div class="row"><button class="btn" onclick="dailyChallenge()">☀ Desafio diário ${S.daily.p.challenge ? '✓' : ''}</button><button class="btn" onclick="elemChallenge()">✦ Desafio elemental</button>
      <button class="btn" onclick="openScreen('provacao')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
-     ${percursoMaxLevel() ? `<button class="btn" onclick="openScreen('percurso')">🏃 Percurso 3D${!percursoLiberadoDeVerdade() ? ' (teste)' : ''}</button>` : `<button class="btn" disabled title="Liberado ao concluir o Capítulo 1">Percurso 🔒</button>`}</div></div>
+     ${percursoMaxLevel() ? `<button class="btn" onclick="openScreen('percurso')">🏛 Escadaria do Olimpo</button>` : `<button class="btn" disabled title="Liberado ao concluir o Capítulo 1">Percurso 🔒</button>`}</div></div>
    <div class="next-stage">
      <div class="ns-info"><small class="kicker">Próxima fase</small><h3 class="serif">Fase ${next}${isBoss ? ' · <span style="color:#f87171">Chefe</span>' : ''}</h3>
        <div class="ns-foes">${preview.map(e => `<div class="ns-foe" title="${e.name}" style="--ec:${ELEM[e.elem].c}">${unitSVG({side:'enemy', key:e.key}, true)}</div>`).join('')}</div>
@@ -43,7 +43,9 @@ function aplicarResultadoHistoria(n, res, kind){
       const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [35,30,20,10,4.6,.4])); S.storage.push(it);
       if (['epico','lendario','primevo'].includes(it.r)) S.side.epicGot = 1;
       rw.push(`<span style="color:${RAR[it.r].hex}">${itemSVG(it.slot, it.r)} ${it.name}</span>`);
+      const gd = diamantesFase(n, res.stars);   /* 1ª vitória / chefe / capítulo / 1ª vez com 3 estrelas */
       if (applyStageClear(n, res.stars).chapterDone) extra = `<div class="note" style="color:var(--gold-2)">Capítulo concluído! Percurso nível ${S.chapter - 1} liberado.</div>`;
+      if (ganharDiamantes(gd, `História: fase ${n}`)) rw.push(`💎 ${gd} diamantes`);
     }
     if (kind === 'daily'){ addDaily('challenge'); S.inv.essencia += 3; rw.push('✨ 3 essências'); }
     if (kind === 'elem'){ S.side.elemental++; S.inv.essencia += 1; rw.push('✨ 1 essência'); }
@@ -56,6 +58,7 @@ function storyResult(n, res, kind, out){
   const condTxt = ['Vencer com ≥30% de vida', 'Vencer com mais de 60% de vida', 'Nenhum herói derrotado'];
   const nextBtn = res.win && kind === 'story' && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
   const R = $('bResult');
+  som(res.win ? 'vitoria' : 'derrota');
   R.innerHTML = `<div class="res-box ${res.win ? 'win' : 'lose'}">
     <h2>${res.win ? 'Vitória' : 'Derrota'}</h2>
     ${kind === 'story' ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>

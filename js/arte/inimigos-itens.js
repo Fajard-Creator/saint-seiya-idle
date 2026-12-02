@@ -96,6 +96,7 @@ function cyclopsSVG(el, head){
   return `<svg viewBox="${head ? '36 16 48 48' : '0 0 120 170'}">${p}</svg>`;
 }
 function unitSVG(u, head){
+  if (head && typeof sprite2dChave === 'function'){ const k = sprite2dChave(u); if (k) return SP2D.rostoHTML(k); }   /* rosto da arte pintada (batalha) */
   if (u.side === 'hero') return heroSVG(C(u.cid), { tier: tier(u.cid), head });
   const e = ENEMIES[u.key];
   switch (e.art){

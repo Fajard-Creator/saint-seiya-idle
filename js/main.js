@@ -9,9 +9,11 @@ function showHadesIntro(){
   modal(`<div class="hd-intro"><div class="hd-art">${heroSVG(c)}</div>
     <small class="kicker">Novo herói</small><h3>Hades</h3><div>${rbadge(c.r)} ${elTag(c.el)} · ${CLASSES[c.cls]} · Categoria Lendária</div>
     <p>${c.lore}</p>
-    <div class="row" style="justify-content:center"><button class="btn gold" onclick="closeModal();soloPick='hades';openScreen('percurso')">🏃 Jogar no Percurso 3D</button><button class="btn" onclick="closeModal();openDetail('hades')">Ver detalhes</button></div></div>`);
+    <div class="row" style="justify-content:center"><button class="btn gold" onclick="closeModal();openScreen('percurso')">🏛 Jogar na Escadaria do Olimpo</button><button class="btn" onclick="closeModal();openDetail('hades')">Ver detalhes</button></div></div>`);
 }
 if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
+/* presença diária: abre sozinha uma vez por dia, se nada mais estiver aberto */
+else setTimeout(() => { if (!$('modal').classList.contains('on') && !document.querySelector('.screen.on')) abrirPresenca(true); }, 900);
 /* tocar fora do aviso = "Continuar lutando" (antes a luta ficava pausada sem botão para retomar) */
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal'){ closeModal(); if (BT && BT.paused && !BT.over) BT.paused = false; } });
 if (innerWidth < 640) toggleMissions();

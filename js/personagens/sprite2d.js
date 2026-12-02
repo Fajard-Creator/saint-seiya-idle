@@ -1,0 +1,416 @@
+/* =========================================================
+   PERSONAGENS 2D PINTADOS — malha deformável (estilo "esqueleto 2D")
+   Arte: GPT-6.2-Astra (assets/gerados/hades2d, origem em ORIGEM.md),
+   recortada por tools/recortar-sprite.ps1 e embutida por tools/embutir-assets.ps1.
+   - Parado: respiração, balanço do corpo, capa ondulando e asas batendo
+     (a imagem é presa numa malha e cada região se deforma com o seu peso).
+   - Ações: troca de pose-chave (preparo → impacto → volta) com esmagar/esticar,
+     inclinação e brilhos aditivos, como num rig 2D de jogo mobile.
+   Um único contexto WebGL desenha todos os personagens e copia o quadro para o
+   <canvas> de cada unidade. Sem WebGL: desenho 2D simples (sem deformação).
+   ========================================================= */
+
+/* Coordenadas em pixels da IMAGEM GERADA (1024×1536); "recorte" = caixa que o
+   recortar-sprite.ps1 informou; "ancora" = [quadril x, chão y]. */
+const SPRITES_2D = {
+  hades: {
+    escala: .47,                         /* mesma escala de recorte em todas as poses */
+    caixa: [-300, -740, 300, 60],        /* área desenhada em px de textura, relativa à âncora */
+    rosto: [235, 67, 92],                /* centro x/y e lado do recorte do rosto, em px da textura idle */
+    especial: 'hades2d/especial',
+    poses: {
+      idle: {k:'hades2d/idle', recorte:[0, 7, 1007, 1518], ancora:[520, 1518],
+        capa:{topo:820, cx:540, meia:300},
+        asas:[{piv:[330, 330], caixa:[0, 110, 350, 930], s:1}, {piv:[690, 330], caixa:[670, 130, 1010, 880], s:-1}],
+        rigidos:[{a:[275, 712], b:[835, 1435], r:46}]},
+      preparo: {k:'hades2d/golpe-preparo', recorte:[4, 89, 1014, 1487], ancora:[540, 1487],
+        capa:{topo:900, cx:520, meia:420},
+        asas:[{piv:[300, 520], caixa:[4, 220, 300, 920], s:1}, {piv:[700, 420], caixa:[700, 220, 1014, 840], s:-1}],
+        rigidos:[{a:[290, 290], b:[880, 95], r:52}]},
+      impacto: {k:'hades2d/golpe-impacto', recorte:[2, 150, 994, 1428], ancora:[560, 1315],
+        capa:{topo:560, cx:600, meia:520, so:-1},
+        asas:[{piv:[520, 360], caixa:[2, 150, 520, 640], s:1}],
+        rigidos:[{a:[610, 820], b:[985, 1425], r:44}],
+        brilho:{p:[820, 1150], cor:[1, .24, .22], tam:330}},
+      habilidade: {k:'hades2d/habilidade', recorte:[0, 78, 1023, 1477], ancora:[500, 1477],
+        capa:{topo:760, cx:520, meia:470},
+        asas:[{piv:[390, 360], caixa:[0, 78, 410, 840], s:1}, {piv:[640, 360], caixa:[600, 78, 1023, 780], s:-1}],
+        rigidos:[{a:[640, 420], b:[930, 300], r:70}, {a:[250, 720], b:[40, 1185], r:40}],
+        brilho:{p:[905, 320], cor:[.4, .84, .76], tam:420}},
+      /* corrida (Escadaria): recorte e chão vêm de SPRITES_META; quadril ajustado à mão */
+      avanco: {k:'hades2d/avanco', ancoraX:640, capa:{topo:500, cx:600, meia:560, so:-1}}
+    }
+  },
+  zeus: {
+    escala:.47, caixa:[-300, -740, 300, 60], rosto:[274, 105, 84], especial:'zeus2d/especial',
+    poses: {
+      idle: {k:'zeus2d/idle', ancoraX:505, capa:{topo:560, cx:520, meia:430},
+        rigidos:[{a:[205, 440], b:[232, 25], r:46}, {a:[205, 440], b:[185, 1425], r:46}]},
+      preparo: {k:'zeus2d/golpe-preparo', ancoraX:560, capa:{topo:600, cx:560, meia:460}},
+      impacto: {k:'zeus2d/golpe-impacto', ancoraX:505, capa:{topo:500, cx:480, meia:480, so:-1}, brilho:{p:[960, 760], cor:[.62, .9, 1], tam:360}},
+      habilidade: {k:'zeus2d/habilidade', ancoraX:486, capa:{topo:560, cx:500, meia:460}, brilho:{p:[420, 90], cor:[.62, .9, 1], tam:460}},
+      avanco: {k:'zeus2d/avanco', ancoraX:583, capa:{topo:400, cx:560, meia:560, so:-1}}
+    }
+  },
+  poseidon: {
+    escala:.47, caixa:[-300, -740, 300, 60], rosto:[274, 101, 84], especial:'poseidon2d/especial',
+    poses: {
+      idle: {k:'poseidon2d/idle', ancoraX:560, capa:{topo:480, cx:560, meia:470},
+        rigidos:[{a:[200, 440], b:[200, 20], r:58}, {a:[200, 440], b:[205, 1500], r:44}]},
+      preparo: {k:'poseidon2d/golpe-preparo', ancoraX:490, capa:{topo:560, cx:480, meia:470, so:-1}},
+      impacto: {k:'poseidon2d/golpe-impacto', ancoraX:450, capa:{topo:600, cx:420, meia:460, so:-1}, brilho:{p:[960, 740], cor:[.25, .88, .82], tam:380}},
+      habilidade: {k:'poseidon2d/habilidade', ancoraX:555, capa:{topo:480, cx:540, meia:480}, brilho:{p:[880, 360], cor:[.25, .88, .82], tam:420}},
+      avanco: {k:'poseidon2d/avanco', ancoraX:520, capa:{topo:400, cx:520, meia:560, so:-1}}
+    }
+  }
+};
+/* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
+[['espartoi', 1], ['harpia', 1], ['hoplita', 1], ['ciclope', 1], ['minotauro', 1], ['gorgona', 1]].forEach(([k]) => {
+  SPRITES_2D['inimigo-' + k] = {escala:.4, poses:{idle:{k:'inimigos2d/' + k}, impacto:{k:'inimigos2d/' + k + '-ataque'}}};
+});
+/* completa recorte/âncora a partir dos metadados gravados pelo recortar-sprite.ps1 */
+function sprite2dPose(def, nome){
+  const P = def.poses[nome]; if (!P) return null;
+  if (!P.recorte && typeof SPRITES_META === 'object' && SPRITES_META[P.k]){
+    const m = SPRITES_META[P.k]; P.recorte = m.recorte; P.ancora = [P.ancoraX || m.ancora[0], m.ancora[1]];
+    if (m.escala) def.escala = m.escala;
+  }
+  return P.recorte ? P : null;
+}
+const sprite2dDisponivel = k => { const d = SPRITES_2D[k]; return !!(d && typeof ASSETS_IMG === 'object' && ASSETS_IMG[d.poses.idle.k] && sprite2dPose(d, 'idle')); };
+/* caixa de desenho (px de textura, relativa à âncora) que cabe todas as poses */
+function sprite2dCaixa(def){
+  if (def.caixa) return def.caixa;
+  let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+  Object.keys(def.poses).forEach(n => { const P = sprite2dPose(def, n); if (!P) return;
+    const E = def.escala, [a, b, c, d] = P.recorte;
+    x0 = Math.min(x0, (a - P.ancora[0]) * E); x1 = Math.max(x1, (c - P.ancora[0]) * E);
+    y0 = Math.min(y0, (b - P.ancora[1]) * E); y1 = Math.max(y1, (d - P.ancora[1]) * E); });
+  const m = 12;
+  return (def.caixa = [Math.floor(x0 - m), Math.floor(y0 - m), Math.ceil(x1 + m), Math.ceil(y1 + m)]);
+}
+/* altura da figura parada (px de textura): referência de tamanho e da respiração */
+function sprite2dAltura(def){
+  if (def.H) return def.H;
+  const P = sprite2dPose(def, 'idle');
+  return (def.H = P ? (P.ancora[1] - P.recorte[1]) * def.escala : 711);
+}
+
+/* retrato (corpo inteiro 120×170 ou rosto 100×100) com a arte pintada, para lobby,
+   tela do herói, Oráculo, equipe, avatar etc. (usado por retratoSVG) */
+function retratoPintadoSVG(cid, o = {}){
+  if (typeof ASSETS_IMG !== 'object') return null;
+  const c = C(cid), d = c && SPRITES_2D[c.art];
+  if (!d || !d.rosto || !sprite2dDisponivel(c.art)) return null;
+  const P = sprite2dPose(d, 'idle'), E = d.escala, href = ASSETS_IMG[P.k];
+  const tw = Math.round((P.recorte[2] - P.recorte[0] + 1) * E), th = Math.round((P.recorte[3] - P.recorte[1] + 1) * E);
+  const st = o.style ? ` style="${o.style}"` : '';
+  if (o.head){
+    const [rx, ry, l] = d.rosto;
+    return `<svg viewBox="0 0 100 100"${st}><svg viewBox="${rx - l / 2} ${ry - l / 2} ${l} ${l}" width="100" height="100"><image href="${href}" width="${tw}" height="${th}"/></svg></svg>`;
+  }
+  return `<svg viewBox="0 0 120 170"${st}><image href="${href}" x="-6" y="0" width="132" height="170" preserveAspectRatio="xMidYMax meet"/></svg>`;
+}
+
+function sprite2dChave(u){
+  if (!u || u.side !== 'hero' || typeof ASSETS_IMG !== 'object') return null;
+  const c = C(u.cid), k = c && c.art;
+  return k && SPRITES_2D[k] && SPRITES_2D[k].rosto && sprite2dDisponivel(k) ? k : null;
+}
+
+const SP2D = (() => {
+  const NX = 14, NY = 22;
+  const insts = new Set();
+  let gl = null, glCv = null, prog = null, vbo = null, ibo = null, nIdx = 0, glow = null, raf = 0, tentou = false, css = false;
+  const texs = {}, imgs = {}, malhas = {};
+
+  const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  function iniciarGL(){
+    if (tentou) return !!gl;
+    tentou = true;
+    try {
+      glCv = document.createElement('canvas'); glCv.width = 256; glCv.height = 256;
+      gl = glCv.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:true, preserveDrawingBuffer:false});
+      if (!gl) return false;
+      const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 aP;attribute vec2 aUV;uniform vec2 uRes;varying vec2 vUV;void main(){vUV=aUV;gl_Position=vec4(aP.x/uRes.x*2.-1.,1.-aP.y/uRes.y*2.,0.,1.);}'));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D uT;uniform float uA;uniform float uFlash;uniform vec3 uCor;varying vec2 vUV;void main(){vec4 c=texture2D(uT,vUV);c.rgb=mix(c.rgb,uCor*c.a,uFlash);gl_FragColor=c*uA;}'));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      prog.aP = gl.getAttribLocation(prog, 'aP'); prog.aUV = gl.getAttribLocation(prog, 'aUV');
+      ['uRes', 'uT', 'uA', 'uFlash', 'uCor'].forEach(n => prog[n] = gl.getUniformLocation(prog, n));
+      vbo = gl.createBuffer(); ibo = gl.createBuffer();
+      const idx = [];
+      for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){
+        const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+      nIdx = idx.length;
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, (NX + 1) * (NY + 1) * 16, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(prog.aP); gl.enableVertexAttribArray(prog.aUV);
+      gl.vertexAttribPointer(prog.aP, 2, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(prog.aUV, 2, gl.FLOAT, false, 16, 8);
+      gl.uniform1i(prog.uT, 0);
+      gl.enable(gl.BLEND);
+      /* brilho radial (textura gerada) para mãos e lâmina */
+      const g = document.createElement('canvas'); g.width = g.height = 128;
+      const x = g.getContext('2d'), rg = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.18, 'rgba(255,255,255,.75)'); rg.addColorStop(.5, 'rgba(255,255,255,.22)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, 128, 128);
+      glow = criarTex(g);
+      glCv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; });
+      return true;
+    } catch (e){
+      console.warn('Sprite 2D sem WebGL, usando desenho simples:', e && e.message);
+      gl = null; return false;
+    }
+  }
+  function criarTex(fonte){
+    const pot = n => { let p = 1; while (p < n) p *= 2; return Math.min(p, 2048); };
+    const w = pot(fonte.width), h = pot(fonte.height);
+    let src = fonte;
+    if (w !== fonte.width || h !== fonte.height){
+      src = document.createElement('canvas'); src.width = w; src.height = h;
+      const x = src.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(fonte, 0, 0, w, h);
+    }
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function imagem(k){
+    if (!imgs[k]){
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => { im.ok = true; };
+      im.src = ASSETS_IMG[k];
+      imgs[k] = im;
+    }
+    return imgs[k].ok ? imgs[k] : null;
+  }
+  /* malha da pose: posições relativas à âncora (px de textura) + pesos de cada região */
+  function malha(def, nome){
+    const id = def.id + '/' + nome;
+    if (malhas[id]) return malhas[id];
+    const P = sprite2dPose(def, nome), im = P && imagem(P.k);
+    if (!im) return null;
+    const E = def.escala, [x0, y0] = P.recorte, tw = im.width, th = im.height;
+    const ax = (P.ancora[0] - x0) * E, ay = (P.ancora[1] - y0) * E;
+    const L = v => [(v[0] - P.ancora[0]) * E, (v[1] - P.ancora[1]) * E];   /* origem → relativo à âncora */
+    const n = (NX + 1) * (NY + 1), M = {nome, P, tw, th, n, x:new Float32Array(n), y:new Float32Array(n), u:new Float32Array(n), v:new Float32Array(n),
+      wc:new Float32Array(n), ws:[], wr:[], asas:(P.asas || []).map(a => ({piv:L(a.piv), s:a.s})), rig:(P.rigidos || []).map(r => ({a:L(r.a)})),
+      brilho:P.brilho ? {p:L(P.brilho.p), cor:P.brilho.cor, tam:P.brilho.tam * E} : null};
+    M.asas.forEach(() => M.ws.push(new Float32Array(n))); M.rig.forEach(() => M.wr.push(new Float32Array(n)));
+    const cap = P.capa, f = 60 * E;
+    for (let j = 0, k = 0; j <= NY; j++) for (let i = 0; i <= NX; i++, k++){
+      const tx = i / NX * tw, ty = j / NY * th, x = tx - ax, y = ty - ay;
+      M.x[k] = x; M.y[k] = y; M.u[k] = i / NX; M.v[k] = j / NY;
+      const sx = tx / E + x0, sy = ty / E + y0;   /* de volta às coordenadas da imagem gerada */
+      if (cap){
+        const lado = sx < cap.cx ? -1 : 1;
+        const dist = Math.min(1, Math.abs(sx - cap.cx) / cap.meia);
+        M.wc[k] = sm(cap.topo, cap.topo + 260, sy) * Math.pow(dist, 1.1) * (cap.so && cap.so !== lado ? .25 : 1);
+      }
+      (P.asas || []).forEach((a, q) => {
+        const c = a.caixa, F = 70;
+        M.ws[q][k] = sm(c[0] - F, c[0] + F, sx) * (1 - sm(c[2] - F, c[2] + F, sx)) * sm(c[1] - F, c[1] + F, sy) * (1 - sm(c[3] - F, c[3] + F, sy));
+      });
+      (P.rigidos || []).forEach((r, q) => {
+        const [ax2, ay2] = r.a, [bx, by] = r.b, dx = bx - ax2, dy = by - ay2;
+        const t = Math.max(0, Math.min(1, ((sx - ax2) * dx + (sy - ay2) * dy) / (dx * dx + dy * dy)));
+        const d = Math.hypot(sx - ax2 - dx * t, sy - ay2 - dy * t);
+        M.wr[q][k] = 1 - sm(r.r, r.r + 40, d);
+      });
+    }
+    M.buf = new Float32Array(n * 4);
+    malhas[id] = M;
+    return M;
+  }
+
+  /* deformação "parada" + reações (px de textura, relativo à âncora) */
+  function deform(I, M, x, y, k, t, out){
+    const H = I.H, h = Math.max(0, -y / H), u = H / 711;   /* amplitudes proporcionais ao tamanho da figura */
+    let dx = 0, dy = 0;
+    const br = Math.sin(t * 2.1 + I.seed);
+    const kb = sm(.36, .62, h);
+    dy -= br * 7 * u * kb * h;
+    dx += x * .012 * br * kb * (1 - sm(.85, 1, h));
+    dx += Math.sin(t * 1.05 + I.seed * 2) * 6 * u * h * h;
+    dx += -I.recuo * 26 * u * h * h;                   /* reação a dano: o tronco cede para trás */
+    if (M.wc[k]){
+      const w = M.wc[k] * (1 + I.vento);
+      dx += w * 13 * Math.sin(t * 1.7 + y * .018 + (x < 0 ? 0 : 1.3));
+      dx += w * -I.vento * 20;                         /* no golpe a capa é jogada para trás */
+      dy += w * 4 * Math.sin(t * 1.3 + x * .02);
+    }
+    for (let q = 0; q < M.asas.length; q++){
+      const w = M.ws[q][k]; if (!w) continue;
+      const a = M.asas[q], ang = a.s * (.05 * Math.sin(t * 1.55 + I.seed) + .09 * I.asas) * w;
+      const px = x - a.piv[0], py = y - a.piv[1], c = Math.cos(ang), s = Math.sin(ang);
+      dx += px * c - py * s - px; dy += px * s + py * c - py;
+    }
+    out[0] = dx; out[1] = dy;
+  }
+  const tmp = [0, 0], tmpA = [0, 0], quad = new Float32Array([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1]);
+
+  function preencher(I, M, t, cw, ch){
+    const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0);
+    const sx = I.sx, sy = I.sy, rot = I.incl, cr = Math.cos(rot), srt = Math.sin(rot);
+    const rigD = M.rig.map(r => { const k0 = vizinho(M, r.a); deformSemRig(I, M, r.a[0], r.a[1], k0, t, tmpA); return [tmpA[0], tmpA[1]]; });
+    for (let k = 0; k < M.n; k++){
+      let x = M.x[k], y = M.y[k];
+      deform(I, M, x, y, k, t, tmp);
+      let dx = tmp[0], dy = tmp[1];
+      for (let q = 0; q < M.rig.length; q++){ const w = M.wr[q][k]; if (w){ dx += (rigD[q][0] - dx) * w; dy += (rigD[q][1] - dy) * w; } }
+      x += dx; y += dy;
+      x *= sx; y *= sy;
+      const rx = x * cr - y * srt, ry = x * srt + y * cr;
+      let px = (rx + I.ox - bx0) * esc, py = (ry + I.oy - by0) * esc;
+      if (I.flip) px = cw - px;
+      M.buf[k * 4] = px; M.buf[k * 4 + 1] = py; M.buf[k * 4 + 2] = M.u[k]; M.buf[k * 4 + 3] = M.v[k];
+    }
+  }
+  function vizinho(M, p){
+    const i = Math.max(0, Math.min(NX, Math.round((p[0] - M.x[0]) / (M.x[1] - M.x[0])))), j = Math.max(0, Math.min(NY, Math.round((p[1] - M.y[0]) / (M.y[NX + 1] - M.y[0]))));
+    return j * (NX + 1) + i;
+  }
+  function deformSemRig(I, M, x, y, k, t, out){ deform(I, M, x, y, k, t, out); }
+
+  function desenharGL(I, t){
+    const cw = I.cv.width, ch = I.cv.height;
+    if (glCv.width < cw || glCv.height < ch){ glCv.width = Math.max(glCv.width, cw); glCv.height = Math.max(glCv.height, ch); }
+    gl.viewport(0, glCv.height - ch, cw, ch);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(prog.uRes, cw, ch);
+    const camadas = [];
+    const fade = Math.min(1, (t - I.trocaT) / I.trocaMs);
+    if (I.anterior && fade < 1) camadas.push([I.anterior, 1 - fade]);
+    camadas.push([I.pose, I.anterior && fade < 1 ? fade : 1]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    let algum = false;
+    for (const [nome, a] of camadas){
+      const M = malha(I.def, nome); if (!M) continue;
+      if (!M.tex){ M.tex = criarTex(imgs[M.P.k]); }
+      preencher(I, M, t, cw, ch);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, M.buf);
+      gl.bindTexture(gl.TEXTURE_2D, M.tex);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(prog.uA, a); gl.uniform1f(prog.uFlash, I.flash); gl.uniform3f(prog.uCor, 1, .93, .9);
+      gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+      algum = true;
+      if (M.brilho && a > .5) brilho(I, M, t, cw, a);
+    }
+    if (!algum) return;
+    I.ctx.clearRect(0, 0, cw, ch);
+    I.ctx.drawImage(glCv, 0, 0, cw, ch, 0, 0, cw, ch);
+  }
+  /* brilho aditivo (mão que conjura, lâmina no impacto) */
+  function brilho(I, M, t, cw, a){
+    const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0);
+    const idade = t - I.trocaT, pulso = .75 + .25 * Math.sin(t * 9);
+    const forca = Math.min(1, idade / .08) * (M.nome === 'impacto' ? Math.max(0, 1 - idade / .45) : 1) * pulso * a;
+    if (forca <= .01) return;
+    let cx = (M.brilho.p[0] * I.sx + I.ox - bx0) * esc, cy = (M.brilho.p[1] * I.sy + I.oy - by0) * esc;
+    if (I.flip) cx = cw - cx;
+    const r = M.brilho.tam * esc * (.8 + .2 * forca) / 2;
+    quad[0] = cx - r; quad[1] = cy - r; quad[4] = cx + r; quad[5] = cy - r; quad[8] = cx - r; quad[9] = cy + r; quad[12] = cx + r; quad[13] = cy + r;
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, quad);      /* reaproveita o VBO: só os 4 primeiros vértices */
+    gl.bindTexture(gl.TEXTURE_2D, glow);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform1f(prog.uA, forca); gl.uniform1f(prog.uFlash, 1); gl.uniform3f(prog.uCor, ...M.brilho.cor);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /* sem WebGL: desenha a pose inteira com as transformações globais */
+  function desenhar2D(I, t){
+    const cw = I.cv.width, ch = I.cv.height, def = I.def, P = sprite2dPose(def, I.pose), im = P && imagem(P.k);
+    if (!im) return;
+    const [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0), E = def.escala;
+    const ax = (P.ancora[0] - P.recorte[0]) * E, ay = (P.ancora[1] - P.recorte[1]) * E;
+    const x = I.ctx;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch);
+    if (I.flip){ x.translate(cw, 0); x.scale(-1, 1); }
+    x.translate((I.ox - bx0) * esc, (I.oy - by0 + Math.sin(t * 2.1 + I.seed) * -3) * esc);
+    x.rotate(I.incl); x.scale(I.sx * esc, I.sy * esc);
+    x.drawImage(im, -ax, -ay);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  function passo(agora){
+    raf = 0;
+    const t = agora / 1000;
+    for (const I of insts){
+      if (!I.cv.isConnected){ insts.delete(I); continue; }
+      const dt = Math.min(.05, Math.max(0, t - (I.ult || t))); I.ult = t;
+      /* retorno suave das reações */
+      const vol = 1 - Math.exp(-dt * 9);
+      I.sx += (I.alvoSx - I.sx) * vol; I.sy += (I.alvoSy - I.sy) * vol;
+      I.alvoSx += (1 - I.alvoSx) * (1 - Math.exp(-dt * 6)); I.alvoSy += (1 - I.alvoSy) * (1 - Math.exp(-dt * 6));
+      I.recuo *= Math.exp(-dt * 7); I.flash *= Math.exp(-dt * 14);
+      I.incl += (I.alvoIncl - I.incl) * vol; I.alvoIncl *= Math.exp(-dt * 5);
+      I.asas += ((I.pose === 'habilidade' ? 1 : 0) - I.asas) * (1 - Math.exp(-dt * 4));
+      I.vento += ((I.pose === 'avanco' ? 1 : I.pose === 'impacto' || I.pose === 'preparo' ? .8 : 0) - I.vento) * (1 - Math.exp(-dt * 5));
+      /* tamanho do canvas acompanha o CSS (densidade até 2x) */
+      const r = Math.min(2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
+      if (!cw || !ch) continue;
+      if (I.cv.width !== cw || I.cv.height !== ch){ I.cv.width = cw; I.cv.height = ch; }
+      if (document.hidden) continue;
+      if (gl) desenharGL(I, t); else desenhar2D(I, t);
+    }
+    if (insts.size) raf = requestAnimationFrame(passo);
+  }
+  function estiloRosto(){
+    if (css) return; css = true;
+    const st = document.createElement('style');
+    st.textContent = Object.keys(SPRITES_2D).filter(k => SPRITES_2D[k].rosto && sprite2dDisponivel(k)).map(k => {
+      const d = SPRITES_2D[k], [rx, ry, lado] = d.rosto, P = sprite2dPose(d, 'idle'), E = d.escala;
+      const tw = Math.round((P.recorte[2] - P.recorte[0] + 1) * E), th = Math.round((P.recorte[3] - P.recorte[1] + 1) * E);
+      return `.sp2d-rosto.r-${k}{background-image:url(${ASSETS_IMG[P.k]});background-size:${(tw / lado * 100).toFixed(1)}% auto;background-position:${((rx - lado / 2) / (tw - lado) * 100).toFixed(1)}% ${((ry - lado / 2) / (th - lado) * 100).toFixed(1)}%}`
+        + (d.especial && ASSETS_IMG[d.especial] ? `.ci-splash.r-${k}{background-image:url(${ASSETS_IMG[d.especial]})}` : '');
+    }).join('\n');
+    document.head.appendChild(st);
+  }
+
+  return {
+    /* liga um <canvas> a um personagem 2D; devolve o controlador de animação */
+    montar(cv, chave, o = {}){
+      const def = SPRITES_2D[chave]; if (!def) return null;
+      def.id = chave; sprite2dCaixa(def);
+      iniciarGL(); estiloRosto();
+      const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
+        seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0};
+      Object.keys(def.poses).forEach(p => imagem(def.poses[p].k));
+      const ctl = {
+        acao(nome){
+          const t = performance.now() / 1000;
+          if (nome === 'dano'){ I.recuo = 1; I.flash = .55; I.alvoSx = .97; I.alvoSy = 1.02; return ctl; }
+          const pedido = nome;
+          if (!def.poses[nome] || !ASSETS_IMG[def.poses[nome].k] || !sprite2dPose(def, nome)) nome = 'idle';   /* pose sem imagem: fica na parada */
+          if (nome !== I.pose){ I.anterior = I.pose; I.pose = nome; I.trocaT = t; I.trocaMs = nome === 'impacto' ? .05 : .1; }
+          if (pedido === 'preparo'){ I.alvoSx = 1.05; I.alvoSy = .95; I.alvoIncl = -.05; }
+          else if (nome === 'impacto'){ I.alvoSx = 1.1; I.alvoSy = .93; I.alvoIncl = .07; I.flash = .25; }
+          else if (nome === 'habilidade'){ I.alvoSx = .96; I.alvoSy = 1.05; }
+          return ctl;
+        },
+        get pose(){ return I.pose; },
+        virar(v){ I.flip = !!v; return ctl; },
+        clarao(v){ I.flash = Math.max(I.flash, v); return ctl; },
+        destruir(){ insts.delete(I); }
+      };
+      insts.add(I);
+      if (!raf) raf = requestAnimationFrame(passo);
+      return ctl;
+    },
+    rostoHTML(chave){ estiloRosto(); return `<div class="sp2d-rosto r-${chave}"></div>`; },
+    temEspecial(chave){ const d = SPRITES_2D[chave]; return !!(d && d.especial && ASSETS_IMG[d.especial]); },
+    usaGL(){ iniciarGL(); return !!gl; },
+    ativos(){ return insts.size; }
+  };
+})();

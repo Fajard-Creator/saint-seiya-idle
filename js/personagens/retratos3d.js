@@ -14,6 +14,9 @@ const RETRATOS3D = {};
 const retrato3D = (cid, tipo) => RETRATOS3D[cid] && RETRATOS3D[cid][tipo];
 /* SVG com a imagem do modelo, no mesmo enquadramento (viewBox) usado pela arte 2D */
 function retratoSVG(cid, o = {}){
+  /* arte 2D pintada (Astra) tem prioridade sobre a foto do modelo 3D */
+  const pint = typeof retratoPintadoSVG === 'function' && retratoPintadoSVG(cid, o);
+  if (pint) return pint;
   const img = retrato3D(cid, o.head ? 'rosto' : 'corpo'); if (!img) return null;
   return o.head ? `<svg viewBox="0 0 100 100"${o.style ? ` style="${o.style}"` : ''}><image href="${img}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`
     : `<svg viewBox="0 0 120 170"${o.style ? ` style="${o.style}"` : ''}><image href="${img}" x="-6" y="0" width="132" height="170" preserveAspectRatio="xMidYMax meet"/></svg>`;

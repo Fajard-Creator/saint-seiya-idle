@@ -56,7 +56,8 @@ function summon(n){
   if (!r.ok){ toast(r.msg); return; }
   summoning = true; ultimaRevelacao = {banner, res:r.res, vista:false}; renderHud(); render_gacha();
   const a = $('altar'); if (a) a.classList.add('spin');
-  setTimeout(() => { summoning = false; mostrarRevelacao(); }, 900);
+  som('invocar');
+  setTimeout(() => { summoning = false; if (r.res.some(x => ['lendario', 'mitico', 'primevo'].includes(x.r))) som('raro'); mostrarRevelacao(); }, 900);
 }
 function mostrarRevelacao(){
   const rv = ultimaRevelacao; if (!rv || rv.vista) return; rv.vista = true;

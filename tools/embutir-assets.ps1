@@ -35,6 +35,38 @@ foreach ($it in $itens) {
   "embutido: $($it.k) ($($it.w)x$($it.h), $([math]::Round($ms.Length / 1KB)) KB)"
   $g.Dispose(); $bmp.Dispose(); $img.Dispose(); $ms.Dispose()
 }
-$js = "/* GERADO por tools\embutir-assets.ps1 - nao editar a mao.`n   Imagens geradas pelo GPT-6.2-Astra (origem em assets\gerados\ORIGEM.md), revisadas pelo Claude; provisorias. */`nconst ASSETS_IMG = {`n" + ($linhas -join "`n") + "`n};`n"
+# Sprites com transparencia (personagens 2D pintados) e ilustracoes: WebP pelo Chrome sem janela
+# (o System.Drawing nao grava WebP; PNG com alfa ficaria ~5x maior no arquivo unico).
+$webp = @()
+# sprites recortados (pastas de personagens/inimigos/cenario): todo .png que nao seja "-bruto"
+foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'inimigos2d', 'escadaria') {
+  $dir = Join-Path $root "assets\gerados\$pasta"; if (-not (Test-Path $dir)) { continue }
+  Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {
+    $webp += @{ k = "$pasta/$($_.BaseName)"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.88 } }
+  # ilustracoes de especial, fundos e mapa: direto da imagem gerada, reduzidas
+  Get-ChildItem $dir -Filter *-bruto.png | Where-Object { $_.Name -match '^(especial|fundo\d|mapa|chao)-bruto\.png$' } | ForEach-Object {
+    $b = $_.BaseName -replace '-bruto$', ''
+    $w = switch -regex ($b) { '^mapa$' { 900 } '^chao$' { 1024 } default { 1152 } }
+    $webp += @{ k = "$pasta/$b"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.84; w = $w } }
+}
+# metadados de recorte (recortar-sprite.ps1 grava <sprite>.json): recorte e ancora em px da imagem gerada
+$meta = @()
+foreach ($it in $webp) { $j = (Join-Path $root $it.src) -replace '\.png$', '.json'; if ((Test-Path $j) -and $it.src -notlike '*-bruto.png') { $meta += "  '$($it.k)':" + [IO.File]::ReadAllText($j).Trim() + ',' } }
+. (Join-Path $PSScriptRoot 'cdp.ps1')
+Start-Cdp 'about:blank' '800,600' 9377
+try {
+  foreach ($it in $webp) {
+    $p = Join-Path $root $it.src
+    if (-not (Test-Path $p)) { Write-Warning "faltando: $($it.src)"; continue }
+    $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($p))
+    $w = if ($it.w) { $it.w } else { 0 }
+    $expr = "new Promise(ok => { const im = new Image(); im.onload = () => { const w = $w || im.width, h = Math.round(im.height * w / im.width); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h); ok(c.toDataURL('image/webp', $($it.q))); }; im.onerror = () => ok('ERRO'); im.src = 'data:image/png;base64,$b64'; })"
+    $url = Js $expr
+    if (-not $url -or -not $url.StartsWith('data:image/webp')) { throw "falha ao converter $($it.src): $url" }
+    $linhas += "  '$($it.k)':'$url',"
+    "embutido: $($it.k) (webp, $([math]::Round($url.Length * 3 / 4 / 1KB)) KB)"
+  }
+} finally { Stop-Cdp }
+$js = "/* GERADO por tools\embutir-assets.ps1 - nao editar a mao.`n   Imagens geradas pelo GPT-6.2-Astra (origem em assets\gerados\ORIGEM.md), revisadas pelo Claude; provisorias. */`nconst ASSETS_IMG = {`n" + ($linhas -join "`n") + "`n};`nconst SPRITES_META = {`n" + ($meta -join "`n") + "`n};`n"
 [IO.File]::WriteAllText((Join-Path $root 'js\data\assets-embutidos.js'), $js, (New-Object System.Text.UTF8Encoding $false))
 "gerado: js\data\assets-embutidos.js"

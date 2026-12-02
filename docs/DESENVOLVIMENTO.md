@@ -231,3 +231,59 @@ Novos: banner "em breve" sem cobrança e todos os sazonais viáveis; prévia de 
 - Transação e recibo gravados juntos / duas abas; unificar o relógio diário das missões com o da economia.
 - Simulação: semente fixa, falhas explícitas e proporção da coorte.
 - Interface (Oráculo compacto no celular, rótulos, Provação, Perfil) e assets de interface sugeridos.
+## 12. Hades 2D pintado + animação por malha (piloto do novo visual)
+
+Pedido: as animações e os modelos (SVG chibi na batalha, Hades 3D de primitivas) pareciam infantis e amadores; o usuário quer no mínimo o nível de um idle RPG comercial. Referência de mercado (sem copiar nada): personagens 2D pintados com animação por esqueleto/malha.
+
+### Feito (só o Hades)
+- **Arte**: 4 poses de corpo inteiro geradas pelo GPT-6.2-Astra a partir de uma 1ª imagem de referência (parado, preparo do golpe, impacto, conjuração) + ilustração larga do especial. Consistência de rosto/armadura conferida a olho. Origem em `assets/gerados/ORIGEM.md`.
+- **Recorte**: `tools/recortar-sprite.ps1` (fundo chroma verde → transparência real; preenchimento a partir das bordas e dos bolsões verdes, fogo teal do peito preservado, remoção do verde nas bordas e nos fios de cabelo; mesma escala em todas as poses).
+- **Embutir**: `tools/embutir-assets.ps1` converte para WebP pelo Chrome sem janela (~410 KB as 5 imagens).
+- **Motor** `js/personagens/sprite2d.js`: malha 14×22 em WebGL (um contexto para todos), pesos por região definidos em `SPRITES_2D` (capa, asas com pivô no ombro, peças rígidas como espada e braço estendido). Parado: respiração, balanço, capa ondulando, asas batendo. Ações: troca de pose com transição curta, esmagar/esticar, inclinação, brilho aditivo na mão/lâmina, recuo e clarão ao levar dano. Sem WebGL: desenho 2D simples.
+- **Batalha**: ataque básico = preparo (antecipação) → avanço → impacto com corte/faísca pintados → volta parado; especial = ilustração pintada no cut-in, pose de conjuração, selo deitado no chão dos inimigos, cortes em todos; rosto pintado nos cartões e na barra de turnos.
+- **Resto do jogo**: `retratoSVG` usa a arte pintada antes da foto do modelo 3D (lobby, tela do herói, Oráculo, equipe, perfil).
+- Efeitos pintados na camada `.fx`: a mistura "screen" fica isolada pelo z-index da camada, então o preto vira transparência por brilho (uma vez por imagem).
+- Teste novo (77): poses e retratos usam a arte pintada; Hades monta malha na batalha e outro herói continua em SVG; ações voltam ao parado.
+
+### Limites honestos
+- Poses-chave + malha não são um rig completo (sem membros separados): golpe = troca de poses com transição curta; braços/pernas não interpolam entre poses.
+- Só conferido em Chrome sem GPU a ~8 fps; fluidez, nitidez e peso do golpe precisam ser vistos em celular real.
+- Os demais heróis continuam no visual antigo (restrição da v0.9: só o Hades recebe arte nova). O contraste é grande — próximo passo depende de aprovação.
+- O Percurso 3D ainda usa o Hades de primitivas (caminhos: modelo .glb feito/gerado fora — Tripo/Meshy, pago — ou o Hades pintado como sprite dentro do 3D).
+## 13. Escadaria do Olimpo (ação 2D), Zeus e Poseidon, diamantes e sons
+
+Pedidos: capricho no modo 3D ou troca do modelo de jogo (caminhos 2D, avançando por templos como numa escadaria de 12 casas), novos deuses (Zeus, Poseidon), referências de gênero (jogos de ação com subida por templos, combos, especiais com ilustração e troca de personagem — **nada copiado**), diamantes escassos, efeitos sonoros.
+
+### Escadaria do Olimpo (`js/escadaria/escadaria.js`, `css/98-escadaria.css`)
+- Substitui a entrada do Percurso 3D (o protótipo 3D continua acessível pelo botão "Protótipo 3D antigo" no mapa).
+- **Mapa pintado** com 12 templos (Héstia → Zeus) e o Olimpo; templo liberado em sequência; estrelas por templo.
+- **Cena lateral com profundidade** (andar em x e na faixa do chão): fundo pintado por região (3), chão de mármore, colunas/braseiros/ciprestes, templo no fim; câmera, travas de arena por onda, "SIGA ›".
+- **Combate**: combo de 3 golpes, esquiva com invencibilidade, habilidade com recarga, especial com ilustração (energia), troca de deus (1–3) com ataque de entrada; reserva recupera vida; queda troca para o próximo.
+  - Hades: corte + Correntes do Estige (puxa e atordoa) + Julgamento (selo + cortes).
+  - Zeus: raios à distância (3º golpe em cadeia) + Lança do Trovão (3 raios do céu) + Ira do Trovão.
+  - Poseidon: estocada com jorro + Onda Quebrante (projétil) + Fúria das Marés (onda que varre a tela).
+- **Inimigos pintados**: Espartoi, Harpia (voa e mergulha), Hoplita Corrompido; **guardiões**: Ciclope Ancião (1–4), Minotauro (5–8), Górgona Rainha (9–12), com ataque marcado no chão (esquivar) e barra de chefe.
+- **AUTO**: avança, luta, usa habilidade/especial, esquiva do ataque marcado e troca de deus com pouca vida.
+- Recompensas: dracmas, XP para deuses já obtidos, equipamento, diamantes na 1ª conquista; missão diária "Percurso" conta.
+- Números provisórios (vida/ataque por templo, poder recomendado).
+
+### Zeus e Poseidon (`catalogo.js`)
+- Míticos da categoria Lendária, arte pintada (5 poses + ilustração do especial cada). **Fora dos banners** (forma de obtenção é decisão pendente); na Escadaria entram como "prévia" (nível = maior nível da conta, mínimo 30; sem XP).
+
+### Diamantes (`js/core/diamantes.js`, valores em `ECO.diamantes`)
+Antes: ~300/dia (missões) para 300 por bilhete. Agora (provisório): 1ª vitória de fase 25 (+75 chefe, +500 capítulo, +10 primeira vez com 3★), AFK 1 a cada 8 min (90 em 12 h), 60 por nível de conta, presença diária em ciclo de 7 dias (60…400 + bilhetes nos dias 3 e 7), metas semanais (10/20/30 missões → 150/200/300), Escadaria 1ª conquista 175–450 (+50 sem baixas). Estimativa: ~640/dia ≈ 2 bilhetes/dia. Painel "Onde ganhar diamantes" no contador; presença abre sozinha 1×/dia.
+
+### Sons (`js/core/som.js`)
+Sintetizados em WebAudio (originais, sem arquivos): clique, golpe, corte, impacto, pesado, magia, trovão, água, sombra, cura, morte, esquiva, especial, invocação, raro, moeda, diamante, nível, vitória, derrota. Liga/desliga e volume em Configurações.
+
+### Ferramentas
+- `tools/astra-lote.ps1`: gera listas de imagens em paralelo (retoma lotes interrompidos).
+- `tools/recortar-sprite.ps1`: chão/âncora automáticos + metadados `.json`; `tools/embutir-assets.ps1` descobre sprites, fundos, mapa e gera `SPRITES_META`.
+
+### Testes: 83/83 (novos: presença, 1ª vitória/chefe/capítulo, semanais/AFK/nível, som, Zeus/Poseidon, Escadaria).
+
+### Limites honestos
+- Conferido só em Chrome sem GPU (~8 fps, jogo acelerado nos testes); controle, ritmo e dificuldade precisam ser sentidos em celular real.
+- Golpes são troca de poses-chave + malha (sem membros separados).
+- Arquivo único cresceu para ~5,6 MB (imagens WebP embutidas).
+- Os heróis antigos (chibi) continuam no visual antigo na História.

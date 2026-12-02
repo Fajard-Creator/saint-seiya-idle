@@ -11,9 +11,19 @@ function render_eventos(){ $('b-eventos').innerHTML = `
 function render_correio(){ $('b-correio').innerHTML = S.mail.map(m => `<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read ? '#777' : '#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
   <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small>🎁 ${m.gems} diamantes</small>` : ''}${m.gold ? `<small>🎁 ${fmt(m.gold)} dracmas</small>` : ''}</div>
   ${m.read ? '<span style="color:var(--txt-dim);font-size:12px">Coletado</span>' : `<button class="btn gold" onclick="readMail(${m.id})">Coletar</button>`}</div>`).join(''); }
-function collectMail(id){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) S.gems += m.gems; if (m.gold) S.gold += m.gold; save(); return true; }
+function collectMail(id){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) S.gems += m.gems; if (m.gold) S.gold += m.gold; save(); som(m.gems ? 'diamante' : 'moeda'); return true; }
 function readMail(id){ if (collectMail(id)){ renderHud(); render_correio(); } }
+function definirSom(liga, vol){
+  if (liga != null) S.settings.som = liga;
+  if (vol != null){ S.settings.vol = Math.max(0, Math.min(1, +vol)); SOM.volume(S.settings.vol); }
+  save(); if (S.settings.som !== false) som('moeda', {intervalo:0});
+}
 function render_config(){ $('b-config').innerHTML = `
+  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Efeitos sonoros</b><br><small style="color:var(--txt-dim)">Sons originais gerados pelo próprio jogo (golpes, magias, recompensas, interface).</small><br>
+    <button class="btn ${S.settings.som !== false ? 'gold' : ''}" onclick="definirSom(${S.settings.som === false});render_config()">${S.settings.som !== false ? '🔊 Ligado' : '🔇 Desligado'}</button>
+    <label style="margin-left:10px">Volume <input type="range" min="0" max="1" step=".05" value="${S.settings.vol != null ? S.settings.vol : .7}" onchange="definirSom(null, this.value)"></label></div>
+  ${CONFIG.dev.todosDesbloqueados ? `<div class="inv" style="text-align:left;margin-bottom:10px"><b>Modo teste: todos os personagens</b><br><small style="color:var(--txt-dim)">Desbloqueia quem você ainda não tem (marcado como teste, no nível da sua equipe) para ver a arte e jogar. Obter pelo Oráculo torna o personagem seu de verdade.</small><br>
+    <button class="btn ${S.settings.todosTeste !== false ? 'gold' : ''}" onclick="alternarDesbloqueioTeste()">${S.settings.todosTeste !== false ? '🔓 Desbloqueados' : '🔒 Bloqueados'}</button></div>` : ''}
   <div class="inv" style="text-align:left;margin-bottom:10px"><b>Perfil</b><br><small style="color:var(--txt-dim)">Nickname, avatar, moldura, título e estatísticas.</small><br><button class="btn" onclick="openProfile()">Abrir perfil</button></div>
   <div class="inv" style="text-align:left;margin-bottom:10px"><b>Pré-visualizar evolução do cenário</b><br><small style="color:var(--txt-dim)">O cenário evolui com a História (independente dos personagens). Posições dos seis permanecem fixas. A prévia não altera o seu progresso.</small><br>
     <button class="btn" onclick="previsualizarCena(1)">Sala de Treinamento (Cap. 1)</button> <button class="btn" onclick="previsualizarCena(2)">Acrópole (Cap. 2+)</button>${cenaPreview ? ' <button class="btn" onclick="previsualizarCena(null)">Voltar ao cenário atual</button>' : ''}</div>

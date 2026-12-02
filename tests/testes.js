@@ -290,6 +290,71 @@
     ok(!heroSVG(C('kallias')).includes('<image'), 'outros personagens não devem mudar');
     fresh(); renderAll(); const h = [...document.querySelectorAll('#heroes .hero')].find(e => e.textContent.includes('Hades')); ok(h && h.querySelector('image'), 'lobby sem a arte 3D');
     openDetail('hades'); ok($('b-detalhe').querySelector('image'), 'tela do herói sem a arte 3D'); closeScreens(); });
+  test('Hades 2D pintado: batalha usa malha animada, poses-chave e especial ilustrado', async () => {
+    ['idle', 'preparo', 'impacto', 'habilidade'].forEach(p => ok(ASSETS_IMG[SPRITES_2D.hades.poses[p].k], 'pose sem imagem: ' + p));
+    ok(retratoPintadoSVG('hades').includes(ASSETS_IMG['hades2d/idle']), 'retrato de corpo não usa a arte pintada');
+    ok(retratoPintadoSVG('hades', {head:true}).includes('viewBox="189'), 'rosto não recorta a arte pintada');
+    ok(!retratoPintadoSVG('kallias'), 'outros personagens não devem mudar');
+    fresh(); S.owned.hades = {lvl:30, stars:1, copias:0, eq:{}}; S.team = arrangeTeam(['hades', 'kallias']);
+    const b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
+    const u = b.heroes.find(x => x.cid === 'hades'), k = b.heroes.find(x => x.cid === 'kallias');
+    ok(u && u.sp && u.dom.classList.contains('u2d') && u.dom.querySelector('canvas.sp2d'), 'Hades sem sprite 2D na batalha');
+    ok(k && !k.sp && k.dom.querySelector('svg'), 'outro herói deveria manter o SVG');
+    await new Promise(r => setTimeout(r, 400));
+    ['preparo', 'impacto', 'habilidade', 'dano', 'idle'].forEach(p => u.sp.acao(p));
+    eq(u.sp.pose, 'idle');
+    ok(SP2D.temEspecial('hades'), 'especial sem ilustração');
+    b.cancel = true; closeBattle(); closeScreens(); });
+
+  /* ---------- diamantes, som, Escadaria do Olimpo, Zeus e Poseidon ---------- */
+  test('Diamantes: presença diária paga uma vez por dia e avança o ciclo de 7', () => {
+    fresh(); const g0 = S.gems, b0 = S.inv.bilhetePers;
+    const r = coletarPresenca(); ok(r && r.dia === 1, 'não coletou o dia 1'); eq(S.gems, g0 + ECO.diamantes.presenca[0].gems);
+    ok(!coletarPresenca(), 'coletou duas vezes no mesmo dia');
+    S.presenca.ult = '2000-01-01'; S.presenca.dia = 6; coletarPresenca(); eq(S.inv.bilhetePers, b0 + 1, 'dia 7 sem bilhete');
+    S.presenca.ult = '2000-01-01'; eq(coletarPresenca().dia, 1, 'ciclo não recomeçou'); closeModal(); });
+  test('Diamantes: 1ª vitória de fase paga uma vez; chefe, capítulo e 3 estrelas somam', () => {
+    fresh(); S.chapter = 1; S.stage = 9; S.stars['1-10'] = 0; const D = ECO.diamantes;
+    eq(diamantesFase(10, 3), D.faseNova + D.faseChefe + D.tresEstrelas);
+    applyStageClear(10, 3); eq(diamantesFase(10, 3), 0, 'pagou de novo a mesma fase');
+    S.stage = 29; eq(diamantesFase(30, 1), D.faseNova + D.faseChefe + D.capitulo);
+    const g0 = S.gems; aplicarResultadoHistoria(30, {win:true, stars:1, conds:[1, 0, 0]}, 'story'); ok(S.gems >= g0 + D.faseNova + D.faseChefe + D.capitulo, 'vitória não pagou'); });
+  test('Diamantes: metas semanais exigem missões e pagam uma vez; AFK acumula diamantes', () => {
+    fresh(); ok(!coletarSemanal(10), 'pagou sem missões');
+    for (let i = 0; i < 10; i++) registrarSemanal();
+    const g0 = S.gems; ok(coletarSemanal(10)); eq(S.gems, g0 + ECO.diamantes.semanal[0].gems); ok(!coletarSemanal(10), 'pagou duas vezes');
+    S.lastAfk = Date.now() - 4 * 3600e3; eq(afkAmount().gems, Math.floor(240 / ECO.diamantes.afkMinPorDiamante));
+    const n0 = S.plevel, g1 = S.gems; gainXp(S.plevel * 70); eq(S.plevel, n0 + 1); eq(S.gems, g1 + ECO.diamantes.nivelConta); });
+  test('Som: efeitos existem, respeitam o "desligado" e não quebram sem áudio liberado', () => {
+    fresh(); ['clique', 'corte', 'impacto', 'trovao', 'agua', 'sombra', 'invocar', 'vitoria', 'diamante'].forEach(n => ok(SOM.nomes().includes(n), 'falta ' + n));
+    S.settings.som = false; som('impacto'); S.settings.som = true; som('impacto'); som('inexistente'); });
+  test('Zeus e Poseidon: Míticos da categoria Lendária, fora dos banners, com arte pintada', () => {
+    ['zeus', 'poseidon'].forEach(cid => { const c = C(cid); eq(c.r, 'mitico'); ok(isLendaria(c)); ok(retratoPintadoSVG(cid), 'sem arte pintada: ' + cid);
+      ok(!poolPermanente().includes(cid), 'no permanente: ' + cid); ok(!ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'em banner: ' + cid); });
+    ok(!validateData().length, validateData().join('; ')); });
+  test('Escadaria: mapa, bloqueio, cena com heróis e ondas, 1ª conquista paga uma vez', async () => {
+    fresh(); prepararEscadaria(S); S.escadaria.max = 0; openScreen('percurso');
+    ok($('b-percurso').querySelectorAll('.esc-pin').length === 12, 'mapa sem os 12 templos');
+    escIniciar(3); ok(!ESCJ, 'abriu templo bloqueado');
+    S.escadaria.equipe = ['hades', 'zeus']; escIniciar(1); ok(ESCJ && $('s-escadaria').classList.contains('on'), 'cena não abriu');
+    await new Promise(r => setTimeout(r, 300));
+    ok(ESCJ._herois.length === 2 && ESCJ._herois[0].u && ESCJ._herois[0].u.sp, 'herói sem sprite');
+    ESCJ._herois[0].u.x = 900;
+    for (let i = 0; i < 40 && ESCJ.estado().fase !== 'onda'; i++){ ESCJ._herois[0].u.x = Math.max(ESCJ._herois[0].u.x, 900); await new Promise(r => setTimeout(r, 100)); }
+    eq(ESCJ.estado().fase, 'onda', 'onda não começou'); ok(ESCJ._inimigos.length >= 2, 'sem inimigos');
+    ESCJ.trocar(1); ok(['hades', 'zeus'].includes(ESCJ.estado().heroi));
+    const g0 = S.gems, D = ECO.diamantes.escadaria; ESCJ._fim(true);
+    eq(S.escadaria.max, 1); ok(S.gems >= g0 + D.base + D.porTemplo, '1ª conquista sem diamantes');
+    const g1 = S.gems; escIniciar(1); ESCJ._fim(true); ok(S.gems - g1 <= D.semBaixas, 'pagou a 1ª conquista de novo');
+    escFechar(true); closeScreens(); });
+
+  test('Modo teste: desbloqueia todos, remove só os de teste e o Oráculo torna o personagem real', () => {
+    fresh(); const reais = Object.keys(S.owned).length;
+    const n = aplicarDesbloqueioTeste(S); eq(Object.keys(S.owned).length, ROSTER.length); eq(n, ROSTER.length - reais);
+    ok(S.owned.zeus.teste && S.owned.zeus.lvl >= 20, 'Zeus sem marca de teste ou nível baixo');
+    eq(ganharPersonagem('zeus'), 'novo'); ok(!S.owned.zeus.teste, 'obtido no Oráculo continuou como teste');
+    eq(ganharPersonagem('hades'), 'copia', 'personagem real deveria virar cópia');
+    removerDesbloqueioTeste(S); ok(S.owned.zeus && !S.owned.poseidon, 'remoção errada'); eq(Object.keys(S.owned).length, reais + 1); });
 
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
