@@ -15,10 +15,10 @@
    fragmentos) e cria só o necessário para a armadura exclusiva e os atalhos de
    evolução. "img" = ícone pintado (assets/gerados/icones); "ic" = reserva em emoji. */
 const MATERIAIS = {
-  minerio:   {n:'Minério de bronze', ic:'🪨', uso:'Romper o limite de nível dos personagens.'},
+  minerio:   {n:'Minério de bronze', ic:'🪨', img:'icones/minerio', uso:'Romper o limite de nível dos personagens.'},
   cristal:   {n:'Cristal de Ascensão', ic:'🔷', img:'icones/cristal', uso:'Romper o limite de nível a partir do Nv 50 (junto com o minério).'},
-  pergaminho:{n:'Pergaminho de XP', ic:'📜', uso:'Sobe 1 nível de um personagem sem gastar dracmas (respeita o limite).'},
-  essencia:  {n:'Essência elemental', ic:'✨', uso:'Evolui o nível da habilidade especial (aba Estrelas e evolução).'},
+  pergaminho:{n:'Pergaminho de XP', ic:'📜', img:'icones/pergaminho', uso:'Sobe 1 nível de um personagem sem gastar dracmas (respeita o limite).'},
+  essencia:  {n:'Essência elemental', ic:'✨', img:'icones/essencia', uso:'Evolui o nível da habilidade especial (aba Estrelas e evolução).'},
   lingote:   {n:'Lingote Divino', ic:'🟨', img:'icones/lingote', uso:'Forjar as peças da armadura exclusiva e despertá-las.'},
   brasa:     {n:'Brasa Eterna', ic:'🔥', img:'icones/brasa', uso:'Subir o nível das peças da armadura exclusiva.'},
   refino:    {n:'Pedra de Refino', ic:'💠', img:'icones/refino', uso:'Refinar as peças da armadura exclusiva.'},
@@ -132,9 +132,9 @@ const ATIV = {
   },
   forja:{
     linhas:[
-      {id:'forja', n:'Templo da Forja', mats:{lingote:3, brasa:3}, pool:['hoplita', 'satiro', 'esqueleto'], el:'fogo'},
-      {id:'refino', n:'Templo do Refinamento', mats:{refino:3, estelar:3}, pool:['sacerdote', 'hoplita', 'harpia'], el:'gelo'},
-      {id:'despertar', n:'Templo do Despertar', mats:{centelha:1, lingote:2}, pool:['lamina', 'sacerdote', 'esqueleto'], el:'luz'},
+      {id:'forja', n:'Templo da Forja', mats:{lingote:3, brasa:3}, pool:['automato', 'hoplita', 'satiro'], el:'fogo'},
+      {id:'refino', n:'Templo do Refinamento', mats:{refino:3, estelar:3}, pool:['sacerdote', 'automato', 'harpia'], el:'gelo'},
+      {id:'despertar', n:'Templo do Despertar', mats:{centelha:1, lingote:2}, pool:['lamina', 'sacerdote', 'lobo'], el:'luz'},
     ],
     fases:30, chefeACada:5, tentativasPorLinha:3,
     nivel:(f, li) => 8 + f * 2.6 + li * 3,
@@ -143,11 +143,11 @@ const ATIV = {
   },
   ascensao:{
     categorias:[
-      {id:'limite', n:'Santuário do Limite', mat:'minerio', base:8, inc:4, el:'terra', pool:['hoplita', 'satiro'], chefe:'ciclope'},
-      {id:'ascensao', n:'Cripta dos Cristais', mat:'cristal', base:1, inc:.5, el:'gelo', pool:['sacerdote', 'lamina'], chefe:'gorgona'},
+      {id:'limite', n:'Santuário do Limite', mat:'minerio', base:8, inc:4, el:'terra', pool:['hoplita', 'satiro', 'automato'], chefe:'ciclope'},
+      {id:'ascensao', n:'Cripta dos Cristais', mat:'cristal', base:1, inc:.5, el:'gelo', pool:['sacerdote', 'lamina', 'lobo'], chefe:'gorgona'},
       {id:'experiencia', n:'Biblioteca da Memória', mat:'pergaminho', base:2, inc:1, el:'luz', pool:['sacerdote', 'harpia'], chefe:'minotauro'},
-      {id:'habilidade', n:'Círculo Arcano', mat:'essencia', base:3, inc:1.5, el:'sombra', pool:['lamina', 'esqueleto'], chefe:'gorgona'},
-      {id:'tesouro', n:'Cofre das Profundezas', mat:'gold', base:6000, inc:3500, el:'metal', pool:['hoplita', 'esqueleto'], chefe:'minotauro'},
+      {id:'habilidade', n:'Círculo Arcano', mat:'essencia', base:3, inc:1.5, el:'sombra', pool:['lamina', 'esqueleto', 'lobo'], chefe:'gorgona'},
+      {id:'tesouro', n:'Cofre das Profundezas', mat:'gold', base:6000, inc:3500, el:'metal', pool:['hoplita', 'automato', 'esqueleto'], chefe:'quimera'},
     ],
     dificuldades:10, tentativas:5,
     nivel:d => 6 + d * 7,
@@ -182,11 +182,11 @@ const ATIV = {
   ruinas:{
     porCiclo:3,
     modelos:[
-      {id:'dunas', n:'Cidade Soterrada das Dunas', pool:['satiro', 'esqueleto', 'hoplita'], chefe:'ciclope', el:'terra'},
-      {id:'bosque', n:'Templo Engolido pelo Bosque', pool:['harpia', 'satiro', 'lamina'], chefe:'gorgona', el:'natureza'},
-      {id:'cripta', n:'Necrópole dos Reis Antigos', pool:['esqueleto', 'sacerdote', 'lamina'], chefe:'minotauro', el:'sombra'},
+      {id:'dunas', n:'Cidade Soterrada das Dunas', pool:['satiro', 'esqueleto', 'automato'], chefe:'ciclope', el:'terra'},
+      {id:'bosque', n:'Templo Engolido pelo Bosque', pool:['harpia', 'satiro', 'lobo'], chefe:'gorgona', el:'natureza'},
+      {id:'cripta', n:'Necrópole dos Reis Antigos', pool:['esqueleto', 'sacerdote', 'lobo'], chefe:'minotauro', el:'sombra'},
       {id:'porto', n:'Porto Afundado de Atlântida', pool:['sacerdote', 'harpia', 'hoplita'], chefe:'hidra', el:'agua'},
-      {id:'forte', n:'Fortaleza dos Titãs Caídos', pool:['hoplita', 'esqueleto', 'satiro'], chefe:'minotauro', el:'metal'},
+      {id:'forte', n:'Fortaleza dos Titãs Caídos', pool:['hoplita', 'automato', 'satiro'], chefe:'quimera', el:'metal'},
       {id:'observatorio', n:'Observatório das Estrelas Mortas', pool:['sacerdote', 'lamina', 'harpia'], chefe:'gorgona', el:'luz'},
     ],
     dificuldades:[
@@ -203,7 +203,7 @@ const ATIV = {
   fendas:{
     tentativas:2, camadas:4, modsPorCiclo:2,
     dificuldades:[{n:'I', nivel:18}, {n:'II', nivel:30}, {n:'III', nivel:42}, {n:'IV', nivel:56}, {n:'V', nivel:72}],
-    pool:['sacerdote', 'lamina', 'harpia', 'esqueleto', 'hoplita'], chefes:['gorgona', 'hidra', 'minotauro'],
+    pool:['sacerdote', 'lamina', 'harpia', 'esqueleto', 'hoplita', 'lobo', 'automato'], chefes:['gorgona', 'hidra', 'minotauro', 'quimera'],
     eventos:[
       {id:'fonte', n:'Fonte da Restauração', d:'A equipe recupera 35% da vida.'},
       {id:'altar', n:'Altar Esquecido', d:'+12% de ataque até o fim da expedição.'},
@@ -228,7 +228,7 @@ const ATIV = {
     nivel:e => 18 + e * 5,
     /* equipamento temporário padrão (igual para todos): bônus fixos por etapa */
     equipamento:e => ({atk:40 + e * 8, hp:400 + e * 70, def:15 + e * 3}),
-    guardiao:['ciclope', 'minotauro', 'gorgona', 'hidra'],
+    guardiao:['ciclope', 'minotauro', 'gorgona', 'hidra', 'quimera'],
     recompensa:e => { const rw = {gems:40 + e * 10, gold:3000 + e * 1500, xp:30 + e * 5};
       if (e % 7 === 0) rw.bilhetePers = 1; if (e % 4 === 0) rw.bilheteCarta = 1; if (e % 3 === 0) rw.bau_rec = 1; return rw; },
   },

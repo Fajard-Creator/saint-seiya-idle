@@ -40,13 +40,42 @@ const ESC_KITS = {
   zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Ira do Trovão', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
   poseidon:{tipo:'onda', alcance:270, combo:[1, 1.1, 1.8], cor:'#3fe0d0', cor2:'#e8fbff', hab:{n:'Onda Quebrante', cd:6}, esp:'Fúria das Marés', som:'agua', somEsp:'agua', hp:1.25, atk:.92},
 };
+/* v0.11.1: qualquer herói com arte pintada sobe a Escadaria. Os 3 deuses têm kit próprio; os demais
+   ganham golpes pela CLASSE (alcance, combo, habilidade) e efeitos/sons pelo ELEMENTO. Números PROVISÓRIOS. */
+const ESC_CLASSE = {
+  tanque:    {tipo:'corpo', alcance:195, combo:[1, 1.1, 1.75], hab:{id:'investida', n:'Investida do Escudo', cd:6}, hp:1.3, atk:.86},
+  guerreiro: {tipo:'corpo', alcance:215, combo:[1, 1.15, 1.9], hab:{id:'giro', n:'Lâmina Giratória', cd:6}, hp:1.05, atk:1},
+  assassino: {tipo:'corpo', alcance:180, combo:[.95, 1.05, 2.2], hab:{id:'passo', n:'Passo Sombrio', cd:5}, hp:.85, atk:1.12, vel:.78},
+  arqueiro:  {tipo:'flecha', alcance:640, combo:[1, 1, 1.6], hab:{id:'chuva', n:'Chuva de Flechas', cd:6}, hp:.85, atk:1.06},
+  mago:      {tipo:'orbe', alcance:560, combo:[1, 1, 1.8], hab:{id:'explosao', n:'Explosão Arcana', cd:6}, hp:.85, atk:1.12},
+  curandeiro:{tipo:'orbe', alcance:500, combo:[.9, .9, 1.4], hab:{id:'bencao', n:'Bênção Curativa', cd:7}, hp:1, atk:.9},
+};
+const ESC_ELEM = {   /* especial e som de impacto de cada elemento */
+  fogo:{esp:'Inferno Ancestral', som:'fogo'}, agua:{esp:'Maré Sagrada', som:'agua'}, gelo:{esp:'Inverno Eterno', som:'gelo'},
+  natureza:{esp:'Fúria da Floresta', som:'natureza'}, terra:{esp:'Cólera da Montanha', som:'terra'}, metal:{esp:'Tempestade de Bronze', som:'metal'},
+  luz:{esp:'Juízo Solar', som:'luz'}, sombra:{esp:'Eclipse Abissal', som:'sombra'},
+};
+[['hades', 'sombra'], ['zeus', 'luz'], ['poseidon', 'agua']].forEach(([k, el]) => { ESC_KITS[k].el = el; });
+const ESC_KITS_GER = {};
+function escKit(cid){
+  if (ESC_KITS[cid]) return ESC_KITS[cid];
+  if (ESC_KITS_GER[cid]) return ESC_KITS_GER[cid];
+  const c = C(cid), K = ESC_CLASSE[c.cls] || ESC_CLASSE.guerreiro, E = ESC_ELEM[c.el] || ESC_ELEM.luz;
+  return (ESC_KITS_GER[cid] = {...K, hab:{...K.hab}, combo:K.combo.slice(), el:c.el, cor:ELEM[c.el].c, cor2:'#ffffff', esp:c.skill || E.esp, generico:true,
+    som:K.tipo === 'corpo' ? 'corte' : K.tipo === 'flecha' ? 'flecha' : 'magia', somEl:E.som, somEsp:E.som,
+    vfxCorte:typeof VFX_ELEM === 'object' ? VFX_ELEM.corte(c.el) : ['vfx/hades-corte'], vfxImp:typeof VFX_ELEM === 'object' ? VFX_ELEM.impacto(c.el) : ['vfx/hades-impacto']});
+}
+const ESC_CURA = '#8ff0a0';
+const escDistancia = k => k.tipo === 'raio' || k.tipo === 'flecha' || k.tipo === 'orbe';
 function prepararEscadaria(s){
   if (!s.escadaria || typeof s.escadaria !== 'object') s.escadaria = {max:0, estrelas:{}, pago:{}, equipe:ESC.deuses.slice()};
   ['estrelas', 'pago'].forEach(k => { if (!s.escadaria[k]) s.escadaria[k] = {}; });
   if (!Array.isArray(s.escadaria.equipe)) s.escadaria.equipe = ESC.deuses.slice();
   return s;
 }
-const escDisponivel = cid => ESC.deuses.includes(cid) && !!C(cid) && typeof sprite2dDisponivel === 'function' && sprite2dDisponivel(C(cid).art);
+/* disponível: herói que você tem (inclusive os liberados para teste) ou um dos 3 deuses (prévia), com arte pintada */
+const escDisponivel = cid => { const c = C(cid); return !!c && (!!S.owned[cid] || ESC.deuses.includes(cid)) && typeof sprite2dDisponivel === 'function' && !!SPRITES_2D[c.art] && sprite2dDisponivel(c.art); };
+const escCandidatos = () => ROSTER.map(c => c.id).filter(escDisponivel).sort((a, b) => escPoder([b]) - escPoder([a]));
 function escNivel(cid){
   const o = S.owned[cid];
   if (o) return {lvl:o.lvl, stars:o.stars || 1, previa:false};
@@ -54,7 +83,7 @@ function escNivel(cid){
   return {lvl:Math.max(30, top), stars:1, previa:true};   /* deus ainda não obtido: "prévia" para testar */
 }
 function escStats(cid){
-  const n = escNivel(cid), k = ESC_KITS[cid], sb = 1 + .08 * (n.stars - 1);
+  const n = escNivel(cid), k = escKit(cid), sb = 1 + .08 * (n.stars - 1);
   return {...n, hp:Math.round((1600 + n.lvl * 170) * sb * k.hp), atk:Math.round((110 + n.lvl * 13) * sb * k.atk)};
 }
 function escRecomendado(t){ return Math.round(250 + 85 * (t - 1)); }   /* "nível de poder" sugerido (provisório) */
@@ -86,18 +115,24 @@ render_percurso = function(){
         <small>Poder recomendado: <b>${fmt(escRecomendado(t))}</b> · sua equipe: <b style="color:${escPoder(eq) >= escRecomendado(t) ? 'var(--ok)' : '#f87171'}">${fmt(escPoder(eq))}</b></small>
         <div class="esc-est">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}<small>vencer · ninguém cair · em menos de 2min30</small></div></div></div>
       <div class="esc-rw">${feito ? '<span>Já conquistado: recompensas normais</span>' : `<span>1ª conquista: 💎 ${gem} (+${D.semBaixas} sem baixas)</span>`}<span>🪙 dracmas · ✦ XP · equipamento</span></div>
-      <h4 class="serif">Equipe (até 3 · troque durante a luta)</h4>
-      <div class="esc-eq">${ESC.deuses.map(cid => { const c = C(cid), on = E.equipe.includes(cid), ok = escDisponivel(cid), s = ok ? escStats(cid) : null;
-        return `<button class="esc-deus ${on ? 'on' : ''}" ${ok ? '' : 'disabled'} style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')">${heroSVG(c, {head:true})}<b>${c.n}</b><small>${ok ? `Nv ${s.lvl}${s.previa ? ' · prévia' : ''}` : 'arte em produção'}</small></button>`; }).join('')}</div>
-      <div class="note">Controles: mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de deus. Com <b>AUTO</b> a luta segue sozinha.</div>
+      <h4 class="serif">Equipe <small class="esc-cont">${eq.length}/3 · toque para escolher · troque durante a luta (1–3)</small></h4>
+      <div class="esc-slots">${[0, 1, 2].map(i => { const cid = eq[i], c = cid && C(cid);
+        return c ? `<button class="esc-slot on" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="Tirar da equipe"><i>${i + 1}</i>${heroSVG(c, {head:true})}<b>${c.n}</b><small>${CLASSES[c.cls]} · ${escKit(cid).hab.n}</small></button>`
+          : `<div class="esc-slot vazio"><i>${i + 1}</i><small>vazio</small></div>`; }).join('')}</div>
+      <div class="esc-eq">${escCandidatos().map(cid => { const c = C(cid), i = eq.indexOf(cid), s = escStats(cid);
+        return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div>
+      <div class="note">Controles: mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.</div>
       <button class="btn gold big" ${eq.length ? '' : 'disabled'} onclick="escIniciar(${t})">⚔ Subir ao Templo de ${T.n}</button>
       <button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button>
     </div></div>`;
   const pin = document.querySelector('.esc-pin.sel'); if (pin) pin.scrollIntoView({block:'center'});
 };
 function escAlternar(cid){
-  const e = S.escadaria.equipe, i = e.indexOf(cid);
-  if (i >= 0){ if (e.length > 1) e.splice(i, 1); } else if (e.length < 3) e.push(cid);
+  if (!escDisponivel(cid)) return;
+  const e = S.escadaria.equipe = S.escadaria.equipe.filter(escDisponivel), i = e.indexOf(cid);
+  if (i >= 0){ if (e.length > 1) e.splice(i, 1); else { toast('A equipe precisa de pelo menos 1 herói.'); return; } }
+  else if (e.length < 3) e.push(cid);
+  else { toast('Equipe cheia: toque num escolhido para tirar.'); return; }
   save(); render_percurso();
 }
 
@@ -109,7 +144,7 @@ function escIniciar(t){
   prepararEscadaria(S);
   if (t > S.escadaria.max + 1) return;
   const eq = S.escadaria.equipe.filter(escDisponivel);
-  if (!eq.length){ toast('Escolha ao menos um deus com arte disponível.'); return; }
+  if (!eq.length){ toast('Escolha ao menos um herói para a equipe.'); return; }
   if (ESCJ) escFechar(true);
   closeModal();
   if (BT){ BT.cancel = true; BT = null; }
@@ -172,17 +207,23 @@ function escCriar(templo, equipe){
     el.dataset.larg = larg;
     el.style.width = n * larg + 'px';   /* a máscara do chão acompanha a faixa inteira (antes cortava na largura da tela) */
   }
+  let oy = 0;   /* deslocamento vertical do palco (celular em pé) */
   function medir(){
     const h = palco.clientHeight || innerHeight, w = palco.clientWidth || innerWidth;
-    s = h / ESC_VH; vw = w / s;
-    mundo.style.transform = `scale(${s})`;
+    /* v0.11.1 — celular EM PÉ: a escala vem da largura (mostra ~760 unidades do cenário); o palco desce
+       para cima dos botões, o céu ocupa o alto e o chão continua até a base da tela */
+    const retrato = h > w * 1.08;
+    scr.classList.toggle('retrato', retrato);
+    s = retrato ? Math.min(h / ESC_VH, w / 760) : h / ESC_VH; vw = w / s;
+    oy = retrato ? Math.max(0, Math.round(h - Math.min(260, h * .32) - ESC_CHAO1 * s)) : 0;
+    mundo.style.transform = `scale(${s}) translate(0,${oy / s}px)`;
     /* fundo maior que a tela (corta o alto do céu): o espelhamento das emendas aparece menos */
-    const hc = Math.round(h * 1.42);
-    ceu.style.top = Math.round(-h * .2) + 'px';
+    const hc = Math.round(retrato ? (oy + ESC_CHAO0 * s) * 1.25 : h * 1.42);
+    ceu.style.top = Math.round(retrato ? -hc * .12 : -h * .2) + 'px';
     faixa(ceu, fundo, Math.round(hc * 1.5), hc);
-    const ch = Math.round((ESC_VH - ESC_CHAO0 + 40) * s);
+    const ch = Math.round(retrato ? h - oy - (ESC_CHAO0 - 40) * s : (ESC_VH - ESC_CHAO0 + 40) * s);
     chaoEl.style.height = ch + 'px';
-    faixa(chaoEl, chaoImg, Math.round(ch * 1.5), ch);
+    faixa(chaoEl, chaoImg, Math.round(Math.max(ch, 160) * 1.5), ch);
   }
   medir();
   const onResize = () => medir();
@@ -211,7 +252,12 @@ function escCriar(templo, equipe){
   const escDe = z => .86 + .16 * z;
 
   /* heróis: um em campo, os outros na reserva (recuperam vida) */
-  const herois = equipe.map(cid => { const st = escStats(cid); return {cid, kit:ESC_KITS[cid], st, hp:st.hp, max:st.hp, energia:0, cdHab:0, vivo:true, u:null}; });
+  const herois = equipe.map(cid => { const st = escStats(cid); return {cid, kit:escKit(cid), st, hp:st.hp, max:st.hp, energia:0, cdHab:0, escudo:0, vivo:true, u:null}; });
+  /* prepara os efeitos pintados (a conversão para transparência é assíncrona, uma vez por imagem/cor) */
+  if (typeof vfxSrc === 'function'){
+    ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento', 'vfx/agua-corte', 'vfx/agua-impacto', 'vfx/agua-onda', 'vfx/agua-mare', 'vfx/agua-redemoinho'].forEach(k => vfxSrc(k));
+    herois.forEach(H => { const k = H.kit; if (k.generico) [k.vfxCorte, k.vfxImp, ['vfx/neutro-explosao', k.cor], ['vfx/neutro-flecha', k.cor], ['vfx/neutro-escudo', k.cor], ['vfx/neutro-cura', ESC_CURA]].forEach(x => vfxSrc(x[0], x[1])); });
+  }
   let ativo = 0, cdTroca = 0;
   function entrarHeroi(i, x, z, entrada){
     const H = herois[i]; if (!H) return;
@@ -238,23 +284,80 @@ function escCriar(templo, equipe){
   }
 
   /* ---------- efeitos visuais (mundo) ---------- */
-  function fxDom(html, x, y, cls, ms, kf){
+  function fxDom(html, x, y, cls, ms, kf, easing = 'ease-out'){
     const d = document.createElement('div'); d.className = 'esc-fx ' + (cls || ''); d.innerHTML = html;
     d.style.left = x + 'px'; d.style.top = y + 'px'; mundo.appendChild(d);
-    const a = d.animate(kf || [{opacity:1}, {opacity:0}], {duration:ms, easing:'ease-out', fill:'forwards'});
+    const a = d.animate(kf || [{opacity:1}, {opacity:0}], {duration:ms, easing, fill:'forwards'});
     a.finished.then(() => d.remove()).catch(() => d.remove());
     return d;
   }
   function numero(u, v, tipo){
     const y = yDe(u.z) - u.alt * .8 - (u.voa ? u.voo : 0);
-    fxDom(fmt(v), u.x + (Math.random() * 40 - 20), y, 'esc-num ' + (tipo || ''), 900,
+    fxDom((tipo === 'cura' ? '+' : '') + fmt(v), u.x + (Math.random() * 40 - 20), y, 'esc-num ' + (tipo || ''), 900,
       [{transform:'translate(-50%,0) scale(.5)', opacity:0}, {transform:'translate(-50%,-26px) scale(1.15)', opacity:1, offset:.2}, {transform:'translate(-50%,-70px) scale(1)', opacity:0}]);
   }
+  /* efeito pintado: k = 'vfx/x' (cores originais) ou ['vfx/x', '#cor'] (tingido pelo elemento) */
   function arte(k, x, y, w, h, kf, ms, filtro){
-    const src = typeof vfxAlfa === 'function' && vfxAlfa(k); if (!src) return null;
+    const src = typeof vfxSrc === 'function' ? (Array.isArray(k) ? vfxSrc(k[0], k[1]) : vfxSrc(k)) : null; if (!src) return null;
     const d = fxDom(`<img src="${src}" alt="">`, x, y, 'esc-arte', ms, kf);
     d.style.width = w + 'px'; d.style.height = h + 'px'; if (filtro) d.style.filter = filtro;
     return d;
+  }
+  const prop = k => typeof vfxProp === 'function' ? vfxProp(k) : 1;
+  /* gotas/fagulhas com gravidade (parábola em 5 pontos) */
+  function gotas(x, y, n, cor, forca = 1, dir = 0, cls = 'esc-gota'){
+    for (let i = 0; i < n; i++){
+      const ang = dir ? (dir > 0 ? -.5 : -2.64) + (Math.random() - .5) * 1.1 : -Math.PI / 2 + (Math.random() - .5) * 2.6;
+      const v = (180 + Math.random() * 300) * forca, vx = Math.cos(ang) * v, vy = Math.sin(ang) * v, T = .42 + Math.random() * .38, g = 1100, s = 2.5 + Math.random() * Math.random() * 7;
+      const d = fxDom('', x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30, cls, T * 1000,
+        [0, .25, .5, .75, 1].map(f => { const t = T * f; return {transform:`translate(${(vx * t).toFixed(1)}px,${(vy * t + .5 * g * t * t).toFixed(1)}px) scale(${(1 - f * .55).toFixed(2)})`, opacity:f < .65 ? 1 : (1 - f) / .35}; }), 'linear');
+      d.style.width = s + 'px'; d.style.height = s * 1.2 + 'px'; d.style.setProperty('--c', cor);
+    }
+  }
+  /* ---- água (Poseidon e heróis de água): arte pintada pelo Astra + gotas ---- */
+  const AGUA = '#7ff0e4';
+  function aguaCorte(x, y, face, forte){
+    const w = forte ? 470 : 360, r = (Math.random() * 10 - 5) + (forte ? -6 : 0);
+    const ok = arte('vfx/agua-corte', x, y, w, w * prop('vfx/agua-corte'),
+      [{transform:`translate(-50%,-50%) scaleX(${face}) rotate(${r}deg) scale(.45,.7)`, opacity:0}, {transform:`translate(-50%,-50%) scaleX(${face}) rotate(${r}deg) scale(1,1)`, opacity:1, offset:.3}, {transform:`translate(-50%,-50%) scaleX(${face}) rotate(${r - 6}deg) scale(1.12,1.05)`, opacity:0}], 420);
+    if (!ok) ondaFx(x, y + 80, face, forte ? 320 : 230, '#3fe0d0');
+    gotas(x + face * 60, y + 10, forte ? 12 : 7, AGUA, forte ? 1.2 : .9, face);
+  }
+  function aguaImpacto(x, y, tam = 1){
+    const w = 230 * tam;
+    if (!arte('vfx/agua-impacto', x, y, w, w, [{transform:`translate(-50%,-50%) rotate(${Math.random() * 40 - 20}deg) scale(.3)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1)', opacity:.9, offset:.4}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 460)) respingo(x, y, '#3fe0d0', tam);
+    gotas(x, y, Math.round(9 * tam), AGUA, tam);
+  }
+  function redemoinho(x, z, w, ms = 900){
+    return arte('vfx/agua-redemoinho', x, yDe(z), w, w, [{transform:'translate(-50%,-50%) scaleY(.34) rotate(0deg) scale(.3)', opacity:0}, {transform:'translate(-50%,-50%) scaleY(.34) rotate(-90deg) scale(1)', opacity:.95, offset:.3}, {transform:'translate(-50%,-50%) scaleY(.34) rotate(-240deg) scale(1.08)', opacity:0}], ms, null);
+  }
+  /* ---- demais elementos: corte/impacto tingidos, explosão, flecha, escudo e cura pintados em branco ---- */
+  function impactoEl(e, k, forte){
+    const ey = yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0);
+    if (k.el === 'agua') aguaImpacto(e.x, ey, forte ? 1.1 : .8);
+    else { faisca(e.x, ey, forte, null, k.vfxImp); if (forte) gotas(e.x, ey, 6, k.cor, .8, 0, 'esc-fagulha'); }
+  }
+  function explosao(x, y, w, k){
+    if (!arte(['vfx/neutro-explosao', k.cor], x, y, w, w, [{transform:`translate(-50%,-50%) rotate(${Math.random() * 90}deg) scale(.2)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1)', opacity:.95, offset:.35}, {transform:'translate(-50%,-50%) scale(1.12)', opacity:0}], 560)) respingo(x, y, k.cor, w / 160);
+    if (k.el === 'agua') gotas(x, y, 12, AGUA, w / 260); else gotas(x, y, 8, k.cor, w / 300, 0, 'esc-fagulha');
+  }
+  function escudoFx(u, cor){
+    arte(['vfx/neutro-escudo', cor], u.x + u.face * 30, yDe(u.z) - 150, 330, 330, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:.85, offset:.18}, {transform:'translate(-50%,-50%) scale(1.02)', opacity:.55, offset:.8}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 1000);
+  }
+  function curaFx(u){
+    if (!arte(['vfx/neutro-cura', ESC_CURA], u.x, yDe(u.z) - 170, 360, 360, [{transform:'translate(-50%,-40%) scale(.7)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.3}, {transform:'translate(-50%,-62%) scale(1.05)', opacity:0}], 1100)) respingo(u.x, yDe(u.z) - 150, ESC_CURA, 2);
+    gotas(u.x, yDe(u.z) - 60, 8, ESC_CURA, .6, 0, 'esc-fagulha');
+  }
+  /* flecha que cai do céu (habilidade e especial do arqueiro) */
+  function flechaCai(x, z, k, mult){
+    const y = yDe(z), w = 190;
+    arte(['vfx/neutro-flecha', k.cor], x, y - 70, w, w * prop('vfx/neutro-flecha'), [{transform:'translate(-50%,-50%) translateY(-360px) rotate(82deg)', opacity:0}, {transform:'translate(-50%,-50%) translateY(-200px) rotate(82deg)', opacity:1, offset:.3}, {transform:'translate(-50%,-50%) translateY(0) rotate(82deg)', opacity:1}], 240, null);
+    setTimeout(() => {
+      if (!ESCJ || ESCJ !== J.api) return;
+      faisca(x, y - 30, false, null, k.vfxImp); gotas(x, y - 20, 4, k.cor, .5, 0, 'esc-fagulha');
+      inimigos.filter(e => e.vivo && e.entrando <= 0 && Math.abs(e.x - x) < 80 && Math.abs(e.z - z) < .28).forEach(e => causar(e, mult, {stun:.25, empurrao:30, energia:3}));
+      som('flecha', {intervalo:40});
+    }, 230);
   }
   function raio(x1, y1, x2, y2, cor, larg = 4){
     const pts = [], n = 9;
@@ -268,13 +371,14 @@ function escCriar(templo, equipe){
   function respingo(x, y, cor, tam = 1){
     fxDom('', x, y, 'esc-burst', 420, [{transform:'translate(-50%,-50%) scale(.2)', opacity:1}, {transform:`translate(-50%,-50%) scale(${1.3 * tam})`, opacity:0}]).style.setProperty('--c', cor);
   }
-  function faisca(x, y, big, filtro){
+  function faisca(x, y, big, filtro, chave = 'vfx/hades-impacto'){
     const w = big ? 220 : 150;
-    arte('vfx/hades-impacto', x, y, w, w, [{transform:`translate(-50%,-50%) rotate(${Math.random() * 360}deg) scale(.4)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 280, filtro);
+    arte(chave, x, y, w, w, [{transform:`translate(-50%,-50%) rotate(${Math.random() * 360}deg) scale(.4)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 280, filtro);
   }
-  function corte(x, y, face, big, filtro){
+  function corte(x, y, face, big, filtro, chave = 'vfx/hades-corte'){
+    if (Array.isArray(chave) && chave[0] === 'vfx/agua-corte'){ aguaCorte(x, y, face, big); return; }
     const w = big ? 420 : 300, r = (face > 0 ? -14 : 194) + Math.random() * 20 - 10;
-    arte('vfx/hades-corte', x, y, w, w / 4, [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(.25)`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.05)`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.2)`, opacity:0}], 300, filtro);
+    arte(chave, x, y, w, w / 4, [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(.25)`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.05)`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.2)`, opacity:0}], 300, filtro);
   }
   function ondaFx(x, y, face, larg, cor){
     const d = fxDom(`<svg viewBox="0 0 200 120" width="${larg}" height="${larg * .6}"><defs><linearGradient id="og${J.tempo | 0}" x1="0" x2="1"><stop offset="0" stop-color="${cor}" stop-opacity="0"/><stop offset=".6" stop-color="${cor}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M10 110 Q60 10 150 18 Q190 22 196 60 Q160 40 120 52 Q70 70 40 112Z" fill="url(#og${J.tempo | 0})" opacity=".85"/><path d="M150 18 Q190 22 196 60" stroke="#fff" stroke-width="5" fill="none"/></svg>`,
@@ -324,8 +428,9 @@ function escCriar(templo, equipe){
   function sofrer(mult, fonte, o = {}){
     const H = heroi(); if (!H || !H.vivo) return;
     const u = H.u; if (!u || u.inv > 0 || J.fase === 'vitoria') return;
-    const v = Math.max(1, Math.round(fonte.atk * mult * (.9 + Math.random() * .2)));
+    const v = Math.max(1, Math.round(fonte.atk * mult * (.9 + Math.random() * .2) * (H.escudo > 0 ? .5 : 1)));   /* Investida do Escudo: metade do dano */
     H.hp -= v; numero(u, v, 'heroi');
+    if (H.escudo > 0) som('escudo', {intervalo:150});
     H.energia = Math.min(100, H.energia + 4);
     u.sp.acao('dano'); som('dano', {intervalo:80}); tremer(o.forte ? 14 : 5);
     if (o.forte){ u.estado = 'dano'; u.t = 0; u.vx = (u.x >= fonte.x ? 1 : -1) * 320; }
@@ -347,10 +452,18 @@ function escCriar(templo, equipe){
     const y = yDe(u.z) - 150;
     if (k.tipo === 'corpo'){
       const alvos = noAlcance(u, k.alcance * (forte ? 1.25 : 1));
-      corte(u.x + u.face * 120, y, u.face, forte);
+      corte(u.x + u.face * 120, y, u.face, forte, null, k.vfxCorte);
       som(alvos.length ? 'corte' : 'golpe');
-      alvos.forEach(e => { causar(e, mult, {empurrao:forte ? 200 : 70, stun:forte ? .5 : .22}); faisca(e.x, yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0), forte); });
+      if (alvos.length && forte && k.somEl) som(k.somEl, {intervalo:120});
+      alvos.forEach(e => { causar(e, mult, {empurrao:forte ? 200 : 70, stun:forte ? .5 : .22}); if (k.generico) impactoEl(e, k, forte); else faisca(e.x, yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0), forte); });
       if (alvos.length){ pausaImpacto(forte ? .07 : .04); tremer(forte ? 9 : 3); }
+    } else if (k.tipo === 'flecha'){   /* arqueiro: flecha pintada (3 que atravessam no golpe forte) */
+      const n = forte ? 3 : 1;
+      for (let i = 0; i < n; i++) setTimeout(() => { if (!H.u) return;
+        projetil({tipo:'flecha', x:H.u.x + H.u.face * 70, z:Math.max(0, Math.min(1, H.u.z + (i - (n - 1) / 2) * .07)), vx:H.u.face * 1500, vida:.5, mult:forte ? mult * .6 : mult, cor:k.cor, kit:k, alt:150, perfura:forte}); som('flecha', {intervalo:40}); }, i * 70);
+    } else if (k.tipo === 'orbe'){   /* mago/curandeiro: esfera do elemento; a 3ª explode em área */
+      projetil({tipo:'orbe', x:u.x + u.face * 90, z:u.z, vx:u.face * 950, vida:.7, mult, cor:k.cor, kit:k, alt:160, area:forte ? 180 : 0});
+      som('magia', {intervalo:60});
     } else if (k.tipo === 'raio'){
       const n = forte ? 3 : 1, usados = new Set();
       for (let i = 0; i < n; i++){
@@ -363,13 +476,13 @@ function escCriar(templo, equipe){
       }
       som(usados.size ? 'trovao' : 'magia', {intervalo:90});
       if (usados.size) pausaImpacto(.035);
-    } else {   /* onda: estocada com jorro d'água */
+    } else {   /* onda (Poseidon): estocada do tridente com lâmina d'água pintada, respingos e gotas */
       const alvos = noAlcance(u, k.alcance * (forte ? 1.2 : 1), .24);
-      ondaFx(u.x + u.face * 150, yDe(u.z) - 40, u.face, forte ? 320 : 230, k.cor);
+      aguaCorte(u.x + u.face * 150, yDe(u.z) - 135, u.face, forte);
       som('agua', {intervalo:90});
-      alvos.forEach(e => { causar(e, mult, {empurrao:forte ? 260 : 90, stun:forte ? .5 : .22}); respingo(e.x, yDe(e.z) - e.alt * .5, k.cor, .9); });
+      alvos.forEach(e => { causar(e, mult, {empurrao:forte ? 260 : 90, stun:forte ? .5 : .22}); aguaImpacto(e.x, yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0), forte ? 1.1 : .8); });
       if (forte) projetil({x:u.x + u.face * 120, z:u.z, vx:u.face * 760, vida:.55, mult:.9, cor:k.cor, tipo:'onda'});
-      if (alvos.length) pausaImpacto(.04);
+      if (alvos.length){ pausaImpacto(forte ? .06 : .04); tremer(forte ? 7 : 3); }
     }
   }
   function habilidade(H){
@@ -397,12 +510,57 @@ function escCriar(templo, equipe){
           inimigos.filter(e => e.vivo && Math.abs(e.x - x) < 120 && Math.abs(e.z - z) < .35).forEach(e => causar(e, 2, {stun:.6, forte:true}));
           clarao('rgba(200,240,255,.5)', 180); tremer(7);
         }, i * 110));
-      } else {
-        som('agua');
+      } else if (H.cid === 'poseidon'){
+        som('agua'); som('pesado', {intervalo:0});
+        redemoinho(u.x + u.face * 60, u.z, 420, 1000);
+        gotas(u.x + u.face * 90, yDe(u.z) - 60, 14, AGUA, 1.3, u.face);
         projetil({x:u.x + u.face * 80, z:u.z, vx:u.face * 820, vida:.9, mult:2.4, cor:k.cor, tipo:'onda', grande:true, empurrao:200});
-      }
-      if (H.u){ H.u.estado = 'livre'; pose(H.u, 'idle'); }
+        tremer(6);
+      } else habGenerica(H);
+      if (H.u && H.u.estado === 'hab'){ H.u.estado = 'livre'; pose(H.u, 'idle'); }
     }, 300);
+  }
+  /* habilidade de quem não é um dos 3 deuses: depende da classe; efeitos e som do elemento */
+  function habGenerica(H){
+    const u = H.u, k = H.kit, id = k.hab.id, vivos = () => inimigos.filter(e => e.vivo && e.entrando <= 0);
+    if (id === 'investida'){   /* tanque: avança com o escudo, atordoa quem estiver no caminho e reduz o dano por 2,5 s */
+      som('escudo'); som(k.somEl, {intervalo:0});
+      escudoFx(u, k.cor); H.escudo = 2.5;
+      const x0 = u.x;
+      vivos().filter(e => (e.x - x0) * u.face > -40 && (e.x - x0) * u.face < 400 && Math.abs(e.z - u.z) < .32).forEach(e => { causar(e, 1.8, {stun:1.1, forte:true, empurrao:280}); impactoEl(e, k, true); });
+      u.estado = 'esq'; u.t = 0; u.inv = .35; u.vx = u.face * 1150; pose(u, 'avanco'); fantasma(u);
+      tremer(9); pausaImpacto(.05);
+    } else if (id === 'giro'){   /* guerreiro: dois giros que acertam dos dois lados */
+      [0, 210].forEach((d, i) => setTimeout(() => { const v = H.u; if (!v || !ESCJ || ESCJ !== J.api) return;
+        corte(v.x + 90, yDe(v.z) - 140, 1, true, null, k.vfxCorte); corte(v.x - 90, yDe(v.z) - 140, -1, true, null, k.vfxCorte);
+        const alvos = vivos().filter(e => Math.abs(e.x - v.x) < 310 && Math.abs(e.z - v.z) < .38);
+        alvos.forEach(e => { causar(e, 1.4, {stun:.4, forte:i === 1, empurrao:150}); impactoEl(e, k, i === 1); });
+        som('corte'); if (i){ som(k.somEl); tremer(8); pausaImpacto(.05); } }, d));
+    } else if (id === 'passo'){   /* assassino: some e reaparece atrás do alvo com 3 golpes */
+      const alvo = alvoMaisPerto(u, 680, false);
+      som('esquiva'); fantasma(u);
+      if (alvo){ const lado = alvo.x >= u.x ? 1 : -1; u.x = alvo.x + lado * 115; u.z = alvo.z; u.face = -lado; u.sp.virar(u.face < 0); gotas(u.x, yDe(u.z) - 120, 8, k.cor, .7, 0, 'esc-fagulha'); }
+      [80, 190, 300].forEach((d, i) => setTimeout(() => { const v = H.u; if (!v || !alvo || !alvo.vivo || !ESCJ || ESCJ !== J.api) return;
+        corte(alvo.x, yDe(alvo.z) - alvo.alt * .5, v.face, i === 2, null, k.vfxCorte);
+        causar(alvo, i === 2 ? 1.7 : 1, {stun:.5, forte:i === 2, empurrao:i === 2 ? 220 : 40}); impactoEl(alvo, k, i === 2);
+        som('corte'); if (i === 2){ som(k.somEl); pausaImpacto(.06); tremer(7); } }, d));
+    } else if (id === 'chuva'){   /* arqueiro: chuva de flechas na área do inimigo mais perto */
+      const a = alvoMaisPerto(u, 760, true), cx = a ? a.x : u.x + u.face * 320, cz = a ? a.z : u.z;
+      chao(cx, cz, 170, k.cor, 800); som('flecha');
+      for (let i = 0; i < 10; i++) setTimeout(() => { if (ESCJ === J.api) flechaCai(cx + (Math.random() - .5) * 320, Math.max(0, Math.min(1, cz + (Math.random() - .5) * .3)), k, .65); }, 120 + i * 60);
+    } else if (id === 'explosao'){   /* mago: explosão do elemento sobre o grupo mais próximo */
+      const a = alvoMaisPerto(u, 700, true), cx = a ? a.x : u.x + u.face * 300, cz = a ? a.z : u.z;
+      chao(cx, cz, 210, k.cor, 380); som('magia');
+      setTimeout(() => { if (!ESCJ || ESCJ !== J.api) return;
+        explosao(cx, yDe(cz) - 100, 400, k);
+        vivos().filter(e => Math.abs(e.x - cx) < 220 && Math.abs(e.z - cz) < .4).forEach(e => causar(e, 2.3, {stun:.6, forte:true, empurrao:220}));
+        som('explosao'); som(k.somEl, {intervalo:0}); tremer(10); pausaImpacto(.05); }, 320);
+    } else if (id === 'bencao'){   /* curandeiro: cura a equipe (quem está em campo 30%, reserva 15%) e repele quem está perto */
+      curaFx(u); som('cura');
+      herois.forEach((X, i) => { if (!X.vivo) return; const c = Math.round(X.max * (i === ativo ? .3 : .15)); X.hp = Math.min(X.max, X.hp + c); if (i === ativo) numero(u, c, 'cura'); });
+      vivos().filter(e => Math.abs(e.x - u.x) < 260 && Math.abs(e.z - u.z) < .4).forEach(e => causar(e, 1.1, {stun:.5, empurrao:240}));
+      hudTime();
+    }
   }
   function especial(H){
     const u = H.u, k = H.kit, art = C(H.cid).art;
@@ -410,7 +568,9 @@ function escCriar(templo, equipe){
     J.parado = 1.05; som('especial');
     const el = $('escCut'); el.className = 'cutin ci-hero ci-ilustrada';
     el.style.setProperty('--ec', k.cor);
-    el.innerHTML = `<div class="ci-splash r-${art}"></div><div class="ci-txt"><small>${C(H.cid).n}</small><b>${k.esp}</b></div>`;
+    /* sem ilustração própria do especial: a figura pintada do herói em close sobre uma faixa da cor do elemento */
+    const splash = SP2D.temEspecial(art) ? `<div class="ci-splash r-${art}"></div>` : `<div class="ci-splash ci-ret" style="--ci:url(${ASSETS_IMG[SPRITES_2D[art].poses.idle.k]})"></div>`;
+    el.innerHTML = `${splash}<div class="ci-txt"><small>${C(H.cid).n}</small><b>${k.esp}</b></div>`;
     void el.offsetWidth; el.classList.add('on');
     setTimeout(() => {
       el.classList.remove('on');
@@ -424,11 +584,25 @@ function escCriar(templo, equipe){
       } else if (H.cid === 'zeus'){
         tela.forEach((e, i) => setTimeout(() => { raio(e.x + 40, -60, e.x, yDe(e.z) - 20, k.cor, 7); respingo(e.x, yDe(e.z) - e.alt * .4, k.cor, 2); causar(e, 5.5, {stun:.8, forte:true, energia:0}); }, i * 80));
         clarao('rgba(230,248,255,.85)', 420);
-      } else {
-        const d = fxDom(`<svg viewBox="0 0 400 240" width="${vw * .9}" height="${vw * .5}"><defs><linearGradient id="mar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0b3d5c"/><stop offset=".6" stop-color="#3fe0d0"/><stop offset="1" stop-color="#e8fbff"/></linearGradient></defs><path d="M0 240 L0 140 Q80 40 200 30 Q330 20 380 90 Q340 70 300 80 Q360 120 400 140 L400 240Z" fill="url(#mar)" opacity=".9"/></svg>`, J.cam - vw * .4, yDe(1) + 20, 'esc-mare', 1100,
-          [{transform:'translate(0,-100%)', opacity:.95}, {transform:`translate(${vw * 1.2}px,-100%)`, opacity:.9, offset:.85}, {transform:`translate(${vw * 1.4}px,-100%)`, opacity:0}]);
-        tela.forEach((e, i) => setTimeout(() => { respingo(e.x, yDe(e.z) - e.alt * .4, k.cor, 2); causar(e, 5, {stun:.9, forte:true, empurrao:320, energia:0}); }, 200 + (e.x - J.cam) / vw * 700));
-        clarao('rgba(160,240,235,.45)', 500);
+      } else if (H.cid === 'poseidon'){   /* maremoto pintado atravessa a tela da esquerda para a direita */
+        const w = vw * 1.05, h = w * prop('vfx/agua-mare'), base = yDe(1) + 30;
+        const kf = [{transform:'translate(-100%,-100%) scale(.9)', opacity:0}, {transform:`translate(${vw * .1 - w * .5}px,-100%) scale(1)`, opacity:1, offset:.2}, {transform:`translate(${vw * 1.15 - w * .6}px,-100%) scale(1.04)`, opacity:1, offset:.8}, {transform:`translate(${vw * 1.4 - w * .5}px,-100%) scale(1.06)`, opacity:0}];
+        const m = arte('vfx/agua-mare', J.cam, base, w, h, kf, 1250, null);
+        if (m) m.classList.add('esc-mare'); else fxDom(`<svg viewBox="0 0 400 240" width="${vw * .9}" height="${vw * .5}"><path d="M0 240 L0 140 Q80 40 200 30 Q330 20 380 90 Q340 70 300 80 Q360 120 400 140 L400 240Z" fill="#2aa8b8" opacity=".85"/></svg>`, J.cam - vw * .4, base, 'esc-mare', 1100, [{transform:'translate(0,-100%)', opacity:.95}, {transform:`translate(${vw * 1.4}px,-100%)`, opacity:0}]);
+        redemoinho(J.cam + vw * .5, .55, vw * .7, 1300);
+        for (let i = 0; i < 6; i++) setTimeout(() => gotas(J.cam + vw * (.15 + i * .15) + (Math.random() - .5) * 120, yDe(.6) - 120 - Math.random() * 160, 6, AGUA, 1.4), 150 + i * 140);
+        tela.forEach(e => setTimeout(() => { aguaImpacto(e.x, yDe(e.z) - e.alt * .45, 1.5); causar(e, 5, {stun:.9, forte:true, empurrao:320, energia:0}); }, 260 + Math.max(0, (e.x - J.cam) / vw) * 760));
+        clarao('rgba(120,230,225,.42)', 650); som('agua', {intervalo:0});
+      } else {   /* demais heróis: especial do elemento (arqueiro: chuva sobre cada inimigo; curandeiro: cura a equipe) */
+        const id = k.hab.id, mult = id === 'bencao' ? 3.5 : 5.5;
+        if (id === 'chuva') tela.forEach((e, i) => { for (let j = 0; j < 3; j++) setTimeout(() => { if (ESCJ === J.api) flechaCai(e.x + (Math.random() - .5) * 70, e.z, k, mult / 3); }, i * 70 + j * 110); });
+        else {
+          explosao(J.cam + vw * .58, yDe(.5) - 130, Math.min(900, vw * .62), k);
+          tela.forEach((e, i) => setTimeout(() => { explosao(e.x, yDe(e.z) - e.alt * .5, 280, k); causar(e, mult, {stun:.8, forte:true, energia:0, empurrao:240}); }, 160 + i * 75));
+        }
+        if (id === 'bencao'){ herois.forEach(X => { if (X.vivo) X.hp = Math.min(X.max, X.hp + X.max * .5); }); if (H.u) curaFx(H.u); som('cura'); hudTime(); }
+        const m = /^#(..)(..)(..)$/.exec(k.cor) || [0, 'ff', 'ff', 'ff'];
+        clarao(`rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},.5)`, 520); som('explosao');
       }
       tremer(18);
       setTimeout(() => { if (H.u){ H.u.estado = 'livre'; pose(H.u, 'idle'); } }, 450);
@@ -461,11 +635,29 @@ function escCriar(templo, equipe){
     entrarHeroi(i, x, z, true);
     aviso(`<small>Entrou em campo</small>${C(herois[i].cid).n}`, 800, 'troca');
   }
+  /* projéteis: onda (Poseidon), flecha e esfera, com arte pintada; o SVG antigo só aparece se a arte faltar */
   function projetil(p){
-    p.atingidos = new Set();
-    p.el = fxDom(`<svg viewBox="0 0 200 120" width="${p.grande ? 260 : 180}" height="${p.grande ? 156 : 108}"><path d="M10 110 Q60 10 150 18 Q190 22 196 60 Q160 40 120 52 Q70 70 40 112Z" fill="${p.cor}" opacity=".8"/><path d="M150 18 Q190 22 196 60" stroke="#fff" stroke-width="6" fill="none"/></svg>`, p.x, yDe(p.z) - 30, 'esc-proj', p.vida * 1000, [{opacity:1}, {opacity:1, offset:.8}, {opacity:0}]);
-    p.el.style.setProperty('--s', p.vx < 0 ? -1 : 1);
+    p.atingidos = new Set(); p.alt = p.alt || 30;
+    const s = p.vx < 0 ? -1 : 1, img = (k, cor) => { const src = typeof vfxSrc === 'function' && vfxSrc(k, cor); return src ? `<img src="${src}" alt="">` : ''; };
+    let html = '', w = 0, h = 0, cls = 'esc-proj ' + (p.tipo || 'onda');
+    if (p.tipo === 'flecha'){ w = 280; h = w * prop('vfx/neutro-flecha') * 1.4; html = img('vfx/neutro-flecha', p.cor); }
+    else if (p.tipo === 'orbe'){ w = h = p.area ? 150 : 115; html = img('vfx/neutro-explosao', p.cor); }
+    else { w = p.grande ? 430 : 280; h = w * prop('vfx/agua-onda'); html = img('vfx/agua-onda'); p.agua = true; }
+    if (!html){ html = `<svg viewBox="0 0 200 120" width="${p.grande ? 260 : 180}" height="${p.grande ? 156 : 108}"><path d="M10 110 Q60 10 150 18 Q190 22 196 60 Q160 40 120 52 Q70 70 40 112Z" fill="${p.cor}" opacity=".8"/><path d="M150 18 Q190 22 196 60" stroke="#fff" stroke-width="6" fill="none"/></svg>`; w = h = 0; cls += ' svg'; }
+    p.el = fxDom(html, p.x, yDe(p.z) - p.alt, cls, p.vida * 1000, [{opacity:0}, {opacity:1, offset:.12}, {opacity:1, offset:.8}, {opacity:0}], 'linear');
+    if (w){ p.el.style.width = w + 'px'; p.el.style.height = h + 'px'; }
+    p.el.style.setProperty('--s', s);
+    p.el.style.zIndex = 100 + Math.round(p.z * 300) + 1;
     J.proj.push(p);
+  }
+  function projetilAcertou(p, e){
+    const ey = yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0);
+    if (p.tipo === 'flecha'){ causar(e, p.mult, {empurrao:70, stun:.25}); impactoEl(e, p.kit, false); }
+    else if (p.tipo === 'orbe'){
+      const k = p.kit; causar(e, p.mult, {empurrao:p.area ? 200 : 90, stun:.35});
+      explosao(e.x, ey, p.area ? 300 : 170, k); som(k.somEl, {intervalo:90});
+      if (p.area) inimigos.filter(o => o !== e && o.vivo && Math.abs(o.x - e.x) < p.area && Math.abs(o.z - e.z) < .35).forEach(o => causar(o, p.mult * .7, {empurrao:180, stun:.35}));
+    } else { causar(e, p.mult, {empurrao:p.empurrao || 120, stun:.4}); aguaImpacto(e.x, ey, p.grande ? 1.2 : .9); }
   }
 
   /* ---------- entrada do jogador ---------- */
@@ -526,13 +718,16 @@ function escCriar(templo, equipe){
     if (chefe && chefe.estado === 'preparo' && chefe.golpe === 'esmagar' && Math.abs(chefe.alvoX - u.x) < 230 && u.cdEsq <= 0){ ent.esq = true; ent.dir = u.x < chefe.alvoX ? -1 : 1; return; }
     if (!vivos.length){ if (!J.arena) ent.mx = 1; return; }
     const alvo = vivos.sort((a, b) => Math.abs(a.x - u.x) + Math.abs(a.z - u.z) * 300 - Math.abs(b.x - u.x) - Math.abs(b.z - u.z) * 300)[0];
-    const dist = k.tipo === 'raio' ? 330 : k.alcance * .6, lado = alvo.x >= u.x ? 1 : -1;
+    const dist = escDistancia(k) ? Math.min(380, k.alcance * .62) : k.alcance * .6, lado = alvo.x >= u.x ? 1 : -1;
     const ix = alvo.x - lado * dist;
     if (Math.abs(ix - u.x) > 30) ent.mx = Math.sign(ix - u.x);
     if (Math.abs(alvo.z - u.z) > .08) ent.mz = Math.sign(alvo.z - u.z);
     ent.olhar = lado;
     if (Math.abs(alvo.x - u.x) < k.alcance && Math.abs(alvo.z - u.z) < .25) ent.atk = true;
-    if (H.cdHab <= 0 && (noAlcance(u, 420, .4).length >= 2 || (chefe && Math.abs(chefe.x - u.x) < 450))) ent.hab = true;
+    if (H.cdHab <= 0){
+      if (k.hab.id === 'bencao'){ if (H.hp < H.max * .6 || herois.some((X, i) => i !== ativo && X.vivo && X.hp < X.max * .5)) ent.hab = true; }
+      else if (noAlcance(u, escDistancia(k) ? 700 : 420, .4).length >= 2 || (chefe && Math.abs(chefe.x - u.x) < (escDistancia(k) ? 700 : 450))) ent.hab = true;
+    }
     if (H.energia >= 100 && (vivos.length >= 3 || chefe)) ent.esp = true;
     if (H.hp < H.max * .3 && cdTroca <= 0){ const j = herois.findIndex((X, i) => i !== ativo && X.vivo && X.hp > X.max * .6); if (j >= 0) ent.troca = j; }
   }
@@ -541,7 +736,7 @@ function escCriar(templo, equipe){
   function atualizarHeroi(dt){
     const H = heroi(); if (!H || !H.u) return;
     const u = H.u, k = H.kit;
-    u.inv = Math.max(0, u.inv - dt); u.cdEsq = Math.max(0, (u.cdEsq || 0) - dt); H.cdHab = Math.max(0, H.cdHab - dt);
+    u.inv = Math.max(0, u.inv - dt); u.cdEsq = Math.max(0, (u.cdEsq || 0) - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.escudo = Math.max(0, H.escudo - dt);
     u.t += dt;
     if (u.estado === 'morto'){
       u.alpha = Math.max(0, 1 - u.t / .7);
@@ -557,8 +752,8 @@ function escCriar(templo, equipe){
     if (u.estado === 'dano'){ u.vx *= Math.pow(.02, dt); if (u.t > .3){ u.estado = 'livre'; } }
     else if (u.estado === 'esq'){ u.vx *= Math.pow(.004, dt); if (u.t > .3){ u.estado = 'livre'; u.sp.virar(u.face < 0); } }
     else if (u.estado === 'golpe'){
-      const dur = u.combo === 2 ? .42 : .3, imp = u.combo === 2 ? .16 : .1;
-      if (!u.bateu && u.t >= imp){ u.bateu = true; pose(u, 'impacto'); golpear(H); u.vx = u.face * (u.combo === 2 ? 520 : 200); }
+      const vel = k.vel || 1, dur = (u.combo === 2 ? .42 : .3) * vel, imp = (u.combo === 2 ? .16 : .1) * vel;
+      if (!u.bateu && u.t >= imp){ u.bateu = true; pose(u, 'impacto'); golpear(H); u.vx = escDistancia(k) && k.tipo !== 'raio' ? -u.face * 90 : u.face * (u.combo === 2 ? 520 : 200); }   /* quem atira recua um pouco */
       u.vx *= Math.pow(.01, dt);
       if (ent.atk && u.t > dur * .45) u.fila = true;
       if (u.t >= dur){
@@ -590,7 +785,7 @@ function escCriar(templo, equipe){
   }
   function iniciarGolpe(u){
     u.estado = 'golpe'; u.t = 0; u.bateu = false; u.fila = false; u.sp.virar(u.face < 0);
-    pose(u, u.combo === 2 && heroi().kit.tipo !== 'raio' ? 'avanco' : 'preparo');
+    pose(u, u.combo === 2 && !escDistancia(heroi().kit) ? 'avanco' : 'preparo');
     if (u.combo === 2) setTimeout(() => { if (u.estado === 'golpe' && !u.bateu) pose(u, 'preparo'); }, 70);
     som('golpe', {intervalo:60});
   }
@@ -646,7 +841,15 @@ function escCriar(templo, equipe){
     for (let i = J.proj.length - 1; i >= 0; i--){
       const p = J.proj[i]; p.vida -= dt; p.x += p.vx * dt;
       p.el.style.left = p.x + 'px';
-      inimigos.forEach(e => { if (e.vivo && !p.atingidos.has(e) && Math.abs(e.x - p.x) < 90 && Math.abs(e.z - p.z) < .3){ p.atingidos.add(e); causar(e, p.mult, {empurrao:p.empurrao || 120, stun:.4}); respingo(e.x, yDe(e.z) - e.alt * .5, p.cor, .9); } });
+      if (p.agua && Math.random() < dt * (p.grande ? 22 : 12)) gotas(p.x - Math.sign(p.vx) * 60, yDe(p.z) - p.alt - 40, 2, AGUA, .7, -Math.sign(p.vx));   /* espuma que fica para trás */
+      const unico = p.tipo === 'flecha' && !p.perfura || p.tipo === 'orbe';
+      for (const e of inimigos){
+        if (p.vida <= 0) break;
+        if (e.vivo && e.entrando <= 0 && !p.atingidos.has(e) && Math.abs(e.x - p.x) < (p.tipo === 'flecha' ? 60 : 90) && Math.abs(e.z - p.z) < .3){
+          p.atingidos.add(e); projetilAcertou(p, e);
+          if (unico){ p.vida = 0; p.el.remove(); }
+        }
+      }
       if (p.vida <= 0) J.proj.splice(i, 1);
     }
   }
@@ -721,7 +924,7 @@ function escCriar(templo, equipe){
     }
     J.tremor *= Math.pow(.02, real);
     const tx = (Math.random() - .5) * J.tremor, ty = (Math.random() - .5) * J.tremor;
-    mundo.style.transform = `scale(${s}) translate(${-J.cam + tx / s}px,${ty / s}px)`;
+    mundo.style.transform = `scale(${s}) translate(${-J.cam + tx / s}px,${(ty + oy) / s}px)`;
     const desl = (el, fator) => { const L = +el.dataset.larg || 1; el.style.transform = `translateX(${-((J.cam * s * fator) % (L * 2)) + tx * fator}px)`; };
     desl(ceu, .22); desl(chaoEl, 1);
     /* unidades */
@@ -792,7 +995,7 @@ function escCriar(templo, equipe){
     pausar(v){ J.pausado = v; },
     get acabou(){ return J.acabou; },
     estado:() => ({fase:J.fase, onda:J.onda, inimigos:inimigos.filter(e => e.vivo).length, heroi:heroi().cid, hp:heroi().hp, chefe:!!J.chefe, tempo:J.tempo, x:heroi().u && heroi().u.x}),
-    _j:J, _herois:herois, _inimigos:inimigos, _fim:fimDeJogo,
+    _j:J, _herois:herois, _inimigos:inimigos, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
     destruir(){ cancelAnimationFrame(J.raf); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', onResize); }
   };
   return J.api;

@@ -9,7 +9,8 @@ function Find-Chrome(){
 function Start-Cdp([string]$url, [string]$size = '1280,720', [int]$port = 9334){
   $script:CdpProf = Join-Path $env:TEMP ("agora-teste-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
   $cargs = @('--headless=new', "--remote-debugging-port=$port", "--user-data-dir=$script:CdpProf", '--no-first-run', '--no-default-browser-check',
-             '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', "--window-size=$size", '--hide-scrollbars', 'about:blank')
+             '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', "--window-size=$size", '--hide-scrollbars',
+             '--allow-file-access-from-files', 'about:blank')   # v0.11.1: o modo 3D carrega o modelo (arquivo à parte) também a partir do disco
   $script:CdpProc = Start-Process (Find-Chrome) -ArgumentList $cargs -PassThru
   $tgt = $null
   for ($i = 0; $i -lt 80 -and -not $tgt; $i++){ Start-Sleep -Milliseconds 250; try { $tgt = (Invoke-RestMethod "http://127.0.0.1:$port/json" -TimeoutSec 2) | Where-Object { $_.type -eq 'page' } | Select-Object -First 1 } catch {} }

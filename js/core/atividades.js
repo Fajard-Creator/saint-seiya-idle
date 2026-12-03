@@ -74,6 +74,10 @@ function consumirTentativa(id, sub = '_', tx = null, valor = 0){
 
 /* ---------- recompensas ---------- */
 const iconeMaterial = k => { const m = MATERIAIS[k]; return m && m.img && typeof ASSETS_IMG === 'object' && ASSETS_IMG[m.img] ? `<img class="mat-ic" src="${ASSETS_IMG[m.img]}" alt="">` : `<span class="mat-ic e">${m ? m.ic : '•'}</span>`; };
+/* v0.11.1: ícones pintados de itens/moedas (Astra); sem a imagem, o símbolo antigo continua */
+const ICONE_ITEM = {gold:'dracma', gems:'diamante', bau_eq:'bau-eq', bau_rec:'bau-rec', bauMat:'baumat', pocao:'pocao', elixir:'elixir', pergaminho:'pergaminho', essencia:'essencia', minerio:'minerio',
+  kit_evento:'kit', bilhetePers:'bilhete-pers', bilheteCarta:'bilhete-carta', fragAleat:'fragmento', cartas:'carta', equip:'equip'};
+const iconeItem = (k, reserva = '•', cls = 'mat-ic') => { const im = ICONE_ITEM[k] && typeof ASSETS_IMG === 'object' && ASSETS_IMG['icones/' + ICONE_ITEM[k]]; return im ? `<img class="${cls}" src="${im}" alt="">` : `<span class="${cls} e">${reserva}</span>`; };
 const ROTULO_RW = {gold:['🪙', 'dracmas'], gems:['💎', 'diamantes'], xp:['✦', 'XP de conta'], bau_eq:['🎁', 'baú de equipamentos'], bau_rec:['🧧', 'baú de recompensas'], bauMat:['🧰', 'baú de materiais'],
   pocao:['🧪', 'poções de vida'], fragAleat:['🧩', 'fragmento aleatório'], bilhetePers:['🎟', 'bilhete de personagem'], bilheteCarta:['🃏', 'bilhete de carta']};
 /* valor fracionário vira inteiro com chance proporcional (média correta, sem "vazar" decimal) */
@@ -90,11 +94,11 @@ function somarRw(a, b, f = 1){
    o.pesosCartas / o.pesosEquip: probabilidades; Primevo de cartas é zerado quando o.semPrimevo. */
 function darRecompensas(rw, origem, o = {}){
   const out = []; if (!rw) return out;
-  if (rw.gold){ const g = Math.round(rw.gold); if (g > 0){ S.gold += g; out.push(`🪙 ${fmt(g)} dracmas`); } }
-  if (rw.gems){ const g = ganharDiamantes(Math.round(rw.gems), origem); if (g) out.push(`💎 ${g} diamantes`); }
+  if (rw.gold){ const g = Math.round(rw.gold); if (g > 0){ S.gold += g; out.push(`${iconeItem('gold', '🪙')} ${fmt(g)} dracmas`); } }
+  if (rw.gems){ const g = ganharDiamantes(Math.round(rw.gems), origem); if (g) out.push(`${iconeItem('gems', '💎')} ${g} diamantes`); }
   if (rw.xp){ const x = Math.round(rw.xp); if (x > 0){ gainXp(x); out.push(`✦ ${x} XP de conta`); } }
   for (const k in rw.mats || {}){ const n = arred(rw.mats[k]); if (n > 0){ S.inv[k] = (S.inv[k] || 0) + n; out.push(`${iconeMaterial(k)} ${n} ${MATERIAIS[k].n}`); } }
-  ['bau_eq', 'bau_rec', 'bauMat', 'pocao', 'fragAleat', 'bilhetePers', 'bilheteCarta'].forEach(k => { const n = arred(rw[k] || 0); if (n > 0){ S.inv[k] = (S.inv[k] || 0) + n; out.push(`${ROTULO_RW[k][0]} ${n} ${ROTULO_RW[k][1]}`); } });
+  ['bau_eq', 'bau_rec', 'bauMat', 'pocao', 'fragAleat', 'bilhetePers', 'bilheteCarta'].forEach(k => { const n = arred(rw[k] || 0); if (n > 0){ S.inv[k] = (S.inv[k] || 0) + n; out.push(`${iconeItem(k, ROTULO_RW[k][0])} ${n} ${ROTULO_RW[k][1]}`); } });
   if (rw.cartas){
     const rars = ECO.cartas.raridades, P = o.pesosCartas || ATIV.titas.pesosCartas;
     const pesos = rars.map(r => (o.semPrimevo !== false && r === 'primevo') ? 0 : P[r] || 0);
@@ -111,9 +115,9 @@ function darRecompensas(rw, origem, o = {}){
 /* prévia legível de uma tabela (sem sortear) */
 function textoRw(rw){
   const a = [];
-  if (rw.gold) a.push(`🪙 ${fmt(Math.round(rw.gold))}`); if (rw.gems) a.push(`💎 ${Math.round(rw.gems)}`); if (rw.xp) a.push(`✦ ${Math.round(rw.xp)} XP`);
+  if (rw.gold) a.push(`${iconeItem('gold', '🪙')} ${fmt(Math.round(rw.gold))}`); if (rw.gems) a.push(`${iconeItem('gems', '💎')} ${Math.round(rw.gems)}`); if (rw.xp) a.push(`✦ ${Math.round(rw.xp)} XP`);
   for (const k in rw.mats || {}) if (rw.mats[k] > 0) a.push(`${iconeMaterial(k)} ${rw.mats[k] < 1 ? '~' + rw.mats[k].toFixed(1) : Math.round(rw.mats[k] * 10) / 10}`);
-  ['bau_eq', 'bau_rec', 'bauMat', 'pocao', 'fragAleat', 'bilhetePers', 'bilheteCarta'].forEach(k => { if (rw[k] > 0) a.push(`${ROTULO_RW[k][0]} ${rw[k] < 1 ? '~' + rw[k].toFixed(1) : rw[k]}`); });
+  ['bau_eq', 'bau_rec', 'bauMat', 'pocao', 'fragAleat', 'bilhetePers', 'bilheteCarta'].forEach(k => { if (rw[k] > 0) a.push(`${iconeItem(k, ROTULO_RW[k][0])} ${rw[k] < 1 ? '~' + rw[k].toFixed(1) : rw[k]}`); });
   if (rw.cartas) a.push(`🃏 ${rw.cartas} carta${rw.cartas > 1 ? 's' : ''}`); if (rw.equip) a.push(`🛡 ${rw.equip} equip.`);
   return a.join(' · ');
 }

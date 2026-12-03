@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ver modelo 3D (ferramenta de desenvolvimento)</title>
+<style>body{margin:0;background:#1a1f2e;color:#ddd;font:12px sans-serif}canvas{display:block}</style></head>
+<body>
+<!-- Ferramenta de desenvolvimento (não entra no jogo): carrega um GLB e mostra 4 vistas lado a lado.
+     Uso: ver-modelo.html?m=../assets/gerados/hades3d/x.glb -->
+<canvas id="c" width="1600" height="900"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const P = new URLSearchParams(location.search), url = P.get('m');
+const r = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true}); r.setScissorTest(true);
+r.outputEncoding = THREE.sRGBEncoding;
+const cena = new THREE.Scene(); cena.background = new THREE.Color(0x1a1f2e);
+cena.add(new THREE.HemisphereLight(0xdde6ff, 0x302820, .75));
+const sol = new THREE.DirectionalLight(0xffffff, 1.1); sol.position.set(2, 4, 3); cena.add(sol);
+const sol2 = new THREE.DirectionalLight(0x88aaff, .5); sol2.position.set(-3, 2, -2); cena.add(sol2);
+window.INFO = {ok:false};
+new THREE.GLTFLoader().load(url, g => {
+  const o = g.scene; let tri = 0, ver = 0;
+  o.traverse(m => { if (m.isMesh){ const gg = m.geometry; tri += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; ver += gg.attributes.position.count;
+    if (!gg.attributes.normal) gg.computeVertexNormals();
+    if (!m.material.map) m.material = new THREE.MeshStandardMaterial({color:0xc9c4bc, roughness:.55, metalness:.1, side:THREE.DoubleSide}); } });
+  const box = new THREE.Box3().setFromObject(o), tam = box.getSize(new THREE.Vector3()), cen = box.getCenter(new THREE.Vector3());
+  o.position.sub(cen); cena.add(o);
+  INFO = {ok:true, tri:Math.round(tri), ver, tam:[tam.x, tam.y, tam.z].map(v => +v.toFixed(3))};
+  const vistas = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]], W = 400, H = 900, d = Math.max(tam.y, Math.max(tam.x, tam.z) * H / W) * 1.08;
+  vistas.forEach((v, i) => {
+    const cam = new THREE.OrthographicCamera(-d / 2 * W / H, d / 2 * W / H, d / 2, -d / 2, .01, 100);
+    cam.position.set(v[0] * 5, 0, v[2] * 5); cam.lookAt(0, 0, 0);
+    r.setViewport(i * W, 0, W, H); r.setScissor(i * W, 0, W, H); r.render(cena, cam);
+  });
+}, undefined, e => { INFO = {ok:false, erro:String(e && e.message || e)}; });
+</script></body></html>

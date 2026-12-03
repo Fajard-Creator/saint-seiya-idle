@@ -505,9 +505,10 @@
     ok(SOBREV.taxa(35, 1) > SOBREV.taxa(1, 1), 'a horda cresce');
     const h3 = [{id:'x', hp:10}, {id:'y', hp:5}]; eq(ENIGMA.intencao({boss:true}, 0, h3).t, 'forte'); eq(ENIGMA.intencao({boss:true}, 0, h3).alvo, 'y'); eq(ENIGMA.intencao({boss:true}, 1, h3).t, 'area'); eq(ENIGMA.intencao({boss:true}, 2, h3).t, 'escudo');
   });
-  test('Minijogos: os oito abrem, rodam e devolvem o resultado ao núcleo sem duplicar', async () => {
+  test('Minijogos (guardados, desligados na v0.11.1): os oito abrem, rodam e devolvem o resultado ao núcleo sem duplicar', async () => {
     fresh(); S.plevel = 60; S.chapter = 3;
     const P = {forja:{linha:0, fase:1}, ascensao:{cat:0, dif:1}, torre:{andar:1}, defesa:{}, ruinas:{r:0, no:0}, infinito:{}, guardioes:{etapa:1, equipe:poolGuardioes(1).slice(0, 4)}, titas:{}};
+    const deslig = CONFIG.dev.minijogosDesligados; CONFIG.dev.minijogosDesligados = false;
     try {
       for (const id of Object.keys(P)){
         iniciarLutaAtiv(id, P[id]);
@@ -530,7 +531,34 @@
       iniciarLutaAtiv('forja', {linha:0, fase:1}); comecarMinijogo(); const tk = MJ.tok; terminarMinijogo({win:true}); eq(forjaMax(0), 1, 'vitória na forja não registrou');
       ok(resolverLuta(tk, {win:true}).dup, 'resultado aplicado duas vezes'); fecharMinijogo();
       iniciarLutaAtiv('ascensao', {cat:0, dif:1}); const tk2 = MJ.tok; sairMinijogo(); ok(!S.atividades.lutas[tk2], 'sair antes de começar deveria descartar o bilhete'); eq(tentativasRestantes('ascensao'), t0);
-    } finally { if (MJ) fecharMinijogo(); closeModal(); closeScreens(); }
+    } finally { CONFIG.dev.minijogosDesligados = deslig; if (MJ) fecharMinijogo(); closeModal(); closeScreens(); }
+  });
+  test('Central 0.11.1: os modos voltam à batalha com os personagens (minijogos desligados), com arena e monstros variados', () => {
+    fresh(); S.plevel = 60; S.chapter = 3; ok(CONFIG.dev.minijogosDesligados, 'minijogos deveriam estar desligados');
+    try {
+      iniciarLutaAtiv('forja', {linha:0, fase:1});
+      ok(BT && $('s-batalha').classList.contains('on'), 'não abriu a batalha'); ok(!$('s-minijogo').classList.contains('on'), 'abriu minijogo');
+      ok(BT.heroes.length > 0 && BT.enemies.length > 0, 'sem personagens');
+      ok(ATIV.forja.linhas[0].pool.includes('automato'), 'pool sem variedade');
+      ['lobo', 'automato', 'quimera', 'satiro', 'sacerdote', 'lamina'].forEach(k => ok(ENEMIES[k] && INIMIGO_PINTADO[k], 'monstro sem registro: ' + k));
+    } finally { if (BT) closeBattle(); closeScreens(); }
+  });
+  test('Habilidades 0.11.1: liberam por nível/estrelas, passivas valem no combate e a ativa tem recarga', () => {
+    fresh(); const cid = 'kallias'; S.owned[cid] = garantirPersonagem({lvl:10, stars:1, eq:{}});
+    let H = habilidadesDe(cid); eq(H.length, 6); ok(H.find(h => h.id === 'basico').livre && H.find(h => h.id === 'especial').livre); ok(!H.find(h => h.id === 'passiva').livre && !H.find(h => h.id === 'ativa').livre);
+    S.owned[cid].lvl = 30; S.owned[cid].stars = 3; H = habilidadesDe(cid);
+    ok(['passiva', 'ativa', 'elemento'].every(id => H.find(h => h.id === id).livre), 'não liberou no Nv 30 / 3★'); ok(!H.find(h => h.id === 'despertar').livre);
+    const u = {atk:100, def:50, maxHp:1000, hp:1000, spd:100, crit:.1, energy:20, regen:0}; aplicarHabilidades(u, cid);
+    eq(u.atk, 110, 'Sede de Batalha +10%'); ok(u.statusMult > 1, 'Chama Interior'); ok(u.ativa && u.cdAtiva === 1, 'ativa sem recarga');
+    ok(htmlAbaHabilidades(cid).includes('Golpe Fendente'), 'aba sem a ativa');
+  });
+  test('Escadaria 0.11.1: qualquer herói obtido sobe (kit por classe/elemento), deuses seguem em prévia', () => {
+    fresh(); prepararEscadaria(S); S.owned.thalassa = garantirPersonagem({lvl:20, stars:1, eq:{}}); S.owned.kallias = garantirPersonagem({lvl:20, stars:1, eq:{}});
+    ok(escDisponivel('thalassa') && escDisponivel('kallias') && escDisponivel('poseidon'), 'heróis obtidos e deuses deveriam estar disponíveis');
+    eq(escKit('thalassa').tipo, 'flecha'); eq(escKit('kallias').tipo, 'corpo'); eq(escKit('kallias').hab.id, 'giro'); eq(escKit('poseidon').tipo, 'onda');
+    S.escadaria.equipe = ['poseidon']; escAlternar('thalassa'); escAlternar('kallias'); eq(S.escadaria.equipe.join(','), 'poseidon,thalassa,kallias');
+    escAlternar('hades'); eq(S.escadaria.equipe.length, 3, 'equipe passou de 3');
+    escIniciar(1); try { ok(ESCJ && ESCJ._herois.length === 3, 'não iniciou'); ok(ESCJ._herois[1].kit.tipo === 'flecha'); } finally { escFechar(true); closeScreens(); }
   });
   test('Fendas 0.11: bênção a cada vitória, obrigatória antes de seguir, e efeito acumulado', () => {
     fresh(); S.plevel = 60; S.chapter = 3;

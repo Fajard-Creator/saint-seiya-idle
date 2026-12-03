@@ -12,6 +12,11 @@ $scripts = [regex]::Matches($index, '<script src="(js/[^"]+)"></script>')
 $b = $index.IndexOf("<body>`n") + 7; $e = $index.IndexOf('<script src="', $b)
 $markup = $index.Substring($b, $e - $b).Trim()
 $head = @'
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>KLEOS — Glória dos Heróis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

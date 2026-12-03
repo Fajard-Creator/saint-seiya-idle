@@ -69,14 +69,17 @@ const SPRITES_2D = {
    reações); recorte/âncora automáticos (SPRITES_META); rosto = [x, y, lado] em px da textura recortada. */
 [['leandros', 221, 113], ['kallias', 222, 61], ['ianthe', 214, 71], ['myron', 171, 121], ['phaedra', 276, 95], ['theron', 205, 92], ['damon', 175, 92], ['eudora', 264, 96],
  ['nikias', 219, 61], ['chloris', 194, 59], ['lykos', 273, 133], ['thalassa', 178, 93], ['helion', 178, 129], ['erebos', 198, 82], ['aurelios', 256, 77], ['nyxara', 260, 122]].forEach(([k, rx, ry]) => {
-  SPRITES_2D[k] = {escala:.47, caixa:[-320, -750, 320, 80], rosto:[rx, ry, 100], poses:{idle:{k:'herois2d/' + k}}};
+  SPRITES_2D[k] = {escala:.47, caixa:[-360, -770, 400, 80], rosto:[rx, ry, 100], poses:{idle:{k:'herois2d/' + k}}};   /* folga: inclinação/avanço do golpe sem pose própria */
 });
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
-[['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true]].forEach(([k, alt, esq]) => {
+[['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true],
+ /* v0.11.1: os três que ainda eram SVG + monstros novos (lobo e autômato) e o chefe Quimera */
+ ['satiro', 260], ['sacerdote', 275], ['lamina', 255], ['lobo', 240], ['automato', 300], ['quimera', 470]].forEach(([k, alt, esq]) => {
   SPRITES_2D['inimigo-' + k] = {escala:.4, alt, olhaEsquerda:!!esq, poses:{idle:{k:'inimigos2d/' + k}, impacto:{k:'inimigos2d/' + k + '-ataque'}}};
 });
-/* inimigos do combate por turnos que já têm arte pintada (o resto continua em SVG) */
-const INIMIGO_PINTADO = {esqueleto:'espartoi', harpia:'harpia', hoplita:'hoplita', ciclope:'ciclope', minotauro:'minotauro', gorgona:'gorgona', hidra:'hidra'};
+/* inimigos do combate por turnos que já têm arte pintada (sem a imagem, a reserva em SVG continua) */
+const INIMIGO_PINTADO = {esqueleto:'espartoi', harpia:'harpia', hoplita:'hoplita', ciclope:'ciclope', minotauro:'minotauro', gorgona:'gorgona', hidra:'hidra',
+  satiro:'satiro', sacerdote:'sacerdote', lamina:'lamina', lobo:'lobo', automato:'automato', quimera:'quimera'};
 function sprite2dInimigo(key){ const k = INIMIGO_PINTADO[key]; return k && sprite2dDisponivel('inimigo-' + k) ? 'inimigo-' + k : null; }
 /* figura inteira pequena (barra de turnos, prévia de fases) */
 function sprite2dMiniHTML(chave){ const d = SPRITES_2D[chave]; return `<div class="sp2d-mini" style="background-image:url(${ASSETS_IMG[d.poses.idle.k]})${d.olhaEsquerda ? '' : ';transform:scaleX(-1)'}"></div>`; }
@@ -275,9 +278,13 @@ const SP2D = (() => {
   }
   const tmp = [0, 0], tmpA = [0, 0], quad = new Float32Array([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1]);
 
+  /* heróis só com a pose parada (v0.11.1): corrida e golpe "de mentira" — inclina para a frente,
+     balança a cada passada e avança o corpo no impacto, em vez de deslizar parado */
+  const corridaOy = (I, t) => -Math.abs(Math.sin(t * 10.5)) * 16 * I.corre;
   function preencher(I, M, t, cw, ch){
     const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0);
-    const sx = I.sx, sy = I.sy, rot = I.incl, cr = Math.cos(rot), srt = Math.sin(rot);
+    const sx = I.sx, sy = I.sy, rot = I.incl + I.corre * (.1 + .025 * Math.sin(t * 21)) + I.estoque * .16, cr = Math.cos(rot), srt = Math.sin(rot);
+    const ox = I.ox + I.estoque * 46, oy = I.oy + corridaOy(I, t);
     const rigD = M.rig.map(r => { const k0 = vizinho(M, r.a); deformSemRig(I, M, r.a[0], r.a[1], k0, t, tmpA); return [tmpA[0], tmpA[1]]; });
     for (let k = 0; k < M.n; k++){
       let x = M.x[k], y = M.y[k];
@@ -287,7 +294,7 @@ const SP2D = (() => {
       x += dx; y += dy;
       x *= sx; y *= sy;
       const rx = x * cr - y * srt, ry = x * srt + y * cr;
-      let px = (rx + I.ox - bx0) * esc, py = (ry + I.oy - by0) * esc;
+      let px = (rx + ox - bx0) * esc, py = (ry + oy - by0) * esc;
       if (I.flip) px = cw - px;
       M.buf[k * 4] = px; M.buf[k * 4 + 1] = py; M.buf[k * 4 + 2] = M.u[k]; M.buf[k * 4 + 3] = M.v[k];
     }
@@ -332,7 +339,7 @@ const SP2D = (() => {
     const idade = t - I.trocaT, pulso = .75 + .25 * Math.sin(t * 9);
     const forca = Math.min(1, idade / .08) * (M.nome === 'impacto' ? Math.max(0, 1 - idade / .45) : 1) * pulso * a;
     if (forca <= .01) return;
-    let cx = (M.brilho.p[0] * I.sx + I.ox - bx0) * esc, cy = (M.brilho.p[1] * I.sy + I.oy - by0) * esc;
+    let cx = (M.brilho.p[0] * I.sx + I.ox + I.estoque * 46 - bx0) * esc, cy = (M.brilho.p[1] * I.sy + I.oy + corridaOy(I, t) - by0) * esc;
     if (I.flip) cx = cw - cx;
     const r = M.brilho.tam * esc * (.8 + .2 * forca) / 2;
     quad[0] = cx - r; quad[1] = cy - r; quad[4] = cx + r; quad[5] = cy - r; quad[8] = cx - r; quad[9] = cy + r; quad[12] = cx + r; quad[13] = cy + r;
@@ -351,8 +358,8 @@ const SP2D = (() => {
     const x = I.ctx;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch);
     if (I.flip){ x.translate(cw, 0); x.scale(-1, 1); }
-    x.translate((I.ox - bx0) * esc, (I.oy - by0 + Math.sin(t * 2.1 + I.seed) * -3) * esc);
-    x.rotate(I.incl); x.scale(I.sx * esc, I.sy * esc);
+    x.translate((I.ox + I.estoque * 46 - bx0) * esc, (I.oy + corridaOy(I, t) - by0 + Math.sin(t * 2.1 + I.seed) * -3) * esc);
+    x.rotate(I.incl + I.corre * .1 + I.estoque * .16); x.scale(I.sx * esc, I.sy * esc);
     x.drawImage(im, -ax, -ay);
     x.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -372,7 +379,9 @@ const SP2D = (() => {
       I.recuo *= Math.exp(-dt * 7); I.flash *= Math.exp(-dt * 14);
       I.incl += (I.alvoIncl - I.incl) * vol; I.alvoIncl *= Math.exp(-dt * 5);
       I.asas += ((I.pose === 'habilidade' ? 1 : 0) - I.asas) * (1 - Math.exp(-dt * 4));
-      I.vento += ((I.pose === 'avanco' ? 1 : I.pose === 'impacto' || I.pose === 'preparo' ? .8 : 0) - I.vento) * (1 - Math.exp(-dt * 5));
+      I.vento += ((I.pose === 'avanco' || I.pedido === 'avanco' ? 1 : I.pose === 'impacto' || I.pose === 'preparo' ? .8 : 0) - I.vento) * (1 - Math.exp(-dt * 5));
+      I.corre += ((I.pedido === 'avanco' && I.pose === 'idle' ? 1 : 0) - I.corre) * (1 - Math.exp(-dt * 10));
+      I.estoque *= Math.exp(-dt * 6);
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
       const r = Math.min(2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
       if (!cw || !ch) continue;
@@ -401,18 +410,20 @@ const SP2D = (() => {
       def.id = chave; sprite2dCaixa(def);
       iniciarGL(); estiloRosto();
       const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
-        seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0};
+        seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
+        pedido:'idle', corre:0, estoque:0};
       Object.keys(def.poses).forEach(p => imagem(def.poses[p].k));
       const ctl = {
         acao(nome){
           const t = performance.now() / 1000;
           if (nome === 'dano'){ I.recuo = 1; I.flash = .55; I.alvoSx = .97; I.alvoSy = 1.02; return ctl; }
-          const pedido = nome;
+          const pedido = nome; I.pedido = pedido;
           if (!def.poses[nome] || !ASSETS_IMG[def.poses[nome].k] || !sprite2dPose(def, nome)) nome = 'idle';   /* pose sem imagem: fica na parada */
           if (nome !== I.pose){ I.anterior = I.pose; I.pose = nome; I.trocaT = t; I.trocaMs = nome === 'impacto' ? .05 : .1; }
-          if (pedido === 'preparo'){ I.alvoSx = 1.05; I.alvoSy = .95; I.alvoIncl = -.05; }
-          else if (nome === 'impacto'){ I.alvoSx = 1.1; I.alvoSy = .93; I.alvoIncl = .07; I.flash = .25; }
-          else if (nome === 'habilidade'){ I.alvoSx = .96; I.alvoSy = 1.05; }
+          const falsa = nome !== pedido;   /* sem a pose pintada: a reação do corpo faz o papel dela */
+          if (pedido === 'preparo'){ I.alvoSx = 1.05; I.alvoSy = .95; I.alvoIncl = falsa ? -.12 : -.05; }
+          else if (pedido === 'impacto'){ I.alvoSx = 1.1; I.alvoSy = .93; I.alvoIncl = .07; I.flash = .25; if (falsa) I.estoque = 1; }
+          else if (pedido === 'habilidade'){ I.alvoSx = .96; I.alvoSy = 1.05; if (falsa){ I.alvoIncl = -.08; I.flash = Math.max(I.flash, .35); } }
           return ctl;
         },
         get pose(){ return I.pose; },

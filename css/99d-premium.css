@@ -1,0 +1,65 @@
+/* ===== v0.11.1: acabamento "premium" (análise do Astra) e jogo pensado para celular =====
+   - ícones pintados de itens/moedas no lugar de emojis e desenhos chapados
+   - cartas de item com borda fina de bronze; a cor da raridade vira uma faixa, não a moldura inteira
+   - itens com saldo zero atenuados */
+.inv-ic{width:64px;height:64px;object-fit:contain;display:block;margin:2px auto 4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+span.inv-ic.e{display:grid;place-items:center;font-size:30px}
+span.inv-ic.e svg{width:40px;height:40px}
+.preco-ic{width:18px;height:18px;object-fit:contain;vertical-align:-4px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+span.preco-ic.e{width:auto;height:auto}
+.res img.ico-pint{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.mail-rw{display:flex!important;align-items:center;gap:4px;color:var(--gold-2)!important}
+.at-rec img.mat-ic{width:26px;height:26px}
+.inv{background:linear-gradient(180deg,#151a26,#0b0e16);border:1px solid rgba(176,138,74,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 14px rgba(0,0,0,.35)}
+.inv .qty{font-family:var(--sans,inherit);font-weight:700;color:#e8d5a8}
+.inv-mat.zero{opacity:.45;filter:saturate(.4)}
+.inv-mat.zero .qty{color:var(--txt-dim)}
+
+/* toque: sem zoom por toque duplo, sem realce azul, sem "puxar" a página no limite da rolagem */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,.btn{-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){ .bh{width:22px;height:22px} .bh svg{width:13px;height:13px} }
+
+/* eventos: o destaque mostra o rosto e o tronco do herói (antes cortava a cabeça), com fundo que some à esquerda */
+.evt{border-color:rgba(176,138,74,.55);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.evt-art{top:-6px;bottom:auto;right:0;width:min(42%,260px);height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.evt-art svg{width:100%;height:auto;display:block;transform:scale(1.5);transform-origin:50% 12%}
+.evt h4,.evt p,.evt .btn{position:relative;z-index:1;max-width:62%}
+
+/* ===== CELULAR EM PÉ: batalha com inimigos em cima e heróis embaixo ===== */
+.battle.retrato .field{top:15%;bottom:124px}
+.battle.retrato .unit{width:20vw;min-width:0}
+.battle.retrato .unit.boss{width:30vw}
+.battle.retrato .unit.u2d{width:22vw}
+.battle.retrato .u-name{display:none}
+.battle.retrato .b-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+.battle.retrato .bcard{width:auto;min-width:0;padding:4px;gap:4px}
+.battle.retrato .bc-face{width:34px;height:34px}
+.battle.retrato .bc-info b{font-size:10px}
+.battle.retrato .bc-info small{display:none}
+.battle.retrato .bh{width:20px;height:20px}.battle.retrato .bh svg{width:12px;height:12px}
+.battle.retrato .bf-bg.arte.arena{background-size:auto 128%;background-position:center 82%}
+.battle.retrato .b-bonus{display:none}
+
+/* ===== CELULAR DEITADO (pouca altura): telas em duas colunas, cabeçalho fino, batalha compacta ===== */
+@media (orientation:landscape) and (max-height:500px){
+  .sh{padding:4px 10px;padding-top:max(4px,env(safe-area-inset-top))}
+  .sh h2{font-size:16px}.back{width:34px;height:34px;font-size:18px}
+  .meander{height:6px}
+  .sb{padding:8px 10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  /* tela do herói: figura e números à esquerda, abas à direita (cada lado rola sozinho) */
+  .detail{grid-template-columns:minmax(220px,38%) 1fr;height:100%;gap:10px}
+  .d-hero{overflow-y:auto;min-height:0;padding-right:2px}
+  .d-hero .big{height:44vh}
+  .det-direita{overflow-y:auto;min-height:0}
+  .det-cols{grid-template-columns:1fr}
+  .esc-menu{grid-template-columns:minmax(200px,34%) 1fr}
+  .esc-mapa-wrap,.esc-lado{max-height:calc(100vh - 60px)}
+  .battle .b-top{padding:4px 8px}
+  .battle .b-bonus{display:none}
+  .battle .field{top:12%;bottom:78px}
+  .battle .unit.u2d{width:min(11.5vw,22vh)}
+  .battle .bcard{padding:3px 5px 3px 3px}.battle .bc-face{width:34px;height:34px}.battle .bc-info small{display:none}
+  .battle .b-cards{padding:4px 6px max(4px,env(safe-area-inset-bottom))}
+  .tb-i{width:28px;height:28px}.tb-i.now{width:34px;height:34px}
+}

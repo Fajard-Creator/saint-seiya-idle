@@ -90,7 +90,15 @@ let BT = null;
 const BATTLE_X = {tras:9, meio:21, frente:33};
 const BATTLE_Y = {1:[72], 2:[56,89], 3:[47,69,91]};
 const ENEMY_SLOTS = ['tras','tras','meio','meio','frente','frente'];
-function battlePos(slots, i){ const p = slotPlace(slots, i); return {row:p.r, x:BATTLE_X[p.r] + (p.n === 3 && p.k === 1 ? 2.5 : 0), y:BATTLE_Y[p.n][p.k]}; }
+function battlePos(slots, i){ const p = slotPlace(slots, i); return {row:p.r, x:BATTLE_X[p.r] + (p.n === 3 && p.k === 1 ? 2.5 : 0), y:BATTLE_Y[p.n][p.k], k:p.k, n:p.n}; }
+/* v0.11.1 — celular EM PÉ: inimigos em cima, heróis embaixo (linhas viram faixas horizontais) */
+const RETRATO_Y = {hero:{frente:64, meio:79, tras:94}, enemy:{frente:45, meio:31, tras:17}};
+const RETRATO_X = {1:[50], 2:[31, 69], 3:[16, 50, 84]};
+function posTela(u, retrato){
+  if (!retrato) return {x:u.side === 'hero' ? u.px : 100 - u.px, y:u.py};
+  const n = u.pn || 1, k = Math.min(u.pk || 0, n - 1), x = RETRATO_X[n][k];
+  return {x:u.side === 'enemy' ? 100 - x : x, y:RETRATO_Y[u.side][u.row] + (n === 3 && k === 1 ? 2 : 0)};
+}
 function applyFormBonus(s, row){
   curForm().bonus.forEach(b => {
     if (b.row !== 'all' && b.row !== row) return;
@@ -121,13 +129,14 @@ function buildHeroes(o = {}){
     if (mods.classe && c.cls === mods.classe){ s.atk = Math.round(s.atk * 1.25); s.hp = Math.round(s.hp * 1.25); }
     if (mods.atkHerois) s.atk = Math.round(s.atk * mods.atkHerois);
     const regen = bon.agua ? bon.agua.b.regen * bon.agua.f : 0;
-    const u = mkUnit('hero', pos, s, {cid, name:c.n, elem:c.el, cls:c.cls, kind:CLASS_MOD[c.cls].kind, regen, energy:20, row:bp.row, px:bp.x, py:bp.y});
+    const u = mkUnit('hero', pos, s, {cid, name:c.n, elem:c.el, cls:c.cls, kind:CLASS_MOD[c.cls].kind, regen, energy:20, row:bp.row, px:bp.x, py:bp.y, pk:bp.k, pn:bp.n});
+    if (typeof aplicarHabilidades === 'function') aplicarHabilidades(u, cid);   /* v0.11.1: passivas e ativa liberadas pelo nível/estrelas */
     if (o.hp && o.hp[cid] != null) u.hp = Math.max(1, Math.round(u.maxHp * o.hp[cid]));   /* vida que passa de uma luta para a outra */
     list.push(u);
   });
   return list;
 }
-function buildEnemies(w){ return w.map(e => { const bp = battlePos(ENEMY_SLOTS, e.pos); return mkUnit('enemy', e.pos, e, {key:e.key, name:e.name, elem:e.elem, kind:e.kind, boss:e.boss, energy:10, row:bp.row, px:bp.x, py:bp.y, nivel:e.nivel, mec:e.mec, pool:e.pool}); }); }
+function buildEnemies(w){ return w.map(e => { const bp = battlePos(ENEMY_SLOTS, e.pos); return mkUnit('enemy', e.pos, e, {key:e.key, name:e.name, elem:e.elem, kind:e.kind, boss:e.boss, energy:10, row:bp.row, px:bp.x, py:bp.y, pk:bp.k, pn:bp.n, nivel:e.nivel, mec:e.mec, pool:e.pool}); }); }
 
 /* ---------- utilidades de combate ---------- */
 const has = (u, k) => u.status.some(s => s.t === k);
@@ -151,7 +160,7 @@ function backTarget(list){
   return list[0];
 }
 const lowest = list => { const t = list.find(x => has(x,'provocar')); return t || [...list].sort((a,b) => a.hp/a.maxHp - b.hp/b.maxHp)[0]; };
-function gainE(b, u, n){ if (!u.alive) return; u.energy = Math.min(100, u.energy + n); refresh(b, u); }
+function gainE(b, u, n){ if (!u.alive) return; u.energy = Math.min(100, u.energy + n * (u.ganhoE || 1)); refresh(b, u); }
 
 function sleep(b, ms){
   if (b.cancel) throw 'cancel';
@@ -198,7 +207,7 @@ function calcDmg(src, tgt, mult, forceCrit, b){
 }
 function damage(b, tgt, amount, o = {}){
   if (!tgt.alive) return 0;
-  let d = amount;
+  let d = tgt.reduz ? Math.max(1, Math.round(amount * (1 - tgt.reduz))) : amount;   /* Pele de Bronze (passiva do tanque) */
   if (tgt.shield > 0){ const a = Math.min(tgt.shield, d); tgt.shield -= a; d -= a; if (a > 0 && !b.fast) fxNum(b, tgt, '-' + fmt(a), 'shieldn'); }
   const real = Math.max(0, Math.min(d, tgt.hp));   /* sem contar o excesso (pontuação dos Titãs) */
   tgt.hp -= d;
@@ -228,7 +237,7 @@ function healUnit(b, tgt, amount){
 }
 function applyStatus(b, src, tgt, chance){
   const k = EL_STATUS[src.elem], st = STATUS[k];
-  let ch = chance * (st.ctrl ? .45 : 1);
+  let ch = chance * (st.ctrl ? .45 : 1) * (src.statusMult || 1);
   if (st.ctrl && tgt.boss) ch *= .3;
   if (Math.random() > ch) return;
   const n = st.ctrl ? 1 : 2;
@@ -255,7 +264,10 @@ async function takeTurn(b, u){
   try {
     if (!u.alive){ await sleep(b, 300); return; }
     if (skip){ if (!b.fast) fxNum(b, u, STATUS[skip].n + '!', 'st', ELEM[STATUS[skip].el].c); await sleep(b, 500); return; }
-    await normalAction(b, u);
+    /* habilidade ativa (Nv 30): sozinha no AUTO; no manual, quando o jogador a deixou "armada" */
+    if (u.ativa && u.cdAtiva > 0) u.cdAtiva--;
+    if (u.ativa && u.cdAtiva <= 0 && (b.auto || b.fast || u.ativaArmada)){ u.ativaArmada = false; u.cdAtiva = u.ativa.ef.cd; refresh(b, u); await usarAtiva(b, u); }
+    else await normalAction(b, u);
     if (u.alive && u.energy >= 100 && foesOf(b,u).length && (u.side === 'enemy' || b.auto)) await special(b, u);
   } finally { if (!b.fast && u.dom) u.dom.classList.remove('acting'); }
 }
@@ -265,7 +277,7 @@ async function normalAction(b, u){
   if (u.kind === 'heal'){
     const hurt = alliesOf(b, u).filter(a => a.hp / a.maxHp < .75).sort((x,y) => x.hp/x.maxHp - y.hp/y.maxHp);
     if (hurt.length){
-      await shoot(b, u, hurt[0], 'heal', () => healUnit(b, hurt[0], eff(u,'atk') * 1.6));
+      await shoot(b, u, hurt[0], 'heal', () => healUnit(b, hurt[0], eff(u,'atk') * 1.6 * (u.curaMult || 1)));
       gainE(b, u, 22); return;
     }
   }
@@ -279,6 +291,29 @@ async function normalAction(b, u){
   gainE(b, u, 22);
 }
 
+/* habilidade ativa da classe (js/core/habilidades.js) */
+async function usarAtiva(b, u){
+  const foes = foesOf(b, u), allies = alliesOf(b, u); if (!foes.length) return;
+  const ec = ELEM[u.elem].c;
+  if (!b.fast) fxNum(b, u, u.ativa.n, 'st hab-nome', ec);
+  switch (u.cls){
+    case 'tanque': {
+      const ex = u.status.find(s => s.t === 'provocar'); if (ex) ex.n = Math.max(ex.n, 2); else u.status.push({t:'provocar', n:2});
+      u.shield += Math.round(u.maxHp * .15);
+      if (!b.fast){ if (u.sp) u.sp.acao('habilidade'); fxBurst(b, center(b, u), '#7fd3ff', 130); som('escudo'); }
+      refresh(b, u); await sleep(b, 550); if (u.sp) u.sp.acao('idle'); break; }
+    case 'guerreiro': { const t = frontTarget(foes); await lunge(b, u, t, () => hit(b, u, t, 1.8, .6), true); break; }
+    case 'assassino': { const t = [...foes].sort((x, y) => x.hp - y.hp)[0]; await lunge(b, u, t, () => hit(b, u, t, 1.6, .4, true), true, true); break; }
+    case 'arqueiro': { const ts = [...foes].sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp).slice(0, 2); await volley(b, u, ts, 'arrow', t => hit(b, u, t, 1.3, .3)); break; }
+    case 'mago': {
+      if (!b.fast){ if (u.sp) u.sp.acao('habilidade'); fxWave(b, 'enemy', ec); som('magia'); }
+      await sleep(b, 320); foes.forEach(t => { if (!b.fast) fxBurst(b, center(b, t), ec, 110); hit(b, u, t, .7, .45); }); await sleep(b, 380); if (u.sp) u.sp.acao('idle'); break; }
+    case 'curandeiro': {
+      if (!b.fast){ if (u.sp) u.sp.acao('habilidade'); fxWave(b, 'hero', '#9cf0a8'); }
+      await sleep(b, 260); allies.forEach(a => healUnit(b, a, eff(u, 'atk') * .9 * (u.curaMult || 1))); await sleep(b, 380); if (u.sp) u.sp.acao('idle'); break; }
+  }
+  gainE(b, u, 15);
+}
 /* a potência do especial cresce com as estrelas (u.hab) */
 async function special(b, u){ u.emEspecial = u.side === 'hero'; try { await specialCore(b, u); } finally { u.emEspecial = false; } }
 async function specialCore(b, u){
@@ -336,7 +371,7 @@ async function specialCore(b, u){
     case 'curandeiro':
       if (!b.fast) fxWave(b, 'hero', '#9cf0a8');
       await sleep(b, 300);
-      allies.forEach(a => { a.status = a.status.filter(s => STATUS[s.t].buff); healUnit(b, a, eff(u,'atk') * 1.9); });
+      allies.forEach(a => { a.status = a.status.filter(s => STATUS[s.t].buff); healUnit(b, a, eff(u,'atk') * 1.9 * (u.curaMult || 1)); });
       await sleep(b, 450); break;
   }
 }

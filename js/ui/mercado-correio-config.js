@@ -1,7 +1,14 @@
 /* ---------------- MERCADO / EVENTOS / CORREIO / CONFIG ---------------- */
+/* v0.11.1: dracma e diamante pintados também na barra de recursos do topo */
+(function trocarIconesHud(){
+  const r = document.querySelectorAll('.resources .res');
+  [['gold', 0], ['gems', 1]].forEach(([k, i]) => { const ic = r[i] && r[i].querySelector('svg.ico'); const h = iconeItem(k, ''); if (ic && h.startsWith('<img')) ic.outerHTML = h.replace('class="mat-ic"', 'class="ico ico-pint"'); });
+})();
 const SHOP = CONFIG.mercado;
 function render_mercado(){
-  $('b-mercado').innerHTML = `<div class="note">Valores ilustrativos. Monetização (VIP, passe, pacotes) ainda em estudo.</div><div class="shop">${SHOP.map(([n,k,p,cur], i) => `<div class="inv"><div class="ic">${cur === 'gold' ? '🏺' : '💎'}</div><b>${n}</b><br><button class="btn ${cur === 'gold' ? 'gold' : ''}" onclick="buy(${i})">${fmt(p)} ${cur === 'gold' ? 'dracmas' : '💎'}</button></div>`).join('')}</div>`;
+  /* v0.11.1: a arte mostra o PRODUTO (não a moeda); a moeda fica junto do preço */
+  const moeda = cur => iconeItem(cur === 'gold' ? 'gold' : 'gems', cur === 'gold' ? '🪙' : '💎', 'preco-ic');
+  $('b-mercado').innerHTML = `<div class="note">Valores ilustrativos. Monetização (VIP, passe, pacotes) ainda em estudo.</div><div class="shop">${SHOP.map(([n,k,p,cur], i) => `<div class="inv"><div class="ic">${MATERIAIS[k] ? iconeMaterial(k).replace('mat-ic', 'inv-ic') : iconeItem(k, cur === 'gold' ? '🏺' : '💎', 'inv-ic')}</div><b>${n}</b><br><button class="btn ${cur === 'gold' ? 'gold' : ''}" onclick="buy(${i})">${moeda(cur)} ${fmt(p)}</button></div>`).join('')}</div>`;
 }
 function buy(i){ const [n,k,p,cur] = SHOP[i]; if (S[cur] < p){ toast('Recursos insuficientes'); return; } S[cur] -= p; const q = {pocao:5, minerio:20, essencia:5, pergaminho:3}[k] || 1; S.inv[k] += q; save(); renderHud(); toast('Comprado: ' + n); }
 function render_eventos(){ $('b-eventos').innerHTML = `
@@ -9,7 +16,7 @@ function render_eventos(){ $('b-eventos').innerHTML = `
   <div class="evt" style="background:linear-gradient(120deg,#13294b,#3b145a)"><div class="evt-art">${heroSVG(C('hades'))}</div><h4>Destaque: Hades, Senhor do Submundo</h4><p>Personagem Mítico da categoria Lendária. Experimente o Julgamento do Submundo no Percurso 3D.</p><br><button class="btn gold" onclick="openScreen('gacha')">Ir ao Oráculo</button></div>
   <div class="evt" style="background:linear-gradient(120deg,#5a1010,#1a0606)"><h4>Forja do Tártaro</h4><p>Masmorra temporária com chance de equipamentos <b style="color:#f87171">Primevos</b>.</p></div>`; }
 function render_correio(){ $('b-correio').innerHTML = S.mail.map(m => `<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read ? '#777' : '#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-  <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small>🎁 ${m.gems} diamantes</small>` : ''}${m.gold ? `<small>🎁 ${fmt(m.gold)} dracmas</small>` : ''}</div>
+  <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small class="mail-rw">${iconeItem('gems', '💎', 'preco-ic')} ${m.gems} diamantes</small>` : ''}${m.gold ? `<small class="mail-rw">${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(m.gold)} dracmas</small>` : ''}</div>
   ${m.read ? '<span style="color:var(--txt-dim);font-size:12px">Coletado</span>' : `<button class="btn gold" onclick="readMail(${m.id})">Coletar</button>`}</div>`).join(''); }
 function collectMail(id){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) S.gems += m.gems; if (m.gold) S.gold += m.gold; save(); som(m.gems ? 'diamante' : 'moeda'); return true; }
 function readMail(id){ if (collectMail(id)){ renderHud(); render_correio(); } }

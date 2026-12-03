@@ -9,7 +9,7 @@ let atSel = null, atUltimaArte = null, atRelogio = 0;
 const atEsc = {equipe:{dif:null}, forja:{linha:0, fase:null}, ascensao:{cat:0, dif:null}, fendas:{dif:null}, guardioes:{etapa:null, equipe:null}, titas:{}};
 const ROTULO_REC = {cartas:['🃏', 'Cartas'], gold:['🪙', 'Dracmas'], gems:['💎', 'Diamantes'], equip:['🛡', 'Equipamentos'], bau_eq:['🎁', 'Baús de equip.'], bau_rec:['🧧', 'Baús raros'], pocao:['🧪', 'Consumíveis'],
   fragAleat:['🧩', 'Fragmentos'], bilhetePers:['🎟', 'Bilhetes'], bilheteCarta:['🃏', 'Bilhetes de carta'], cosmetico:['🏅', 'Molduras e títulos']};
-const recIcone = k => MATERIAIS[k] ? `<span class="at-rec" title="${MATERIAIS[k].n}" onclick="ondeObter('${k}')">${iconeMaterial(k)}</span>` : `<span class="at-rec" title="${(ROTULO_REC[k] || ['', k])[1]}">${(ROTULO_REC[k] || ['•'])[0]}</span>`;
+const recIcone = k => MATERIAIS[k] ? `<span class="at-rec" title="${MATERIAIS[k].n}" onclick="ondeObter('${k}')">${iconeMaterial(k)}</span>` : `<span class="at-rec" title="${(ROTULO_REC[k] || ['', k])[1]}">${iconeItem(k, (ROTULO_REC[k] || ['•'])[0])}</span>`;
 const arteAtiv = id => { const k = ATIV.modos[id].arte; return typeof ASSETS_IMG === 'object' && ASSETS_IMG[k] ? ASSETS_IMG[k] : null; };
 
 /* ---------- abrir ---------- */
@@ -84,8 +84,8 @@ function palcoAtividade(id){
     <div class="at-acoes"><button class="btn" onclick="regrasAtividade('${id}')">📜 Regras e recompensas</button></div></div>`;
   const U = UI_ATIV[id], t = tentativasMax(id);
   const corpo = U.corpo();   /* primeiro o corpo: ele fixa a dificuldade/etapa escolhida que as ações usam */
-  const jogo = typeof MINIJOGOS === 'object' && MINIJOGOS[id] ? MINIJOGOS[id].n : id === 'fendas' ? 'Expedição com bênçãos' : 'Batalha por turnos';
-  const chips = [`<span class="at-chip jogo" title="Jogabilidade deste modo">◈ <b>${jogo}</b></span>`, t && id !== 'forja' ? `<span class="at-chip">⚔ Tentativas <b>${tentativasRestantes(id)}/${t}</b></span>` : '',
+  const jogo = typeof MINIJOGOS === 'object' && MINIJOGOS[id] && !CONFIG.dev.minijogosDesligados ? MINIJOGOS[id].n : id === 'fendas' ? 'Expedição com bênçãos' : '';
+  const chips = [jogo ? `<span class="at-chip jogo" title="Jogabilidade deste modo">◈ <b>${jogo}</b></span>` : '', t && id !== 'forja' ?`<span class="at-chip">⚔ Tentativas <b>${tentativasRestantes(id)}/${t}</b></span>` : '',
     `<span class="at-chip" id="atReinicio">${textoReinicio(M.reset)}</span>`, ...(U.chips ? U.chips() : [])].filter(Boolean).join('');
   const ac = U.acoes ? U.acoes() : [];
   return `<div class="at-card">

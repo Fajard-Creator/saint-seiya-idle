@@ -75,7 +75,7 @@ function render_detalhe(){
      ${maxed ? `<button class="btn" disabled>Nível máximo</button>` : cap ? `<button class="btn red" onclick="breakCap()">Romper limite Nv ${o.lvl} · ${textoCusto(custoRomper(o))}</button>` :
      `<div class="row" style="justify-content:center"><button class="btn gold" ${S.gold < cost ? 'disabled' : ''} onclick="levelUp()">Evoluir · ${fmt(cost)} dracmas</button><button class="btn" onclick="usarPergaminhoUI()" title="Sobe 1 nível sem dracmas">📜 Pergaminho (${S.inv.pergaminho || 0})</button></div>`}
    </div>
-   <div class="det-direita">${abasDetalhe(cid)}<div class="det-cols">${detAba === 'cartas' ? htmlAbaCartas(cid) : detAba === 'estrelas' ? htmlAbaEstrelas(cid) : detAba === 'armadura' && temArmaduraExclusiva(cid) ? htmlAbaArmadura(cid) : `
+   <div class="det-direita">${abasDetalhe(cid)}<div class="det-cols">${detAba === 'habilidades' ? htmlAbaHabilidades(cid) : detAba === 'cartas' ? htmlAbaCartas(cid) : detAba === 'estrelas' ? htmlAbaEstrelas(cid) : detAba === 'armadura' && temArmaduraExclusiva(cid) ? htmlAbaArmadura(cid) : `
    <div class="d-col">
      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b class="serif">Equipamentos</b>
        <div class="row"><button class="btn" onclick="autoEquip()">⚡ Melhor equipamento</button><button class="btn" onclick="unequipAll()">Remover tudo</button></div></div>

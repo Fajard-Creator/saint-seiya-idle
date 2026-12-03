@@ -11,7 +11,17 @@ $root = Split-Path $PSScriptRoot
 $itens = @(
   @{ k = 'vfx/hades-selo-julgamento'; src = 'assets\gerados\vfx\hades-selo-julgamento.png'; w = 512; h = 512 },
   @{ k = 'vfx/hades-impacto';         src = 'assets\gerados\vfx\hades-impacto.png';         w = 256; h = 256 },
-  @{ k = 'vfx/hades-corte';           src = 'assets\gerados\vfx\hades-corte.png';           w = 512; h = 128; faixa = @(.43, .59) }   # a faixa do corte ocupa ~46-56% da altura da imagem gerada
+  @{ k = 'vfx/hades-corte';           src = 'assets\gerados\vfx\hades-corte.png';           w = 512; h = 128; faixa = @(.43, .59) },   # a faixa do corte ocupa ~46-56% da altura da imagem gerada
+  # v0.11.1: agua pintada (Poseidon e herois de agua) e efeitos neutros (brancos) tingidos por elemento no jogo
+  @{ k = 'vfx/agua-corte';      src = 'assets\gerados\vfx\agua-corte.png';      w = 768; h = 512 },
+  @{ k = 'vfx/agua-impacto';    src = 'assets\gerados\vfx\agua-impacto.png';    w = 512; h = 512 },
+  @{ k = 'vfx/agua-onda';       src = 'assets\gerados\vfx\agua-onda.png';       w = 768; h = 410; faixa = @(.2, 1) },
+  @{ k = 'vfx/agua-mare';       src = 'assets\gerados\vfx\agua-mare.png';       w = 1024; h = 683 },
+  @{ k = 'vfx/agua-redemoinho'; src = 'assets\gerados\vfx\agua-redemoinho.png'; w = 512; h = 512 },
+  @{ k = 'vfx/neutro-flecha';   src = 'assets\gerados\vfx\neutro-flecha.png';   w = 768; h = 102; faixa = @(.4, .6) },
+  @{ k = 'vfx/neutro-explosao'; src = 'assets\gerados\vfx\neutro-explosao.png'; w = 512; h = 512 },
+  @{ k = 'vfx/neutro-escudo';   src = 'assets\gerados\vfx\neutro-escudo.png';   w = 512; h = 512 },
+  @{ k = 'vfx/neutro-cura';     src = 'assets\gerados\vfx\neutro-cura.png';     w = 512; h = 512 }
 )
 $jpg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 $ep = New-Object Drawing.Imaging.EncoderParameters 1
@@ -45,8 +55,11 @@ foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\atividades') -Fil
 # v0.11: fundos pintados do lobby (um por fase da historia), direto da imagem gerada
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\lobby') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
   $webp += @{ k = 'lobby/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\lobby\$($b.Name)"; q = 0.82; w = 1600 } }
+# v0.11.1: arenas de batalha (uma por modo e por capitulo), direto da imagem gerada
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\arenas') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'arenas/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\arenas\$($b.Name)"; q = 0.74; w = 1280 } }   # leve: o arquivo unico tem limite de 16 MB
 foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\icones') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
-  $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 96 } }
+  $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 128 } }   # 128: nitido no celular (tela 2x)
 foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria') {
   $dir = Join-Path $root "assets\gerados\$pasta"; if (-not (Test-Path $dir)) { continue }
   Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {

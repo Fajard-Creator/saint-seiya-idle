@@ -112,8 +112,15 @@ const ENEMIES = {
     look:{cls:'mago',el:'natureza',hair:'#2e5a2a',skin:'#7f9a7a',corrupted:true,r:'comum'}},
   hidra:{n:'Hidra de Lerna',el:'agua',kind:'melee',hp:5.2,atk:1.45,def:1.25,spd:86,boss:true,
     look:{cls:'tanque',el:'agua',hair:'#1a2a4a',skin:'#4a5a8a',corrupted:true,r:'comum'}},
+  /* v0.11.1: mais variedade (arte pintada pelo Astra; valores provisórios) */
+  lobo:{n:'Lobo do Érebo',el:'sombra',kind:'flyer',hp:.9,atk:1.15,def:.85,spd:120,
+    look:{cls:'assassino',el:'sombra',hair:'#111',skin:'#3a3440',corrupted:true,r:'comum'}},
+  automato:{n:'Autômato de Bronze',el:'metal',kind:'melee',hp:1.4,atk:.9,def:1.5,spd:80,
+    look:{cls:'tanque',el:'metal',hair:'#4a3a22',skin:'#a07a40',corrupted:true,r:'comum'}},
+  quimera:{n:'Quimera',el:'fogo',kind:'melee',hp:4.6,atk:1.7,def:1.15,spd:96,boss:true,
+    look:{cls:'guerreiro',el:'fogo',hair:'#5a3a12',skin:'#9a6a32',corrupted:true,r:'comum'}},
 };
 const ENEMY_POOLS = {
-  1:['esqueleto','satiro','harpia','hoplita','esqueleto'],
-  2:['harpia','sacerdote','lamina','hoplita','satiro'],
+  1:['esqueleto','satiro','harpia','hoplita','lobo'],
+  2:['harpia','sacerdote','lamina','hoplita','satiro','automato','lobo'],
 };

@@ -7,9 +7,13 @@ function openBattle(o){
   BT = b;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   const scr = $('s-batalha'); scr.classList.add('on');
-  scr.classList.toggle('afk', o.mode === 'afk');
-  const bg = $('bfBg'), arte = o.fundo && typeof ASSETS_IMG === 'object' && ASSETS_IMG[o.fundo];
-  bg.className = 'bf-bg ' + (arte ? 'arte' : 'ch' + Math.min(2, o.chapter || 1));   /* atividades: o cenário é a arte do modo */
+  scr.classList.toggle('afk', o.mode === 'afk'); scr.classList.toggle('retrato', telaRetrato());
+  /* v0.11.1: arena pintada própria (chão contínuo onde as duas equipes ficam de pé): por modo da Central
+     (arenas/<modo>) ou por capítulo da história (arenas/historia1|2). Sem ela: arte do modo ou o cenário em CSS. */
+  const A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {}, modo = o.fundo && o.fundo.startsWith('atividades/') ? o.fundo.slice(11) : null;
+  const arena = modo ? A['arenas/' + modo] : !o.fundo ? A['arenas/historia' + Math.min(2, Math.max(1, o.chapter || 1))] : null;
+  const bg = $('bfBg'), arte = arena || (o.fundo && A[o.fundo]);
+  bg.className = 'bf-bg ' + (arena ? 'arte arena' : arte ? 'arte' : 'ch' + Math.min(2, o.chapter || 1));
   bg.style.backgroundImage = arte ? `url(${arte})` : '';
   $('bTitle').innerHTML = o.title;
   $('bBonus').innerHTML = `<span class="bon">⛨ ${curForm().n}</span>` + (bonusText(teamBonus(o.equipe || S.team)) || '<span class="bon">Sem bônus elemental</span>')
@@ -32,17 +36,26 @@ function closeBattle(){
   if (BT){ BT.cancel = true; BT = null; }
   $('s-batalha').classList.remove('on');
 }
-function zOf(u){ return Math.round(u.py); }
+/* v0.11.1: celular em pé muda o arranjo (inimigos em cima, heróis embaixo); girar o aparelho reorganiza na hora */
+const telaRetrato = () => innerHeight > innerWidth * 1.08;
+function zOf(u){ return Math.round(posTela(u, telaRetrato()).y); }
+function arrumarCampo(){
+  const scr = $('s-batalha'), r = telaRetrato();
+  scr.classList.toggle('retrato', r);
+  if (!BT) return;
+  [...BT.heroes, ...BT.enemies].forEach(u => { if (!u.dom) return; const p = posTela(u, r); u.dom.style.left = p.x + '%'; u.dom.style.top = p.y + '%'; u.dom.style.zIndex = zOf(u); });
+}
+addEventListener('resize', () => { if ($('s-batalha') && $('s-batalha').classList.contains('on')) arrumarCampo(); });
 function unitHTML(u){
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   return `<div class="u-plat"></div><div class="u-body">${sp ? `<canvas class="sp2d" data-sp="${sp}"></canvas>` : unitSVG(u)}</div>
     <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
 }
 function placeUnit(b, u){
-  const x = u.side === 'hero' ? u.px : 100 - u.px;
+  const p = posTela(u, telaRetrato());
   const d = document.createElement('div');
   d.className = `unit side-${u.side}${u.boss ? ' boss' : ''}`;
-  d.style.left = x + '%'; d.style.top = u.py + '%'; d.style.zIndex = zOf(u);
+  d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.zIndex = zOf(u);
   d.style.setProperty('--ec', ELEM[u.elem].c);
   d.innerHTML = unitHTML(u);
   u.dom = d; u.bd = d.querySelector('.u-body');
@@ -63,6 +76,7 @@ function placeUnit(b, u){
     }
     u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda});
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
+    if (u.side === 'hero'){ const e = u.elem; [VFX_ELEM.corte(e), VFX_ELEM.impacto(e)].forEach(k => vfxSrc(k[0], k[1])); }
   }
   refresh(b, u);
   return d;
@@ -83,7 +97,14 @@ function buildCards(b){
   [...b.heroes].sort((x,y) => ro[x.row] - ro[y.row] || x.pos - y.pos).forEach(u => {
     const c = document.createElement('button');
     c.className = 'bcard'; c.style.setProperty('--ec', ELEM[u.elem].c);
-    c.innerHTML = `<div class="bc-face">${unitSVG(u, true)}</div><div class="bc-info"><b>${u.name}</b><div class="bc-hp"><i></i></div><div class="bc-en"><i></i></div><small>${heroSkill(u.cid)}</small></div>`;
+    /* v0.11.1: barra de habilidades (passivas acesas quando liberadas; a ativa mostra a recarga e pode ser "armada") */
+    const barra = (u.habs || []).filter(h => !['basico', 'especial'].includes(h.id)).map(h =>
+      `<i class="bh bh-${h.id} ${h.livre ? 'on' : 'off'}" title="${h.tipo} · ${h.n}${h.livre ? ' — ' + h.d : ' (libera em ' + h.req + ')'}"${h.id === 'ativa' && h.livre ? ' data-ativa="1"' : ''}>${habIcone(h, u.cid, 13)}${h.id === 'ativa' ? '<b></b>' : ''}</i>`).join('');
+    c.innerHTML = `<div class="bc-face">${unitSVG(u, true)}</div><div class="bc-info"><b>${u.name}</b><div class="bc-hp"><i></i></div><div class="bc-en"><i></i></div><small>${heroSkill(u.cid)}</small>${barra ? `<div class="bc-habs">${barra}</div>` : ''}</div>`;
+    /* no celular não há "passar o mouse": tocar numa passiva mostra o que ela faz */
+    c.querySelectorAll('.bh:not([data-ativa])').forEach((el, i) => { el.onclick = ev => { ev.stopPropagation(); el.title && toast(el.title); }; });
+    const ativaEl = c.querySelector('[data-ativa]');
+    if (ativaEl) ativaEl.onclick = ev => { ev.stopPropagation(); if (b.over || !u.alive || u.cdAtiva > 0) return; u.ativaArmada = !u.ativaArmada; refresh(b, u); if (u.ativaArmada) toast(`${u.name}: ${u.ativa.n} no próximo turno`); };
     c.onclick = () => {
       if (!b.over && u.alive && u.energy >= 100 && !b.queue.includes(u)){ b.queue.push(u); c.classList.add('queued'); }
     };
@@ -106,6 +127,8 @@ function refresh(b, u){
     u.card.classList.toggle('ready', u.alive && u.energy >= 100);
     u.card.classList.toggle('dead', !u.alive);
     if (u.energy < 100) u.card.classList.remove('queued');
+    const at = u.ativa && u.card.querySelector('.bh-ativa');
+    if (at){ const cd = Math.max(0, u.cdAtiva || 0); at.classList.toggle('pronta', cd <= 0 && u.alive); at.classList.toggle('armada', !!u.ativaArmada); at.querySelector('b').textContent = cd > 0 ? cd : ''; }
   }
 }
 function renderTurnbar(b){
@@ -146,7 +169,7 @@ async function lunge(b, u, t, onHit, big, blink){
   if (sp) sp.acao('impacto');
   som(sp ? 'corte' : 'impacto'); if (big) som('pesado');
   onHit();
-  if (!(sp && fxCorteArte(b, t, big))) fxSlash(b, t, ELEM[u.elem].c, big);
+  if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
   await sleep(b, big ? 320 : 200);
   if (sp) sp.acao('idle');
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
@@ -227,27 +250,65 @@ function vfxAlfa(k){
   im.src = ASSETS_IMG[k];
   return null;
 }
+/* versão colorida de um efeito pintado (v0.11.1): o núcleo claro fica branco e o resto assume a cor do
+   elemento. Os efeitos "neutro-*" foram pintados em branco/prata justamente para isso. */
+function vfxTinto(k, cor){
+  const id = k + '|' + cor;
+  if (VFX_ALFA[id] !== undefined || typeof ASSETS_IMG !== 'object' || !ASSETS_IMG[k]) return VFX_ALFA[id] || null;
+  VFX_ALFA[id] = null;
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(cor || '');
+  const [cr, cg, cb] = m ? [1, 2, 3].map(i => { const v = parseInt(m[i], 16); return v + (255 - v) * .2; }) : [255, 255, 255];   /* um pouco mais claro: cores escuras (sombra, terra) somem no fundo */
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'), esc = Math.min(1, 768 / Math.max(im.width, im.height));
+      c.width = Math.round(im.width * esc); c.height = Math.round(im.height * esc);
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4){
+        const a = Math.max(p[i], p[i + 1], p[i + 2]);
+        if (a < 8){ p[i + 3] = 0; continue; }
+        const v = a / 255, w = v < .82 ? 0 : Math.min(1, (v - .82) / .18) ** 2;   /* só o miolo mais claro clareia até o branco */
+        p[i] = cr + (255 - cr) * w; p[i + 1] = cg + (255 - cg) * w; p[i + 2] = cb + (255 - cb) * w; p[i + 3] = Math.min(255, a * 1.15);
+      }
+      g.putImageData(d, 0, 0);
+      VFX_ALFA[id] = c.toDataURL('image/png');
+    } catch (e){ VFX_ALFA[id] = undefined; }
+  };
+  im.src = ASSETS_IMG[k];
+  return null;
+}
+/* efeitos pintados por elemento: água tem arte própria; os demais usam o corte/impacto tingidos */
+const VFX_ELEM = {
+  corte:el => el === 'agua' && ASSETS_IMG['vfx/agua-corte'] ? ['vfx/agua-corte'] : ['vfx/hades-corte', el === 'sombra' ? null : ELEM[el] && ELEM[el].c],
+  impacto:el => el === 'agua' && ASSETS_IMG['vfx/agua-impacto'] ? ['vfx/agua-impacto'] : ['vfx/hades-impacto', el === 'sombra' ? null : ELEM[el] && ELEM[el].c],
+};
+const vfxSrc = (k, cor) => cor ? vfxTinto(k, cor) : vfxAlfa(k);
 function fxArte(b, k, z, w, h, kf, ms){
-  const src = vfxAlfa(k);
+  const src = Array.isArray(k) ? vfxSrc(k[0], k[1]) : vfxAlfa(k);
   if (!src) return null;   /* ainda convertendo (só na primeira vez): o efeito antigo cobre */
   const s = fxEl('arte', z.x, z.y, `<img src="${src}" alt="">`);
   s.style.width = w + 'px'; s.style.height = h + 'px';
   anim(b, s, kf, ms, 'ease-out').finished.then(() => s.remove());
   return s;
 }
-function fxCorteArte(b, t, big){
-  const z = center(b, t), w = z.w * (big ? 3.2 : 2.3), r = -18 + Math.random() * 22;
-  const ok = !!fxArte(b, 'vfx/hades-corte', z, w, w / 4,
-    [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(.25)`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.05)`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.2)`, opacity:0}], 360);
-  fxArte(b, 'vfx/hades-impacto', z, z.w * (big ? 1.9 : 1.3), z.w * (big ? 1.9 : 1.3),
-    [{transform:`translate(-50%,-50%) rotate(${Math.random() * 360}deg) scale(.4)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 300);
+/* proporção (altura/largura) de cada efeito embutido, já recortado pelo embutir-assets.ps1 */
+const VFX_PROP = {'vfx/hades-corte':.25, 'vfx/agua-corte':.667, 'vfx/agua-onda':.533, 'vfx/agua-mare':.667, 'vfx/neutro-flecha':.133};
+const vfxProp = k => VFX_PROP[Array.isArray(k) ? k[0] : k] || 1;
+function fxCorteArte(b, t, big, el = 'sombra'){
+  const z = center(b, t), kc = VFX_ELEM.corte(el), ki = VFX_ELEM.impacto(el), agua = kc[0] === 'vfx/agua-corte';
+  const w = z.w * (big ? 3.2 : 2.3) * (agua ? .85 : 1), r = (agua ? -8 : -18) + Math.random() * 22;
+  const ok = !!fxArte(b, kc, z, w, w * vfxProp(kc),
+    [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(.25)`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.05)`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.2)`, opacity:0}], agua ? 420 : 360);
+  fxArte(b, ki, z, z.w * (big ? 1.9 : 1.3), z.w * (big ? 1.9 : 1.3),
+    [{transform:`translate(-50%,-50%) rotate(${agua ? Math.random() * 30 - 15 : Math.random() * 360}deg) scale(.4)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], agua ? 420 : 300);
   return ok;
 }
 function fxSelo(b){
   const f = $('field').getBoundingClientRect(), d = Math.min(f.width * .5, f.height * 1.1);
   /* selo deitado no chão: gira no plano (rotate) antes de achatar (scaleY) */
   const T = (s, a) => `translate(-50%,-50%) scale(${s}) scaleY(.4) rotate(${a}deg)`;
-  return fxArte(b, 'vfx/hades-selo-julgamento', {x:f.width * .76, y:f.height * .72}, d, d,
+  return fxArte(b, 'vfx/hades-selo-julgamento', telaRetrato() ? {x:f.width * .5, y:f.height * .36} : {x:f.width * .76, y:f.height * .72}, telaRetrato() ? f.width * .9 : d, telaRetrato() ? f.width * .9 : d,
     [{transform:T(.2, 0), opacity:0}, {transform:T(1, 25), opacity:1, offset:.3}, {transform:T(1.05, 60), opacity:.9, offset:.75}, {transform:T(1.2, 80), opacity:0}], 1300);
 }
 function fxBurst(b, z, color, size){
@@ -269,7 +330,8 @@ function fxDeath(b, u){
 }
 function fxWave(b, side, color){
   const f = $('field').getBoundingClientRect();
-  const w = fxEl('wave', side === 'enemy' ? f.width * .78 : f.width * .22, f.height * .62); w.style.setProperty('--ec', color);
+  const r = telaRetrato(), w = fxEl('wave', r ? f.width * .5 : side === 'enemy' ? f.width * .78 : f.width * .22, r ? f.height * (side === 'enemy' ? .32 : .8) : f.height * .62); w.style.setProperty('--ec', color);
+  if (r){ w.style.width = '90%'; w.style.height = '34%'; }
   anim(b, w, [{transform:'translate(-50%,-50%) scale(.2)', opacity:.9}, {transform:'translate(-50%,-50%) scale(1)', opacity:.8, offset:.5}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 800, 'ease-out').finished.then(() => w.remove());
 }
 function fxQuake(b){ som('pesado');anim(b, $('field'), [0,1,2,3,4,5,6].map(i => ({transform:`translate(${i % 2 ? 8 : -8}px,${i % 3 ? 4 : -4}px)`})).concat([{transform:'none'}]), 500).finished.then(a => a.cancel && a.cancel()); }

@@ -2,7 +2,7 @@
 let detAba = 'equip', cartaSlotSel = 0, cartaSel = null;
 const estrelasHTML = (n, max = ECO.estrelas.teto) => `<span class="estrelas">${Array.from({length:max}, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
 function abasDetalhe(cid){
-  const ab = [['equip', 'Equipamentos', 'equipamentos'], ['cartas', 'Cartas', 'cartas'], ['estrelas', 'Estrelas e evolução', null]];
+  const ab = [['equip', 'Equipamentos', 'equipamentos'], ['habilidades', 'Habilidades', null], ['cartas', 'Cartas', 'cartas'], ['estrelas', 'Estrelas e evolução', null]];
   if (temArmaduraExclusiva(cid)) ab.push(['armadura', 'Armadura exclusiva', 'armadura']);   /* v0.10 (piloto: Hades) */
   return `<div class="tabs det-abas">${ab.map(([k, n, sis]) => { const lib = !sis || sistemaLiberado(cid, sis), d = sis && sistema(sis);
     return `<button class="${detAba === k ? 'on' : ''} ${lib ? '' : 'bloq'}" onclick="detAba='${k}';detAbaPedida=null;render_detalhe()" title="${lib ? '' : 'Requer ' + reqTexto(d.req)}">${lib ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;

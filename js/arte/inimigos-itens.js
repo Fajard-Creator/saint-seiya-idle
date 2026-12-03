@@ -113,6 +113,9 @@ function unitSVG(u, head){
 /* ---------------- ITENS ---------------- */
 function itemSVG(slot, r){
   const col = RAR[r].hex, d = '#24160b', F = `url(#cr-${r === 'mitico' ? 'lendario' : r})`;
+  /* v0.11.1: ícone pintado do tipo de peça (Astra), com um halo discreto da cor da raridade; sem ele, o desenho antigo */
+  const pint = typeof ASSETS_IMG === 'object' && (ASSETS_IMG['icones/eq-' + slot + (r === 'primevo' ? '-primevo' : '')] || ASSETS_IMG['icones/eq-' + slot]);
+  if (pint) return `<svg viewBox="0 0 36 36"><circle cx="18" cy="19" r="15" fill="${col}" opacity="${r === 'comum' ? .06 : .16}"/><image href="${pint}" x="1" y="1" width="34" height="34" preserveAspectRatio="xMidYMid meet"/></svg>`;
   const m = {
     arma:`<path d="M10 27 L13 30 L30 9 L31 5 L27 6Z" fill="url(#m-silver)" stroke="${d}"/><path d="M8 23 l9 9" stroke="${F}" stroke-width="3.4" stroke-linecap="round"/><path d="M6 31 l4-4" stroke="#4a2c14" stroke-width="3"/>`,
     elmo:`<path d="M9 22Q8 6 18 6t9 16l-1 8h-4v-8h-8v8h-4z" fill="${F}" stroke="${d}"/><path d="M10 10Q18-1 29 8" fill="none" stroke="#a3202f" stroke-width="3.6"/><path d="M12 12q3-4 7-4" stroke="#fff" stroke-opacity=".6" fill="none"/>`,

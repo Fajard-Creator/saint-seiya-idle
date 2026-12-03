@@ -43,7 +43,10 @@ const SOM = (() => {
     const revOut = ac.createGain(); revOut.gain.value = .9; rev.connect(revOut); revOut.connect(comp);
     const eco = ac.createGain(); eco.gain.value = volume() * .32; eco.connect(rev);          /* envio dos efeitos */
     const musEco = ac.createGain(); musEco.gain.value = .55; mus.connect(musEco); musEco.connect(rev);   /* envio da música */
-    return {ac, sfx, eco, mus, rev, ruido:n};
+    /* ruído marrom (grave, "rugido"): fogo, terremoto, explosões, maré */
+    const m = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), md = m.getChannelData(0); let b = 0;
+    for (let i = 0; i < md.length; i++){ b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; md[i] = b * 3.5; }
+    return {ac, sfx, eco, mus, rev, ruido:n, marrom:m};
   }
   function iniciar(){
     if (G) return G.ac;
@@ -142,27 +145,80 @@ const SOM = (() => {
     ruidoEm(t, d, tt - t + .2, {f:1300, q:.9, vol:v * .12, ataque:.3});   /* sopro de ar */
   }
   const sino = (t, d, f, v = .05) => metalEm(t, d, f, 4.5, [1, 2.0, 2.76, 4.07, 5.4], v);
+  /* v0.11.1 — texturas "de verdade" em vez de bipes:
+     bolhas: modelo físico simples (seno que sobe de afinação enquanto morre) — é o som real de bolhas na água */
+  function bolhas(t, d, n, dur, fmin = 300, fmax = 1400, v = .05){
+    for (let i = 0; i < n; i++){
+      const t0 = t + Math.random() * dur, f = fmin * Math.pow(fmax / fmin, Math.random()), vida = .02 + Math.random() * .05 * Math.min(2, 600 / f);
+      const o = osc('sine', f), g = G.ac.createGain();
+      o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * (1.5 + Math.random() * .9), t0 + vida);
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v * (.35 + Math.random() * .65), t0 + .003); g.gain.exponentialRampToValueAtTime(.0001, t0 + vida);
+      o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + vida + .02);
+    }
+  }
+  /* estalos de poucos ms espalhados no tempo: fogo crepitando, cascalho, gelo rachando, folhas */
+  function estalos(t, d, n, dur, o = {}){
+    for (let i = 0; i < n; i++){
+      const t0 = t + Math.pow(Math.random(), o.curva || 1) * dur, L = (o.ms || 6) / 1000 * (.5 + Math.random());
+      const src = G.ac.createBufferSource(), fl = filtro(o.filtro || 'highpass', (o.f || 2000) * (.7 + Math.random() * .6), o.q || .7), g = G.ac.createGain();
+      src.buffer = G.ruido;
+      g.gain.setValueAtTime((o.vol || .1) * (.3 + Math.random() * .7), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + L);
+      src.connect(fl); fl.connect(g); g.connect(d); src.start(t0, Math.random() * 1.5); src.stop(t0 + L + .01);
+    }
+  }
+  /* rugido grave (ruído marrom filtrado) */
+  function rugido(t, d, dur, o = {}){
+    const src = G.ac.createBufferSource(), fl = filtro('lowpass', o.f || 500, .7), g = G.ac.createGain();
+    src.buffer = G.marrom; src.loop = true;
+    if (o.fim) fl.frequency.exponentialRampToValueAtTime(Math.max(20, o.fim), t + dur);
+    env(g, t, o.vol || .3, o.ataque || .05, dur);
+    src.connect(fl); fl.connect(g); g.connect(d); src.start(t, Math.random()); src.stop(t + dur + .05);
+  }
+  /* saturação suave: dá peso e "corpo" aos impactos (em vez do grave limpo de bumbo eletrônico) */
+  const CURVAS = {};
+  function saturador(d, k = 2.5){
+    if (!CURVAS[k]){ const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++){ const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } CURVAS[k] = c; }
+    const ws = G.ac.createWaveShaper(); ws.curve = CURVAS[k]; ws.oversample = '2x';
+    const g = ganho(.6); ws.connect(g); g.connect(d); return ws;
+  }
 
   /* ---------- EFEITOS (mesmos nomes de antes; timbre novo) ---------- */
   const SONS = {
-    clique:   (t, d) => { ruidoEm(t, d, .045, {f:1500, fim:700, q:1.6, vol:.07, ataque:.001}); tomEm(t, d, 190, .07, {fim:120, vol:.06}); },
-    abrir:    (t, d, e) => { ruidoEm(t, d, .34, {f:260, fim:1200, q:1.1, vol:.07, ataque:.12}); tomEm(t, e, 98, .4, {fim:140, vol:.05}); },
-    moeda:    (t, d, e) => { metalEm(t, d, 1880, .32, [1, 1.47, 2.09, 2.56], .035); metalEm(t + .06, e, 1560, .45, [1, 1.47, 2.09], .025); },
-    diamante: (t, d, e) => { metalEm(t, e, 1320, 1.1, [1, 2.76, 5.4, 8.9], .035); ruidoEm(t, e, .7, {filtro:'highpass', f:6500, vol:.025, ataque:.08}); },
+    /* interface: um toque seco de pedra/madeira, sem "bip" afinado */
+    clique:   (t, d) => { ruidoEm(t, d, .022, {f:2600, q:2.2, vol:.07, ataque:.001}); metalEm(t, d, 640, .05, [1, 2.37], .018); },
+    abrir:    (t, d, e) => { ruidoEm(t, d, .3, {f:300, fim:950, q:.9, vol:.06, ataque:.13}); rugido(t, e, .4, {f:230, vol:.09, ataque:.09}); },
+    /* moedas de verdade: 2–3 tilintares curtos com parciais inarmônicos agudos */
+    moeda:    (t, d, e) => { [0, .045 + Math.random() * .03, .11 + Math.random() * .05].forEach((x, i) => metalEm(t + x, i ? e : d, 2900 + Math.random() * 900, .14 + Math.random() * .08, [1, 1.52, 2.27, 3.1], .02 / (1 + i * .5))); },
+    diamante: (t, d, e) => { metalEm(t, e, 1320, 1.1, [1, 2.76, 5.4, 8.9], .03); estalos(t, d, 3, .08, {f:6000, ms:3, vol:.04}); ruidoEm(t, e, .7, {filtro:'highpass', f:6500, vol:.02, ataque:.08}); },
     nivel:    (t, d, e) => { taiko(t, d, 62, .5); metais(t + .02, e, [146.8, 220, 293.7], 1.1, .1); coro(t + .05, e, [146.8, 220, 293.7], 1.6, 'a', .05); },
-    golpe:    (t, d) => { ruidoEm(t, d, .19, {f:380, fim:1900, q:1.8, vol:.2, ataque:.03}); tomEm(t + .09, d, 130, .16, {fim:55, vol:.3}); },
-    corte:    (t, d, e) => { ruidoEm(t, d, .17, {f:3800, fim:700, q:1.3, vol:.2}); metalEm(t + .02, e, 2240, .3, [1, 2.32, 3.81], .02); },
-    impacto:  (t, d) => { tomEm(t, d, 120, .3, {fim:40, vol:.55}); ruidoEm(t, d, .15, {filtro:'lowpass', f:1400, fim:180, vol:.32, ataque:.002}); },
-    metal:    (t, d, e) => { metalEm(t, e, 520, .7, [1, 2.32, 3.81, 5.1, 6.7], .06); tomEm(t, d, 170, .12, {fim:60, vol:.25}); },
-    pesado:   (t, d, e) => { tomEm(t, d, 82, .95, {fim:27, vol:.7}); ruidoEm(t, e, .75, {filtro:'lowpass', f:900, fim:55, vol:.4}); taiko(t, d, 50, .35); },
-    dano:     (t, d) => { ruidoEm(t, d, .1, {filtro:'lowpass', f:1600, fim:300, vol:.15, ataque:.002}); tomEm(t, d, 165, .13, {fim:70, vol:.2}); },
-    magia:    (t, d, e) => { ruidoEm(t, d, .5, {f:280, fim:1500, q:3, vol:.11, ataque:.2}); tomEm(t, e, 110, .55, {tipo:'sawtooth', fim:165, vol:.06, passaBaixa:900, ataque:.2}); },
+    /* golpe no ar: deslocamento de ar em duas faixas (sobe e morre), sem o "tum" eletrônico */
+    golpe:    (t, d) => { ruidoEm(t, d, .22, {f:420, fim:1600, q:2.2, vol:.15, ataque:.12}); ruidoEm(t + .02, d, .17, {f:900, fim:3000, q:3, vol:.05, ataque:.1}); },
+    /* lâmina que acerta: corte + baque abafado com saturação + brilho metálico curto */
+    corte:    (t, d, e) => { const s = saturador(d, 2.5); ruidoEm(t, d, .12, {f:2600, fim:900, q:1.1, vol:.15, ataque:.004}); ruidoEm(t + .005, s, .1, {filtro:'lowpass', f:1200, fim:250, vol:.42, ataque:.001}); tomEm(t + .005, s, 110, .13, {fim:52, vol:.28}); metalEm(t + .01, e, 3150, .2, [1, 1.38, 2.11, 2.93], .01); },
+    /* impacto: estalo de ataque + corpo grave saturado + "crunch" + cauda no salão */
+    impacto:  (t, d, e) => { const s = saturador(d, 3); estalos(t, d, 1, 0, {f:3000, ms:5, vol:.22}); tomEm(t, s, 95, .24, {fim:42, vol:.55}); ruidoEm(t, s, .13, {filtro:'lowpass', f:900, fim:200, vol:.5, ataque:.001}); ruidoEm(t, d, .07, {f:1300, q:1.2, vol:.1, ataque:.001}); rugido(t, e, .4, {f:180, vol:.16, ataque:.005}); },
+    metal:    (t, d, e) => { const s = saturador(d, 2.5); metalEm(t, e, 520, .7, [1, 2.32, 3.81, 5.1, 6.7], .05); tomEm(t, s, 150, .12, {fim:60, vol:.32}); estalos(t, d, 2, .02, {f:4000, ms:4, vol:.08}); },
+    /* pesado: queda de pedra/golpe de gigante com estilhaços */
+    pesado:   (t, d, e) => { const s = saturador(d, 3.5); tomEm(t, s, 72, .8, {fim:28, vol:.75}); rugido(t, e, 1.1, {f:420, fim:60, vol:.42, ataque:.004}); estalos(t + .01, d, 7, .28, {f:900, filtro:'bandpass', q:1, ms:12, vol:.12, curva:2}); taiko(t, d, 48, .28); },
+    dano:     (t, d) => { const s = saturador(d, 2.5); ruidoEm(t, s, .1, {filtro:'lowpass', f:1400, fim:300, vol:.32, ataque:.002}); tomEm(t, s, 150, .12, {fim:70, vol:.26}); },
+    magia:    (t, d, e) => { ruidoEm(t, d, .45, {f:300, fim:1800, q:3, vol:.09, ataque:.18}); metalEm(t + .05, e, 880, .7, [1, 1.5, 2.01, 3.03], .01); rugido(t, e, .5, {f:260, vol:.1, ataque:.15}); },
     trovao:   (t, d, e) => { for (let i = 0; i < 4; i++) ruidoEm(t + i * .035, d, .06, {f:3000 + Math.random() * 3000, filtro:'highpass', vol:.25}); ruidoEm(t + .05, e, 1.4, {f:420, fim:45, filtro:'lowpass', vol:.55, ataque:.04}); },
-    agua:     (t, d, e) => { ruidoEm(t, e, .6, {filtro:'lowpass', f:1300, fim:240, q:.8, vol:.32, ataque:.05}); for (let i = 0; i < 4; i++) ruidoEm(t + .12 + i * .07, d, .05, {f:500 + Math.random() * 500, q:6, vol:.06}); },
+    /* água: chiado do respingo + massa d'água grave + mergulho + bolhas (modelo físico) */
+    agua:     (t, d, e) => { ruidoEm(t, d, .32, {filtro:'highpass', f:1800, vol:.12, ataque:.004}); rugido(t, e, .6, {f:900, fim:200, vol:.3, ataque:.01}); tomEm(t, d, 92, .18, {fim:55, vol:.16}); bolhas(t + .03, d, 22, .45, 350, 1600, .04); },
     sombra:   (t, d, e) => { tomEm(t, e, 62, .9, {tipo:'sawtooth', fim:34, vol:.2, passaBaixa:380}); ruidoEm(t, d, .75, {f:180, fim:1500, q:3, vol:.12, ataque:.4}); },
     cura:     (t, d, e) => { coro(t, e, [293.7, 440, 587.3], 1.3, 'o', .045); ruidoEm(t + .1, e, .8, {filtro:'highpass', f:5500, vol:.015, ataque:.3}); },
-    morte:    (t, d, e) => { tomEm(t, e, 140, .9, {tipo:'sawtooth', fim:52, vol:.12, passaBaixa:520}); ruidoEm(t, d, .45, {f:600, fim:110, filtro:'lowpass', vol:.15}); },
-    esquiva:  (t, d) => ruidoEm(t, d, .16, {f:1500, fim:3800, q:2.5, vol:.11, ataque:.03}),
+    /* morte do inimigo: gemido grave que cai + corpo no chão + armadura */
+    morte:    (t, d, e) => { tomEm(t, e, 120, .7, {tipo:'sawtooth', fim:48, vol:.08, passaBaixa:420}); ruidoEm(t + .12, d, .25, {filtro:'lowpass', f:700, fim:120, vol:.22, ataque:.003}); estalos(t + .14, d, 5, .2, {f:1200, filtro:'bandpass', ms:10, vol:.06}); },
+    esquiva:  (t, d) => { ruidoEm(t, d, .2, {f:700, fim:2600, q:1.8, vol:.1, ataque:.1}); ruidoEm(t, d, .16, {filtro:'highpass', f:3500, vol:.03, ataque:.06}); },
+    /* v0.11.1: sons por elemento e por tipo de ataque (heróis na Escadaria) */
+    fogo:     (t, d, e) => { rugido(t, e, .7, {f:900, fim:300, vol:.3, ataque:.04}); ruidoEm(t, d, .5, {f:1200, fim:500, q:.8, vol:.09, ataque:.05}); estalos(t + .03, d, 16, .6, {f:2500, ms:4, vol:.09, curva:1.5}); },
+    gelo:     (t, d, e) => { metalEm(t, e, 2400, .6, [1, 1.83, 2.71, 3.96, 5.2], .018); estalos(t, d, 10, .18, {f:4500, ms:3, vol:.12, curva:2}); ruidoEm(t, d, .25, {filtro:'highpass', f:5000, vol:.04, ataque:.005}); tomEm(t, d, 140, .1, {fim:80, vol:.12}); },
+    terra:    (t, d, e) => { const s = saturador(d, 3); tomEm(t, s, 62, .6, {fim:30, vol:.6}); rugido(t, e, .9, {f:300, fim:70, vol:.42, ataque:.005}); estalos(t + .02, d, 22, .5, {f:600, filtro:'bandpass', q:.8, ms:14, vol:.08, curva:1.8}); },
+    natureza: (t, d, e) => { estalos(t, d, 26, .4, {f:3000, filtro:'bandpass', q:.6, ms:8, vol:.05}); ruidoEm(t, d, .4, {f:2000, fim:1200, q:.7, vol:.05, ataque:.1}); metalEm(t, d, 240, .18, [1, 2.3], .05); rugido(t, e, .4, {f:400, vol:.08, ataque:.05}); },
+    luz:      (t, d, e) => { metalEm(t, e, 1175, 1.2, [1, 2, 3.01, 4.02], .016); metalEm(t + .03, e, 1762, 1, [1, 2, 3], .01); ruidoEm(t, d, .6, {filtro:'highpass', f:6000, vol:.03, ataque:.2}); coro(t, e, [293.7, 440], .9, 'a', .022); },
+    flecha:   (t, d) => { tomEm(t, d, 110, .09, {tipo:'sawtooth', fim:90, vol:.06, passaBaixa:700}); ruidoEm(t, d, .2, {f:2400, fim:4200, q:6, vol:.045, ataque:.03}); ruidoEm(t, d, .05, {filtro:'lowpass', f:900, vol:.06, ataque:.002}); },
+    escudo:   (t, d, e) => { const s = saturador(d, 3); metalEm(t, e, 410, .9, [1, 1.58, 2.36, 3.42, 4.55], .045); tomEm(t, s, 100, .2, {fim:50, vol:.45}); ruidoEm(t, s, .08, {filtro:'lowpass', f:2000, fim:400, vol:.32, ataque:.001}); },
+    explosao: (t, d, e) => { const s = saturador(d, 3); tomEm(t, s, 75, .5, {fim:30, vol:.6}); rugido(t, e, 1.3, {f:1200, fim:80, vol:.5, ataque:.003}); ruidoEm(t, d, .3, {f:1800, fim:300, q:.6, vol:.16, ataque:.002}); estalos(t + .05, d, 14, .7, {f:1500, ms:8, vol:.05, curva:2}); },
     especial: (t, d, e) => { ruidoEm(t, d, .8, {f:250, fim:3200, q:1.4, vol:.17, ataque:.55}); coro(t, e, [146.8, 220, 293.7], 1.4, 'a', .06); taiko(t + .75, d, 55, .5); },
     invocar:  (t, d, e) => { [0, .32, .56, .74, .86, .95].forEach((x, i) => taiko(t + x, d, 64, .18 + i * .06)); coro(t + .2, e, [146.8, 220, 293.7, 349.2], 1.9, 'a', .06); sino(t + 1.05, e, 220, .05); },
     raro:     (t, d, e) => { taiko(t, d, 52, .6); metais(t, e, [73.4, 110, 146.8, 220], 1.8, .12); coro(t + .05, e, [146.8, 220, 293.7, 440], 2.4, 'a', .07); sino(t + .1, e, 293.7, .05); },
@@ -170,7 +226,7 @@ const SOM = (() => {
       [[116.5, 174.6, 233.1], [130.8, 196, 261.6], [146.8, 220, 293.7]].forEach((c, i) => metais(t + .1 + i * .55, e, c, i === 2 ? 2 : .8, .11));
       coro(t + 1.2, e, [146.8, 220, 293.7, 370], 2.2, 'a', .06); },
     derrota:  (t, d, e) => { [146.8, 130.8, 116.5, 110].forEach((f, i) => corda(t + i * .5, e, f, .9, .07)); coro(t + .3, e, [146.8, 174.6, 220], 2.6, 'u', .05); taiko(t + 2, d, 46, .35); },
-    passo:    (t, d) => ruidoEm(t, d, .05, {f:300, fim:120, filtro:'lowpass', vol:.08}),
+    passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
   const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2, nivel:1.4};
 

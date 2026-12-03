@@ -18,12 +18,22 @@
 .esc-guard b{display:block;font-family:var(--serif)}.esc-guard small{display:block;color:var(--txt-dim);margin-top:2px}
 .esc-est{margin-top:4px}.esc-est span{font-size:18px;color:#4a4a5a}.esc-est span.on{color:#ffd84a;text-shadow:0 0 8px #f0a020}.esc-est small{display:inline;margin-left:6px}
 .esc-rw{display:flex;flex-wrap:wrap;gap:6px}.esc-rw span{background:rgba(255,216,74,.1);border:1px solid rgba(255,216,74,.35);border-radius:999px;padding:3px 10px;font-size:12px}
-.esc-eq{display:flex;gap:8px;flex-wrap:wrap}
-.esc-deus{width:96px;padding:6px;border-radius:12px;background:linear-gradient(#1b2d52,#0a1428);border:2px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:2px}
-.esc-deus svg{width:56px;height:56px;border-radius:10px;border:2px solid var(--ec);background:#120a14}
-.esc-deus b{font-family:var(--serif);font-size:13px}.esc-deus small{font-size:10px;color:var(--txt-dim)}
-.esc-deus.on{border-color:var(--gold-2);box-shadow:0 0 14px rgba(247,221,138,.4)}
-.esc-deus:not(.on){opacity:.6}
+.esc-cont{font-family:var(--sans,inherit);font-size:11px;font-weight:400;color:var(--txt-dim);margin-left:6px}
+/* v0.11.1: 3 vagas + todos os heróis disponíveis */
+.esc-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+.esc-lado > *{flex:none}
+.esc-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;min-height:118px;background:linear-gradient(#22192e,#0c0a14);border:1px solid color-mix(in srgb,var(--ec,#888) 70%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--ec,#000) 25%,transparent)}
+.esc-slot svg{width:62px;height:62px;border-radius:10px;border:2px solid var(--ec);background:#120a14}
+.esc-slot b{font-family:var(--serif);font-size:14px}.esc-slot small{font-size:10px;color:var(--txt-dim);text-align:center;line-height:1.2}
+.esc-slot.vazio{justify-content:center;border:1px dashed rgba(255,255,255,.18);background:rgba(0,0,0,.25)}
+.esc-slot i,.esc-deus i{position:absolute;left:6px;top:4px;font-style:normal;font-family:var(--serif);font-weight:900;font-size:13px;color:#f7dd8a;text-shadow:0 1px 2px #000}
+.esc-eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:260px;overflow-y:auto;padding:2px}
+.esc-deus{position:relative;padding:6px 4px;border-radius:12px;background:linear-gradient(#1a1622,#0b0a10);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:1px}
+.esc-deus svg{width:50px;height:50px;border-radius:9px;border:2px solid var(--ec);background:#120a14}
+.esc-deus b{font-family:var(--serif);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.esc-deus small{font-size:10px;color:var(--txt-dim)}.esc-deus em{font-style:normal;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 70%,#fff)}
+.esc-deus.on{border-color:var(--gold-2);box-shadow:0 0 12px rgba(247,221,138,.35);background:linear-gradient(#2a2232,#120e18)}
+.esc-deus:not(.on){opacity:.78}.esc-deus:not(.on):hover{opacity:1}
 .esc-3d{align-self:flex-start;font-size:12px;opacity:.75}
 @media (max-width:700px){.esc-menu{grid-template-columns:1fr}.esc-mapa-wrap{max-height:46vh}}
 
@@ -61,7 +71,18 @@
 .esc-burst{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,var(--c) 32%,color-mix(in srgb,var(--c) 35%,transparent) 55%,transparent 70%)}
 .esc-onda svg,.esc-proj svg{display:block;filter:drop-shadow(0 0 10px rgba(63,224,208,.8))}
 .esc-proj{transform:translate(-50%,-80%) scaleX(var(--s,1))}
+.esc-proj img{width:100%;height:100%;display:block}
+.esc-proj.onda:not(.svg){transform:translate(-50%,-78%) scaleX(var(--s,1))}
+.esc-proj.flecha{transform:translate(-50%,-50%) scaleX(var(--s,1))}
+.esc-proj.orbe{transform:translate(-50%,-50%)}.esc-proj.orbe img{animation:escGiro .5s linear infinite}
+@keyframes escGiro{to{transform:rotate(360deg)}}
 .esc-mare{z-index:850}.esc-mare svg{display:block;filter:drop-shadow(0 0 30px rgba(63,224,208,.6))}
+/* gotas d'água e fagulhas (física simples em escadaria.js) */
+.esc-mare img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 92%,transparent),linear-gradient(0deg,transparent,#000 8%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 92%,transparent),linear-gradient(0deg,transparent,#000 8%);mask-composite:intersect}
+.esc-gota,.esc-fagulha{margin:-3px 0 0 -3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:860}
+.esc-gota{background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95) 0 14%,color-mix(in srgb,var(--c) 70%,transparent) 40%,transparent 70%);opacity:.85}
+.esc-fagulha{border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 48%,transparent 72%);filter:drop-shadow(0 0 4px var(--c))}
+.esc-num.cura{color:#8ff0a0;font-size:28px}
 .esc-alvo{border-radius:50%;border:4px solid var(--c);background:radial-gradient(ellipse,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%);z-index:60;box-shadow:0 0 18px var(--c)}
 .esc-alvo.perigo{border-style:dashed;animation:escPerigo .25s infinite alternate}
 @keyframes escPerigo{to{filter:brightness(1.6)}}
@@ -128,6 +149,13 @@
 .esc-res-box.lose h2{color:#f87171}
 .esc-res-box .row{justify-content:center;margin-top:12px}
 .esc-xp{font-size:12px;color:var(--txt-dim)}
+/* v0.11.1 — celular em pé: retratos compactos, botões menores para caber ao lado do direcional */
+.screen.esc.retrato .esc-ret{width:150px}.screen.esc.retrato .esc-ret:not(.ativo){width:120px}
+.screen.esc.retrato .esc-meio b{font-size:14px}
+.screen.esc.retrato .esc-bts{transform:scale(.78);transform-origin:right bottom;right:10px;bottom:max(14px,env(safe-area-inset-bottom))}
+.screen.esc.retrato .esc-joy{width:112px;height:112px;left:14px;bottom:max(20px,env(safe-area-inset-bottom))}
+.screen.esc.retrato .esc-chefe{top:150px;width:86vw}
+.screen.esc.retrato .esc-aviso{top:30%}
 @media (max-height:430px){.esc-ret{width:160px}.esc-ret-f{width:32px;height:32px}.esc-bts{transform:scale(.85);transform-origin:right bottom}.esc-joy{width:110px;height:110px}.esc-chefe{top:62px}}
 
 /* ===== diamantes: presença diária e painel de fontes ===== */

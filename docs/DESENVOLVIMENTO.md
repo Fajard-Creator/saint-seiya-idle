@@ -427,3 +427,37 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
 - Os heróis novos só têm a pose parada. As poses de ataque e corrida (como as dos deuses) ficam para outra rodada de imagens.
 - A música é sintetizada. Gravar faixas de verdade exigiria arquivos de áudio, que ainda não foram aprovados.
 - **Dependem de servidor antes do lançamento**: o resultado dos minijogos é calculado no aparelho, então a validação de pontuação e recorde (Titãs, Defesa, Infinito) precisa do servidor, como já constava na seção 14.
+
+## 17. v0.11.1 — Poseidon pintado, Escadaria aberta, habilidades, monstros, arenas e jogo para celular
+
+### Pedidos atendidos
+- **Água do Poseidon sem cara infantil**: o golpe, a Onda Quebrante e a Fúria das Marés usam efeitos pintados pelo Astra (lâmina d'água, respingo, onda, maremoto e redemoinho), com gotas que caem com gravidade. O SVG antigo só aparece se a arte faltar.
+- **Escadaria do Olimpo com qualquer herói**: quem você tem (inclusive os liberados para teste) e os três deuses (em prévia). Os heróis sem kit próprio lutam pela **classe** (tanque: Investida do Escudo; guerreiro: Lâmina Giratória; assassino: Passo Sombrio; arqueiro: flechas e Chuva de Flechas; mago: esferas e Explosão Arcana; curandeiro: Bênção Curativa) e o **elemento** define cor, efeito e som. Heróis só com a pose parada inclinam, balançam ao correr e avançam no golpe.
+- **Central de Atividades**: os modos **voltaram à batalha com os personagens** (`CONFIG.dev.minijogosDesligados = true`; os minijogos da v0.11 ficam guardados). As Fendas mantêm as bênçãos.
+- **Variedade de monstros**: Sátiro, Sacerdote e Lâmina pintados (eram SVG); novos Lobo do Érebo, Autômato de Bronze e o chefe Quimera, distribuídos pelos modos.
+- **Arenas de batalha pintadas**: uma por modo e por capítulo, com horizonte alto e chão contínuo onde as duas equipes ficam de pé (regras de composição sugeridas pelo Astra).
+- **Habilidades que liberam com o tempo** (`js/core/habilidades.js`): ataque básico e especial desde o início, passiva da classe (Nv 20), ativa com recarga (Nv 30), passiva do elemento (3★) e Despertar (Nv 50). Barra de habilidades nas cartas do combate (no manual, tocar na ativa a usa no próximo turno) e aba **Habilidades** na tela do herói.
+- **Visual menos infantil** (análise feita com o Astra sobre capturas das telas): ícones pintados de moedas, baús, consumíveis, materiais e das seis peças de equipamento; loja mostra o produto e põe a moeda no preço; itens com saldo zero atenuados.
+- **Som**: texturas físicas no lugar de tons simples — bolhas (água), crepitar (fogo), estalos de cristal (gelo), cascalho (terra), folhas (natureza), saturação nos impactos; sons novos de flecha, escudo e explosão.
+- **Celular em pé e deitado** (`css/99d-premium.css`): batalha em pé com inimigos em cima e heróis embaixo (gira na hora ao virar o aparelho), cartas em grade 3×2; Escadaria em pé com a câmera pela largura e controles menores; com o aparelho deitado, cabeçalho fino, tela do herói e Escadaria em duas colunas.
+
+### Provisórios e pendências
+- Níveis de liberação e efeitos das habilidades, kits das classes na Escadaria e atributos dos monstros novos são **parâmetros de teste**.
+- Itens que ainda dependem da cota gratuita do Astra entram assim que gerados (sem gasto): poses de ataque dos monstros novos, arenas restantes, ícones de evento e banners.
+- Unreal Engine: decidido manter o jogo no navegador; a Unreal só geraria aplicativo instalado e exigiria reescrever o jogo.
+### Modo 3D do Hades (em andamento)
+- **Pedido**: subir a escadaria da Grécia em 3D só com o Hades. No caminho: mobs, áreas que se fecham e subchefes. No fim, o templo com o chefe, barra de vida grande e fases que mudam os golpes. Inspiração de clima em RPGs de ação, sem a dificuldade deles. No AUTO, um herói forte vence.
+- **Escolha do usuário**: Hades 3D gerado por IA externa e gratuita.
+- **Pipeline**:
+  1. Vistas em pose A pintadas pelo Astra (`assets/gerados/hades3d/`). A frente já está pronta; costas e perfis estão sendo gerados.
+  2. Forma 3D pelo Space gratuito Hunyuan3D-2mv (`tools/hunyuan3d.ps1`, fila do Gradio).
+  3. Textura projetando as próprias vistas pintadas.
+  4. Esqueleto automático no jogo, reaproveitando as poses de `animacao.js`. O plano completo está no relatório do agente de planejamento.
+- **Estado**: o teste com uma vista e modo turbo saiu "derretido" (capa, asas e cabelo em bolhas) e foi reprovado. O próximo passo precisa de:
+  - as quatro vistas;
+  - mais passos de geração;
+  - a cota gratuita do Hugging Face, porque a anônima acabou. Com um token GRÁTIS na variável de ambiente `HF_TOKEN`, que nunca vai para o código, a cota aumenta.
+- **Alternativas**:
+  - esperar a cota anônima renovar;
+  - rodar o modelo aberto localmente na RTX 4070 do usuário (sem cota e sem enviar nada, mas é uma instalação grande).
+- O `.glb` bruto de 12,6 MB **não deve ir para o GitHub**: excluir `assets/gerados/hades3d/*.glb` no próximo envio.

@@ -19,6 +19,35 @@
   box-shadow:0 0 60px rgba(197,31,54,.5)}
 .cutin.on .ci-splash{animation:cisplash 1.15s cubic-bezier(.2,.8,.2,1)}
 @keyframes cisplash{from{transform:translateX(18%) scale(1.15);filter:brightness(2.2)}22%{transform:translateX(0) scale(1.04);filter:brightness(1)}to{transform:translateX(-2%) scale(1)}}
+/* v0.11.1: barra de habilidades nas cartas do combate (medalhões de bronze, traço dourado) */
+.bc-habs{display:flex;gap:3px;margin-top:3px}
+.bh{position:relative;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font-style:normal;color:#e8c77a;
+  background:radial-gradient(circle at 40% 35%,#2a2230,#0d0a12);border:1px solid rgba(214,170,90,.55);box-shadow:inset 0 0 4px rgba(0,0,0,.8)}
+.bh svg{width:12px;height:12px}
+.bh.off{color:#4a4452;border-color:rgba(255,255,255,.1);filter:grayscale(1);opacity:.6}
+.bh-ativa.on{cursor:pointer;color:#9ee7ff;border-color:rgba(158,231,255,.5)}
+.bh-ativa b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-family:var(--serif);color:#fff;background:rgba(0,0,0,.62);border-radius:50%}
+.bh-ativa b:empty{display:none}
+.bh-ativa.pronta{box-shadow:0 0 8px rgba(158,231,255,.7),inset 0 0 4px rgba(0,0,0,.6)}
+.bh-ativa.armada{background:radial-gradient(circle,#9ee7ff,#1d4a66);color:#081420;box-shadow:0 0 12px #9ee7ff}
+.fx-i.num.hab-nome{font-size:15px;letter-spacing:.04em}
+/* aba Habilidades (tela do herói) */
+.hab-painel{grid-column:1/-1;padding:14px 16px;border-radius:14px;background:linear-gradient(#141020,#0a0812);border:1px solid rgba(214,170,90,.28)}
+.hab-topo{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}.hab-topo h3{margin:0}.hab-topo small{color:var(--txt-dim)}
+.hab-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:hab}
+.hab{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px 12px;border-radius:12px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 12%,#120e18),#0c0a10 70%);border:1px solid rgba(255,255,255,.07)}
+.hab-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#e8c77a;
+  background:radial-gradient(circle at 40% 35%,#2e2434,#0b0810);border:1px solid rgba(214,170,90,.6);box-shadow:inset 0 0 8px rgba(0,0,0,.8),0 0 10px color-mix(in srgb,var(--ec) 30%,transparent)}
+.hab-ativa .hab-ic{color:#9ee7ff;border-color:rgba(158,231,255,.55)}
+.hab-txt small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 60%,#d8c8a8)}
+.hab-txt b{font-family:var(--serif);font-size:15px}.hab-txt p{margin:2px 0 0;font-size:12px;color:var(--txt-dim)}
+.hab-req{text-align:right;font-size:11px;color:var(--txt-dim);min-width:74px}.hab-req b{font-size:14px;color:#e8c77a}
+.hab-req .ok{color:#8fd8a0;font-weight:700;letter-spacing:.04em}
+.hab.off{opacity:.62}.hab.off .hab-ic{color:#5a5462;border-color:rgba(255,255,255,.12);box-shadow:none}
+/* herói sem ilustração de especial: a figura pintada em close sobre a faixa do elemento */
+.ci-splash.ci-ret{background-image:var(--ci),linear-gradient(100deg,#05060c 8%,color-mix(in srgb,var(--ec,#c51f36) 38%,#05060c) 55%,#05060c 96%);
+  background-size:auto 235%,cover;background-position:80% 7%,center;background-repeat:no-repeat;box-shadow:0 0 60px color-mix(in srgb,var(--ec,#c51f36) 45%,transparent)}
 .cutin.ci-ilustrada .ci-txt{left:6%;top:auto;bottom:20%;z-index:1}
 .cutin.ci-ilustrada .ci-txt b{text-shadow:0 0 24px #c51f36,0 3px 0 #000}
 .cutin.ci-ilustrada.on .ci-txt{animation:citxt 1.15s ease-out}
