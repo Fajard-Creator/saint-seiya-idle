@@ -42,9 +42,12 @@ $webp = @()
 # v0.10: artes das 10 atividades (cenas largas, direto da imagem gerada) e icones de materiais (recortados)
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\atividades') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
   $webp += @{ k = 'atividades/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\atividades\$($b.Name)"; q = 0.8; w = 1152 } }
+# v0.11: fundos pintados do lobby (um por fase da historia), direto da imagem gerada
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\lobby') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'lobby/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\lobby\$($b.Name)"; q = 0.82; w = 1600 } }
 foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\icones') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
   $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 96 } }
-foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'inimigos2d', 'escadaria') {
+foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria') {
   $dir = Join-Path $root "assets\gerados\$pasta"; if (-not (Test-Path $dir)) { continue }
   Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {
     $webp += @{ k = "$pasta/$($_.BaseName)"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.88 } }

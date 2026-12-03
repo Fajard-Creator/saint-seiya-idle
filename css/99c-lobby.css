@@ -1,0 +1,41 @@
+/* ===== v0.11: lobby com fundo PINTADO (GPT-6.2-Astra) — um por fase da História =====
+   Camadas: pintura (respiração lenta de câmera + paralaxe com o mouse), brilho dos braseiros,
+   raios de luz, névoa baixa e poeira dourada. Os elementos desenhados em CSS antigos
+   (paredes, colunas, chão, estandartes, braseiros) ficam ocultos quando há pintura. */
+#scene .cena-par{position:absolute;inset:0;overflow:hidden;transform:translate3d(calc(var(--px,0) * -14px),calc(var(--py,0) * -9px),0);transition:transform .5s ease-out}
+#scene .cena-pintada{position:absolute;inset:-4%;background-size:cover;background-position:center 62%;opacity:0;transition:opacity 1s ease;transform-origin:50% 62%;animation:cenaRespira 46s ease-in-out infinite alternate;will-change:transform}
+#scene.pintado .cena-pintada{opacity:1}
+@keyframes cenaRespira{from{transform:scale(1.015)}to{transform:scale(1.065) translate3d(-.8%,-.5%,0)}}
+#scene.pintado .bg,#scene.pintado .backwall,#scene.pintado #statue,#scene.pintado .floor,#scene.pintado .mosaic,#scene.pintado .wall,#scene.pintado .banner,#scene.pintado .brazier{display:none}
+/* fogo dos braseiros pintados: halo que pulsa (mistura "screen") */
+#scene .cena-fogo{display:none;position:absolute;top:35%;width:22vmin;height:26vmin;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 55%,rgba(255,196,110,.55),rgba(255,120,40,.22) 38%,transparent 70%);animation:fogoPisca 1.9s ease-in-out infinite}
+#scene .cena-fogo.l{left:4.5%}#scene .cena-fogo.r{left:95.5%;animation-delay:-.8s}
+#scene.scene-2 .cena-fogo{top:43%}
+#scene.pintado .cena-fogo{display:block}
+@keyframes fogoPisca{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}35%{opacity:1;transform:translate(-50%,-52%) scale(1.07)}60%{opacity:.82;transform:translate(-50%,-50%) scale(.97)}}
+/* reflexo quente no piso de mármore */
+#scene .cena-reflexo{display:none;position:absolute;left:0;right:0;top:56%;bottom:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse 30% 40% at 6% 10%,rgba(255,170,80,.45),transparent 70%),radial-gradient(ellipse 30% 40% at 94% 10%,rgba(255,170,80,.45),transparent 70%);animation:fogoPisca2 2.3s ease-in-out infinite}
+#scene.pintado .cena-reflexo{display:block}
+@keyframes fogoPisca2{50%{opacity:.7}}
+/* névoa baixa que atravessa a cena devagar */
+#scene .cena-nevoa{display:none;position:absolute;left:-30%;right:-30%;top:46%;height:26%;pointer-events:none;filter:blur(10px);opacity:.8;
+  background:radial-gradient(ellipse 22% 40% at 25% 55%,rgba(255,236,210,.13),transparent 70%),radial-gradient(ellipse 26% 36% at 62% 45%,rgba(255,236,210,.10),transparent 70%),radial-gradient(ellipse 18% 30% at 88% 60%,rgba(255,236,210,.12),transparent 70%);
+  animation:nevoa 38s linear infinite alternate}
+#scene.pintado .cena-nevoa{display:block}
+#scene.scene-2 .cena-nevoa{background:radial-gradient(ellipse 22% 40% at 25% 55%,rgba(255,170,140,.14),transparent 70%),radial-gradient(ellipse 26% 36% at 62% 45%,rgba(230,150,170,.11),transparent 70%),radial-gradient(ellipse 18% 30% at 88% 60%,rgba(255,180,140,.12),transparent 70%)}
+@keyframes nevoa{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+/* raios de luz mais suaves sobre a pintura; na Acrópole, vêm do pôr do sol à esquerda */
+#scene.pintado .rays i{background:linear-gradient(rgba(255,228,180,.2),transparent 80%)}
+#scene.pintado.scene-2 .rays i:nth-child(1){left:12%;transform:rotate(-24deg)}#scene.pintado.scene-2 .rays i:nth-child(2){left:22%;transform:rotate(-34deg)}#scene.pintado.scene-2 .rays i:nth-child(3){left:2%;transform:rotate(-14deg)}
+#scene.pintado .vignette{background:radial-gradient(ellipse 80% 75% at 50% 58%,transparent 50%,rgba(0,0,0,.55) 100%),linear-gradient(rgba(0,0,0,.25),transparent 22%,transparent 80%,rgba(0,0,0,.35))}
+#scene.pintado .scene-label{top:auto;bottom:3.5%;left:50%;color:rgba(255,240,210,.62)}
+#scene.pintado #dust i{background:#ffd9a0;box-shadow:0 0 6px #ffb860}
+/* sombra de contato mais firme dos heróis sobre a pintura */
+#scene.pintado .hero .plat{background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 45%,transparent),transparent 70%),radial-gradient(ellipse,rgba(0,0,0,.6),transparent 68%)}
+@media (max-aspect-ratio:1/1){#scene .cena-fogo,#scene .cena-reflexo{display:none!important}#scene .cena-pintada{background-position:50% 60%}}
+@media (prefers-reduced-motion:reduce){#scene .cena-pintada,#scene .cena-nevoa,#scene .cena-fogo{animation:none}}
+
+/* glow do herói pintado na batalha segue o elemento (antes: vermelho do Hades para todos) */
+.sp2d{filter:drop-shadow(0 0 1px rgba(255,236,220,.5)) drop-shadow(0 0 5px color-mix(in srgb,var(--ec,#c51f36) 40%,transparent)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}

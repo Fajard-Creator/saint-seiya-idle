@@ -18,10 +18,18 @@ function definirSom(liga, vol){
   if (vol != null){ S.settings.vol = Math.max(0, Math.min(1, +vol)); SOM.volume(S.settings.vol); }
   save(); if (S.settings.som !== false) som('moeda', {intervalo:0});
 }
+function definirMusica(liga, vol){
+  if (liga != null) S.settings.musica = liga;
+  if (vol != null) S.settings.volMus = Math.max(0, Math.min(1, +vol));
+  save(); SOM.destravar(); SOM.musica.ligar();
+}
 function render_config(){ $('b-config').innerHTML = `
   <div class="inv" style="text-align:left;margin-bottom:10px"><b>Efeitos sonoros</b><br><small style="color:var(--txt-dim)">Sons originais gerados pelo próprio jogo (golpes, magias, recompensas, interface).</small><br>
     <button class="btn ${S.settings.som !== false ? 'gold' : ''}" onclick="definirSom(${S.settings.som === false});render_config()">${S.settings.som !== false ? '🔊 Ligado' : '🔇 Desligado'}</button>
     <label style="margin-left:10px">Volume <input type="range" min="0" max="1" step=".05" value="${S.settings.vol != null ? S.settings.vol : .7}" onchange="definirSom(null, this.value)"></label></div>
+  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Música ambiente</b><br><small style="color:var(--txt-dim)">Trilha original gerada pelo jogo (coro grave, tambores de guerra, metais e sopro antigo). Muda com a tela: salão, mistério (Central e Oráculo), combate e ação.</small><br>
+    <button class="btn ${S.settings.musica !== false ? 'gold' : ''}" onclick="definirMusica(${S.settings.musica === false});render_config()">${S.settings.musica !== false ? '🎵 Ligada' : '🔇 Desligada'}</button>
+    <label style="margin-left:10px">Volume <input type="range" min="0" max="1" step=".05" value="${S.settings.volMus != null ? S.settings.volMus : .45}" oninput="definirMusica(null, this.value)"></label></div>
   <div class="inv" style="text-align:left;margin-bottom:10px"><b>Taxa de quadros</b><br><small style="color:var(--txt-dim)">Sua tela: <b>${DESEMPENHO.hz} Hz</b>. "Automática" segue a tela (até 120 fps numa tela de 120 Hz, 144 numa de 144 Hz). Acima da taxa da tela não há ganho; numa tela de 60 Hz o máximo é 60. Limitar economiza bateria.</small><br>
     ${[['auto', `Automática (${Math.min(240, DESEMPENHO.hz)})`], ['120', '120 fps'], ['60', '60 fps'], ['30', '30 fps']].map(([v, n]) => `<button class="btn ${(S.settings.fps || 'auto') === v ? 'gold' : ''}" onclick="S.settings.fps='${v}';definirAlvoFps();save();render_config()">${n}</button>`).join(' ')}
     <button class="btn ${S.settings.mostrarFps ? 'gold' : ''}" style="margin-left:6px" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${S.settings.mostrarFps ? '📈 FPS visível' : '📈 Mostrar FPS'}</button></div>

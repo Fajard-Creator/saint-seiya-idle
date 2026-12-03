@@ -344,3 +344,86 @@ Desbloqueio (nível, fase, capítulo, sistema), Central 5 + 5 e apresentação, 
 - Critérios do Desafio Infinito, ranking (Torre, Infinito, Titãs) e tentativas adicionais pagas: **aguardam aprovação** (nada pago foi implementado).
 - **Dependem de servidor antes do lançamento**: reinícios e relógio (adiantar a hora só se resolve no servidor), tentativas, sorteios (cartas, equipamentos, baús), recompensas e marcos, recordes/ranking, tempo das missões e da exploração, validação dos personagens de teste.
 - Visual dos modos é provisório (arte de cena + interface); chefes próprios por modo e efeitos dedicados ficam para depois. 60/120 fps ainda precisam ser medidos em aparelho real (o Chrome de teste não tem GPU).
+## 15. Ajuste 0.10.1: trocar de herói com setas
+- Na tela do herói há duas setas, uma de cada lado do personagem, e uma versão compacta no topo com o contador (ex.: "2 / 19"). Também dá para usar as teclas ← → ou deslizar o dedo sobre o herói. Assim o jogador passa de um herói ao outro sem voltar para a lista.
+- A ordem é a da tela Personagens: maior poder primeiro. Ela é fixada ao abrir a tela, para os heróis não mudarem de lugar se o poder mudar durante a navegação. Depois do último, volta ao primeiro.
+- O jogo continua na mesma aba. Se o herói não tiver a aba aberta (a Armadura exclusiva só existe no Hades), mostra Equipamentos e volta à aba anterior no próximo herói que a tiver.
+- Código em `js/ui/detalhe-equipamentos.js` (`ordemHerois`, `navDetalhe`); estilo no fim de `css/99-atividades.css`.
+- Testes: 101/101. O teste novo cobre a troca sem sair da tela, a volta ao início da lista, o teclado, a aba lembrada e o caso de um herói só.
+
+## 16. Atualização 0.11: jogabilidade própria em cada modo, arte nova dos heróis, tela inicial pintada e trilha sonora séria
+Pedido do usuário: um jeito de jogar diferente em cada modo da Central, imagens novas para cada personagem (pode usar todas as mitologias como inspiração), um fundo mais elaborado na tela inicial e um som menos infantil, com música ambiente no clima de God of War, só como inspiração de clima.
+
+### Central: uma jogabilidade por modo (`js/minijogos/*`, `css/99b-minijogos.css`)
+O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo requisitos, tentativas, recompensas e a proteção contra duplicação (um bilhete por partida). Cada minijogo só devolve o resultado da partida no formato que o núcleo já entende (`win`, `ondas`, `danoChefe`, `fracChefe`, `hpFinal`, `mortos`...). A dificuldade usa os mesmos inimigos e atributos do modo.
+
+| Modo | Jogabilidade |
+|---|---|
+| Provação de Equipe | Batalha por turnos clássica, de seis contra seis (motor de combate). |
+| Templos da Forja | **Bigorna rítmica**: martelar com a agulha na zona dourada, controlar o calor com o fole e evitar trincas. |
+| Provações de Ascensão | **Duelo de leitura**, um contra um: o guardião mostra a intenção e o jogador escolhe a resposta (atacar, bloquear, esquivar ou habilidade) dentro do tempo. |
+| Torre do Abismo | **Formação tática** numa grade 3×3, com batalha automática por linhas. A classe define o alvo: o tanque protege, o assassino salta para o fundo, o mago atinge a coluna. |
+| Defesa do Reino | **Muralha** em tempo real, com 3 linhas até o portão. Tanques e guerreiros seguram os inimigos; há chuva de flechas por linha e reorganização dos heróis entre as ondas. |
+| Ruínas Ancestrais | **Exploração na névoa**: grade 6×6 com tochas, armadilhas, fontes, relíquias e lutas rápidas, até o covil do guardião. |
+| Fendas Dimensionais | **Expedição com bênçãos**: caminhos e batalhas por turnos; a cada vitória o jogador escolhe 1 de 3 bênçãos, que se acumulam (`BENCAOS_FENDA`). |
+| Desafio Infinito | **Sobrevivência**: um herói contra hordas por 40 s, movido pelo teclado ou pelo toque. Ataca sozinho e ganha uma melhoria a cada 8 abates. |
+| Caminho dos Guardiões | **Enigma tático** por turnos, com ordens manuais. Os inimigos mostram a intenção e o dano previsto; o limite é de 8 turnos e não há sorte no dano. |
+| Caçada aos Titãs | **Pontos fracos**: a equipe ataca sozinha, o jogador toca nas runas (com combo) e levanta o escudo no golpe titânico. Cada titã tem a sua mecânica: regeneração, fúria, crias ou blindagem. |
+
+- Todo modo abre com o painel "Como jogar", tem pausa (P) e permite sair a qualquer momento.
+  - Sair antes de começar não consome nada.
+  - Sair no meio só conta nos modos de recorde (Defesa, Titãs e Infinito), como já acontecia na batalha.
+- O chip "◈" no palco da Central mostra a jogabilidade de cada modo.
+
+### Arte (GPT-6.2-Astra, dentro da cota gratuita)
+- **16 heróis pintados**, um por mitologia. Nomes, classes e elementos não mudaram.
+
+  | Mitologia | Heróis |
+  |---|---|
+  | Micênica | Leandros |
+  | Japonesa | Kallias |
+  | Eslava | Ianthe |
+  | Celta | Myron |
+  | Egípcia | Phaedra |
+  | Nórdica | Theron |
+  | Romana | Damon |
+  | Persa | Eudora |
+  | Cita | Nikias |
+  | Védica | Chloris |
+  | Ártica | Lykos |
+  | Polinésia | Thalassa |
+  | Inca | Hélion |
+  | Taoista | Érebo |
+  | Babilônica | Aurélios |
+  | Asteca | Nyxara |
+
+  - Por enquanto há só a pose parada, animada pela malha (`sprite2d.js`).
+  - O rosto de cada um foi marcado à mão, para os retratos.
+- **Tela inicial**: fundos pintados para a Sala de Treinamento (Cap. 1) e para a Acrópole ao Entardecer (Cap. 2+).
+  - Efeitos por cima: respiração lenta de câmera, paralaxe com o mouse, brilho dos braseiros, reflexo no mármore, névoa baixa, raios de luz e poeira.
+  - O cenário desenhado em CSS só aparece se a imagem faltar.
+  - As animações do lobby param quando há outra tela aberta.
+- **Hades, Zeus e Poseidon**: a moldura de desenho passou a ser `[-400,-740,400,90]`. A capa ao vento era cortada nas costas, na corrida e no golpe da Escadaria. Na batalha por turnos, o tamanho é calculado pela moldura.
+
+### Som (`js/core/som.js`)
+- **Efeitos novos**, sem bipes nem arpejos maiores: tambores de guerra graves, metal com timbres metálicos (que soam como bronze), coro masculino por formantes, metais graves e sopro.
+- **Música ambiente original**, gerada em tempo real, em Ré frígio.
+  - A trilha muda sozinha com a tela: salão, mistério (Central, Oráculo e alguns minijogos), combate e ação (Escadaria, Percurso e minijogos rápidos).
+  - A troca é suave, e a música abaixa sob as vinhetas de vitória e de invocação.
+- Configurações → Música ambiente: liga/desliga e volume.
+
+### Testes: 106/106
+- 5 testes novos:
+  - cada modo com a sua jogabilidade;
+  - regras puras de cada minijogo;
+  - os oito minijogos abrem, rodam e devolvem o resultado sem duplicar;
+  - bênçãos das Fendas;
+  - trilha por tela e efeitos sem estourar (renderização offline).
+- Atualizados os testes que exigiam "só o Hades pintado".
+- Corrigido um teste instável do Oráculo: um Lendário na primeira invocação zerava a garantia.
+
+### Provisórios e pendências
+- Os números dos minijogos são **parâmetros de teste**: tempos, zonas, tamanho das hordas, dano das runas, limite de turnos e efeito das bênçãos.
+- Os heróis novos só têm a pose parada. As poses de ataque e corrida (como as dos deuses) ficam para outra rodada de imagens.
+- A música é sintetizada. Gravar faixas de verdade exigiria arquivos de áudio, que ainda não foram aprovados.
+- **Dependem de servidor antes do lançamento**: o resultado dos minijogos é calculado no aparelho, então a validação de pontuação e recorde (Titãs, Defesa, Infinito) precisa do servidor, como já constava na seção 14.

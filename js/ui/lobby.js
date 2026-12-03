@@ -10,6 +10,12 @@ function decorateScene(){
     s.style.opacity = .3 + Math.random() * .5; s.style.transform = `scale(${.5 + Math.random()})`;
     dust.appendChild(s);
   }
+  /* paralaxe suave da pintura com o mouse (só no lobby, sem telas abertas) */
+  const sc = $('scene');
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || document.querySelector('.screen.on')) return;
+    sc.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3)); sc.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+  }, {passive:true});
 }
 function renderHeroes(){
   const box = $('heroes'); box.innerHTML = '';
@@ -29,6 +35,10 @@ function renderHeroes(){
   });
   const cap = capituloDaCena();
   $('scene').classList.toggle('scene-2', cap >= 2);
+  /* v0.11: fundo pintado da fase atual (cai no cenário desenhado em CSS se a imagem faltar) */
+  const pint = typeof ASSETS_IMG === 'object' && ASSETS_IMG['lobby/' + (cap >= 2 ? 'acropole' : 'treino')];
+  $('scene').classList.toggle('pintado', !!pint);
+  if (pint && $('cenaPintada').dataset.k !== String(cap >= 2)){ $('cenaPintada').style.backgroundImage = `url(${pint})`; $('cenaPintada').dataset.k = String(cap >= 2); }
   $('sceneLabel').textContent = (cap >= 2 ? 'Acrópole ao Entardecer' : 'Sala de Treinamento') + (cenaPreview ? ' · prévia' : '');
 }
 /* prévia do cenário: só visual e só nesta sessão — nunca altera o capítulo salvo

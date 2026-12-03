@@ -84,7 +84,8 @@ function palcoAtividade(id){
     <div class="at-acoes"><button class="btn" onclick="regrasAtividade('${id}')">📜 Regras e recompensas</button></div></div>`;
   const U = UI_ATIV[id], t = tentativasMax(id);
   const corpo = U.corpo();   /* primeiro o corpo: ele fixa a dificuldade/etapa escolhida que as ações usam */
-  const chips = [t && id !== 'forja' ? `<span class="at-chip">⚔ Tentativas <b>${tentativasRestantes(id)}/${t}</b></span>` : '',
+  const jogo = typeof MINIJOGOS === 'object' && MINIJOGOS[id] ? MINIJOGOS[id].n : id === 'fendas' ? 'Expedição com bênçãos' : 'Batalha por turnos';
+  const chips = [`<span class="at-chip jogo" title="Jogabilidade deste modo">◈ <b>${jogo}</b></span>`, t && id !== 'forja' ? `<span class="at-chip">⚔ Tentativas <b>${tentativasRestantes(id)}/${t}</b></span>` : '',
     `<span class="at-chip" id="atReinicio">${textoReinicio(M.reset)}</span>`, ...(U.chips ? U.chips() : [])].filter(Boolean).join('');
   const ac = U.acoes ? U.acoes() : [];
   return `<div class="at-card">
@@ -193,12 +194,16 @@ const UI_ATIV = {
       const e = estadoModo('fendas'), run = e.c.run, F = ATIV.fendas, h = e.hist, max = h.max != null ? h.max : -1;
       if (run && !run.fim){
         const ic = {batalha:'⚔', elite:'☠', evento:'✦'};
+        const tem = (run.bencaos || []).map(id => BENCAOS_FENDA.find(b => b.id === id)).filter(Boolean);
+        if (run.oferta) return `<div class="at-bencaos"><b class="serif">Bênção da fenda</b><small>Vitória! Escolha uma bênção — elas se acumulam até o guardião.</small>
+          <div class="at-bencao-lista">${run.oferta.map(id => { const B = BENCAOS_FENDA.find(b => b.id === id); return `<button class="at-bencao" onclick="escolherBencaoUI('${id}')"><b>✶ ${B.n}</b><small>${B.d}</small></button>`; }).join('')}</div>
+          ${tem.length ? `<div class="at-nota">Já tem: ${tem.map(b => b.n).join(' · ')}</div>` : ''}</div>`;
         const vivos = S.team.filter(c => c && S.owned[c]).map(c => `<span class="at-hp" title="${C(c).n}"><i style="width:${(run.hp[c] != null ? run.hp[c] : 1) * 100}%"></i></span>`).join('');
         return `<div class="at-mapa">${run.mapa.map((cam, ci) => `<div class="at-camada ${ci < run.camada ? 'feita' : ci === run.camada ? 'atual' : ''}">${cam.map((no, lado) => {
             const ev = no.ev && F.eventos.find(x => x.id === no.ev), esc = ci === run.camada && run.escolha === lado;
             return `<button class="at-fno ${esc ? 'sel' : ''}" ${ci === run.camada ? `onclick="escolherFendaUI(${lado})"` : 'disabled'} title="${ev ? ev.d : no.t}">${ic[no.t]}<small>${ev ? ev.n : no.t === 'elite' ? 'Elite' : 'Batalha'}</small></button>`; }).join('')}</div>`).join('<i class="at-seta">›</i>')}
           <i class="at-seta">›</i><div class="at-camada ${run.camada >= F.camadas ? 'atual' : ''}"><span class="at-fno chefe">☠<small>Guardião</small></span></div></div>
-          <div class="at-nota">Fenda ${F.dificuldades[run.dif].n} · vida da equipe: ${vivos} ${run.atk ? `· altar +${Math.round(run.atk * 100)}% ataque` : ''} ${run.tesouros ? `· ${run.tesouros} relicário(s)` : ''}</div>`;
+          <div class="at-nota">Fenda ${F.dificuldades[run.dif].n} · vida da equipe: ${vivos} ${run.atk ? `· +${Math.round(run.atk * 100)}% ataque` : ''} ${run.tesouros ? `· ${run.tesouros} relicário(s)` : ''}${tem.length ? ` · bênçãos: ${tem.map(b => b.n).join(', ')}` : ''}</div>`;
       }
       const d = atEsc.fendas.dif != null && atEsc.fendas.dif <= max + 1 ? atEsc.fendas.dif : Math.min(F.dificuldades.length - 1, max + 1); atEsc.fendas.dif = d;
       return `${run && run.fim ? `<div class="at-nota">Última expedição: ${run.fim === 'vitoria' ? 'concluída ✔' : 'interrompida'}.</div>` : ''}
@@ -209,7 +214,7 @@ const UI_ATIV = {
     acoes(){
       const e = estadoModo('fendas'), run = e.c.run, r = tentativasRestantes('fendas');
       if (run && !run.fim){ const chefe = run.camada >= ATIV.fendas.camadas;
-        return [{t:'✖ Abandonar expedição', f:`abandonarFendaUI()`}, {t:chefe ? '☠ Enfrentar o guardião' : '› Seguir pelo caminho', cls:'gold', f:`seguirFendaUI()`, dis:!chefe && run.escolha == null}]; }
+        return [{t:'✖ Abandonar expedição', f:`abandonarFendaUI()`}, {t:chefe ? '☠ Enfrentar o guardião' : '› Seguir pelo caminho', cls:'gold', f:`seguirFendaUI()`, dis:!!run.oferta || (!chefe && run.escolha == null)}]; }
       const d = atEsc.fendas.dif;
       return [{t:'⚡ Conclusão rápida', f:`rapidaUI('fendas',{dif:${d}})`, dis:!(e.hist.concluidas || {})[d] || !r}, {t:'🌀 Entrar na fenda', cls:'gold', f:`iniciarFendaUI(${d})`, dis:!r}];
     },
@@ -272,14 +277,17 @@ function iniciarLutaAtiv(id, p){
   if (!atividadeLiberada(id)){ toast('Atividade bloqueada'); return; }
   const pr = MODOS[id].preparar(p); if (!pr.ok){ toast(pr.msg); return; }
   const tok = abrirLuta(id, p); save();
+  if (typeof MJ !== 'undefined' && MJ) fecharMinijogo();
+  /* v0.11: cada modo com jogabilidade própria (js/minijogos); Provação de Equipe e Fendas seguem no combate por turnos */
+  if (typeof MINIJOGOS === 'object' && MINIJOGOS[id] && !CONFIG.dev.minijogosDesligados){ if (BT) closeBattle(); abrirMinijogo(id, p, pr.cfg, tok); return; }
   BT_RETURN = 'atividades';
   openBattle(Object.assign(opcoesBatalha(id, pr.cfg), {
     onEnd:res => { const luta = BT, out = resolverLuta(tok, res);
       setTimeout(() => { if (BT && BT === luta) resultadoAtiv(id, p, res, out); else if (out.rw && out.rw.length) modal(`<h3>${ATIV.modos[id].n}</h3><div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div><button class="btn gold" onclick="closeModal();render_atividades()">Ok</button>`); }, 700); },
     onAbandon:RECORDE.includes(id) ? (b => finish(b, false)) : null}));
 }
-function resultadoAtiv(id, p, res, out){
-  const R = $('bResult'), M = ATIV.modos[id], ok = res.win || id === 'defesa' || id === 'titas';
+function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
+  const R = alvo || $('bResult'), M = ATIV.modos[id], ok = res.win || id === 'defesa' || id === 'titas';
   som(ok ? 'vitoria' : 'derrota');
   let tit = res.win ? 'Vitória' : 'Derrota', sub = '';
   if (id === 'defesa'){ tit = 'Defesa encerrada'; sub = `${out.ondas || 0} onda(s) defendida(s)${out.recorde ? ' · <b>novo recorde!</b>' : ''}`; }
@@ -291,13 +299,13 @@ function resultadoAtiv(id, p, res, out){
   if (res.win && id === 'torre' && torreMax() < ATIV.torre.andares) prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('torre',{andar:${torreMax() + 1}})">Próximo andar ›</button>`);
   if (res.win && id === 'forja' && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
   if (res.win && id === 'infinito') prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('infinito',{})">Próxima etapa ›</button>`);
-  if (out.continua) prox.push(`<button class="btn gold" onclick="closeBattle();openScreen('atividades')">Continuar expedição ›</button>`);
+  if (out.continua) prox.push(`<button class="btn gold" onclick="${fechar};openScreen('atividades')">Continuar expedição ›</button>`);
   if (['equipe', 'ascensao'].includes(id) && tentativasRestantes(id) > 0) prox.push(`<button class="btn" onclick="iniciarLutaAtiv('${id}',${JSON.stringify(p).replace(/"/g, "'")})">↻ Repetir</button>`);
   R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
     ${out.rw && out.rw.length ? `<div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div>` : ''}${out.msg && !out.dup ? `<p class="note">${out.msg}</p>` : ''}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Derrotados <b>${res.derrotados || 0}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
-    <div class="row" style="justify-content:center;margin-top:12px">${!res.win && !['defesa', 'titas'].includes(id) ? `<button class="btn" onclick="closeBattle();BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
-      <button class="btn" onclick="closeBattle();openScreen('atividades')">Voltar à Central</button></div></div>`;
+    <div class="row" style="justify-content:center;margin-top:12px">${!res.win && !['defesa', 'titas'].includes(id) ? `<button class="btn" onclick="${fechar};BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
+      <button class="btn" onclick="${fechar};openScreen('atividades')">Voltar à Central</button></div></div>`;
   R.classList.add('on');
 }
 function mostrarRw(tit, r, depois){
@@ -329,6 +337,7 @@ function escolherFendaUI(lado){
   run.escolha = lado; save(); render_atividades();
 }
 function seguirFendaUI(){ iniciarLutaAtiv('fendas', {}); }
+function escolherBencaoUI(id){ const r = escolherBencao(id); if (!r.ok){ toast(r.msg); return; } save(); som('cura'); toast(`✶ ${r.bencao.n}`); render_atividades(); }
 function abandonarFendaUI(){ const run = estadoModo('fendas').c.run; if (run){ run.fim = 'abandono'; save(); toast('Expedição encerrada'); } render_atividades(); }
 function restaurarInfinitoUI(){ const r = restaurarInfinito(); if (r.ok){ save(); som('cura'); toast('Equipe restaurada'); } else toast(r.msg); render_atividades(); }
 function marcoInfinitoUI(p){ const r = coletarMarcoInfinito(p); if (r.ok) save(); mostrarRw('Desafio Infinito · marco', r); }

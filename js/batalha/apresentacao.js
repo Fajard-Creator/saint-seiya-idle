@@ -56,6 +56,10 @@ function placeUnit(b, u){
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0], H = sprite2dAltura(def), alt = (def.alt || 280) * (u.boss ? (b.limite ? 1.25 : .85) : 1);   /* titã (Caçada) fica colossal */
       d.classList.add('u2d-ini'); d.style.width = `calc(min(11.5vw,18.5vh) * ${(1.185 * alt / 300 * W / H).toFixed(3)})`;
       cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / W * 100).toFixed(2)}%`;
+    } else {   /* herói pintado: a largura da unidade vale 600 px de textura; caixa mais larga transborda centrada (a capa não é cortada) */
+      const cx = sprite2dCaixa(def), W = cx[2] - cx[0];
+      cv.style.width = `${(W / 6).toFixed(3)}%`; cv.style.marginLeft = `${((cx[0] + 300) / 6).toFixed(3)}%`;
+      cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / 6).toFixed(3)}%`;
     }
     u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda});
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */

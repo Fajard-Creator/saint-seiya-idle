@@ -468,16 +468,39 @@ function escolherCaminhoFenda(lado){
   run.camada++; run.escolha = null;
   return {ok:true, evento:ATIV.fendas.eventos.find(x => x.id === no.ev)};
 }
+/* v0.11: bênçãos da expedição — após cada vitória, escolha 1 de 3; acumulam até o guardião (valores provisórios) */
+const BENCAOS_FENDA = [
+  {id:'furia', n:'Fúria dimensional', d:'+15% de ataque dos heróis até o fim da expedição', ap:r => { r.atk += .15; }},
+  {id:'egide', n:'Égide estelar', d:'Inimigos causam 12% menos dano', ap:r => { r.defesa = (r.defesa || 0) + .12; }},
+  {id:'fonte', n:'Fonte do vazio', d:'Cura 40% da vida de todos agora', ap:r => { Object.keys(r.hp).forEach(c => { if (r.hp[c] > 0) r.hp[c] = Math.min(1, r.hp[c] + .4); }); }},
+  {id:'vigor', n:'Vigor ancestral', d:'+30% em todas as curas recebidas', ap:r => { r.cura = (r.cura || 0) + .3; }},
+  {id:'relicario', n:'Relicário extra', d:'+1 baú de materiais ao derrotar o guardião', ap:r => { r.tesouros++; }},
+  {id:'fenix', n:'Chama da fênix', d:'Heróis caídos voltam com 30% de vida', ap:r => { Object.keys(r.hp).forEach(c => { if (r.hp[c] === 0) r.hp[c] = .3; }); }},
+];
+function ofertaBencaos(run){
+  const caidos = Object.values(run.hp).some(v => v === 0), L = BENCAOS_FENDA.filter(b => b.id !== 'fenix' || caidos).map(b => b.id);
+  return L.sort(() => Math.random() - .5).slice(0, 3);
+}
+function escolherBencao(id){
+  const run = estadoModo('fendas').c.run;
+  if (!run || run.fim || !run.oferta || !run.oferta.includes(id)) return erro('Bênção indisponível');
+  const B = BENCAOS_FENDA.find(b => b.id === id); B.ap(run);
+  run.bencaos = (run.bencaos || []).concat(id); run.oferta = null;
+  return {ok:true, bencao:B};
+}
 MODOS.fendas = {
   preparar(){
     const run = estadoModo('fendas').c.run;
     if (!run || run.fim) return erro('Inicie uma expedição');
+    if (run.oferta) return erro('Escolha uma bênção da fenda antes de seguir');
     const F = ATIV.fendas, D = F.dificuldades[run.dif], chefe = run.camada >= F.camadas;
     if (!chefe && run.escolha == null) return erro('Escolha um caminho');
     const no = chefe ? {t:'chefe'} : run.mapa[run.camada][run.escolha];
     const vivos = S.team.filter(c => c && S.owned[c] && run.hp[c] !== 0);
     if (!vivos.length) return erro('Toda a equipe caiu nesta expedição');
     const mods = modsBatalha(modsFendas()); if (run.atk) mods.atkHerois = 1 + run.atk;
+    if (run.defesa) mods.atkInimigo = (mods.atkInimigo || 1) * Math.max(.4, 1 - run.defesa);
+    if (run.cura) mods.cura = (mods.cura || 1) * (1 + run.cura);
     return {ok:true, cfg:{titulo:`Fenda ${D.n} · ${chefe ? 'Guardião dimensional' : no.t === 'elite' ? 'Elite' : 'Passo ' + (run.camada + 1)}`, mods, hp:run.hp, excluir:S.team.filter(c => run.hp[c] === 0),
       inimigos:gerarInimigos({nivel:D.nivel + run.camada * 3, n:chefe ? 4 : no.t === 'elite' ? 4 : 5, pool:F.pool, chefe:chefe ? run.chefe : null, chefeMult:.6, elite:no.t === 'elite', seed:run.dif * 77 + run.camada * 19 + (run.escolha || 0)})}};
   },
@@ -487,7 +510,7 @@ MODOS.fendas = {
     marcarTx('luta:' + tok);
     Object.assign(run.hp, res.hpFinal || {});
     if (!res.win){ run.fim = 'derrota'; registrarAtividade('fendas'); return {rw:darRecompensas({gold:1500 + run.camada * 1000}, 'Fendas Dimensionais'), msg:'A expedição terminou. Você leva o que juntou até aqui.'}; }
-    if (run.camada < ATIV.fendas.camadas){ run.camada++; run.escolha = null; return {rw:[], continua:true}; }
+    if (run.camada < ATIV.fendas.camadas){ run.camada++; run.escolha = null; run.oferta = ofertaBencaos(run); return {rw:[], continua:true, msg:'Uma bênção da fenda espera a sua escolha.'}; }
     run.fim = 'vitoria';
     const h = e.hist; h.max = Math.max(h.max != null ? h.max : -1, run.dif); h.concluidas = h.concluidas || {}; h.concluidas[run.dif] = 1;
     registrarAtividade('fendas');

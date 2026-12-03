@@ -1,12 +1,45 @@
 /* ---------------- DETALHES + EQUIPAMENTOS ---------------- */
 let detCid = null, selItem = null, selSlot = null, eqFilter = 'todos';
+/* navegação entre heróis com setas (v0.10.1): a ordem é a mesma da tela Personagens (maior poder primeiro),
+   congelada ao abrir o detalhe para não "pular" quando o poder muda durante a navegação */
+let detLista = [], detAbaPedida = null, detAnim = '';
+const ordemHerois = () => Object.keys(S.owned).sort((a,b) => charPower(b) - charPower(a));
+function prepararDetalhe(cid){
+  detCid = cid; selItem = null; selSlot = null; eqFilter = 'todos'; cartaSel = null; cartaSlotSel = 0;
+  /* aba pedida que este herói não tem (ex.: Armadura só no Hades): mostra Equipamentos e volta à aba pedida no próximo que tiver */
+  const quer = detAbaPedida || detAba; let aba = quer;
+  if (aba === 'armadura'){ if (!temArmaduraExclusiva(cid)) aba = 'equip'; }
+  else if (aba !== 'estrelas' && !sistemaLiberado(cid, aba === 'cartas' ? 'cartas' : 'equipamentos')) aba = 'equip';
+  detAbaPedida = aba !== quer ? quer : null; detAba = aba;
+}
 function openDetail(cid){
   if (!S.owned[cid]) return;
-  detCid = cid; selItem = null; selSlot = null; eqFilter = 'todos'; cartaSel = null; cartaSlotSel = 0;
-  if (detAba === 'armadura'){ if (!temArmaduraExclusiva(cid)) detAba = 'equip'; }
-  else if (detAba !== 'estrelas' && !sistemaLiberado(cid, detAba === 'cartas' ? 'cartas' : 'equipamentos')) detAba = 'equip';
+  detLista = ordemHerois(); detAbaPedida = null; detAnim = '';
+  prepararDetalhe(cid);
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   render_detalhe(); $('s-detalhe').classList.add('on');
+}
+function vizinhoDetalhe(d){
+  const L = detLista.filter(id => S.owned[id]); if (L.length < 2) return null;
+  const i = L.indexOf(detCid); return L[((i < 0 ? 0 : i) + d + L.length) % L.length];
+}
+function navDetalhe(d){
+  const prox = vizinhoDetalhe(d); if (!prox) return;
+  prepararDetalhe(prox); detAnim = d > 0 ? 'entra-dir' : 'entra-esq';
+  render_detalhe(); detAnim = '';
+}
+/* teclado (← →) e deslizar o dedo sobre o herói */
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (!$('s-detalhe').classList.contains('on') || $('modal').classList.contains('on')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || e.altKey || e.ctrlKey || e.metaKey) return;
+  e.preventDefault(); navDetalhe(e.key === 'ArrowRight' ? 1 : -1);
+});
+let detToque = null;
+function detToqueIni(e){ if (e.pointerType !== 'mouse') detToque = {x:e.clientX, y:e.clientY}; }
+function detToqueFim(e){
+  if (!detToque) return; const dx = e.clientX - detToque.x, dy = e.clientY - detToque.y; detToque = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) navDetalhe(dx < 0 ? 1 : -1);
 }
 function bestFor(slot, cid){
   return S.storage.filter(i => i.slot === slot && (!equippedBy(i.id) || equippedBy(i.id) === cid)).sort((a,b) => itemPower(b) - itemPower(a))[0];
@@ -15,6 +48,9 @@ const enhCost = it => Math.round(300 * (it.lvl + 1) * RAR[it.r].m);
 function render_detalhe(){
   const cid = detCid, c = C(cid), o = S.owned[cid], st = heroStats(cid);
   $('detTitle').textContent = c.n;
+  const ant = vizinhoDetalhe(-1), seg = vizinhoDetalhe(1), L = detLista.filter(id => S.owned[id]);
+  const seta = (d, id) => id ? `<button class="det-seta ${d < 0 ? 'esq' : 'dir'}" onclick="navDetalhe(${d})" title="${d < 0 ? 'Anterior' : 'Próximo'}: ${C(id).n} (${d < 0 ? '←' : '→'})" aria-label="${d < 0 ? 'Herói anterior' : 'Próximo herói'}: ${C(id).n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 4.5 7.5 12l7.5 7.5' : 'M9 4.5 16.5 12 9 19.5'}"/></svg></button>` : '';
+  $('detNav').innerHTML = ant ? `${seta(-1, ant).replace('det-seta', 'det-seta mini')}<span class="det-pos">${L.indexOf(cid) + 1} / ${L.length}</span>${seta(1, seg).replace('det-seta', 'det-seta mini')}` : '';
   const cost = o.lvl * CONFIG.progressao.custoNivelPorNivel, cap = !canLevel(o), maxed = o.lvl >= CONFIG.progressao.nivelMax;
   const avail = S.storage.filter(i => !equippedBy(i.id) && (eqFilter === 'todos' || i.slot === eqFilter)).sort((a,b) => EQ_RAR.indexOf(b.r) - EQ_RAR.indexOf(a.r) || itemPower(b) - itemPower(a));
   const sel = selItem ? itemById(selItem) : (selSlot && o.eq[selSlot] ? itemById(o.eq[selSlot]) : null);
@@ -23,9 +59,10 @@ function render_detalhe(){
   const nextT = o.lvl < 20 ? 'Nv 20: capa e crina na cor da raridade' : o.lvl < 30 ? 'Nv 30: aura elemental' : 'Aparência máxima do protótipo';
   $('b-detalhe').innerHTML = `<div class="detail" style="--ec:${ELEM[c.el].c}">
    <div class="d-col d-hero">
-     <div class="big"><div class="d-glow"></div>${heroSVG(c, tier(cid))}</div><div class="pedestal"></div>
+     <div class="det-palco" onpointerdown="detToqueIni(event)" onpointerup="detToqueFim(event)" onpointercancel="detToque=null">${seta(-1, ant)}
+       <div class="big ${detAnim}"><div class="d-glow"></div>${heroSVG(c, tier(cid))}</div>${seta(1, seg)}</div><div class="pedestal"></div>
      <div style="margin-top:8px">${rbadge(c.r)} ${elTag(c.el)} · ${CLASSES[c.cls]} · linha ${ROW_NAME[CLASS_ROW[c.cls]]}</div>
-     <div class="det-est" onclick="detAba='estrelas';render_detalhe()" title="Estrelas">${estrelasHTML(garantirPersonagem(o).stars)} <small>${o.copias ? o.copias + ' cópia(s)' : ''}</small></div>
+     <div class="det-est" onclick="detAba='estrelas';detAbaPedida=null;render_detalhe()" title="Estrelas">${estrelasHTML(garantirPersonagem(o).stars)} <small>${o.copias ? o.copias + ' cópia(s)' : ''}</small></div>
      <div class="stats">
        <div>Nível<b>${o.lvl}</b></div><div>Poder<b>${fmt(charPower(cid))}</b></div>
        <div>Vida<b>${fmt(st.hp)}</b></div><div>Ataque<b>${fmt(st.atk)}</b></div>

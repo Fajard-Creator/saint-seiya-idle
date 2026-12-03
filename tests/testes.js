@@ -93,7 +93,9 @@
       invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 10, '1ª múltipla = 9'); invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 20, 'seguinte = 10'); });
     noDia(5, () => { const a = S.inv.bilhetePers; invocar('perm-geral', 1); eq(S.inv.bilhetePers, a, 'renovou'); invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'não acumulou dias sem uso'); }); });
   test('Benefícios diários: grátis e desconto contam pontos e pity integralmente', () => noDia(1, () => { fresh9();
-    invocar('perm-geral', 1); eq(S.pontos.personagem, 1); eq(S.pity.permanente.lend, 1); invocar('perm-geral', 10); eq(S.pontos.personagem, 11); ok(S.pity.permanente.lend === 11 || S.pity.permanente.lend < 11); }));
+    invocar('perm-geral', 1); eq(S.pontos.personagem, 1);
+    eq(S.pity.permanente.lend, ['lendario', 'mitico'].includes(S.historicoInv[S.historicoInv.length - 1].r) ? 0 : 1, 'pity');   /* um Lendário logo na 1ª zera a contagem (acaso) */
+    invocar('perm-geral', 10); eq(S.pontos.personagem, 11); ok(S.pity.permanente.lend === 11 || S.pity.permanente.lend < 11); }));
   test('Relógio: voltar a hora do aparelho não reabre benefícios', () => { fresh9(); noDia(3, () => invocar('perm-geral', 1)); const a = S.inv.bilhetePers;
     noDia(2, () => { invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'dia voltou'); }); });
   test('Rotação: após dois sazonais as estreias não superiores entram no permanente e na loja', () => {
@@ -287,19 +289,19 @@
   test('Arte do Hades: gerada do modelo 3D e usada em todo o jogo', async () => {
     ok(await gerarRetratos3D(true), 'não gerou'); ['corpo', 'rosto'].forEach(t => ok(/^data:image\/(webp|png)/.test(retrato3D('hades', t) || ''), 'sem imagem ' + t));
     ok(heroSVG(C('hades')).includes('<image'), 'corpo inteiro não usa o 3D'); ok(heroSVG(C('hades'), {head:true}).includes('<image'), 'retrato não usa o 3D');
-    ok(!heroSVG(C('kallias')).includes('<image'), 'outros personagens não devem mudar');
+    ok(heroSVG(C('kallias')).includes(ASSETS_IMG['herois2d/kallias']), 'v0.11: os demais heróis usam a própria arte pintada');
     fresh(); renderAll(); const h = [...document.querySelectorAll('#heroes .hero')].find(e => e.textContent.includes('Hades')); ok(h && h.querySelector('image'), 'lobby sem a arte 3D');
     openDetail('hades'); ok($('b-detalhe').querySelector('image'), 'tela do herói sem a arte 3D'); closeScreens(); });
   test('Hades 2D pintado: batalha usa malha animada, poses-chave e especial ilustrado', async () => {
     ['idle', 'preparo', 'impacto', 'habilidade'].forEach(p => ok(ASSETS_IMG[SPRITES_2D.hades.poses[p].k], 'pose sem imagem: ' + p));
     ok(retratoPintadoSVG('hades').includes(ASSETS_IMG['hades2d/idle']), 'retrato de corpo não usa a arte pintada');
     ok(retratoPintadoSVG('hades', {head:true}).includes('viewBox="189'), 'rosto não recorta a arte pintada');
-    ok(!retratoPintadoSVG('kallias'), 'outros personagens não devem mudar');
+    ok(retratoPintadoSVG('kallias').includes(ASSETS_IMG['herois2d/kallias']) && !retratoPintadoSVG('kallias').includes(ASSETS_IMG['hades2d/idle']), 'v0.11: cada herói com a própria arte (sem misturar com o Hades)');
     fresh(); S.owned.hades = {lvl:30, stars:1, copias:0, eq:{}}; S.team = arrangeTeam(['hades', 'kallias']);
     const b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
     const u = b.heroes.find(x => x.cid === 'hades'), k = b.heroes.find(x => x.cid === 'kallias');
     ok(u && u.sp && u.dom.classList.contains('u2d') && u.dom.querySelector('canvas.sp2d'), 'Hades sem sprite 2D na batalha');
-    ok(k && !k.sp && k.dom.querySelector('svg'), 'outro herói deveria manter o SVG');
+    ok(k && k.sp && k.dom.querySelector('canvas.sp2d'), 'v0.11: os demais heróis também entram pintados (malha animada)');
     await new Promise(r => setTimeout(r, 400));
     ['preparo', 'impacto', 'habilidade', 'dano', 'idle'].forEach(p => u.sp.acao(p));
     eq(u.sp.pose, 'idle');
@@ -328,6 +330,13 @@
   test('Som: efeitos existem, respeitam o "desligado" e não quebram sem áudio liberado', () => {
     fresh(); ['clique', 'corte', 'impacto', 'trovao', 'agua', 'sombra', 'invocar', 'vitoria', 'diamante'].forEach(n => ok(SOM.nomes().includes(n), 'falta ' + n));
     S.settings.som = false; som('impacto'); S.settings.som = true; som('impacto'); som('inexistente'); });
+  test('Som 0.10.2: trilha por tela (salão, mistério, combate, ação) e efeitos sérios soam sem estourar', async () => {
+    fresh(); eq(SOM.musica.cenas().join(','), 'sala,misterio,combate,acao');
+    closeScreens(); eq(SOM.musica.cenaDaTela(), 'sala'); openScreen('atividades'); eq(SOM.musica.cenaDaTela(), 'misterio'); closeScreens();
+    if (!(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
+    for (const c of SOM.musica.cenas()){ const r = await SOM.renderizar('musica', c, 6); ok(r.rms > .004, c + ' silenciosa: ' + r.rms); ok(r.pico < 1, c + ' estourou: ' + r.pico); }
+    for (const n of SOM.nomes()){ const r = await SOM.renderizar('efeito', n, 3); ok(r.pico > .002, n + ' mudo'); ok(r.pico < 1, n + ' estourou: ' + r.pico); }
+  });
   test('Zeus e Poseidon: Míticos da categoria Lendária, fora dos banners, com arte pintada', () => {
     ['zeus', 'poseidon'].forEach(cid => { const c = C(cid); eq(c.r, 'mitico'); ok(isLendaria(c)); ok(retratoPintadoSVG(cid), 'sem arte pintada: ' + cid);
       ok(!poolPermanente().includes(cid), 'no permanente: ' + cid); ok(!ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'em banner: ' + cid); });
@@ -472,6 +481,80 @@
       const st = {}; let n = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st, t)) n++; ok(n >= 58 && n <= 62, 'limite de 60 em tela de 120: ' + n);
       S.settings.fps = 'auto'; definirAlvoFps(); const st2 = {}; let m = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st2, t)) m++; ok(m >= 119, 'automático pulou quadros');
     } finally { DESEMPENHO.hz = hz; S.settings.fps = fps; definirAlvoFps(); } });
+  /* ---------- v0.11: uma jogabilidade por modo da Central ---------- */
+  test('Central 0.11: cada modo tem jogabilidade própria (8 minijogos + turnos clássicos + expedição com bênçãos)', () => {
+    const ids = [...ATIV.ordem.esq, ...ATIV.ordem.dir], mj = ids.filter(id => MINIJOGOS[id]);
+    eq(mj.length, 8, 'minijogos'); ok(!MINIJOGOS.equipe && !MINIJOGOS.fendas);
+    eq(new Set(mj.map(id => MINIJOGOS[id].n)).size, 8, 'nomes repetidos');
+    mj.forEach(id => { const G = MINIJOGOS[id]; ok(G.como && G.iniciar && G.passo && G.resultado, 'incompleto: ' + id); });
+  });
+  test('Minijogos: regras puras (forja, duelo, formação, ruínas, raide, sobrevivência, enigma)', () => {
+    eq(FORJA_MJ.golpe(.5, .5, .05, .13, 1, 0).q, 'perfeito'); eq(FORJA_MJ.golpe(.6, .5, .05, .13, 1, 0).q, 'bom'); ok(FORJA_MJ.golpe(.9, .5, .05, .13, 1, 0).trinca);
+    ok(FORJA_MJ.golpe(.5, .5, .05, .13, 1, 3).ganho > FORJA_MJ.golpe(.5, .5, .05, .13, 1, 0).ganho, 'combo'); ok(FORJA_MJ.golpe(.6, .5, .05, .13, .2, 0).trinca, 'metal frio trinca');
+    eq(DUELO.resolver('pesado', 'esquivar').join(), '0.6,0'); eq(DUELO.resolver('rapido', 'bloquear')[1], 0); eq(DUELO.intencao('carga', 1), 'furia');
+    ok([...Array(200)].every(() => DUELO.intencao('pesado', 3) !== 'finta'), 'finta só na dificuldade 6+');
+    const her = [{id:'a', cls:'tanque', r:0, c:2, hp:1, max:1}, {id:'b', cls:'mago', r:1, c:0, hp:1, max:1}];
+    eq(FORMACAO.alvoInimigo({r:1, kind:'melee'}, her).id, 'a', 'tanque na frente protege a linha vizinha');
+    eq(FORMACAO.alvoHeroi({cls:'assassino', r:0}, [{r:0, c:0, hp:1, max:1, id:'f'}, {r:0, c:2, hp:1, max:1, id:'t'}]).id, 't', 'assassino salta para o fundo');
+    for (let sd = 1; sd < 25; sd++){ const m = RUINA_MJ.gerar([{key:'esqueleto', hp:100, atk:1, def:1, name:'x'}, {key:'ciclope', boss:true, hp:500, atk:1, def:1, name:'c'}], sd);
+      const vis = {'0,5':1}, f = [[0, 5]]; while (f.length){ const [x, y] = f.shift(); RUINA_MJ.vizinhos(x, y).forEach(([a, b]) => { const c = m.cel[a + ',' + b]; if (!vis[a + ',' + b] && !(c && c.t === 'entulho')){ vis[a + ',' + b] = 1; f.push([a, b]); } }); }
+      ok(vis['5,0'], 'covil inalcançável (semente ' + sd + ')'); eq(m.cel['5,0'].e.key, 'ciclope'); }
+    const forte = RUINA_MJ.luta([{atk:900, def:200}], {hp:5000, atk:300, def:50}, 1), fraco = RUINA_MJ.luta([{atk:200, def:200}], {hp:5000, atk:300, def:50}, 1);
+    ok(forte.sofre < fraco.sofre, 'grupo forte sofre menos');
+    ok(RAIDE.danoRuna(1000, 100, 4, false) > RAIDE.danoRuna(1000, 100, 0, false) * 1.5, 'combo'); ok(RAIDE.danoRuna(1000, 100, 0, true) < RAIDE.danoRuna(1000, 100, 0, false) * .4, 'blindado');
+    ok(SOBREV.taxa(35, 1) > SOBREV.taxa(1, 1), 'a horda cresce');
+    const h3 = [{id:'x', hp:10}, {id:'y', hp:5}]; eq(ENIGMA.intencao({boss:true}, 0, h3).t, 'forte'); eq(ENIGMA.intencao({boss:true}, 0, h3).alvo, 'y'); eq(ENIGMA.intencao({boss:true}, 1, h3).t, 'area'); eq(ENIGMA.intencao({boss:true}, 2, h3).t, 'escudo');
+  });
+  test('Minijogos: os oito abrem, rodam e devolvem o resultado ao núcleo sem duplicar', async () => {
+    fresh(); S.plevel = 60; S.chapter = 3;
+    const P = {forja:{linha:0, fase:1}, ascensao:{cat:0, dif:1}, torre:{andar:1}, defesa:{}, ruinas:{r:0, no:0}, infinito:{}, guardioes:{etapa:1, equipe:poolGuardioes(1).slice(0, 4)}, titas:{}};
+    try {
+      for (const id of Object.keys(P)){
+        iniciarLutaAtiv(id, P[id]);
+        ok($('s-minijogo').classList.contains('on') && MJ && MJ.id === id, 'não abriu ' + id);
+        comecarMinijogo();
+        for (let i = 0; i < 40; i++) MJ.G.passo(MJ, .05);   /* ~2 s de jogo */
+        ok(document.querySelector('#mjPalco').children.length > 0, 'palco vazio ' + id);
+        if (id === 'torre') MINIJOGOS.torre.lutar(MJ);
+        if (id === 'defesa') MINIJOGOS.defesa.proximaOnda(MJ);
+        for (let i = 0; i < 40; i++) if (MJ && !MJ.fim) MJ.G.passo(MJ, .05);
+        if (MJ && !MJ.fim) encerrarMinijogo();
+        await new Promise(r => setTimeout(r, 720));
+        ok($('mjRes').classList.contains('on'), 'sem tela de resultado: ' + id);
+        fecharMinijogo();
+      }
+      /* sair sem vencer não consome (exceto modos de recorde); vencer aplica a recompensa uma vez */
+      const t0 = tentativasRestantes('ascensao');
+      iniciarLutaAtiv('ascensao', {cat:0, dif:1}); comecarMinijogo(); const tok = MJ.tok; encerrarMinijogo(); await new Promise(r => setTimeout(r, 50));
+      eq(tentativasRestantes('ascensao'), t0, 'saída consumiu tentativa'); fecharMinijogo();
+      iniciarLutaAtiv('forja', {linha:0, fase:1}); comecarMinijogo(); const tk = MJ.tok; terminarMinijogo({win:true}); eq(forjaMax(0), 1, 'vitória na forja não registrou');
+      ok(resolverLuta(tk, {win:true}).dup, 'resultado aplicado duas vezes'); fecharMinijogo();
+      iniciarLutaAtiv('ascensao', {cat:0, dif:1}); const tk2 = MJ.tok; sairMinijogo(); ok(!S.atividades.lutas[tk2], 'sair antes de começar deveria descartar o bilhete'); eq(tentativasRestantes('ascensao'), t0);
+    } finally { if (MJ) fecharMinijogo(); closeModal(); closeScreens(); }
+  });
+  test('Fendas 0.11: bênção a cada vitória, obrigatória antes de seguir, e efeito acumulado', () => {
+    fresh(); S.plevel = 60; S.chapter = 3;
+    const r = iniciarFenda(0); ok(r.ok, r.msg); const run = r.run;
+    const tok = abrirLuta('fendas', {}); run.escolha = 0; const out = MODOS.fendas.concluir({}, {win:true, hpFinal:{}}, tok);
+    ok(out.continua && run.oferta && run.oferta.length === 3, 'sem oferta de bênçãos');
+    ok(!MODOS.fendas.preparar({}).ok, 'seguiu sem escolher a bênção');
+    const a0 = run.atk; run.oferta = ['furia', 'egide', 'vigor']; ok(escolherBencao('furia').ok); ok(run.atk > a0); ok(!run.oferta);
+    run.escolha = 0; const pr = MODOS.fendas.preparar({}); ok(pr.ok, pr.msg); ok(pr.cfg.mods.atkHerois > 1, 'fúria não chegou à batalha');
+    ok(!escolherBencao('furia').ok, 'escolheu duas vezes');
+  });
+  test('Detalhe do herói: setas trocam de herói sem sair da tela (ciclo, ordem de poder, teclado, aba lembrada)', () => {
+    fresh(); detAba = 'equip';
+    try {
+      const ordem = ordemHerois(); ok(ordem.length >= 3); openDetail(ordem[0]);
+      ok($('s-detalhe').classList.contains('on')); ok($('detNav').textContent.includes('1 / ' + ordem.length), 'contador');
+      eq(document.querySelectorAll('#b-detalhe .det-seta').length, 2, 'setas ao lado do herói');
+      navDetalhe(1); eq(detCid, ordem[1]); eq($('detTitle').textContent, C(ordem[1]).n); ok($('s-detalhe').classList.contains('on'), 'saiu da tela');
+      navDetalhe(-1); navDetalhe(-1); eq(detCid, ordem[ordem.length - 1], 'não deu a volta para o último');
+      closeModal(); dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight'})); eq(detCid, ordem[0], 'seta → do teclado');
+      openDetail('hades'); detAba = 'armadura'; render_detalhe();
+      navDetalhe(1); eq(detAba, 'equip', 'outro herói não tem armadura'); navDetalhe(-1); eq(detCid, 'hades'); eq(detAba, 'armadura', 'aba não voltou no Hades');
+      detLista = ['hades', 'nao-obtido']; render_detalhe(); eq($('detNav').innerHTML, '', 'com um só herói não há setas'); navDetalhe(1); eq(detCid, 'hades');
+    } finally { detAba = 'equip'; detAbaPedida = null; closeScreens(); } });
 
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}

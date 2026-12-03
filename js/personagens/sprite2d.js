@@ -15,7 +15,7 @@
 const SPRITES_2D = {
   hades: {
     escala: .47,                         /* mesma escala de recorte em todas as poses */
-    caixa: [-300, -740, 300, 60],        /* área desenhada em px de textura, relativa à âncora */
+    caixa: [-400, -740, 400, 90],        /* área desenhada em px de textura, relativa à âncora (larga: a capa ao vento na corrida e no golpe passava de ±300 e era cortada; embaixo, a ponta da lâmina no impacto) */
     rosto: [235, 67, 92],                /* centro x/y e lado do recorte do rosto, em px da textura idle */
     especial: 'hades2d/especial',
     poses: {
@@ -42,7 +42,7 @@ const SPRITES_2D = {
     }
   },
   zeus: {
-    escala:.47, caixa:[-300, -740, 300, 60], rosto:[274, 105, 84], especial:'zeus2d/especial',
+    escala:.47, caixa:[-400, -740, 400, 90], rosto:[274, 105, 84], especial:'zeus2d/especial',
     poses: {
       idle: {k:'zeus2d/idle', ancoraX:505, capa:{topo:560, cx:520, meia:430},
         rigidos:[{a:[205, 440], b:[232, 25], r:46}, {a:[205, 440], b:[185, 1425], r:46}]},
@@ -53,7 +53,7 @@ const SPRITES_2D = {
     }
   },
   poseidon: {
-    escala:.47, caixa:[-300, -740, 300, 60], rosto:[274, 101, 84], especial:'poseidon2d/especial',
+    escala:.47, caixa:[-400, -740, 400, 90], rosto:[274, 101, 84], especial:'poseidon2d/especial',
     poses: {
       idle: {k:'poseidon2d/idle', ancoraX:560, capa:{topo:480, cx:560, meia:470},
         rigidos:[{a:[200, 440], b:[200, 20], r:58}, {a:[200, 440], b:[205, 1500], r:44}]},
@@ -64,6 +64,13 @@ const SPRITES_2D = {
     }
   }
 };
+/* v0.11: os demais heróis pintados (GPT-6.2-Astra; visual inspirado em mitologias de várias culturas,
+   nomes/classes/elementos mantidos). Por enquanto só a pose parada, animada pela malha (respiração,
+   reações); recorte/âncora automáticos (SPRITES_META); rosto = [x, y, lado] em px da textura recortada. */
+[['leandros', 221, 113], ['kallias', 222, 61], ['ianthe', 214, 71], ['myron', 171, 121], ['phaedra', 276, 95], ['theron', 205, 92], ['damon', 175, 92], ['eudora', 264, 96],
+ ['nikias', 219, 61], ['chloris', 194, 59], ['lykos', 273, 133], ['thalassa', 178, 93], ['helion', 178, 129], ['erebos', 198, 82], ['aurelios', 256, 77], ['nyxara', 260, 122]].forEach(([k, rx, ry]) => {
+  SPRITES_2D[k] = {escala:.47, caixa:[-320, -750, 320, 80], rosto:[rx, ry, 100], poses:{idle:{k:'herois2d/' + k}}};
+});
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
 [['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true]].forEach(([k, alt, esq]) => {
   SPRITES_2D['inimigo-' + k] = {escala:.4, alt, olhaEsquerda:!!esq, poses:{idle:{k:'inimigos2d/' + k}, impacto:{k:'inimigos2d/' + k + '-ataque'}}};

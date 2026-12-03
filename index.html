@@ -23,11 +23,14 @@
 <link rel="stylesheet" href="css/97-sprite2d.css">
 <link rel="stylesheet" href="css/98-escadaria.css">
 <link rel="stylesheet" href="css/99-atividades.css">
+<link rel="stylesheet" href="css/99b-minijogos.css">
+<link rel="stylesheet" href="css/99c-lobby.css">
 </head>
 <body>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
   <div id="scene">
+    <div class="cena-par"><div class="cena-pintada" id="cenaPintada"></div></div>
     <div class="bg bg-training"></div>
     <div class="bg bg-acropolis"></div>
     <div class="backwall"><div class="niche a"></div><div class="niche b"></div></div>
@@ -39,6 +42,7 @@
       <div class="column"><i></i></div><div class="column"><i></i></div><div class="column"><i></i></div>
     </div>
     <div class="banner l"></div><div class="banner r"></div>
+    <div class="cena-reflexo"></div><div class="cena-nevoa"></div><div class="cena-fogo l"></div><div class="cena-fogo r"></div>
     <div class="rays"><i></i><i></i><i></i></div>
     <div class="brazier l"><div class="glow"></div><div class="bowl"></div><div class="flame"></div></div>
     <div class="brazier r"><div class="glow"></div><div class="bowl"></div><div class="flame"></div></div>
@@ -113,7 +117,7 @@
 
   <!-- ===== TELAS ===== -->
   <section class="screen" id="s-personagens"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Personagens</h2></div><div class="meander"></div><div class="sb" id="b-personagens"></div></section>
-  <section class="screen" id="s-detalhe"><div class="sh"><button class="back orn" onclick="closeDetail()">‹</button><h2 id="detTitle">Herói</h2></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
+  <section class="screen" id="s-detalhe"><div class="sh"><button class="back orn" onclick="closeDetail()">‹</button><h2 id="detTitle">Herói</h2><div class="det-nav" id="detNav"></div></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
   <section class="screen" id="s-equipe"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Equipe</h2></div><div class="meander"></div><div class="sb" id="b-equipe"></div></section>
   <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
   <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
@@ -163,6 +167,8 @@
 
   <!-- ===== CENTRAL DE ATIVIDADES (montada pelo ui/atividades.js) ===== -->
   <section class="screen ativ" id="s-atividades"></section>
+  <!-- ===== MINIJOGOS da Central (js/minijogos/*) ===== -->
+  <section class="screen mj" id="s-minijogo"></section>
 
   <!-- ===== PERCURSO 3D ===== -->
   <section class="screen solo" id="s-solo">
@@ -222,6 +228,15 @@
 <script src="js/ui/mercado-correio-config.js"></script>
 <script src="js/ui/perfil.js"></script>
 <script src="js/ui/atividades.js"></script>
+<script src="js/minijogos/base.js"></script>
+<script src="js/minijogos/forja.js"></script>
+<script src="js/minijogos/duelo.js"></script>
+<script src="js/minijogos/formacao.js"></script>
+<script src="js/minijogos/muralha.js"></script>
+<script src="js/minijogos/ruinas.js"></script>
+<script src="js/minijogos/sobrevivencia.js"></script>
+<script src="js/minijogos/enigma.js"></script>
+<script src="js/minijogos/titas.js"></script>
 <script src="js/percurso/menu.js"></script>
 <script src="js/percurso/motor.js"></script>
 <script src="js/escadaria/escadaria.js"></script>

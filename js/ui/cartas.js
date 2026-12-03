@@ -5,7 +5,7 @@ function abasDetalhe(cid){
   const ab = [['equip', 'Equipamentos', 'equipamentos'], ['cartas', 'Cartas', 'cartas'], ['estrelas', 'Estrelas e evolução', null]];
   if (temArmaduraExclusiva(cid)) ab.push(['armadura', 'Armadura exclusiva', 'armadura']);   /* v0.10 (piloto: Hades) */
   return `<div class="tabs det-abas">${ab.map(([k, n, sis]) => { const lib = !sis || sistemaLiberado(cid, sis), d = sis && sistema(sis);
-    return `<button class="${detAba === k ? 'on' : ''} ${lib ? '' : 'bloq'}" onclick="detAba='${k}';render_detalhe()" title="${lib ? '' : 'Requer ' + reqTexto(d.req)}">${lib ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;
+    return `<button class="${detAba === k ? 'on' : ''} ${lib ? '' : 'bloq'}" onclick="detAba='${k}';detAbaPedida=null;render_detalhe()" title="${lib ? '' : 'Requer ' + reqTexto(d.req)}">${lib ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;
 }
 /* ----- aba Cartas: cinco espaços, requisitos, seleção, comparação e equipar/desequipar ----- */
 function htmlAbaCartas(cid){
