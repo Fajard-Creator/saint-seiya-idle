@@ -328,9 +328,9 @@ Base: documento "ATUALIZAÇÃO 0.10" (seções 1–20) + pedidos do usuário: us
 
 ### Arte (GPT-6.2-Astra) e animação
 - 10 artes de cena (uma por atividade), usadas no palco da Central (movimento lento de câmera + dissolução ao trocar), na apresentação de cada modo e como **cenário da batalha** da atividade.
-- Hidra (chefe pintado) e ícones pintados de Lingote, Brasa, Refino, Pó Estelar e Centelha.
+- Hidra (chefe pintado, poses parada e ataque) e 9 ícones pintados de materiais (Lingote, Brasa, Refino, Pó Estelar, Centelha, Cristal, Pedra de Afiar, Selo Arcano, Baú de Materiais).
 - **Inimigos pintados agora também no combate por turnos** (História, AFK, atividades): Espartoi, Harpia, Hoplita, Ciclope, Minotauro, Górgona, Hidra, com a mesma malha animada do Hades; titãs em escala colossal.
-- Limite de uso do plano ChatGPT atingido no meio do lote: **faltam** os ícones de Cristal, Pedra de Afiar, Selo Arcano e Baú de Materiais (usam emoji) e a pose de ataque da Hidra (usa a parada). Correção no `tools/astra.ps1`: resposta vazia não pega mais a imagem de outro pedido (isso gerou 3 arquivos duplicados, já apagados).
+- O limite de uso do plano ChatGPT acabou no meio do lote; as 5 imagens restantes foram geradas depois que a cota voltou (20h20), uma por vez, sem nenhum gasto. Correção no `tools/astra.ps1`: resposta vazia não pega mais a imagem de outro pedido (isso gerou 3 arquivos duplicados, já apagados).
 
 ### Taxa de quadros (até 120 fps e além)
 - `desempenho.js`: mede a taxa da tela (60/90/120/144/165/240 Hz); Configurações → Taxa de quadros: Automática (segue a tela), 120, 60 ou 30; medidor de FPS opcional.

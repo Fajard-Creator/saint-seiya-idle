@@ -47,6 +47,7 @@
 .at-rec{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#00000055;border:1px solid #ffffff1e;font-size:17px;cursor:pointer}
 .mat-ic{width:22px;height:22px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 2px #000)}
 .mat-ic.e{display:inline-block;width:auto;height:auto;font-size:1.05em;filter:none}
+.inv-mat{cursor:pointer;color:inherit;font:inherit}.inv-mat .mat-ic{width:46px;height:46px}.inv-mat .mat-ic.e{font-size:34px}
 .at-corpo{margin:10px 0}
 .at-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .at-acoes .btn.gold{min-width:150px}
