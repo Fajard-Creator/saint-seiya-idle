@@ -295,7 +295,7 @@ async function normalAction(b, u){
 async function usarAtiva(b, u){
   const foes = foesOf(b, u), allies = alliesOf(b, u); if (!foes.length) return;
   const ec = ELEM[u.elem].c;
-  if (!b.fast) fxNum(b, u, u.ativa.n, 'st hab-nome', ec);
+  if (!b.fast){ fxNum(b, u, u.ativa.n, 'st hab-nome', ec); somUnidade(u, 'ativa'); }
   switch (u.cls){
     case 'tanque': {
       const ex = u.status.find(s => s.t === 'provocar'); if (ex) ex.n = Math.max(ex.n, 2); else u.status.push({t:'provocar', n:2});

@@ -15,6 +15,53 @@ span.preco-ic.e{width:auto;height:auto}
 .inv-mat.zero{opacity:.45;filter:saturate(.4)}
 .inv-mat.zero .qty{color:var(--txt-dim)}
 
+/* ===== v0.11.1: interface sóbria (menos "brinquedo") =====
+   medalhões de bronze escuro com aro dourado fino, ícones em traço dourado, alertas discretos,
+   botões com menos brilho/bisel e a cor reservada para a ação principal */
+.gl{color:#e9cd8e;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.navb .med{background:radial-gradient(circle at 50% 35%,#2a2633,#0d0b12 72%)!important;box-shadow:0 0 0 2px rgba(6,8,14,.95),0 0 0 3px rgba(201,160,74,.55),0 6px 14px rgba(0,0,0,.55)!important}
+.navb.main .med{background:radial-gradient(circle at 50% 35%,#4a1a20,#140709 74%)!important;box-shadow:0 0 0 2px rgba(6,8,14,.95),0 0 0 3px rgba(214,170,90,.8),0 0 18px rgba(197,31,54,.35)!important}
+.navb.gacha .med{background:radial-gradient(circle at 50% 35%,#2b1f3a,#0c0912 74%)!important;box-shadow:0 0 0 2px rgba(6,8,14,.95),0 0 0 3px rgba(201,160,74,.6),0 0 14px rgba(140,110,200,.3)!important}
+.navb svg.gl{width:30px;height:30px}
+.navb span{color:#e8dcc0;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+.pill-btn .ib{background:radial-gradient(circle at 50% 35%,#24202c,#0c0a10 75%)!important;box-shadow:inset 0 0 0 1px rgba(201,160,74,.45)!important}
+.pill-btn .ib svg.gl{width:26px;height:26px}
+.pill-btn.orn{background:linear-gradient(90deg,rgba(14,12,20,.92),rgba(14,12,20,.75));border:1px solid rgba(201,160,74,.38)}
+.dot{width:8px;height:8px;top:-1px;right:-1px;background:#b3262f;border:1px solid #e9cd8e;box-shadow:0 0 6px rgba(179,38,47,.8)}
+.dot.on{animation:none}
+.btn{background:linear-gradient(#1f2838,#121822);border:1px solid rgba(201,160,74,.38);box-shadow:0 2px 6px rgba(0,0,0,.45);text-shadow:0 1px 1px #000;letter-spacing:.02em}
+.btn.gold{background:linear-gradient(#d9b36a,#a77a35);color:#1b1208;border-color:#f0d9a0;box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.red{background:linear-gradient(#7e1d27,#4a0f16);border-color:rgba(214,120,110,.5)}
+.tabs button{letter-spacing:.03em}
+/* missões: baús pintados no lugar dos desenhos */
+img.m-bau-ic{width:28px;height:28px;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.7))}
+.chest:not(.ready):not(.got) img.m-bau-ic{filter:grayscale(.7) brightness(.75)}
+
+/* equipamentos: borda fina de bronze; a raridade vira uma faixa embaixo (e um halo leve), não a moldura inteira */
+.item,.slot.filled{border:1px solid rgba(176,138,74,.42)!important;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 14%,#151320),#0a0910 72%)!important;box-shadow:inset 0 -3px 0 var(--rc),0 4px 10px rgba(0,0,0,.4)}
+.item svg{width:46px;height:46px}.slot svg{width:54px;height:54px}
+.item span:not(.pw):not(.up){font-size:9.5px;line-height:1.15;color:#e6dcc6;text-align:center;padding:0 3px}
+.item .up{color:#8fd8a0;font-size:10px;top:3px;left:5px}
+.item .pw{color:#e9cd8e;font-size:10px}
+.slot{border:1px dashed rgba(176,138,74,.3)!important;background:rgba(8,8,14,.45)}
+.slot.sel,.item[style*="outline"]{outline:1px solid #e9cd8e!important;box-shadow:0 0 0 1px #e9cd8e,0 0 14px rgba(233,205,142,.35)!important}
+.slot.primevo,.item.primevo{animation:none;box-shadow:inset 0 -3px 0 var(--rc),0 0 12px rgba(220,38,38,.45)!important}
+
+/* visor do Hades 3D novo (prévia) */
+.visor3d{position:fixed;inset:0;z-index:300;background:#0a0c14;touch-action:none}
+.visor3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v3-topo{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(rgba(5,6,12,.85),transparent)}
+.v3-topo small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fd8cc}.v3-topo b{font-size:20px;color:#efe2c2}
+.v3-dica{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-size:12px;color:rgba(232,220,192,.7);pointer-events:none}
+.v3-carregando{position:absolute;inset:0;display:grid;place-items:center;color:#e8dcc0;font-family:var(--serif)}
+
+/* rastro dos heróis pintados no avanço */
+.fx-i.rastro{position:absolute;pointer-events:none;filter:brightness(1.6) saturate(.5) drop-shadow(0 0 6px var(--ec));mix-blend-mode:screen}
+/* projéteis pintados na batalha por turnos (flecha e esfera do elemento) */
+.fx-i.proj.pint{width:auto;height:auto;margin:0;border-radius:0;background:none!important;box-shadow:none!important}
+.fx-i.proj.arrow.pint img{width:110px;height:auto;display:block;transform:translate(-50%,-50%)}
+.fx-i.proj.orb.pint img{width:70px;height:70px;display:block;transform:translate(-50%,-50%);animation:escGiro .45s linear infinite}
+
 /* toque: sem zoom por toque duplo, sem realce azul, sem "puxar" a página no limite da rolagem */
 html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,.btn{-webkit-user-select:none;user-select:none}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Hades 3D (teste)</title>
+<style>body{margin:0;background:#141824}canvas{display:block}</style></head>
+<body>
+<!-- Ferramenta de desenvolvimento: mostra o Hades 3D (forma por IA + pintura projetada) de vários ângulos. -->
+<canvas id="c" width="1600" height="900"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/data/modelo-hades.js"></script>
+<script src="../js/personagens/hades-ia.js"></script>
+<script>
+const carregar = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+window.INFO = null;
+(async () => {
+  try {
+    const b = '../assets/gerados/hades3d/';
+    const imgs = {frente:await carregar(b + 'frente-bruto.png'), costas:await carregar(b + 'costas-bruto.png'), esq:await carregar(b + 'perfil-esq-bruto.png'), dir:await carregar(b + 'perfil-dir-bruto.png')};
+    const T = THREE, r = new T.WebGLRenderer({canvas:document.getElementById('c'), antialias:true}); r.setScissorTest(true);
+    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    const cena = new T.Scene(); cena.background = new T.Color(0x141824);
+    cena.add(new T.HemisphereLight(0xc8d4ff, 0x2a2018, .9));
+    const sol = new T.DirectionalLight(0xfff1dc, 1.6); sol.position.set(2.5, 4, 3.5); cena.add(sol);
+    const contra = new T.DirectionalLight(0x7fa8ff, .9); contra.position.set(-3, 2.5, -3); cena.add(contra);
+    const h = criarHadesIA(T, imgs); cena.add(h);
+    const vistas = [[0, 1], [Math.PI / 4, 1], [Math.PI / 2, 1], [Math.PI, 1]], W = 400, H = 900;
+    vistas.forEach(([a], i) => {
+      const cam = new T.PerspectiveCamera(30, W / H, .1, 50); cam.position.set(Math.sin(a) * 5.2, 1.25, Math.cos(a) * 5.2); cam.lookAt(0, 1.12, 0);
+      r.setViewport(i * W, 0, W, H); r.setScissor(i * W, 0, W, H); r.render(cena, cam);
+    });
+    INFO = {ok:true};
+  } catch (e){ INFO = {ok:false, erro:String(e && e.message || e)}; }
+})();
+</script></body></html>

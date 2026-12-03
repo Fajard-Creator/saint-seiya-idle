@@ -79,7 +79,7 @@ function renderMissions(){
     <div class="mbar"><i style="width:${claimedCount / total * 100}%"></i>${MILESTONES.map(m => {
       const ready = claimedCount >= m.n && !S.daily.mclaimed[m.n], got = S.daily.mclaimed[m.n];
       return `<button class="chest ${ready ? 'ready' : ''} ${got ? 'got' : ''}" style="left:${m.n / total * 100}%" title="${rwTxt(m.rw)}" onclick="claimMile(${m.n})">
-        <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="${m.n === 5 ? '#b51f2a' : '#a8702f'}" stroke="#2a1608"/><path d="M3 9a9 5 0 0 1 18 0" fill="${m.n === 5 ? '#e0505a' : '#d69a52'}" stroke="#2a1608"/><rect x="10" y="11" width="4" height="4" fill="#f7dd8a"/></svg><em>${m.n}</em></button>`; }).join('')}</div>`;
+        ${iconeItem(m.n === 5 ? 'bau_rec' : 'bau_eq', `<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="${m.n === 5 ? '#b51f2a' : '#a8702f'}" stroke="#2a1608"/><path d="M3 9a9 5 0 0 1 18 0" fill="${m.n === 5 ? '#e0505a' : '#d69a52'}" stroke="#2a1608"/><rect x="10" y="11" width="4" height="4" fill="#f7dd8a"/></svg>`, 'm-bau-ic')}<em>${m.n}</em></button>`; }).join('')}</div>`;   /* v0.11.1: baús pintados */
 }
 function claimMile(n){
   const claimedCount = Object.keys(S.daily.claimed).length, m = MILESTONES.find(x => x.n === n);

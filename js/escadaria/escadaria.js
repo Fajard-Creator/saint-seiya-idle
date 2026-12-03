@@ -123,7 +123,7 @@ render_percurso = function(){
         return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div>
       <div class="note">Controles: mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.</div>
       <button class="btn gold big" ${eq.length ? '' : 'disabled'} onclick="escIniciar(${t})">⚔ Subir ao Templo de ${T.n}</button>
-      <button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button>
+      <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirHades3D()">Hades 3D (prévia nova)</button>` : ''}<button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button></div>
     </div></div>`;
   const pin = document.querySelector('.esc-pin.sel'); if (pin) pin.scrollIntoView({block:'center'});
 };
@@ -252,6 +252,7 @@ function escCriar(templo, equipe){
   const escDe = z => .86 + .16 * z;
 
   /* heróis: um em campo, os outros na reserva (recuperam vida) */
+  SOM.prepararVozes(equipe);
   const herois = equipe.map(cid => { const st = escStats(cid); return {cid, kit:escKit(cid), st, hp:st.hp, max:st.hp, energia:0, cdHab:0, escudo:0, vivo:true, u:null}; });
   /* prepara os efeitos pintados (a conversão para transparência é assíncrona, uma vez por imagem/cor) */
   if (typeof vfxSrc === 'function'){
@@ -414,7 +415,7 @@ function escCriar(templo, equipe){
   }
   function morrer(e){
     e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
-    som(e.chefe ? 'pesado' : 'morte', {intervalo:60});
+    SOM.ataque('monstro:' + e.tipo, 'morte', {intervalo:60}); if (e.chefe) som('pesado');
     const y = yDe(e.z) - e.alt * .5;
     respingo(e.x, y, e.chefe ? '#ffd27a' : '#c9b8ff', e.chefe ? 2.4 : 1.2);
     const ouro = Math.round((e.chefe ? 400 : 25) * (1 + .15 * templo)); J.ouro += ouro;
@@ -453,17 +454,16 @@ function escCriar(templo, equipe){
     if (k.tipo === 'corpo'){
       const alvos = noAlcance(u, k.alcance * (forte ? 1.25 : 1));
       corte(u.x + u.face * 120, y, u.face, forte, null, k.vfxCorte);
-      som(alvos.length ? 'corte' : 'golpe');
-      if (alvos.length && forte && k.somEl) som(k.somEl, {intervalo:120});
+      if (alvos.length) SOM.ataque('heroi:' + H.cid, forte ? 'forte' : 'acerto', {intervalo:50});   /* v0.11.1: som próprio de cada herói */
       alvos.forEach(e => { causar(e, mult, {empurrao:forte ? 200 : 70, stun:forte ? .5 : .22}); if (k.generico) impactoEl(e, k, forte); else faisca(e.x, yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0), forte); });
       if (alvos.length){ pausaImpacto(forte ? .07 : .04); tremer(forte ? 9 : 3); }
     } else if (k.tipo === 'flecha'){   /* arqueiro: flecha pintada (3 que atravessam no golpe forte) */
       const n = forte ? 3 : 1;
       for (let i = 0; i < n; i++) setTimeout(() => { if (!H.u) return;
-        projetil({tipo:'flecha', x:H.u.x + H.u.face * 70, z:Math.max(0, Math.min(1, H.u.z + (i - (n - 1) / 2) * .07)), vx:H.u.face * 1500, vida:.5, mult:forte ? mult * .6 : mult, cor:k.cor, kit:k, alt:150, perfura:forte}); som('flecha', {intervalo:40}); }, i * 70);
+        projetil({tipo:'flecha', x:H.u.x + H.u.face * 70, z:Math.max(0, Math.min(1, H.u.z + (i - (n - 1) / 2) * .07)), vx:H.u.face * 1500, vida:.5, mult:forte ? mult * .6 : mult, cor:k.cor, kit:k, alt:150, perfura:forte}); SOM.ataque('heroi:' + H.cid, 'disparo', {intervalo:40}); }, i * 70);
     } else if (k.tipo === 'orbe'){   /* mago/curandeiro: esfera do elemento; a 3ª explode em área */
       projetil({tipo:'orbe', x:u.x + u.face * 90, z:u.z, vx:u.face * 950, vida:.7, mult, cor:k.cor, kit:k, alt:160, area:forte ? 180 : 0});
-      som('magia', {intervalo:60});
+      SOM.ataque('heroi:' + H.cid, 'disparo', {intervalo:60});
     } else if (k.tipo === 'raio'){
       const n = forte ? 3 : 1, usados = new Set();
       for (let i = 0; i < n; i++){
@@ -479,7 +479,7 @@ function escCriar(templo, equipe){
     } else {   /* onda (Poseidon): estocada do tridente com lâmina d'água pintada, respingos e gotas */
       const alvos = noAlcance(u, k.alcance * (forte ? 1.2 : 1), .24);
       aguaCorte(u.x + u.face * 150, yDe(u.z) - 135, u.face, forte);
-      som('agua', {intervalo:90});
+      SOM.ataque('heroi:poseidon', alvos.length ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:60});
       alvos.forEach(e => { causar(e, mult, {empurrao:forte ? 260 : 90, stun:forte ? .5 : .22}); aguaImpacto(e.x, yDe(e.z) - e.alt * .5 - (e.voa ? e.voo : 0), forte ? 1.1 : .8); });
       if (forte) projetil({x:u.x + u.face * 120, z:u.z, vx:u.face * 760, vida:.55, mult:.9, cor:k.cor, tipo:'onda'});
       if (alvos.length){ pausaImpacto(forte ? .06 : .04); tremer(forte ? 7 : 3); }
@@ -488,7 +488,7 @@ function escCriar(templo, equipe){
   function habilidade(H){
     const u = H.u, k = H.kit;
     H.cdHab = k.hab.cd; u.estado = 'hab'; u.t = 0; pose(u, 'habilidade');
-    aviso(`<small>${C(H.cid).n}</small>${k.hab.n}`, 900, 'hab');
+    aviso(`<small>${C(H.cid).n}</small>${k.hab.n}`, 900, 'hab'); SOM.ataque('heroi:' + H.cid, 'ativa');
     setTimeout(() => {
       if (!ESCJ || ESCJ !== J.api || !H.u) return;
       if (H.cid === 'hades'){
@@ -565,7 +565,7 @@ function escCriar(templo, equipe){
   function especial(H){
     const u = H.u, k = H.kit, art = C(H.cid).art;
     H.energia = 0; u.estado = 'esp'; u.t = 0; u.inv = 2; pose(u, 'habilidade');
-    J.parado = 1.05; som('especial');
+    J.parado = 1.05; som('especial'); SOM.ataque('heroi:' + H.cid, 'especial'); SOM.falar(H.cid, {atraso:.12});
     const el = $('escCut'); el.className = 'cutin ci-hero ci-ilustrada';
     el.style.setProperty('--ec', k.cor);
     /* sem ilustração própria do especial: a figura pintada do herói em close sobre uma faixa da cor do elemento */
@@ -787,7 +787,7 @@ function escCriar(templo, equipe){
     u.estado = 'golpe'; u.t = 0; u.bateu = false; u.fila = false; u.sp.virar(u.face < 0);
     pose(u, u.combo === 2 && !escDistancia(heroi().kit) ? 'avanco' : 'preparo');
     if (u.combo === 2) setTimeout(() => { if (u.estado === 'golpe' && !u.bateu) pose(u, 'preparo'); }, 70);
-    som('golpe', {intervalo:60});
+    SOM.ataque('heroi:' + heroi().cid, 'golpe', {intervalo:60});
   }
 
   /* ---------- inimigos: atualização ---------- */
@@ -820,7 +820,7 @@ function escCriar(templo, equipe){
       } else if (e.estado === 'preparo'){
         const dur = e.golpe === 'esmagar' ? b.prep * 1.5 : b.prep;
         if (e.t >= dur){
-          e.estado = 'ataque'; e.t = 0; pose(e, 'impacto'); som(e.chefe ? 'pesado' : 'golpe', {intervalo:60});
+          e.estado = 'ataque'; e.t = 0; pose(e, 'impacto'); SOM.ataque('monstro:' + e.tipo, e.chefe ? 'forte' : 'golpe', {intervalo:60}); if (e.chefe) som('pesado', {intervalo:80});
           if (e.golpe === 'esmagar'){
             tremer(16); respingo(e.alvoX, yDe(e.alvoZ) - 10, '#ff9a5a', 2.2);
             if (Math.abs(h.x - e.alvoX) < 200 && Math.abs(h.z - e.alvoZ) < .32) sofrer(2.3, e, {forte:true});
@@ -875,7 +875,7 @@ function escCriar(templo, equipe){
         J.chefe = e; e.entrando = .9;
         $('escChefe').hidden = false; $('escChefeN').textContent = ESC.guardioes[tipo].n;
         aviso(`<small>Guardião do Templo de ${ESC.templos[templo - 1].n}</small>${ESC.guardioes[tipo].n}`, 1800, 'chefe');
-        som('pesado'); tremer(12); $('escSiga').classList.remove('on'); hudProg();
+        som('pesado'); SOM.ataque('monstro:' + tipo, 'especial'); tremer(12); $('escSiga').classList.remove('on'); hudProg();
       }
     } else if (J.fase === 'onda'){
       if (!inimigos.some(e => e.vivo)){

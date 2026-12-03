@@ -331,11 +331,15 @@
     fresh(); ['clique', 'corte', 'impacto', 'trovao', 'agua', 'sombra', 'invocar', 'vitoria', 'diamante'].forEach(n => ok(SOM.nomes().includes(n), 'falta ' + n));
     S.settings.som = false; som('impacto'); S.settings.som = true; som('impacto'); som('inexistente'); });
   test('Som 0.10.2: trilha por tela (salão, mistério, combate, ação) e efeitos sérios soam sem estourar', async () => {
-    fresh(); eq(SOM.musica.cenas().join(','), 'sala,misterio,combate,acao');
-    closeScreens(); eq(SOM.musica.cenaDaTela(), 'sala'); openScreen('atividades'); eq(SOM.musica.cenaDaTela(), 'misterio'); closeScreens();
+    fresh(); ['sala', 'oraculo', 'central', 'combate', 'chefe', 'acao', 'provacao', 'forja', 'ascensao', 'torre', 'defesa', 'ruinas', 'fendas', 'infinito', 'guardioes', 'titas'].forEach(c => ok(SOM.musica.cenas().includes(c), 'sem trilha ' + c));
+    closeScreens(); eq(SOM.musica.cenaDaTela(), 'sala'); openScreen('atividades'); eq(SOM.musica.cenaDaTela(), 'central'); closeScreens();
     if (!(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
     for (const c of SOM.musica.cenas()){ const r = await SOM.renderizar('musica', c, 6); ok(r.rms > .004, c + ' silenciosa: ' + r.rms); ok(r.pico < 1, c + ' estourou: ' + r.pico); }
     for (const n of SOM.nomes()){ const r = await SOM.renderizar('efeito', n, 3); ok(r.pico > .002, n + ' mudo'); ok(r.pico < 1, n + ' estourou: ' + r.pico); }
+    /* v0.11.1: som próprio de cada herói e monstro (todas as ações soam e nenhuma estoura) */
+    const P = SOM.perfis();
+    for (const id of [...P.herois.map(k => 'heroi:' + k), ...P.monstros.map(k => 'monstro:' + k)]) for (const a of (id.startsWith('monstro') ? ['golpe', 'acerto', 'especial', 'morte'] : ['golpe', 'acerto', 'forte', 'ativa', 'especial'])){
+      const r = await SOM.renderizar('ataque', id + '|' + a, a === 'especial' ? 2.5 : 1.5); ok(r.pico > .002, id + ' ' + a + ' mudo'); ok(r.pico < 1, id + ' ' + a + ' estourou: ' + r.pico); }
   });
   test('Zeus e Poseidon: Míticos da categoria Lendária, fora dos banners, com arte pintada', () => {
     ['zeus', 'poseidon'].forEach(cid => { const c = C(cid); eq(c.r, 'mitico'); ok(isLendaria(c)); ok(retratoPintadoSVG(cid), 'sem arte pintada: ' + cid);

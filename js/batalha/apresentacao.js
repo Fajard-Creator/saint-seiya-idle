@@ -13,6 +13,9 @@ function openBattle(o){
   const A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {}, modo = o.fundo && o.fundo.startsWith('atividades/') ? o.fundo.slice(11) : null;
   const arena = modo ? A['arenas/' + modo] : !o.fundo ? A['arenas/historia' + Math.min(2, Math.max(1, o.chapter || 1))] : null;
   const bg = $('bfBg'), arte = arena || (o.fundo && A[o.fundo]);
+  /* v0.11.1: uma trilha para cada modo; na história, chefe tem tema próprio */
+  const TRILHA_MODO = {equipe:'provacao', forja:'forja', ascensao:'ascensao', torre:'torre', defesa:'defesa', ruinas:'ruinas', fendas:'fendas', infinito:'infinito', guardioes:'guardioes', titas:'titas'};
+  scr.dataset.musica = modo ? (TRILHA_MODO[modo] || 'combate') : b.enemies.some(e => e.boss) ? 'chefe' : 'combate';
   bg.className = 'bf-bg ' + (arena ? 'arte arena' : arte ? 'arte' : 'ch' + Math.min(2, o.chapter || 1));
   bg.style.backgroundImage = arte ? `url(${arte})` : '';
   $('bTitle').innerHTML = o.title;
@@ -22,6 +25,7 @@ function openBattle(o){
   $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
   $('bSpeed').textContent = b.speed + 'x';
   buildField(b); buildCards(b); renderTurnbar(b);
+  SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
   intro(b).then(() => battleLoop(b));
   return b;
@@ -76,7 +80,7 @@ function placeUnit(b, u){
     }
     u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda});
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
-    if (u.side === 'hero'){ const e = u.elem; [VFX_ELEM.corte(e), VFX_ELEM.impacto(e)].forEach(k => vfxSrc(k[0], k[1])); }
+    if (u.side === 'hero'){ const e = u.elem, c = ELEM[e].c; [VFX_ELEM.corte(e), VFX_ELEM.impacto(e), ['vfx/neutro-flecha', c], ['vfx/neutro-explosao', c]].forEach(k => vfxSrc(k[0], k[1])); }
   }
   refresh(b, u);
   return d;
@@ -146,7 +150,21 @@ function fxEl(cls, x, y, html = ''){
   const d = document.createElement('div'); d.className = 'fx-i ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html;
   $('fxl').appendChild(d); return d;
 }
-async function lunge(b, u, t, onHit, big, blink){
+/* v0.11.1: rastro (cópia esmaecida do herói pintado) e tremor curto da arena */
+function fxRastro(b, u){
+  if (b.fast || !u.bd) return;
+  const cv = u.bd.querySelector('canvas'); if (!cv || !cv.width) return;
+  const f = $('field').getBoundingClientRect(), r = cv.getBoundingClientRect();
+  const g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height;
+  try { g.getContext('2d').drawImage(cv, 0, 0); } catch (e){ return; }
+  g.className = 'fx-i rastro'; g.style.cssText = `left:${r.left - f.left}px;top:${r.top - f.top}px;width:${r.width}px;height:${r.height}px;--ec:${ELEM[u.elem].c}`;
+  $('fxl').appendChild(g);
+  anim(b, g, [{opacity:.55}, {opacity:0}], 260, 'ease-out').finished.then(() => g.remove());
+}
+function fxTremor(b, v){
+  if (b.fast) return; const f = $('field');
+  anim(b, f, [0, 1, 2, 3].map(i => ({transform:`translate(${(i % 2 ? 1 : -1) * v}px,${(i % 3 ? 1 : -1) * v * .5}px)`})).concat([{transform:'none'}]), 180).finished.then(a => a.cancel && a.cancel());
+}async function lunge(b, u, t, onHit, big, blink){
   if (b.fast){ onHit(); return; }
   const a = center(b, u), z = center(b, t), dir = u.side === 'hero' ? 1 : -1;
   const dx = z.x - a.x - dir * z.w * .55, dy = z.y - a.y;
@@ -157,19 +175,21 @@ async function lunge(b, u, t, onHit, big, blink){
     sp.acao('preparo');
     await sleep(b, big ? 260 : 150);
   }
-  som(blink ? 'esquiva' : 'golpe');
+  if (blink) som('esquiva'); else somUnidade(u, 'golpe');   /* v0.11.1: som da arma/criatura de cada personagem */
   if (blink){
     u.bd.style.opacity = 0; fxBurst(b, a, ELEM[u.elem].c, 70);
     a1 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`}], 60);
     await a1.finished; u.bd.style.opacity = 1; fxBurst(b, {x:a.x + dx, y:a.y + dy}, ELEM[u.elem].c, 70);
   } else {
     a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
+    if (sp) [.3, .55, .8].forEach(f => setTimeout(() => fxRastro(b, u), (big ? 300 : 240) * f / b.speed));   /* v0.11.1: rastro no avanço (como no Hades/Poseidon) */
     await a1.finished;
   }
   if (sp) sp.acao('impacto');
-  som(sp ? 'corte' : 'impacto'); if (big) som('pesado');
+  somUnidade(u, big ? 'forte' : 'acerto'); if (big) som('pesado', {intervalo:90});
   onHit();
   if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
+  if (big) fxTremor(b, 7); else if (sp) fxTremor(b, 3);
   await sleep(b, big ? 320 : 200);
   if (sp) sp.acao('idle');
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
@@ -179,20 +199,25 @@ async function lunge(b, u, t, onHit, big, blink){
 async function shoot(b, u, t, type, onHit){
   if (b.fast){ onHit(); return; }
   const a = center(b, u), z = center(b, t);
-  if (u.sp) u.sp.acao('habilidade');
+  if (u.sp) u.sp.acao(type === 'arrow' ? 'impacto' : 'habilidade');   /* arqueiro: pose de disparo; mago/curandeiro: pose de conjurar */
+  if (u.side === 'hero' && type !== 'heal') fxImpactoMagico(b, {x:a.x + a.w * .28, y:a.y - a.h * .12}, ELEM[u.elem].c, 46);   /* brilho na mão ao lançar */
   const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -8 : 8}px)`}, {transform:'none'}], 220);
   await projectile(b, u, a, z, type);
   onHit();
-  if (type !== 'arrow') fxBurst(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
+  if (type !== 'heal') somUnidade(u, 'acerto', {intervalo:60});
+  if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
   await sleep(b, 160); rec.cancel();
   if (u.sp) u.sp.acao('idle');
 }
 async function projectile(b, u, a, z, type){
   const ec = type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c;
   const ang = Math.atan2(z.y - a.y, z.x - a.x) * 180 / Math.PI;
-  som(type === 'arrow' ? 'esquiva' : type === 'heal' ? 'cura' : 'magia', {intervalo:60});
+  if (type === 'heal') som('cura', {intervalo:60}); else somUnidade(u, 'disparo', {intervalo:60});
   const p = fxEl('proj ' + type, a.x, a.y - (type === 'arrow' ? 10 : 30));
   p.style.setProperty('--ec', ec);
+  /* v0.11.1: flecha e esfera pintadas (efeitos brancos do Astra tingidos pela cor do elemento) */
+  const pint = type === 'arrow' ? vfxSrc('vfx/neutro-flecha', ec) : type === 'orb' ? vfxSrc('vfx/neutro-explosao', ec) : null;
+  if (pint){ p.classList.add('pint'); p.innerHTML = `<img src="${pint}" alt="">`; }
   if (type === 'arrow') p.style.transform = `rotate(${ang}deg)`;
   const dx = z.x - a.x, dy = z.y - a.y + (type === 'arrow' ? 10 : 30);
   const tr = type === 'arrow' ? r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 40}px) rotate(${ang - 18 + r * 36}deg)` : r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 25}px)`;
@@ -203,7 +228,7 @@ async function volley(b, u, foes, type, onHit){
   if (b.fast){ foes.forEach(onHit); return; }
   const a = center(b, u);
   if (u.sp) u.sp.acao('habilidade');
-  await Promise.all(foes.map((t,i) => new Promise(r => setTimeout(r, i * 70 / b.speed)).then(() => projectile(b, u, a, center(b, t), type)).then(() => { onHit(t); if (type !== 'arrow') fxBurst(b, center(b, t), ELEM[u.elem].c, 100); })));
+  await Promise.all(foes.map((t,i) => new Promise(r => setTimeout(r, i * 70 / b.speed)).then(() => projectile(b, u, a, center(b, t), type)).then(() => { onHit(t); somUnidade(u, 'acerto', {intervalo:50}); if (type !== 'arrow') fxImpactoMagico(b, center(b, t), ELEM[u.elem].c, 100); })));
   await sleep(b, 250);
   if (u.sp) u.sp.acao('idle');
 }
@@ -215,7 +240,7 @@ function fxNum(b, u, txt, cls, color){
 }
 function fxFlash(b, u){
   if (u.sp) u.sp.acao('dano');
-  som('impacto', {intervalo:70});
+  som('dano', {intervalo:90});   /* o acerto característico vem do atacante; aqui só o baque no alvo */
   anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translateX(0)'}, {transform:`translateX(${u.side === 'hero' ? -7 : 7}px)`, offset:.3}, {filter:'none', transform:'translateX(0)'}], 260).finished.then(a => a.cancel && a.cancel());
 }
 function fxSlash(b, t, color, big){
@@ -311,6 +336,11 @@ function fxSelo(b){
   return fxArte(b, 'vfx/hades-selo-julgamento', telaRetrato() ? {x:f.width * .5, y:f.height * .36} : {x:f.width * .76, y:f.height * .72}, telaRetrato() ? f.width * .9 : d, telaRetrato() ? f.width * .9 : d,
     [{transform:T(.2, 0), opacity:0}, {transform:T(1, 25), opacity:1, offset:.3}, {transform:T(1.05, 60), opacity:.9, offset:.75}, {transform:T(1.2, 80), opacity:0}], 1300);
 }
+/* impacto mágico pintado (explosão branca do Astra tingida); sem a arte, o círculo antigo */
+function fxImpactoMagico(b, z, color, size){
+  const w = size * 2.1;
+  if (!fxArte(b, ['vfx/neutro-explosao', color], z, w, w, [{transform:`translate(-50%,-50%) rotate(${Math.random() * 90}deg) scale(.25)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1)', opacity:.95, offset:.35}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 460)) fxBurst(b, z, color, size);
+}
 function fxBurst(b, z, color, size){
   const s = fxEl('burst', z.x, z.y); s.style.setProperty('--ec', color); s.style.width = s.style.height = size + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.2)', opacity:1}, {transform:'translate(-50%,-50%) scale(1.2)', opacity:0}], 420, 'ease-out').finished.then(() => s.remove());
@@ -324,7 +354,7 @@ function fxHeal(b, u){
   }
 }
 function fxDeath(b, u){
-  som('morte');
+  if (u.side === 'enemy') somUnidade(u, 'morte'); else som('morte');
   u.dom.classList.add('dead');
   fxBurst(b, center(b, u), '#222', 120);
 }
@@ -342,7 +372,7 @@ async function cutIn(b, u, skill){
   el.style.setProperty('--ec', ELEM[u.elem].c);
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   if (u.sp) u.sp.acao('habilidade');
-  som('especial');
+  som('especial'); somUnidade(u, 'especial'); if (u.side === 'hero') SOM.falar(u.cid, {atraso:.15});   /* v0.11.1: o herói grita o nome do especial */
   if (sp && SP2D.temEspecial(sp)){   /* ilustração pintada do especial */
     el.classList.add('ci-ilustrada');
     el.innerHTML = `<div class="ci-splash r-${sp}"></div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;

@@ -70,7 +70,7 @@ function render_detalhe(){
        <div>Crítico<b>${Math.round(st.crit * 100)}%</b></div><div>Especial<b style="font-size:11px">${heroSkill(cid)}</b></div>
      </div>
      ${c.lore ? `<div class="lore"><b>${c.title || ''}</b>${c.lore}</div><button class="btn" style="margin-bottom:8px" onclick="soloPick='${cid}';openScreen('percurso')">🏃 Jogar no Percurso 3D</button>` : ''}
-     ${temModelo3D(cid) ? `<button class="btn gold" style="margin-bottom:8px" onclick="abrirVisualizador3D('${cid}')">🔍 Modelo 3D (personagem-piloto)</button>` : ''}
+     ${cid === 'hades' && typeof MODELO_HADES === 'object' ? `<button class="btn gold" style="margin-bottom:8px" onclick="abrirHades3D()">Ver Hades em 3D (novo)</button>` : temModelo3D(cid) ? `<button class="btn gold" style="margin-bottom:8px" onclick="abrirVisualizador3D('${cid}')">🔍 Modelo 3D (personagem-piloto)</button>` : ''}
      <div class="note" style="text-align:left;width:100%">Evolução visual — ${nextT}. O modelo no lobby atualiza automaticamente, mantendo a posição fixa.</div>
      ${maxed ? `<button class="btn" disabled>Nível máximo</button>` : cap ? `<button class="btn red" onclick="breakCap()">Romper limite Nv ${o.lvl} · ${textoCusto(custoRomper(o))}</button>` :
      `<div class="row" style="justify-content:center"><button class="btn gold" ${S.gold < cost ? 'disabled' : ''} onclick="levelUp()">Evoluir · ${fmt(cost)} dracmas</button><button class="btn" onclick="usarPergaminhoUI()" title="Sobe 1 nível sem dracmas">📜 Pergaminho (${S.inv.pergaminho || 0})</button></div>`}

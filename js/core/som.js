@@ -174,6 +174,30 @@ const SOM = (() => {
     env(g, t, o.vol || .3, o.ataque || .05, dur);
     src.connect(fl); fl.connect(g); g.connect(d); src.start(t, Math.random()); src.stop(t + dur + .05);
   }
+  /* lira/harpa grega: corda dedilhada (parciais que morrem rápido, o agudo antes) */
+  function lira(t, d, f, v = .045){
+    [1, 2, 3, 4.02].forEach((h, i) => { const o = osc(i ? 'sine' : 'triangle', f * h), g = G.ac.createGain();
+      env(g, t, v / (1 + i * 1.6), .002, 1.8 / (1 + i * .7)); o.connect(g); g.connect(d); o.start(t); o.stop(t + 1.9); });
+    ruidoEm(t, d, .018, {f:f * 3, q:3, vol:v * .35, ataque:.001});
+  }
+  /* bigorna (marcação da Forja) */
+  function bigorna(t, d, v = .05){ metalEm(t, d, 1180, .9, [1, 2.41, 3.93, 5.36], v); ruidoEm(t, d, .04, {filtro:'lowpass', f:1200, vol:v * 2, ataque:.001}); }
+  /* VOZES de criaturas: dente de serra com formantes, tremor irregular e ruído grave (rosnado, rugido, mugido, grito) */
+  function voz(t, d, o){
+    const dur = o.dur || .6, f0 = o.f || 110, g = G.ac.createGain(), sat = saturador(d, 2.2), out = ganho(1); out.connect(sat);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .12, t + (o.ataque || .05)); g.gain.setValueAtTime(o.v || .12, t + dur * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    const forms = VOGAIS[o.vogal || 'a'].map(([f, a, bw]) => { const b = filtro('bandpass', f * (o.form || 1), f / bw), gg = ganho(a * 2.4); b.connect(gg); gg.connect(g); return b; });
+    g.connect(out);
+    [0, 11, -13].forEach(c => { const s = osc('sawtooth', f0, c); s.frequency.setValueAtTime(f0, t);
+      if (o.fim) s.frequency.exponentialRampToValueAtTime(o.fim, t + dur); if (o.meio) s.frequency.linearRampToValueAtTime(o.meio, t + dur * .4);
+      const lfo = osc('square', o.tremor || 23), lg = ganho(f0 * .06); lfo.connect(lg); lg.connect(s.frequency); lfo.start(t); lfo.stop(t + dur + .05);
+      forms.forEach(b => s.connect(b)); s.start(t); s.stop(t + dur + .05); });
+    if (o.rouco) rugido(t, out, dur, {f:o.rouco, vol:(o.v || .12) * 1.3, ataque:.03});
+  }
+  /* sibilo de serpente, sussurro e engrenagens */
+  const sibilo = (t, d, dur = .7, v = .08) => ruidoEm(t, d, dur, {filtro:'highpass', f:4200, vol:v, ataque:dur * .35});
+  function sussurro(t, d, dur = .5, v = .06, vogal = 'u'){ const g = ganho(1); g.connect(d); VOGAIS[vogal].forEach(([f, a]) => ruidoEm(t, g, dur, {f, q:9, vol:v * a, ataque:dur * .4})); }
+  function engrenagens(t, d, n = 6, v = .05){ for (let i = 0; i < n; i++) metalEm(t + i * .055, d, 2600 + (i % 2) * 400, .05, [1, 1.7], v); ruidoEm(t + n * .05, d, .35, {filtro:'highpass', f:3000, vol:v * .8, ataque:.02}); }
   /* saturação suave: dá peso e "corpo" aos impactos (em vez do grave limpo de bumbo eletrônico) */
   const CURVAS = {};
   function saturador(d, k = 2.5){
@@ -230,50 +254,207 @@ const SOM = (() => {
   };
   const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2, nivel:1.4};
 
+  /* ---------- v0.11.1: SOM PRÓPRIO DE CADA PERSONAGEM ----------
+     arma (como o golpe corta o ar e acerta), elemento, timbre (tom), nota (tônica do especial),
+     vogal do coro e uma ASSINATURA exclusiva (correntes do Hades, uivo do Lykos, sino da Ianthe...). */
+  const PERFIL_HEROI = {
+    hades:{arma:'lamina', el:'sombra', tom:.78, nota:-2, voz:'u', ass:'correntes'},
+    zeus:{arma:'lanca', el:'luz', tom:1.1, nota:5, voz:'a', ass:'trovao'},
+    poseidon:{arma:'tridente', el:'agua', tom:.9, nota:0, voz:'o', ass:'mare'},
+    leandros:{arma:'escudo', el:'terra', tom:.82, nota:-5, voz:'o', ass:'rocha'},
+    kallias:{arma:'espada', el:'fogo', tom:1.18, nota:3, voz:'a', ass:'chama'},
+    ianthe:{arma:'cajado', el:'agua', tom:1.25, nota:7, voz:'a', ass:'sino'},
+    myron:{arma:'arco', el:'natureza', tom:1, nota:2, voz:'o', ass:'folhas'},
+    phaedra:{arma:'adagas', el:'sombra', tom:1.22, nota:1, voz:'u', ass:'sussurro'},
+    theron:{arma:'cajado', el:'gelo', tom:1.08, nota:-3, voz:'o', ass:'cristal'},
+    damon:{arma:'espada', el:'metal', tom:.95, nota:-1, voz:'a', ass:'bronze'},
+    eudora:{arma:'cajado', el:'fogo', tom:1.2, nota:4, voz:'a', ass:'labareda'},
+    nikias:{arma:'escudo', el:'metal', tom:.9, nota:-4, voz:'o', ass:'bronze'},
+    chloris:{arma:'cajado', el:'natureza', tom:1.3, nota:9, voz:'a', ass:'coro'},
+    lykos:{arma:'adagas', el:'gelo', tom:1.05, nota:-2, voz:'u', ass:'uivo'},
+    thalassa:{arma:'arco', el:'agua', tom:1.15, nota:5, voz:'o', ass:'onda'},
+    helion:{arma:'espada', el:'luz', tom:1.02, nota:7, voz:'a', ass:'sol'},
+    erebos:{arma:'cajado', el:'sombra', tom:.84, nota:-6, voz:'u', ass:'abismo'},
+    aurelios:{arma:'lamina', el:'luz', tom:.96, nota:0, voz:'a', ass:'trombeta'},
+    nyxara:{arma:'cajado', el:'sombra', tom:1.12, nota:8, voz:'o', ass:'estrelas'},
+  };
+  const PERFIL_MONSTRO = {
+    esqueleto:{arma:'espada', el:'sombra', tom:.9, grito:'ossos'}, harpia:{arma:'garra', el:'natureza', tom:1.3, grito:'grito'},
+    hoplita:{arma:'lanca', el:'metal', tom:.85, grito:'metal'}, satiro:{arma:'clava', el:'fogo', tom:1, grito:'grunhido'},
+    sacerdote:{arma:'cajado', el:'gelo', tom:1, grito:'sussurro'}, lamina:{arma:'adagas', el:'sombra', tom:1.1, grito:'sussurro'},
+    lobo:{arma:'mordida', el:'sombra', tom:1, grito:'rosnado'}, automato:{arma:'clava', el:'metal', tom:.7, grito:'engrenagem'},
+    ciclope:{arma:'clava', el:'terra', tom:.6, grito:'rugido'}, minotauro:{arma:'machado', el:'fogo', tom:.7, grito:'mugido'},
+    gorgona:{arma:'cajado', el:'natureza', tom:.9, grito:'sibilo'}, hidra:{arma:'mordida', el:'agua', tom:.8, grito:'sibilo'},
+    quimera:{arma:'mordida', el:'fogo', tom:.75, grito:'rugido'},
+  };
+  /* como a arma corta o ar */
+  function armaAr(t, d, e, a, k){
+    if (a === 'lamina'){ ruidoEm(t, d, .3, {f:260 * k, fim:1500 * k, q:2, vol:.16, ataque:.17}); tomEm(t + .05, e, 70 * k, .35, {tipo:'sawtooth', fim:45, vol:.05, passaBaixa:300}); }
+    else if (a === 'espada') ruidoEm(t, d, .2, {f:520 * k, fim:2400 * k, q:2.4, vol:.14, ataque:.11});
+    else if (a === 'lanca' || a === 'tridente'){ ruidoEm(t, d, .12, {f:900 * k, fim:3200 * k, q:3, vol:.13, ataque:.06}); if (a === 'tridente') bolhas(t + .02, d, 6, .12, 500, 1400, .025); }
+    else if (a === 'adagas'){ ruidoEm(t, d, .1, {f:1300 * k, fim:4200 * k, q:3, vol:.1, ataque:.05}); ruidoEm(t + .08, d, .1, {f:1500 * k, fim:4600 * k, q:3, vol:.09, ataque:.05}); }
+    else if (a === 'escudo' || a === 'clava' || a === 'machado'){ ruidoEm(t, d, .26, {f:180 * k, fim:900 * k, q:1.4, vol:.15, ataque:.16}); ruidoEm(t, d, .12, {f:420, q:4, vol:.03, ataque:.05}); }
+    else if (a === 'arco'){ tomEm(t, d, 105 * k, .1, {tipo:'sawtooth', fim:88 * k, vol:.07, passaBaixa:800}); ruidoEm(t + .01, d, .22, {f:2200 * k, fim:4400 * k, q:7, vol:.05, ataque:.04}); }
+    else if (a === 'cajado'){ ruidoEm(t, d, .3, {f:240 * k, fim:1700 * k, q:4, vol:.08, ataque:.22}); metalEm(t + .18, e, 1320 * k, .3, [1, 2.01, 3.03], .008); }
+    else if (a === 'garra'){ ruidoEm(t, d, .15, {f:1100 * k, fim:3000 * k, q:2, vol:.11, ataque:.06}); ruidoEm(t, d, .2, {filtro:'lowpass', f:300, vol:.08, ataque:.03}); }   /* + bater de asas */
+    else if (a === 'mordida') ruidoEm(t, d, .14, {f:300 * k, fim:900 * k, q:1.5, vol:.12, ataque:.08});
+  }
+  /* como a arma acerta */
+  function armaAcerto(t, d, e, a, k, forte){
+    const s = saturador(d, 2.6), F = forte ? 1.35 : 1;
+    if (a === 'lamina' || a === 'espada'){ ruidoEm(t, d, .12, {f:2600 * k, fim:900, q:1.1, vol:.14 * F, ataque:.004}); ruidoEm(t, s, .1, {filtro:'lowpass', f:1100, fim:240, vol:.4 * F, ataque:.001}); metalEm(t + .01, e, 2900 * k, a === 'lamina' ? .45 : .22, [1, 1.38, 2.11, 2.93], .012 * F); if (a === 'lamina') tomEm(t, s, 62, .3, {fim:34, vol:.35 * F}); }
+    else if (a === 'lanca' || a === 'tridente'){ estalos(t, d, 1, 0, {f:3200, ms:4, vol:.2}); ruidoEm(t, s, .09, {filtro:'lowpass', f:1400, fim:300, vol:.38 * F, ataque:.001}); if (a === 'tridente'){ ruidoEm(t, d, .3, {filtro:'highpass', f:1700, vol:.09 * F, ataque:.004}); bolhas(t + .02, d, 12, .3, 400, 1500, .03); } }
+    else if (a === 'adagas'){ [0, .06].forEach(x => ruidoEm(t + x, d, .07, {f:3200 * k, fim:1400, q:1.4, vol:.12 * F, ataque:.003})); ruidoEm(t, s, .06, {filtro:'lowpass', f:1300, vol:.22 * F, ataque:.001}); }
+    else if (a === 'escudo'){ metalEm(t, e, 380 * k, .8, [1, 1.58, 2.36, 3.42], .045 * F); tomEm(t, s, 95, .2, {fim:48, vol:.45 * F}); }
+    else if (a === 'clava' || a === 'machado'){ tomEm(t, s, 80 * k, .3, {fim:35, vol:.55 * F}); ruidoEm(t, s, .14, {filtro:'lowpass', f:800, fim:150, vol:.45 * F, ataque:.001}); estalos(t + .01, d, 5, .18, {f:900, filtro:'bandpass', ms:10, vol:.08}); if (a === 'machado') metalEm(t, e, 640 * k, .4, [1, 2.2, 3.7], .02); }
+    else if (a === 'arco'){ ruidoEm(t, s, .06, {filtro:'lowpass', f:1600, fim:400, vol:.3 * F, ataque:.001}); estalos(t, d, 2, .02, {f:2400, ms:4, vol:.1}); }
+    else if (a === 'garra'){ [0, .04, .08].forEach(x => ruidoEm(t + x, d, .06, {f:2400, fim:1200, q:1.5, vol:.1 * F, ataque:.002})); }
+    else if (a === 'mordida'){ estalos(t, d, 2, .03, {f:1800, ms:6, vol:.16}); ruidoEm(t, s, .1, {filtro:'lowpass', f:900, vol:.32 * F, ataque:.001}); }
+    else { ruidoEm(t, s, .08, {filtro:'lowpass', f:1200, vol:.3 * F, ataque:.001}); }
+  }
+  /* som do elemento com intensidade controlada (reaproveita os efeitos de elemento) */
+  function elemento(t, d, e, el, int){ const SON = SONS[el]; if (!SON) return; const gd = ganho(int), ge = ganho(int); gd.connect(d); ge.connect(e); SON(t, gd, ge); }
+  /* assinatura exclusiva de cada herói */
+  function assinatura(t, d, e, P, int = 1){
+    const n = P.nota || 0, v = int;
+    switch (P.ass){
+      case 'correntes': for (let i = 0; i < 7; i++) metalEm(t + i * .045 + Math.random() * .02, d, 1700 + Math.random() * 900, .12, [1, 1.53, 2.7], .018 * v); break;
+      case 'trovao': elemento(t, d, e, 'trovao', .7 * v); break;
+      case 'mare': rugido(t, e, 1, {f:600, fim:160, vol:.3 * v, ataque:.25}); bolhas(t + .2, d, 18, .6, 300, 1200, .03 * v); break;
+      case 'rocha': elemento(t, d, e, 'terra', .6 * v); break;
+      case 'chama': estalos(t, d, 10, .4, {f:2600, ms:4, vol:.07 * v}); ruidoEm(t, e, .4, {f:900, fim:2200, q:.9, vol:.06 * v, ataque:.12}); break;
+      case 'sino': sino(t, e, hz(n + 24), .045 * v); break;
+      case 'folhas': estalos(t, d, 18, .35, {f:3200, filtro:'bandpass', q:.6, ms:8, vol:.04 * v}); break;
+      case 'sussurro': sussurro(t, e, .45, .05 * v, 'u'); break;
+      case 'cristal': metalEm(t, e, hz(n + 36), .7, [1, 2.76, 5.4], .02 * v); estalos(t, d, 6, .1, {f:5200, ms:3, vol:.08 * v}); break;
+      case 'bronze': metalEm(t, e, hz(n + 24), .9, [1, 2.32, 3.81, 5.1], .03 * v); break;
+      case 'labareda': elemento(t, d, e, 'fogo', .65 * v); break;
+      case 'coro': coro(t, e, [hz(n + 12), hz(n + 19)], 1, 'a', .03 * v); break;
+      case 'uivo': voz(t, e, {f:330, meio:520, fim:300, dur:1.1, vogal:'u', v:.05 * v, tremor:5, ataque:.25}); break;
+      case 'onda': rugido(t, e, .7, {f:800, fim:220, vol:.2 * v, ataque:.2}); ruidoEm(t + .15, d, .4, {filtro:'highpass', f:1800, vol:.06 * v, ataque:.1}); break;
+      case 'sol': metalEm(t, e, hz(n + 24), 1.1, [1, 2, 3.01, 4.02], .02 * v); ruidoEm(t, d, .6, {filtro:'highpass', f:6200, vol:.03 * v, ataque:.25}); break;
+      case 'abismo': tomEm(t, e, hz(n - 12), 1.2, {tipo:'sawtooth', fim:hz(n - 17), vol:.07 * v, passaBaixa:260, ataque:.3}); ruidoEm(t, d, .9, {f:120, fim:900, q:4, vol:.06 * v, ataque:.7}); break;
+      case 'trombeta': metais(t, e, [hz(n), hz(n + 7), hz(n + 12)], .9, .09 * v); break;
+      case 'estrelas': for (let i = 0; i < 6; i++) metalEm(t + i * .07, e, hz(n + 31 + [0, 3, 7, 10, 12, 15][i]), .5, [1, 2.76], .012 * v); break;
+    }
+  }
+  /* grito/voz de cada monstro */
+  function grito(t, d, e, P, forte){
+    const k = P.tom || 1, v = forte ? 1.4 : 1;
+    switch (P.grito){
+      case 'ossos': estalos(t, d, 12, .3, {f:1700, filtro:'bandpass', q:2, ms:7, vol:.09 * v}); break;
+      case 'grito': voz(t, d, {f:820 * k, meio:1300 * k, fim:640 * k, dur:.45, vogal:'a', form:1.6, v:.06 * v, tremor:31}); ruidoEm(t, d, .3, {filtro:'highpass', f:3500, vol:.04 * v, ataque:.05}); break;
+      case 'metal': metalEm(t, e, 520, .5, [1, 2.32, 3.81], .03 * v); ruidoEm(t, d, .08, {f:900, q:2, vol:.06, ataque:.003}); break;
+      case 'grunhido': voz(t, d, {f:135 * k, fim:105 * k, dur:.35, vogal:'o', v:.09 * v, tremor:19, rouco:500}); break;
+      case 'sussurro': sussurro(t, e, .5, .06 * v, 'o'); break;
+      case 'rosnado': voz(t, d, {f:95 * k, fim:80 * k, dur:.6, vogal:'u', v:.1 * v, tremor:27, rouco:420}); break;
+      case 'engrenagem': engrenagens(t, d, 6, .04 * v); break;
+      case 'rugido': voz(t, e, {f:78 * k, meio:95 * k, fim:60 * k, dur:1.1, vogal:'a', v:.12 * v, tremor:21, rouco:600, ataque:.08}); break;
+      case 'mugido': voz(t, e, {f:120 * k, meio:150 * k, fim:85 * k, dur:1, vogal:'o', v:.11 * v, tremor:17, rouco:500, ataque:.12}); break;
+      case 'sibilo': sibilo(t, d, .7, .07 * v); break;
+    }
+  }
+  /* vozes: tratamento de cada herói (tom <1 = mais grave; eco = salão; coro = leve dobra) */
+  const VOZ_FX = {
+    hades:{tom:.95, grave:4, eco:.5}, zeus:{eco:.55, brilho:3}, poseidon:{tom:.97, grave:3, eco:.45, coro:true},
+    leandros:{grave:3, eco:.3}, nikias:{tom:.96, grave:4, eco:.3}, theron:{eco:.5}, erebos:{tom:.95, grave:3, eco:.6, coro:true},
+    nyxara:{eco:.5, coro:true}, aurelios:{eco:.5, brilho:3}, helion:{eco:.4, brilho:2.5}, chloris:{eco:.45}, ianthe:{eco:.4},
+  };
+  const vozBuf = {};
+  function carregarVoz(cid){
+    if (vozBuf[cid] || typeof VOZES !== 'object' || !VOZES[cid] || !G) return;
+    vozBuf[cid] = 'carregando';
+    fetch(VOZES[cid]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { vozBuf[cid] = b; }).catch(() => { delete vozBuf[cid]; });
+  }
+  function perfilDe(id){
+    if (!id) return null;
+    const [tipo, k0] = id.split(':'), k = {espartoi:'esqueleto'}[k0] || k0;   /* nomes da Escadaria → perfil */
+    if (tipo === 'monstro') return PERFIL_MONSTRO[k] || {arma:'espada', el:'sombra', tom:1, grito:'grunhido'};
+    if (PERFIL_HEROI[k]) return PERFIL_HEROI[k];
+    const c = typeof C === 'function' && C(k); if (!c) return null;   /* herói sem perfil: pela classe e elemento */
+    const arma = {tanque:'escudo', guerreiro:'espada', assassino:'adagas', arqueiro:'arco', mago:'cajado', curandeiro:'cajado'}[c.cls] || 'espada';
+    return {arma, el:c.el, tom:1, nota:0, voz:'a', ass:null};
+  }
+  /* acao: 'golpe' (ar), 'acerto', 'forte', 'disparo', 'ativa', 'especial', 'morte' */
+  function somAcao(t, d, e, P, acao, monstro){
+    const k = P.tom || 1;
+    if (acao === 'golpe'){ armaAr(t, d, e, P.arma, k); if (monstro && Math.random() < .55) grito(t, d, e, P); }
+    else if (acao === 'disparo'){ armaAr(t, d, e, P.arma, k); }
+    else if (acao === 'acerto' || acao === 'forte'){ armaAcerto(t, d, e, P.arma, k, acao === 'forte'); elemento(t, d, e, P.el, acao === 'forte' ? .45 : .22); }
+    else if (acao === 'ativa'){ armaAr(t, d, e, P.arma, k); elemento(t + .08, d, e, P.el, .6); if (P.ass) assinatura(t + .05, d, e, P, .8); if (monstro) grito(t, d, e, P, true); }
+    else if (acao === 'especial'){
+      taiko(t, d, 52 * (k > 1 ? 1.08 : .95), .5);
+      if (monstro) grito(t, d, e, P, true);
+      else { const n = P.nota || 0; coro(t + .02, e, [hz(n + 12), hz(n + 19), hz(n + 24)], 1.6, P.voz || 'a', .055); metais(t + .02, e, [hz(n), hz(n + 7), hz(n + 12)], 1.2, .08); }
+      elemento(t + .1, d, e, P.el, .9); if (P.ass) assinatura(t + .15, d, e, P, 1.2);
+    }
+    else if (acao === 'morte' && monstro){ grito(t, d, e, Object.assign({}, P, {tom:(P.tom || 1) * .8})); ruidoEm(t + .2, d, .3, {filtro:'lowpass', f:600, fim:120, vol:.18, ataque:.004}); }
+  }
+
   /* ---------- MÚSICA: sequenciador com antecedência (16 passos por compasso) ---------- */
   const hz = s => 73.416 * Math.pow(2, s / 12);            /* semitons a partir de Ré2 */
   const norm = r => r > 5 ? r - 12 : r;
   const vozes = (r, q) => { r = norm(r); return [hz(r + 12), hz(r + 19), hz(r + 24), hz(r + 12 + (q === 'm' ? 15 : 16))]; };
   const potencia = r => { r = norm(r); return [hz(r), hz(r + 7), hz(r + 12)]; };
-  const FRIGIO = [0, 1, 3, 5, 7, 8, 10, 12, 13, 15, 17];    /* Ré frígio: escuro e "antigo" */
-  function frase(r, batida){
+  /* v0.11.1: UMA TRILHA PARA CADA MODO. Cada cena é só dados: andamento, escala, progressão e camadas
+     (bordão, coro, tambores, cordas, metais, sopro, sino, lira, bigorna, vapor, brilho dissonante). */
+  const ESC_M = {frigio:[0, 1, 3, 5, 7, 8, 10], eolio:[0, 2, 3, 5, 7, 8, 10], dorico:[0, 2, 3, 5, 7, 9, 10], harmonica:[0, 2, 3, 5, 7, 8, 11], frigioDom:[0, 1, 4, 5, 7, 8, 10]};
+  const FRIGIO = [0, 1, 3, 5, 7, 8, 10, 12, 13, 15, 17];
+  const escalaLonga = e => e.concat(e.map(x => x + 12)).slice(0, 11);
+  function frase(r, batida, escala = FRIGIO){
+    const E = escala.length > 7 ? escala : escalaLonga(escala);
     const n = 4 + Math.floor(Math.random() * 3), notas = []; let i = 3 + Math.floor(Math.random() * 3);
     for (let k = 0; k < n; k++){
-      i = Math.max(0, Math.min(FRIGIO.length - 1, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
-      if (k === n - 1) i = [0, 4, 7][Math.floor(Math.random() * 3)];   /* termina em nota do acorde de Ré */
-      notas.push([hz(24 + FRIGIO[i]), batida * [1, 1, 2, 2, 3][Math.floor(Math.random() * 5)] * (k === n - 1 ? 2 : 1)]);
+      i = Math.max(0, Math.min(E.length - 1, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+      if (k === n - 1) i = [0, 4, 7].filter(x => x < E.length)[Math.floor(Math.random() * 3)] || 0;   /* termina numa nota do acorde */
+      notas.push([hz(24 + norm(r) + E[i]), batida * [1, 1, 2, 2, 3][Math.floor(Math.random() * 5)] * (k === n - 1 ? 2 : 1)]);
     }
     return notas;
   }
   const PROG_LENTA = [[0, 'm'], [1, 'M'], [0, 'm'], [-2, 'M'], [-4, 'M'], [1, 'M'], [-2, 'M'], [0, 'm']];
   const PROG_LUTA = [[0, 'm'], [0, 'm'], [-4, 'M'], [-2, 'M'], [0, 'm'], [0, 'm'], [1, 'M'], [-2, 'M']];
   const CENAS = {
-    sala:     {bpm:54, prog:PROG_LENTA, barras:2},
-    misterio: {bpm:60, prog:[[0, 'm'], [-4, 'M'], [1, 'M'], [0, 'm']], barras:2},
-    combate:  {bpm:96, prog:PROG_LUTA, barras:1},
-    acao:     {bpm:112, prog:PROG_LUTA, barras:1},
+    /* telas */
+    sala:     {bpm:54, escala:'frigio', prog:PROG_LENTA, barras:2, L:{bordao:.09, coro:{v:.055, alterna:true}, taiko:{p:[0], v:.26, alt:[0, 10]}, sopro:{cada:8, fase:2, v:.045}, sino:{cada:8, v:.03}}},
+    oraculo:  {bpm:60, escala:'frigio', prog:[[0, 'm'], [-4, 'M'], [1, 'M'], [0, 'm']], barras:2, L:{bordao:.07, coro:{v:.045, vogal:'o'}, taiko:{p:[0], v:.14}, aro:{p:[], fantasma:[6, 14], v:.035}, lira:{p:[0, 3, 6, 9, 12], arp:[0, 7, 12, 15, 19], v:.03}, sino:{cada:4, v:.045}}},
+    central:  {bpm:66, escala:'dorico', prog:[[0, 'm'], [-2, 'M'], [3, 'M'], [0, 'm']], barras:2, L:{bordao:.06, lira:{p:[0, 4, 8, 12], arp:[0, 7, 12, 10], v:.04}, taiko:{p:[0, 8], v:.12}, sopro:{cada:4, fase:1, v:.035}}},
+    /* batalhas */
+    combate:  {bpm:96, escala:'frigio', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 6, 8], v:.34, alt:[0, 6, 8, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}, sino:{cada:16, fase:8, v:.035}}},
+    chefe:    {bpm:104, escala:'harmonica', prog:[[0, 'm'], [-4, 'M'], [1, 'M'], [-5, 'M']], barras:1, L:{taiko:{p:[0, 3, 6, 8, 11, 14], v:.42}, virada:true, aro:{p:[4, 12], v:.14}, corda:{notas:[0, 12, 0, 11, 0, 12, 0, 7], v:.065}, metais:{cada:1, v:.1}, coro:{v:.065, cada:2}, coroAlto:{v:.03, cada:4}, bordao:.08}},
+    acao:     {bpm:112, escala:'frigio', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 3, 6, 8, 11], v:.34, alt:[0, 3, 6, 8, 11, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}}},
+    /* um tema para cada modo da Central */
+    provacao: {bpm:92, escala:'dorico', prog:[[0, 'm'], [-2, 'M'], [-4, 'M'], [-2, 'M']], barras:1, L:{taiko:{p:[0, 8], v:.36}, aro:{p:[2, 4, 6, 10, 12, 14], v:.06}, metais:{cada:2, v:.095}, corda:{notas:[0, 7, 12, 7, 0, 7, 10, 7], v:.05}, sopro:{cada:4, fase:2, v:.04}}},
+    forja:    {bpm:84, escala:'frigio', raiz:-2, prog:[[0, 'm'], [0, 'm'], [1, 'M'], [-2, 'M']], barras:1, L:{bigorna:{p:[0, 6, 8], v:.045}, taiko:{p:[0, 8], v:.36, f:48}, corda:{notas:[0, 0, 0, 3, 0, 0, 5, 3], v:.06}, vapor:{cada:4}, metais:{cada:4, v:.09}, bordao:.07}},
+    ascensao: {bpm:58, escala:'eolio', raiz:5, prog:[[0, 'm'], [-4, 'M'], [-2, 'M'], [-7, 'm']], barras:2, L:{coroAlto:{v:.05, cada:1}, sino:{cada:2, v:.04, oit:7}, lira:{p:[0, 4, 8, 12], arp:[0, 7, 12, 14, 15], v:.035}, bordao:.05, taiko:{p:[0], v:.09}}},
+    torre:    {bpm:76, escala:'frigio', raiz:-1, prog:[[0, 'm'], [1, 'M'], [0, 'm'], [6, 'M']], barras:1, L:{bordao:.1, corda:{notas:[0, 1, 3, 1, 0, 1, 6, 5], v:.055}, taiko:{p:[0], v:.3, alt:[0, 12]}, coro:{v:.05, vogal:'u', cada:2}, sino:{cada:8, v:.03, oit:-12}}},
+    defesa:   {bpm:100, escala:'eolio', prog:[[0, 'm'], [-4, 'M'], [-2, 'M'], [-5, 'm']], barras:1, L:{taiko:{p:[0, 4, 8, 10, 12], v:.4}, virada:true, aro:{p:[2, 6, 14], v:.1}, chamado:{cada:4}, metais:{cada:2, v:.09}, corda:{notas:[0, 0, 7, 0, 0, 5, 0, 3], v:.055}}},
+    ruinas:   {bpm:72, escala:'frigioDom', raiz:3, prog:[[0, 'M'], [1, 'M'], [0, 'M'], [-2, 'm']], barras:2, L:{aro:{p:[0, 3, 6, 10, 12], v:.08}, sopro:{cada:2, fase:1, v:.05}, bordao:.06, lira:{p:[0, 6, 10], arp:[0, 4, 7], v:.03}}},
+    fendas:   {bpm:80, escala:'harmonica', raiz:6, prog:[[0, 'm'], [6, 'M'], [1, 'M'], [6, 'M']], barras:2, L:{brilho:{v:.012}, bordao:.08, taiko:{p:[0, 7], v:.2}, coro:{v:.04, vogal:'u', cada:2}, corda:{notas:[0, 6, 0, 6, 1, 7, 1, 6], v:.04}}},
+    infinito: {bpm:120, escala:'eolio', prog:[[0, 'm'], [-4, 'M'], [-2, 'M'], [0, 'm']], barras:1, L:{taiko:{p:[0, 4, 8, 12], v:.36, alt:[0, 2, 4, 8, 10, 12, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 12, 0, 7, 0, 12, 3, 7], v:.06}, metais:{cada:2, v:.08}}},
+    guardioes:{bpm:56, escala:'dorico', raiz:-3, prog:[[0, 'm'], [-2, 'M'], [3, 'M'], [-4, 'M']], barras:2, L:{coro:{v:.06, vogal:'o', cada:1}, sino:{cada:2, v:.05}, bordao:.08, taiko:{p:[0], v:.22, alt:[0, 8]}, metais:{cada:4, v:.07}}},
+    titas:    {bpm:70, escala:'frigio', raiz:-5, prog:[[0, 'm'], [1, 'M'], [-2, 'M'], [0, 'm']], barras:1, L:{taiko:{p:[0, 10], v:.55, f:44}, virada:true, metais:{cada:1, v:.11}, coro:{v:.07, cada:2}, bordao:.12, corda:{notas:[0, 0, 0, 0, 1, 1, 0, 0], v:.05}}},
   };
+  CENAS.misterio = CENAS.oraculo;   /* nome antigo */
   const MUS = {cena:null, bus:null, prox:0, passo:0, timer:0, checa:0, abafadoAte:0};
   function passoMusica(cena, p, t, b){
-    const C = CENAS[cena], st = p % 16, bar = Math.floor(p / 16), ci = Math.floor(bar / C.barras) % C.prog.length;
-    const [r, q] = C.prog[ci], s16 = 60 / C.bpm / 4, novo = st === 0 && bar % C.barras === 0, durAc = s16 * 16 * C.barras;
-    if (cena === 'sala' || cena === 'misterio'){
-      if (novo){ bordao(t, b, hz(norm(r)), durAc + 1.6, cena === 'sala' ? .09 : .07); coro(t, b, vozes(r, q), durAc + 1.2, cena === 'misterio' ? 'o' : (ci % 2 ? 'o' : 'a'), cena === 'sala' ? .055 : .045); }
-      if (st === 0) taiko(t, b, 54, cena === 'sala' ? .26 : .14);
-      if (cena === 'sala' && st === 10 && bar % 2) taiko(t, b, 54, .12);
-      if (cena === 'misterio' && (st === 6 || st === 14) && Math.random() < .45) aro(t, b, .035);
-      if (bar % 8 === 2 && st === 0 && Math.random() < .8) sopro(t, b, frase(r, s16 * 4), .045);
-      if (bar % 8 === 0 && st === 0) sino(t, b, hz(norm(r) + 24), cena === 'misterio' ? .045 : .03);
-    } else {
-      const acao = cena === 'acao', fimFrase = bar % 8 === 7;
-      if ([0, 6, 8].includes(st) || (bar % 2 === 1 && st === 14) || (acao && (st === 3 || st === 11))) taiko(t, b, 56, st === 0 ? .5 : .34);
-      if (fimFrase && st >= 12) taiko(t, b, 68, .2 + (st - 12) * .08);
-      if (st === 4 || st === 12) aro(t, b, .12); else if (st % 2 === 0 && Math.random() < .3) aro(t, b, .035);
-      if (st % 2 === 0) corda(t, b, hz(norm(r) + [0, 0, 12, 0, 0, 7, 0, 12][st / 2]), s16 * 1.7, .06);
-      if (novo && bar % 2 === 0) metais(t, b, potencia(r), s16 * 32, .085);
-      if (st === 0 && bar % 8 === 0) coro(t, b, vozes(r, q), s16 * 64, 'a', .06);
-      if (st === 0 && bar % 16 === 8) sino(t, b, hz(norm(r) + 24), .035);
-    }
+    const C = CENAS[cena] || CENAS.sala, L = C.L, st = p % 16, bar = Math.floor(p / 16), ci = Math.floor(bar / C.barras) % C.prog.length;
+    const [r0, q] = C.prog[ci], r = r0 + (C.raiz || 0), s16 = 60 / C.bpm / 4, novo = st === 0 && bar % C.barras === 0, durAc = s16 * 16 * C.barras;
+    const escala = ESC_M[C.escala] || ESC_M.frigio, fimFrase = bar % 8 === 7;
+    if (L.bordao && novo) bordao(t, b, hz(norm(r)), durAc + 1.6, L.bordao);
+    if (L.coro && novo && bar % (L.coro.cada || 1) === 0) coro(t, b, vozes(r, q), durAc * (L.coro.cada || 1) + 1.2, L.coro.alterna ? (ci % 2 ? 'o' : 'a') : (L.coro.vogal || 'a'), L.coro.v);
+    if (L.coroAlto && novo && bar % (L.coroAlto.cada || 1) === 0) coro(t, b, vozes(r + 12, q).slice(0, 3), durAc * (L.coroAlto.cada || 1) + 1, 'a', L.coroAlto.v);
+    if (L.taiko){ const pad = bar % 2 && L.taiko.alt ? L.taiko.alt : L.taiko.p; if (pad.includes(st)) taiko(t, b, L.taiko.f || 56, st === 0 ? L.taiko.v : L.taiko.v * .7); }
+    if (L.virada && fimFrase && st >= 12) taiko(t, b, 68, .2 + (st - 12) * .08);
+    if (L.aro){ if (L.aro.p.includes(st)) aro(t, b, L.aro.v); else if (L.aro.fantasma && L.aro.fantasma.includes(st) && Math.random() < .45) aro(t, b, L.aro.v * .3); }
+    if (L.corda && st % 2 === 0) corda(t, b, hz(norm(r) + L.corda.notas[st / 2 % L.corda.notas.length]), s16 * 1.7, L.corda.v);
+    if (L.metais && novo && bar % L.metais.cada === 0) metais(t, b, potencia(r), s16 * 16 * Math.max(1, L.metais.cada) * (L.metais.cada > 1 ? 1 : .9), L.metais.v);
+    if (L.sopro && st === 0 && bar % L.sopro.cada === (L.sopro.fase || 0) && Math.random() < .85) sopro(t, b, frase(r, s16 * 4, escala), L.sopro.v);
+    if (L.sino && st === 0 && bar % L.sino.cada === (L.sino.fase || 0)) sino(t, b, hz(norm(r) + 24 + (L.sino.oit || 0)), L.sino.v);
+    if (L.lira && L.lira.p.includes(st)){ const i = L.lira.p.indexOf(st); lira(t, b, hz(norm(r) + 12 + L.lira.arp[i % L.lira.arp.length]), L.lira.v); }
+    if (L.bigorna && L.bigorna.p.includes(st)) bigorna(t, b, L.bigorna.v * (st === 0 ? 1.2 : 1));
+    if (L.vapor && st === 0 && bar % L.vapor.cada === 3) ruidoEm(t, b, 1.2, {filtro:'highpass', f:2600, vol:.025, ataque:.3});
+    if (L.chamado && st === 0 && bar % L.chamado.cada === 0) metais(t, b, [hz(norm(r) + 12), hz(norm(r) + 19)], s16 * 6, .07);   /* toque de trompa */
+    if (L.brilho && st % 4 === 2 && Math.random() < .5) metalEm(t, b, hz(norm(r) + 36 + [0, 6, 13][Math.floor(Math.random() * 3)]), 1.4, [1, 2.76], L.brilho.v);
   }
   /* troca de trilha: a anterior some em ~1,5 s, a nova entra em ~2,5 s */
   function trocarCena(nome){
@@ -287,10 +468,12 @@ const SOM = (() => {
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
   function cenaDaTela(){
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
-    if (id === 's-batalha') return 'combate';
+    if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';
     if (id === 's-escadaria' || id === 's-solo') return 'acao';
-    if (id === 's-atividades' || id === 's-gacha' || id === 's-provacao') return 'misterio';
+    if (id === 's-atividades') return 'central';
+    if (id === 's-gacha') return 'oraculo';
+    if (id === 's-provacao') return 'provacao';
     return 'sala';
   }
   function ajustarMusica(){
@@ -323,6 +506,37 @@ const SOM = (() => {
       if (ABAFAR[nome]){ MUS.abafadoAte = ms + ABAFAR[nome] * 1000; ajustarMusica(); }   /* a trilha abaixa sob as vinhetas */
       try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); SONS[nome](t, d, e); } catch (e){}
     },
+    /* som próprio de cada personagem: id 'heroi:<cid>' ou 'monstro:<chave>'; acao: golpe, acerto, forte, disparo, ativa, especial, morte */
+    ataque(id, acao, o = {}){
+      if (!ligado()) return; const P = perfilDe(id); if (!P) return;
+      if (!iniciar()) return;
+      if (G.ac.state === 'suspended'){ G.ac.resume().catch(() => {}); if (G.ac.state === 'suspended') return; }
+      const ms = performance.now(), chave = id + '|' + acao, min = o.intervalo != null ? o.intervalo : 45;
+      if (ultimo[chave] && ms - ultimo[chave] < min) return; ultimo[chave] = ms;
+      if (acao === 'especial'){ MUS.abafadoAte = ms + 1600; ajustarMusica(); }
+      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(); d.gain.value = o.vol || 1; e.gain.value = o.vol || 1; d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(t, d, e, P, acao, id.startsWith('monstro:')); } catch (err){}
+    },
+    perfis:() => ({herois:Object.keys(PERFIL_HEROI), monstros:Object.keys(PERFIL_MONSTRO)}),
+    /* v0.11.1: VOZ de cada herói falando o nome do especial (js/data/vozes-embutidas.js; Qwen3-TTS com voz
+       desenhada por descrição). Tratamento leve por personagem: tom, corpo grave e eco de salão. */
+    prepararVozes(cids){ if (!iniciar()) return; (cids || []).forEach(carregarVoz); },
+    falar(cid, o = {}){
+      if (!ligado() || cfg('vozes', true) === false) return false;
+      if (!iniciar()) return false;
+      const b = vozBuf[cid]; if (!b || b === 'carregando'){ carregarVoz(cid); return false; }
+      if (G.ac.state === 'suspended') G.ac.resume().catch(() => {});
+      const fx = VOZ_FX[cid] || {}, t = agora() + (o.atraso || 0);
+      const src = G.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = fx.tom || 1;
+      const grave = filtro('lowshelf', 180, null); grave.gain.value = fx.grave || 1.5;
+      const presenca = filtro('peaking', 2800, 1); presenca.gain.value = fx.brilho || 1.5;
+      const g = ganho(1.15), eco = ganho(fx.eco != null ? fx.eco : .3);
+      src.connect(grave); grave.connect(presenca); presenca.connect(g); g.connect(G.sfx); presenca.connect(eco); eco.connect(G.eco);
+      if (fx.coro){ const d = G.ac.createDelay(.05); d.delayTime.value = .018; const gd = ganho(.35); presenca.connect(d); d.connect(gd); gd.connect(G.sfx); }
+      src.start(t);
+      MUS.abafadoAte = performance.now() + (b.duration / (fx.tom || 1) + .6) * 1000; ajustarMusica();
+      return true;
+    },
+    temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
     volume(v){ if (G){ G.sfx.gain.value = v; G.eco.gain.value = v * .32; } },
     destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); },
     nomes: () => Object.keys(SONS),
@@ -330,7 +544,7 @@ const SOM = (() => {
       volume(){ ajustarMusica(); },
       ligar(){ if (!G) return; ajustarMusica(); if (musicaLigada()) trocarCena(cenaDaTela()); else trocarCena(null); },
       get cena(){ return MUS.cena; },
-      cenas: () => Object.keys(CENAS),
+      cenas: () => Object.keys(CENAS).filter(k => k !== 'misterio'),
       cenaDaTela
     },
     /* renderiza offline (sem tocar) para testes: devolve pico e RMS do trecho */
@@ -341,6 +555,7 @@ const SOM = (() => {
         G = montarGrafo(new OAC(2, Math.floor(44100 * seg), 44100));
         G.mus.gain.value = .5; G.sfx.gain.value = .7; G.eco.gain.value = .7 * .32;
         if (tipo === 'musica'){ const b = G.ac.createGain(); b.connect(G.mus); const s16 = 60 / CENAS[nome].bpm / 4; for (let p = 0, t = .05; t < seg - .1; p++, t += s16) passoMusica(nome, p, t, b); }
+        else if (tipo === 'ataque'){ const [id, acao] = nome.split('|'), P = perfilDe(id), d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(.02, d, e, P, acao, id.startsWith('monstro:')); }
         else { const d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); SONS[nome](.02, d, e); }
         const ac = G.ac;
         G = salvo; Object.assign(MUS, salvoMus);
@@ -352,6 +567,8 @@ const SOM = (() => {
   };
 })();
 const som = (n, o) => SOM.tocar(n, o);
+/* som da ação de uma unidade (herói pelo cid, inimigo pela chave do monstro) */
+const somUnidade = (u, acao, o) => { if (!u) return; const id = u.side === 'enemy' || u.key && !u.cid ? 'monstro:' + (u.key || u.tipo) : 'heroi:' + u.cid; SOM.ataque(id, acao, o); };
 /* 1º toque libera o áudio (e a trilha começa); cliques em botões fazem um som curto */
 document.addEventListener('pointerdown', () => SOM.destravar(), {passive:true});
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && !b.dataset.mudo) som('clique'); }, true);

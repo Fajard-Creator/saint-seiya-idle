@@ -55,6 +55,8 @@ foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\atividades') -Fil
 # v0.11: fundos pintados do lobby (um por fase da historia), direto da imagem gerada
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\lobby') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
   $webp += @{ k = 'lobby/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\lobby\$($b.Name)"; q = 0.82; w = 1600 } }
+# v0.11.2: as quatro vistas do Hades 3D (pintura projetada no modelo), direto da imagem gerada
+foreach ($v in 'frente', 'costas', 'perfil-esq', 'perfil-dir') { $b = Join-Path $root "assets\gerados\hades3d\$v-bruto.png"; if (Test-Path $b) { $webp += @{ k = "hades3d/$v"; src = "assets\gerados\hades3d\$v-bruto.png"; q = 0.82; w = 768 } } }
 # v0.11.1: arenas de batalha (uma por modo e por capitulo), direto da imagem gerada
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\arenas') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
   $webp += @{ k = 'arenas/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\arenas\$($b.Name)"; q = 0.74; w = 1280 } }   # leve: o arquivo unico tem limite de 16 MB

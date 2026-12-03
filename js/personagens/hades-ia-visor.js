@@ -1,0 +1,67 @@
+/* =========================================================
+   VISOR do Hades 3D novo (v0.11.2, prévia em produção): forma gerada por IA gratuita + pintura projetada
+   das vistas do Astra (js/personagens/hades-ia.js). Gira com o dedo/mouse, aproxima com pinça/roda.
+   Ainda sem esqueleto: só respiração e balanço leves. Feito para celular (em pé e deitado).
+   ========================================================= */
+let VISOR3D = null;
+async function abrirHades3D(){
+  if (VISOR3D) return;
+  const ov = document.createElement('div'); ov.className = 'visor3d'; ov.id = 'visor3d';
+  ov.innerHTML = `<canvas></canvas><div class="v3-topo"><div><small>Prévia · em produção</small><b class="serif">Hades — 3D</b></div><button class="btn" onclick="fecharHades3D()">✕</button></div>
+    <div class="v3-dica">Arraste para girar · pinça ou roda para aproximar</div><div class="v3-carregando">Carregando o modelo…</div>`;
+  document.body.appendChild(ov);
+  const st = VISOR3D = {ov, raf:0, vivo:true};
+  try {
+    await loadThree();
+    const carregar = k => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = ASSETS_IMG['hades3d/' + k]; });
+    const imgs = {frente:await carregar('frente'), costas:await carregar('costas'), esq:await carregar('perfil-esq'), dir:await carregar('perfil-dir')};
+    if (!st.vivo) return;
+    const T = THREE, cv = ov.querySelector('canvas');
+    const r = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:false});
+    r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    const cena = new T.Scene(); cena.background = new T.Color(0x0a0c14); cena.fog = new T.Fog(0x0a0c14, 7, 16);
+    cena.add(new T.HemisphereLight(0xb8c8ff, 0x251a14, .75));
+    const sol = new T.DirectionalLight(0xfff0d8, 1.7); sol.position.set(2.5, 5, 3.5); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+    Object.assign(sol.shadow.camera, {left:-2, right:2, top:3, bottom:-1, near:1, far:12}); cena.add(sol);
+    const contra = new T.DirectionalLight(0x66d6c2, 1.1); contra.position.set(-3, 2.5, -3.5); cena.add(contra);   /* recorte verde-azulado (fogo das almas) */
+    const rubro = new T.PointLight(0xc51f36, 1.2, 6); rubro.position.set(0, .4, -1.2); cena.add(rubro);
+    /* chão: disco de pedra escura com brilho suave */
+    const ch = document.createElement('canvas'); ch.width = ch.height = 256; const cx = ch.getContext('2d'), rg = cx.createRadialGradient(128, 128, 10, 128, 128, 128);
+    rg.addColorStop(0, '#3a2a30'); rg.addColorStop(.6, '#181219'); rg.addColorStop(1, '#0a0c14'); cx.fillStyle = rg; cx.fillRect(0, 0, 256, 256);
+    const tch = new T.CanvasTexture(ch); tch.encoding = T.sRGBEncoding;
+    const chao = new T.Mesh(new T.CircleGeometry(3.2, 64), new T.MeshStandardMaterial({map:tch, color:0x3a3036, roughness:.95})); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
+    const h = criarHadesIA(T, imgs); if (!h) throw new Error('modelo ausente');
+    const grupo = new T.Group(); grupo.add(h); cena.add(grupo);
+    const cam = new T.PerspectiveCamera(32, 1, .1, 40);
+    let ang = .35, alt = .08, dist = 5.6, arr = null, pin = 0, auto = true;
+    const tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; r.setSize(w, hh, false); cam.aspect = w / hh; cam.fov = w < hh ? 44 : 32; cam.updateProjectionMatrix(); };
+    tam(); addEventListener('resize', tam); st.tam = tam;
+    const pts = new Map();
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); auto = false; if (pts.size === 2){ const [a, b] = [...pts.values()]; pin = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const [x0, y0] = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1){ ang -= (e.clientX - x0) * .008; alt = Math.max(-.25, Math.min(.6, alt + (e.clientY - y0) * .004)); }
+      else if (pts.size === 2){ const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); dist = Math.max(2.6, Math.min(8, dist * pin / d)); pin = d; } });
+    const solta = e => pts.delete(e.pointerId); cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+    cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2.6, Math.min(8, dist * (e.deltaY > 0 ? 1.08 : .93))); }, {passive:false});
+    ov.querySelector('.v3-carregando').remove();
+    const t0 = performance.now();
+    const quadro = agora => {
+      if (!st.vivo) return; st.raf = requestAnimationFrame(quadro);
+      const t = (agora - t0) / 1000;
+      if (auto) ang += .0045;
+      h.scale.set(1, 1 + Math.sin(t * 2) * .006, 1); grupo.rotation.z = Math.sin(t * .9) * .008;   /* respiração (sem esqueleto ainda) */
+      rubro.intensity = 1.1 + Math.sin(t * 3.1) * .25;
+      cam.position.set(Math.sin(ang) * dist, 1.15 + alt * dist, Math.cos(ang) * dist); cam.lookAt(0, 1.1, 0);
+      r.render(cena, cam);
+    };
+    st.raf = requestAnimationFrame(quadro);
+    st.dispor = () => { r.dispose(); h.geometry.dispose(); h.material.dispose(); };
+    window.__visor3dPronto = true;
+  } catch (e){ const c = ov.querySelector('.v3-carregando'); if (c) c.textContent = 'Não foi possível abrir o 3D: ' + (e.message || e); }
+}
+function fecharHades3D(){
+  const st = VISOR3D; if (!st) return; VISOR3D = null; st.vivo = false; cancelAnimationFrame(st.raf);
+  if (st.tam) removeEventListener('resize', st.tam); try { st.dispor && st.dispor(); } catch (e){}
+  st.ov.remove(); window.__visor3dPronto = false;
+}

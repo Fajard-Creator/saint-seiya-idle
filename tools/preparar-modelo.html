@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Preparar modelo 3D (ferramenta de desenvolvimento)</title></head>
+<body>
+<!-- Ferramenta de desenvolvimento (não entra no jogo). Carrega um GLB gerado por IA, solda os vértices,
+     simplifica com o meshoptimizer (licença MIT) mantendo a forma, normaliza (altura 2,25, pés em y=0,
+     de frente para +Z) e devolve posições quantizadas (int16) + índices em base64 para o jogo.
+     Uso (via tools\cdp.ps1): preparar-modelo.html?m=<glb>&alvo=35000 ; resultado em window.RES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script type="module">
+import { MeshoptSimplifier } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_simplifier.module.js';
+const P = new URLSearchParams(location.search), url = P.get('m'), alvo = +(P.get('alvo') || 35000), ALTURA = 2.25;
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+window.RES = null;
+try {
+  await MeshoptSimplifier.ready;
+  const g = await new Promise((ok, erro) => new THREE.GLTFLoader().load(url, ok, undefined, erro));
+  const geos = []; g.scene.updateMatrixWorld(true);
+  g.scene.traverse(m => { if (m.isMesh){ const gg = m.geometry.clone(); gg.applyMatrix4(m.matrixWorld); for (const k of Object.keys(gg.attributes)) if (k !== 'position') gg.deleteAttribute(k); geos.push(gg.index ? gg.toNonIndexed() : gg); } });
+  let geo = geos.length > 1 ? THREE.BufferGeometryUtils.mergeBufferGeometries(geos) : geos[0];
+  geo = THREE.BufferGeometryUtils.mergeVertices(geo, 1e-5);
+  const pos = geo.attributes.position.array, idx0 = new Uint32Array(geo.index.array), triIn = idx0.length / 3;
+  /* simplifica: tenta erro crescente até chegar perto do alvo de triângulos */
+  let idx = idx0, err = 0;
+  for (const e of [.002, .005, .01, .02, .04]){
+    const [r, er] = MeshoptSimplifier.simplify(idx0, pos, 3, Math.min(idx0.length, alvo * 3), e, ['LockBorder']);
+    idx = r; err = er; if (r.length / 3 <= alvo * 1.15) break;
+  }
+  /* compacta: só os vértices usados */
+  const mapa = new Int32Array(pos.length / 3).fill(-1), novos = []; let n = 0;
+  const idxN = new Uint32Array(idx.length);
+  for (let i = 0; i < idx.length; i++){ const v = idx[i]; if (mapa[v] < 0){ mapa[v] = n++; novos.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); } idxN[i] = mapa[v]; }
+  /* normaliza: altura 2,25, pés em 0, centro em x/z */
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < novos.length; i += 3) for (let k = 0; k < 3; k++){ mn[k] = Math.min(mn[k], novos[i + k]); mx[k] = Math.max(mx[k], novos[i + k]); }
+  const esc = ALTURA / (mx[1] - mn[1]), cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2;
+  for (let i = 0; i < novos.length; i += 3){ novos[i] = (novos[i] - cx) * esc; novos[i + 1] = (novos[i + 1] - mn[1]) * esc; novos[i + 2] = (novos[i + 2] - cz) * esc; }
+  let bmn = [1e9, 1e9, 1e9], bmx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < novos.length; i += 3) for (let k = 0; k < 3; k++){ bmn[k] = Math.min(bmn[k], novos[i + k]); bmx[k] = Math.max(bmx[k], novos[i + k]); }
+  /* quantiza em int16 dentro da caixa */
+  const q = new Int16Array(novos.length);
+  for (let i = 0; i < novos.length; i++){ const k = i % 3, t = (novos[i] - bmn[k]) / ((bmx[k] - bmn[k]) || 1); q[i] = Math.round(t * 65535 - 32768); }
+  const idxOut = n < 65536 ? new Uint16Array(idxN) : idxN;
+  window.RES = {ok:true, triIn, triOut:idxN.length / 3, vert:n, erro:err, caixa:JSON.stringify([bmn, bmx]), idx32:n >= 65536,
+    pos:b64(new Uint8Array(q.buffer)), idx:b64(new Uint8Array(idxOut.buffer))};
+} catch (e){ window.RES = {ok:false, erro:String(e && e.message || e)}; }
+</script></body></html>

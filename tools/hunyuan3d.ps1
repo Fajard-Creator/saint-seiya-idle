@@ -18,7 +18,8 @@ $cfg = curl.exe -s "$Space/config" | ConvertFrom-Json
 $fn = @{}; $i = 0; foreach ($d in $cfg.dependencies) { if ($d.api_name) { $fn[$d.api_name] = $i }; $i++ }
 $sessao = 'kleos' + [guid]::NewGuid().ToString('N').Substring(0, 10)
 # token GRATUITO do Hugging Face (mais cota de GPU): só pela variável de ambiente HF_TOKEN, nunca gravado no projeto
-$auth = if ($env:HF_TOKEN) { @('-H', "Authorization: Bearer $($env:HF_TOKEN)") } else { @() }
+$tok = if ($env:HF_TOKEN) { $env:HF_TOKEN } else { [Environment]::GetEnvironmentVariable('HF_TOKEN', 'User') }   # setx grava no usuário; lê sem reiniciar o VS Code
+$auth = if ($tok) { @('-H', "Authorization: Bearer $tok") } else { @() }
 function Enviar([string]$arq){
   if (-not $arq) { return $null }
   $r = curl.exe -s -X POST "$Space/upload" -F "files=@$((Resolve-Path $arq).Path)"
@@ -31,7 +32,7 @@ function Fila([string]$api, $dados){
   [IO.File]::WriteAllText($tmp, (@{ data = $dados; fn_index = $fn[$api]; session_hash = $sessao } | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
   $j = curl.exe -s -X POST "$Space/queue/join" -H 'Content-Type: application/json' @auth --data-binary "@$tmp"; Remove-Item $tmp
   if (-not ($j | ConvertFrom-Json).event_id) { throw "fila recusou $api : $j" }
-  "  $api na fila (GPU gratuita)..."
+  Write-Host "  $api na fila (GPU gratuita)..."
   $txt = (curl.exe -s -N --max-time 1200 @auth "$Space/queue/data?session_hash=$sessao") -join "`n"
   $fim = [regex]::Matches($txt, '(?m)^data: (\{"msg":"process_completed".+)$') | Select-Object -Last 1
   if (-not $fim) { throw "sem conclusÃ£o em $api : $($txt.Substring([Math]::Max(0, $txt.Length - 800)))" }

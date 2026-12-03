@@ -69,7 +69,10 @@ const SPRITES_2D = {
    reações); recorte/âncora automáticos (SPRITES_META); rosto = [x, y, lado] em px da textura recortada. */
 [['leandros', 221, 113], ['kallias', 222, 61], ['ianthe', 214, 71], ['myron', 171, 121], ['phaedra', 276, 95], ['theron', 205, 92], ['damon', 175, 92], ['eudora', 264, 96],
  ['nikias', 219, 61], ['chloris', 194, 59], ['lykos', 273, 133], ['thalassa', 178, 93], ['helion', 178, 129], ['erebos', 198, 82], ['aurelios', 256, 77], ['nyxara', 260, 122]].forEach(([k, rx, ry]) => {
-  SPRITES_2D[k] = {escala:.47, caixa:[-360, -770, 400, 80], rosto:[rx, ry, 100], poses:{idle:{k:'herois2d/' + k}}};   /* folga: inclinação/avanço do golpe sem pose própria */
+  /* v0.11.1: pose de ATAQUE pintada (Astra); magos e curandeiros usam a mesma ao lançar habilidade.
+     Sem a imagem, a pose parada com inclinação/avanço continua fazendo o papel dela. */
+  const imp = {k:'herois2d/' + k + '-impacto'}, conjura = ['ianthe', 'theron', 'eudora', 'chloris', 'erebos', 'nyxara'].includes(k);
+  SPRITES_2D[k] = {escala:.47, caixa:[-360, -770, 400, 80], rosto:[rx, ry, 100], poses:Object.assign({idle:{k:'herois2d/' + k}, impacto:imp}, conjura ? {habilidade:imp} : {})};   /* folga: inclinação/avanço do golpe */
 });
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
 [['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true],
@@ -412,7 +415,7 @@ const SP2D = (() => {
       const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
         seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
         pedido:'idle', corre:0, estoque:0};
-      Object.keys(def.poses).forEach(p => imagem(def.poses[p].k));
+      Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */
       const ctl = {
         acao(nome){
           const t = performance.now() / 1000;

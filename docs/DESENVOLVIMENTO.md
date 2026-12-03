@@ -461,3 +461,39 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
   - esperar a cota anônima renovar;
   - rodar o modelo aberto localmente na RTX 4070 do usuário (sem cota e sem enviar nada, mas é uma instalação grande).
 - O `.glb` bruto de 12,6 MB **não deve ir para o GitHub**: excluir `assets/gerados/hades3d/*.glb` no próximo envio.
+## 18. v0.11.2: som de cada personagem, trilha por modo, poses de ataque e interface sóbria
+- **Sons por personagem** (`js/core/som.js`, `SOM.ataque` / `somUnidade`):
+  - cada herói e monstro tem perfil próprio: arma, elemento, timbre, nota do especial e uma **assinatura** (correntes do Hades, uivo do Lykos, sino da Ianthe, trombeta do Aurélios...);
+  - os monstros têm voz sintetizada: rosnado, rugido, mugido, grito, sibilo e ossos;
+  - ações com som: golpe, acerto, forte, disparo, ativa, especial e morte, na batalha por turnos e na Escadaria.
+- **Música: 16 trilhas** definidas só por dados (andamento, escala, progressão e camadas):
+  - salão, oráculo, central, história, chefe e escadaria;
+  - uma para cada modo da Central: provação, forja (bigorna), ascensão (coro etéreo), torre, defesa (tambores de guerra e trompas), ruínas (flauta e tambor de moldura), fendas (brilho dissonante), infinito, guardiões e titãs.
+- **Poses de ataque pintadas** (Astra) para 11 heróis. Magos e curandeiros usam a mesma pose para conjurar. Erebo, Hélion, Thalassa, Nyxara e Aurélios ficam para a próxima cota gratuita.
+- **Animação de ataque**:
+  - rastro no avanço e tremor nos golpes fortes;
+  - flechas e esferas pintadas, tingidas pelo elemento;
+  - impacto mágico pintado e brilho na mão ao lançar.
+- **Interface sóbria**:
+  - ícones de navegação e atalhos em traço dourado sobre medalhões escuros;
+  - alertas discretos, botões com menos brilho e baús pintados nas missões;
+  - cartas de equipamento com borda de bronze e a raridade como faixa;
+  - ícones pintados de arma, elmo, peitoral e grevas.
+- **Pendências** (todas gratuitas):
+  - **Vozes realistas:** falar o nome do especial com modelo aberto de voz (Qwen3-TTS ou Kokoro) mais tratamento por personagem.
+  - **Modelo 3D do Hades:** precisa de um token gratuito do Hugging Face ou do pacote local na RTX 4070, que foi bloqueado pelo sistema de permissões e aguarda o usuário.
+  - **Arquivo único em 14,6 MB:** está perto do limite de 16 MB do link do Claude; pelo GitHub não há limite.
+## 19. v0.11.3: Hades 3D (prévia) e vozes dos heróis
+- **Hades 3D novo** (`js/personagens/hades-ia.js`, `hades-ia-visor.js`, `js/data/modelo-hades.js`):
+  - **Forma:** gerada pelo Hunyuan3D-2mv (Space gratuito, conta grátis do usuário) a partir das quatro vistas do Astra.
+  - **Simplificação:** de 1,32 milhão para 35 mil triângulos com o meshoptimizer (`tools/preparar-modelo.*`).
+  - **Pintura:** as próprias vistas pintadas são projetadas sobre o modelo, o fundo branco é ignorado e a cor é convertida de sRGB.
+  - **Visor:** gira com o dedo e aproxima com pinça, em pé e deitado. Abre em Hades → "Ver Hades em 3D (novo)" e pela Escadaria.
+  - **Ainda falta:** esqueleto e animações (auto-rig com as poses de `animacao.js`), além do modo de subida em 3D: patamares que se fecham, subchefes, templo com chefe por fases e AUTO.
+- **Vozes** (`tools/vozes.ps1`, `tools/comprimir-vozes.ps1`, `js/data/vozes-embutidas.js`):
+  - **Geração:** o Qwen3-TTS desenha uma voz a partir da descrição de cada personagem; o arquivo é comprimido em Opus.
+  - **No jogo:** o herói grita o nome do especial na batalha e na Escadaria. Há chave em Configurações.
+  - **Pronto:** Hades, Zeus, Poseidon, Leandros e Kallias. Os outros 14 esperam a cota diária gratuita da conta.
+- **Especiais com nome próprio** para cada um dos 16 heróis (provisórios); o efeito continua o da classe.
+- **3D local na RTX 4070:** o pacote gratuito foi baixado, conferido (hash e Defender) e extraído em `C:\Users\perse\IA\hy3d`. Rodar o Python dele foi bloqueado pelo sistema de permissões do Claude Code; o usuário pode liberar.
+- **Arquivo único:** 15,4 MB, perto do limite de 16 MB do link do Claude. O próximo passo é mover o modelo 3D e as vozes para arquivos à parte publicados junto.
