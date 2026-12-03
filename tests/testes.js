@@ -564,6 +564,15 @@
     escAlternar('hades'); eq(S.escadaria.equipe.length, 3, 'equipe passou de 3');
     escIniciar(1); try { ok(ESCJ && ESCJ._herois.length === 3, 'não iniciou'); ok(ESCJ._herois[1].kit.tipo === 'flecha'); } finally { escFechar(true); closeScreens(); }
   });
+  test('Abertura 0.11.3: título → criar conta (local) → nickname válido → entra; convidado e "bem-vindo de volta"', () => {
+    fresh(); delete S.perfil.conta; let fechou = 0;
+    mostrarAbertura(() => fechou++, true); ok($('abertura'), 'sem tela de abertura'); eq(SOM.musica.cenaDaTela(), 'abertura');
+    aberturaToque(); ok($('abCentro').textContent.includes('Criar conta'), 'sem passo de conta');
+    aberturaNick(false); $('abNick').value = 'x'; aberturaConfirmar(); ok($('abErro').textContent.length > 0, 'nick curto deveria dar erro');
+    $('abNick').value = 'Leônidas'; aberturaConfirmar(); eq(S.nick, 'Leônidas'); eq(S.perfil.conta.tipo, 'local'); eq(fechou, 1);
+    mostrarAbertura(null, true); aberturaToque(); ok($('abCentro').textContent.includes('Bem-vindo de volta'), 'conta existente deveria ver boas-vindas'); fecharAbertura();
+    delete S.perfil.conta; mostrarAbertura(null, true); aberturaConvidado(); eq(S.perfil.conta.tipo, 'convidado'); ok(/^Viajante \d{4}$/.test(S.nick));
+  });
   test('Fendas 0.11: bênção a cada vitória, obrigatória antes de seguir, e efeito acumulado', () => {
     fresh(); S.plevel = 60; S.chapter = 3;
     const r = iniciarFenda(0); ok(r.ok, r.msg); const run = r.run;

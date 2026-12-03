@@ -250,6 +250,10 @@ const SOM = (() => {
       [[116.5, 174.6, 233.1], [130.8, 196, 261.6], [146.8, 220, 293.7]].forEach((c, i) => metais(t + .1 + i * .55, e, c, i === 2 ? 2 : .8, .11));
       coro(t + 1.2, e, [146.8, 220, 293.7, 370], 2.2, 'a', .06); },
     derrota:  (t, d, e) => { [146.8, 130.8, 116.5, 110].forEach((f, i) => corda(t + i * .5, e, f, .9, .07)); coro(t + .3, e, [146.8, 174.6, 220], 2.6, 'u', .05); taiko(t + 2, d, 46, .35); },
+    /* v0.11.3: abertura (digitar, confirmar, erro) */
+    tecla:    (t, d) => { const f = 1900 + Math.random() * 500; ruidoEm(t, d, .018, {f, q:3, vol:.05, ataque:.001}); metalEm(t, d, 520 + Math.random() * 80, .04, [1, 2.4], .012); },
+    confirmar:(t, d, e) => { metalEm(t, e, 784, 1.4, [1, 2, 2.76, 4.07], .035); metalEm(t + .09, e, 1175, 1.2, [1, 2, 3.01], .022); coro(t, e, [293.7, 440], 1.2, 'o', .025); },
+    erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
   const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2, nivel:1.4};
@@ -434,6 +438,8 @@ const SOM = (() => {
     guardioes:{bpm:56, escala:'dorico', raiz:-3, prog:[[0, 'm'], [-2, 'M'], [3, 'M'], [-4, 'M']], barras:2, L:{coro:{v:.06, vogal:'o', cada:1}, sino:{cada:2, v:.05}, bordao:.08, taiko:{p:[0], v:.22, alt:[0, 8]}, metais:{cada:4, v:.07}}},
     titas:    {bpm:70, escala:'frigio', raiz:-5, prog:[[0, 'm'], [1, 'M'], [-2, 'M'], [0, 'm']], barras:1, L:{taiko:{p:[0, 10], v:.55, f:44}, virada:true, metais:{cada:1, v:.11}, coro:{v:.07, cada:2}, bordao:.12, corda:{notas:[0, 0, 0, 0, 1, 1, 0, 0], v:.05}}},
   };
+  /* tela de título: solene e convidativa (coro alto, lira, sinos, tambor distante) */
+  CENAS.abertura = {bpm:50, escala:'eolio', raiz:-2, prog:[[0, 'm'], [-4, 'M'], [-2, 'M'], [3, 'M']], barras:2, L:{bordao:.07, coro:{v:.05, vogal:'a', cada:1}, coroAlto:{v:.03, cada:2}, lira:{p:[0, 3, 6, 9, 12], arp:[0, 7, 12, 15, 19], v:.035}, sino:{cada:4, v:.04}, taiko:{p:[0], v:.16, f:50}, sopro:{cada:8, fase:4, v:.04}}};
   CENAS.misterio = CENAS.oraculo;   /* nome antigo */
   const MUS = {cena:null, bus:null, prox:0, passo:0, timer:0, checa:0, abafadoAte:0};
   function passoMusica(cena, p, t, b){
@@ -467,6 +473,7 @@ const SOM = (() => {
   }
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
   function cenaDaTela(){
+    if (document.getElementById('abertura')) return 'abertura';
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';

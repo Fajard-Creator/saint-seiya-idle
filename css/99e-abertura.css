@@ -1,0 +1,47 @@
+/* ===== Abertura: título temático → conta → nickname (js/ui/abertura.js) ===== */
+.abertura{position:fixed;inset:0;z-index:500;overflow:hidden;background:#05060a;color:#efe2c2;display:grid;place-items:center;touch-action:manipulation}
+.abertura.saindo{animation:abSai .6s ease forwards}
+@keyframes abSai{to{opacity:0;transform:scale(1.04)}}
+.ab-fundo{position:absolute;inset:-4%;background:#0b0d16 center/cover no-repeat;animation:abKen 32s ease-in-out infinite alternate;filter:saturate(1) brightness(.88)}
+@keyframes abKen{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+.ab-veu{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 45%,transparent 35%,rgba(4,5,10,.55) 85%),linear-gradient(180deg,rgba(4,5,10,.45),transparent 30%,transparent 55%,rgba(4,5,10,.8))}
+.ab-brasas{position:absolute;inset:0;pointer-events:none;overflow:hidden}   /* fora da grade (antes empurrava o conteúdo para baixo) */
+.ab-brasas i{position:absolute;bottom:-10px;left:var(--x);width:3px;height:3px;border-radius:50%;background:#ffb35a;box-shadow:0 0 6px #ff8a3a;opacity:0;animation:abBrasa var(--d) linear var(--a) infinite}
+@keyframes abBrasa{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(30px,-90vh);opacity:0}}
+.ab-centro{position:relative;z-index:2;width:min(440px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.ab-logo small{display:block;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#c9b27a;margin-bottom:6px}
+.ab-logo h1{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(64px,18vw,128px);letter-spacing:.14em;line-height:1;color:#f2d79a;
+  text-shadow:0 1px 0 #fff3cf,0 3px 0 #9a6a2c,0 8px 18px rgba(0,0,0,.75),0 0 26px rgba(230,184,79,.35);animation:abLogo 1.6s ease-out both}   /* dourado sólido: o gradiente recortado no texto sumia em alguns celulares */
+@keyframes abLogo{from{transform:scale(.9);text-shadow:0 0 0 transparent}}   /* sem começar invisível: se a animação não rodar, o logo continua lá */
+.ab-linha{width:72%;height:10px;margin:8px auto;background:repeating-linear-gradient(90deg,#b0843f 0 3px,transparent 3px 6px,#b0843f 6px 9px,transparent 9px 12px) center/100% 3px no-repeat;opacity:.8}
+.ab-logo b{font-family:var(--serif);font-size:clamp(16px,4.2vw,22px);letter-spacing:.24em;text-transform:uppercase;color:#e8d5a8}
+.ab-toque{margin-top:18px;background:none;border:none;color:#f1dfb0;font-family:var(--serif);font-size:15px;letter-spacing:.3em;text-transform:uppercase;animation:abPulso 2.2s ease-in-out infinite;padding:14px 22px}
+@keyframes abPulso{50%{opacity:.35}}
+.ab-painel{width:100%;padding:22px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(16,14,22,.9),rgba(8,8,12,.94));border:1px solid rgba(201,160,74,.45);box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;animation:abPainel .45s ease-out both}
+@keyframes abPainel{from{opacity:0;transform:translateY(12px)}}
+.ab-painel h2{margin:0;font-family:var(--serif);font-size:26px;color:#f3e3bb}
+.ab-kicker{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#9fd8cc}
+.ab-k2{margin-top:4px}
+.ab-nota{margin:0;font-size:12.5px;color:rgba(232,220,192,.72);line-height:1.45}
+.ab-inp{width:100%;font-size:17px;padding:12px 14px;border-radius:10px;background:#0c0b12;border:1px solid rgba(201,160,74,.45);color:#f3e3bb;text-align:center}
+.ab-sug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ab-sug button{padding:6px 10px;border-radius:999px;border:1px solid rgba(201,160,74,.35);background:rgba(255,255,255,.03);color:#e8d5a8;font-size:12px}
+.ab-avatares{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ab-av{aspect-ratio:1;padding:0;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.12);background:#120a14;opacity:.65}
+.ab-av svg{width:100%;height:100%;display:block}
+.ab-av.on{border-color:#e9cd8e;opacity:1;box-shadow:0 0 12px rgba(233,205,142,.45)}
+.ab-av-grande{width:92px;height:92px;margin:4px auto 0;border-radius:50%;overflow:hidden;border:2px solid #e9cd8e;box-shadow:0 0 20px rgba(233,205,142,.35)}
+.ab-av-grande svg{width:100%;height:100%;display:block}
+.ab-erro{margin:0;min-height:16px;font-size:12px;color:#f08a7a}
+.ab-entrar{width:100%;margin-top:4px}
+.ab-sec{width:100%}
+.ab-rodape{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:10.5px;letter-spacing:.12em;color:rgba(232,220,192,.45);z-index:2}
+@media (orientation:landscape) and (max-height:500px){
+  .ab-logo h1{font-size:clamp(48px,11vh,84px)}.ab-centro{gap:8px}.ab-painel{padding:12px 16px;gap:6px;max-height:calc(100vh - 40px);overflow-y:auto}
+  .ab-painel h2{font-size:20px}.ab-avatares{grid-template-columns:repeat(6,44px);justify-content:center}
+}
+
+/* título: logo no céu da arte, chamada para tocar embaixo (o templo fica livre no meio) */
+.abertura.titulo .ab-centro{align-self:stretch;justify-content:space-between;padding:max(9vh,env(safe-area-inset-top)) 0 13vh}
+.abertura.titulo{cursor:pointer}
+@media (orientation:landscape) and (max-height:500px){.abertura.titulo .ab-centro{padding:4vh 0 11vh}}

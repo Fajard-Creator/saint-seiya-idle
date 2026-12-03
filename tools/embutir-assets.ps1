@@ -16,7 +16,7 @@ $itens = @(
   @{ k = 'vfx/agua-corte';      src = 'assets\gerados\vfx\agua-corte.png';      w = 768; h = 512 },
   @{ k = 'vfx/agua-impacto';    src = 'assets\gerados\vfx\agua-impacto.png';    w = 512; h = 512 },
   @{ k = 'vfx/agua-onda';       src = 'assets\gerados\vfx\agua-onda.png';       w = 768; h = 410; faixa = @(.2, 1) },
-  @{ k = 'vfx/agua-mare';       src = 'assets\gerados\vfx\agua-mare.png';       w = 1024; h = 683 },
+  @{ k = 'vfx/agua-mare';       src = 'assets\gerados\vfx\agua-mare.png';       w = 900; h = 600 },
   @{ k = 'vfx/agua-redemoinho'; src = 'assets\gerados\vfx\agua-redemoinho.png'; w = 512; h = 512 },
   @{ k = 'vfx/neutro-flecha';   src = 'assets\gerados\vfx\neutro-flecha.png';   w = 768; h = 102; faixa = @(.4, .6) },
   @{ k = 'vfx/neutro-explosao'; src = 'assets\gerados\vfx\neutro-explosao.png'; w = 512; h = 512 },
@@ -51,10 +51,13 @@ $webp = @()
 # sprites recortados (pastas de personagens/inimigos/cenario): todo .png que nao seja "-bruto"
 # v0.10: artes das 10 atividades (cenas largas, direto da imagem gerada) e icones de materiais (recortados)
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\atividades') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
-  $webp += @{ k = 'atividades/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\atividades\$($b.Name)"; q = 0.8; w = 1152 } }
+  $webp += @{ k = 'atividades/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\atividades\$($b.Name)"; q = 0.72; w = 960 } }   # v0.11.3: mais leve (limite de 16 MB)
 # v0.11: fundos pintados do lobby (um por fase da historia), direto da imagem gerada
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\lobby') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
-  $webp += @{ k = 'lobby/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\lobby\$($b.Name)"; q = 0.82; w = 1600 } }
+  $webp += @{ k = 'lobby/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\lobby\$($b.Name)"; q = 0.76; w = 1400 } }
+# v0.11.3: arte da tela de abertura (deitada e em pe)
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\abertura') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'abertura/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\abertura\$($b.Name)"; q = 0.76; w = $(if ($b.Name -like '*empe*') { 860 } else { 1280 }) } }
 # v0.11.2: as quatro vistas do Hades 3D (pintura projetada no modelo), direto da imagem gerada
 foreach ($v in 'frente', 'costas', 'perfil-esq', 'perfil-dir') { $b = Join-Path $root "assets\gerados\hades3d\$v-bruto.png"; if (Test-Path $b) { $webp += @{ k = "hades3d/$v"; src = "assets\gerados\hades3d\$v-bruto.png"; q = 0.82; w = 768 } } }
 # v0.11.1: arenas de batalha (uma por modo e por capitulo), direto da imagem gerada
@@ -70,7 +73,7 @@ foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 
   Get-ChildItem $dir -Filter *-bruto.png | Where-Object { $_.Name -match '^(especial|fundo\d|mapa|chao)-bruto\.png$' } | ForEach-Object {
     $b = $_.BaseName -replace '-bruto$', ''
     $w = switch -regex ($b) { '^mapa$' { 900 } '^chao$' { 1024 } default { 1152 } }
-    $webp += @{ k = "$pasta/$b"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.84; w = $w } }
+    $webp += @{ k = "$pasta/$b"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.76; w = $w } }
 }
 # metadados de recorte (recortar-sprite.ps1 grava <sprite>.json): recorte e ancora em px da imagem gerada
 $meta = @()

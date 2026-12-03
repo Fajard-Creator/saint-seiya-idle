@@ -1,4 +1,4 @@
-﻿<#
+<#
   Executa a bateria de testes do jogo no Chrome sem janela e mostra o resultado.
   Uso:   powershell -ExecutionPolicy Bypass -File tools\testar.ps1            (testes)
          powershell -ExecutionPolicy Bypass -File tools\testar.ps1 -Capturas  (testes + capturas de tela em tests\capturas)
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'cdp.ps1')
 $enc = New-Object System.Text.UTF8Encoding $false
-$url = 'file:///' + ((Join-Path $root 'index.html') -replace '\\', '/')
+$url = 'file:///' + ((Join-Path $root 'index.html') -replace '\\', '/') + '?semAbertura=1'   # a tela de abertura tem teste próprio
 $falhou = $false
 try {
   Start-Cdp $url '1280,720'

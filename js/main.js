@@ -12,9 +12,13 @@ function showHadesIntro(){
     <p>${c.lore}</p>
     <div class="row" style="justify-content:center"><button class="btn gold" onclick="closeModal();openScreen('percurso')">🏛 Jogar na Escadaria do Olimpo</button><button class="btn" onclick="closeModal();openDetail('hades')">Ver detalhes</button></div></div>`);
 }
-if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
-/* presença diária: abre sozinha uma vez por dia, se nada mais estiver aberto */
-else setTimeout(() => { if (!$('modal').classList.contains('on') && !document.querySelector('.screen.on')) abrirPresenca(true); }, 900);
+/* v0.11.3: primeiro a ABERTURA (título → conta → nickname); depois os avisos de sempre */
+function depoisDaAbertura(){
+  if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
+  /* presença diária: abre sozinha uma vez por dia, se nada mais estiver aberto */
+  else setTimeout(() => { if (!$('modal').classList.contains('on') && !document.querySelector('.screen.on')) abrirPresenca(true); }, 900);
+}
+if (typeof mostrarAbertura === 'function') mostrarAbertura(depoisDaAbertura); else depoisDaAbertura();
 /* tocar fora do aviso = "Continuar lutando" (antes a luta ficava pausada sem botão para retomar) */
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal'){ closeModal(); if (BT && BT.paused && !BT.over) BT.paused = false; } });
 if (innerWidth < 640) toggleMissions();
