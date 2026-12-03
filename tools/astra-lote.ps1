@@ -25,7 +25,7 @@ while ($fila.Count -or $ativos.Count) {
   $feito = $ativos | Wait-Job -Any -Timeout 900
   if (-not $feito) { "tempo esgotado; abortando os restantes"; $ativos | Stop-Job; break }
   foreach ($j in @($ativos | Where-Object { $_.State -ne 'Running' })) {
-    $saida = (Receive-Job $j) -join ' '
+    $saida = try { (Receive-Job $j -ErrorAction Stop) -join ' ' } catch { "$_" }   # erro de um item nao derruba o lote
     $ok = Test-Path (Join-Path $root "assets\gerados\$($j.Name)")
     "$(if ($ok) { 'OK  ' } else { 'FALHOU' }) $($j.Name)$(if (-not $ok) { ' :: ' + $saida.Substring(0, [Math]::Min(300, $saida.Length)) })"
     Remove-Job $j

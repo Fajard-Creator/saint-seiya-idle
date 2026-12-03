@@ -10,7 +10,9 @@ function render_inventario(){
   if (invTab === 'frag' || invTab === 'cartas'){ B.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';render_inventario()">${n}</button>`).join('')}</div>` + (invTab === 'frag' ? htmlInvFragmentos() : htmlInvCartas()); return; }
   if (invTab === 'kits') c = box('🎁', 'Kit do Festival Panatenaico', I.kit_evento, I.kit_evento ? `<br><button class="btn gold" onclick="openChest('kit_evento')">Abrir</button>` : '');
   if (invTab === 'cons') c = box('🧪', 'Poção de vida', I.pocao) + box('⚗️', 'Elixir de energia', I.elixir) + box('📜', 'Pergaminho de XP', I.pergaminho);
-  if (invTab === 'mat') c = box('🪨', 'Minério de bronze', I.minerio) + box('✨', 'Essência elemental', I.essencia);
+  /* v0.10: materiais universais com ícone pintado; tocar mostra o uso e onde obter */
+  if (invTab === 'mat') c = Object.keys(MATERIAIS).filter(k => k !== 'pergaminho').map(k => `<button class="inv inv-mat" onclick="ondeObter('${k}')"><span class="qty">×${I[k] || 0}</span><div class="ic">${iconeMaterial(k)}</div>${MATERIAIS[k].n}
+    ${k === 'bauMat' && I.bauMat ? `<br><span class="btn gold sm" onclick="event.stopPropagation();const r=abrirBauMateriais();mostrarRw('Baú de materiais',r,'render_inventario();')">Abrir</span>` : ''}</button>`).join('');
   B.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';render_inventario()">${n}</button>`).join('')}</div>
    <div class="invgrid">${c}</div>
    <div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, acessível pela tela de cada personagem.</div>

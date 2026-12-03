@@ -3,6 +3,7 @@ let detAba = 'equip', cartaSlotSel = 0, cartaSel = null;
 const estrelasHTML = (n, max = ECO.estrelas.teto) => `<span class="estrelas">${Array.from({length:max}, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
 function abasDetalhe(cid){
   const ab = [['equip', 'Equipamentos', 'equipamentos'], ['cartas', 'Cartas', 'cartas'], ['estrelas', 'Estrelas e evolução', null]];
+  if (temArmaduraExclusiva(cid)) ab.push(['armadura', 'Armadura exclusiva', 'armadura']);   /* v0.10 (piloto: Hades) */
   return `<div class="tabs det-abas">${ab.map(([k, n, sis]) => { const lib = !sis || sistemaLiberado(cid, sis), d = sis && sistema(sis);
     return `<button class="${detAba === k ? 'on' : ''} ${lib ? '' : 'bloq'}" onclick="detAba='${k}';render_detalhe()" title="${lib ? '' : 'Requer ' + reqTexto(d.req)}">${lib ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;
 }
@@ -32,6 +33,7 @@ function htmlAbaCartas(cid){
 function botoesEvolucaoCarta(k, refaz){
   const custo = ECO.cartas.custoNivel(k.lvl, CARTA(k.id).r), maxN = k.lvl >= tetoNivelCarta(k), ve = checarEstrelaCarta(k.uid);
   return `<button class="btn" ${maxN || S.gold < custo ? 'disabled' : ''} onclick="subirNivelCarta('${k.uid}');renderHud();${refaz}">${maxN ? 'Nível máximo' : `Subir nível · ${fmt(custo)} 🪙`}</button>
+    ${maxN ? '' : `<button class="btn" onclick="{const r = usarSeloArcano('${k.uid}'); if (!r.ok){ if (!(S.inv.selo > 0)) ondeObter('selo', 'equipe'); else toast(r.msg); } else toast('Carta Nv ' + cartaPorUid('${k.uid}').lvl);} ${refaz}" title="Sobe 1 nível sem dracmas">${iconeMaterial('selo')} Selo (${S.inv.selo || 0})</button>`}
     <button class="btn" ${ve.ok ? '' : 'disabled'} title="${ve.msg || ''}" onclick="evoluirCartaUI('${k.uid}', () => ${refaz})">${ve.max ? 'Estrela máxima' : `Evoluir ★ (${ve.need} cópia${ve.need > 1 ? 's' : ''} idêntica${ve.need > 1 ? 's' : ''})`}</button>`;
 }
 /* se a evolução for consumir cópias já aprimoradas, pede confirmação mostrando o que será perdido */
@@ -60,12 +62,48 @@ function htmlAbaEstrelas(cid){
       <button class="btn gold" ${v.ok ? '' : 'disabled'} onclick="evoluirEstrelaUI('${cid}')">${v.max ? 'Estrela máxima (6★)' : v.ok ? `Evoluir para ${o.stars + 1}★` : v.msg}</button>
       <div class="note">Ganho por estrela (${CLASSES[c.cls]}, provisório): ${Object.keys(bc).map(k => `${ATRIB_NOMES[k]} +${(bc[k] * 100).toFixed(1)}%`).join(' · ')} · especial +${ECO.estrelas.habilidadePorEstrela * 100}%.
         Tabela [v0.9]: 1★ na obtenção; 1/2/3/4/5 cópias para 2★…6★ (16 obtenções).</div>
+      ${htmlHabilidade(cid)}
       <b class="serif" style="margin-top:10px">Fragmentos</b>
       <div class="frag-bar"><i style="width:${Math.min(100, q / need * 100)}%"></i><span>${q}/${need}</span></div>
       <button class="btn" ${q >= need ? '' : 'disabled'} onclick="formarUI('${cid}')">Formar cópia com fragmentos</button>
       <small style="color:var(--txt-dim)">Fontes: ${ECO.fragmentos.fontes.join(' · ')}. Quantidade necessária provisória.</small></div>
     <div class="d-col"><b class="serif">Sistemas do personagem</b><div class="desb-lista">${desb}</div>
       <div class="note">Desbloqueio gradual (níveis provisórios, ~20 níveis entre sistemas como referência). Sistemas de desbloqueio narrativo ficam ocultos até serem conquistados.</div></div>`;
+}
+/* v0.10: nível da habilidade especial (essência elemental, das Provações de Ascensão) */
+function htmlHabilidade(cid){
+  const nv = nivelHabilidade(cid), max = nv >= HABILIDADE_NIVEL.max, c = max ? null : HABILIDADE_NIVEL.custo(nv);
+  return `<b class="serif" style="margin-top:10px">Habilidade especial · Nv ${nv}/${HABILIDADE_NIVEL.max}</b>
+    <div class="est-info">${heroSkill(cid)} · potência +${Math.round((nv - 1) * HABILIDADE_NIVEL.porNivel * 100)}%</div>
+    <button class="btn" ${max ? 'disabled' : ''} onclick="evoluirHabilidadeUI('${cid}')">${max ? 'Nível máximo' : `Evoluir · ${textoCusto(c)}`}</button>`;
+}
+function evoluirHabilidadeUI(cid){
+  const nv = nivelHabilidade(cid), c = HABILIDADE_NIVEL.custo(nv);
+  if (!custoOk(c)){ const f = faltaCusto(c); if (f === 'gold') toast('Dracmas insuficientes'); else ondeObter(f, 'ascensao'); return; }
+  const r = evoluirHabilidade(cid); if (r.ok){ toast(`${heroSkill(cid)} Nv ${nivelHabilidade(cid)}`); renderHud(); } render_detalhe();
+}
+/* v0.10: aba da armadura exclusiva — seis peças, materiais universais dos Templos da Forja */
+function htmlAbaArmadura(cid){
+  const A = ARMADURA_EXCLUSIVA, d = A.personagens[cid];
+  if (!sistemaLiberado(cid, 'armadura')) return `<div class="d-col"><b class="serif">${d.n}</b><div class="note">Requer <b>${reqTexto(sistema('armadura').req)}</b> (provisório). Enquanto isso, junte materiais nos <a href="#" onclick="abrirAtividade('forja');return false">Templos da Forja</a>.</div></div>`;
+  const P = pecasArmadura(cid), b = bonusArmadura(cid);
+  const acao = (pid, a, rot) => { const c = custoPeca(cid, pid, a); return c ? `<button class="btn sm ${custoOk(c) ? 'gold' : ''}" onclick="melhorarPecaUI('${cid}','${pid}','${a}')">${rot}<small>${textoCusto(c)}</small></button>` : ''; };
+  const pecas = A.pecas.map(x => { const p = P[x.id];
+    return `<div class="arm-peca ${p ? 'ok' : ''}"><div class="arm-cab"><b>${x.n}</b><small>${Object.keys(x.at).map(k => ATRIB_NOMES[k]).join(' + ')}</small></div>
+      ${p ? `<div class="arm-niv">Nv <b>${p.nv}/${nivelMaxPeca(p)}</b> · Refino <b>+${p.ref}</b> · Aprim. <b>+${p.apr}</b> · Despertar <b>${'◆'.repeat(p.desp)}${'◇'.repeat(A.despertar.max - p.desp)}</b></div>
+        <div class="arm-acoes">${acao(x.id, 'nivel', 'Nível')}${acao(x.id, 'refino', 'Refinar')}${acao(x.id, 'aprim', 'Aprimorar')}${acao(x.id, 'desp', 'Despertar')}</div>`
+      : `<div class="arm-acoes">${acao(x.id, 'forjar', 'Forjar')}</div>`}</div>`; }).join('');
+  const tot = Object.keys(b).filter(k => b[k] > 0).map(k => `${ATRIB_NOMES[k]} +${(b[k] * 100).toFixed(1)}%`).join(' · ') || 'nenhuma peça forjada';
+  return `<div class="d-col arm-col"><div class="row" style="justify-content:space-between"><b class="serif">${d.n}</b><button class="btn sm" onclick="abrirAtividade('forja')">⚒ Templos da Forja</button></div>
+      <div class="arm-grade">${pecas}</div>
+      <div class="note">Bônus total: <b>${tot}</b>. Materiais universais (servem a qualquer personagem com armadura exclusiva). Valores provisórios.</div></div>
+    <div class="d-col"><b class="serif">Materiais</b><div class="arm-mats">${['lingote', 'brasa', 'refino', 'estelar', 'centelha'].map(k => `<button class="arm-mat" onclick="ondeObter('${k}')">${iconeMaterial(k)}<b>${S.inv[k] || 0}</b><small>${MATERIAIS[k].n}</small></button>`).join('')}</div>
+      <div class="note">Forjar → subir nível → refinar e aprimorar → despertar (no nível máximo; aumenta o teto em ${A.nivel.porDespertar}). Toque num material para ver onde obter.</div></div>`;
+}
+function melhorarPecaUI(cid, pid, a){
+  const r = melhorarPeca(cid, pid, a);
+  if (!r.ok){ if (r.falta && r.falta !== 'gold') ondeObter(r.falta, 'forja'); else toast(r.falta === 'gold' ? 'Dracmas insuficientes' : r.msg); return; }
+  som('metal'); toast({forjar:'Peça forjada!', nivel:'Nível +1', refino:'Refino +1', aprim:'Aprimoramento +1', desp:'Peça despertada!'}[a]); renderHud(); render_detalhe();
 }
 function evoluirEstrelaUI(cid){ if (evoluirEstrela(cid)){ toast(`${C(cid).n} agora tem ${S.owned[cid].stars}★`); renderHud(); } render_detalhe(); }
 function formarUI(cid){ const r = formarComFragmentos(cid); if (!r){ toast('Fragmentos insuficientes'); return; } toast(r === 'novo' ? `${C(cid).n} se juntou a você!` : `Cópia de ${C(cid).n} obtida (use para estrelas)`); renderHud();
@@ -96,12 +134,14 @@ function abrirBauFragUI(){ const r = abrirBauFragmentos(); if (r) modal(`<h3>Ba�
 function seletorUI(){ modal(`<h3>Seletor de fragmentos</h3><div class="loja-esc">${personagensElegiveisLoja().map(c => `<button class="loja-op" onclick="const r=usarSeletorFragmentos('${c}');closeModal();if(r)toast('+${ECO.fragmentos.seletorQtd} fragmentos de ${C(c).n}');render_inventario()"><div class="or-port sm">${heroSVG(C(c), {head:true})}</div><b>${C(c).n}</b>${rbadge(C(c).r)}</button>`).join('')}</div><button class="btn" onclick="closeModal()">Cancelar</button>`); }
 
 /* ----- Provação de Equipe ----- */
+/* v0.10: a Provação mora na Central de Atividades; esta tela antiga virou um atalho com batalha rápida */
 function render_provacao(){
-  const st = estadoProvacao(), rest = ECO.provacao.desafiosPorDia - st.feitos.length;
-  $('b-provacao').innerHTML = `<div class="note">Sua equipe de seis enfrenta monstros para ganhar <b>pacotes de cartas</b>. ${ECO.provacao.desafiosPorDia} desafios por dia (${rest} restante${rest === 1 ? '' : 's'} hoje). Cartas Primevas nunca saem na Provação. Dificuldade e recompensas provisórias.</div>
-    <div class="prov-lista">${ECO.provacao.estagios.map((E, i) => { const feito = st.feitos.includes(i);
-      return `<div class="prov ${feito ? 'feito' : ''}"><b class="serif">${E.n}</b><small>Desafio ${i + 1} · pacote com ${ECO.provacao.cartasPorPacote[i]} cartas</small>
-        <button class="btn ${feito ? '' : 'gold'}" ${feito || !rest ? 'disabled' : ''} onclick="provacaoUI(${i}, this)">${feito ? 'Concluído hoje' : 'Desafiar'}</button></div>`; }).join('')}</div>
+  const st = estadoProvacao(), rest = ECO.provacao.desafiosPorDia - st.feitos.length, h = estadoModo('equipe').hist, max = h.max != null ? h.max : -1;
+  $('b-provacao').innerHTML = `<div class="note">A Provação de Equipe agora fica na <b>Central de Atividades</b> (batalha completa, 6 dificuldades e conclusão rápida). ${ECO.provacao.desafiosPorDia} desafios por dia (${rest} restante${rest === 1 ? '' : 's'} hoje). Cartas Primevas nunca saem na Provação.</div>
+    <button class="btn gold" onclick="abrirAtividade('equipe')">✦ Abrir na Central de Atividades</button>
+    <div class="prov-lista">${difsProvacao().map((E, i) => { const ok = i <= max + 1;
+      return `<div class="prov ${i <= max ? 'feito' : ''}"><b class="serif">${E.n}</b><small>Dificuldade ${i + 1} · pacote com ${ATIV.equipe.cartas[i]} cartas</small>
+        <button class="btn ${ok && rest ? 'gold' : ''}" ${!ok || !rest ? 'disabled' : ''} onclick="provacaoUI(${i}, this)">${ok ? 'Batalha rápida' : '🔒'}</button></div>`; }).join('')}</div>
     <div class="note">Poder da equipe: ⚔ ${fmt(poderEquipe())}. Monte a equipe na tela Equipe.</div>`;
 }
 async function provacaoUI(i, btn){ if (btn) btn.disabled = true; const r = await jogarProvacao(i);

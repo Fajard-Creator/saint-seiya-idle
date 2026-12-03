@@ -8,9 +8,12 @@ function openBattle(o){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   const scr = $('s-batalha'); scr.classList.add('on');
   scr.classList.toggle('afk', o.mode === 'afk');
-  $('bfBg').className = 'bf-bg ch' + Math.min(2, o.chapter);
+  const bg = $('bfBg'), arte = o.fundo && typeof ASSETS_IMG === 'object' && ASSETS_IMG[o.fundo];
+  bg.className = 'bf-bg ' + (arte ? 'arte' : 'ch' + Math.min(2, o.chapter || 1));   /* atividades: o cenário é a arte do modo */
+  bg.style.backgroundImage = arte ? `url(${arte})` : '';
   $('bTitle').innerHTML = o.title;
-  $('bBonus').innerHTML = `<span class="bon">⛨ ${curForm().n}</span>` + (bonusText(teamBonus(S.team)) || '<span class="bon">Sem bônus elemental</span>');
+  $('bBonus').innerHTML = `<span class="bon">⛨ ${curForm().n}</span>` + (bonusText(teamBonus(o.equipe || S.team)) || '<span class="bon">Sem bônus elemental</span>')
+    + (b.mods ? modsTexto(b.mods) : '');
   $('bResult').classList.remove('on');
   $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
   $('bSpeed').textContent = b.speed + 'x';
@@ -47,7 +50,14 @@ function placeUnit(b, u){
   const cv = d.querySelector('canvas.sp2d');
   u.sp = null;
   if (cv){
-    d.classList.add('u2d'); u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy'});
+    const def = SPRITES_2D[cv.dataset.sp];
+    d.classList.add('u2d');
+    if (u.side === 'enemy'){   /* inimigo pintado: tamanho pela altura da figura (herói ≈ 300) e caixa própria */
+      const cx = sprite2dCaixa(def), W = cx[2] - cx[0], H = sprite2dAltura(def), alt = (def.alt || 280) * (u.boss ? (b.limite ? 1.25 : .85) : 1);   /* titã (Caçada) fica colossal */
+      d.classList.add('u2d-ini'); d.style.width = `calc(min(11.5vw,18.5vh) * ${(1.185 * alt / 300 * W / H).toFixed(3)})`;
+      cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / W * 100).toFixed(2)}%`;
+    }
+    u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda});
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
   }
   refresh(b, u);
@@ -283,11 +293,23 @@ function toggleAuto(){ if (!BT) return; BT.auto = !BT.auto; S.settings.auto = BT
 function cycleSpeed(){ if (!BT) return; BT.speed = BT.speed >= 3 ? 1 : BT.speed + 1; S.settings.speed = BT.speed; save(); $('bSpeed').textContent = BT.speed + 'x'; }
 function exitBattle(){
   if (!BT) return;
-  if (BT.mode === 'story' && !BT.over){
+  if ((BT.mode === 'story' || BT.mode === 'atividade') && !BT.over){
     BT.paused = true;
-    modal(`<h3>Abandonar batalha?</h3><p>O progresso desta luta será perdido.</p><div class="row"><button class="btn red" onclick="closeModal();closeBattle();openScreen(BT_RETURN||'historia')">Abandonar</button><button class="btn" onclick="closeModal();BT.paused=false">Continuar lutando</button></div>`);
+    const aviso = BT.onAbandon ? 'A luta termina agora e conta como encerrada (vale o que já foi feito).' : 'O progresso desta luta será perdido.';
+    modal(`<h3>Abandonar batalha?</h3><p>${aviso}</p><div class="row"><button class="btn red" onclick="closeModal();abandonarBatalha()">Abandonar</button><button class="btn" onclick="closeModal();BT.paused=false">Continuar lutando</button></div>`);
     return;
   }
   closeBattle(); BT_RETURN === 'lobby' ? closeScreens() : openScreen(BT_RETURN || 'historia');
 }
 let BT_RETURN = 'historia';
+/* abandonar: lutas de recorde (Defesa, Titãs, Fendas, Infinito) registram o que já foi feito; as outras só fecham */
+function abandonarBatalha(){
+  const b = BT; if (b && b.onAbandon && !b.over){ b.cancel = true; b.over = true; try { b.onAbandon(b); } catch (e){ console.error(e); } }
+  closeBattle(); BT_RETURN === 'lobby' ? closeScreens() : openScreen(BT_RETURN || 'historia');
+}
+function modsTexto(m){
+  const t = [];
+  if (m.resistFis) t.push('Pele de pedra'); if (m.resistMag) t.push('Véu arcano'); if (m.cura) t.push('Ferida aberta'); if (m.atkInimigo) t.push('Fúria do abismo');
+  if (m.elemental) t.push(`Maré: ${ELEM[m.elemental].n}`); if (m.classe) t.push(`Bênção: ${CLASSES[m.classe]}`); if (m.atkHerois) t.push(`Altar +${Math.round((m.atkHerois - 1) * 100)}% ataque`);
+  return t.map(x => `<span class="bon mod">✶ ${x}</span>`).join('');
+}

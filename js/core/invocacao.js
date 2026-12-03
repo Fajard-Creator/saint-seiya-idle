@@ -173,26 +173,5 @@ function comprarLojaPersonagem(itemId, cid, txId){
 
 /* ---------- Provação de Equipe [v0.9: 3 desafios por dia; pacotes de cartas; nunca Primevas] ---------- */
 function estadoProvacao(){ const d = diaChave(); if (!S.provacao || S.provacao.dia !== d) S.provacao = {dia:d, feitos:[]}; return S.provacao; }
-function pacoteProvacao(i){
-  const n = ECO.provacao.cartasPorPacote[i] || 2, rars = ECO.cartas.raridades, pesos = rars.map(r => r === 'primevo' ? 0 : ECO.provacao.pesosPacote[r] || 0), out = [];
-  for (let j = 0; j < n; j++){ const r = pickRarity(rars, pesos); out.push(ganharCarta(pick(CARTAS.filter(c => c.r === r)).id)); }
-  return out;
-}
-let provacaoEmCurso = false;
-async function jogarProvacao(i){
-  i = Number(i); if (!Number.isInteger(i)) return {ok:false, msg:'Desafio inválido'}; /* "0" e 0 contavam como estágios diferentes */
-  const st = estadoProvacao(), E = ECO.provacao.estagios[i], dia = st.dia;
-  if (!E || provacaoEmCurso) return {ok:false, msg:'Indisponível'};
-  if (st.feitos.includes(i)) return {ok:false, msg:'Desafio já concluído hoje'};
-  if (st.feitos.length >= ECO.provacao.desafiosPorDia) return {ok:false, msg:'Limite diário atingido'};
-  if (!S.team.some(Boolean)) return {ok:false, msg:'Monte uma equipe primeiro'};
-  provacaoEmCurso = true;
-  try {
-    const r = await simulate(E.stage, Math.max(1, S.chapter));
-    if (!r.win) return {ok:true, win:false};
-    if (estadoProvacao().dia !== dia) return {ok:false, msg:'O dia virou durante o desafio; tente de novo'}; /* a vitória pertence ao dia em que começou */
-    if (estadoProvacao().feitos.includes(i)) return {ok:false, msg:'Desafio já concluído hoje'};
-    estadoProvacao().feitos.push(i); const cartas = pacoteProvacao(i); save();
-    return {ok:true, win:true, cartas};
-  } finally { provacaoEmCurso = false; }
-}
+/* v0.10: a Provação virou uma atividade da Central (js/core/atividades.js): pacoteProvacao e
+   jogarProvacao continuam lá, com o mesmo contador diário (S.provacao) e a mesma regra sem Primevas. */

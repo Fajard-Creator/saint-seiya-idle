@@ -10,6 +10,8 @@ const CONFIG = {
     todosDesbloqueados:true, /* DESENVOLVIMENTO (pedido do usuário para avaliar a arte): ao carregar, todo personagem ainda
                                 não obtido entra na coleção marcado como "teste" (no nível da equipe). Pode ser desligado
                                 em Configurações; obter de verdade pelo Oráculo remove a marca. Desligar antes de lançar. */
+    atividadesAbertas:true,  /* DESENVOLVIMENTO (v0.10): abre as 10 atividades da Central para teste mesmo sem cumprir os
+                                requisitos (a tela mostra "aberta para teste" e o que falta). Desligar antes de lançar. */
   },
   progressao:{ capInicial:20, passoCap:10, nivelMax:100, materialRomper:10, custoNivelPorNivel:120 },  /* [v0.5] cap 20 e etapas de 10; custos provisórios */
   afk:{ capMin:12 * 60, ouroBasePorMin:8, ouroPorFase:.6, ouroPorCapitulo:20, xpPorMin:1.5, minPorMaterial:20, chanceNivelPorMin:1 / 200, chanceNivelMax:.9 },

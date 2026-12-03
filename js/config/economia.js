@@ -26,7 +26,9 @@ const ECO = {
     {id:'equipamentos', n:'Equipamentos convencionais', req:{lvl:1}},   /* mantido em 1 para não bloquear o que já funcionava */
     {id:'afinidade', n:'Afinidade', req:{lvl:20}, emBreve:true},
     {id:'cartas', n:'Cartas', req:{lvl:20}},
-    {id:'armadura', n:'Armadura exclusiva', req:{lvl:40}, emBreve:true, oculto:true}, /* desbloqueio narrativo: oculto até conquistar */
+    /* v0.10: implementada para o personagem-piloto (Hades), alimentada pelos Templos da Forja.
+       Antes: req Nv 40, "em breve" e oculto (desbloqueio narrativo). Provisório: Nv 30 para poder ser testada no protótipo. */
+    {id:'armadura', n:'Armadura exclusiva', req:{lvl:30}},
   ],
   /* ---------- fragmentos ---------- */
   fragmentos:{

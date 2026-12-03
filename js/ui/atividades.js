@@ -1,0 +1,367 @@
+/* =========================================================
+   CENTRAL DE ATIVIDADES — interface (v0.10)
+   Cinco modos à esquerda, cinco à direita e a apresentação artística do modo
+   escolhido no centro (arte pintada pelo GPT-6.2-Astra, com movimento lento).
+   Componentes reutilizáveis: botão lateral, chips de informação, seletor de
+   dificuldade, prévia de recompensa, barra de ações e resultado da batalha.
+   ========================================================= */
+let atSel = null, atUltimaArte = null, atRelogio = 0;
+const atEsc = {equipe:{dif:null}, forja:{linha:0, fase:null}, ascensao:{cat:0, dif:null}, fendas:{dif:null}, guardioes:{etapa:null, equipe:null}, titas:{}};
+const ROTULO_REC = {cartas:['🃏', 'Cartas'], gold:['🪙', 'Dracmas'], gems:['💎', 'Diamantes'], equip:['🛡', 'Equipamentos'], bau_eq:['🎁', 'Baús de equip.'], bau_rec:['🧧', 'Baús raros'], pocao:['🧪', 'Consumíveis'],
+  fragAleat:['🧩', 'Fragmentos'], bilhetePers:['🎟', 'Bilhetes'], bilheteCarta:['🃏', 'Bilhetes de carta'], cosmetico:['🏅', 'Molduras e títulos']};
+const recIcone = k => MATERIAIS[k] ? `<span class="at-rec" title="${MATERIAIS[k].n}" onclick="ondeObter('${k}')">${iconeMaterial(k)}</span>` : `<span class="at-rec" title="${(ROTULO_REC[k] || ['', k])[1]}">${(ROTULO_REC[k] || ['•'])[0]}</span>`;
+const arteAtiv = id => { const k = ATIV.modos[id].arte; return typeof ASSETS_IMG === 'object' && ASSETS_IMG[k] ? ASSETS_IMG[k] : null; };
+
+/* ---------- abrir ---------- */
+function abrirAtividade(id, o = {}){
+  if (id && ATIV.modos[id]) atSel = id;
+  if (o.material && id === 'ascensao'){ const i = ATIV.ascensao.categorias.findIndex(k => k.mat === o.material); if (i >= 0){ atEsc.ascensao.cat = i; atEsc.ascensao.dif = null; } }
+  if (o.material && id === 'forja'){ const i = ATIV.forja.linhas.findIndex(l => l.mats[o.material]); if (i >= 0){ atEsc.forja.linha = i; atEsc.forja.fase = null; } }
+  if (BT){ closeBattle(); }
+  openScreen('atividades');
+}
+function render_atividades(){
+  const scr = $('s-atividades');
+  if (!atSel || !ATIV.modos[atSel]) atSel = [...ATIV.ordem.esq, ...ATIV.ordem.dir].find(atividadeLiberadaDeVerdade) || 'equipe';
+  if (!scr.dataset.pronto){
+    scr.dataset.pronto = 1;
+    scr.innerHTML = `<div class="at-bg"><div class="at-bgi" id="atBgA"></div><div class="at-bgi" id="atBgB"></div></div><div class="at-vin"></div><div class="at-poeira"></div>
+      <header class="at-top"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button>
+        <div class="at-tit"><small class="kicker">Central de Atividades</small><h2 id="atNome"></h2><span id="atSub"></span></div>
+        <div class="at-res" id="atRes"></div></header>
+      <nav class="at-lado esq" id="atEsq"></nav><nav class="at-lado dir" id="atDir"></nav>
+      <main class="at-palco" id="atPalco"></main><div class="at-intro" id="atIntro"></div>`;
+  }
+  /* arte central: troca com dissolução e um leve avanço de câmera */
+  const url = arteAtiv(atSel);
+  if (url !== atUltimaArte){
+    const a = $('atBgA'), b = $('atBgB'), ativa = a.classList.contains('on') ? a : b, nova = ativa === a ? b : a;
+    nova.style.backgroundImage = url ? `url(${url})` : ''; nova.style.setProperty('--cor', ATIV.modos[atSel].cor);
+    nova.classList.remove('on'); void nova.offsetWidth; nova.classList.add('on'); ativa.classList.remove('on');
+    atUltimaArte = url;
+  }
+  scr.style.setProperty('--at', ATIV.modos[atSel].cor);
+  const M = ATIV.modos[atSel];
+  $('atNome').textContent = M.n; $('atSub').textContent = M.sub;
+  $('atRes').innerHTML = `<span>🪙 ${fmt(S.gold)}</span><span>💎 ${fmt(S.gems)}</span>`;
+  $('atEsq').innerHTML = ATIV.ordem.esq.map(botaoLateral).join('');
+  $('atDir').innerHTML = ATIV.ordem.dir.map(botaoLateral).join('');
+  $('atPalco').innerHTML = palcoAtividade(atSel);
+  if (!S.atividades.intro[atSel] && atividadeLiberada(atSel)) mostrarIntro(atSel); else $('atIntro').classList.remove('on');
+  clearInterval(atRelogio);
+  atRelogio = setInterval(() => { if (!$('s-atividades').classList.contains('on')){ clearInterval(atRelogio); return; } const r = document.getElementById('atReinicio'); if (r) r.textContent = textoReinicio(ATIV.modos[atSel].reset); const x = document.getElementById('atExp'); if (x && atSel === 'torre') x.innerHTML = htmlExploracao(); }, 1000);
+}
+function botaoLateral(id){
+  const M = ATIV.modos[id], lib = atividadeLiberada(id), deVerdade = atividadeLiberadaDeVerdade(id), url = arteAtiv(id);
+  const t = tentativasMax(id), sub = !lib ? '🔒 ' + faltasAtividade(id)[0] : t && id !== 'forja' ? `${tentativasRestantes(id)}/${t} hoje` : statusCurto(id);
+  return `<button class="at-bt ${atSel === id ? 'on' : ''} ${lib ? '' : 'bloq'}" style="--c:${M.cor}" onclick="atSel='${id}';som('abrir');render_atividades()">
+    <span class="at-bt-arte" style="${url ? `background-image:url(${url})` : ''}"></span>
+    <span class="at-bt-txt"><b>${M.n}</b><small>${sub}${lib && !deVerdade ? ' · teste' : ''}</small></span>${avisosAtividade(id) ? '<i class="dot on"></i>' : ''}</button>`;
+}
+function statusCurto(id){
+  const h = estadoModo(id).hist;
+  if (id === 'torre') return `Andar ${h.max || 0}`;
+  if (id === 'guardioes') return `${h.max || 0}/${ATIV.guardioes.etapas} etapas`;
+  if (id === 'ruinas') return `${ruinasDoCiclo().filter(r => r.nos.every(Boolean)).length}/3 ruínas`;
+  if (id === 'infinito') return `Etapa ${rodadaInfinito().etapa}`;
+  if (id === 'forja') return `${ATIV.forja.linhas.map((l, i) => forjaMax(i)).join(' · ')}`;
+  return '';
+}
+function textoReinicio(tipo){
+  if (tipo === 'nenhum') return 'Progresso permanente';
+  const t = agoraConfiavel(), off = ECO.invocacao.resetHoraUTC * 3600e3, dia = 864e5;
+  let prox = Math.floor((t - off) / dia + 1) * dia + off;
+  if (tipo === 'semanal'){ const d = new Date(prox - off), w = (d.getUTCDay() + 6) % 7; prox += ((7 - w) % 7) * dia; }
+  const ms = Math.max(0, prox - t), h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3);
+  return `Reinicia em ${h >= 24 ? Math.floor(h / 24) + 'd ' + (h % 24) + 'h' : h + 'h ' + String(m).padStart(2, '0') + 'min ' + String(s).padStart(2, '0') + 's'}`;
+}
+
+/* ---------- palco (componente reutilizável) ---------- */
+function palcoAtividade(id){
+  const M = ATIV.modos[id], lib = atividadeLiberada(id), faltas = faltasAtividade(id);
+  if (!lib) return `<div class="at-card bloqueado"><h3>🔒 Atividade bloqueada</h3><p>${M.foco}</p>
+    <ul class="at-req">${requisitosLista(id)}</ul><p class="note">Requisitos provisórios: cada atividade abre quando os recursos que ela fornece passam a ser úteis.</p>
+    <div class="at-acoes"><button class="btn" onclick="regrasAtividade('${id}')">📜 Regras e recompensas</button></div></div>`;
+  const U = UI_ATIV[id], t = tentativasMax(id);
+  const corpo = U.corpo();   /* primeiro o corpo: ele fixa a dificuldade/etapa escolhida que as ações usam */
+  const chips = [t && id !== 'forja' ? `<span class="at-chip">⚔ Tentativas <b>${tentativasRestantes(id)}/${t}</b></span>` : '',
+    `<span class="at-chip" id="atReinicio">${textoReinicio(M.reset)}</span>`, ...(U.chips ? U.chips() : [])].filter(Boolean).join('');
+  const ac = U.acoes ? U.acoes() : [];
+  return `<div class="at-card">
+    <div class="at-info"><p class="at-foco">${M.foco}${faltas.length ? ` <span class="at-teste">aberta para teste · requer ${faltas.join(', ')}</span>` : ''}</p>
+      <div class="at-chips">${chips}</div><div class="at-recs"><small>Recursos</small>${M.recursos.map(recIcone).join('')}</div></div>
+    <div class="at-corpo">${corpo}</div>
+    <div class="at-acoes"><button class="btn" onclick="regrasAtividade('${id}')">📜 Regras e recompensas</button>
+      ${ac.map(a => `<button class="btn ${a.cls || ''}" ${a.dis ? 'disabled' : ''} ${a.tit ? `title="${a.tit}"` : ''} onclick="${a.f}">${a.t}</button>`).join('')}</div></div>`;
+}
+function requisitosLista(id){
+  const r = ATIV.modos[id].req || {}, L = [];
+  if (r.nivel) L.push([S.plevel >= r.nivel, `Nível da conta ${r.nivel} (atual ${S.plevel})`]);
+  if (r.fase) L.push([S.chapter > 1 || S.stage >= r.fase, `História: fase 1-${r.fase}`]);
+  if (r.capitulo) L.push([S.chapter - 1 >= r.capitulo, `Concluir o Capítulo ${r.capitulo}`]);
+  if (r.sistema) L.push([!faltasAtividade(id).some(f => f.includes(sistema(r.sistema).n)), `${sistema(r.sistema).n} liberadas em um personagem (${reqTexto(sistema(r.sistema).req)})`]);
+  return L.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✔' : '✖'} ${t}</li>`).join('');
+}
+const chipsDif = (n, sel, max, f, rot = i => i) => `<div class="at-difs">${Array.from({length:n}, (_, k) => { const i = k + 1, ok = i <= max + 1;
+  return `<button class="at-dif ${i <= max ? 'feita' : ''} ${i === sel ? 'sel' : ''}" ${ok ? `onclick="${f}(${i})"` : 'disabled'}>${ok ? rot(i) : '🔒'}</button>`; }).join('')}</div>`;
+const previa = (tit, rw) => `<div class="at-previa"><small>${tit}</small><div>${textoRw(rw)}</div></div>`;
+
+/* ---------- conteúdo por modo ---------- */
+const UI_ATIV = {
+  equipe:{
+    corpo(){
+      const D = difsProvacao(), h = estadoModo('equipe').hist, max = h.max != null ? h.max : -1;
+      const sel = atEsc.equipe.dif != null ? atEsc.equipe.dif : Math.min(D.length - 1, max + 1);
+      atEsc.equipe.dif = sel;
+      const P = ATIV.equipe.pesos[sel], tot = Object.values(P).reduce((a, b) => a + b, 0);
+      return `<div class="at-lista-dif">${D.map((E, i) => { const ok = i <= max + 1;
+        return `<button class="at-dif-lg ${i === sel ? 'sel' : ''} ${i <= max ? 'feita' : ''}" ${ok ? `onclick="atEsc.equipe.dif=${i};render_atividades()"` : 'disabled'}><b>${ok ? E.n : '🔒 ' + E.n}</b><small>Nv ${i + 1} · ${ATIV.equipe.cartas[i]} cartas${i <= max ? ' · ✔' : ''}</small></button>`; }).join('')}</div>
+        <div class="at-probs"><small>Chances por carta nesta dificuldade</small><div class="at-barra">${ECO.cartas.raridades.filter(r => P[r] > 0).map(r => `<i style="flex:${P[r]};background:${RAR[r].hex}" title="${RAR[r].n} ${(P[r] / tot * 100).toFixed(1)}%"></i>`).join('')}</div>
+          <div class="at-leg">${ECO.cartas.raridades.map(r => `<span style="color:${RAR[r].hex}">${RAR[r].n} ${(P[r] / tot * 100).toFixed(0)}%</span>`).join('')}</div></div>
+        ${previa('Recompensa da vitória', {cartas:ATIV.equipe.cartas[sel], mats:{selo:ATIV.equipe.extra(sel).selo}, gold:ATIV.equipe.extra(sel).gold})}`;
+    },
+    acoes(){ const i = atEsc.equipe.dif, h = estadoModo('equipe').hist, max = h.max != null ? h.max : -1, r = tentativasRestantes('equipe');
+      return [{t:'⚡ Conclusão rápida', f:`rapidaUI('equipe',{dif:${i}})`, dis:!(i <= max) || !r, tit:'Só em dificuldade já vencida'}, {t:'⚔ Desafiar', cls:'gold', f:`iniciarLutaAtiv('equipe',{dif:${i}})`, dis:!r}]; },
+  },
+  forja:{
+    chips(){ const L = ATIV.forja.linhas[atEsc.forja.linha]; return [`<span class="at-chip">↻ Repetições <b>${tentativasRestantes('forja', L.id)}/${ATIV.forja.tentativasPorLinha}</b> nesta linha</span>`]; },
+    corpo(){
+      const F = ATIV.forja, li = atEsc.forja.linha, L = F.linhas[li], max = forjaMax(li);
+      const f = atEsc.forja.fase && atEsc.forja.fase <= max + 1 ? atEsc.forja.fase : Math.min(F.fases, max + 1); atEsc.forja.fase = f;
+      return `<div class="tabs at-tabs">${F.linhas.map((x, i) => `<button class="${i === li ? 'on' : ''}" onclick="atEsc.forja.linha=${i};atEsc.forja.fase=null;render_atividades()">${x.n}<small>${forjaMax(i)}/${F.fases}</small></button>`).join('')}</div>
+        ${chipsDif(F.fases, f, max, 'selForja', i => i % F.chefeACada === 0 ? '☠' + i : i)}
+        ${previa(f > max ? `1ª vitória da fase ${f} (recompensa dobrada, não consome tentativa)` : `Repetir a fase ${f}`, rwForja(li, f, f > max))}
+        <div class="at-nota">Alimenta a armadura exclusiva (piloto: Hades) · <a href="#" onclick="detAba='armadura';detailReturn='atividades';openDetail('hades');return false">ver armadura</a></div>`;
+    },
+    acoes(){ const li = atEsc.forja.linha, f = atEsc.forja.fase, max = forjaMax(li), r = tentativasRestantes('forja', ATIV.forja.linhas[li].id);
+      return [{t:'⚡ Conclusão rápida', f:`rapidaUI('forja',{linha:${li},fase:${f}})`, dis:!(f <= max) || !r}, {t:f > max ? '⚔ Conquistar fase' : '⚔ Repetir fase', cls:'gold', f:`iniciarLutaAtiv('forja',{linha:${li},fase:${f}})`, dis:f <= max && !r}]; },
+  },
+  ascensao:{
+    corpo(){
+      const A = ATIV.ascensao, ci = atEsc.ascensao.cat, K = A.categorias[ci], max = ascMax(ci);
+      const d = atEsc.ascensao.dif && atEsc.ascensao.dif <= max + 1 ? atEsc.ascensao.dif : Math.min(A.dificuldades, max + 1); atEsc.ascensao.dif = d;
+      const tem = K.mat === 'gold' ? S.gold : S.inv[K.mat] || 0;
+      return `<div class="tabs at-tabs">${A.categorias.map((x, i) => `<button class="${i === ci ? 'on' : ''}" onclick="atEsc.ascensao.cat=${i};atEsc.ascensao.dif=null;render_atividades()">${x.mat === 'gold' ? '🪙' : iconeMaterial(x.mat)} ${x.n}<small>${ascMax(i)}/${A.dificuldades}</small></button>`).join('')}</div>
+        <div class="at-nota">Você tem <b>${fmt(tem)}</b> ${K.mat === 'gold' ? 'dracmas' : MATERIAIS[K.mat].n} · uso: ${K.mat === 'gold' ? 'evolução em geral' : MATERIAIS[K.mat].uso}</div>
+        ${chipsDif(A.dificuldades, d, max, 'selAsc')}
+        ${previa(`Recompensa garantida · dificuldade ${d}${d % 5 === 0 ? ' (guardião)' : ''}`, previaAscensao(ci, d))}`;
+    },
+    acoes(){ const ci = atEsc.ascensao.cat, d = atEsc.ascensao.dif, r = tentativasRestantes('ascensao');
+      return [{t:'⚡ Conclusão rápida', f:`rapidaUI('ascensao',{cat:${ci},dif:${d}})`, dis:!(d <= ascMax(ci)) || !r}, {t:'⚔ Desafiar', cls:'gold', f:`iniciarLutaAtiv('ascensao',{cat:${ci},dif:${d}})`, dis:!r}]; },
+  },
+  torre:{
+    chips(){ return [`<span class="at-chip">🏆 Maior andar <b>${torreMax()}</b></span>`]; },
+    corpo(){
+      const m = torreMax(), a = m + 1, T = ATIV.torre, prox = Math.ceil(a / T.marcoACada) * T.marcoACada;
+      const andares = [a + 2, a + 1, a, m, m - 1].filter(x => x >= 1 && x <= T.andares);
+      return `<div class="at-torre"><div class="at-andares">${andares.map(x => `<div class="at-andar ${x === a ? 'prox' : x <= m ? 'feito' : ''} ${x % T.chefeACada === 0 ? 'chefe' : ''}"><b>${x}</b><small>${x === a ? 'próximo' : x <= m ? '✔' : x % T.chefeACada === 0 ? 'chefe' : ''}</small></div>`).join('')}</div>
+        <div class="at-torre-info">${previa(`Marco do andar ${prox}`, T.marco(prox))}<div id="atExp">${htmlExploracao()}</div></div></div>`;
+    },
+    acoes(){ const a = torreMax() + 1; return [{t:`⚔ Desafiar andar ${a}`, cls:'gold', f:`iniciarLutaAtiv('torre',{andar:${a}})`, dis:a > ATIV.torre.andares}]; },
+  },
+  defesa:{
+    chips(){ const h = estadoModo('defesa').hist; return [`<span class="at-chip">🏆 Recorde <b>${h.recorde || 0}</b> ondas</span>`]; },
+    corpo(){
+      const h = estadoModo('defesa').hist, D = ATIV.defesa, ofs = ofertasMissoes(), ativas = missoesAtivas(), agora = agoraConfiavel(), env = estadoModo('defesa').dd.enviadas || [];
+      return `<div class="at-marcos">${D.marcos.map(m => `<span class="at-marco ${txFeita('defesa:marco:' + m.o) ? 'feito' : ''}" title="${textoRw(m.rw).replace(/<[^>]+>/g, '')}"><b>${m.o}</b><small>ondas</small></span>`).join('')}</div>
+        ${previa('Por onda defendida (cresce a cada onda)', D.porOnda(Math.max(1, h.recorde || 5)))}
+        <div class="at-missoes"><b class="serif">Missões de defesa</b> <small>${ativas.length}/${D.missoes.slots} em andamento · os personagens continuam livres nos outros modos</small>
+          ${ativas.map(x => { const m = D.missoes.modelos[x.mi], pr = Math.min(1, (agora - x.ini) / (x.fim - x.ini)), fim = agora >= x.fim;
+            return `<div class="at-missao ativa"><div><b>${m.n}</b><small>${x.cids.map(c => C(c).n).join(', ')}</small><div class="at-mbar"><i style="width:${pr * 100}%"></i></div></div>
+              ${fim ? `<button class="btn gold sm" onclick="coletarMissaoUI('${x.id}')">Coletar</button>` : `<small>${Math.ceil((x.fim - agora) / 60e3)} min</small>`}</div>`; }).join('')}
+          ${ofs.filter(i => !env.includes(i)).map(i => { const m = D.missoes.modelos[i];
+            return `<div class="at-missao"><div><b>${m.n}</b><small>${m.h} h · ${m.req.n} personagens${m.req.cls ? ' (1 ' + CLASSES[m.req.cls] + ')' : ''} · ${textoRw(m.rw)}</small></div>
+              <button class="btn sm" ${ativas.length >= D.missoes.slots ? 'disabled' : ''} onclick="escolherMissaoUI(${i})">Enviar</button></div>`; }).join('')}</div>`;
+    },
+    acoes(){ const h = estadoModo('defesa').hist, r = tentativasRestantes('defesa');
+      return [{t:'⚡ Defesa rápida', f:`rapidaUI('defesa',{})`, dis:!h.reais || !r, tit:`Recompensa de ${Math.floor((h.recorde || 0) * ATIV.defesa.rapida)} ondas (80% do recorde)`}, {t:'🛡 Defender a cidadela', cls:'gold', f:`iniciarLutaAtiv('defesa',{})`, dis:!r}]; },
+  },
+  ruinas:{
+    corpo(){
+      const R = ATIV.ruinas, L = ruinasDoCiclo(), h = estadoModo('ruinas').hist, ic = {grupo:'⚔', bau:'🎁', chefe:'☠'};
+      return `<div class="at-ruinas">${L.map((r, ri) => { const M = R.modelos[r.m], D = R.dificuldades[r.d], k = proxNoRuina(r), limpa = (h.limpas || {})[M.id + ':' + r.d];
+        return `<div class="at-ruina ${k < 0 ? 'feita' : ''}"><b>${M.n}</b><small>${D.n} · Nv ${D.nivel}${limpa ? ' · exploração rápida liberada' : ''}</small>
+          <div class="at-nos">${R.nos.map((t, i) => `<span class="at-no ${r.nos[i] ? 'feito' : i === k ? 'prox' : ''}" title="${t}">${ic[t]}</span>`).join('<i></i>')}</div>
+          <div class="row">${k < 0 ? '<span class="note">Explorada neste ciclo ✔</span>' : `<button class="btn gold sm" onclick="explorarRuinaUI(${ri})">${R.nos[k] === 'bau' ? '🎁 Abrir baú' : R.nos[k] === 'chefe' ? '☠ Enfrentar o guardião' : '⚔ Limpar grupo'}</button>
+            ${limpa ? `<button class="btn sm" onclick="rapidaUI('ruinas',{r:${ri}})">⚡ Rápida</button>` : ''}`}</div></div>`; }).join('')}</div>
+        <div class="at-nota">Chances de raridade (Comum→Primevo) por dificuldade: ${R.dificuldades.map(D => `${D.n}: ${D.pesosEquip.map(x => x + '%').join('/')}`).join(' · ')}</div>`;
+    },
+  },
+  fendas:{
+    chips(){ return modsFendas().map(x => `<span class="at-chip mod" title="${descMod(x)}">✶ ${MODIFICADORES[x.k].n}</span>`); },
+    corpo(){
+      const e = estadoModo('fendas'), run = e.c.run, F = ATIV.fendas, h = e.hist, max = h.max != null ? h.max : -1;
+      if (run && !run.fim){
+        const ic = {batalha:'⚔', elite:'☠', evento:'✦'};
+        const vivos = S.team.filter(c => c && S.owned[c]).map(c => `<span class="at-hp" title="${C(c).n}"><i style="width:${(run.hp[c] != null ? run.hp[c] : 1) * 100}%"></i></span>`).join('');
+        return `<div class="at-mapa">${run.mapa.map((cam, ci) => `<div class="at-camada ${ci < run.camada ? 'feita' : ci === run.camada ? 'atual' : ''}">${cam.map((no, lado) => {
+            const ev = no.ev && F.eventos.find(x => x.id === no.ev), esc = ci === run.camada && run.escolha === lado;
+            return `<button class="at-fno ${esc ? 'sel' : ''}" ${ci === run.camada ? `onclick="escolherFendaUI(${lado})"` : 'disabled'} title="${ev ? ev.d : no.t}">${ic[no.t]}<small>${ev ? ev.n : no.t === 'elite' ? 'Elite' : 'Batalha'}</small></button>`; }).join('')}</div>`).join('<i class="at-seta">›</i>')}
+          <i class="at-seta">›</i><div class="at-camada ${run.camada >= F.camadas ? 'atual' : ''}"><span class="at-fno chefe">☠<small>Guardião</small></span></div></div>
+          <div class="at-nota">Fenda ${F.dificuldades[run.dif].n} · vida da equipe: ${vivos} ${run.atk ? `· altar +${Math.round(run.atk * 100)}% ataque` : ''} ${run.tesouros ? `· ${run.tesouros} relicário(s)` : ''}</div>`;
+      }
+      const d = atEsc.fendas.dif != null && atEsc.fendas.dif <= max + 1 ? atEsc.fendas.dif : Math.min(F.dificuldades.length - 1, max + 1); atEsc.fendas.dif = d;
+      return `${run && run.fim ? `<div class="at-nota">Última expedição: ${run.fim === 'vitoria' ? 'concluída ✔' : 'interrompida'}.</div>` : ''}
+        <div class="at-lista-dif">${F.dificuldades.map((D, i) => `<button class="at-dif-lg ${i === d ? 'sel' : ''} ${(h.concluidas || {})[i] ? 'feita' : ''}" ${i <= max + 1 ? `onclick="atEsc.fendas.dif=${i};render_atividades()"` : 'disabled'}><b>${i <= max + 1 ? 'Fenda ' + D.n : '🔒'}</b><small>Nv ${D.nivel}${(h.concluidas || {})[i] ? ' · ✔' : ''}</small></button>`).join('')}</div>
+        <div class="at-mods">${modsFendas().map(x => `<div><b>✶ ${MODIFICADORES[x.k].n}</b><small>${descMod(x)}</small></div>`).join('')}</div>
+        ${previa('Recompensa ao derrotar o guardião dimensional', F.conclusao(d))}`;
+    },
+    acoes(){
+      const e = estadoModo('fendas'), run = e.c.run, r = tentativasRestantes('fendas');
+      if (run && !run.fim){ const chefe = run.camada >= ATIV.fendas.camadas;
+        return [{t:'✖ Abandonar expedição', f:`abandonarFendaUI()`}, {t:chefe ? '☠ Enfrentar o guardião' : '› Seguir pelo caminho', cls:'gold', f:`seguirFendaUI()`, dis:!chefe && run.escolha == null}]; }
+      const d = atEsc.fendas.dif;
+      return [{t:'⚡ Conclusão rápida', f:`rapidaUI('fendas',{dif:${d}})`, dis:!(e.hist.concluidas || {})[d] || !r}, {t:'🌀 Entrar na fenda', cls:'gold', f:`iniciarFendaUI(${d})`, dis:!r}];
+    },
+  },
+  infinito:{
+    chips(){ const e = estadoModo('infinito'); return [`<span class="at-chip">🏆 Recorde histórico <b>${e.hist.recorde || 0}</b> etapas</span>`, `<span class="at-chip">Pontos da rodada <b>${pontosInfinito(e)}</b></span>`]; },
+    corpo(){
+      const e = estadoModo('infinito'), R = rodadaInfinito(), cond = condicaoInfinito(), pts = pontosInfinito(e);
+      return `<div class="at-cond"><b>Condição do ciclo: ${cond.n}</b><small>${cond.d}</small></div>
+        <div class="at-nota">Etapa atual <b>${R.etapa}</b> · etapas ${R.met.etapas} · sem baixas ${R.met.semBaixa} · dano ${fmt(R.met.dano)} · derrotados ${R.met.derrotados}</div>
+        <div class="at-exaustos"><small>Exaustos até o fim da rodada:</small> ${R.exaustos.length ? R.exaustos.map(c => `<span class="at-mini">${heroSVG(C(c), {head:true})}</span>`).join('') : '<span class="note">nenhum</span>'}</div>
+        <div class="at-marcos">${ATIV.infinito.marcos.map(m => { const feito = R.marcos[m.p], pode = pts >= m.p && !feito;
+          return `<button class="at-marco ${feito ? 'feito' : pode ? 'pronto' : ''}" ${pode ? `onclick="marcoInfinitoUI(${m.p})"` : 'disabled'} title="${textoRw(m.rw).replace(/<[^>]+>/g, '')}"><b>${m.p}</b><small>${feito ? '✔' : 'pts'}</small></button>`; }).join('')}</div>
+        <div class="at-nota">Recorde de ${ATIV.infinito.recordeCosmetico} etapas libera a moldura e o título "Sem Fim". Ranking: depende de servidor (preparado).</div>`;
+    },
+    acoes(){ const e = estadoModo('infinito'); return [{t:'💧 Restaurar vida (1/dia)', f:`restaurarInfinitoUI()`, dis:!!e.dd.restaurou}, {t:'👥 Trocar equipe', f:`BT_RETURN='atividades';openScreen('equipe')`}, {t:`⚔ Etapa ${rodadaInfinito().etapa}`, cls:'gold', f:`iniciarLutaAtiv('infinito',{})`}]; },
+  },
+  guardioes:{
+    corpo(){
+      const G = ATIV.guardioes, max = guardMax(), et = atEsc.guardioes.etapa && atEsc.guardioes.etapa <= max + 1 ? atEsc.guardioes.etapa : Math.min(G.etapas, max + 1);
+      if (atEsc.guardioes.etapa !== et) atEsc.guardioes.equipe = null;
+      atEsc.guardioes.etapa = et;
+      const pool = poolGuardioes(et);
+      if (!atEsc.guardioes.equipe) atEsc.guardioes.equipe = montarEquipeLivre(pool.slice().sort((a, b) => CHAR_RAR.indexOf(C(b).r) - CHAR_RAR.indexOf(C(a).r))).filter(Boolean);
+      const esc = atEsc.guardioes.equipe, chefe = ENEMIES[G.guardiao[(et - 1) % G.guardiao.length]];
+      return `${chipsDif(G.etapas, et, max, 'selGuard')}
+        <div class="at-nota">Guardião: <b>${chefe.n}</b> · personagens de teste com <b>Nv ${G.nivel(et)}</b>, <b>${G.estrelas}★</b> e equipamento padrão (iguais para todos; não entram na coleção)</div>
+        <div class="at-pool">${pool.map(c => { const on = esc.includes(c), meu = S.owned[c] && !S.owned[c].teste;
+          return `<button class="at-pp ${on ? 'on' : ''}" onclick="togGuard('${c}')" title="${C(c).n} · ${CLASSES[C(c).cls]}">${heroSVG(C(c), {head:true})}<small>${C(c).n}</small><em>${meu ? 'seu' : 'teste'}</em></button>`; }).join('')}</div>
+        ${previa(et <= max ? 'Etapa concluída: treino livre (sem nova recompensa)' : '1ª conclusão', G.recompensa(et))}`;
+    },
+    acoes(){ const et = atEsc.guardioes.etapa; return [{t:`⚔ Desafiar etapa ${et} (${(atEsc.guardioes.equipe || []).length}/6)`, cls:'gold', f:`iniciarLutaAtiv('guardioes',{etapa:${et},equipe:atEsc.guardioes.equipe})`, dis:!(atEsc.guardioes.equipe || []).length}]; },
+  },
+  titas:{
+    chips(){ const T = titaDoDia(), r = (estadoModo('titas').hist.rec || {})[T.id]; return [`<span class="at-chip">🏆 Recorde <b>${r ? fmt(r.pts) : 0}</b> pts</span>`]; },
+    corpo(){
+      const T = titaDoDia(), r = (estadoModo('titas').hist.rec || {})[T.id], fr = r ? r.f : -1, k = sprite2dInimigo(T.key);
+      return `<div class="at-tita">${k ? `<div class="at-tita-arte">${sprite2dMiniHTML(k)}</div>` : ''}<div><b class="serif">${T.n}</b><p>${T.d}</p><small>Titã de hoje (gira a cada dia) · ${ATIV.titas.turnosChefe} turnos do titã por caçada</small></div></div>
+        <div class="at-faixas">${ATIV.titas.faixas.map(x => `<div class="at-faixa ${fr >= x.f ? 'feita' : ''}"><b>${x.n}</b><small>${x.f ? Math.round(x.f * 100) + '% da vida' : 'qualquer dano'}</small><span>${textoRw(x.rw)}</span></div>`).join('')}</div>`;
+    },
+    acoes(){ const r = tentativasRestantes('titas'), rec = (estadoModo('titas').hist.rec || {})[titaDoDia().id];
+      return [{t:'⚡ Caçada rápida', f:`rapidaUI('titas',{})`, dis:!rec || !r, tit:'Usa o seu recorde contra este titã'}, {t:'🗡 Caçar', cls:'gold', f:`iniciarLutaAtiv('titas',{})`, dis:!r}]; },
+  },
+};
+function selForja(f){ atEsc.forja.fase = f; render_atividades(); }
+function selAsc(d){ atEsc.ascensao.dif = d; render_atividades(); }
+function selGuard(e){ atEsc.guardioes.etapa = e; atEsc.guardioes.equipe = null; render_atividades(); }
+function togGuard(c){ const L = atEsc.guardioes.equipe; const i = L.indexOf(c); if (i >= 0) L.splice(i, 1); else if (L.length < 6) L.push(c); else toast('Máximo de 6'); render_atividades(); }
+function htmlExploracao(){
+  const x = exploracaoTorre(), e = estadoModo('torre');
+  if (!x.m) return '<div class="at-exp"><b>Exploração automática</b><small>Conquiste o 1º andar para os espectros começarem a explorar por você.</small></div>';
+  const h = Math.floor(x.horas), m = Math.floor((x.horas - h) * 60);
+  return `<div class="at-exp"><b>Exploração automática</b><small>${h}h ${String(m).padStart(2, '0')}min acumuladas (máx. ${ATIV.torre.explorar.capHoras} h) · ritmo do andar ${x.m}</small><div>${textoRw(x.rw)}</div>
+    <div class="row"><button class="btn gold sm" ${x.horas < 1 / 60 ? 'disabled' : ''} onclick="coletarTorreUI()">Coletar</button><button class="btn sm" ${e.dd.rapida ? 'disabled' : ''} onclick="rapidaTorreUI()">⚡ Exploração rápida (${e.dd.rapida ? 'usada' : 'grátis hoje'})</button></div></div>`;
+}
+
+/* ---------- ações ---------- */
+const RECORDE = ['defesa', 'titas', 'fendas', 'infinito'];
+function iniciarLutaAtiv(id, p){
+  if (!atividadeLiberada(id)){ toast('Atividade bloqueada'); return; }
+  const pr = MODOS[id].preparar(p); if (!pr.ok){ toast(pr.msg); return; }
+  const tok = abrirLuta(id, p); save();
+  BT_RETURN = 'atividades';
+  openBattle(Object.assign(opcoesBatalha(id, pr.cfg), {
+    onEnd:res => { const luta = BT, out = resolverLuta(tok, res);
+      setTimeout(() => { if (BT && BT === luta) resultadoAtiv(id, p, res, out); else if (out.rw && out.rw.length) modal(`<h3>${ATIV.modos[id].n}</h3><div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div><button class="btn gold" onclick="closeModal();render_atividades()">Ok</button>`); }, 700); },
+    onAbandon:RECORDE.includes(id) ? (b => finish(b, false)) : null}));
+}
+function resultadoAtiv(id, p, res, out){
+  const R = $('bResult'), M = ATIV.modos[id], ok = res.win || id === 'defesa' || id === 'titas';
+  som(ok ? 'vitoria' : 'derrota');
+  let tit = res.win ? 'Vitória' : 'Derrota', sub = '';
+  if (id === 'defesa'){ tit = 'Defesa encerrada'; sub = `${out.ondas || 0} onda(s) defendida(s)${out.recorde ? ' · <b>novo recorde!</b>' : ''}`; }
+  if (id === 'titas'){ tit = res.win ? 'Titã derrubado!' : 'Caçada encerrada'; sub = out.faixa ? `${fmt(out.pontos)} pontos · faixa <b>${out.faixa.n}</b>${out.recorde ? ' · <b>novo recorde!</b>' : ''}` : ''; }
+  if (id === 'torre' && res.win) sub = `Andar ${p.andar} conquistado${out.marco ? ' · marco!' : ''}`;
+  if (id === 'infinito' && res.win) sub = `Etapa ${out.etapa} vencida`;
+  if (out.dup) sub = out.msg;
+  const prox = [];
+  if (res.win && id === 'torre' && torreMax() < ATIV.torre.andares) prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('torre',{andar:${torreMax() + 1}})">Próximo andar ›</button>`);
+  if (res.win && id === 'forja' && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
+  if (res.win && id === 'infinito') prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('infinito',{})">Próxima etapa ›</button>`);
+  if (out.continua) prox.push(`<button class="btn gold" onclick="closeBattle();openScreen('atividades')">Continuar expedição ›</button>`);
+  if (['equipe', 'ascensao'].includes(id) && tentativasRestantes(id) > 0) prox.push(`<button class="btn" onclick="iniciarLutaAtiv('${id}',${JSON.stringify(p).replace(/"/g, "'")})">↻ Repetir</button>`);
+  R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
+    ${out.rw && out.rw.length ? `<div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div>` : ''}${out.msg && !out.dup ? `<p class="note">${out.msg}</p>` : ''}
+    <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Derrotados <b>${res.derrotados || 0}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
+    <div class="row" style="justify-content:center;margin-top:12px">${!res.win && !['defesa', 'titas'].includes(id) ? `<button class="btn" onclick="closeBattle();BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
+      <button class="btn" onclick="closeBattle();openScreen('atividades')">Voltar à Central</button></div></div>`;
+  R.classList.add('on');
+}
+function mostrarRw(tit, r, depois){
+  if (!r.ok){ toast(r.msg); return; }
+  som('moeda');
+  modal(`<h3>${tit}</h3>${r.rw && r.rw.length ? `<div class="rw">${r.rw.map(x => `<span>${x}</span>`).join('')}</div>` : '<p>Feito.</p>'}<button class="btn gold" onclick="closeModal();${depois || ''}render_atividades()">Ok</button>`);
+}
+function rapidaUI(id, p){ const r = conclusaoRapida(id, p); mostrarRw(`${ATIV.modos[id].n} · conclusão rápida`, r); }
+function coletarTorreUI(){ const r = coletarExploracaoTorre(); if (r.ok) save(); mostrarRw('Exploração da Torre', r); renderHud(); }
+function rapidaTorreUI(){ const r = exploracaoRapidaTorre(); if (r.ok) save(); mostrarRw('Exploração rápida', r); renderHud(); }
+function coletarMissaoUI(id){ const r = coletarMissao(id); if (r.ok) save(); mostrarRw('Missão de defesa concluída', r); renderHud(); }
+function escolherMissaoUI(mi){
+  const m = ATIV.defesa.missoes.modelos[mi], ocup = missoesAtivas().flatMap(x => x.cids), sel = [];
+  window._missaoSel = sel;
+  const lista = Object.keys(S.owned).filter(c => !ocup.includes(c)).sort((a, b) => charPower(b) - charPower(a));
+  modal(`<h3>${m.n}</h3><p>${m.h} h · escolha ${m.req.n} personagens${m.req.cls ? ` (ao menos 1 ${CLASSES[m.req.cls]})` : ''}. Eles continuam disponíveis nos outros modos.</p>
+    <div class="at-pool modal">${lista.map(c => `<button class="at-pp" onclick="{const L=_missaoSel,i=L.indexOf('${c}'); if(i>=0)L.splice(i,1); else if(L.length<${m.req.n})L.push('${c}'); this.classList.toggle('on',L.includes('${c}'));}">${heroSVG(C(c), {head:true})}<small>${C(c).n}</small><em>${CLASSES[C(c).cls]}</em></button>`).join('')}</div>
+    <div class="row"><button class="btn gold" onclick="const r=enviarMissao(${mi},_missaoSel); if(!r.ok){toast(r.msg);} else {save();closeModal();toast('Missão iniciada');render_atividades();}">Enviar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function explorarRuinaUI(ri){
+  const r = ruinasDoCiclo()[ri], k = proxNoRuina(r);
+  if (ATIV.ruinas.nos[k] === 'bau'){ const x = MODOS.ruinas.abrirBau({r:ri, no:k}); if (x.ok){ save(); som('raro'); } mostrarRw('Baú da ruína', x); return; }
+  iniciarLutaAtiv('ruinas', {r:ri, no:k});
+}
+function iniciarFendaUI(d){ const r = iniciarFenda(d); if (!r.ok){ toast(r.msg); return; } save(); som('magia'); render_atividades(); }
+function escolherFendaUI(lado){
+  const run = estadoModo('fendas').c.run, no = run.mapa[run.camada][lado];
+  if (no.t === 'evento'){ const r = escolherCaminhoFenda(lado); save(); if (r.evento){ som('cura'); toast(`✦ ${r.evento.n}: ${r.evento.d}`); } render_atividades(); return; }
+  run.escolha = lado; save(); render_atividades();
+}
+function seguirFendaUI(){ iniciarLutaAtiv('fendas', {}); }
+function abandonarFendaUI(){ const run = estadoModo('fendas').c.run; if (run){ run.fim = 'abandono'; save(); toast('Expedição encerrada'); } render_atividades(); }
+function restaurarInfinitoUI(){ const r = restaurarInfinito(); if (r.ok){ save(); som('cura'); toast('Equipe restaurada'); } else toast(r.msg); render_atividades(); }
+function marcoInfinitoUI(p){ const r = coletarMarcoInfinito(p); if (r.ok) save(); mostrarRw('Desafio Infinito · marco', r); }
+
+/* ---------- regras, apresentação e "onde obter" ---------- */
+function regrasAtividade(id){
+  const M = ATIV.modos[id];
+  let extra = '';
+  if (id === 'equipe') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${ECO.cartas.raridades.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${difsProvacao().map((E, i) => { const P = ATIV.equipe.pesos[i], t = Object.values(P).reduce((a, b) => a + b, 0); return `<tr><td>${E.n}</td>${ECO.cartas.raridades.map(r => `<td>${(P[r] / t * 100).toFixed(1)}%</td>`).join('')}</tr>`; }).join('')}</table>`;
+  if (id === 'ruinas') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${EQ_RAR.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${ATIV.ruinas.dificuldades.map(D => `<tr><td>${D.n}</td>${D.pesosEquip.map(x => `<td>${x}%</td>`).join('')}</tr>`).join('')}</table>`;
+  if (id === 'titas') extra = `<table class="at-tab"><tr><th>Faixa</th><th>Dano no titã</th><th>Recompensa</th></tr>${ATIV.titas.faixas.map(x => `<tr><td>${x.n}</td><td>${Math.round(x.f * 100)}%</td><td>${textoRw(x.rw)}</td></tr>`).join('')}</table><p class="note">Cartas da Caçada: ${ECO.cartas.raridades.map(r => `${RAR[r].n} ${ATIV.titas.pesosCartas[r]}%`).join(' · ')}</p>`;
+  if (id === 'fendas') extra = `<p><b>Modificadores possíveis:</b> ${Object.values(MODIFICADORES).map(m => m.n).join(' · ')}</p>`;
+  modal(`<h3>${M.n}</h3><p>${M.foco}</p><ul class="at-regras">${M.regras.map(r => `<li>${r}</li>`).join('')}</ul>${extra}
+    <p class="note">Valores provisórios (parâmetros de teste). Reinício: ${M.reset === 'diario' ? 'diário' : M.reset === 'semanal' ? 'semanal (segunda-feira)' : 'nenhum (permanente)'}, pelo relógio protegido do jogo.</p>
+    <div class="row"><button class="btn" onclick="closeModal();mostrarIntro('${id}',true)">▶ Rever apresentação</button><button class="btn gold" onclick="closeModal()">Fechar</button></div>`);
+}
+function mostrarIntro(id, forcar){
+  const M = ATIV.modos[id], el = $('atIntro'), url = arteAtiv(id);
+  if (!forcar && S.atividades.intro[id]) return;
+  el.innerHTML = `<div class="at-intro-arte" style="${url ? `background-image:url(${url})` : ''}"></div><div class="at-intro-txt"><small class="kicker">Nova atividade</small><h2>${M.n}</h2><p>${M.intro}</p>
+    <div class="row"><button class="btn" onclick="fecharIntro('${id}')">Pular ›</button><button class="btn gold" onclick="fecharIntro('${id}')">Começar</button></div></div>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); som('especial');
+}
+function fecharIntro(id){ S.atividades.intro[id] = 1; save(); $('atIntro').classList.remove('on'); }
+/* indica onde obter um material e leva direto à atividade */
+function ondeObter(k, preferida){
+  const m = MATERIAIS[k], f = fontesMaterial(k), tem = k === 'gold' ? S.gold : S.inv[k] || 0;
+  const nome = m ? m.n : (ROTULO_REC[k] || ['', k])[1];
+  modal(`<div class="ond"><div class="ond-ic">${m ? iconeMaterial(k) : ''}</div><div><h3>${nome}</h3><small>Você tem <b>${fmt(tem)}</b></small></div></div>
+    ${m ? `<p>${m.uso}</p>` : ''}<b class="serif">Onde obter</b>
+    <ul class="fontes-d">${f.ativ.sort((a, b) => (b === preferida) - (a === preferida)).map(id => { const lib = atividadeLiberada(id);
+      return `<li><b>${ATIV.modos[id].n}</b><span>${lib ? `<button class="btn ${id === preferida ? 'gold' : ''} sm" onclick="closeModal();abrirAtividade('${id}',{material:'${k}'})">Ir</button>` : '🔒 ' + faltasAtividade(id).join(', ')}</span><small>${ATIV.modos[id].foco}</small></li>`; }).join('')}
+      ${f.outras.map(o => `<li><b>${o}</b><span></span></li>`).join('')}</ul>
+    ${k === 'bauMat' && S.inv.bauMat > 0 ? `<button class="btn gold" onclick="const r=abrirBauMateriais();mostrarRw('Baú de materiais',r,'render_inventario();')">Abrir baú</button>` : ''}
+    <button class="btn" onclick="closeModal()">Fechar</button>`);
+}

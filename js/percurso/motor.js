@@ -1250,6 +1250,7 @@ function createSolo(startCid, level){
   function frame(now){
     if (g.over) return;
     g.raf = requestAnimationFrame(frame);
+    if (pularQuadro(g, now)) return;
     const raw = Math.max(0, (now - last) / 1000), rdt = Math.min(.05, raw); last = now;
     if (g.quality === 'Auto' && dyn.amostra(raw)) applySize();
     g.fpsN++; g.fpsT += raw; if (g.fpsT >= .5){ $('soloFps').innerHTML = `${Math.round(g.fpsN / g.fpsT)} FPS<br><small>${g.resTxt}</small>`; g.fpsN = 0; g.fpsT = 0; }

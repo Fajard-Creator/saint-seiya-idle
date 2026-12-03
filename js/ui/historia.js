@@ -6,7 +6,8 @@ function render_historia(){
   B.innerHTML = `<div class="hist-head">
      <div><small class="kicker">Capítulo ${S.chapter}</small><h3 class="serif">${S.chapter === 1 ? 'O Juramento do Hoplita' : 'Os Ventos da Acrópole'}</h3></div>
      <div class="row"><button class="btn" onclick="dailyChallenge()">☀ Desafio diário ${S.daily.p.challenge ? '✓' : ''}</button><button class="btn" onclick="elemChallenge()">✦ Desafio elemental</button>
-     <button class="btn" onclick="openScreen('provacao')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
+     <button class="btn" onclick="abrirAtividade('equipe')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
+     <button class="btn" onclick="abrirAtividade()">✦ Atividades</button>
      ${percursoMaxLevel() ? `<button class="btn" onclick="openScreen('percurso')">🏛 Escadaria do Olimpo</button>` : `<button class="btn" disabled title="Liberado ao concluir o Capítulo 1">Percurso 🔒</button>`}</div></div>
    <div class="next-stage">
      <div class="ns-info"><small class="kicker">Próxima fase</small><h3 class="serif">Fase ${next}${isBoss ? ' · <span style="color:#f87171">Chefe</span>' : ''}</h3>

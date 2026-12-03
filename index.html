@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/95-v09.css">
 <link rel="stylesheet" href="css/97-sprite2d.css">
 <link rel="stylesheet" href="css/98-escadaria.css">
+<link rel="stylesheet" href="css/99-atividades.css">
 </head>
 <body>
 <div id="app">
@@ -92,6 +93,10 @@
       <div class="ib"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="#c8955a" stroke="#3a2210" stroke-width="1.2"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#3a2210" stroke-width="1.8"/><path d="M5 12h14" stroke="#3a2210"/></svg></div>
       <div><b>Inventário</b><small id="invInfo"></small></div><span class="dot" id="dotInv"></span>
     </button>
+    <button class="pill-btn orn ativ-btn" onclick="abrirAtividade()">
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 14.4 7 17.2l1.2-5.6L4 7.8l5.6-.6z" fill="#ffd27a" stroke="#7d5224" stroke-width=".8"/><path d="M5 20h14" stroke="#efe9dc" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div><b>Atividades</b><small>10 modos · farm de recursos</small></div><span class="dot" id="dotAtiv"></span>
+    </button>
     <button class="pill-btn orn solo-btn" onclick="openScreen('percurso')">
       <div class="ib"><svg viewBox="0 0 24 24"><path d="M3 20l6-8 4 5 3-4 5 7z" fill="#7c7392"/><path d="M12 4l1.5 3 3 .4-2.2 2 .6 3L12 11l-2.9 1.4.6-3-2.2-2 3-.4z" fill="#f7dd8a"/></svg></div>
       <div><b>Escadaria do Olimpo</b><small>12 templos · ação 2D</small></div>
@@ -156,6 +161,9 @@
   <!-- ===== ESCADARIA DO OLIMPO (montada pelo escadaria.js) ===== -->
   <section class="screen esc" id="s-escadaria"></section>
 
+  <!-- ===== CENTRAL DE ATIVIDADES (montada pelo ui/atividades.js) ===== -->
+  <section class="screen ativ" id="s-atividades"></section>
+
   <!-- ===== PERCURSO 3D ===== -->
   <section class="screen solo" id="s-solo">
     <div class="solo-view" id="soloView"></div>
@@ -181,6 +189,7 @@
 </div>
 <script src="js/config/config.js"></script>
 <script src="js/config/economia.js"></script>
+<script src="js/config/atividades.js"></script>
 <script src="js/data/catalogo.js"></script>
 <script src="js/data/assets-embutidos.js"></script>
 <script src="js/core/estado.js"></script>
@@ -190,6 +199,7 @@
 <script src="js/core/diamantes.js"></script>
 <script src="js/core/som.js"></script>
 <script src="js/core/invocacao.js"></script>
+<script src="js/core/atividades.js"></script>
 <script src="js/core/simulacao.js"></script>
 <script src="js/arte/herois.js"></script>
 <script src="js/arte/hades.js"></script>
@@ -211,6 +221,7 @@
 <script src="js/ui/cartas.js"></script>
 <script src="js/ui/mercado-correio-config.js"></script>
 <script src="js/ui/perfil.js"></script>
+<script src="js/ui/atividades.js"></script>
 <script src="js/percurso/menu.js"></script>
 <script src="js/percurso/motor.js"></script>
 <script src="js/escadaria/escadaria.js"></script>

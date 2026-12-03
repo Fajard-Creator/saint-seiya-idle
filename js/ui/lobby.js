@@ -47,6 +47,8 @@ function renderHud(){
   $('invInfo').textContent = `${invCount} baús/kits`;
   $('dotInv').classList.toggle('on', invCount > 0);
   $('dotNotif').classList.toggle('on', S.mail.some(m => !m.read) || afkAmount().gold > 500 || novidadesPerfil().length > 0);
+  /* v0.10: aviso da Central (tentativas, coletas e marcos pendentes) */
+  if ($('dotAtiv')) $('dotAtiv').classList.toggle('on', ['equipe', 'ascensao', 'titas', 'defesa', 'torre', 'infinito'].some(id => atividadeLiberadaDeVerdade(id) && avisosAtividade(id)));
   renderAfk(); renderMissions();
 }
 

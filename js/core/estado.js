@@ -75,8 +75,8 @@ function defaultState(){
   s.owned.hades = {lvl:22, stars:1, eq:{}, capOpen:20};
   for (let i = 1; i <= 26; i++) s.stars['1-' + i] = i % 7 === 0 ? 2 : 3;
   s.perfil = perfilPadrao(s);
-  prepararV09(s); prepararDiamantes(s);
-  const give = (cid,slot,r)=>{ const it = newItem(slot, r, Math.floor(Math.random()*3)); s.storage.push(it); s.owned[cid].eq[slot] = it.id; };
+  prepararV09(s); prepararDiamantes(s); prepararAtividades(s);
+  const give =(cid,slot,r)=>{ const it = newItem(slot, r, Math.floor(Math.random()*3)); s.storage.push(it); s.owned[cid].eq[slot] = it.id; };
   give('leandros','peitoral','epico'); give('leandros','elmo','raro');
   give('kallias','arma','raro'); give('phaedra','arma','lendario'); give('theron','amuleto','epico');
   [['arma','comum'],['arma','epico'],['elmo','incomum'],['elmo','lendario'],['peitoral','raro'],['grevas','incomum'],['grevas','raro'],
@@ -108,7 +108,7 @@ function load(){
   }
   S.team = arrangeTeam(S.team);
   if (!S.perfil) S.perfil = perfilPadrao(S);
-  prepararV09(S); prepararDiamantes(S);
+  prepararV09(S); prepararDiamantes(S); prepararAtividades(S);   /* v0.10: só acrescenta (nada é apagado) */
   if (typeof prepararEscadaria === 'function') prepararEscadaria(S);
   if (CONFIG.dev.todosDesbloqueados && S.settings.todosTeste !== false) aplicarDesbloqueioTeste(S);
   ['vistos', 'obtidas'].forEach(k => { if (!Array.isArray(S.perfil[k])) S.perfil[k] = []; });

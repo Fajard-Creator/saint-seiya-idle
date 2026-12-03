@@ -148,5 +148,8 @@ function aplicarProgressao(cid, s){
   const k = somaCartas(cid);
   s.hp *= 1 + k.hp; s.atk *= 1 + k.atk; s.def *= 1 + k.def; s.spd *= 1 + k.spd; s.crit += k.crit;
   s.roubo = k.roubo; s.hab = 1 + st * ECO.estrelas.habilidadePorEstrela + st * (bc.efeito || 0); s.cura = 1 + st * (bc.cura || 0);
+  /* v0.10: armadura exclusiva (seis peças, materiais universais) e nível da habilidade especial (essência) */
+  if (typeof bonusArmadura === 'function'){ const a = bonusArmadura(cid); s.hp *= 1 + a.hp; s.atk *= 1 + a.atk; s.def *= 1 + a.def; s.spd *= 1 + a.spd; s.crit += a.crit; }
+  if (o.habNv > 1 && typeof HABILIDADE_NIVEL === 'object') s.hab += (o.habNv - 1) * HABILIDADE_NIVEL.porNivel;
   return s;
 }

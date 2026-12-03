@@ -79,7 +79,9 @@ if ($Imagem) {
     $c = $m.Value -replace '/', '\'
     if ($c.StartsWith($gerados, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path $c)) { $novo = Get-Item $c; break }
   }
-  if (-not $novo) {
+  # resposta vazia (ex.: limite de uso do plano) NAO cai na reserva: antes, em lotes paralelos,
+  # ela pegava a imagem de outro pedido e gravava duplicatas com nomes errados (2026-12-02)
+  if (-not $novo -and $resposta) {
     $novo = Get-ChildItem $gerados -Recurse -Include *.png, *.webp, *.jpg -ErrorAction SilentlyContinue |
       Where-Object { $_.LastWriteTime -ge $inicio.AddSeconds(-2) } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   }

@@ -9,10 +9,11 @@ const DAILY = () => {
   const pool = [
     {k:'levelup', t:'Evoluir um personagem', goal:1, go:() => openScreen('personagens')},
     {k:'enhance', t:'Aprimorar um equipamento', goal:1, go:() => openDetail(S.team.find(Boolean))},
+    {k:'atividade', t:'Concluir 2 atividades da Central', goal:2, go:() => abrirAtividade()},   /* v0.10 */
   ];
   if (S.chapter >= 2) pool.push({k:'percurso', t:'Participar do Percurso', goal:1, go:() => openScreen('percurso')});
   const seed = [...S.daily.date].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-  const vars = pool.length > 2 ? [pool[seed % 3], pool[(seed + 1) % 3]] : pool;
+  const vars = pool.length > 2 ? [pool[seed % pool.length], pool[(seed + 1) % pool.length]] : pool;
   return [...fixed, ...vars];
 };
 const MILESTONES = CONFIG.missoes.marcos;

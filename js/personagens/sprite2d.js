@@ -65,9 +65,14 @@ const SPRITES_2D = {
   }
 };
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
-[['espartoi', 1], ['harpia', 1], ['hoplita', 1], ['ciclope', 1], ['minotauro', 1], ['gorgona', 1]].forEach(([k]) => {
-  SPRITES_2D['inimigo-' + k] = {escala:.4, poses:{idle:{k:'inimigos2d/' + k}, impacto:{k:'inimigos2d/' + k + '-ataque'}}};
+[['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true]].forEach(([k, alt, esq]) => {
+  SPRITES_2D['inimigo-' + k] = {escala:.4, alt, olhaEsquerda:!!esq, poses:{idle:{k:'inimigos2d/' + k}, impacto:{k:'inimigos2d/' + k + '-ataque'}}};
 });
+/* inimigos do combate por turnos que já têm arte pintada (o resto continua em SVG) */
+const INIMIGO_PINTADO = {esqueleto:'espartoi', harpia:'harpia', hoplita:'hoplita', ciclope:'ciclope', minotauro:'minotauro', gorgona:'gorgona', hidra:'hidra'};
+function sprite2dInimigo(key){ const k = INIMIGO_PINTADO[key]; return k && sprite2dDisponivel('inimigo-' + k) ? 'inimigo-' + k : null; }
+/* figura inteira pequena (barra de turnos, prévia de fases) */
+function sprite2dMiniHTML(chave){ const d = SPRITES_2D[chave]; return `<div class="sp2d-mini" style="background-image:url(${ASSETS_IMG[d.poses.idle.k]})${d.olhaEsquerda ? '' : ';transform:scaleX(-1)'}"></div>`; }
 /* completa recorte/âncora a partir dos metadados gravados pelo recortar-sprite.ps1 */
 function sprite2dPose(def, nome){
   const P = def.poses[nome]; if (!P) return null;
@@ -113,7 +118,9 @@ function retratoPintadoSVG(cid, o = {}){
 }
 
 function sprite2dChave(u){
-  if (!u || u.side !== 'hero' || typeof ASSETS_IMG !== 'object') return null;
+  if (!u || typeof ASSETS_IMG !== 'object') return null;
+  if (u.side === 'enemy') return sprite2dInimigo(u.key);
+  if (u.side !== 'hero') return null;
   const c = C(u.cid), k = c && c.art;
   return k && SPRITES_2D[k] && SPRITES_2D[k].rosto && sprite2dDisponivel(k) ? k : null;
 }
@@ -343,8 +350,10 @@ const SP2D = (() => {
     x.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  const lim = {};
   function passo(agora){
     raf = 0;
+    if (insts.size && pularQuadro(lim, agora)){ raf = requestAnimationFrame(passo); return; }   /* limite de fps escolhido */
     const t = agora / 1000;
     for (const I of insts){
       if (!I.cv.isConnected){ insts.delete(I); continue; }

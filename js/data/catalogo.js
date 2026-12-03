@@ -105,6 +105,13 @@ const ENEMIES = {
   lamina:{n:'Lâmina do Erebo',el:'sombra',kind:'flyer',art:'humano',hp:.75,atk:1.2,def:.8,spd:122,
     look:{cls:'assassino',el:'sombra',hair:'#111',skin:'#9a8f9e',corrupted:true,r:'comum'}},
   ciclope:{n:'Ciclope Ancião',el:'terra',kind:'melee',art:'ciclope',hp:4.5,atk:1.5,def:1.3,spd:84,boss:true},
+  /* v0.10: chefes das atividades (arte pintada; sem ela, reserva humanoide em SVG) */
+  minotauro:{n:'Minotauro',el:'fogo',kind:'melee',hp:4.8,atk:1.65,def:1.2,spd:92,boss:true,
+    look:{cls:'guerreiro',el:'fogo',hair:'#2a1a12',skin:'#7a4a32',corrupted:true,r:'comum'}},
+  gorgona:{n:'Górgona Rainha',el:'natureza',kind:'ranged',hp:4.2,atk:1.55,def:1.1,spd:98,boss:true,
+    look:{cls:'mago',el:'natureza',hair:'#2e5a2a',skin:'#7f9a7a',corrupted:true,r:'comum'}},
+  hidra:{n:'Hidra de Lerna',el:'agua',kind:'melee',hp:5.2,atk:1.45,def:1.25,spd:86,boss:true,
+    look:{cls:'tanque',el:'agua',hair:'#1a2a4a',skin:'#4a5a8a',corrupted:true,r:'comum'}},
 };
 const ENEMY_POOLS = {
   1:['esqueleto','satiro','harpia','hoplita','esqueleto'],

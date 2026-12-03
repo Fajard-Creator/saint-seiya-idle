@@ -16,13 +16,22 @@ const CONQUISTAS = [
   {id:'col15', n:'Grande coleção', d:'Conquiste 15 personagens.', cond:s => _qtdPersonagens(s) >= 15, rw:{titulo:'curador'}},
   {id:'epico', n:'Brilho épico', d:'Tenha um personagem Épico ou de raridade superior.', cond:s => Object.keys(s.owned || {}).some(c => ['epico', 'lendario', 'mitico'].includes(C(c).r)), rw:{moldura:'epica'}},
   {id:'lendaria', n:'Chamado lendário', d:'Tenha um personagem da categoria Lendária.', cond:s => Object.keys(s.owned || {}).some(c => isLendaria(C(c))), rw:{moldura:'eclipse', titulo:'arauto'}},
+  /* v0.10 — Central de Atividades (exemplos provisórios) */
+  {id:'torre25', n:'Abismo vencido', d:'Conquiste o andar 25 da Torre do Abismo.', cond:s => (_hist(s, 'torre').max || 0) >= 25, rw:{titulo:'abismo'}},
+  {id:'defesa15', n:'Muralha inabalável', d:'Defenda 15 ondas na Defesa do Reino.', cond:s => (_hist(s, 'defesa').recorde || 0) >= 15, rw:{moldura:'muralha'}},
+  {id:'guardioes14', n:'Caminho completo', d:'Conclua as 14 etapas do Caminho dos Guardiões.', cond:s => (_hist(s, 'guardioes').max || 0) >= 14, rw:{moldura:'guardia', titulo:'guardiao'}},
+  {id:'infinito30', n:'Sem fim', d:() => `Alcance ${ATIV.infinito.recordeCosmetico} etapas no Desafio Infinito (recorde histórico).`, cond:s => (_hist(s, 'infinito').recorde || 0) >= ATIV.infinito.recordeCosmetico, rw:{moldura:'infinita', titulo:'semfim'}},
+  {id:'titanica', n:'Caçador de titãs', d:'Alcance a faixa Divina (75%) em qualquer titã.', cond:s => Object.values(_hist(s, 'titas').rec || {}).some(r => r.f >= .75), rw:{titulo:'cacador'}},
 ];
+function _hist(s, id){ return (s.atividades && s.atividades.modos && s.atividades.modos[id] && s.atividades.modos[id].hist) || {}; }
 /* tipo: estatica | animada | particulas (suporte preparado para as três) */
 const MOLDURAS = {
   bronze:{n:'Bronze da Ágora', tipo:'estatica'}, prata:{n:'Prata do Desbravador', tipo:'estatica'}, ouro:{n:'Ouro Antigo', tipo:'estatica'},
   epica:{n:'Brilho Épico', tipo:'animada'}, eclipse:{n:'Eclipse', tipo:'animada'}, brasas:{n:'Brasas do Colecionador', tipo:'particulas'}, arco1:{n:'Coroa do Primeiro Arco', tipo:'particulas'},
+  muralha:{n:'Muralha de Bronze', tipo:'estatica'}, guardia:{n:'Vigília dos Guardiões', tipo:'animada'}, infinita:{n:'Espiral Infinita', tipo:'particulas'},
 };
-const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse'};
+const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse',
+  abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
 
 /* conquistas obtidas ficam registradas no save: continuam valendo mesmo que o progresso
    seja alterado depois (ex.: ferramentas de teste do cenário) */
@@ -43,6 +52,8 @@ function estatisticasConta(){
     ['Nível da conta', S.plevel], ['História', `Capítulo ${S.chapter} · Fase ${S.stage}/30`], ['Estrelas na História', estrelas],
     ['Personagens conquistados', `${_qtdPersonagens(S)}/${ROSTER.length}`], ['Poder da equipe', fmt(poderEquipe())],
     ['Conquistas concluídas', `${conquistasFeitas().length}/${CONQUISTAS.length}`],
+    ['Torre do Abismo', `andar ${_hist(S, 'torre').max || 0}`], ['Defesa do Reino', `recorde ${_hist(S, 'defesa').recorde || 0} ondas`],
+    ['Desafio Infinito', `recorde ${_hist(S, 'infinito').recorde || 0} etapas`], ['Caminho dos Guardiões', `${_hist(S, 'guardioes').max || 0}/${ATIV.guardioes.etapas}`],
   ];
 }
 function avatarHTML(cid, moldura, extra = ''){

@@ -703,6 +703,7 @@ function escCriar(templo, equipe){
   /* ---------- quadro ---------- */
   function quadro(agora){
     J.raf = requestAnimationFrame(quadro);
+    if (pularQuadro(J, agora)) return;   /* limite de fps escolhido (padrão: taxa da tela, até 120+) */
     const real = Math.min(.05, Math.max(0, (agora - (J.ult || agora)) / 1000)); J.ult = agora;
     if (J.pausado || document.hidden) return;
     let dt = real * J.lento;

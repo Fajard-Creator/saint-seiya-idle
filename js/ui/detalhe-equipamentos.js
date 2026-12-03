@@ -3,7 +3,8 @@ let detCid = null, selItem = null, selSlot = null, eqFilter = 'todos';
 function openDetail(cid){
   if (!S.owned[cid]) return;
   detCid = cid; selItem = null; selSlot = null; eqFilter = 'todos'; cartaSel = null; cartaSlotSel = 0;
-  if (detAba !== 'estrelas' && !sistemaLiberado(cid, detAba === 'cartas' ? 'cartas' : 'equipamentos')) detAba = 'equip';
+  if (detAba === 'armadura'){ if (!temArmaduraExclusiva(cid)) detAba = 'equip'; }
+  else if (detAba !== 'estrelas' && !sistemaLiberado(cid, detAba === 'cartas' ? 'cartas' : 'equipamentos')) detAba = 'equip';
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   render_detalhe(); $('s-detalhe').classList.add('on');
 }
@@ -34,10 +35,10 @@ function render_detalhe(){
      ${c.lore ? `<div class="lore"><b>${c.title || ''}</b>${c.lore}</div><button class="btn" style="margin-bottom:8px" onclick="soloPick='${cid}';openScreen('percurso')">🏃 Jogar no Percurso 3D</button>` : ''}
      ${temModelo3D(cid) ? `<button class="btn gold" style="margin-bottom:8px" onclick="abrirVisualizador3D('${cid}')">🔍 Modelo 3D (personagem-piloto)</button>` : ''}
      <div class="note" style="text-align:left;width:100%">Evolução visual — ${nextT}. O modelo no lobby atualiza automaticamente, mantendo a posição fixa.</div>
-     ${maxed ? `<button class="btn" disabled>Nível máximo</button>` : cap ? `<button class="btn red" onclick="breakCap()">Romper limite Nv ${o.lvl} (${CONFIG.progressao.materialRomper} minério)</button>` :
-     `<button class="btn gold" ${S.gold < cost ? 'disabled' : ''} onclick="levelUp()">Evoluir · ${fmt(cost)} dracmas</button>`}
+     ${maxed ? `<button class="btn" disabled>Nível máximo</button>` : cap ? `<button class="btn red" onclick="breakCap()">Romper limite Nv ${o.lvl} · ${textoCusto(custoRomper(o))}</button>` :
+     `<div class="row" style="justify-content:center"><button class="btn gold" ${S.gold < cost ? 'disabled' : ''} onclick="levelUp()">Evoluir · ${fmt(cost)} dracmas</button><button class="btn" onclick="usarPergaminhoUI()" title="Sobe 1 nível sem dracmas">📜 Pergaminho (${S.inv.pergaminho || 0})</button></div>`}
    </div>
-   <div class="det-direita">${abasDetalhe(cid)}<div class="det-cols">${detAba === 'cartas' ? htmlAbaCartas(cid) : detAba === 'estrelas' ? htmlAbaEstrelas(cid) : `
+   <div class="det-direita">${abasDetalhe(cid)}<div class="det-cols">${detAba === 'cartas' ? htmlAbaCartas(cid) : detAba === 'estrelas' ? htmlAbaEstrelas(cid) : detAba === 'armadura' && temArmaduraExclusiva(cid) ? htmlAbaArmadura(cid) : `
    <div class="d-col">
      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b class="serif">Equipamentos</b>
        <div class="row"><button class="btn" onclick="autoEquip()">⚡ Melhor equipamento</button><button class="btn" onclick="unequipAll()">Remover tudo</button></div></div>
@@ -51,6 +52,7 @@ function render_detalhe(){
         <div class="row" style="margin-top:8px">
           ${isEquipped ? `<button class="btn" onclick="unequip('${sel.slot}')">Remover</button>` : `<button class="btn gold" onclick="equip('${sel.id}')">Equipar</button>`}
           <button class="btn" ${S.gold < enhCost(sel) ? 'disabled' : ''} onclick="enhance('${sel.id}')">Aprimorar · ${fmt(enhCost(sel))}</button>
+          <button class="btn" onclick="usarAfiarUI('${sel.id}')" title="Aprimora +1 sem dracmas">${iconeMaterial('afiar')} Pedra de Afiar (${S.inv.afiar || 0})</button>
         </div>`
        : selSlot ? `<h4>${SLOTS.find(s => s.id === selSlot).n}</h4><div style="color:var(--txt-dim)">Escolha uma peça disponível ao lado para equipar.</div>`
        : `<div style="color:var(--txt-dim)">Toque em um espaço ou em uma peça para ver detalhes. Use “Melhor equipamento” para equipar automaticamente.</div>`}</div>
@@ -77,9 +79,14 @@ function levelUp(){
   const before = tier(detCid); S.gold -= cost; o.lvl++; addDaily('levelup'); gainXp(10); save(); renderHud(); render_detalhe();
   if (tier(detCid) > before) toast('✨ Nova aparência desbloqueada!');
 }
+/* custo de romper o limite atual: minério (+ cristais de ascensão a partir do teto 50, v0.10) */
+const custoRomper = o => { const c = {minerio:CONFIG.progressao.materialRomper}, cr = CRISTAL_ROMPER(levelCapOf(o)); if (cr) c.cristal = cr; return c; };
 function breakCap(){
   const o = S.owned[detCid], P = CONFIG.progressao;
   if (canLevel(o) || o.lvl >= P.nivelMax) return;
-  if (S.inv.minerio < P.materialRomper){ toast('Minério insuficiente. Farme nas fases da História ou no Percurso.'); return; }
-  S.inv.minerio -= P.materialRomper; o.capOpen = o.lvl; save(); render_detalhe(); toast(`Limite rompido! Agora até Nv ${levelCapOf(o)}`);
+  const c = custoRomper(o);
+  if (!custoOk(c)){ ondeObter(faltaCusto(c), 'ascensao'); return; }   /* material insuficiente: mostra onde obter (v0.10) */
+  pagarCusto(c); o.capOpen = o.lvl; save(); render_detalhe(); toast(`Limite rompido! Agora até Nv ${levelCapOf(o)}`);
 }
+function usarPergaminhoUI(){ const r = usarPergaminho(detCid); if (!r.ok){ if (!(S.inv.pergaminho > 0)) ondeObter('pergaminho', 'ascensao'); else toast(r.msg); return; } gainXp(10); renderHud(); render_detalhe(); toast(`${C(detCid).n} subiu para Nv ${S.owned[detCid].lvl}`); }
+function usarAfiarUI(id){ const r = usarPedraAfiar(id); if (!r.ok){ ondeObter('afiar', 'ruinas'); return; } render_detalhe(); toast(`${itemById(id).name} +${itemById(id).lvl}`); }

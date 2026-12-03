@@ -287,3 +287,60 @@ Sintetizados em WebAudio (originais, sem arquivos): clique, golpe, corte, impact
 - Golpes são troca de poses-chave + malha (sem membros separados).
 - Arquivo único cresceu para ~5,6 MB (imagens WebP embutidas).
 - Os heróis antigos (chibi) continuam no visual antigo na História.
+
+## 14. Atualização 0.10 — Central de Atividades, masmorras e farm de recursos (+ 120 fps)
+
+Base: documento "ATUALIZAÇÃO 0.10" (seções 1–20) + pedidos do usuário: usar o Astra e outras IAs para imagens/animação e permitir até 120 fps. Decisões das v0.7–0.9 preservadas (Provação 3/dia e sem Primevas; Primevo × Mítico sem renomear; só o Hades ganhou arte nova de personagem).
+
+### Auditoria (antes)
+- Provação de Equipe existia como batalha rápida (3 estágios); não havia Torre, Defesa, Ruínas, Fendas, Infinito, Ascensão, Guardiões, Titãs nem Forja.
+- **Armadura exclusiva não existia** (só o item "em breve" da v0.8/v0.9). Pergaminho de XP e essência elemental não tinham uso.
+- Combate por turnos só aceitava a equipe salva e ondas da História.
+
+### Arquitetura (um motor, dez configurações — seção 17)
+| Parte | Arquivo |
+|---|---|
+| Configuração central: ids, requisitos, tentativas, reinícios, dificuldades, inimigos, modificadores, tabelas de recompensa, probabilidades, marcos | `js/config/atividades.js` |
+| Regras sem tela: estado por modo (`hist` permanente, `c` do ciclo, `dd` do dia), ciclos diário/semanal pelo relógio protegido, tentativas com chave de transação, bilhete único por batalha (`abrirLuta`/`resolverLuta`), recompensas, recordes, conclusão rápida, missões, exploração, armadura, materiais | `js/core/atividades.js` |
+| Combate reaproveitado: equipe/atributos/vida inicial/excluídos por opção, ondas (Defesa), limite de turnos (Titãs), modificadores (Fendas), mecânicas de chefe (regenera, fúria, invoca, alterna resistência), pontuação por dano no chefe | `js/batalha/logica.js` |
+| Cenário pintado do modo na batalha; inimigos pintados (malha animada) no combate por turnos | `js/batalha/apresentacao.js`, `js/personagens/sprite2d.js` |
+| Interface: Central 5 + 5, palco artístico, componentes reutilizáveis, resultado, regras, apresentação com "pular", "onde obter" | `js/ui/atividades.js`, `css/99-atividades.css` |
+
+### Os dez modos (todos jogáveis, com recompensa e persistência)
+| Modo | Mecânica implementada | Finalidade |
+|---|---|---|
+| Provação de Equipe | 6 dificuldades em sequência (as 3 da v0.9 + 3), chances melhores por dificuldade, **3/dia [v0.9]** consumidas só na vitória, conclusão rápida | Cartas (nunca Primevas) + Selo Arcano |
+| Templos da Forja | 3 linhas × 30 fases, chefe a cada 5, 1ª vitória sem consumo e dobrada, 3 repetições/dia por linha, recorde por linha | Lingote, Brasa, Refino, Pó Estelar, Centelha |
+| Provações de Ascensão | 5 categorias × 10 dificuldades, prévia da recompensa, **5 tentativas/dia** (só na vitória), guardião nas dificuldades 5 e 10 | Minério, Cristal, Pergaminho, Essência, Dracmas |
+| Torre do Abismo | andares permanentes (sem limite diário), chefe a cada 10, marcos a cada 5 (diamantes a cada 10, bilhetes 20/25…), exploração automática até 12 h, exploração rápida grátis 1×/dia | Dracmas, XP, materiais |
+| Defesa do Reino | ondas com vida contínua, elite a cada 3, chefe a cada 5, 2/dia, recorde e marcos (pagam uma vez), defesa rápida = 80% do recorde; **missões de defesa** (3 vagas, 4 ofertas/dia, 1–8 h; personagens continuam livres) | Materiais de armadura, minério |
+| Ruínas Ancestrais | 3 ruínas por semana (de 6 modelos), dificuldade própria, 3 grupos + 2 baús + chefe, exploração rápida após limpar a mesma ruína antes | Equipamentos (Comum→Primevo, Primevo ≤ 0,5% e nunca garantido), Pedra de Afiar |
+| Fendas Dimensionais | 5 dificuldades, mapa de 4 passos com 2 caminhos (batalha/elite/evento), vida contínua, 2 modificadores por semana, 2 expedições/dia, conclusão rápida | Baús de materiais, cristais, centelhas, fragmentos |
+| Desafio Infinito | rodada semanal, etapas crescentes, vida e **exaustão** passam entre etapas, 1 restauração/dia, condição do ciclo (etapas/sobrevivência/dano/derrotados), marcos, recorde da rodada e histórico | Materiais avançados; moldura e título por recorde |
+| Caminho dos Guardiões | 14 etapas, 8 personagens de teste por etapa (inclui não obtidos), nível/estrelas/equipamento padronizados, nunca entram na coleção | Diamantes, bilhetes, baús |
+| Caçada aos Titãs | titã rotativo por dia (4: regenera, fúria, invoca crias, alterna resistência), 4/dia, 12 turnos do titã, pontos = dano, 7 faixas, recorde por titã, caçada rápida pelo recorde | Diamantes, cartas sem Primevas, centelhas, fragmentos |
+
+### Integrações (seção 16)
+- **Armadura exclusiva** (Hades, aba nova na tela do herói): 6 peças; forjar → nível (teto 10 + 10 por despertar) → refino (+5) → aprimoramento (+10) → despertar (3). Bônus entra no cálculo central de atributos. Requisito **provisório Nv 30** (antes Nv 40 "em breve"; baixado para poder testar).
+- Habilidade especial Nv 1–10 com essência (+3% de potência por nível); pergaminho = +1 nível sem dracmas; Pedra de Afiar = +1 em equipamento; Selo Arcano = +1 nível de carta; romper limite a partir do teto 50 pede Cristal de Ascensão.
+- "Onde obter": material insuficiente (romper limite, armadura, habilidade, carta, equipamento) abre a lista de atividades com botão "Ir" direto à categoria certa; inventário mostra os materiais com ícone e uso.
+- Missão diária variável "Concluir 2 atividades"; 5 conquistas novas (3 molduras, 4 títulos); estatísticas do perfil; ponto de aviso no lobby; atalhos na História.
+
+### Arte (GPT-6.2-Astra) e animação
+- 10 artes de cena (uma por atividade), usadas no palco da Central (movimento lento de câmera + dissolução ao trocar), na apresentação de cada modo e como **cenário da batalha** da atividade.
+- Hidra (chefe pintado) e ícones pintados de Lingote, Brasa, Refino, Pó Estelar e Centelha.
+- **Inimigos pintados agora também no combate por turnos** (História, AFK, atividades): Espartoi, Harpia, Hoplita, Ciclope, Minotauro, Górgona, Hidra, com a mesma malha animada do Hades; titãs em escala colossal.
+- Limite de uso do plano ChatGPT atingido no meio do lote: **faltam** os ícones de Cristal, Pedra de Afiar, Selo Arcano e Baú de Materiais (usam emoji) e a pose de ataque da Hidra (usa a parada). Correção no `tools/astra.ps1`: resposta vazia não pega mais a imagem de outro pedido (isso gerou 3 arquivos duplicados, já apagados).
+
+### Taxa de quadros (até 120 fps e além)
+- `desempenho.js`: mede a taxa da tela (60/90/120/144/165/240 Hz); Configurações → Taxa de quadros: Automática (segue a tela), 120, 60 ou 30; medidor de FPS opcional.
+- Todos os laços (personagens 2D, Escadaria, Percurso 3D, visualizador) usam o mesmo limitador; a resolução dinâmica mira o alvo escolhido. Numa tela de 60 Hz o máximo continua 60 (limite físico).
+
+### Testes: 100/100 (16 novos)
+Desbloqueio (nível, fase, capítulo, sistema), Central 5 + 5 e apresentação, dificuldades e consumo só na vitória, reinício diário/semanal e relógio voltado, bilhete único e coletas sem duplicar, conclusão rápida (antes da vitória, consumo, teto), batalha real com seis (ondas e tempo dos Titãs), Torre (permanente, exploração e teto), Infinito (recordes, exaustos, rodada nova), Guardiões temporários e padronizados, sem Primevas, materiais universais e armadura, inventário/missões/conquistas/perfil/"onde obter", persistência e save antigo, modificadores e mecânicas, limitador de fps.
+
+### Provisórios e pendências
+- Todos os números de `js/config/atividades.js` (requisitos, tentativas, níveis, recompensas, chances, marcos, durações) são **parâmetros de teste**; `CONFIG.dev.atividadesAbertas` abre as dez para teste (desligar antes de lançar).
+- Critérios do Desafio Infinito, ranking (Torre, Infinito, Titãs) e tentativas adicionais pagas: **aguardam aprovação** (nada pago foi implementado).
+- **Dependem de servidor antes do lançamento**: reinícios e relógio (adiantar a hora só se resolve no servidor), tentativas, sorteios (cartas, equipamentos, baús), recompensas e marcos, recordes/ranking, tempo das missões e da exploração, validação dos personagens de teste.
+- Visual dos modos é provisório (arte de cena + interface); chefes próprios por modo e efeitos dedicados ficam para depois. 60/120 fps ainda precisam ser medidos em aparelho real (o Chrome de teste não tem GPU).

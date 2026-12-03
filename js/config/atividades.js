@@ -1,0 +1,255 @@
+/* =========================================================
+   ATUALIZAÇÃO 0.10 — CENTRAL DE ATIVIDADES (configuração central)
+   Tudo o que define as dez atividades fica aqui: identificadores, requisitos,
+   tentativas, reinícios, dificuldades, inimigos, modificadores, tabelas de
+   recompensa e probabilidades. TODOS os números são PROVISÓRIOS (parâmetros de
+   teste para balanceamento), exceto o que vem marcado [v0.9]/[v0.10].
+   Regras fixas preservadas:
+   - [v0.9] Provação de Equipe: 3 desafios por dia e NUNCA cartas Primevas.
+   - [v0.10] Materiais de armadura são universais (nenhum por personagem/elemento).
+   - [v0.7] Equipamento vai até Primevo; Primevo nunca é garantido.
+   ========================================================= */
+
+/* ---------- materiais universais ----------
+   Reaproveita o que já existia (minério, pergaminho, essência, baús, bilhetes,
+   fragmentos) e cria só o necessário para a armadura exclusiva e os atalhos de
+   evolução. "img" = ícone pintado (assets/gerados/icones); "ic" = reserva em emoji. */
+const MATERIAIS = {
+  minerio:   {n:'Minério de bronze', ic:'🪨', uso:'Romper o limite de nível dos personagens.'},
+  cristal:   {n:'Cristal de Ascensão', ic:'🔷', img:'icones/cristal', uso:'Romper o limite de nível a partir do Nv 50 (junto com o minério).'},
+  pergaminho:{n:'Pergaminho de XP', ic:'📜', uso:'Sobe 1 nível de um personagem sem gastar dracmas (respeita o limite).'},
+  essencia:  {n:'Essência elemental', ic:'✨', uso:'Evolui o nível da habilidade especial (aba Estrelas e evolução).'},
+  lingote:   {n:'Lingote Divino', ic:'🟨', img:'icones/lingote', uso:'Forjar as peças da armadura exclusiva e despertá-las.'},
+  brasa:     {n:'Brasa Eterna', ic:'🔥', img:'icones/brasa', uso:'Subir o nível das peças da armadura exclusiva.'},
+  refino:    {n:'Pedra de Refino', ic:'💠', img:'icones/refino', uso:'Refinar as peças da armadura exclusiva.'},
+  estelar:   {n:'Pó Estelar', ic:'🌟', img:'icones/estelar', uso:'Aprimorar as peças da armadura exclusiva.'},
+  centelha:  {n:'Centelha do Despertar', ic:'💫', img:'icones/centelha', uso:'Despertar as peças da armadura exclusiva (sobe o nível máximo).'},
+  afiar:     {n:'Pedra de Afiar', ic:'🪓', img:'icones/afiar', uso:'Aprimora +1 um equipamento convencional sem gastar dracmas.'},
+  selo:      {n:'Selo Arcano', ic:'🔯', img:'icones/selo', uso:'Sobe 1 nível de uma carta sem gastar dracmas.'},
+  bauMat:    {n:'Baú de Materiais', ic:'🧰', img:'icones/baumat', uso:'Abra no inventário: materiais variados de evolução.'},
+};
+/* conteúdo do Baú de Materiais (3 sorteios) */
+const BAU_MATERIAIS = {sorteios:3, tabela:[['estelar', 4, 30], ['refino', 3, 22], ['brasa', 4, 22], ['cristal', 1, 10], ['centelha', 1, 8], ['essencia', 3, 8]]};
+
+/* ---------- armadura exclusiva (sistema de seis peças; piloto: Hades) ----------
+   Materiais universais [v0.10]. Nenhuma placa nova: são as seis peças já previstas. */
+const ARMADURA_EXCLUSIVA = {
+  personagens:{hades:{n:'Regalia do Último Eclipse'}},
+  pecas:[
+    {id:'elmo', n:'Coroa', at:{hp:.03}},
+    {id:'peitoral', n:'Peitoral', at:{def:.04, hp:.015}},
+    {id:'ombreiras', n:'Ombreiras', at:{def:.03, atk:.01}},
+    {id:'manoplas', n:'Manoplas', at:{atk:.035}},
+    {id:'cinturao', n:'Cinturão', at:{hp:.02, crit:.01}},
+    {id:'grevas', n:'Grevas', at:{spd:.02, def:.015}},
+  ],
+  forjar:{lingote:8, gold:5000},
+  nivel:{base:10, porDespertar:10, custo:nv => ({brasa:1 + Math.ceil(nv / 2), gold:600 * nv})},
+  refino:{max:5, custo:r => ({refino:2 * (r + 1), gold:1500 * (r + 1)})},
+  aprimoramento:{max:10, custo:a => ({estelar:a + 2, gold:800 * (a + 1)})},
+  despertar:{max:3, custo:d => ({centelha:3 * (d + 1), lingote:4 + 2 * d})},
+  /* bônus de cada peça = atributo-base × (1 + 0,12/nível) × (1 + 0,08/refino) × (1 + 0,03/aprimoramento) × (1 + 0,15/despertar) */
+  porNivel:.12, porRefino:.08, porAprimoramento:.03, porDespertar:.15,
+};
+/* evolução da habilidade especial (consome essência elemental) */
+const HABILIDADE_NIVEL = {max:10, porNivel:.03, custo:nv => ({essencia:2 + nv * 2, gold:1000 * nv})};
+/* romper limite a partir do teto 50 exige também cristais */
+const CRISTAL_ROMPER = cap => cap >= 50 ? Math.floor((cap - 40) / 10) : 0;
+
+/* ---------- modificadores (Fendas Dimensionais e eventos futuros) ---------- */
+const MODIFICADORES = {
+  resistFisica:{n:'Pele de pedra', d:'Inimigos recebem 35% menos dano físico (corpo a corpo e flechas).', mod:{resistFis:.35}},
+  resistMagica:{n:'Véu arcano', d:'Inimigos recebem 35% menos dano mágico (magos e curandeiros).', mod:{resistMag:.35}},
+  curaReduzida:{n:'Ferida aberta', d:'Toda cura recebida pelos heróis cai 50%.', mod:{cura:.5}},
+  furiaInimiga:{n:'Fúria do abismo', d:'Inimigos causam 15% mais dano.', mod:{atkInimigo:1.15}},
+  danoElemental:{n:'Maré elemental', d:el => `Heróis de ${ELEM[el].n} causam 40% mais dano.`, elemental:true},
+  bencaoClasse:{n:'Bênção da vocação', d:cls => `Heróis ${CLASSES[cls]} recebem +25% de ataque e vida.`, classe:true},
+};
+
+/* ---------- a Central ---------- */
+const ATIV = {
+  ordem:{esq:['equipe', 'forja', 'ascensao', 'torre', 'defesa'], dir:['ruinas', 'fendas', 'infinito', 'guardioes', 'titas']},
+  /* requisitos: nivel = nível da conta; fase = fase do capítulo 1; capitulo = capítulos concluídos;
+     sistema = algum personagem com o sistema liberado (ex.: cartas). Todos provisórios. */
+  modos:{
+    equipe:{n:'Provação de Equipe', sub:'Cartas', cor:'#e8a64a', arte:'atividades/equipe', reset:'diario', req:{nivel:5, sistema:'cartas'},
+      foco:'Principal fonte gratuita de cartas (nunca Primevas).', recursos:['cartas', 'selo', 'gold'],
+      intro:'Na arena da montanha, a equipe enfrenta monstros elementais. Cada vitória rende um pacote de cartas — quanto maior a dificuldade conquistada, melhores as chances.',
+      regras:['Equipe de seis personagens, batalha por turnos.', '3 desafios gratuitos por dia [v0.9]; a tentativa só é consumida na vitória.', 'Dificuldades liberadas em sequência; conclusão rápida nas já vencidas.', 'Cartas Primevas nunca saem neste modo [v0.9] — só no Gacha de Cartas e na loja de pontos.']},
+    forja:{n:'Templos da Forja', sub:'Armadura exclusiva', cor:'#ff8a3a', arte:'atividades/forja', reset:'diario', req:{nivel:10},
+      foco:'Materiais universais da armadura exclusiva.', recursos:['lingote', 'brasa', 'refino', 'estelar', 'centelha'],
+      intro:'Sob a montanha, três templos guardam a forja dos deuses. Cada fase vencida rende os metais e as centelhas que alimentam as seis peças da armadura exclusiva.',
+      regras:['Três linhas: Forja, Refinamento e Despertar.', 'A 1ª vitória de cada fase não consome tentativa e dá recompensa dobrada.', 'Repetir fases já vencidas (batalha ou conclusão rápida) consome 1 das 3 tentativas diárias da linha.', 'Materiais universais [v0.10]: servem para qualquer personagem com armadura exclusiva.']},
+    ascensao:{n:'Provações de Ascensão', sub:'Evolução', cor:'#7fd3ff', arte:'atividades/ascensao', reset:'diario', req:{nivel:5},
+      foco:'Materiais de limite, ascensão, experiência e habilidade.', recursos:['minerio', 'cristal', 'pergaminho', 'essencia', 'gold'],
+      intro:'Os guardiões elementais testam quem deseja romper seus limites. Escolha o santuário do material que precisa: as recompensas são mostradas antes da luta.',
+      regras:['Escolha a categoria e a dificuldade; a recompensa aparece antes.', '5 tentativas gratuitas por dia, compartilhadas; consumidas só na vitória.', 'Dificuldades liberadas em sequência em cada categoria.', 'Nunca exige recurso premium.']},
+    torre:{n:'Torre do Abismo', sub:'Progressão permanente', cor:'#66d6c2', arte:'atividades/torre', reset:'nenhum', req:{nivel:8},
+      foco:'Dracmas, experiência e progressão permanente.', recursos:['gold', 'pergaminho', 'essencia', 'gems', 'bilhetePers'],
+      intro:'Uma torre sem fim ergue-se do abismo. O andar conquistado nunca se perde, e os espectros dos andares vencidos trabalham para você enquanto estiver fora.',
+      regras:['Cada andar é uma batalha; vencer libera o próximo (sem limite diário).', 'Chefe a cada 10 andares; marcos a cada 5 andares (diamantes e bilhetes nos maiores).', 'Exploração automática acumula recompensas conforme o maior andar (até 12 h).', 'Exploração rápida gratuita 1×/dia: 2 h de exploração na hora.', 'O progresso nunca reinicia.']},
+    defesa:{n:'Defesa do Reino', sub:'Ondas', cor:'#f0c060', arte:'atividades/defesa', reset:'diario', req:{nivel:12},
+      foco:'Armaduras e desenvolvimento contínuo.', recursos:['lingote', 'refino', 'estelar', 'centelha', 'minerio', 'gold'],
+      intro:'A cidadela da Ágora está sob cerco. Segure as muralhas onda após onda: comuns, elites e chefes. Quanto mais longe, maior o espólio.',
+      regras:['Equipe de seis contra ondas crescentes; a vida passa de uma onda para a outra (cura leve entre ondas).', 'Elite a cada 3 ondas, chefe a cada 5.', '2 defesas por dia; o recorde fica registrado e cada marco paga uma vez.', 'Defesa rápida: depois de uma defesa real, recebe o equivalente a 80% do recorde.', 'Missões de defesa: envie personagens para tarefas com tempo; eles continuam livres nos outros modos.']},
+    ruinas:{n:'Ruínas Ancestrais', sub:'Equipamentos', cor:'#d8b070', arte:'atividades/ruinas', reset:'semanal', req:{nivel:14, fase:20},
+      foco:'Equipamentos convencionais e seu aprimoramento.', recursos:['equip', 'bau_eq', 'afiar', 'pocao', 'gold'],
+      intro:'Civilizações esquecidas deixaram tesouros sob a areia e as raízes. Três ruínas abrem a cada semana: limpe os grupos de monstros, abra os baús e derrote o guardião.',
+      regras:['3 ruínas por ciclo semanal, cada uma com dificuldade própria.', 'Cada ruína: 3 grupos de monstros, 2 baús e um chefe final.', 'Raridades aprovadas: Comum → Primevo; Primevo é raríssimo e nunca garantido.', 'Exploração rápida: ruína já limpa por completo antes (mesma dificuldade) pode ser coletada de uma vez.']},
+    fendas:{n:'Fendas Dimensionais', sub:'Expedições', cor:'#c48cff', arte:'atividades/fendas', reset:'semanal', req:{nivel:18},
+      foco:'Materiais variados, baús e fragmentos.', recursos:['bauMat', 'cristal', 'centelha', 'fragAleat', 'estelar'],
+      intro:'O tecido do mundo se rasgou. Atravesse as fendas escolhendo caminhos — batalhas, elites, fontes e altares — até o guardião dimensional. Cada ciclo traz novas leis.',
+      regras:['Escolha a dificuldade e, a cada passo, um entre dois caminhos.', 'A vida da equipe passa de uma batalha para a outra.', 'Modificadores do ciclo (semanal) mudam a estratégia.', '2 expedições por dia (consumidas ao entrar).', 'Conclusão rápida nas dificuldades já concluídas.']},
+    infinito:{n:'Desafio Infinito', sub:'Recordes', cor:'#8fb6ff', arte:'atividades/infinito', reset:'semanal', req:{nivel:22, capitulo:1},
+      foco:'Desenvolvimento avançado e recordes.', recursos:['cristal', 'centelha', 'bauMat', 'essencia', 'cosmetico'],
+      intro:'Arenas flutuantes se repetem até o fim do céu. Quem cai fica exausto até o próximo ciclo — use a coleção inteira para ir mais longe.',
+      regras:['Rodada semanal: etapas crescentes; vida e baixas passam de uma etapa para a outra.', 'Personagem derrotado fica exausto até o fim da rodada (troque por outros).', '1 restauração gratuita por dia (recupera a vida, não revive).', 'Condição do ciclo define a pontuação (etapas, sobrevivência, dano ou derrotados).', 'Recorde da rodada e recorde histórico; molduras e títulos por recordes.', 'Ranking: depende de servidor (preparado, não ativo).']},
+    guardioes:{n:'Caminho dos Guardiões', sub:'Personagens de teste', cor:'#ffd27a', arte:'atividades/guardioes', reset:'nenhum', req:{nivel:15},
+      foco:'Diamantes, bilhetes e experimentação.', recursos:['gems', 'bilhetePers', 'bilheteCarta', 'bau_rec', 'gold'],
+      intro:'Catorze santuários sobem a montanha. Cada guardião oferece heróis de teste — inclusive os que você ainda não tem — com nível, estrelas e equipamento iguais para todos.',
+      regras:['14 etapas em sequência (quantidade configurável).', 'Só personagens de teste, com nível/estrelas/equipamento fixos da etapa: investimento não decide sozinho.', 'Personagens de teste nunca entram na coleção.', 'Recompensa na 1ª conclusão de cada etapa; tentativas livres.']},
+    titas:{n:'Caçada aos Titãs', sub:'Chefes colossais', cor:'#ff6a5a', arte:'atividades/titas', reset:'diario', req:{nivel:20, capitulo:1},
+      foco:'Recompensas especiais de chefes.', recursos:['gems', 'cartas', 'centelha', 'fragAleat', 'bau_rec'],
+      intro:'Titãs despertam um a cada dia. Não é preciso derrubá-los: cada golpe vale pontos, e cada titã exige uma estratégia diferente.',
+      regras:['Chefe rotativo por dia, com mecânica própria.', '4 tentativas por dia; a luta dura 12 turnos do titã.', 'Pontuação = dano causado (×1,5 se derrubar o titã); recompensa por faixa.', 'Caçada rápida usa o seu recorde contra esse titã (nunca acima dele).', 'Pacotes de cartas sem Primevas.']},
+  },
+
+  /* ---------- parâmetros por modo (provisórios) ---------- */
+  equipe:{
+    /* dificuldades: as 3 primeiras são as estágios da v0.9 (ECO.provacao.estagios); seguem as novas.
+       pesos melhoram com a dificuldade; Primevo é sempre 0 [v0.9]. */
+    extras:[{n:'Ninho da Quimera', stage:6, cap:2}, {n:'Bastião dos Gigantes', stage:16, cap:2}, {n:'Trono das Tempestades', stage:26, cap:2}],
+    cartas:[2, 3, 4, 4, 5, 5],
+    pesos:[
+      {comum:45, incomum:30, raro:16, epico:7, lendario:2, primevo:0},
+      {comum:38, incomum:31, raro:19, epico:9, lendario:3, primevo:0},
+      {comum:30, incomum:31, raro:23, epico:12, lendario:4, primevo:0},
+      {comum:24, incomum:30, raro:25, epico:15, lendario:6, primevo:0},
+      {comum:18, incomum:28, raro:28, epico:18, lendario:8, primevo:0},
+      {comum:12, incomum:26, raro:30, epico:21, lendario:11, primevo:0},
+    ],
+    extra:i => ({selo:1 + i, gold:1500 + 900 * i}),
+  },
+  forja:{
+    linhas:[
+      {id:'forja', n:'Templo da Forja', mats:{lingote:3, brasa:3}, pool:['hoplita', 'satiro', 'esqueleto'], el:'fogo'},
+      {id:'refino', n:'Templo do Refinamento', mats:{refino:3, estelar:3}, pool:['sacerdote', 'hoplita', 'harpia'], el:'gelo'},
+      {id:'despertar', n:'Templo do Despertar', mats:{centelha:1, lingote:2}, pool:['lamina', 'sacerdote', 'esqueleto'], el:'luz'},
+    ],
+    fases:30, chefeACada:5, tentativasPorLinha:3,
+    nivel:(f, li) => 8 + f * 2.6 + li * 3,
+    qtd:f => 1 + Math.floor(f / 6),          /* multiplicador dos materiais por fase */
+    gold:f => 1200 + f * 180,
+  },
+  ascensao:{
+    categorias:[
+      {id:'limite', n:'Santuário do Limite', mat:'minerio', base:8, inc:4, el:'terra', pool:['hoplita', 'satiro'], chefe:'ciclope'},
+      {id:'ascensao', n:'Cripta dos Cristais', mat:'cristal', base:1, inc:.5, el:'gelo', pool:['sacerdote', 'lamina'], chefe:'gorgona'},
+      {id:'experiencia', n:'Biblioteca da Memória', mat:'pergaminho', base:2, inc:1, el:'luz', pool:['sacerdote', 'harpia'], chefe:'minotauro'},
+      {id:'habilidade', n:'Círculo Arcano', mat:'essencia', base:3, inc:1.5, el:'sombra', pool:['lamina', 'esqueleto'], chefe:'gorgona'},
+      {id:'tesouro', n:'Cofre das Profundezas', mat:'gold', base:6000, inc:3500, el:'metal', pool:['hoplita', 'esqueleto'], chefe:'minotauro'},
+    ],
+    dificuldades:10, tentativas:5,
+    nivel:d => 6 + d * 7,
+  },
+  torre:{
+    andares:120, chefeACada:10, marcoACada:5,
+    nivel:a => 4 + a * 1.55,
+    marco:a => { const rw = {gold:2000 + a * 300, mats:{essencia:1 + Math.floor(a / 10)}};
+      if (a % 10 === 0) rw.gems = 40 + a;                 /* diamantes em marcos especiais */
+      if (a % 25 === 0) rw.bilhetePers = 1;               /* bilhetes em marcos importantes */
+      if (a % 20 === 0) rw.bilheteCarta = 1;
+      return rw; },
+    explorar:{capHoras:12, rapidaHoras:2,
+      porHora:m => ({gold:250 + m * 45, xp:6 + Math.floor(m / 3), pergaminho:.08 + m * .004, essencia:.1 + m * .004, brasa:m >= 10 ? .05 + m * .002 : 0})},
+  },
+  defesa:{
+    tentativas:2, maxOndas:30, cura:.15, eliteACada:3, chefeACada:5,
+    nivel:o => 8 + o * 2.4,
+    porOnda:o => ({gold:500 + o * 120, mats:{lingote:o >= 2 ? .6 + o * .08 : 0, refino:.5 + o * .07, estelar:.6 + o * .08, centelha:o >= 8 ? .12 + o * .02 : 0, minerio:.8}}),
+    marcos:[{o:5, rw:{gems:30, mats:{lingote:4}}}, {o:10, rw:{gems:50, mats:{centelha:2}}}, {o:15, rw:{gems:80, mats:{refino:8}}}, {o:20, rw:{gems:120, bau_rec:1}}, {o:25, rw:{gems:150, mats:{centelha:4}}}, {o:30, rw:{gems:200, bilhetePers:1}}],
+    rapida:.8,
+    missoes:{slots:3, ofertas:4, modelos:[
+      {n:'Patrulhar a muralha norte', h:1, req:{n:2}, rw:{gold:2500, mats:{refino:2}}},
+      {n:'Escoltar a caravana de bronze', h:2, req:{n:3, cls:'tanque'}, rw:{gold:4000, mats:{lingote:3}}},
+      {n:'Reconhecer as trilhas da serra', h:2, req:{n:2, cls:'arqueiro'}, rw:{gold:3500, mats:{estelar:4}}},
+      {n:'Vigiar o farol do porto', h:4, req:{n:3}, rw:{gold:6000, mats:{brasa:4, estelar:3}}},
+      {n:'Expulsar saqueadores do vale', h:4, req:{n:4, cls:'guerreiro'}, rw:{gold:7000, mats:{lingote:4, refino:3}}},
+      {n:'Selar a fenda do templo', h:8, req:{n:4, cls:'mago'}, rw:{gold:10000, mats:{centelha:2, estelar:5}}},
+      {n:'Socorrer a vila sitiada', h:8, req:{n:5, cls:'curandeiro'}, rw:{gold:12000, mats:{lingote:5, refino:5}}},
+    ]},
+  },
+  ruinas:{
+    porCiclo:3,
+    modelos:[
+      {id:'dunas', n:'Cidade Soterrada das Dunas', pool:['satiro', 'esqueleto', 'hoplita'], chefe:'ciclope', el:'terra'},
+      {id:'bosque', n:'Templo Engolido pelo Bosque', pool:['harpia', 'satiro', 'lamina'], chefe:'gorgona', el:'natureza'},
+      {id:'cripta', n:'Necrópole dos Reis Antigos', pool:['esqueleto', 'sacerdote', 'lamina'], chefe:'minotauro', el:'sombra'},
+      {id:'porto', n:'Porto Afundado de Atlântida', pool:['sacerdote', 'harpia', 'hoplita'], chefe:'hidra', el:'agua'},
+      {id:'forte', n:'Fortaleza dos Titãs Caídos', pool:['hoplita', 'esqueleto', 'satiro'], chefe:'minotauro', el:'metal'},
+      {id:'observatorio', n:'Observatório das Estrelas Mortas', pool:['sacerdote', 'lamina', 'harpia'], chefe:'gorgona', el:'luz'},
+    ],
+    dificuldades:[
+      {n:'Normal', nivel:14, mult:1, pesosEquip:[30, 34, 24, 10, 2, 0]},
+      {n:'Difícil', nivel:30, mult:1.15, pesosEquip:[12, 28, 33, 20, 6.8, .2]},
+      {n:'Lendária', nivel:48, mult:1.3, pesosEquip:[0, 14, 34, 34, 17.5, .5]},
+    ],
+    /* nós de cada ruína, em ordem: grupo → baú → grupo → grupo → baú → chefe */
+    nos:['grupo', 'bau', 'grupo', 'grupo', 'bau', 'chefe'],
+    bau:d => ({gold:3000 + d * 3000, mats:{afiar:2 + d * 2}, pocao:2, bau_eq:d >= 1 ? 1 : 0}),
+    grupo:d => ({gold:2000 + d * 2000, mats:{afiar:1 + d}, equip:1}),
+    chefe:d => ({gold:6000 + d * 5000, mats:{afiar:3 + d * 2}, equip:2 + d, bau_eq:1}),
+  },
+  fendas:{
+    tentativas:2, camadas:4, modsPorCiclo:2,
+    dificuldades:[{n:'I', nivel:18}, {n:'II', nivel:30}, {n:'III', nivel:42}, {n:'IV', nivel:56}, {n:'V', nivel:72}],
+    pool:['sacerdote', 'lamina', 'harpia', 'esqueleto', 'hoplita'], chefes:['gorgona', 'hidra', 'minotauro'],
+    eventos:[
+      {id:'fonte', n:'Fonte da Restauração', d:'A equipe recupera 35% da vida.'},
+      {id:'altar', n:'Altar Esquecido', d:'+12% de ataque até o fim da expedição.'},
+      {id:'tesouro', n:'Relicário Flutuante', d:'Um baú de materiais extra no final.'},
+    ],
+    conclusao:d => ({bauMat:1 + d, mats:{cristal:1 + d, centelha:d >= 2 ? d - 1 : 0, estelar:4 + d * 2}, fragAleat:d >= 1 ? 1 : 0, xp:40 + d * 20, gold:5000 + d * 4000}),
+  },
+  infinito:{
+    condicoes:[
+      {id:'etapas', n:'Etapas concluídas', d:'Pontua cada etapa vencida.'},
+      {id:'sobrevivencia', n:'Sobrevivência', d:'Pontua etapas vencidas sem baixas (vale 2) e com baixas (vale 1).'},
+      {id:'dano', n:'Dano causado', d:'Pontua o dano total causado na rodada (1 ponto a cada 10 mil).'},
+      {id:'derrotados', n:'Inimigos derrotados', d:'Pontua cada inimigo derrotado.'},
+    ],
+    nivel:e => 16 + e * 2.2,
+    porEtapa:e => ({gold:800 + e * 150, mats:{estelar:e % 2 ? 1 : 0, cristal:e % 5 === 0 ? 1 : 0, centelha:e % 10 === 0 ? 1 : 0}}),
+    marcos:[{p:5, rw:{mats:{cristal:2, estelar:5}}}, {p:10, rw:{bauMat:1, mats:{centelha:1}}}, {p:20, rw:{bauMat:2, mats:{cristal:3}}}, {p:30, rw:{bauMat:2, mats:{centelha:3}, gems:100}}, {p:45, rw:{bauMat:3, bau_rec:1, gems:150}}],
+    recordeCosmetico:30,   /* recorde histórico de etapas que libera moldura e título */
+  },
+  guardioes:{
+    etapas:14, poolTamanho:8, estrelas:3,
+    nivel:e => 18 + e * 5,
+    /* equipamento temporário padrão (igual para todos): bônus fixos por etapa */
+    equipamento:e => ({atk:40 + e * 8, hp:400 + e * 70, def:15 + e * 3}),
+    guardiao:['ciclope', 'minotauro', 'gorgona', 'hidra'],
+    recompensa:e => { const rw = {gems:40 + e * 10, gold:3000 + e * 1500, xp:30 + e * 5};
+      if (e % 7 === 0) rw.bilhetePers = 1; if (e % 4 === 0) rw.bilheteCarta = 1; if (e % 3 === 0) rw.bau_rec = 1; return rw; },
+  },
+  titas:{
+    tentativas:4, turnosChefe:12,
+    chefes:[
+      {id:'colosso', key:'ciclope', n:'Colosso de Pedra', mec:'regen', d:'Muito resistente e regenera 3% por turno: exige dano contínuo (queimadura, veneno, ataques em área).'},
+      {id:'furia', key:'minotauro', n:'Fúria do Labirinto', mec:'furia', d:'Ataques devastadores e fúria abaixo de 50%: exige tanques e curandeiros.'},
+      {id:'serpentes', key:'gorgona', n:'Rainha das Serpentes', mec:'invocar', d:'Invoca crias a cada 3 turnos: exige dano em área.'},
+      {id:'mares', key:'hidra', n:'Hidra das Marés', mec:'alternar', d:'Muda de elemento resistido a cada turno: exige uma equipe variada.'},
+    ],
+    hpMult:28,
+    faixas:[ /* fração da vida do titã em dano */
+      {f:0, n:'Participação', rw:{gold:3000, mats:{centelha:1}}},
+      {f:.05, n:'Bronze', rw:{gems:20, gold:5000, mats:{centelha:1}}},
+      {f:.15, n:'Prata', rw:{gems:35, cartas:2, mats:{centelha:2}}},
+      {f:.3, n:'Ouro', rw:{gems:50, cartas:3, mats:{centelha:2, cristal:1}}},
+      {f:.5, n:'Platina', rw:{gems:70, cartas:3, fragAleat:1, mats:{centelha:3, cristal:1}}},
+      {f:.75, n:'Divina', rw:{gems:90, cartas:4, fragAleat:1, bau_rec:1, mats:{centelha:3, cristal:2}}},
+      {f:1, n:'Titânica', rw:{gems:120, cartas:5, fragAleat:2, bau_rec:1, mats:{centelha:4, cristal:2}}},
+    ],
+    pesosCartas:{comum:22, incomum:30, raro:28, epico:14, lendario:6, primevo:0},  /* nunca Primevas */
+  },
+};

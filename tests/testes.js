@@ -356,6 +356,123 @@
     eq(ganharPersonagem('hades'), 'copia', 'personagem real deveria virar cópia');
     removerDesbloqueioTeste(S); ok(S.owned.zeus && !S.owned.poseidon, 'remoção errada'); eq(Object.keys(S.owned).length, reais + 1); });
 
+  /* ---------- v0.10: Central de Atividades ---------- */
+  const semDev = fn => { const d = CONFIG.dev.atividadesAbertas; CONFIG.dev.atividadesAbertas = false; try { return fn(); } finally { CONFIG.dev.atividadesAbertas = d; } };
+  const freshA = () => { fresh(); S.relogio = {ult:0}; S.atividades = null; prepararAtividades(S); window.__tempoSim = DIA0; };
+  const forte = () => { Object.keys(S.owned).forEach(c => { S.owned[c].lvl = 90; S.owned[c].capOpen = 90; }); };
+  const resV = (o = {}) => Object.assign({win:true, hp:1, deaths:0, conds:[true, true, true], stars:3, actions:10, stats:{dealt:5000, taken:100, specials:1}, hpFinal:{}, mortos:[], ondas:0, derrotados:4, danoChefe:0, fracChefe:0}, o);
+  const fim = () => { window.__tempoSim = null; };
+  test('Atividades: desbloqueio progressivo por nível, capítulo, fase e sistema (dev desligado)', () => semDev(() => { freshA(); try {
+    ['equipe', 'ascensao', 'torre', 'forja', 'defesa'].forEach(id => ok(atividadeLiberada(id), id + ' deveria abrir no Nv 12'));
+    ['ruinas', 'fendas', 'guardioes', 'titas', 'infinito'].forEach(id => ok(!atividadeLiberada(id), id + ' não deveria abrir no Nv 12'));
+    ok(faltasAtividade('titas').some(f => f.includes('Capítulo')), 'Titãs deveria exigir o capítulo');
+    Object.values(S.owned).forEach(o => o.lvl = 5); ok(!atividadeLiberada('equipe'), 'Provação sem cartas liberadas');
+    S.plevel = 30; S.chapter = 3; Object.values(S.owned).forEach(o => o.lvl = 25); Object.keys(ATIV.modos).forEach(id => ok(atividadeLiberada(id), id));
+    ok(!conclusaoRapida('torre').ok); } finally { fim(); } }));
+  test('Atividades: Central com 5 + 5 modos, troca de modo e apresentação que pode ser pulada', () => { freshA(); try {
+    eq(ATIV.ordem.esq.length + ATIV.ordem.dir.length, 10); eq(new Set([...ATIV.ordem.esq, ...ATIV.ordem.dir]).size, 10);
+    openScreen('atividades'); eq(document.querySelectorAll('#atEsq .at-bt').length, 5); eq(document.querySelectorAll('#atDir .at-bt').length, 5);
+    [...ATIV.ordem.esq, ...ATIV.ordem.dir].forEach(id => { atSel = id; render_atividades(); eq($('atNome').textContent, ATIV.modos[id].n); ok($('atPalco').innerHTML.length > 100, id + ' sem conteúdo'); fecharIntro(id); });
+    atSel = 'torre'; S.atividades.intro.torre = 0; render_atividades(); ok($('atIntro').classList.contains('on'), 'apresentação não abriu');
+    fecharIntro('torre'); render_atividades(); ok(!$('atIntro').classList.contains('on'), 'apresentação vista voltou'); closeScreens(); } finally { fim(); } });
+  test('Atividades: dificuldades em sequência e tentativas consumidas só na vitória', () => { freshA(); try {
+    ok(!MODOS.equipe.preparar({dif:1}).ok, 'pulou dificuldade'); ok(!MODOS.ascensao.preparar({cat:0, dif:2}).ok); ok(!MODOS.forja.preparar({linha:0, fase:2}).ok);
+    let tok = abrirLuta('ascensao', {cat:0, dif:1}); resolverLuta(tok, resV({win:false})); eq(tentativasRestantes('ascensao'), 5, 'derrota consumiu');
+    const m0 = S.inv.minerio; tok = abrirLuta('ascensao', {cat:0, dif:1}); resolverLuta(tok, resV()); eq(tentativasRestantes('ascensao'), 4); ok(S.inv.minerio > m0, 'sem minério'); eq(ascMax(0), 1);
+    ok(MODOS.ascensao.preparar({cat:0, dif:2}).ok, 'dificuldade 2 não abriu'); } finally { fim(); } });
+  test('Atividades: reinício diário e semanal pelo relógio protegido (voltar a hora não reabre)', () => { freshA(); try {
+    for (let i = 0; i < 5; i++){ const t = abrirLuta('ascensao', {cat:0, dif:1}); resolverLuta(t, resV()); }
+    eq(tentativasRestantes('ascensao'), 0); ok(!MODOS.ascensao.preparar({cat:0, dif:1}).ok, 'aceitou sem tentativas');
+    window.__tempoSim = DIA0 - 6 * 3600e3; eq(tentativasRestantes('ascensao'), 0, 'relógio voltado reabriu');
+    window.__tempoSim = DIA0 + 86400e3; eq(tentativasRestantes('ascensao'), 5, 'não reiniciou no dia seguinte');
+    const r0 = JSON.stringify(ruinasDoCiclo()); ruinasDoCiclo()[0].nos[0] = true;
+    window.__tempoSim = DIA0 + 2 * 86400e3; ok(ruinasDoCiclo()[0].nos[0] || semanaId(diaChave()) !== semanaId(diaChave(DIA0 + 86400e3)), 'semana não deveria reiniciar no meio');
+    window.__tempoSim = DIA0 + 8 * 86400e3; ok(ruinasDoCiclo().every(r => r.nos.every(x => !x)), 'ruínas não reiniciaram na semana nova'); ok(r0.length > 10); } finally { fim(); } });
+  test('Atividades: resultado de batalha só é aplicado uma vez; coletas e marcos não duplicam', () => { freshA(); try {
+    const tok = abrirLuta('forja', {linha:0, fase:1}), l0 = S.inv.lingote; resolverLuta(tok, resV()); const l1 = S.inv.lingote; ok(l1 > l0);
+    ok(resolverLuta(tok, resV()).dup, 'mesmo bilhete pagou de novo'); eq(S.inv.lingote, l1);
+    estadoModo('torre').hist.max = 9; const g0 = S.gems; resolverLuta(abrirLuta('torre', {andar:10}), resV()); const g = S.gems; ok(g > g0, 'marco do andar 10 sem diamantes');
+    estadoModo('torre').hist.max = 9; resolverLuta(abrirLuta('torre', {andar:10}), resV()); eq(S.gems, g, 'marco do andar 10 pagou duas vezes');
+    const e = estadoModo('defesa'); ofertasMissoes(); const mi = e.dd.ofertas[0], m = ATIV.defesa.missoes.modelos[mi];
+    const cids = Object.keys(S.owned).filter(c => !m.req.cls || C(c).cls === m.req.cls).slice(0, 1).concat(Object.keys(S.owned).filter(c => m.req.cls ? C(c).cls !== m.req.cls : true)).filter((c, i, a) => a.indexOf(c) === i).slice(0, m.req.n);
+    const r = enviarMissao(mi, cids); ok(r.ok, r.msg); ok(!coletarMissao(r.id).ok, 'coletou antes do fim');
+    window.__tempoSim = DIA0 + (m.h + 1) * 3600e3; ok(coletarMissao(r.id).ok, 'não coletou no fim'); ok(!coletarMissao(r.id).ok, 'coletou duas vezes');
+    ok(MODOS.defesa.preparar().ok, 'personagens em missão ficaram presos'); } finally { fim(); } });
+  test('Atividades: conclusão rápida só após vitória real, consome tentativa e não passa do conquistado', () => { freshA(); try {
+    ok(!conclusaoRapida('equipe', {dif:0}).ok, 'rápida antes da 1ª vitória'); ok(!conclusaoRapida('forja', {linha:0, fase:1}).ok); ok(!conclusaoRapida('defesa').ok);
+    resolverLuta(abrirLuta('forja', {linha:0, fase:1}), resV()); eq(tentativasRestantes('forja', 'forja'), 3, '1ª vitória consumiu');
+    ok(conclusaoRapida('forja', {linha:0, fase:1}).ok); eq(tentativasRestantes('forja', 'forja'), 2); ok(!conclusaoRapida('forja', {linha:0, fase:2}).ok, 'passou do conquistado');
+    resolverLuta(abrirLuta('defesa', {}), resV({ondas:10})); eq(estadoModo('defesa').hist.recorde, 10);
+    const r = conclusaoRapida('defesa'); ok(r.ok); eq(r.ondas, 8, '80% do recorde'); ok(!conclusaoRapida('defesa').ok, 'passou do limite diário (2)');
+    resolverLuta(abrirLuta('titas', {}), resV({win:false, danoChefe:1000, fracChefe:.2})); const q = conclusaoRapida('titas'); ok(q.ok); eq(q.faixa.n, 'Prata'); } finally { fim(); } });
+  test('Atividades: batalha real com seis personagens (ondas da Defesa e tempo da Caçada)', async () => { freshA(); forte(); try {
+    const b = newBattle(Object.assign(opcoesBatalha('defesa', MODOS.defesa.preparar().cfg), {fast:true})); eq(b.heroes.length, 6, 'equipe de seis');
+    b.ondas.max = 3; await battleLoop(b); ok(b.result.win && b.result.ondas === 3, 'ondas: ' + b.result.ondas);
+    Object.values(S.owned).forEach(o => o.lvl = 40); const r = await lutarAtividadeRapido('titas', {}); ok(r.ok, r.msg);
+    ok(r.res.tempo || r.res.win || r.res.mortos.length === 6, 'caçada sem fim'); ok(r.res.danoChefe > 0); eq(tentativasRestantes('titas'), 3); ok(r.faixa, 'sem faixa');
+    const r2 = await lutarAtividadeRapido('equipe', {dif:0}); ok(r2.ok && r2.cartas.length === ATIV.equipe.cartas[0], 'Provação sem pacote'); } finally { fim(); } });
+  test('Atividades: Torre com progresso permanente, só o próximo andar e exploração automática', () => { freshA(); try {
+    ok(!MODOS.torre.preparar({andar:2}).ok, 'pulou andar'); resolverLuta(abrirLuta('torre', {andar:1}), resV()); eq(torreMax(), 1);
+    window.__tempoSim = DIA0 + 30 * 86400e3; eq(torreMax(), 1, 'torre reiniciou');
+    estadoModo('torre').hist.expDesde = DIA0 + 30 * 86400e3 - 48 * 3600e3; eq(Math.round(exploracaoTorre().horas), 12, 'sem teto de 12 h');
+    const g0 = S.gold; ok(coletarExploracaoTorre().ok); ok(S.gold > g0); ok(!coletarExploracaoTorre().ok, 'coletou de novo sem acumular');
+    ok(exploracaoRapidaTorre().ok); ok(!exploracaoRapidaTorre().ok, 'rápida duas vezes no dia'); } finally { fim(); } });
+  test('Atividades: Desafio Infinito guarda recordes, exaustos e reinicia a rodada sem perder o histórico', () => { freshA(); try {
+    const cid = S.team.find(Boolean);
+    resolverLuta(abrirLuta('infinito', {}), resV({mortos:[cid], hpFinal:{[cid]:0}})); const R = rodadaInfinito();
+    eq(R.etapa, 2); ok(R.exaustos.includes(cid), 'derrotado não ficou exausto'); ok(MODOS.infinito.preparar().cfg.excluir.includes(cid));
+    resolverLuta(abrirLuta('infinito', {}), resV()); eq(estadoModo('infinito').hist.recorde, 2);
+    window.__tempoSim = DIA0 + 8 * 86400e3; eq(rodadaInfinito().etapa, 1, 'rodada não reiniciou'); eq(estadoModo('infinito').hist.recorde, 2, 'recorde histórico perdido');
+    estadoModo('infinito').hist.recorde = ATIV.infinito.recordeCosmetico; ok(conquistasFeitas().includes('infinito30'), 'cosmético do recorde'); ok(liberados('moldura').includes('infinita')); } finally { fim(); } });
+  test('Atividades: personagens de teste dos Guardiões são temporários e padronizados', async () => { freshA(); try {
+    const pool = poolGuardioes(1), novo = pool.find(c => !S.owned[c]) || pool[0]; const antes = Object.keys(S.owned).length;
+    const p = {etapa:1, equipe:pool.slice(0, 6)}, pr = MODOS.guardioes.preparar(p); ok(pr.ok, pr.msg);
+    const b = newBattle(Object.assign(opcoesBatalha('guardioes', pr.cfg), {fast:true})); eq(b.heroes.length, 6);
+    const u = b.heroes.find(x => x.cid === pool[0]); const s1 = statsPadronizados(pool[0], ATIV.guardioes.nivel(1), 3, ATIV.guardioes.equipamento(1));
+    if (S.owned[pool[0]]) S.owned[pool[0]].lvl = 99; eq(MODOS.guardioes.preparar(p).cfg.stats[pool[0]].atk, s1.atk, 'nível do jogador mudou o teste');
+    await battleLoop(b); eq(Object.keys(S.owned).length, antes, 'personagem de teste entrou na coleção'); ok(!S.owned[novo] || antes === Object.keys(S.owned).length);
+    ok(u.maxHp > 0); ok(!MODOS.guardioes.preparar({etapa:3, equipe:pool}).ok, 'pulou etapa'); } finally { fim(); } });
+  test('Atividades: Provação e Caçada nunca dão cartas Primevas', () => { freshA(); try {
+    for (let i = 0; i < difsProvacao().length; i++) for (let k = 0; k < 120; k++) pacoteProvacao(i).forEach(c => ok(CARTA(c.id).r !== 'primevo', 'Primeva na Provação'));
+    eq(ATIV.titas.pesosCartas.primevo, 0); ATIV.equipe.pesos.forEach(p => eq(p.primevo, 0));
+    const n0 = S.cartas.length; for (let k = 0; k < 200; k++) darRecompensas({cartas:3}, 't', {pesosCartas:{comum:1, primevo:1000}});
+    ok(S.cartas.slice(n0).every(c => CARTA(c.id).r !== 'primevo'), 'Primeva escapou do filtro'); } finally { fim(); } });
+  test('Atividades: materiais de armadura universais alimentam a armadura exclusiva (Hades)', () => { freshA(); try {
+    ['lingote', 'brasa', 'refino', 'estelar', 'centelha'].forEach(k => { ok(MATERIAIS[k], k); ok(!('cid' in MATERIAIS[k]) && !('el' in MATERIAIS[k]), k + ' não é universal'); });
+    const usados = new Set(); [ARMADURA_EXCLUSIVA.forjar, ARMADURA_EXCLUSIVA.nivel.custo(1), ARMADURA_EXCLUSIVA.refino.custo(0), ARMADURA_EXCLUSIVA.aprimoramento.custo(0), ARMADURA_EXCLUSIVA.despertar.custo(0)].forEach(c => Object.keys(c).forEach(k => usados.add(k)));
+    usados.forEach(k => ok(k === 'gold' || MATERIAIS[k], 'custo com material não universal: ' + k)); eq(ARMADURA_EXCLUSIVA.pecas.length, 6, 'seis peças');
+    S.owned.hades.lvl = 20; ok(!melhorarPeca('hades', 'elmo', 'forjar').ok, 'forjou antes do requisito');
+    S.owned.hades.lvl = 30; S.inv.lingote = 0; ok(!melhorarPeca('hades', 'elmo', 'forjar').ok, 'forjou sem lingote');
+    S.inv.lingote = 50; S.inv.brasa = 50; S.gold = 1e6; const hp0 = heroStats('hades').hp;
+    ok(melhorarPeca('hades', 'elmo', 'forjar').ok); eq(S.inv.lingote, 50 - ARMADURA_EXCLUSIVA.forjar.lingote); ok(melhorarPeca('hades', 'elmo', 'nivel').ok);
+    ok(heroStats('hades').hp > hp0, 'armadura não somou atributos'); ok(!melhorarPeca('hades', 'elmo', 'forjar').ok, 'forjou duas vezes'); } finally { fim(); } });
+  test('Atividades: recompensas entram no inventário, missões diárias, conquistas, perfil e "onde obter"', () => { freshA(); try {
+    const st0 = S.storage.length; const r = ruinasDoCiclo()[0]; r.nos = [true, true, true, true, true, false];
+    resolverLuta(abrirLuta('ruinas', {r:0, no:5}), resV()); ok(S.storage.length > st0, 'chefe da ruína sem equipamento'); ok(r.nos.every(Boolean));
+    ok((estadoModo('ruinas').hist.limpas || {})[ATIV.ruinas.modelos[r.m].id + ':' + r.d], 'ruína limpa não registrada');
+    ok((S.daily.p.atividade || 0) >= 1, 'missão diária não contou'); estadoModo('torre').hist.max = 25; ok(conquistasFeitas().includes('torre25'));
+    ok(estatisticasConta().some(([n]) => n === 'Torre do Abismo'));
+    const f = fontesMaterial('lingote'); ok(f.ativ.includes('forja') && f.ativ.includes('defesa'), 'onde obter sem a Forja');
+    ondeObter('cristal', 'ascensao'); ok($('mbox').innerHTML.includes('Provações de Ascensão')); closeModal();
+    S.inv.pergaminho = 1; S.owned.kallias.lvl = 10; ok(usarPergaminho('kallias').ok); eq(S.owned.kallias.lvl, 11); ok(!usarPergaminho('kallias').ok);
+    S.inv.bauMat = 1; ok(abrirBauMateriais().ok); ok(!abrirBauMateriais().ok); } finally { fim(); } });
+  test('Atividades: progresso persiste ao recarregar e o save antigo ganha a estrutura nova', () => { freshA(); try {
+    estadoModo('torre').hist.max = 7; estadoModo('defesa').hist.recorde = 4; save(); load();
+    eq(S.atividades.modos.torre.hist.max, 7); eq(estadoModo('defesa').hist.recorde, 4);
+    const velho = defaultState(); delete velho.atividades; delete velho.inv.lingote; prepararAtividades(velho); ok(velho.atividades.modos && velho.inv.lingote === 0); } finally { fim(); } });
+  test('Atividades: modificadores e mecânicas de chefe alteram o combate', () => { freshA(); try {
+    const h = {side:'hero', cls:'guerreiro', elem:'fogo', atk:1000, crit:0, status:[], hab:1}, e = {side:'enemy', def:0, status:[]};
+    const base = withRandom(.5, () => calcDmg(h, e, 1, false, {mods:{}}).d), fis = withRandom(.5, () => calcDmg(h, e, 1, false, {mods:{resistFis:.35}}).d);
+    ok(fis < base * .7, 'resistência física sem efeito'); ok(withRandom(.5, () => calcDmg(h, e, 1, false, {mods:{elemental:'fogo'}}).d) > base * 1.3);
+    const b = {fast:true, mods:{cura:.5}, stats:{}}, u = {side:'hero', alive:true, hp:100, maxHp:1000, status:[]}; healUnit(b, u, 200); eq(u.hp, 200, 'cura reduzida');
+    const t = {side:'enemy', alive:true, boss:true, mec:'alternar', hp:1, maxHp:1, status:[]}; mecanicaChefe({fast:true, enemies:[t]}, t); ok(t.resistEl, 'titã não alternou'); } finally { fim(); } });
+  test('Taxa de quadros: automática segue a tela (até 120+) e o limite pula quadros', () => {
+    const hz = DESEMPENHO.hz, fps = S.settings.fps;
+    try { DESEMPENHO.hz = 120; S.settings.fps = 'auto'; eq(definirAlvoFps(), 120); S.settings.fps = '60'; eq(definirAlvoFps(), 60);
+      const st = {}; let n = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st, t)) n++; ok(n >= 58 && n <= 62, 'limite de 60 em tela de 120: ' + n);
+      S.settings.fps = 'auto'; definirAlvoFps(); const st2 = {}; let m = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st2, t)) m++; ok(m >= 119, 'automático pulou quadros');
+    } finally { DESEMPENHO.hz = hz; S.settings.fps = fps; definirAlvoFps(); } });
+
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

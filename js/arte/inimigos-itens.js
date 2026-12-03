@@ -96,9 +96,11 @@ function cyclopsSVG(el, head){
   return `<svg viewBox="${head ? '36 16 48 48' : '0 0 120 170'}">${p}</svg>`;
 }
 function unitSVG(u, head){
+  if (u.side === 'enemy' && typeof sprite2dInimigo === 'function'){ const k = sprite2dInimigo(u.key); if (k) return head ? sprite2dMiniHTML(k) : `<img class="sp2d-img" src="${ASSETS_IMG[SPRITES_2D[k].poses.idle.k]}" alt="">`; }
   if (head && typeof sprite2dChave === 'function'){ const k = sprite2dChave(u); if (k) return SP2D.rostoHTML(k); }   /* rosto da arte pintada (batalha) */
   if (u.side === 'hero') return heroSVG(C(u.cid), { tier: tier(u.cid), head });
   const e = ENEMIES[u.key];
+  if (!e.art) return heroSVG(e.look, { head });
   switch (e.art){
     case 'esqueleto': return skeletonSVG(e.el, head);
     case 'harpia': return harpySVG(e.el, head);

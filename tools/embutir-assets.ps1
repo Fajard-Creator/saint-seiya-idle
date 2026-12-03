@@ -39,6 +39,11 @@ foreach ($it in $itens) {
 # (o System.Drawing nao grava WebP; PNG com alfa ficaria ~5x maior no arquivo unico).
 $webp = @()
 # sprites recortados (pastas de personagens/inimigos/cenario): todo .png que nao seja "-bruto"
+# v0.10: artes das 10 atividades (cenas largas, direto da imagem gerada) e icones de materiais (recortados)
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\atividades') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'atividades/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\atividades\$($b.Name)"; q = 0.8; w = 1152 } }
+foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\icones') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
+  $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 96 } }
 foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'inimigos2d', 'escadaria') {
   $dir = Join-Path $root "assets\gerados\$pasta"; if (-not (Test-Path $dir)) { continue }
   Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {

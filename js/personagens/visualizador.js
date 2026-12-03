@@ -104,6 +104,7 @@ async function abrirVisualizador3D(cid){
   el.onwheel = e => { e.preventDefault(); camAlvo.dist = Math.max(.45, Math.min(12, camAlvo.dist * (1 + Math.sign(e.deltaY) * .1))); };
   const quadro = now => {
     if (!V3D) return; V3D.raf = requestAnimationFrame(quadro);
+    if (pularQuadro(V3D, now)) return;
     const raw = (now - V3D.ultimo) / 1000; V3D.ultimo = now; const dt = Math.min(raw, .05);
     if (dyn.amostra(raw)){ renderer.setPixelRatio(dyn.pr); tamanho(); }
     V3D.fpsN++; V3D.fpsT += raw; if (V3D.fpsT >= .5){ V3D.fps = Math.round(V3D.fpsN / V3D.fpsT); V3D.fpsN = 0; V3D.fpsT = 0; const f = $('v3dFps'); if (f) f.textContent = V3D.fps + ' fps'; }
