@@ -560,4 +560,8 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
   - **Escadaria:** mapa menor no celular em pé, números em etiquetas e controles recolhidos.
   - **Detalhe do herói:** o "Percurso 3D (protótipo)" virou um link discreto.
   - **Lobby:** o sino e "Eventos" não repetem avisos que já têm bolinha própria. No celular deitado, as missões abrem recolhidas.
+  - **Configurações:** grupos curtos (Geral, Som, Desempenho, Conta), uma linha por opção. As explicações longas viraram dica (title), e os modos de teste e o sistema visual ficam em "Testes e desenvolvimento", recolhido (abre sozinho se o "todos no máximo" estiver ligado).
+  - **Perfil:** números em grade de duas colunas no celular.
+  - **Mercado:** o ícone (64 px numa caixa de 46 px) ficava por cima do nome. Corrigido.
+  - **Equipe:** sem a pílula repetida da formação e sem a legenda de classes em cada coluna no celular.
 - **Testes:** 116/116. Arquivo único: 14,2 MB.

@@ -17,11 +17,11 @@ function render_equipe(){
      return `<button class="fcard ${fm.id === f.id ? 'on' : ''} ${lock ? 'lock' : ''}" onclick="setFormation('${fm.id}')">
        ${formMini(fm)}<div class="fc-info"><b class="serif">${fm.n}</b><span class="ftype t-${fm.tipo === 'Ofensiva' ? 'of' : fm.tipo === 'Defensiva' ? 'de' : 'eq'}">${fm.tipo} · ${fm.rows.tras}-${fm.rows.meio}-${fm.rows.frente}</span><small>${lock ? `🔒 Libera no nível de conta ${fm.lvl}` : fm.desc}</small></div></button>`; }).join('')}</div>
    <div class="team-head">
-     <div class="bonus"><span class="bon">⛨ ${f.n}: ${f.desc}</span>${bonusText(teamBonus(S.team)) || '<span class="bon">Sem bônus elemental: junte 2+ do mesmo elemento</span>'}</div>
+     <div class="bonus">${bonusText(teamBonus(S.team)) || '<span class="bon">Sem bônus elemental: junte 2+ do mesmo elemento</span>'}</div>
      <div class="row"><span class="tpow-inline">⚔ <b>${fmt(power)}</b></span><button class="btn gold" onclick="autoTeam()">⚡ Montagem automática</button><button class="btn" onclick="clearTeam()">Limpar</button></div>
    </div>
    <div class="formation">${col('tras')}${col('meio')}${col('frente')}</div>
-   <div class="bench-head"><b class="serif">Seus heróis</b><small>Toque em um herói para colocar ou tirar da equipe. Ele vai direto para a linha da classe dele.</small>
+   <div class="bench-head"><b class="serif" title="Toque em um herói para colocar ou tirar da equipe. Ele vai direto para a linha da classe dele.">Seus heróis</b>
      <div class="tabs">${['todos', 'frente', 'meio', 'tras'].map(k => `<button class="${benchFilter === k ? 'on' : ''}" onclick="benchFilter='${k}';render_equipe()">${k === 'todos' ? 'Todos' : ROW_NAME[k]}</button>`).join('')}</div></div>
    <div class="bench">${owned.map(id => { const c = C(id), inT = S.team.includes(id);
      return `<button class="bcardh ${inT ? 'in' : ''}" style="--rc:${RAR[c.r].hex};--ec:${ELEM[c.el].c}" onclick="benchTap('${id}')">

@@ -30,28 +30,42 @@ function definirMusica(liga, vol){
   if (vol != null) S.settings.volMus = Math.max(0, Math.min(1, +vol));
   save(); SOM.destravar(); SOM.musica.ligar();
 }
-function render_config(){ $('b-config').innerHTML = `
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Idioma / Language</b><br><small style="color:var(--txt-dim)">Textos do jogo em português ou inglês. Os gritos dos especiais são sempre em inglês.</small><br>${seletorIdiomaHTML()}</div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Efeitos sonoros</b><br><small style="color:var(--txt-dim)">Sons originais gerados pelo próprio jogo (golpes, magias, recompensas, interface).</small><br>
-    <button class="btn ${S.settings.som !== false ? 'gold' : ''}" onclick="definirSom(${S.settings.som === false});render_config()">${S.settings.som !== false ? '🔊 Ligado' : '🔇 Desligado'}</button>
-    <label style="margin-left:10px">Volume <input type="range" min="0" max="1" step=".05" value="${S.settings.vol != null ? S.settings.vol : .45}" onchange="definirSom(null, this.value)"></label></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Música ambiente</b><br><small style="color:var(--txt-dim)">Trilha original gerada pelo jogo (coro grave, tambores de guerra, metais e sopro antigo). Muda com a tela: salão, mistério (Central e Oráculo), combate e ação.</small><br>
-    <button class="btn ${S.settings.musica !== false ? 'gold' : ''}" onclick="definirMusica(${S.settings.musica === false});render_config()">${S.settings.musica !== false ? '🎵 Ligada' : '🔇 Desligada'}</button>
-    <label style="margin-left:10px">Volume <input type="range" min="0" max="1" step=".05" value="${S.settings.volMus != null ? S.settings.volMus : .35}" oninput="definirMusica(null, this.value)"></label></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Vozes dos heróis</b><br><small style="color:var(--txt-dim)">Cada herói tem voz própria e grita o nome do especial. Vozes criadas por um modelo aberto de voz a partir de uma descrição de cada personagem (provisórias).</small><br>
-    <button class="btn ${S.settings.vozes !== false ? 'gold' : ''}" onclick="S.settings.vozes=${S.settings.vozes === false};save();render_config();if(S.settings.vozes!==false){SOM.prepararVozes(['hades']);setTimeout(()=>SOM.falar('hades'),400)}">${S.settings.vozes !== false ? 'Vozes ligadas' : 'Vozes desligadas'}</button></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Taxa de quadros</b><br><small style="color:var(--txt-dim)">Sua tela: <b>${DESEMPENHO.hz} Hz</b>. "Automática" segue a tela (até 120 fps numa tela de 120 Hz, 144 numa de 144 Hz). Acima da taxa da tela não há ganho; numa tela de 60 Hz o máximo é 60. Limitar economiza bateria.</small><br>
-    ${[['auto', `Automática (${Math.min(240, DESEMPENHO.hz)})`], ['120', '120 fps'], ['60', '60 fps'], ['30', '30 fps']].map(([v, n]) => `<button class="btn ${(S.settings.fps || 'auto') === v ? 'gold' : ''}" onclick="S.settings.fps='${v}';definirAlvoFps();save();render_config()">${n}</button>`).join(' ')}
-    <button class="btn ${S.settings.mostrarFps ? 'gold' : ''}" style="margin-left:6px" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${S.settings.mostrarFps ? '📈 FPS visível' : '📈 Mostrar FPS'}</button></div>
-  ${CONFIG.dev.todosDesbloqueados ? `<div class="inv" style="text-align:left;margin-bottom:10px"><b>Modo teste: todos os personagens</b><br><small style="color:var(--txt-dim)">Desbloqueia quem você ainda não tem (marcado como teste, no nível da sua equipe) para ver a arte e jogar. Obter pelo Oráculo torna o personagem seu de verdade.</small><br>
-    <button class="btn ${S.settings.todosTeste !== false ? 'gold' : ''}" onclick="alternarDesbloqueioTeste()">${S.settings.todosTeste !== false ? '🔓 Desbloqueados' : '🔒 Bloqueados'}</button></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Modo teste: todos no máximo</b><br><small style="color:var(--txt-dim)">Todos os heróis no nível ${CONFIG.progressao.nivelMax}, ${ECO.estrelas.teto}★, com todas as habilidades ativas e passivas liberadas. Ao desligar, o progresso real de cada herói volta exatamente como era. Nada é gasto.</small><br>
-    <button class="btn ${S.testeMax ? 'gold' : ''}" onclick="alternarTesteMax()">${S.testeMax ? 'Ligado (heróis no máximo)' : 'Desligado'}</button></div>` : ''}
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Perfil</b><br><small style="color:var(--txt-dim)">Nickname, avatar, moldura, título e estatísticas.</small><br><button class="btn" onclick="openProfile()">Abrir perfil</button></div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>Pré-visualizar evolução do cenário</b><br><small style="color:var(--txt-dim)">O cenário evolui com a História (independente dos personagens). Posições dos seis permanecem fixas. A prévia não altera o seu progresso.</small><br>
-    <button class="btn" onclick="previsualizarCena(1)">Sala de Treinamento (Cap. 1)</button> <button class="btn" onclick="previsualizarCena(2)">Acrópole (Cap. 2+)</button>${cenaPreview ? ' <button class="btn" onclick="previsualizarCena(null)">Voltar ao cenário atual</button>' : ''}</div>
-  <div class="inv" style="text-align:left;margin-bottom:10px"><b>KLEOS — Glória dos Heróis</b> <small style="color:var(--txt-dim)">· dados do protótipo</small><br><small style="color:var(--txt-dim)">Salvo apenas neste navegador (versão de save ${S.v}).</small><br><button class="btn red" onclick="askReset()">Reiniciar progresso</button></div>
-  <div class="inv" style="text-align:left"><b>Desenvolvimento</b><br><small style="color:var(--txt-dim)">Guia de tokens e componentes reutilizáveis da interface.</small><br><button class="btn" onclick="openScreen('design')">Abrir sistema visual</button></div>`; }
+/* v0.12.3: Configurações em grupos curtos (Geral · Som · Desempenho · Conta); explicações longas viraram dica
+   (title) e os modos de teste/desenvolvimento ficam recolhidos — a tela não parece um manual */
+function render_config(){
+  const lig = (on, a, b) => on ? a : b, vol = (v, d) => v != null ? v : d;
+  const linha = (rot, dica, ctrl) => `<div class="cfg-l" ${dica ? `title="${dica}"` : ''}><span class="cfg-rot">${rot}</span><div class="cfg-c">${ctrl}</div></div>`;
+  const som = S.settings.som !== false, mus = S.settings.musica !== false, voz = S.settings.vozes !== false;
+  $('b-config').innerHTML = `<div class="cfg">
+  <section class="cfg-g"><h4 class="kicker">Geral</h4>
+    ${linha('<span class="notranslate">Idioma / Language</span>', 'Textos do jogo em português ou inglês. Os gritos dos especiais são sempre em inglês.', seletorIdiomaHTML())}
+  </section>
+  <section class="cfg-g"><h4 class="kicker">Som</h4>
+    ${linha('Efeitos', 'Sons originais gerados pelo próprio jogo (golpes, magias, recompensas, interface).',
+      `<button class="btn sm ${som ? 'gold' : ''}" onclick="definirSom(${!som});render_config()">${lig(som, 'Ligado', 'Desligado')}</button><input type="range" aria-label="Volume dos efeitos" min="0" max="1" step=".05" value="${vol(S.settings.vol, .45)}" onchange="definirSom(null, this.value)">`)}
+    ${linha('Música', 'Trilha original gerada pelo jogo; muda com a tela: salão, mistério (Central e Oráculo), combate e ação.',
+      `<button class="btn sm ${mus ? 'gold' : ''}" onclick="definirMusica(${!mus});render_config()">${lig(mus, 'Ligada', 'Desligada')}</button><input type="range" aria-label="Volume da música" min="0" max="1" step=".05" value="${vol(S.settings.volMus, .35)}" oninput="definirMusica(null, this.value)">`)}
+    ${linha('Vozes dos heróis', 'Cada herói grita o nome do especial (vozes provisórias, criadas por um modelo aberto de voz).',
+      `<button class="btn sm ${voz ? 'gold' : ''}" onclick="S.settings.vozes=${!voz};save();render_config();if(S.settings.vozes!==false){SOM.prepararVozes(['hades']);setTimeout(()=>SOM.falar('hades'),400)}">${lig(voz, 'Ligadas', 'Desligadas')}</button>`)}
+  </section>
+  <section class="cfg-g"><h4 class="kicker">Desempenho</h4>
+    ${linha(`Quadros por segundo <small>· tela de ${DESEMPENHO.hz} Hz</small>`, '"Automática" segue a tela. Acima da taxa da tela não há ganho; limitar economiza bateria.',
+      `${[['auto', `Auto (${Math.min(240, DESEMPENHO.hz)})`], ['120', '120'], ['60', '60'], ['30', '30']].map(([v, n]) => `<button class="btn sm ${(S.settings.fps || 'auto') === v ? 'gold' : ''}" onclick="S.settings.fps='${v}';definirAlvoFps();save();render_config()">${n}</button>`).join('')}`)}
+    ${linha('Mostrar FPS', '', `<button class="btn sm ${S.settings.mostrarFps ? 'gold' : ''}" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${lig(S.settings.mostrarFps, 'Visível', 'Oculto')}</button>`)}
+  </section>
+  <section class="cfg-g"><h4 class="kicker">Conta</h4>
+    ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}
+    ${linha(`Dados do protótipo <small>· save v${S.v}, só neste navegador</small>`, '', `<button class="btn sm red" onclick="askReset()">Reiniciar progresso</button>`)}
+  </section>
+  <details class="cfg-g cfg-dev" ${S.testeMax ? 'open' : ''}><summary class="kicker">Testes e desenvolvimento</summary>
+    ${CONFIG.dev.todosDesbloqueados ? `${linha('Todos os personagens (teste)', 'Desbloqueia quem você ainda não tem (marcado como teste, no nível da sua equipe) para ver a arte e jogar. Obter pelo Oráculo torna o personagem seu de verdade.',
+      `<button class="btn sm ${S.settings.todosTeste !== false ? 'gold' : ''}" onclick="alternarDesbloqueioTeste()">${S.settings.todosTeste !== false ? 'Desbloqueados' : 'Bloqueados'}</button>`)}
+    ${linha('Todos no máximo (teste)', `Todos os heróis no nível ${CONFIG.progressao.nivelMax}, ${ECO.estrelas.teto}★, com todas as habilidades liberadas. Ao desligar, o progresso real volta exatamente como era. Nada é gasto.`,
+      `<button class="btn sm ${S.testeMax ? 'gold' : ''}" onclick="alternarTesteMax()">${S.testeMax ? 'Ligado' : 'Desligado'}</button>`)}` : ''}
+    ${linha('Prévia do cenário', 'O cenário evolui com a História. A prévia não altera o seu progresso.',
+      `<button class="btn sm" onclick="previsualizarCena(1)">Cap. 1</button><button class="btn sm" onclick="previsualizarCena(2)">Cap. 2+</button>${cenaPreview ? '<button class="btn sm" onclick="previsualizarCena(null)">Atual</button>' : ''}`)}
+    ${linha('Sistema visual', 'Guia de tokens e componentes reutilizáveis da interface.', `<button class="btn sm" onclick="openScreen('design')">Abrir</button>`)}
+  </details></div>`; }
 /* tokens de cor gerados a partir da configuração (fonte única: RAR e ELEM) */
 function applyThemeTokens(){
   const st = document.documentElement.style;

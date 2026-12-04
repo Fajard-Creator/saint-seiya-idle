@@ -67,3 +67,34 @@
 }
 .esc-numeros span{white-space:nowrap}
 .esc-guard .esc-numeros b{display:inline;margin:0 0 0 3px;font-size:inherit}
+
+/* ---- Configurações: grupos curtos, uma linha por opção, testes recolhidos ---- */
+.cfg{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.cfg-g{border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);padding:4px 14px 6px}
+.cfg-g > h4,.cfg-g > summary{margin:10px 0 2px;font-size:11px}
+.cfg-dev > summary{cursor:pointer;list-style:none;padding:2px 0 8px}
+.cfg-dev > summary::-webkit-details-marker{display:none}
+.cfg-dev > summary::before{content:'› ';color:var(--gold)}
+.cfg-dev[open] > summary::before{content:'⌄ '}
+.cfg-l{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05);flex-wrap:wrap}
+.cfg-g > h4 + .cfg-l,.cfg-dev > summary + .cfg-l{border-top:0}
+.cfg-rot{font-weight:600;font-size:14px}
+.cfg-rot small{font-weight:400;color:var(--txt-dim)}
+.cfg-c{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cfg .btn.sm{padding:6px 12px;font-size:12.5px;min-height:32px}
+.cfg input[type=range]{width:110px}
+.cfg .idioma-sel{margin:0}
+
+/* ---- Perfil: números em grade de duas colunas, não uma linha inteira cada ---- */
+@media (max-width:700px){
+  .pf-stats{grid-template-columns:1fr 1fr;gap:8px}
+  .pf-stats > div{padding:8px 12px}
+  .pf-stats b{font-size:16px}
+}
+
+/* ---- Mercado: o ícone tinha 64 px numa caixa de 46 px e ficava por cima do nome ---- */
+.shop .inv .ic{height:auto;min-height:66px;margin-bottom:4px}
+.shop .inv > b{display:block;min-height:2.4em;line-height:1.2;margin-bottom:6px}
+
+/* ---- Equipe: sem a legenda de classes repetida em cada coluna no celular ---- */
+@media (max-width:700px){ .formation .fcls{display:none} }
