@@ -541,4 +541,23 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
     - **Julgamento:** antes, o jogo congelava 0,9 s e o dano saía antes de o Hades se mexer. Agora os inimigos ficam suspensos (`J.cine`) enquanto ele salta, ergue a espada e crava no chão, e o selo, o dano e a poeira saem na batida (t ≈ 1,02 s).
     - **Correntes:** o dano sai quando os braços abrem no giro.
   - **Números provisórios:** todos os tempos e forças acima.
+- **Inimigos que reagem (Ascensão 3D, cartas pintadas animadas por código):**
+  - **Virar de frente:** os inimigos agora olham para o Hades. No three r128 a escala negativa de um Sprite é ignorada, então eles nunca viravam; agora o espelho é feito na textura (`a3dEspelho`), e as texturas ficam em cache por imagem.
+  - **Movimento:**
+    - passo com balanço e respiração;
+    - na preparação, recuam com tom vermelho e tremem no fim;
+    - no ataque, avançam;
+    - quando levam golpe, recuam e se achatam;
+    - atordoados, cambaleiam.
+  - **Morte:** tombam para trás, escurecem até virar cinza, soltam cinzas e uma alma verde-água que voa até o Hades (a aura dele brilha).
+  - **Chefe:**
+    - **Rugido:** com pulso, tom vermelho e onda de choque no chão.
+    - **Salto:** é um arco de verdade. Ele agacha, sobe cerca de 3 m, a sombra encolhe e ele cai sobre a marca com onda e poeira. Antes, o chefe se teletransportava.
+    - **Investida do Minotauro:** levanta poeira.
+- **Interfaces com respiro** (`css/99h-respiro.css`):
+  - **Oráculo:** o altar e os botões de invocar vêm primeiro. Os banners viram uma fileira de abas, e a lista de personagens, as taxas e as garantias ficam em "Detalhes, taxas e garantias". Mostra só os saldos da aba aberta. No celular deitado, o altar fica à esquerda e os botões à direita.
+  - **História:** atalhos numa linha só (rola de lado).
+  - **Escadaria:** mapa menor no celular em pé, números em etiquetas e controles recolhidos.
+  - **Detalhe do herói:** o "Percurso 3D (protótipo)" virou um link discreto.
+  - **Lobby:** o sino e "Eventos" não repetem avisos que já têm bolinha própria. No celular deitado, as missões abrem recolhidas.
 - **Testes:** 116/116. Arquivo único: 14,2 MB.

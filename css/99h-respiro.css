@@ -1,0 +1,69 @@
+/* =========================================================
+   v0.12.3 — RESPIRO: telas menos cheias. Ação principal sempre visível, detalhes recolhidos,
+   atalhos numa linha só, menos avisos repetidos. Só ajustes de layout; nenhuma regra de jogo.
+   ========================================================= */
+
+/* ---- Oráculo: invocar primeiro, detalhes em "Detalhes, taxas e garantias" ---- */
+.or-topo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.or-topo h3{margin:0}
+.or-prox{font-size:var(--fs-xs, 12px);color:var(--txt-dim);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(230,184,79,.18)}
+.or-prox b{color:var(--gold-2, #f0d48a)}
+.or-det .altar{margin:6px auto 10px}
+.or-info{margin-top:12px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+.or-info > summary{cursor:pointer;list-style:none;padding:10px 14px;font-size:13px;color:var(--txt-dim);display:flex;align-items:center;gap:8px}
+.or-info > summary::-webkit-details-marker{display:none}
+.or-info > summary::before{content:'›';display:inline-block;transition:transform .2s;color:var(--gold)}
+.or-info[open] > summary::before{transform:rotate(90deg)}
+.or-info > :not(summary){margin:0 14px 12px}
+.or-info .or-gar{font-size:13px}
+
+/* lista de banners vira uma fileira de abas roláveis em telas estreitas */
+@media (max-width:900px){
+  .or-lista{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .or-lista::-webkit-scrollbar{display:none}
+  .or-ban{flex:0 0 auto;min-width:148px;max-width:190px;padding:8px 12px}
+  .or-ban small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .or-ban .or-free{position:static;display:inline-block;margin-top:4px}
+  .or-det .altar{width:min(260px,70%)}
+  .or-det .altar .orb{width:76px;height:76px}
+}
+
+/* ---- História: atalhos numa linha só (rola de lado), sem empilhar três fileiras de botões ---- */
+.hist-atalhos{flex-wrap:nowrap !important;overflow-x:auto;gap:6px !important;scrollbar-width:none;max-width:100%;padding-bottom:2px}
+.hist-atalhos::-webkit-scrollbar{display:none}
+.hist-atalhos .btn{flex:0 0 auto;padding:6px 12px;font-size:12.5px;white-space:nowrap}
+@media (max-width:700px){
+  .hist-head{flex-direction:column;align-items:stretch}
+  .hist-atalhos{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+}
+.next-stage small{opacity:.8}
+
+/* ---- Escadaria: mapa menor no celular em pé, cartão do templo limpo, controles recolhidos ---- */
+@media (max-width:700px){ .esc-mapa-wrap{max-height:34vh} }
+.esc-numeros{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.esc-numeros span{font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--txt-dim)}
+.esc-numeros b{color:var(--txt)}
+.esc-ctrl{border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+.esc-ctrl > summary{cursor:pointer;list-style:none;padding:8px 12px;font-size:12.5px;color:var(--txt-dim)}
+.esc-ctrl > summary::-webkit-details-marker{display:none}
+.esc-ctrl > summary::before{content:'› ';color:var(--gold)}
+.esc-ctrl[open] > summary::before{content:'⌄ '}
+.esc-ctrl .note{margin:0 12px 10px;border:0;background:none;padding:0}
+
+/* ---- Detalhe do herói: o protótipo antigo vira um link discreto ---- */
+.btn-link{background:none !important;border:0 !important;box-shadow:none !important;color:var(--txt-dim) !important;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 8px !important;min-height:0 !important}
+.btn-link:hover{color:var(--gold) !important}
+
+/* ---- Lobby: avisos mais discretos (nada pulsando, sem halo) ---- */
+.hud .dot.on{box-shadow:none}
+
+/* celular deitado (pouca altura): altar à esquerda, botões e detalhes à direita — invocar sem rolar */
+@media (max-height:500px) and (orientation:landscape){
+  .or-det{display:grid;grid-template-columns:minmax(160px,28%) 1fr;column-gap:16px;align-items:start}
+  .or-det > *{grid-column:2}
+  .or-det > .altar{grid-column:1;grid-row:1 / span 5;width:100%;margin:0}
+  .or-det .altar .orb{width:64px;height:64px}
+  .or-lista .or-ban{padding:6px 10px}
+}
+.esc-numeros span{white-space:nowrap}
+.esc-guard .esc-numeros b{display:inline;margin:0 0 0 3px;font-size:inherit}

@@ -60,7 +60,8 @@ function renderHud(){
   const invCount = S.inv.bau_eq + S.inv.bau_rec + S.inv.kit_evento;
   $('invInfo').textContent = `${invCount} baús/kits`;
   $('dotInv').classList.toggle('on', invCount > 0);
-  $('dotNotif').classList.toggle('on', S.mail.some(m => !m.read) || afkAmount().gold > 500 || novidadesPerfil().length > 0);
+  /* v0.12.3: o sino não repete avisos que já têm bolinha própria (correio, perfil, treino AFK) */
+  $('dotNotif').classList.remove('on');
   /* v0.10: aviso da Central (tentativas, coletas e marcos pendentes) */
   if ($('dotAtiv')) $('dotAtiv').classList.toggle('on', ['equipe', 'ascensao', 'titas', 'defesa', 'torre', 'infinito'].some(id => atividadeLiberadaDeVerdade(id) && avisosAtividade(id)));
   renderAfk(); renderMissions();

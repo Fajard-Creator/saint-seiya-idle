@@ -112,16 +112,16 @@ render_percurso = function(){
       <h3 class="serif">Templo de ${T.n}</h3>
       <div class="esc-guard"><div class="esc-guard-img" style="${ASSETS_IMG['inimigos2d/' + ESC.guardiao(t)] ? `background-image:url(${ASSETS_IMG['inimigos2d/' + ESC.guardiao(t)]})` : ''}"></div>
         <div><b>Guardião: ${g.n}</b><small>3 ondas de inimigos e o guardião nos degraus do templo</small>
-        <small>Poder recomendado: <b>${fmt(escRecomendado(t))}</b> · sua equipe: <b style="color:${escPoder(eq) >= escRecomendado(t) ? 'var(--ok)' : '#f87171'}">${fmt(escPoder(eq))}</b></small>
+        <div class="esc-numeros"><span>Poder recomendado <b>${fmt(escRecomendado(t))}</b></span><span>Sua equipe <b style="color:${escPoder(eq) >= escRecomendado(t) ? 'var(--ok)' : '#f87171'}">${fmt(escPoder(eq))}</b></span></div>
         <div class="esc-est">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}<small>vencer · ninguém cair · em menos de 2min30</small></div></div></div>
       <div class="esc-rw">${feito ? '<span>Já conquistado: recompensas normais</span>' : `<span>1ª conquista: 💎 ${gem} (+${D.semBaixas} sem baixas)</span>`}<span>🪙 dracmas · ✦ XP · equipamento</span></div>
-      <h4 class="serif">Equipe <small class="esc-cont">${eq.length}/3 · toque para escolher · troque durante a luta (1–3)</small></h4>
+      <h4 class="serif" title="Toque para escolher · troque durante a luta (1–3)">Equipe <small class="esc-cont">${eq.length}/3</small></h4>
       <div class="esc-slots">${[0, 1, 2].map(i => { const cid = eq[i], c = cid && C(cid);
         return c ? `<button class="esc-slot on" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="Tirar da equipe"><i>${i + 1}</i>${heroSVG(c, {head:true})}<b>${c.n}</b><small>${CLASSES[c.cls]} · ${escKit(cid).hab.n}</small></button>`
           : `<div class="esc-slot vazio"><i>${i + 1}</i><small>vazio</small></div>`; }).join('')}</div>
       <div class="esc-eq">${escCandidatos().map(cid => { const c = C(cid), i = eq.indexOf(cid), s = escStats(cid);
         return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div>
-      <div class="note">Controles: mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.</div>
+      <details class="esc-ctrl"><summary>Controles</summary><div class="note">Mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.</div></details>
       <button class="btn gold big" ${eq.length ? '' : 'disabled'} onclick="escIniciar(${t})">⚔ Subir ao Templo de ${T.n}</button>
       <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirAscensao3D()">Ascensão 3D · Hades</button><button class="btn esc-3d" onclick="abrirHades3D()">Ver modelo</button>` : ''}<button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button></div>
     </div></div>`;

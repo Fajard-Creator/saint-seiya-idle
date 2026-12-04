@@ -10,10 +10,13 @@ function cartaSVG(id, extra = ''){
 }
 const descAtr = at => Object.keys(at).map(k => `${ATRIB_NOMES[k]} +${(at[k] * 100).toFixed(k === 'crit' || k === 'roubo' ? 1 : 1)}%`).join(' · ');
 function tempoRestante(fim){ const ms = Math.max(0, fim - agoraConfiavel()), d = Math.floor(ms / DIA_MS), h = Math.floor(ms % DIA_MS / 3600e3); return d ? `${d}d ${h}h` : `${h}h ${Math.floor(ms % 3600e3 / 60e3)}min`; }
-function saldosOraculo(){
+/* v0.12.3: só os saldos que importam na aba aberta (bilhetes para invocar, pontos na loja) — menos ruído */
+function saldosOraculo(aba = oraculoAba){
   S.pontos = S.pontos || {personagem:0, carta:0};
-  return `<div class="or-saldos"><span title="Bilhetes de personagem">🎟 ${fmt(S.inv.bilhetePers || 0)}</span><span title="Bilhetes de carta">🃏 ${fmt(S.inv.bilheteCarta || 0)}</span>
-    <span title="Pontos de invocação de personagens">✦ ${fmt(S.pontos.personagem)} <small>pts personagens</small></span><span title="Pontos de invocação de cartas">✧ ${fmt(S.pontos.carta)} <small>pts cartas</small></span><span>💎 ${fmt(S.gems)}</span></div>`;
+  if (aba === 'historico') return '';
+  const pts = `<span title="Pontos de invocação de personagens">✦ ${fmt(S.pontos.personagem)} <small>pts personagens</small></span><span title="Pontos de invocação de cartas">✧ ${fmt(S.pontos.carta)} <small>pts cartas</small></span>`;
+  const bil = `<span title="Bilhetes de personagem">🎟 ${fmt(S.inv.bilhetePers || 0)}</span><span title="Bilhetes de carta">🃏 ${fmt(S.inv.bilheteCarta || 0)}</span>`;
+  return `<div class="or-saldos">${aba === 'loja' ? pts : bil}<span title="Diamantes">💎 ${fmt(S.gems)}</span></div>`;
 }
 function render_gacha(){
   const abas = [['invocar', 'Invocar'], ['loja', 'Loja de pontos'], ['historico', 'Histórico']];
@@ -31,22 +34,28 @@ function htmlInvocar(){
   const dest = b.sazonal ? `<div class="or-dest">${b.destaque.map(cid => `<div class="or-d"><div class="or-port">${heroSVG(C(cid))}</div><b>${C(cid).n}</b>${rbadge(C(cid).r)}</div>`).join('')}</div>` : '';
   const pool = b.tipo === 'carta' ? `<div class="or-pool">${ECO.cartas.raridades.map(r => `<span style="color:${RAR[r].hex}">${RAR[r].n}: ${CARTAS.filter(c => c.r === r).length}</span>`).join(' · ')}</div>`
     : `<div class="or-pool"><small>Personagens disponíveis (${poolBanner(b).length}):</small> ${poolBanner(b).map(id => `<span style="color:${RAR[C(id).r].hex}">${C(id).n}</span>`).join(', ')}</div>`;
+  /* v0.12.3: o altar e os botões vêm primeiro; lista de personagens, taxas e garantias ficam recolhidas em "Detalhes" */
+  const prox = P.lendario ? `Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b>` : `Múltipla ×10: 1 <b>${RAR[P.multiplaMinimo].n}</b>+ garantido`;
   return `<div class="or-wrap"><div class="or-lista">${lista}</div><div class="or-det">
-    <h3 class="serif">${b.n}</h3>${b.sazonal ? `<div class="note">Rotação a cada ${ECO.banners.duracaoSazonal} dias. Termina em <b>${tempoRestante(b.fim)}</b>. Estreias entram no permanente após dois banners sazonais (exceto a categoria superior).</div>` : ''}
-    ${dest}${pool}
-    <div class="or-taxas"><b>Taxas (provisórias):</b> ${rs.filter(x => x.w).map(x => `<span style="color:${RAR[x.r].hex}">${RAR[x.r].n} ${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</span>`).join(' · ')}</div>
-    <div class="or-gar"><div>Múltipla ×10: ao menos 1 ${b.tipo === 'carta' ? 'carta' : 'personagem completo'} <b>${RAR[P.multiplaMinimo].n}</b> ou superior</div>
-      ${P.lendario ? `<div>Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b> invocação(ões) <small>(${st.lend}/${P.lendario})</small></div>` : ''}
-      ${sup ? `<div>${RAR[P.raridadeSuperior].n} garantido em <b>${Math.max(0, P.superior - st.sup)}</b> <small>(${st.sup}/${P.superior}, contador independente)</small></div>` : ''}
-      <small>Contadores da família "${b.familia}"${b.sazonal ? ' — preservados entre banners sazonais' : ''}.</small></div>
+    <div class="or-topo"><h3 class="serif">${b.n}</h3><span class="or-prox">${prox}</span></div>
+    ${dest}
     ${pend ? `<div class="note or-pend">🔒 <b>Em breve.</b> Este banner abre quando o catálogo puder cumprir as garantias: ${pend}.</div>` : ''}
     <div class="altar" id="altar"><div class="ray"></div><div class="orb"></div><div class="tripod"></div></div>
     <div class="row or-bts">
       <button class="btn gold" onclick="summon(1)" ${c1.bilhetes > tk || trava ? 'disabled' : ''}>${c1.gratis ? 'Grátis ×1' : `×1 · ${c1.bilhetes} ${tkIco}`}</button>
       <button class="btn gold" onclick="summon(10)" ${c10.bilhetes > tk || trava ? 'disabled' : ''}>×10 · ${c10.bilhetes} ${tkIco}${c10.desconto ? ' <small>(1ª do dia)</small>' : ''}</button>
       <button class="btn" onclick="comprarBilhetesUI('${b.tipo === 'carta' ? 'carta' : 'personagem'}', 10)">+10 ${tkIco} · ${fmt(ECO.invocacao.bilheteEmDiamantes[b.tipo === 'carta' ? 'carta' : 'personagem'] * 10)} 💎</button></div>
-    <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC, provisório) e não acumulam.</small>
-    <div class="results" id="gres"></div></div></div>`;
+    <div class="results" id="gres"></div>
+    <details class="or-info"><summary>Detalhes, taxas e garantias</summary>
+      ${b.sazonal ? `<div class="note">Rotação a cada ${ECO.banners.duracaoSazonal} dias. Termina em <b>${tempoRestante(b.fim)}</b>. Estreias entram no permanente após dois banners sazonais (exceto a categoria superior).</div>` : ''}
+      ${pool}
+      <div class="or-taxas"><b>Taxas (provisórias):</b> ${rs.filter(x => x.w).map(x => `<span style="color:${RAR[x.r].hex}">${RAR[x.r].n} ${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</span>`).join(' · ')}</div>
+      <div class="or-gar"><div>Múltipla ×10: ao menos 1 ${b.tipo === 'carta' ? 'carta' : 'personagem completo'} <b>${RAR[P.multiplaMinimo].n}</b> ou superior</div>
+        ${P.lendario ? `<div>Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b> invocação(ões) <small>(${st.lend}/${P.lendario})</small></div>` : ''}
+        ${sup ? `<div>${RAR[P.raridadeSuperior].n} garantido em <b>${Math.max(0, P.superior - st.sup)}</b> <small>(${st.sup}/${P.superior}, contador independente)</small></div>` : ''}
+        <small>Contadores da família "${b.familia}"${b.sazonal ? ' — preservados entre banners sazonais' : ''}.</small></div>
+      <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC, provisório) e não acumulam.</small>
+    </details></div></div>`;
 }
 /* a revelação fica guardada com o banner de origem: trocar de aba/banner durante a animação
    não perde o resultado nem trava as próximas invocações (antes o summoning ficava preso) */

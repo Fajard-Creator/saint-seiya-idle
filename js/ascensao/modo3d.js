@@ -211,7 +211,7 @@ function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 /* ---------- inimigos ---------- */
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
   const b = o.chefe ? A3D.chefe : o.sub ? A3D.subchefe : A3D.mobs[tipo], n = J.nivel, img = J.imgs[b.img];
-  const t1 = img ? J.tex(img) : null, imA = J.imgs[b.img + '-ataque'], t2 = imA ? J.tex(imA) : null;
+  const t1 = a3dTexDe(J, img), imA = J.imgs[b.img + '-ataque'], t2 = a3dTexDe(J, imA);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t1, transparent:true, alphaTest:.2, color:0xffffff}));
   sp.center.set(.5, 0); const asp = img ? img.width / img.height : .7; sp.scale.set(b.alt * asp, b.alt, 1);
   const sombra = new THREE.Mesh(new THREE.CircleGeometry(b.alt * .28, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}));
@@ -222,7 +222,12 @@ function a3dCriarInimigo(J, tipo, x, z, o = {}){
   if (!o.chefe && !o.sub){ const hb = document.createElement('div'); hb.className = 'a3-hpb'; hb.innerHTML = '<i></i>'; $('a3Flut').appendChild(hb); e.hpEl = hb; }
   J.inimigos.push(e); return e;
 }
-function a3dPose(e, atk){ const t = atk && e.t2 ? e.t2 : e.t1; if (t && e.sp.material.map !== t){ e.sp.material.map = t; e.sp.material.needsUpdate = true; const im = t.image; if (im){ e.asp = im.width / im.height; } } }
+/* a arte pintada olha para a DIREITA; para olhar para a esquerda usa a mesma textura espelhada
+   (no three r128 a escala negativa de um Sprite é ignorada, então o espelho precisa ser na textura) */
+function a3dTexDe(J, img){ if (!img) return null; J.texCache = J.texCache || new Map(); let t = J.texCache.get(img); if (!t){ t = J.tex(img); J.texCache.set(img, t); } return t; }
+function a3dEspelho(t){ if (!t.espelho){ const m = t.clone(); m.repeat.x = -1; m.offset.x = 1; m.needsUpdate = true; t.espelho = m; } return t.espelho; }
+function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e.t1; if (!base) return; const t = e.rosto < 0 ? a3dEspelho(base) : base;
+  if (e.sp.material.map !== t){ e.sp.material.map = t; e.sp.material.needsUpdate = true; const im = base.image; if (im){ e.asp = im.width / im.height; } } }
 
 /* ---------- dano ---------- */
 function a3dFerir(J, e, mult, o = {}){
@@ -230,14 +235,16 @@ function a3dFerir(J, e, mult, o = {}){
   const H = J.h, crit = Math.random() < H.crit;
   let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1));
   if (e.invul > 0) v = Math.round(v * .15);
-  e.hp -= v; e.flash = 1; a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(v), crit ? 'crit' : '');
-  if (!e.chefe && !e.sub || o.forte){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep') e.estado = 'andar'; }
+  e.hp -= v; e.flash = 1; e.reage = Math.min(1.3, (e.reage || 0) + (o.forte ? 1.1 : .75)); a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(v), crit ? 'crit' : '');
+  if (!e.chefe && !e.sub || o.forte){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep'){ e.estado = 'andar'; e.salto = null; } }
   const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? .2 : 1);
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (o.energia != null ? o.energia : 5));
   if (e.hp <= 0){ e.hp = 0; e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
     if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), 'morte');
-    a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5); }
+    a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
+    a3dAlma(J, new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z)); }
+  if (e.sp) a3dVisualInimigo(J, e, 0);   /* a reação já aparece no quadro congelado do impacto */
   return v;
 }
 function a3dSofrer(J, mult, fonte, o = {}){
@@ -271,16 +278,16 @@ function a3dGolpe(J){
     if (J.chute) J.chute.set(fx * (forte ? .38 : .16), forte ? -.22 : -.05, fz * (forte ? .38 : .16)); }
 }
 /* poeira que se espalha do ponto do impacto (sprites de fumaça macia, sem textura externa) */
-function a3dPoeira(J, x, z, n, forca){
+function a3dPoeira(J, x, z, n, forca, o = {}){
   if (!J.texPoeira){ const c = document.createElement('canvas'); c.width = c.height = 64; const x2 = c.getContext('2d'), gr = x2.createRadialGradient(32, 32, 2, 32, 32, 31);
     gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.45, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64);
     J.texPoeira = new THREE.CanvasTexture(c); }
   const y = a3dChao(J, z);
   for (let i = 0; i < n; i++){
     const a = i / n * Math.PI * 2 + Math.random() * .5, v = (2.2 + Math.random() * 1.6) * forca;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:o.cor != null ? o.cor : 0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
     const tam = 1.1 + Math.random() * .7; sp.position.set(x + Math.sin(a) * .5, y + .4 + Math.random() * .25, z + Math.cos(a) * .5); sp.scale.set(tam, tam, 1); J.cena.add(sp);
-    J.efeitos.push({o:sp, t:0, dur:.7 + Math.random() * .3, cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, .5 + Math.random() * .6, Math.cos(a) * v), poeira:true});
+    J.efeitos.push({o:sp, t:0, dur:.7 + Math.random() * .3, cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, (.5 + Math.random() * .6) * (o.sobe || 1), Math.cos(a) * v), poeira:true});
   }
 }
 /* Correntes do Estige: o círculo avisa na hora; o puxão e o dano saem quando os braços abrem no giro (H.t ≈ .16) */
@@ -409,7 +416,7 @@ function a3dHeroi(J, dt){
   }
   /* "corte no ar" quando a lâmina começa a descer (o impacto vem logo depois, em a3dGolpe) */
   if (H.estado === 'golpe' && !H.zuniu && kG > (H.combo === 2 ? .34 : .22)){ H.zuniu = true; if (typeof som === 'function') som('golpe', {intervalo:70}); }
-  H.aura.position.set(H.x, H.y + .03, H.z); H.aura.material.opacity = .14 + Math.sin(J.tempo * 3) * .05;
+  H.aura.position.set(H.x, H.y + .03, H.z); H.auraBrilho = Math.max(0, (H.auraBrilho || 0) - dt * 2.5); H.aura.material.opacity = .14 + Math.sin(J.tempo * 3) * .05 + H.auraBrilho * .5;   /* brilha ao receber uma alma */
   H.malha.material.emissive = H.malha.material.emissive || new THREE.Color(0);
   if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); H.malha.material.emissive.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); } else H.malha.material.emissive.setRGB(0, 0, 0);
   if (H.inv > 0 && H.estado === 'esq') H.malha.material.opacity = .6;
@@ -432,7 +439,7 @@ function a3dInimigos(J, dt){
   const H = J.h;
   for (const e of J.inimigos){
     e.t += dt; if (e.entra > 0){ e.entra -= dt; e.sp.material.opacity = 1 - Math.max(0, e.entra) / .5; }
-    if (e.estado === 'morto'){ e.sp.material.opacity = Math.max(0, 1 - e.t / .6); if (e.hpEl) e.hpEl.style.display = 'none'; continue; }
+    if (e.estado === 'morto'){ if (e.hpEl) e.hpEl.style.display = 'none'; a3dVisualInimigo(J, e, dt); continue; }
     e.vx *= Math.pow(.02, dt); e.vz *= Math.pow(.02, dt); e.x += e.vx * dt; e.z += e.vz * dt;
     if (e.invul > 0) e.invul -= dt;
     if (e.stun > 0){ e.stun -= dt; a3dPose(e, false); }
@@ -446,10 +453,14 @@ function a3dInimigos(J, dt){
         if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
         if (perto && e.cd <= 0) a3dPreparar(J, e, fx, fz);
       } else if (e.estado === 'prep'){
+        if (e.salto){   /* chefe: agacha, salta em arco e cai sobre a marca */
+          const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
+          e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * 3.2; }
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
+          if (e.salto){ e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, 7, .6); a3dPoeira(J, e.x, e.z, 14, 1.5); }
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
-          if (g.tipo === 'linha'){ e.vx += g.fx * 22; e.vz += g.fz * 22; }
+          if (g.tipo === 'linha'){ e.vx += g.fx * 22; e.vz += g.fz * 22; a3dPoeira(J, e.x, e.z, 6, .6); }
           if (a3dNaArea(e, H.x, H.z)) a3dSofrer(J, g.mult, e, {forte:g.forte});
           if (g.forte){ a3dTremor(J, .5); a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
@@ -460,18 +471,57 @@ function a3dInimigos(J, dt){
     const s = a3dSeg(J, e.z); e.x = Math.max(-s.meia + .4, Math.min(s.meia - .4, e.x));
     if (J.arenaFechada){ const A = J.arenaFechada; e.z = Math.max(A.z0 + .5, Math.min(A.z1 - .5, e.z)); }
     e.y = a3dChao(J, e.z);
-    const voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;
-    e.sp.position.set(e.x, e.y + voo, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
-    const rosto = (H.x - e.x) * (J.cam.position.z < e.z ? -1 : 1) < 0 ? -1 : 1;   /* arte pintada olha para a direita */
-    e.sp.scale.set(e.b.alt * e.asp * rosto * (e.estado === 'prep' ? 1.04 : 1), e.b.alt * (e.estado === 'prep' ? .97 : 1), 1);
-    if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); e.sp.material.color.setRGB(1 + e.flash * 2, 1 - e.flash * .3, 1 - e.flash * .3); } else e.sp.material.color.setRGB(1, 1, 1);
-    if (e.estado === 'prep') e.sp.material.color.setRGB(1.25, .85, .8);
+    a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > .7){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > 1.05){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+}
+/* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
+   atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
+function a3dVisualInimigo(J, e, dt){
+  const H = J.h, peso = e.chefe || e.sub ? .45 : 1, A = e.b.alt;
+  /* vira para o Hades (com folga, para não ficar trocando de lado) */
+  const lado = (H.x - e.x) * (J.cam.position.z < e.z ? -1 : 1);
+  if (e.estado !== 'morto' && Math.abs(H.x - e.x) > .35){ const r = lado < 0 ? -1 : 1; if (r !== e.rosto){ e.rosto = r; a3dPose(e, e.poseAtk); } }
+  const rosto = e.rosto || 1;
+  const vel = dt > 0 ? Math.hypot(e.x - (e.px != null ? e.px : e.x), e.z - (e.pz != null ? e.pz : e.z)) / dt : 0; e.px = e.x; e.pz = e.z;
+  let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0;
+  if (e.estado === 'andar' && vel > .4 && vel < 12){ e.passo = (e.passo || 0) + dt * (7 + vel * 1.2); alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso; }
+  if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) rot += Math.sin(e.t * 60) * .02; }
+  if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
+  if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * 5); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
+  else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
+  if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3; rot += rosto * .12 * Math.sin(Math.min(1, k * 1.6) * Math.PI); const p = 1 + .06 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
+  let cor = 1, op = e.entra > 0 ? 1 - Math.max(0, e.entra) / .5 : 1;
+  if (e.estado === 'morto'){ const k = Math.min(1, e.t / .38); rot = rosto * 1.45 * k * k; sy *= 1 - .08 * k; cor = 1 - .72 * Math.min(1, e.t / .5); op = e.t < .55 ? 1 : Math.max(0, 1 - (e.t - .55) / .45);
+    if (!e.cinza && e.t > .42){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
+  e.altSalto = e.estado === 'prep' ? (e.altSalto || 0) : Math.max(0, (e.altSalto || 0) - dt * 8);
+  const voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;
+  e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
+  const sh = 1 / (1 + e.altSalto * .25); e.sombra.scale.set(sh, sh, 1);
+  e.sp.scale.set(A * e.asp * sx, A * sy, 1); e.sp.material.rotation = rot; e.sp.material.opacity = op;
+  /* cor: lampejo do acerto, vermelho na preparação, rugido pulsando, cinza ao morrer */
+  let r = cor, g = cor * .97, b = cor * .98;
+  if (e.estado === 'prep'){ r *= 1.25; g *= .85; b *= .8; }
+  if (e.ruge > 0){ const p = .5 + .5 * Math.sin(J.tempo * 20); r *= 1 + .5 * p; g *= 1 - .25 * p; b *= 1 - .3 * p; }
+  if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3; }
+  e.sp.material.color.setRGB(r, g, b);
+}
+/* onda de choque no chão (rugido do chefe, aterrissagem do salto) */
+function a3dOnda(J, x, z, cor, raio, dur){
+  const m = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 64), new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.7, depthWrite:false, side:THREE.DoubleSide}));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, a3dChao(J, z) + .06, z); m.scale.setScalar(.3); J.cena.add(m);
+  J.efeitos.push({o:m, t:0, dur, onda:true, raio});
+}
+/* alma verde-água que sai do inimigo derrotado e voa até o Hades (senhor dos mortos) */
+function a3dAlma(J, de){
+  if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);   /* cria a textura macia */
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0x3fd0bb, transparent:true, opacity:1, depthWrite:false}));   /* mistura normal: somada, ficava branca sobre o mármore */
+  sp.scale.set(.75, .75, 1); sp.position.copy(de); J.cena.add(sp);
+  J.efeitos.push({o:sp, t:0, dur:.8, alma:true, de:de.clone()});
 }
 /* golpes sempre SINALIZADOS no chão (círculo, linha de investida ou cone de fogo) */
 function a3dPreparar(J, e, fx, fz){
-  const b = e.b, H = J.h; e.estado = 'prep'; e.t = 0; e.decidiu = false;
+  const b = e.b, H = J.h; e.estado = 'prep'; e.t = 0; e.decidiu = false; e.salto = null;
   let g;
   if (e.chefe){
     const op = e.fase === 1 ? ['garras', 'cone'] : e.fase === 2 ? ['garras', 'cone', 'salto'] : ['cone', 'salto', 'aneis'];
@@ -491,12 +541,12 @@ function a3dPreparar(J, e, fx, fz){
   else { const m = new THREE.Mesh(new THREE.PlaneGeometry(g.larg * 2, g.comp), new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
     m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(g.fx, g.fz) * -1 + Math.PI; m.position.set(g.x + g.fx * g.comp / 2, a3dChao(J, g.z) + .05, g.z + g.fz * g.comp / 2); J.cena.add(m);
     J.efeitos.push({o:m, t:0, dur:g.prep, decal:true, enche:true}); g.decal = m; }
-  if (g.salto){ e.x = g.x; e.z = g.z - .01; }   /* salta sobre a marca (simples nesta versão) */
+  if (g.salto) e.salto = {x0:e.x, z0:e.z, x1:g.x, z1:g.z - .01};   /* o salto em arco acontece durante a preparação */
 }
 /* fases do chefe: a 70% e 35% ruge (invulnerável por instantes), muda os golpes e chama reforços */
 function a3dFases(J, e){
   const f = e.hp / e.max, alvo = f <= .35 ? 3 : f <= .7 ? 2 : 1;
-  if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; a3dTremor(J, .7); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : 'minotauro'), 'especial');
+  if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; e.ruge = 1.3; a3dTremor(J, .7); a3dOnda(J, e.x, e.z, 0xff4a2a, 9, .8); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : 'minotauro'), 'especial');
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
     if (e.chefe){ J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x3a2430 : 0x4a1c22);
       if (alvo === 2) ['lobo', 'lobo'].forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
@@ -527,6 +577,11 @@ function a3dEfeitos(J, dt){
     if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
+    else if (f.onda){ const q = Math.min(1, k), s = .3 + (f.raio - .3) * (1 - (1 - q) * (1 - q)); f.o.scale.setScalar(s); f.o.material.opacity = .7 * (1 - q); }
+    else if (f.alma){ const q = Math.min(1, k), H = J.h, alvo = new THREE.Vector3(H.x, H.y + 1.3, H.z), c = f.de.clone().add(new THREE.Vector3(0, 2.2, 0)), u = 1 - q;
+      f.o.position.set(u * u * f.de.x + 2 * u * q * c.x + q * q * alvo.x, u * u * f.de.y + 2 * u * q * c.y + q * q * alvo.y, u * u * f.de.z + 2 * u * q * c.z + q * q * alvo.z);
+      const s = .75 * (1 - .45 * q) * (1 + .15 * Math.sin(f.t * 30)); f.o.scale.set(s, s, 1); f.o.material.opacity = q < .85 ? 1 : (1 - q) / .15;
+      if (q >= 1 && J.h.aura) J.h.auraBrilho = 1; }
     else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
       f.o.material.opacity = (f.poeira ? .7 : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
       if (f.vel){ f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(.04, dt)); } }

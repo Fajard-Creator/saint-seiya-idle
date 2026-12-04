@@ -392,4 +392,6 @@ const I18N_EN = {
 "Recompensa da vitória":"Victory reward",
 "Escadaria do Olimpo · Templo {n} de {n}":"Olympus Stairway · Temple {n} of {n}","Templo {n} de {n}":"Temple {n} of {n}",
 "Todos os heróis no nível {n}, {n}★, com todas as habilidades ativas e passivas liberadas. Ao desligar, o progresso real de cada herói volta exatamente como era. Nada é gasto.":"All heroes at level {n}, {n}★, with every active and passive skill unlocked. When you turn it off, each hero's real progress returns exactly as it was. Nothing is spent.",
+"Detalhes, taxas e garantias":"Details, rates and guarantees","Lendário garantido em":"Legendary guaranteed in","Múltipla ×{n}: {n}":"Multi ×{n}: {n}","+ garantido":"+ guaranteed",
+"Controles":"Controls","Mover (WASD/setas ou direcional)":"Move (WASD/arrows or joystick)","Sua equipe":"Your team",
 };

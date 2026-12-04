@@ -21,7 +21,7 @@ function depoisDaAbertura(){
 if (typeof mostrarAbertura === 'function') mostrarAbertura(depoisDaAbertura); else depoisDaAbertura();
 /* tocar fora do aviso = "Continuar lutando" (antes a luta ficava pausada sem botão para retomar) */
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal'){ closeModal(); if (BT && BT.paused && !BT.over) BT.paused = false; } });
-if (innerWidth < 640) toggleMissions();
+if (innerWidth < 640 || (innerHeight < 520 && innerWidth > innerHeight)) toggleMissions();   /* v0.12.3: celular deitado também abre com as missões recolhidas */
 setInterval(() => { renderAfk(); renderAfkPanel(); }, 5000);
 /* arte dos personagens com modelo 3D: gerada do próprio modelo (uma vez; depois vem do cache) */
 setTimeout(prepararArte3D, 300);
