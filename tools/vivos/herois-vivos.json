@@ -1,0 +1,92 @@
+{
+ "zeus": [
+  "zeus2d/idle",
+  "A majestic white-bearded king of the sky in ornate white and gold armor with a deep blue cape, holding a golden lightning spear",
+  "his long white hair, beard and the blue cape sway gently in the wind, small blue sparks crackle softly around his bracers"
+ ],
+ "poseidon": [
+  "poseidon2d/idle",
+  "A sea king with long dark hair in teal scale armor and a flowing sea-green cloak, holding a silver trident",
+  "his long hair and the sea-green cloak ripple gently like water, soft light glints on the scales and the trident"
+ ],
+ "aurelios": [
+  "herois2d/aurelios",
+  "A golden paladin with long blond hair in ornate gold armor and a cream cloak, a great sword resting on his shoulder and a sun scepter in his other hand",
+  "his long blond hair and the cream cloak sway gently, the golden sun emblem glows softly"
+ ],
+ "chloris": [
+  "herois2d/chloris",
+  "A gentle priestess with long blonde hair and flowers, in flowing pink and cream robes, holding a staff topped with a pink lotus, one hand raised",
+  "her long hair and translucent veils flutter gently in a soft breeze, the pink lotus on her staff glows softly"
+ ],
+ "damon": [
+  "herois2d/damon",
+  "A sturdy soldier in a bronze helmet, segmented iron armor and a red tunic, holding a short sword and a round shield",
+  "the red tunic and the leather straps move slightly, a faint glint of light runs over the helmet and the shield"
+ ],
+ "erebos": [
+  "herois2d/erebos",
+  "A pale sorcerer with long black hair in layered purple robes, holding a dark violet orb of shadow energy in his raised hand",
+  "his long black hair and the purple robes sway gently, the dark orb swirls and pulses with violet energy"
+ ],
+ "eudora": [
+  "herois2d/eudora",
+  "A fire priestess with long wavy red hair in red and orange embroidered robes, a small flame in her raised hand and a golden staff with a burning tip",
+  "her long red hair and the robes sway gently, the small flame in her raised hand and the fire on the staff tip flicker softly"
+ ],
+ "helion": [
+  "herois2d/helion",
+  "A sun warrior wearing a radiant golden sun crown and red and gold patterned robes, holding a golden spear with a sun disc",
+  "the robes and the tassels sway gently, the golden sun crown and the sun disc shimmer with a soft warm glow"
+ ],
+ "ianthe": [
+  "herois2d/ianthe",
+  "A frost mage with long brown hair and a white flower, in flowing blue and white robes, holding a staff topped with a glowing blue crystal orb, one hand raised",
+  "her long hair and the translucent sleeves flutter gently, the crystal orb glows and swirls softly"
+ ],
+ "kallias": [
+  "herois2d/kallias",
+  "A young swordsman with spiky black hair in red and black armor with flame patterns, holding a curved sword",
+  "his hair, the red tassels and the sash move slightly in the wind, faint embers glow along the blade"
+ ],
+ "leandros": [
+  "herois2d/leandros",
+  "A bronze-armored warrior with a crested helmet and a spotted hide cloak, holding a spear and a large cowhide shield",
+  "the helmet crest and the hide cloak sway gently, soft light glints on the bronze armor"
+ ],
+ "lykos": [
+  "herois2d/lykos",
+  "A hunter crouching low, wearing a white wolf pelt hood and grey fur clothes, holding two curved daggers",
+  "he holds the crouching pose, the white fur of the wolf pelt ruffles gently in the wind"
+ ],
+ "myron": [
+  "herois2d/myron",
+  "An archer with tied brown hair in a brown tunic and an orange cloak, aiming a fully drawn bow to the right",
+  "he holds the aiming pose with the bow fully drawn and steady, his cloak and hair sway gently in the wind"
+ ],
+ "nikias": [
+  "herois2d/nikias",
+  "A bearded heavy guardian in dark scale armor with fur trim, holding a tall ornate tower shield with a golden dragon",
+  "the fur trim ruffles gently, the golden dragon on the shield glints softly"
+ ],
+ "nyxara": [
+  "herois2d/nyxara",
+  "A dark sorceress with a black feathered crown, a purple feather cloak and golden jewelry, holding a violet mirror staff, one hand raised",
+  "her purple feather cloak and long hair ruffle gently, the violet mirror glows and pulses softly"
+ ],
+ "phaedra": [
+  "herois2d/phaedra",
+  "A masked assassin crouching low, with long black hair, in dark purple and gold, holding two curved purple blades",
+  "she holds the crouching pose, her long black hair and the purple sash sway gently, a faint violet glow runs along the blades"
+ ],
+ "thalassa": [
+  "herois2d/thalassa",
+  "A sea huntress with long dark braided hair in layered blue and white clothes, aiming a curved white bow to the right",
+  "she holds the aiming pose with the bow drawn and steady, her long hair and the fabric layers sway gently in the sea breeze"
+ ],
+ "theron": [
+  "herois2d/theron",
+  "An old frost sage with a long white beard in a pale blue fur robe, holding a staff topped with a glowing ice crystal",
+  "his long white beard and the fur robe ruffle gently, the ice crystal glows and sparkles softly"
+ ]
+}
