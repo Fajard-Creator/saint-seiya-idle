@@ -526,4 +526,12 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
   - cipreste desfocado em primeiro plano, que some nas arenas;
   - poeira nos passos;
   - nome da habilidade legível.
-- **Testes:** 115/115. Arquivo único: 14,0 MB.
+- **Hades 3D animado** (`tools/rigar-hades.py` → `js/data/rig-hades.js`, `js/personagens/hades-anim.js`):
+  - **Por que um rig próprio:** o UniRig precisa de mais que os 8 GB da placa. Por isso o esqueleto é gerado por um script Python, sem custo.
+  - **Esqueleto:** 32 ossos (coluna, braços, espada, pernas, asas, capa e saia).
+  - **Pesos:** calculados por difusão na malha, como o "bone heat" do Blender. A espada é rígida e cada vértice tem até 4 ossos.
+  - **Cortes:** 223 triângulos de "cola" entre espada/mãos/pernas e a capa foram removidos, para que as peças não se estiquem ao se mexer.
+  - **Poses procedurais:** respirar, correr (passos acompanham a velocidade), 3 golpes de espada (dois cortes e um de cima), esquiva, giro das Correntes e Julgamento (espada ao alto, asas abertas, golpe no chão). As transições são suaves (slerp).
+  - **Onde aparece:** na prévia 3D (botões de animação) e na Ascensão 3D. Sem o rig, o modelo volta a ser estátua.
+  - **Pintura:** a projeção das vistas usa a pose de repouso, então a pintura acompanha o movimento.
+- **Testes:** 116/116. Arquivo único: 14,2 MB.

@@ -343,18 +343,26 @@ function a3dHeroi(J, dt){
   const s = a3dSeg(J, H.z); H.x = Math.max(-s.meia + .6, Math.min(s.meia - .6, H.x));
   if (J.arenaFechada){ const A = J.arenaFechada; H.z = Math.max(A.z0 + .6, Math.min(A.z1 - .6, H.z)); }
   H.z = Math.max(.4, Math.min(J.fimZ - .5, H.z)); H.y = a3dChao(J, H.z);
-  /* "animação" de corpo inteiro (sem esqueleto ainda) */
-  const g = H.grp, andando = H.estado === 'livre' && Math.hypot(H.vx, H.vz) > .5;
+  /* v0.12: com esqueleto, o corpo é animado osso a osso (hades-anim.js); o grupo só cuida de salto, giro e direção */
+  const g = H.grp, velH = Math.hypot(H.vx, H.vz), andando = H.estado === 'livre' && velH > .5, rig = H.malha.userData.rig;
   let giro = H.rot, incl = 0, salto = 0, s2 = 1;
-  if (andando){ salto = Math.abs(Math.sin(J.tempo * 9)) * .07; incl = .12; }
-  if (H.estado === 'golpe'){ const dur = H.combo === 2 ? .55 : .36, k = H.t / dur;
-    if (H.combo === 2){ salto = Math.sin(Math.min(1, k * 1.4) * Math.PI) * .9; incl = k < .45 ? -.25 : .35; }
-    else { const lado = H.combo === 1 ? -1 : 1; giro += lado * (k < .35 ? -.6 * (k / .35) : -.6 + 1.5 * Math.min(1, (k - .35) / .3)); incl = k < .35 ? -.12 : .22; } }
+  const durG = H.combo === 2 ? .55 : .36, kG = H.t / durG;
+  if (andando) salto = Math.abs(Math.sin((rig ? rig.fase : J.tempo * 9))) * (rig ? .045 : .07);
+  if (H.estado === 'golpe' && H.combo === 2) salto = Math.sin(Math.min(1, kG * 1.4) * Math.PI) * .9;
   if (H.estado === 'hab'){ giro += Math.min(1, H.t / .4) * Math.PI * 2; }
   if (H.estado === 'esp'){ salto = Math.sin(Math.min(1, H.t / .9) * Math.PI) * 1.4; s2 = 1 + Math.sin(Math.min(1, H.t / .9) * Math.PI) * .06; }
-  if (H.estado === 'esq') incl = .35;
+  if (rig){
+    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, vel:H.estado === 'livre' ? Math.min(1, velH / vel) : 0, tempo:J.tempo, dt});
+    if (H.estado === 'esq') incl = .12;
+  } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
+    if (andando) incl = .12;
+    if (H.estado === 'golpe'){
+      if (H.combo === 2) incl = kG < .45 ? -.25 : .35;
+      else { const lado = H.combo === 1 ? -1 : 1; giro += lado * (kG < .35 ? -.6 * (kG / .35) : -.6 + 1.5 * Math.min(1, (kG - .35) / .3)); incl = kG < .35 ? -.12 : .22; } }
+    if (H.estado === 'esq') incl = .35;
+    H.malha.scale.set(.82, .82 * (1 + Math.sin(J.tempo * 2) * .006), .82);
+  }
   g.position.set(H.x, H.y + salto, H.z); g.rotation.set(incl, giro, 0); g.scale.setScalar(s2);
-  H.malha.scale.set(.82, .82 * (1 + Math.sin(J.tempo * 2) * .006), .82);
   H.aura.position.set(H.x, H.y + .03, H.z); H.aura.material.opacity = .14 + Math.sin(J.tempo * 3) * .05;
   H.malha.material.emissive = H.malha.material.emissive || new THREE.Color(0);
   if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); H.malha.material.emissive.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); } else H.malha.material.emissive.setRGB(0, 0, 0);

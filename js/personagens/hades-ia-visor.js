@@ -1,16 +1,17 @@
 /* =========================================================
    VISOR do Hades 3D novo (v0.11.2, prévia em produção): forma gerada por IA gratuita + pintura projetada
    das vistas do Astra (js/personagens/hades-ia.js). Gira com o dedo/mouse, aproxima com pinça/roda.
-   Ainda sem esqueleto: só respiração e balanço leves. Feito para celular (em pé e deitado).
+   v0.12: com esqueleto (rig-hades.js + hades-anim.js) e botões para ver cada animação. Feito para celular (em pé e deitado).
    ========================================================= */
 let VISOR3D = null;
 async function abrirHades3D(){
   if (VISOR3D) return;
   const ov = document.createElement('div'); ov.className = 'visor3d'; ov.id = 'visor3d';
   ov.innerHTML = `<canvas></canvas><div class="v3-topo"><div><small>Prévia · em produção</small><b class="serif">Hades — 3D</b></div><button class="btn" onclick="fecharHades3D()">✕</button></div>
+    <div class="v3-anims" id="v3Anims" hidden>${[['parado', 'Parado'], ['correr', 'Correr'], ['golpes', 'Golpes'], ['correntes', 'Correntes'], ['julgamento', 'Julgamento']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-a="${k}">${n}</button>`).join('')}</div>
     <div class="v3-dica">Arraste para girar · pinça ou roda para aproximar</div><div class="v3-carregando">Carregando o modelo…</div>`;
   document.body.appendChild(ov);
-  const st = VISOR3D = {ov, raf:0, vivo:true};
+  const st = VISOR3D = {ov, raf:0, vivo:true, anim:'parado', ta:0};
   try {
     await loadThree();
     const carregar = k => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = ASSETS_IMG['hades3d/' + k]; });
@@ -45,12 +46,17 @@ async function abrirHades3D(){
     const solta = e => pts.delete(e.pointerId); cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
     cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2.6, Math.min(8, dist * (e.deltaY > 0 ? 1.08 : .93))); }, {passive:false});
     ov.querySelector('.v3-carregando').remove();
-    const t0 = performance.now();
+    /* v0.12: com esqueleto, botões para ver cada animação */
+    const rig = h.userData.rig;
+    if (rig){ const bx = $('v3Anims'); bx.hidden = false;
+      bx.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.anim = b.dataset.a; st.ta = 0; bx.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; }
+    const t0 = performance.now(); let ult = t0;
     const quadro = agora => {
       if (!st.vivo) return; st.raf = requestAnimationFrame(quadro);
-      const t = (agora - t0) / 1000;
+      const t = (agora - t0) / 1000, dt = Math.min(.05, (agora - ult) / 1000); ult = agora;
       if (auto) ang += .0045;
-      h.scale.set(1, 1 + Math.sin(t * 2) * .006, 1); grupo.rotation.z = Math.sin(t * .9) * .008;   /* respiração (sem esqueleto ainda) */
+      if (rig){ st.ta += dt; poseHades(rig, visorEstado(st, grupo, t, dt)); }
+      else { h.scale.set(1, 1 + Math.sin(t * 2) * .006, 1); grupo.rotation.z = Math.sin(t * .9) * .008; }   /* respiração (sem esqueleto) */
       rubro.intensity = 1.1 + Math.sin(t * 3.1) * .25;
       cam.position.set(Math.sin(ang) * dist, 1.15 + alt * dist, Math.cos(ang) * dist); cam.lookAt(0, 1.1, 0);
       r.render(cena, cam);
@@ -59,6 +65,20 @@ async function abrirHades3D(){
     st.dispor = () => { r.dispose(); h.geometry.dispose(); h.material.dispose(); };
     window.__visor3dPronto = true;
   } catch (e){ const c = ov.querySelector('.v3-carregando'); if (c) c.textContent = 'Não foi possível abrir o 3D: ' + (e.message || e); }
+}
+/* demonstração de cada animação no visor (mesmos estados da Ascensão 3D) */
+function visorEstado(st, grupo, tempo, dt){
+  const ta = st.ta; grupo.rotation.y = 0; grupo.position.y = 0;
+  if (st.anim === 'correr') return {estado:'livre', vel:1, tempo, dt};
+  if (st.anim === 'golpes'){
+    const seq = [[0, .36], [1, .36], [2, .55]], pausa = .28, tot = seq.reduce((a, s) => a + s[1] + pausa, 0) + .5;
+    let r = ta % tot;
+    for (const [c, d] of seq){ if (r < d){ if (c === 2) grupo.position.y = Math.sin(Math.min(1, r / d * 1.4) * Math.PI) * .5; return {estado:'golpe', combo:c, t:r, k:r / d, tempo, dt}; } r -= d + pausa; if (r < 0) break; }
+    return {estado:'livre', vel:0, tempo, dt};
+  }
+  if (st.anim === 'correntes'){ const r = ta % 1.4; if (r < .55){ grupo.rotation.y = Math.min(1, r / .4) * Math.PI * 2; return {estado:'hab', t:r, tempo, dt}; } return {estado:'livre', vel:0, tempo, dt}; }
+  if (st.anim === 'julgamento'){ const r = ta % 2.4; if (r < 1.3){ grupo.position.y = Math.sin(Math.min(1, r / .9) * Math.PI) * .45; return {estado:'esp', t:r, tempo, dt}; } return {estado:'livre', vel:0, tempo, dt}; }
+  return {estado:'livre', vel:0, tempo, dt};
 }
 function fecharHades3D(){
   const st = VISOR3D; if (!st) return; VISOR3D = null; st.vivo = false; cancelAnimationFrame(st.raf);

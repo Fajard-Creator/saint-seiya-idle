@@ -644,6 +644,22 @@
     fresh(); const b = bioDe('hades'); ok(b && b.txt.length > 40, 'sem biografia');
     ok(Object.keys(BIOS).length >= 19, 'faltam biografias'); ok(SPRITES_2D.phaedra.tam < 1, 'Phaedra sem escala');
   });
+  test('Hades 3D animado: esqueleto casa com o modelo, pesos somam 1 e todas as poses dão números válidos', () => {
+    ok(typeof RIG_HADES === 'object' && typeof MODELO_HADES === 'object', 'rig ou modelo ausente');
+    eq(RIG_HADES.ossos.length, 32, 'ossos');
+    RIG_HADES.ossos.forEach((o, i) => ok(o.pai < i, o.n + ': pai depois do filho'));
+    const n = atob(MODELO_HADES.pos).length / 6, idx = atob(RIG_HADES.idx), pes = atob(RIG_HADES.pes);
+    eq(idx.length, n * 4, 'índices por vértice'); eq(pes.length, n * 4, 'pesos por vértice');
+    for (let v = 0; v < n; v += 97){
+      let s = 0; for (let k = 0; k < 4; k++){ s += pes.charCodeAt(v * 4 + k); ok(idx.charCodeAt(v * 4 + k) < 32, 'osso inexistente'); }
+      eq(s, 255, 'pesos do vértice ' + v);
+    }
+    const R = {fase:1.3}, nomes = new Set(RIG_HADES.ossos.map(o => o.n));
+    [{estado:'livre', vel:1}, {estado:'golpe', k:.4, combo:0}, {estado:'golpe', k:.4, combo:2}, {estado:'esq', t:.15}, {estado:'hab', t:.3}, {estado:'esp', t:.8}, {estado:'esp', t:1.05}].forEach(s => {
+      const P = poseHadesAlvo(R, Object.assign({tempo:2.5}, s));
+      Object.keys(P).forEach(b => { ok(nomes.has(b), s.estado + ': osso desconhecido ' + b); P[b].forEach(x => ok(isFinite(x) && Math.abs(x) < 4, s.estado + ': ângulo ruim em ' + b)); });
+    });
+  });
 
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}

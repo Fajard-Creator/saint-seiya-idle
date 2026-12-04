@@ -66,7 +66,17 @@ function criarHadesIA(T, imgs){
   for (const k of ['frente', 'costas', 'esq', 'dir']){
     const t = new T.Texture(imgs[k]); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; tex[k] = t; cx[k] = caixaDaVista(imgs[k]);
   }
-  const mesh = new T.Mesh(g, materialProjetado(T, tex, cx, g.boundingBox));
+  const mat = materialProjetado(T, tex, cx, g.boundingBox);
+  /* v0.12: com o esqueleto (js/data/rig-hades.js) vira malha animada; sem ele, estátua como antes */
+  const rig = typeof montarRigHades === 'function' ? montarRigHades(T, g) : null;
+  let mesh;
+  if (rig){
+    mat.skinning = true;   /* three r128: o material precisa saber que há esqueleto */
+    mesh = new T.SkinnedMesh(g, mat);
+    mesh.add(rig.ossos[0]); mesh.bind(rig.esq);
+    mesh.frustumCulled = false;   /* a caixa é a da pose de repouso; com braços erguidos ele sairia da caixa */
+    mesh.userData.rig = rig;
+  } else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true;
   return mesh;
 }
