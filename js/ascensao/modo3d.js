@@ -69,7 +69,7 @@ async function iniciarAscensao3D(nivel){
   } catch (e){ const c = $('a3Carr'); if (c) c.innerHTML = `Não foi possível abrir o 3D: ${e.message || e}<br><button class="btn" onclick="sairAscensao3D()">Voltar</button>`; }
 }
 function a3dCarregarImagens(){
-  const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo', 'escadaria/fundo3',
+  const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo',
     ...Object.values(A3D.mobs).map(m => m.img), A3D.subchefe.img, A3D.chefe.img].filter((k, i, a) => a.indexOf(k) === i);
   const extras = [...Object.values(A3D.mobs).map(m => m.img + '-ataque'), A3D.subchefe.img + '-ataque', A3D.chefe.img + '-ataque'];
   const um = k => new Promise(ok => { if (!ASSETS_IMG[k]){ ok([k, null]); return; } const i = new Image(); i.onload = () => ok([k, i]); i.onerror = () => ok([k, null]); i.src = ASSETS_IMG[k]; });
@@ -89,11 +89,11 @@ function a3dMontar(J, imgs){
   const sol = J.sol = new T.DirectionalLight(0xffb878, 1.75); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -.0006;
   Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
-  /* céu: pintura da Escadaria num cilindro distante */
-  if (imgs['escadaria/fundo3']){ const c = new T.Mesh(new T.CylinderGeometry(90, 90, 70, 48, 1, true), new T.MeshBasicMaterial({map:tex(imgs['escadaria/fundo3'], [3, 1]), side:T.BackSide, fog:false}));
+  /* céu e nuvens antigos: só se o entorno (cenario3d.js, v0.13) não estiver carregado */
+  if (typeof a3dEntorno !== 'function' && imgs['escadaria/fundo3']){ const c = new T.Mesh(new T.CylinderGeometry(90, 90, 70, 48, 1, true), new T.MeshBasicMaterial({map:tex(imgs['escadaria/fundo3'], [3, 1]), side:T.BackSide, fog:false}));
     c.position.y = 18; cena.add(c); J.ceu = c; }
   /* mar de nuvens embaixo */
-  const nv = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshBasicMaterial({color:0x8a7a9a, transparent:true, opacity:.55, fog:true})); nv.rotation.x = -Math.PI / 2; nv.position.y = -6; cena.add(nv);
+  if (typeof a3dEntorno !== 'function'){ const nv = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshBasicMaterial({color:0x8a7a9a, transparent:true, opacity:.55, fog:true})); nv.rotation.x = -Math.PI / 2; nv.position.y = -6; cena.add(nv); }
   /* caminho: escada → arena → ... → templo */
   const seg = J.seg = []; let z = 0, y = 0;
   const escada = (n, alto = .28, fundo = .62) => { seg.push({t:'escada', z0:z, z1:z + n * fundo, y0:y, y1:y + n * alto, meia:2.7, n, alto, fundo}); z += n * fundo; y += n * alto; };
@@ -105,6 +105,7 @@ function a3dMontar(J, imgs){
   J.fimZ = z;
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
   const marm = (rep) => new T.MeshStandardMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:chaoT ? 0x9a9184 : 0x8a8276, roughness:.88, metalness:.02});
+  J.marm = marm;
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
     if (s.t === 'escada'){
@@ -136,6 +137,8 @@ function a3dMontar(J, imgs){
       if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
     }
   });
+  /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
+  if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* HADES */
   const h = criarHadesIA(T, {frente:imgs['hades3d/frente'], costas:imgs['hades3d/costas'], esq:imgs['hades3d/perfil-esq'], dir:imgs['hades3d/perfil-dir']});
   h.scale.setScalar(.82); h.castShadow = true;
@@ -333,6 +336,7 @@ function a3dQuadro(J, agora){
   /* J.cine (especial): só o Hades se move; inimigos e roteiro esperam a batida */
   if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { a3dInimigos(J, dt); a3dRoteiro(J); } }
   a3dEfeitos(J, real); a3dCamera(J, real); a3dHud(J, real);
+  if (J.entorno) J.entorno.atualizar(real);
   J.r.render(J.cena, J.cam);
 }
 function a3dEntrada(J){
@@ -548,7 +552,7 @@ function a3dFases(J, e){
   const f = e.hp / e.max, alvo = f <= .35 ? 3 : f <= .7 ? 2 : 1;
   if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; e.ruge = 1.3; a3dTremor(J, .7); a3dOnda(J, e.x, e.z, 0xff4a2a, 9, .8); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : 'minotauro'), 'especial');
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
-    if (e.chefe){ J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x3a2430 : 0x4a1c22);
+    if (e.chefe){ J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x4a2a36 : 0x4e2026); if (J.entorno) J.entorno.fase(alvo);
       if (alvo === 2) ['lobo', 'lobo'].forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
 }
 /* roteiro: subir → fechar a arena → ondas → abrir → ... → chefe */
