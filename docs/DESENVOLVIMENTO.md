@@ -564,4 +564,16 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
   - **Perfil:** números em grade de duas colunas no celular.
   - **Mercado:** o ícone (64 px numa caixa de 46 px) ficava por cima do nome. Corrigido.
   - **Equipe:** sem a pílula repetida da formação e sem a legenda de classes em cada coluna no celular.
-- **Testes:** 116/116. Arquivo único: 14,2 MB.
+- **Retrato vivo do Hades (v0.12.6, `js/personagens/vivos.js`):**
+  - **O que é:** na tela de detalhe, a arte parada dá lugar a um clipe de 4 s em laço (cabelo e capa ao vento, chama do peito, respiração). Se o vídeo não tocar, a imagem parada continua.
+  - **Como foi feito (grátis, local):** Wan 2.2 TI2V 5B no ComfyUI portátil (`C:\Users\perse\IA\comfyui`), a partir da própria arte do Hades sobre fundo verde, em 512×768 com 49 quadros e cerca de 130 s na RTX 4070 de 8 GB. Scripts em `C:\Users\perse\IA\comfyui\scripts` (cópia em `tools/vivos`):
+    - `vivo_gerar.py`: manda o fluxo ao ComfyUI. Um `<prompt>.neg.txt` ao lado soma termos ao negativo.
+    - `vivo_recortar.py`: recorta o verde pelo mesmo método do `tools/recortar-sprite.ps1`, incluindo os bolsões fechados entre asas e corpo e o cabelo que o vídeo esverdeia perto da borda. Depois corta na mesma caixa do sprite e faz o vai e volta, para o laço não ter emenda.
+    - `vivo_webm.py`: gera o WebM VP9 com transparência.
+  - **Arquivo:** `assets/vivos/hades.webm`, com 815 KB. Fica ao lado do HTML e não entra no arquivo único; o `tools/build.ps1` copia para `dist/assets/vivos` e a publicação envia os dois arquivos.
+  - **Cuidados:**
+    - o clipe pausa quando a tela de detalhe sai de vista e é solto ao trocar de herói;
+    - não aparece no Safari (sem transparência em VP9) nem com "reduzir movimento";
+    - há uma opção em Configurações › Desempenho › Retratos animados.
+  - **Tentativa descartada:** um clipe mais curto (33 quadros), com prompt que fixava as cores, mexeu demais nas asas e na coroa.
+- **Testes:** 117/117. Arquivo único: 14,2 MB, mais o vídeo ao lado.

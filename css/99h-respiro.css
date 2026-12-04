@@ -98,3 +98,9 @@
 
 /* ---- Equipe: sem a legenda de classes repetida em cada coluna no celular ---- */
 @media (max-width:700px){ .formation .fcls{display:none} }
+
+/* ---- Retrato vivo (v0.12.6): o vídeo ocupa o mesmo lugar da arte (viewBox 120x170, imagem em x=-6 com 132 de largura) ---- */
+.det-palco .big{position:relative}
+.det-palco .big .det-vivo{position:absolute;left:-5%;width:110%;bottom:0;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .5s;pointer-events:none}
+.det-palco .big.vivo-on .det-vivo{opacity:1}
+.det-palco .big.vivo-on > svg{opacity:0;transition:opacity .5s .15s}

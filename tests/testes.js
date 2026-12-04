@@ -660,6 +660,27 @@
       Object.keys(P).forEach(b => { ok(nomes.has(b), s.estado + ': osso desconhecido ' + b); P[b].forEach(x => ok(isFinite(x) && Math.abs(x) < 4, s.estado + ': ângulo ruim em ' + b)); });
     });
   });
+  test('Retratos vivos: clipe existe e decodifica, troca de herói solta o vídeo e a opção desligada não cria nenhum', async () => {
+    for (const [cid, src] of Object.entries(RETRATOS_VIVOS)){
+      const meta = await new Promise(res => {
+        const v = document.createElement('video'); v.muted = true; v.preload = 'metadata';
+        const fim = r => { v.removeAttribute('src'); v.load(); res(r); };
+        v.onloadedmetadata = () => fim({w:v.videoWidth, h:v.videoHeight, d:v.duration});
+        v.onerror = () => fim(null); setTimeout(() => fim(null), 8000); v.src = src;
+      });
+      ok(meta && meta.w > 0 && meta.h > meta.w && meta.d > 1, cid + ': vídeo não carregou');
+    }
+    const cid = Object.keys(RETRATOS_VIVOS).find(c => S.owned[c]), outro = Object.keys(S.owned).find(c => !RETRATOS_VIVOS[c]);
+    if (!cid || !outro || !vivoSuportado()) return;
+    const antes = S.settings.retratosVivos;
+    try {
+      S.settings.retratosVivos = true; openDetail(cid);
+      eq(document.querySelectorAll('#b-detalhe .det-vivo').length, 1, 'vídeo no detalhe');
+      openDetail(cid); eq(document.querySelectorAll('#b-detalhe .det-vivo').length, 1, 'redesenho duplicou o vídeo');
+      openDetail(outro); eq(document.querySelectorAll('.det-vivo').length, 0, 'vídeo sobrou ao trocar de herói'); ok(!vivoAtual, 'vídeo não foi solto');
+      S.settings.retratosVivos = false; openDetail(cid); eq(document.querySelectorAll('.det-vivo').length, 0, 'opção desligada criou vídeo');
+    } finally { S.settings.retratosVivos = antes; vivoSoltar(); closeScreens(); }
+  });
 
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}

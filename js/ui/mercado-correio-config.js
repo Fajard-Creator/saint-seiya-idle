@@ -52,6 +52,8 @@ function render_config(){
     ${linha(`Quadros por segundo <small>· tela de ${DESEMPENHO.hz} Hz</small>`, '"Automática" segue a tela. Acima da taxa da tela não há ganho; limitar economiza bateria.',
       `${[['auto', `Auto (${Math.min(240, DESEMPENHO.hz)})`], ['120', '120'], ['60', '60'], ['30', '30']].map(([v, n]) => `<button class="btn sm ${(S.settings.fps || 'auto') === v ? 'gold' : ''}" onclick="S.settings.fps='${v}';definirAlvoFps();save();render_config()">${n}</button>`).join('')}`)}
     ${linha('Mostrar FPS', '', `<button class="btn sm ${S.settings.mostrarFps ? 'gold' : ''}" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${lig(S.settings.mostrarFps, 'Visível', 'Oculto')}</button>`)}
+    ${linha('Retratos animados', 'Alguns heróis ganham um retrato em movimento na tela de detalhe (vídeo curto). Desligar economiza dados e bateria.',
+      `<button class="btn sm ${S.settings.retratosVivos !== false ? 'gold' : ''}" onclick="alternarRetratosVivos();render_config()">${lig(S.settings.retratosVivos !== false, 'Ligados', 'Desligados')}</button>`)}
   </section>
   <section class="cfg-g"><h4 class="kicker">Conta</h4>
     ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}

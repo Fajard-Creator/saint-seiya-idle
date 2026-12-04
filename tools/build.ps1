@@ -28,4 +28,7 @@ foreach ($m in $scripts){ $src = $m.Groups[1].Value; [void]$out.Append("<script>
 $dist = Join-Path $root 'dist'; New-Item -ItemType Directory -Force $dist | Out-Null
 $file = Join-Path $dist 'kleos.html'
 [IO.File]::WriteAllText($file, $out.ToString(), $enc)
+# v0.12.6: retratos vivos (vídeos) ficam AO LADO do HTML, no mesmo caminho relativo que no projeto (assets/vivos)
+$vivos = Join-Path $root 'assets/vivos'
+if (Test-Path $vivos){ $dv = Join-Path $dist 'assets/vivos'; New-Item -ItemType Directory -Force $dv | Out-Null; Copy-Item (Join-Path $vivos '*.webm') $dv -Force -ErrorAction SilentlyContinue }
 "gerado: $file ($([math]::Round((Get-Item $file).Length / 1KB)) KB, $($scripts.Count) scripts)"

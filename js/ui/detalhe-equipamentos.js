@@ -103,6 +103,7 @@ function render_detalhe(){
      <div class="items">${avail.map(it => { const cur = o.eq[it.slot] ? itemById(o.eq[it.slot]) : null; const up = !cur || itemPower(it) > itemPower(cur);
        return `<button class="item ${it.r === 'primevo' ? 'primevo' : ''}" style="--rc:${RAR[it.r].hex};${selItem === it.id ? 'outline:2px solid var(--gold-2)' : ''}" onclick="selectItem('${it.id}')">${up ? '<span class="up">▲</span>' : ''}${itemSVG(it.slot, it.r)}<span>${it.name}</span><span class="pw">${itemPower(it)}</span></button>`; }).join('') || '<div style="color:var(--txt-dim)">Nada disponível. Obtenha peças no farm, baús ou AFK.</div>'}</div>
    </div>`}</div></div></div>`;
+  if (typeof vivoNoDetalhe === 'function') vivoNoDetalhe(cid);   /* v0.12.6: retrato vivo por cima da arte */
 }
 function selectSlot(s){ selSlot = s; selItem = null; eqFilter = s; render_detalhe(); }
 function selectItem(id){ selItem = id; selSlot = itemById(id).slot; render_detalhe(); }
