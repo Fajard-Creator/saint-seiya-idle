@@ -92,11 +92,15 @@ const BATTLE_Y = {1:[72], 2:[56,89], 3:[47,69,91]};
 const ENEMY_SLOTS = ['tras','tras','meio','meio','frente','frente'];
 function battlePos(slots, i){ const p = slotPlace(slots, i); return {row:p.r, x:BATTLE_X[p.r] + (p.n === 3 && p.k === 1 ? 2.5 : 0), y:BATTLE_Y[p.n][p.k], k:p.k, n:p.n}; }
 /* v0.11.1 — celular EM PÉ: inimigos em cima, heróis embaixo (linhas viram faixas horizontais) */
-const RETRATO_Y = {hero:{frente:64, meio:79, tras:94}, enemy:{frente:45, meio:31, tras:17}};
+const RETRATO_Y = {hero:{frente:61, meio:77, tras:94}, enemy:{frente:41, meio:27, tras:13}};
+/* v0.12: fileiras em zigue-zague no celular em pé (antes uma ficava bem em cima da outra) */
+const RETRATO_ZIG = {frente:-4, meio:5, tras:-4};
+/* profundidade no celular em pé: quem está mais acima (longe) aparece um pouco menor */
+const pzRetrato = y => (.8 + .26 * y / 100).toFixed(3);
 const RETRATO_X = {1:[50], 2:[31, 69], 3:[16, 50, 84]};
 function posTela(u, retrato){
   if (!retrato) return {x:u.side === 'hero' ? u.px : 100 - u.px, y:u.py};
-  const n = u.pn || 1, k = Math.min(u.pk || 0, n - 1), x = RETRATO_X[n][k];
+  const n = u.pn || 1, k = Math.min(u.pk || 0, n - 1), x = RETRATO_X[n][k] + (n === 2 ? RETRATO_ZIG[u.row] || 0 : 0);
   return {x:u.side === 'enemy' ? 100 - x : x, y:RETRATO_Y[u.side][u.row] + (n === 3 && k === 1 ? 2 : 0)};
 }
 function applyFormBonus(s, row){

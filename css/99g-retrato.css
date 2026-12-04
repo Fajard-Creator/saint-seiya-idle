@@ -1,0 +1,46 @@
+/* ===== v0.12: capricho no CELULAR EM PÉ =====
+   Lobby: topo em duas linhas fixas (perfil + ícones / dracmas + diamantes + eventos), nada escondido atrás
+   da coluna da direita; barra de baixo com os cinco nomes legíveis; heróis mais espaçados e um pouco maiores.
+   Batalha: fileiras em zigue-zague e profundidade (longe = menor), barras mais finas. */
+
+/* plaquinha de nome do lobby: largura do próprio texto (antes o "Nv18" era cortado perto da borda) */
+.hero .tag{width:max-content}.hero .tag b,.hero .tag span{flex:none}.hero .tag svg{width:11px!important;height:11px!important;flex:none}
+
+/* tamanho base dos inimigos pintados (o JS multiplica pela proporção de cada figura) */
+.battle .unit{--ini-base:min(11.5vw,18.5vh)}
+
+@media (max-width:640px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+  .profile{min-width:0;padding-right:12px}
+  .profile>div{min-width:0}
+  .pname,.xptxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xpbar{width:100%;max-width:130px}
+  .profile{grid-column:1;grid-row:1}
+  .corner{gap:6px;grid-column:2;grid-row:1}
+  .corner .icon-btn{width:40px;height:40px}
+  .resources{grid-column:1/-1;grid-row:2;order:0;width:auto;flex-wrap:nowrap;justify-content:flex-start;gap:6px}
+  .res{flex:1 1 0;min-width:0;padding:3px 3px 3px 6px}
+  .res span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-events{flex:none;padding:5px 11px}
+  .missions,.side-right{top:calc(max(10px,env(safe-area-inset-top)) + 118px)}
+  /* barra de baixo: ocupa a largura toda, cada botão com a mesma fatia */
+  .hud.bottom{left:0;right:0;transform:none;justify-content:space-between;gap:2px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+  .navb{flex:1 1 0;width:auto;min-width:0}
+  .navb span{font-size:9px;letter-spacing:.02em;white-space:nowrap}
+}
+@media (max-width:640px) and (orientation:portrait){
+  .hero{width:clamp(64px,20vw,110px)}
+  .hero.back{width:clamp(56px,17vw,92px)}
+  .hero .tag{padding:2px 7px 2px 4px}
+  .hero .tag b{font-size:10px}
+  .hero .tag span{font-size:9px}
+  .hero .h-titulo{font-size:8.5px;top:-22px}
+}
+
+/* ===== batalha em pé ===== */
+.battle.retrato .unit{--ini-base:calc(16.5vw * var(--pz,1))}
+.battle.retrato .unit.u2d{width:calc(21vw * var(--pz,1))}
+.battle.retrato .unit.boss{width:calc(30vw * var(--pz,1))}
+.battle.retrato .u-bars{width:max(86%,58px)}
+.battle.retrato .u-hp{height:5px}
+.battle.retrato .u-en{height:3px}

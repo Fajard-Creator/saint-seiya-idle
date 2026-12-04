@@ -26,7 +26,7 @@ const SOLO_KITS = {
 };
 /* kits exclusivos de personagens especiais */
 const SOLO_KIT_HERO = {
-  hades:{basic:'melee', range:2.7, rate:.5, speed:6.9, combo:[1.15, 1.25, 2], s1:{id:'chains', n:'Correntes do Estige', cd:6}, s2:{id:'cerberus', n:'Fogo de Cérbero', cd:7}, ult:{id:'judgment', n:'Julgamento do Submundo'}},
+  hades:{basic:'melee', range:2.7, rate:.5, speed:6.9, combo:[1.15, 1.25, 2], s1:{id:'chains', n:'Correntes do Estige', cd:6}, s2:{id:'cerberus', n:'Fogo de Cérbero', cd:7}, ult:{id:'judgment', n:'Judgment of the Underworld'}},
 };
 const soloKit = cid => SOLO_KIT_HERO[cid] || SOLO_KITS[C(cid).cls];
 const SOLO_EN = {

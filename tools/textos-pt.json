@@ -1,0 +1,12337 @@
+[
+{
+"pt": "Nv",
+"onde": [
+"js\\core\\diamantes.js",
+"js\\core\\habilidades.js",
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "mjPalco",
+"onde": [
+"js\\minijogos\\base.js",
+"js\\minijogos\\duelo.js",
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "btn gold",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\core\\diamantes.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "mjBase",
+"onde": [
+"js\\minijogos\\duelo.js",
+"js\\minijogos\\enigma.js",
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Space",
+"onde": [
+"js\\minijogos\\enigma.js",
+"js\\minijogos\\forja.js",
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "ArrowLeft",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "ArrowRight",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Atacar",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Ataque",
+"onde": [
+"js\\config\\economia.js",
+"js\\core\\habilidades.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Cartas",
+"onde": [
+"js\\config\\atividades.js",
+"js\\config\\economia.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Esquiva",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Treino AFK",
+"onde": [
+"index.html",
+"js\\batalha\\apresentacao.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Voltar",
+"onde": [
+"index.html",
+"js\\ascensao\\modo3d.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "XP",
+"onde": [
+"js\\core\\atividades.js",
+"js\\percurso\\menu.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "AUTO",
+"onde": [
+"index.html",
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "ArrowDown",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "ArrowUp",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Cancelar",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\cartas.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Escape",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "Especial",
+"onde": [
+"js\\core\\habilidades.js",
+"js\\escadaria\\escadaria.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Fase",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\historia.js",
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Fechar",
+"onde": [
+"js\\core\\diamantes.js",
+"js\\percurso\\motor.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Fragmentos",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\cartas.js",
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Hades",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\data\\catalogo.js",
+"js\\main.js"
+]
+},
+{
+"pt": "História",
+"onde": [
+"index.html",
+"js\\core\\atividades.js",
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Judgment of the Underworld",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Nível",
+"onde": [
+"js\\percurso\\motor.js",
+"js\\ui\\cartas.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Ok",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\cartas.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Sair",
+"onde": [
+"index.html",
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "bilheteCarta",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js",
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "bilhetePers",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js",
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "fragAleat",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js",
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Armadura exclusiva",
+"onde": [
+"js\\config\\atividades.js",
+"js\\config\\economia.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Capítulo",
+"onde": [
+"js\\ui\\historia.js",
+"js\\ui\\missoes.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Chuva de Flechas",
+"onde": [
+"js\\batalha\\logica.js",
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Ciclope Ancião",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Coletar",
+"onde": [
+"js\\ui\\afk.js",
+"js\\ui\\atividades.js",
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Dano",
+"onde": [
+"js\\minijogos\\titas.js",
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Dano causado",
+"onde": [
+"js\\config\\atividades.js",
+"js\\ui\\atividades.js",
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Defesa do Reino",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Desafio Infinito",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Dificuldade",
+"onde": [
+"js\\core\\atividades.js",
+"js\\minijogos\\duelo.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Enter",
+"onde": [
+"js\\minijogos\\enigma.js",
+"js\\minijogos\\forja.js",
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Equipamentos",
+"onde": [
+"js\\config\\atividades.js",
+"js\\ui\\atividades.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Equipe",
+"onde": [
+"index.html",
+"js\\escadaria\\escadaria.js",
+"js\\ui\\personagens.js"
+]
+},
+{
+"pt": "Espada",
+"onde": [
+"js\\personagens\\hades-3d.js",
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Espartoi",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Grevas",
+"onde": [
+"js\\config\\atividades.js",
+"js\\data\\catalogo.js",
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Guardião",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\enigma.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Habilidade",
+"onde": [
+"js\\minijogos\\duelo.js",
+"js\\minijogos\\enigma.js",
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Harpia",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "KeyA",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "KeyD",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "KeyS",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "KeyT",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "KeyW",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Minotauro",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Não foi possível abrir o {n}D",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\percurso\\menu.js",
+"js\\personagens\\hades-ia-visor.js"
+]
+},
+{
+"pt": "Nível da conta",
+"onde": [
+"js\\core\\diamantes.js",
+"js\\ui\\atividades.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Peitoral",
+"onde": [
+"js\\config\\atividades.js",
+"js\\data\\catalogo.js",
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Provação de Equipe",
+"onde": [
+"index.html",
+"js\\config\\atividades.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Templos da Forja",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Velocidade",
+"onde": [
+"index.html",
+"js\\config\\economia.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Vitória",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "bResult",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\ui\\atividades.js",
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "↻ Repetir",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "(Espaço)",
+"onde": [
+"js\\minijogos\\forja.js",
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "(pointer: coarse)",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Aprimorar",
+"onde": [
+"js\\ui\\cartas.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Atividade bloqueada",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Avatar",
+"onde": [
+"js\\ui\\abertura.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Baú de equipamentos",
+"onde": [
+"js\\config\\config.js",
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Baú de fragmentos",
+"onde": [
+"js\\core\\invocacao.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Bênção",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Bênção de Asclépio",
+"onde": [
+"js\\batalha\\logica.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Caminhar",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Caminho dos Guardiões",
+"onde": [
+"js\\config\\atividades.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Categoria Lendária",
+"onde": [
+"js\\main.js",
+"js\\ui\\personagens.js"
+]
+},
+{
+"pt": "Caçada aos Titãs",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Central de Atividades",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Chefe",
+"onde": [
+"js\\percurso\\motor.js",
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Concluir o Capítulo",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Consumíveis",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Continuar",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "Correntes do Estige",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Correr",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Crítico",
+"onde": [
+"js\\config\\economia.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Dano recebido",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Defesa",
+"onde": [
+"js\\config\\economia.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Derrota",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Despertar",
+"onde": [
+"js\\core\\habilidades.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "EXT_color_buffer_float",
+"onde": [
+"js\\percurso\\motor.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Em breve",
+"onde": [
+"js\\core\\invocacao.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Escadaria do Olimpo",
+"onde": [
+"index.html",
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Evolução",
+"onde": [
+"js\\config\\atividades.js",
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Expedição encerrada",
+"onde": [
+"js\\percurso\\menu.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Exploração da Torre",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Explosão Elemental",
+"onde": [
+"js\\core\\habilidades.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Fenda",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Fendas Dimensionais",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Ferida aberta",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Fury of the Tides",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Fúria do abismo",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Górgona Rainha",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Habilidades",
+"onde": [
+"js\\core\\habilidades.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Heróis",
+"onde": [
+"js\\config\\atividades.js",
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "História: fase {n}",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Hoplita Corrompido",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Inimigos",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Investida do Hoplita",
+"onde": [
+"js\\batalha\\logica.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Ir",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "KLEOS — Glória dos Heróis",
+"onde": [
+"index.html",
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "KeyJ",
+"onde": [
+"js\\minijogos\\forja.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Kits de eventos",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Lendária",
+"onde": [
+"js\\config\\atividades.js",
+"js\\config\\config.js"
+]
+},
+{
+"pt": "Lâmina na Penumbra",
+"onde": [
+"js\\batalha\\logica.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Manoplas",
+"onde": [
+"js\\config\\atividades.js",
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Mercado",
+"onde": [
+"index.html",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Missões",
+"onde": [
+"index.html",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Morte",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Muralha de Bronze",
+"onde": [
+"js\\batalha\\logica.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Máximo de",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Notificações",
+"onde": [
+"index.html",
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Não obtido",
+"onde": [
+"js\\ui\\cartas.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Ombreiras",
+"onde": [
+"js\\config\\atividades.js",
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Onda",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Onde ganhar diamantes",
+"onde": [
+"index.html",
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Opções",
+"onde": [
+"index.html",
+"js\\ui\\opcoes-luta.js"
+]
+},
+{
+"pt": "Oráculo",
+"onde": [
+"index.html",
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Parado",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Passo Sombrio",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Pele de pedra",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Perfil",
+"onde": [
+"index.html",
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Pergaminho de XP",
+"onde": [
+"js\\config\\atividades.js",
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Poder da equipe",
+"onde": [
+"index.html",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Poder recomendado",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Poseidon",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Provações de Ascensão",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Próxima fase ›",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Quimera",
+"onde": [
+"js\\ascensao\\modo3d.js",
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Recompensa",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Recursos insuficientes",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Ressurreição",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Rosto",
+"onde": [
+"js\\personagens\\modelos.js",
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Ruínas Ancestrais",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Senhor do Submundo",
+"onde": [
+"js\\config\\economia.js",
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Sobe {n} nível sem dracmas",
+"onde": [
+"js\\ui\\cartas.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Sobrevivência",
+"onde": [
+"js\\config\\atividades.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Tempestade Elemental",
+"onde": [
+"js\\batalha\\logica.js",
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Torre do Abismo",
+"onde": [
+"js\\config\\atividades.js",
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Velocidade {n}×",
+"onde": [
+"js\\minijogos\\formacao.js",
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Vida",
+"onde": [
+"js\\config\\economia.js",
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Vida restante",
+"onde": [
+"js\\ui\\atividades.js",
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Véu arcano",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Wrath of Thunder",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "XP de conta",
+"onde": [
+"js\\core\\atividades.js",
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Zeus",
+"onde": [
+"js\\data\\catalogo.js",
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "bTitle",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "bauFrag",
+"onde": [
+"js\\core\\estado.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "bauMat",
+"onde": [
+"js\\config\\atividades.js",
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "bilhete de carta",
+"onde": [
+"js\\core\\atividades.js",
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "bilhete de personagem",
+"onde": [
+"js\\core\\atividades.js",
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "btn sm",
+"onde": [
+"js\\core\\diamantes.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "fragmentos de",
+"onde": [
+"js\\ui\\cartas.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "guardião",
+"onde": [
+"js\\minijogos\\enigma.js",
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "minério",
+"onde": [
+"js\\percurso\\menu.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "mjComo",
+"onde": [
+"js\\minijogos\\base.js",
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "or-port sm",
+"onde": [
+"js\\ui\\cartas.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "prévia",
+"onde": [
+"js\\escadaria\\escadaria.js",
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "pt-BR",
+"onde": [
+"js\\core\\util.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "seletorFrag",
+"onde": [
+"js\\core\\estado.js",
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "sem baixas",
+"onde": [
+"js\\core\\diamantes.js",
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "soloBoss",
+"onde": [
+"js\\percurso\\menu.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloPick",
+"onde": [
+"js\\percurso\\menu.js",
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "st hab-nome",
+"onde": [
+"js\\batalha\\apresentacao.js",
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "superiorPrimeiro",
+"onde": [
+"js\\config\\economia.js",
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Ótimo!",
+"onde": [
+"js\\percurso\\menu.js",
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "à escolha",
+"onde": [
+"js\\core\\invocacao.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "★ · cópias",
+"onde": [
+"js\\ui\\cartas.js",
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "% (percentual provisório). Dá para trocar de herói durante a expedição.",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "% (provisório).",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "% ataque",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "% da vida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "' : !estadoDiaBanner(x.id).gratis ? '",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "')\">Formar cópia com fragmentos",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "(+ bilhetes nos dias {n} e {n})",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "(Espaço ou toque na bigorna) quando a agulha passar pela",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "(Espaço) a tempo. Sem escudo, a equipe sofre muito.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "(F ou o botão) para reaquecer. Metal frio rende pouco e trinca fácil.",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "(alvo e dano previsto). Derrote o",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "(batalha completa, {n} dificuldades e conclusão rápida).",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "(guardião)",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "(nomes provisórios)",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "(pointer: fine)",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "(provisório). Enquanto isso, junte materiais nos",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "(recarrega em {n} turnos) ou",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "(requisito provisório).",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "(segure F)",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "(sofre metade). Ações com alvo: toque no inimigo.",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "({n}ª do dia)",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": ") rotate(",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": ") scale(.{n})",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": ") scale({n})",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": ") scaleY(.{n}) rotate(",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "), ativa com recarga (Nv",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "), passiva do elemento (",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "). Toque num material para ver onde obter.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": ").join('') : '",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": ")L.push('",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "+ 🃏 bilhete",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "+ 🎟 bilhete",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "+{n} baú de materiais ao derrotar o guardião",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "+{n} tochas",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "+{n}% ataque e +{n}% velocidade no meio",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "+{n}% crítico e +{n}% velocidade atrás",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "+{n}% dano",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "+{n}% de alcance",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "+{n}% de ataque até o fim da expedição.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "+{n}% de ataque dos heróis até o fim da expedição",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "+{n}% de ataque e +{n}% de crítico.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de ataque.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de chance de causar queimadura.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de chance de congelar.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de chance de crítico.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de crítico e +{n}% de velocidade.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de cura.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de dano",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "+{n}% de defesa.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de energia ganha.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% de velocidade",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "+{n}% de velocidade de ataque",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "+{n}% de vida.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "+{n}% defesa na frente · +{n}% vida para todos",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "+{n}% defesa para todos · +{n}% vida atrás",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "+{n}% em todas as curas recebidas",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "+{n}% vida e +{n}% ataque para todos",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "/{n} hoje",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "/{n} ruínas",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "/{n} · toque para escolher · troque durante a luta ({n}–{n})",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "? Finta",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "A Escadaria do Submundo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "A Provação de Equipe agora fica na",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "A arena se fechou!",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "A cada",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "A cidadela da Ágora está sob cerco. Segure as muralhas onda após onda: comuns, elites e chefes. Quanto mais longe, maior o espólio.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "A equipe luta automaticamente",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "A equipe não venceu. O desafio não foi consumido: fortaleça a equipe e tente de novo.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "A equipe precisa de pelo menos {n} herói.",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "A equipe recupera {n}% da vida.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "A equipe treinou por",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "A expedição terminou. Você leva o que juntou até aqui.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia ({n}:{n} UTC, provisório) e não acumulam.",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "A luta termina agora e conta como encerrada (vale o que já foi feito).",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "A missão ainda não terminou",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "A tentativa não foi consumida.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "A vida da equipe passa de uma batalha para a outra.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "A {n}ª vitória de cada fase não consome tentativa e dá recompensa dobrada.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "AUTO desligado: você controla o herói",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "AUTO ligado: o herói luta sozinho",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Aba",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Aba ativa",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Abaixo de {n}% de vida, ataca com muito mais frequência.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Abandonar",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Abandonar batalha?",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Abismo vencido",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Abra baús ou vença fases",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Abra no inventário: materiais variados de evolução.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Abrir",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Abrir perfil",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Abrir sistema visual",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Abyssal Eclipse",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Acrópole (Cap. {n}+)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Acrópole ao Entardecer",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "Aegis of Mycenae",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Afinidade",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Afrodite",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Agora toque no inimigo-alvo →",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Agradecemos a paciência.",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Aguarde o golpe terminar para trocar.",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Aguarde para trocar de novo.",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Ainda não há recompensas acumuladas.",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Ajuste a combinação de personagens e tente de novo (tentativas livres).",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Alcance",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Alcance a faixa Divina ({n}%) em qualquer titã.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Alimenta a armadura exclusiva (piloto: Hades)",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Altar +",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Altar Esquecido",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Altar Eterno",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Amuleto",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Amuleto da Coruja",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Ancestral Inferno",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Andar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Andar já conquistado.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Anel",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Anel da Maré",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Anel de Hélio",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Anel de Ônix",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Anel do Juramento Rubro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Anel do Oráculo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Animada",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Animação",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Antes de cada onda",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Antro do Ciclope",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Aparência máxima do protótipo",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Apoio · {n}",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Apolo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Aprimora +{n} um equipamento convencional sem gastar dracmas.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Aprimoramento +{n}",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Aprimorar as peças da armadura exclusiva.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Aprimorar um equipamento",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Arauto do Eclipse",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Arcanos do Oráculo",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Arco de Ártemis",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Arconte",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Arenas flutuantes se repetem até o fim do céu. Quem cai fica exausto até o próximo ciclo — use a coleção inteira para ir mais longe.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Ares",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Ariadne",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Arma",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Armadilha!",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Armadura",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Armadura exclusiva bloqueada",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Armaduras e desenvolvimento contínuo.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Arqueiro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Arraste para girar · pinça ou roda para aproximar",
+"onde": [
+"js\\personagens\\hades-ia-visor.js"
+]
+},
+{
+"pt": "Arrows of the Sacred Grove",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "As defesas de hoje já foram feitas",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "As expedições de hoje já foram usadas",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "As hordas marcham pelas",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "As {n} caçadas de hoje já foram feitas",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "As {n} tentativas de hoje já foram usadas",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Asas",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Asas (costas)",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Asas de Hermes",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Ascensão {n}D · só o Hades · primeira versão jogável",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Ascensão {n}D: Templo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Ascensão · Templo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Aspirante da Ágora",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Assassino",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Ataca o inimigo da linha da frente.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Atalanta",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Ataque {n}",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Ataques devastadores e fúria abaixo de {n}%: exige tanques e curandeiros.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Atena",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Atinge todos os inimigos ({n}×) com chance de efeito do elemento.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Atira no inimigo mais ferido.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Ativa",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Atividade complementar",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Atividades",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Atrai os ataques inimigos por {n} turnos e ganha um escudo de {n}% da vida máxima.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Attack",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Aura",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Aura Radiante",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Aurora Dourada",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Aurélios",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Auto",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Autômato de Bronze",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Avance em ordem",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Avance na campanha",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Aviso informativo (.note)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "BLOQUEADO!",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "BOM",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Banner ou quantidade inválida",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Banner sem conteúdo",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Bastião dos Gigantes",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Batalha rápida",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Batalha!",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Baú da ruína",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Baú de Materiais",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Baú de fragmentos (abra no Inventário)",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Baú de materiais",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Baú de recompensas",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Baú especial",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Baú indisponível",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Baú: basta abrir",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Baús",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Baús de equip.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Baús de fragmentos",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Baús raros",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Belerofonte",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Bem-vindo de volta",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Bem-vindo, Arconte!",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Biblioteca da Memória",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Bigorna rítmica",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Bilhetes",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Bilhetes de carta",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Bilhetes insuficientes",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Blessing of the Living Waters",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Bloquear",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Bloqueio",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Botas",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Botões e estados",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Brasa Eterna",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Brasas do Colecionador",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Braçadeiras",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Brilho Épico",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Brilho épico",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Bronze",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Bronze Tempest",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Bronze da Ágora",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Bênção Curativa",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Bênção da fenda",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Bênção da vocação",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Bênção indisponível",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Bônus elemental",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Bônus total",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "CONQUISTADO",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "CRÍTICO",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Cabelo",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Cada herói tem voz própria e grita o nome do especial. Vozes criadas por um modelo aberto de voz a partir de uma descrição de cada personagem (provisórias).",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Cada ruína: {n} grupos de monstros, {n} baús e um chefe final.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Cada titã tem uma mecânica própria (veja abaixo). A pontuação é o dano causado.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Calor do metal",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Caminho completo",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Caminho dos Guardiões · Etapa",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Caminho dos Guardiões: etapa",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Caminho inválido",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Caminho livre",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Caminho livre — continue subindo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Campeão",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Capa",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Cape.Root",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Capítulo I",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Capítulo II",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Capítulo concluído! Percurso nível",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Caracteres",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Carregando o modelo…",
+"onde": [
+"js\\personagens\\hades-ia-visor.js"
+]
+},
+{
+"pt": "Carregando o motor {n}D",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Carregando o motor {n}D…",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Carta equipada",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Carta evoluída ★",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Carta inexistente",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Carta inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Cartas (✧",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Cartas Primevas nunca saem neste modo [v{n}] — só no Gacha de Cartas e na loja de pontos.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Cassandra",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Catorze santuários sobem a montanha. Cada guardião oferece heróis de teste — inclusive os que você ainda não tem — com nível, estrelas e equipamento iguais para todos.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Catálogo de todos os personagens do jogo. Não obtidos aparecem em preto e branco com cadeado.",
+"onde": [
+"js\\ui\\personagens.js"
+]
+},
+{
+"pt": "Caçada encerrada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Caçada rápida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Caçada rápida usa o seu recorde contra esse titã (nunca acima dele).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Caçador de Titãs",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Caçador de titãs",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Cedo demais: espere o aviso",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Centelha do Despertar",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Chains",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Chains of the Styx",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Chama Eterna",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Chama Interior",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Chama da fênix",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Chama de Héstia",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Chamada grande",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Chamado lendário",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Chances por carta nesta dificuldade",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Chefe derrotado",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Chefe em",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Chefe em combate",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Chefe rotativo por dia, com mecânica própria.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Chefes colossais",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Chest",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Chloris",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Choque do Escudo",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Chuva de flechas",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Cidade Soterrada das Dunas",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Cintura",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Cinturão",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Civilizações esquecidas deixaram tesouros sob a areia e as raízes. Três ruínas abrem a cada semana: limpe os grupos de monstros, abra os baús e derrote o guardião.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Cnêmides",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Cofre das Profundezas",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Colecionador",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Colecionador de Lendas",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Coletadas hoje",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Coletado",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Coletar hoje",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Coletar recompensas AFK",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Colete",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Coleção (",
+"onde": [
+"js\\ui\\personagens.js"
+]
+},
+{
+"pt": "Colosso de Pedra",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Com",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Com partículas",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Combate",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Combo",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Comece sua jornada na Ágora.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Começa a luta com +{n} de energia.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Começar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Começar ›",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "Como jogar",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "Compra concluída",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Compra inválida",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Comprado",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Comum",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Concentrando",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Conclua a dificuldade anterior primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Conclua a etapa anterior primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Conclua as {n} etapas do Caminho dos Guardiões.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conclua o Capítulo {n} da História.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conclua o primeiro arco narrativo (",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Concluir o desafio diário",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Concluir {n} atividades da Central",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Conclusão rápida nas dificuldades já concluídas.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Conclusão rápida só em dificuldade já concluída",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Conclusão rápida só em dificuldade já vencida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Conclusão rápida só em fase já vencida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Condição do ciclo",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Condição do ciclo define a pontuação (etapas, sobrevivência, dano ou derrotados).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Configurações",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Congelado",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Conjuração",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Conquista",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conquistas",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conquistas concluídas",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conquistas, molduras e títulos são exemplos provisórios para validar o sistema.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conquiste o andar {n} da Torre do Abismo.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conquiste o {n}º andar para os espectros começarem a explorar por você.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Conquiste o {n}º andar primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Conquiste {n} personagens.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Conselho da Ágora",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Consumir cartas aprimoradas?",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Conta Nv",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Conta local · salva neste aparelho",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Contadores da família \"",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Conteúdo",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Continuar expedição ›",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Continuar lutando",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Controles: mover (WASD/setas ou direcional)",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Coração de Magma Primevo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Coroa",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Coroa do Abismo Ancestral",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Coroa do Primeiro Arco",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Corpo",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Corpo inteiro",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Correio",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Correio e missões principais",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Corte Firme",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Couraça Muscular",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Couraça de Bronze",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Couraça de Talos",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Couraça do Titã Caído",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Covil das Harpias",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Cria das Serpentes",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Criar conta",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Criar minha conta",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Cripta dos Cristais",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Cripta dos Espartoi",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Cristal de Ascensão",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Crítico garantido de {n}× no inimigo com menos vida.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Cura",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Cura todos os aliados ({n}× do ataque).",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Cura {n}% da vida de todos agora",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Cura {n}% da vida máxima de todos os heróis",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Curador do Panteão",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Curandeiro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Custo: ✦",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Custo: ✧",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Câmera",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Círculo Arcano",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Cópia de",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Cópias idênticas guardadas",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Dados inconsistentes",
+"onde": [
+"js\\main.js"
+]
+},
+{
+"pt": "Damon",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Dano no titã",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Dança das Lâminas",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "De tempos em tempos fica blindado (runas cinzentas rendem pouco): espere passar.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Death",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Defenda {n} ondas na Defesa do Reino.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Defender",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Defendidas",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Defensiva",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Defesa do Reino · Onda",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Defesa do Reino · Onda {n}",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Defesa encerrada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Defesa rápida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Defesa rápida: depois de uma defesa real, recebe o equivalente a {n}% do recorde.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Deméter",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Dente do Espartoi",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Derrotados",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Derrote a Quimera",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Derrote o Minotauro",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Desafio Diário",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Desafio Elemental",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Desafio Infinito · Etapa",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Desafio Infinito · marco",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Desafio Infinito: marco",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Desafio diário já concluído hoje.",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Desafio diário já concluído hoje: sem nova recompensa.",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Desafio inválido",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Desafios da História",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Desativado",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Desbloqueia nova aparência",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Desbloqueio gradual (níveis provisórios, ~{n} níveis entre sistemas como referência). Sistemas de desbloqueio narrativo ficam ocultos até serem conquistados.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Desbravador",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Desenvolvimento",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Desenvolvimento avançado e recordes.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Desligado",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Despertar as peças da armadura exclusiva (sobe o nível máximo).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Destaque · Alegreya Sans {n}",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Destaque: Hades, Senhor do Submundo",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Deuses em prévia não recebem XP.",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Diamantes",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Diamantes (premium)",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Diamantes insuficientes",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Diamantes, bilhetes e experimentação.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Dificuldade inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Dificuldades liberadas em sequência em cada categoria.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Difícil",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Dispara em dois inimigos feridos ({n}× cada).",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Disparo Certeiro",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Divina",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Diárias",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Dodge",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Dory",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Dracmas",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Dracmas (moeda comum)",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Dracmas insuficientes",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Dracmas, experiência e progressão permanente.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Duelo de leitura",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "ELEM",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Eclipse",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Efeito passivo a definir",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Efeito passivo a definir (aprimora a vocação ofensiva)",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Efeito passivo a definir (suporte)",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Efeito primordial a definir",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Efeitos mágicos",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Efeitos sonoros",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Electra",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Elementos",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Elevar um herói ao Nv {n}",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Elite",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Elite a cada {n} ondas, chefe a cada {n}.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Elixir de energia",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Elmo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Elmo Coríntio",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Elmo da Coruja",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Elmo de Crina",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Elmo Ático",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Encerrar expedição (Esc)",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Encharcado",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Endless Winter",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Enfrente este titã uma vez antes da caçada rápida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Enigma tático",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Entrar no Olimpo",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Entre todo dia para receber. O ciclo recomeça depois do {n}º dia.",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Entrou em campo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Entulho bloqueia a passagem",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Enviar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Equilibrada",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Equilíbrio de Atena",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Equipada em",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Equipamentos convencionais",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Equipamentos convencionais e seu aprimoramento.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Equipe cheia: toque num escolhido para tirar.",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Equipe de seis personagens, batalha por turnos.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Equipe montada com os heróis mais fortes de cada linha",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Equipe restaurada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Escadaria do Olimpo · Templo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Escadarias com monstros, patamares que se fecham até a onda acabar, o",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Escolha",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Escolha a carta",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Escolha a dificuldade e, a cada passo, um entre dois caminhos.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Escolha ao menos um herói para a equipe.",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Escolha ao menos {n} personagem de teste",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Escolha seu nome",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Escolha um caminho",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Escolha uma bênção da fenda antes de seguir",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Escolha uma carta desta raridade",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Escolha uma melhoria",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Escolha uma peça disponível ao lado para equipar.",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Escoltar a caravana de bronze",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Escudo",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Escudo da Pólis",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Escuridão",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Esfera Elemental",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Espaço",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Espaço bloqueado ou carta inexistente",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Especiais",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Especiais automáticos",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Especial {n}% mais forte e +{n} de energia no início da luta.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Espere o herói se recuperar.",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Espiral Infinita",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Esquivar",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Essência elemental",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Essência elemental ×{n}",
+"onde": [
+"js\\config\\config.js"
+]
+},
+{
+"pt": "Esta atividade não tem conclusão rápida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Esta carta está equipada em",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Esta evolução usa",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Estrela máxima",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Estrelas",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Estrelas e evolução",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Estrelas na História",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Estrelas: ★ vencer com ≥{n}% de vida · ★ com mais de {n}% · ★ sem baixas",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Estude a formação inimiga (à direita) antes de lutar: chefes na frente batem forte.",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Estática",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Etapa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Etapa atual",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Etapa inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Etapa já concluída: sem nova recompensa (treino livre).",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Etapas concluídas",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Eternal Blizzard",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Eudora",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Eventos",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Eventos e missões (futuro)",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Evolui o nível da habilidade especial (aba Estrelas e evolução).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Evoluir mesmo assim",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Evoluir um personagem",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Evolução visual",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Exaustos até o fim da rodada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Executar turno",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Execução",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Exibido no perfil, ao lado do nickname e acima do seu personagem representativo no lobby",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Expedição com bênçãos",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Expedição encerrada.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Expedições",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Explorada neste ciclo ✔",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Exploração automática",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Exploração automática acumula recompensas conforme o maior andar (até {n} h).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Exploração na névoa",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Exploração rápida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Exploração rápida da Torre",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Exploração rápida exige ter limpado esta ruína por completo antes",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Exploração rápida gratuita já usada hoje",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Exploração rápida gratuita {n}×/dia: {n} h de exploração na hora.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Exploração rápida: ruína já limpa por completo antes (mesma dificuldade) pode ser coletada de uma vez.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Explore a sala da ruína com a tocha acesa. Você só enxerga as casas ao redor do grupo.",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Explosão Arcana",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Expulsar saqueadores do vale",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "FPS",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "FPS · tela",
+"onde": [
+"js\\core\\desempenho.js"
+]
+},
+{
+"pt": "Faixa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Falange Hoplita",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Falha ao montar o modelo",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Faltam",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Fangs of the Blizzard",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Farm automático (T)",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Fase inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Faça uma defesa real primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Feito.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Fenda do Caos",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Fendas Dimensionais (rápida)",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Festival Panatenaico",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Finta",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Fixa",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Flecha Explosiva",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Flecha Perfurante",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Flecha perfurante",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Fogo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Fogo de Cérbero",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Fonte da Restauração",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Fonte do vazio",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Fontes",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Foot.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Foot.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Forja de Hefesto",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Forja do Tártaro",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Forjar",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Forjar as peças da armadura exclusiva e despertá-las.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Forje a peça antes que o metal esfrie ou trinque.",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Formar cópia",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Formar personagem",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Formação tática",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Fortaleza dos Titãs Caídos",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Fragmento aleatório",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Fragmentos aleatórios ×",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Fragmentos insuficientes",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Fragmentos à escolha ×",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Fratura",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Frente",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Fúria",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Fúria de Ares",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Fúria dimensional",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Fúria do Labirinto",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Fúria!",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Ganho por estrela (",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Gelo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Girar",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Giro de Bronze",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Gladius of the Legion",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Glória dos Heróis",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Golden Judgment",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Golden Sun Strike",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Golpe Brutal",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Golpe Fendente",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Golpe de Escudo",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Golpe de {n}× no inimigo da frente, com chance alta de efeito do elemento.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Golpe esmagador",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Golpe pesado",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Golpe titânico",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Grande coleção",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Graça Serena",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Grevas de Bronze",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Grevas do Corredor",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Grevas do Tártaro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Grátis hoje",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Guardião da Ascensão",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Guardião do Templo de",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Guerreiro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Guia de tokens e componentes reutilizáveis da interface.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Habilidade especial · Nv",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Habilidade no nível máximo",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Habilidade recarregando",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Hades +",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Hades atendeu ao chamado",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Hades — {n}D",
+"onde": [
+"js\\personagens\\hades-ia-visor.js"
+]
+},
+{
+"pt": "HadesFx",
+"onde": [
+"js\\personagens\\hades-3d.js"
+]
+},
+{
+"pt": "Hand.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Hand.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Head",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Hefesto",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Hera",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Herdeiro dos Guardiões",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Hermes",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Herói",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Herói (qualquer um da coleção)",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Herói caído",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Herói da etapa",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Heróis caídos voltam com {n}% de vida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Heróis de",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Hidra das Marés",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Hidra de Lerna",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "High Tide Arrow",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Hips",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Hipólita",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "História e Treino AFK",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "História: fase",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Histórico",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Hit",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Hz",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Hz · alvo",
+"onde": [
+"js\\core\\desempenho.js"
+]
+},
+{
+"pt": "Hélion",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Héstia",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "II",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "III",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "IV",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Ianthe",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Idle",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Iluminação",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Incomum",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Indisponível",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Indisponível (máximo atingido ou requisito pendente)",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Informações e habilidades",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Inicie uma expedição",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Inimigos causam {n}% mais dano.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Inimigos causam {n}% menos dano",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Inimigos derrotados",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Inimigos recebem {n}% menos dano físico (corpo a corpo e flechas).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Inimigos recebem {n}% menos dano mágico (magos e curandeiros).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Inimigos à frente!",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Instinto Letal",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Intenção",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Inventário",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Investida",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Investida do Escudo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Invoca crias a cada {n} turnos: exige dano em área.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Invoca crias: toque nelas {n} vezes antes que firam a equipe.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Invocar",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Invocação",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Invocação concluída",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Invocação!",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Ir ao Oráculo",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Ir ao armazenamento (",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Ir para a História",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Iron Bastion",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Item inválido",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Jogar como convidado",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Judgment",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Já coletada",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Já coletado nesta rodada",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Já coletado.",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Já concluída.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Já concluído.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Já conquistado: recompensas normais",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Já está com o melhor equipamento disponível",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Já existe uma expedição em andamento",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Já registrado.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "KLEOS",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Kallias",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "KeyF",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "KeyI",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "KeyK",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "KeyL",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "KeyP",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "KeyU",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Kit do Festival",
+"onde": [
+"js\\config\\config.js"
+]
+},
+{
+"pt": "Kit do Festival Panatenaico",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Kopis",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lança de Hoplita",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lança do Hoplita",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Lança do Trovão",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Leandros",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lendário",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lendário para a garantia de",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Leque de Flechas",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Leônidas",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Libera em",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Liberada",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Liberado ao concluir o Capítulo {n}",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Ligado (heróis no máximo)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Limite de nível atingido: rompa o limite primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Limite diário atingido",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Limite diário atingido (o dia pode ter virado durante a luta).",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Limite rompido! Agora até Nv",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Limpar",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Lingote Divino",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Linha",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Linotórax",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lira de Orfeu",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Livre",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Lobby",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Lobo do Érebo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Loja de pontos",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Loja de pontos de personagens",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Lore",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Lotus of Renewal",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "LowerArm.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "LowerArm.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "LowerLeg.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "LowerLeg.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Luz",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Luz Purificadora",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Lykos",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lâmina Giratória",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Lâmina Temperada",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Lâmina do Erebo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lâmina do Primeiro Fogo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Lâmina do Último Eclipse",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Lâminas de Nix",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "M-{n}-{n}h{n}v{n}h-{n}zM-{n}-{n}l{n}-{n} {n} {n}-{n} {n}zM-{n} {n}l{n}-{n} {n} {n}-{n} {n}z",
+"onde": [
+"js\\arte\\herois.js"
+]
+},
+{
+"pt": "MINIJOGOS.defesa.flechar(MJ",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "MINIJOGOS.guardioes.escolher(MJ,'atacar')",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "MINIJOGOS.guardioes.escolher(MJ,'defender')",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "MINIJOGOS.guardioes.escolher(MJ,'hab')",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "MINIJOGOS.guardioes.tocarHeroi(MJ,'",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "MINIJOGOS.guardioes.tocarInimigo(MJ,'",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "MINIJOGOS.infinito.melhorar(MJ,'",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Machado Lábris",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Mago",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Maldição",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Manto de Nix",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Manutenção concluída",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Mapa",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Marca da Morte",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Marco inválido",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Martelar",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Maré",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Maré Viva",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Maré elemental",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Marés de Poseidônia",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Masmorra temporária com chance de equipamentos",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Materiais",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Materiais de evolução",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Materiais de limite, ascensão, experiência e habilidade.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Materiais universais [v{n}]: servem para qualquer personagem com armadura exclusiva.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Materiais universais da armadura exclusiva.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Materiais variados, baús e fragmentos.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Medalhão do Labirinto",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Meio",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Melhor resposta",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Mente Arcana",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Mercado da Ágora",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Meta semanal (",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Metal",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Metas semanais",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Meus personagens (",
+"onde": [
+"js\\ui\\personagens.js"
+]
+},
+{
+"pt": "Minotauro, Guardião da Escadaria",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Minério de bronze",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Minério de bronze ×{n}",
+"onde": [
+"js\\config\\config.js"
+]
+},
+{
+"pt": "Missão de defesa",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Missão de defesa concluída",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Missão indisponível hoje",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Missão inexistente",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Missão inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Missões de defesa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Missões diárias",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Modalidade inválida",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Modelo",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Modificadores do ciclo (semanal) mudam a estratégia.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Modificadores possíveis",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Moldura",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Molduras e títulos",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Montar equipe com {n} do mesmo elemento",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Monte a formação numa grade {n}×{n} e veja a batalha",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Monte sua equipe antes de lutar.",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Monte uma equipe primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Motivo",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Mountain's Fury",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Mova com WASD/setas ou segure o dedo na arena.",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Mover",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Muda de elemento resistido a cada turno: exige uma equipe variada.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Muito resistente e regenera {n}% por turno: exige dano contínuo (queimadura, veneno, ataques em área).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Muralha",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "Muralha de Tebas",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Muralha inabalável",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Myron",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Máximo de {n}",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Mítico",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Mítico só para a categoria Lendária [v{n}]",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Mítico é exclusivo da categoria Lendária [v{n}/v{n}].",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Múltipla ×{n}: ao menos {n}",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Música ambiente",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "NOVO!",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Na arena da montanha, a equipe enfrenta monstros elementais. Cada vitória rende um pacote de cartas — quanto maior a dificuldade conquistada, melhores as chances.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Nada a escolher",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Nada acumulado ainda",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Nada disponível. Obtenha peças no farm, baús ou AFK.",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Nativo",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Natureza",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Neck",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Necrópole dos Reis Antigos",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Nenhum fragmento de personagem ainda.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Nenhum herói derrotado",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Nenhuma XP ganha desta vez.",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Nenhuma carta.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Nenhuma carta. Obtenha na Provação de Equipe, no Oráculo de cartas ou na loja de pontos.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Nenhuma invocação registrada ainda.",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Nenhuma tentativa foi consumida.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Nickname salvo",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Nickname, avatar, moldura, título e estatísticas.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Nikias",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Ninho da Quimera",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Noite Sem Fim",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Normal",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Nova atividade",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Novas habilidades liberam ao subir de nível e de estrelas: passiva da classe (Nv",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Novo",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Novo herói",
+"onde": [
+"js\\main.js"
+]
+},
+{
+"pt": "Nunca exige recurso premium.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Nv {n}: aura elemental",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Nv {n}: capa e crina na cor da raridade",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Nyxara",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Não foi possível carregar o motor {n}D (sem internet?).",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "Não usar título",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Nível +{n}",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Nível de conta",
+"onde": [
+"js\\ui\\base.js"
+]
+},
+{
+"pt": "Nível do percurso",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Nível máximo da carta",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "O Percurso é liberado ao concluir o Capítulo {n} da História. Cada capítulo seguinte libera um novo nível.",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "O Percurso é liberado ao concluir o Capítulo {n}.",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "O Senhor do Submundo agora luta ao seu lado.",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "O andar continua à sua espera.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "O cenário evolui com a História (independente dos personagens). Posições dos seis permanecem fixas. A prévia não altera o seu progresso.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "O desafio não foi consumido: fortaleça a equipe e tente de novo.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "O guardião alterna golpe forte (no mais fraco), golpe em área e escudo. Sacerdotes curam o guardião.",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "O herói",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "O herói ativo recebe a XP principal. Os outros heróis que você usar na expedição recebem",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "O herói que entrar passa a receber a XP principal. Quem já participou continua recebendo",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "O metal esfria",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "O nickname precisa de pelo menos",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "O progresso desta luta será perdido.",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "O progresso desta subida será perdido.",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "O progresso nunca reinicia.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "O tecido do mundo se rasgou. Atravesse as fendas escolhendo caminhos — batalhas, elites, fontes e altares — até o guardião dimensional. Cada ciclo traz novas leis.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Objetivo: derrotar todos os monstros da sala (ou o",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Observatório das Estrelas Mortas",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Obsidian Eclipse",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Obter um equipamento Épico+",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Ofensiva",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Ofuscado",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Olho de Argos",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Olho de Águia",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Olho do Ciclope",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Onda Quebrante",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Ondas",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Ondas vencidas",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Onde obter",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Opções da luta",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Orbes Gêmeos",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Orion",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Oráculo de Invocação",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Os guardiões elementais testam quem deseja romper seus limites. Escolha o santuário do material que precisa: as recompensas são mostradas antes da luta.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Os seis integrantes da equipe recebem experiência juntos (evolução coletiva).",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Os ventos da Acrópole",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Ouro",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Ouro Antigo",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Ovo Cósmico",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "PERFEITO",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "PERFEITO ×",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Pacotes de cartas sem Primevas.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Padrão",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Painel ornamentado (.orn)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Painéis, avisos e chips",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Participar de {n} batalhas",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Participar do Percurso",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Participação",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Passiva",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Patamar das Sombras",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Patamar de Bronze",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Patrulhar a muralha norte",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pausa",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "Pedra de Afiar",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pedra de Afiar (",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Pedra de Refino",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pele de Bronze",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Pena da Harpia",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Pentesileia",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Percurso",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Percurso · Nível",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Perfil do jogador",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Pergaminho de XP ×{n}",
+"onde": [
+"js\\config\\config.js"
+]
+},
+{
+"pt": "Perigo",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Perseu",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Personagem",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Personagem Mítico da categoria Lendária. Experimente o Judgment of the Underworld na Ascensão {n}D.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Personagem derrotado fica exausto até o fim da rodada (troque por outros).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Personagem fora do catálogo autorizado",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Personagem inválido",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Personagem não obtido",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Personagens",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Personagens (✦",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Personagens conquistados",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Personagens de nível mais alto alargam as zonas.",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Personagens de teste",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Personagens de teste nunca entram na coleção.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Personagens derrotados ficam exaustos até o fim da rodada.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Personagens disponíveis (",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Petrificado",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Peça despertada!",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Peça forjada!",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Peça inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Peças",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Peças de equipamento obtidas e ainda não equipadas ficam no",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Phaedra",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Pingente de Louro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Planeje o turno: toque num herói para mudar a ação.",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Platina",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Poder",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Poder da equipe: ⚔",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Pontos da rodada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Pontos de cartas insuficientes",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Pontos de personagens insuficientes",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Pontos fracos",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Pontua cada etapa vencida.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pontua cada inimigo derrotado.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pontua etapas vencidas sem baixas (vale {n}) e com baixas (vale {n}).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pontua o dano total causado na rodada ({n} ponto a cada {n} mil).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Pontuação insuficiente",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Por enquanto a conta fica salva",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Porto Afundado de Atlântida",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Portão do Guardião",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Poção de vida",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "Poção de vida ×{n}",
+"onde": [
+"js\\config\\config.js"
+]
+},
+{
+"pt": "Prata",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Prata do Desbravador",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Prece de Cura",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Precisa de ao menos {n}",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Preparando a escadaria…",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Preparando o percurso…",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Presença diária",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Presença diária (dia",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Primeiro arco",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Primeiro chamado",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Primevo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Primevos",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Principais",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Principal",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Principal fonte gratuita de cartas (nunca Primevas).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Progresso permanente",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Progressão permanente",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Projétil do elemento num inimigo.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Protótipo {n}D antigo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Provocar",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Provocação",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Provocação de Bronze",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Pré-visualizar evolução do cenário",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Prévia · em produção",
+"onde": [
+"js\\personagens\\hades-ia-visor.js"
+]
+},
+{
+"pt": "Próxima etapa ›",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Próxima fase",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Próxima melhoria",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Próximo andar ›",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Pular ›",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Punhalada",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Pó Estelar",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Quando aparecer",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Queda do Titã",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Queimadura",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Quimera do Templo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "RAR",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Rain of Embers",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Rainha das Serpentes",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Raiz da Oliveira",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Rajada Sombria",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Ranking: depende de servidor (preparado, não ativo).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Raridade inválida",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Raridade não corresponde",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Raridades de equipamento",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Raridades de personagem",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Raro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Recebe {n}% menos dano.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Recompensa de",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Recompensas AFK",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Recompensas acumuladas",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Recompensas especiais de chefes.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Reconhecer as trilhas da serra",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Recorde de",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Recordes",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Recupera {n}% da vida",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Recupera {n}% da vida a cada turno.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Recursos",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Referência para quem desenvolve: todas as telas devem usar estes tokens e componentes. Cores de raridade e elemento vêm de",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Refinar",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Refinar as peças da armadura exclusiva.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Refino +{n}",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Regalia (cabeça)",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Regalia do Eclipse Eterno",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Regalia do Último Eclipse",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Regenera rápido se você ficar {n} s sem acertar uma runa.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Rei do Olimpo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Rei do mundo dos mortos. Veste a Regalia do Eclipse Eterno, empunha a Lâmina do Último Eclipse e comanda as almas que atravessam o Estige. Seu cão de três cabeças, Cérbero, guarda os portões.",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Reinicia em",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Reiniciar",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Reiniciar progresso",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Reiniciar progresso?",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Relicário Flutuante",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Relicário extra",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Relíquia Primeva — forjada antes dos deuses.",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Rende",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Repetir fases já vencidas (batalha ou conclusão rápida) consome {n} das {n} tentativas diárias da linha.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Requer",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Requisitos provisórios: cada atividade abre quando os recursos que ela fornece passam a ser úteis.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Resiste",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Resolução",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Resolução de renderização",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Restauração gratuita já usada hoje",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Resultado já registrado.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Resumo",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Revive",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Rising Sun Slash",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Rocha Firme",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Rodada",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Romper o limite de nível a partir do Nv {n} (junto com o minério).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Romper o limite de nível dos personagens.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Roubo de vida",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Run",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Ruína inválida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Ruína já explorada neste ciclo",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Rótulo em caixa alta",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "SIGA ›",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Sacerdote do Abismo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Sacred Tide",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Sair da partida?",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "Sair do templo?",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Sala de Treinamento",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "Sala de Treinamento (Cap. {n})",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Salta na retaguarda e ataca o inimigo mais ferido de lá.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Salvar nickname",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Salvo apenas neste navegador (versão de save",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Sangue da Hidra",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Santuário Sagrado",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Santuário do Limite",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Se o herói cair, ele fica",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Secundárias",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Sede de Batalha",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Seiva Antiga",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Selar a fenda do templo",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Seletor de fragmentos",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Selo Arcano",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Sem Fim",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Sem baús",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem bônus elemental",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "Sem bônus elemental: junte {n}+ do mesmo elemento",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Sem caçadas restantes hoje",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem caçadas restantes hoje.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem defesas restantes hoje",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem defesas restantes hoje.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem fim",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Sem pedras de afiar",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem pergaminhos",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem personagens elegíveis",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "Sem selos arcanos",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem sorte: o dano é exato. Tentativas livres — pense na sequência.",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Sem tentativas de repetição hoje nesta linha",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem tentativas de repetição hoje.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem tentativas hoje",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem tentativas hoje nesta linha",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem tentativas hoje.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Sem título",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Senhor do Abismo",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Senhor do céu e do trovão. Empunha a Lança do Relâmpago, forjada no coração de uma tempestade, e julga do alto do Olimpo quem ousa subir a Escadaria.",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Senhor dos Mares",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Seu campeão enfrenta o guardião sozinho. A cada rodada o guardião",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "Seu navegador não conseguiu iniciar o {n}D",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Seus heróis",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Seção · Cinzel {n}",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Shift",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "ShiftLeft",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "ShiftRight",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Sistema bloqueado. Requer",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Sistema visual",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "Sistemas do personagem",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Skill",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Sob a montanha, três templos guardam a forja dos deuses. Cada fase vencida rende os metais e as centelhas que alimentam as seis peças da armadura exclusiva.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Sobe {n} nível de um personagem sem gastar dracmas (respeita o limite).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Sobe {n} nível de uma carta sem gastar dracmas.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Soberano dos oceanos. Seu tridente ergue ondas do tamanho de montanhas e acalma tempestades com um só gesto.",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Sobreviva",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Socorrer a vila sitiada",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Solar Verdict",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Sombra",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Sons originais gerados pelo próprio jogo (golpes, magias, recompensas, interface).",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Sopro de Bóreas",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Spine",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Sprite {n}D sem WebGL, usando desenho simples",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "Sua formação · frente →",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Sua jornada começa",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Sua tela",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Suas cartas",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Suba a escadaria",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Suba de nível o Hades, use a esquiva nas marcas vermelhas ou ligue o AUTO.",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Subchefe",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Subir",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Subir ao Templo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Subir o nível das peças da armadura exclusiva.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Superfícies e acentos",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Sword",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Sátiro Selvagem",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Só em dificuldade já vencida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Só o próximo andar pode ser desafiado",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Só personagens de teste, com nível/estrelas/equipamento fixos da etapa: investimento não decide sozinho.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "TRINCA!",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "Tanque",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Taxa de quadros",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Taxas (provisórias)",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "Teia de Aracne",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Tela individual",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Tempestade",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Templo",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Templo Engolido pelo Bosque",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Templo da Forja",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Templo da Quimera",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "Templo de",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Templo do Despertar",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Templo do Refinamento",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Tenha um personagem da categoria Lendária.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Tenha um personagem Épico ou de raridade superior.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Terra",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Terremoto Ciclópico",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Teseu",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Teste",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Teste desligado: progresso real dos heróis restaurado",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "Texto de história (.lore)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Texto padrão · Alegreya Sans {n}",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Thalassa",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Theron",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Tipografia",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Tirar da equipe",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "Titânica",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Titã de hoje (gira a cada dia)",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Titã derrubado!",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Titãs despertam um a cada dia. Não é preciso derrubá-los: cada golpe vale pontos, e cada titã exige uma estratégia diferente.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Toda a equipe caiu nesta expedição",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Toda a equipe está exausta: troque por personagens descansados na tela Equipe",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Toda cura recebida pelos heróis cai {n}%.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Todo o progresso salvo neste navegador será apagado.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Todos",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Tokens",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Toque",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Toque Gélido",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Toque Restaurador",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Toque em",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Toque em um espaço ou em uma peça para ver detalhes. Use “Melhor equipamento” para equipar automaticamente.",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "Toque em um herói para colocar ou tirar da equipe. Ele vai direto para a linha da classe dele.",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "Toque nas runas",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "Toque num herói para escolher a ação",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Toque numa casa vizinha",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Toque numa casa vizinha para andar.",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "Toque para começar",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Torre do Abismo · Andar",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Torre do Abismo: andar",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Treino AFK · Capítulo",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "Trilha original gerada pelo jogo (coro grave, tambores de guerra, metais e sopro antigo). Muda com a tela: salão, mistério (Central e Oráculo), combate e ação.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Trocar",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Trocar herói",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Trocar nickname ou avatar",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Trono das Tempestades",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Trás",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Três linhas: Forja, Refinamento e Despertar.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Turno",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Twilight Blade",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Título",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Título · Cinzel {n}",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Um baú de materiais extra no final.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Um dos personagens já está em outra missão",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Um herói contra hordas sem fim.",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Uma bênção da fenda espera a sua escolha.",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Uma lenda grega",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Uma oferenda para começar sua jornada.",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "Uma torre sem fim ergue-se do abismo. O andar conquistado nunca se perde, e os espectros dos andares vencidos trabalham para você enquanto estiver fora.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Universais: qualquer carta em qualquer personagem",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "UpperArm.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "UpperArm.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "UpperLeg.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "UpperLeg.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Usa o seu recorde contra este titã",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Usado com a energia cheia ({n}). Fica mais forte com as estrelas.",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "Usar",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Use o retrato de qualquer personagem conquistado (não precisa estar na equipe). Personagens não obtidos ficam bloqueados.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "VS",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "Valores ilustrativos. Monetização (VIP, passe, pacotes) ainda em estudo.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Valores provisórios (parâmetros de teste). Reinício",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Valores provisórios, para balanceamento.",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Variável",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Varredura de Lança",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "Vencer com mais de {n}% de vida",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Vencer com ≥{n}% de vida",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "Vencer {n} desafios elementais",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "Veneno",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "Vença a dificuldade anterior primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Vença a fase anterior primeiro",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Vença batalhas para acumular ramos de oliveira e troque por kits exclusivos. (protótipo)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Ver detalhes",
+"onde": [
+"js\\main.js"
+]
+},
+{
+"pt": "Veterano do Primeiro Arco",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Viajante",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Victory",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Vigiar o farol do porto",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "Vigor ancestral",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Vigor de Bronze",
+"onde": [
+"js\\config\\economia.js"
+]
+},
+{
+"pt": "Vigília dos Guardiões",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "Visualização de peças",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Vitória! Escolha uma bênção — elas se acumulam até o guardião.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Vitória! Pacote de cartas",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "Você comanda cada herói. Os inimigos",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "Você tem",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Voltar ao cenário atual",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Voltar à Central",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "Volume",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Vortex of the Abyss",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Vozes dos heróis",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "Véu Sombrio",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "WASD mover · J atacar · K/L habilidades · U especial · Shift esquiva · T liga/desliga AUTO",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "WASD/setas, ou",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "Walk",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Wing.L",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Wing.R",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "Wrath of the Forest",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "XP nesta expedição",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "Xiphos",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "YXZ",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "a cada nível",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "aP",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "aUV",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "abCentro",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "abErro",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "abNick",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "abates · 🪙",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "abençoa o grupo",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "abrir as brechas",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "abrirVisualizador{n}D('",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "acessível pela tela de cada personagem.",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "acumula sozinho",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "afkInfo",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "afkPanel",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "agora tem",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "ainda não há",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "ainda não há conteúdo neste banner",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "aleatória",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "aleatório",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "antebracoD",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "antebracoE",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "ao concluir o capítulo · +",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "armadilhaV",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "armazenamento de equipamentos",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "arrowS",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "arte arena",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "asaInf",
+"onde": [
+"js\\personagens\\hades-3d.js"
+]
+},
+{
+"pt": "asaMed",
+"onde": [
+"js\\personagens\\hades-3d.js"
+]
+},
+{
+"pt": "asaSup",
+"onde": [
+"js\\personagens\\hades-3d.js"
+]
+},
+{
+"pt": "at-missao ativa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atBgA",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atBgB",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atDir",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atEsq",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atExp",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atIntro",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atNome",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atPalco",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atReinicio",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atRes",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "atSub",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "ataca sozinho",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "ativada. Sem vaga na linha",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "até o fim da rodada semanal (regra do modo).",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "até o portão da cidadela. Se a vida do portão acabar, a defesa termina — cada onda vencida rende recompensa.",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "automática por trilhas",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "avance e farme",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "a{n}Auto",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Aviso",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Carr",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Chefe",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}ChefeHp",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}ChefeN",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}ChefeRec",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}En",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}EspEn",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Flut",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}HabCd",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Hp",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Joy",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Obj",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "a{n}Res",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "bAuto",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "bBonus",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "bCards",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "bIntro",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "bSpeed",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "banner inexistente",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "bauFragmentos",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "baú de equipamentos",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "baú de materiais",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "baú de recompensas",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "baús/kits",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "benchTap('",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "bfBg",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "bloom indisponível",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "bloom indisponível no visualizador",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "bowStr",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "brBowl",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "brStem",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "bracoD",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "bracoE",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "brightness({n}) saturate(.{n})",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "btn esc-{n}d",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "btn gold esc-{n}d",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "btn gold sm",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "btn red",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "c.lore ?",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "cada unidade ataca primeiro quem está na",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "calc(min({n}vw,{n}vh) *",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "canelaD",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "canelaE",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "cap ?",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "capítulos, valor provisório).",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "categoria Lendária deveria ser Mítico",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "categoria desconhecida",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "causam {n}% mais dano.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "cenaPintada",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "cheia. Toque em um herói dessa linha no tabuleiro para liberar a vaga.",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "claimMile(",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "classe inválida",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "comprarCartaUI('",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "comprarPersUI('",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "conclusão rápida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "concluída ✔",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "conquista(s) nova(s) no perfil.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "coxaD",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "coxaE",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "cria abatida",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "crítico",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "cutin ci",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "cutin ci-hero",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "cutin ci-hero ci-ilustrada",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "cópia(s) idêntica(s)",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "cópia(s) idêntica(s) livre(s)",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "cópia(s), e",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "dados do protótipo",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "de {n}",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "deixar uma runa sumir zera o combo.",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "delas já recebeu nível ou estrela. Esse investimento será perdido.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "derrote o guardião no covil",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "desafios por dia (",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "desequiparCarta('",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "detNav",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "detTitle",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "diamantes ({n}ª conquista)",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "dotAfk",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "dotAtiv",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "dotInv",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "dotMD",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "dotMP",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "dotMS",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "dotMail",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "dotNotif",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "dotPerfil",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "dracmas acumuladas no AFK.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "duA-hab",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "duE",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "duEb",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "duH",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "duHb",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "duInt",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "duLog",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "dur-fast/med/slow: .{n}s .{n}s .{n}s · --ease-out, --ease-io",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "elegíveis",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "elemento inválido",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "em andamento · os personagens continuam livres nos outros modos",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "em até",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "em curso",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "em todos",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "em {n} h)",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "en-card heroi",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "en-card ini",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "entrou na expedição",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "equipamento não pode ser Mítico [v{n}]",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "equiparCartaUI('",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "ergue um escudo",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "esc-slot on",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "esc-slot vazio",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escAlternar('",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escAuto",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escAviso",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escCeu",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escChao",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escChefe",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escChefeHp",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escChefeN",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escClarao",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escCut",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escEspEn",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escHabCd",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escHabN",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escIniciar(",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escJoy",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escMundo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escPalco",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escProg",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escRel",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escRes",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escSiga",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escTime",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "escolha a resposta antes do tempo acabar.",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "escolha uma melhoria. Chefes aparecem nas etapas múltiplas de {n}.",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "escolherBencaoUI('",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "escolherFendaUI(",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "escolherMissaoUI(",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "espaçamentos, raios, tipografia, sombras e tempos de animação vêm do",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "especial (energia cheia)",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "especial com energia cheia",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "esperando no templo, em {n} fases.",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "etapas libera a moldura e o título \"Sem Fim\". Ranking: depende de servidor (preparado).",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "etapas no Desafio Infinito (recorde histórico).",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "exploração rápida liberada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "faldraF",
+"onde": [
+"js\\personagens\\hades-3d.js"
+]
+},
+{
+"pt": "faldraT",
+"onde": [
+"js\\personagens\\hades-3d.js"
+]
+},
+{
+"pt": "falha ao carregar",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "falta a raridade Primevo [v{n}]",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "fjAg",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "fjBom",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "fjFole",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "fjFx",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "fjLing",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "fjMart",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "fjPerf",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "formarUI('",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "formação",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "fpsMedidor",
+"onde": [
+"js\\core\\desempenho.js"
+]
+},
+{
+"pt": "fragAleatorio",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "fragEspecifico",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "fragmento aleatório",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "fragmentos de um personagem elegível",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "fragmentos do personagem escolhido",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "frigioDom",
+"onde": [
+"js\\core\\som.js"
+]
+},
+{
+"pt": "ftype t",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "fx-i rastro",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "glb inválido",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "go claim",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "h · escolha",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "h) · ritmo do andar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "hAb",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hBelt",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hBoot",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hBrow",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hBuckle",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hChest",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hCirc",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hCircG",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hClaw",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hCovert",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hCrown",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hCrownGem",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hEye",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hGaunt",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hGauntRim",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hGem",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hGorRim",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hGorget",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hGreave",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hHairBack",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hHairTop",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hHand",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hHead",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hKite",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hKiteE",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hKnee",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hKneeFin",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hMouth",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hNeck",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hPBlade",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hPBladeE",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hPanel",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hPaul",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hPaulRim",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hPec",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hProng",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hProngE",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hRingS",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hRuneLeg",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hRuneV{n}",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hShRing",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hShaft",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hSock",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hSpike",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hTasset",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hTassetB",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hThigh",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hToe",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hVtrim",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hWingArm",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hWingArmG",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hWingClaw",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "hairL",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "heróis agem primeiro, depois os inimigos cumprem as intenções.",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "heróis no nível",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "hoje). Cartas Primevas nunca saem na Provação.",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "ids de personagem duplicados",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "if (coletarSemanal(",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "indisponível, usando o procedural",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "iniciarFendaUI(",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "invInfo",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "invoca a tempestade",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "invocações",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "leitura perfeita!",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "libera no nível de conta",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "liberadas (personagem",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "liberadas em um personagem (",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "liberadas · Nv",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "ligado o herói avança, luta e usa habilidades sozinho. Para assumir o controle: WASD/setas movem, J ataca, K e L usam habilidades, U solta o especial, Shift esquiva. No celular, use o direcional e os botões.",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "lore bio",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "m percorridos",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "maoD",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "maoE",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "mesma linha",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "min (até",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "min acumuladas (máx.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "minério de bronze",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "missão(ões) diária(s) pendente(s).",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "missões ao mesmo tempo",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "missões diárias para abrir. Recompensa",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "missões na semana",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "missões)",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "mjHud",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "mjPrep",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "mjRes",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "modelo .glb de",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "modelo ausente",
+"onde": [
+"js\\personagens\\hades-ia-visor.js"
+]
+},
+{
+"pt": "monstro(s) restantes",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "mostra a intenção",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "mostram o que vão fazer",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "mu-u ini",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "muFlechas",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "muOnda",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "muPortao",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "muUnid",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "máx. {n}h",
+"onde": [
+"js\\ui\\afk.js"
+]
+},
+{
+"pt": "na arena (o herói segue o dedo).",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "na {n}ª vez com {n} estrelas",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "nenhuma peça forjada",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "nesta linha",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "neste aparelho",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "nickIn",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "no caminho e a",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "no chefe · +",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "no covil, na sala do chefe).",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "no próximo turno",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "nos baús de marcos",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "note dev-note",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "note or-pend",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "novo recorde!",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "num herói e depois numa casa para mover/trocar. A coluna da direita é a",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "não são permitidos.",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "o inimigo mais próximo ao alcance — corpo a corpo de perto, arqueiros e magos de longe.",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "o motor {n}D não carregou",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "obtida (use para estrelas)",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "ondas ({n}% do recorde)",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "ondeObter('",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "opLuta",
+"onde": [
+"js\\ui\\opcoes-luta.js"
+]
+},
+{
+"pt": "openScreen('percurso')",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "os inimigos na trilha. 🏹 Arqueiros e ✦ magos atiram de longe (magos atingem em área). ✚ Curandeiros curam a própria trilha e as vizinhas. Voadores passam por cima.",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "ou superior",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "ou superior para a garantia da múltipla",
+"onde": [
+"js\\core\\invocacao.js"
+]
+},
+{
+"pt": "para reorganizar ({n} vagas por trilha).",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "para vencer a etapa.",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "peD",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "peE",
+"onde": [
+"js\\personagens\\animacao.js"
+]
+},
+{
+"pt": "pelo relógio protegido do jogo.",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "personagem sem modelo {n}D",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "personagem(ns) de teste removido(s)",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "personagem(ns) desbloqueado(s) para teste",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "personagens de teste com",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "personagens no catálogo",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "peça(s) trocada(s) pelo melhor equipamento",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "peças)",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "pode ser pesado ou investida (dificuldade {n}+)",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "pontos · faixa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "por fase · +",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "por missão +",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "por templo · +",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "potência +",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "powerTxt",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "poções de vida",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "provacaoUI(",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "provoca os inimigos",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "próximo",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "pts cartas",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "pts personagens",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "pós-processamento indisponível",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "qualquer dano",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "quando carregar, toque numa trilha (ou teclas {n}–{n}) para atingir todos nela.",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "que brilham no corpo do titã: dano enorme. Acertos seguidos aumentam o",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "raridade inválida",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "readMail(",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "recebem +{n}% de ataque e vida.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "recompensas pontuais",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "recuperando forças…",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "regeneração/turno",
+"onde": [
+"js\\batalha\\logica.js"
+]
+},
+{
+"pt": "resultado(s). Veja em Histórico.",
+"onde": [
+"js\\ui\\gacha.js"
+]
+},
+{
+"pt": "retratos {n}D: WebGL indisponível",
+"onde": [
+"js\\personagens\\retratos3d.js"
+]
+},
+{
+"pt": "retratos {n}D: falha ao gerar",
+"onde": [
+"js\\personagens\\retratos3d.js"
+]
+},
+{
+"pt": "retratos {n}D: motor indisponível, mantendo a arte de reserva",
+"onde": [
+"js\\personagens\\retratos3d.js"
+]
+},
+{
+"pt": "retratos {n}D: sem espaço para guardar no navegador",
+"onde": [
+"js\\personagens\\retratos3d.js"
+]
+},
+{
+"pt": "save inválido, iniciando novo progresso",
+"onde": [
+"js\\core\\estado.js"
+]
+},
+{
+"pt": "sceneLabel",
+"onde": [
+"js\\ui\\lobby.js"
+]
+},
+{
+"pt": "screen mj mj",
+"onde": [
+"js\\minijogos\\base.js"
+]
+},
+{
+"pt": "se defende",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "se juntou a você!",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "segure o Fole",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "sem construtor procedural para",
+"onde": [
+"js\\personagens\\modelos.js"
+]
+},
+{
+"pt": "setFormation('",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "sh-{n}, --sh-{n}, --sh-glow (sombras)",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "shBoss",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "shadowU",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "shieldIn",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "slEn",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "slHp",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "slHpT",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "slXp",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "slXpT",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloAuto",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloBanner",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloBossHp",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloBossName",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloCut",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloFps",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloFx",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloHero",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloInfo",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloJoy",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloMsg",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "soloParty",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloQ",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloSkills",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloSwap('",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "soloView",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "sorteios de",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "spearTip",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "startStoryBattle(",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "sua equipe",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "subiu para Nv",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "svAlc",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "svArena",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "svH",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "svIni",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "temModelo{n}D(cid) ?",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "tfLutar",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "tiArena",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "tiAviso",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "tiCrias",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "tiEscudo",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "tiRunas",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "tiTita",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "togGuard('",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "toque e segure",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "toque em",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "toque num herói e depois numa vaga",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "troca de herói. Com",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "turnos do titã por caçada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "uA",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "uCor",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "uFlash",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "uRes",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "uT",
+"onde": [
+"js\\personagens\\sprite2d.js"
+]
+},
+{
+"pt": "um Hades forte vence sozinho.",
+"onde": [
+"js\\ascensao\\modo3d.js"
+]
+},
+{
+"pt": "unit side",
+"onde": [
+"js\\batalha\\apresentacao.js"
+]
+},
+{
+"pt": "vencer · ninguém cair · em menos de {n}min{n}",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "ver armadura",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "vida da equipe",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "visH",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "visV",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "você causa",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "você sofre",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "volMus",
+"onde": [
+"js\\core\\som.js"
+]
+},
+{
+"pt": "v{n} · protótipo · arte e sons originais",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "v{n}dAcoes",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dCams",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dFps",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dGiro",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dInfo",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dLuzes",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dPecas",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dTitulo",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "v{n}dView",
+"onde": [
+"js\\personagens\\visualizador.js"
+]
+},
+{
+"pt": "wingP",
+"onde": [
+"js\\percurso\\motor.js"
+]
+},
+{
+"pt": "z-hud {n} · --z-screen {n} · --z-modal {n} · --z-toast {n}",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "zona dourada",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "{n} a cada",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "{n} abates",
+"onde": [
+"js\\minijogos\\sobrevivencia.js"
+]
+},
+{
+"pt": "{n} diamantes",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "{n} dias",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "{n} dracmas",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "{n} etapas em sequência (quantidade configurável).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "{n} expedições por dia (consumidas ao entrar).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "{n} minério de bronze",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "{n} modos · farm de recursos",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "{n} ondas de inimigos e o guardião nos degraus do templo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "{n} pergaminhos de XP",
+"onde": [
+"js\\ui\\inventario.js"
+]
+},
+{
+"pt": "{n} restauração gratuita por dia (recupera a vida, não revive).",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "{n} ruínas por ciclo semanal, cada uma com dificuldade própria.",
+"onde": [
+"js\\config\\atividades.js"
+]
+},
+{
+"pt": "{n} templos · ação {n}D",
+"onde": [
+"index.html"
+]
+},
+{
+"pt": "{n} trilhas",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "{n}% de dano e quebra o escudo do alvo",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "{n}% de dano em todos os inimigos",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "{n}% no alvo e {n}% em outro inimigo",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "{n}ª conquista",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "{n}ª vitória",
+"onde": [
+"js\\core\\diamantes.js"
+]
+},
+{
+"pt": "Água",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Ájax",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Ártemis",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "É como os outros jogadores verão você (",
+"onde": [
+"js\\ui\\abertura.js"
+]
+},
+{
+"pt": "Égide de Couro",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Égide estelar",
+"onde": [
+"js\\core\\atividades.js"
+]
+},
+{
+"pt": "Épico",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "Érebo",
+"onde": [
+"js\\data\\catalogo.js"
+]
+},
+{
+"pt": "‹ Voltar à Escadaria do Olimpo",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "› Seguir pelo caminho",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "← frente · Inimigos",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "↺ Ações padrão",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "↺ Formação automática",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "↻ Repetições",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "▶ Iniciar expedição {n}D",
+"onde": [
+"js\\percurso\\menu.js"
+]
+},
+{
+"pt": "▶ Rever apresentação",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "◎ Concentrando",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "☀ Desafio diário",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "★ e todas as habilidades",
+"onde": [
+"js\\core\\progressao.js"
+]
+},
+{
+"pt": "★) e Despertar (Nv",
+"onde": [
+"js\\core\\habilidades.js"
+]
+},
+{
+"pt": "☠ Enfrentar o guardião",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "☠ Entrar num monstro inicia uma luta rápida: o grupo inteiro ataca e sofre o contra-ataque.",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "♨ Fole",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "⚒ Martelar",
+"onde": [
+"js\\minijogos\\forja.js"
+]
+},
+{
+"pt": "⚒ Templos da Forja",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "⚔ Atacar livre — ou ✦ Habilidade, que interrompe a Fúria",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "⚔ Atacar →",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "⚔ Batalhar",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "⚔ Começar onda",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "⚔ Começar onda {n}",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "⚔ Conquistar fase",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚔ Desafiar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚔ Desafiar andar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚔ Desafiar etapa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚔ Etapa",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚔ Executar turno",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "⚔ Lutar",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "⚔ Repetir fase",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚔ Subir ao Templo de",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+},
+{
+"pt": "⚔ Tentativas",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚠ GOLPE TITÂNICO",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "⚡ Caçada rápida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚡ Conclusão rápida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚡ Defesa rápida",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚡ Exploração rápida (",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "⚡ Montagem automática",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "✓ Na equipe",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "✖ Abandonar expedição",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "✚ Cura",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "✦ Abrir na Central de Atividades",
+"onde": [
+"js\\ui\\cartas.js"
+]
+},
+{
+"pt": "✦ Atividades",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "✦ Desafio elemental",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "✦ Habilidade: muito dano, recarrega em {n} rodadas. Teclas {n}–{n}.",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "✦ Relíquia: +{n}% de dano · ❂ Fonte: cura · ♨ Tocha extra · ✖ Armadilhas escondidas ferem o grupo · ▦ Entulho bloqueia.",
+"onde": [
+"js\\minijogos\\ruinas.js"
+]
+},
+{
+"pt": "✦ volta em",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "✦ {n} XP",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "✨ Nova aparência desbloqueada!",
+"onde": [
+"js\\ui\\detalhe-equipamentos.js"
+]
+},
+{
+"pt": "✨ {n} essência",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "✨ {n} essências",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "✸ Fúria",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "✸ Área: ~",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "➤ Investida",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "➶ Esquivar (bloquear ainda dói)",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "➶ Esquivar (sem dano + contra-ataque)",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "⬆ Nível de conta",
+"onde": [
+"js\\ui\\base.js"
+]
+},
+{
+"pt": "⬇ Golpe pesado",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "🃏 Provação de Equipe (",
+"onde": [
+"js\\ui\\historia.js"
+]
+},
+{
+"pt": "🌀 Entrar na fenda",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🏆 Baú especial!",
+"onde": [
+"js\\ui\\missoes.js"
+]
+},
+{
+"pt": "🏆 Maior andar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🏆 Recorde",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🏆 Recorde histórico",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🏛 Jogar na Escadaria do Olimpo",
+"onde": [
+"js\\main.js"
+]
+},
+{
+"pt": "🏹 Chuva de flechas",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "🏹 Chuva de flechas: toque numa trilha",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "🏹 Flechas em",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "👥 Trocar equipe",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "💧 Restaurar vida ({n}/dia)",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "📜 Regras e recompensas",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "📬 Você tem correspondência não coletada.",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "🔒 Atividade bloqueada",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🔒 Bloqueado",
+"onde": [
+"js\\ui\\perfil.js"
+]
+},
+{
+"pt": "🔒 Bloqueados",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "🔒 Libera no nível de conta",
+"onde": [
+"js\\ui\\equipe.js"
+]
+},
+{
+"pt": "🔓 Desbloqueados",
+"onde": [
+"js\\ui\\mercado-correio-config.js"
+]
+},
+{
+"pt": "🗡 Caçar",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🛡 Bloquear (sem dano + revide)",
+"onde": [
+"js\\minijogos\\duelo.js"
+]
+},
+{
+"pt": "🛡 Defender",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "🛡 Defender a cidadela",
+"onde": [
+"js\\ui\\atividades.js"
+]
+},
+{
+"pt": "🛡 Escudo",
+"onde": [
+"js\\minijogos\\titas.js"
+]
+},
+{
+"pt": "🛡 Escudo +",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "🛡 Tanque na frente protege a própria linha e as vizinhas. ⚔ Guerreiro atinge também as linhas ao lado. 🗡 Assassino salta para o fundo. 🏹 Arqueiro caça o mais ferido. ✦ Mago atinge a coluna inteira. ✚ Curandeiro cura a própria linha e as vizinhas.",
+"onde": [
+"js\\minijogos\\formacao.js"
+]
+},
+{
+"pt": "🛡 Tanques e ⚔ guerreiros",
+"onde": [
+"js\\minijogos\\muralha.js"
+]
+},
+{
+"pt": "🛡 escudo",
+"onde": [
+"js\\minijogos\\enigma.js"
+]
+},
+{
+"pt": "🪙 dracmas · ✦ XP · equipamento",
+"onde": [
+"js\\escadaria\\escadaria.js"
+]
+}
+]

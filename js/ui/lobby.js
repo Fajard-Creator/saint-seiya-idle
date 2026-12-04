@@ -17,7 +17,11 @@ function decorateScene(){
     sc.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3)); sc.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
   }, {passive:true});
 }
+/* girar o aparelho reorganiza os heróis do lobby (em pé usa outro arranjo) */
+let lobbyEmPe = null;
+addEventListener('resize', () => { const r = innerHeight > innerWidth * 1.08; if (lobbyEmPe !== null && r !== lobbyEmPe) renderHeroes(); lobbyEmPe = r; });
 function renderHeroes(){
+  lobbyEmPe = innerHeight > innerWidth * 1.08;
   const box = $('heroes'); box.innerHTML = '';
   S.team.forEach((cid, i) => {
     if (!cid) return;

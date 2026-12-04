@@ -111,6 +111,12 @@ function load(){
   prepararV09(S); prepararDiamantes(S); prepararAtividades(S);   /* v0.10: só acrescenta (nada é apagado) */
   if (typeof prepararEscadaria === 'function') prepararEscadaria(S);
   if (CONFIG.dev.todosDesbloqueados && S.settings.todosTeste !== false) aplicarDesbloqueioTeste(S);
+  if (S.testeMax) manterTesteMax(S);
+  if (!S.settings.mix12){   /* v0.12: nova mixagem — volumes salvos antes ficam ~35% mais baixos uma única vez */
+    if (S.settings.vol != null) S.settings.vol = Math.round(S.settings.vol * .65 * 100) / 100;
+    if (S.settings.volMus != null) S.settings.volMus = Math.round(S.settings.volMus * .7 * 100) / 100;
+    S.settings.mix12 = true;
+  }
   ['vistos', 'obtidas'].forEach(k => { if (!Array.isArray(S.perfil[k])) S.perfil[k] = []; });
 }
 /* Coloca cada herói na linha da sua classe, conforme a formação (saves antigos são reorganizados) */

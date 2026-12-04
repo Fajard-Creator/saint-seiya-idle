@@ -48,6 +48,9 @@ float vale(vec4 c){ return 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b)))
   vec3 s = (vP0 - bMin) / (bMax - bMin); vec3 n = normalize(vN0);
   vec4 cF = amostra(tFrente, cFrente, s.x, s.y), cC = amostra(tCostas, cCostas, 1.0 - s.x, s.y), cE = amostra(tEsq, cEsq, 1.0 - s.z, s.y), cD = amostra(tDir, cDir, s.z, s.y);
   vec4 wq = (pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(7.0)) + 0.002) * vec4(vale(cF), vale(cC), vale(cE), vale(cD)) + 1e-5;   /* transição curta entre vistas: evita "rosto duplo" */
+  /* cabeça: a vista de FRENTE manda nas laterais do rosto (o perfil pintado não casa bem e deixava o lado do rosto estranho) */
+  float cab = smoothstep(0.83, 0.87, s.y) * (1.0 - smoothstep(0.97, 1.0, s.y));
+  wq.x += cab * max(0.0, n.z + 0.45) * 3.0 * vale(cF); wq.zw *= 1.0 - cab * 0.85;
   float soma = wq.x + wq.y + wq.z + wq.w; wq /= soma;
   vec4 cor = cF * wq.x + cC * wq.y + cE * wq.z + cD * wq.w;
   cor.rgb = mix(vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));   /* sem nenhuma vista válida: armadura escura */

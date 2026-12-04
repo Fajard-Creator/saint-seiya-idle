@@ -16,16 +16,24 @@ const SOM = (() => {
 
   const cfg = (k, pad) => (typeof S === 'object' && S && S.settings && S.settings[k] != null) ? S.settings[k] : pad;
   const ligado = () => cfg('som', true) !== false;
-  const volume = () => cfg('vol', .7);
+  /* v0.12: volumes padrão menores (o usuário achou alto e cansativo) */
+  const volume = () => cfg('vol', .45);
   const musicaLigada = () => cfg('musica', true) !== false;
-  const volMusica = () => cfg('volMus', .45);
+  const volMusica = () => cfg('volMus', .35);
 
-  /* ---------- grafo: efeitos e música → compressor → saída; reverberação de salão compartilhada ---------- */
+  /* ---------- grafo: efeitos e música → compressor → saída; reverberação de salão compartilhada ----------
+     v0.12 (mixagem): os efeitos passam por uma "equalização de cinema" — corte nos agudos chiados acima de ~4 kHz
+     (o que mais irritava), teto em 9 kHz e um pouco mais de corpo nos graves: golpes pesados e abafados, como em
+     RPGs de ação sombrios, em vez de chiado. Limitador mais firme e um ganho geral abaixo de 1. As VOZES têm canal
+     próprio (sem o corte de agudos, para continuarem nítidas). */
   function montarGrafo(ac){
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .25;
-    comp.connect(ac.destination);
-    const sfx = ac.createGain(); sfx.gain.value = volume(); sfx.connect(comp);
+    comp.threshold.value = -22; comp.knee.value = 12; comp.ratio.value = 4.5; comp.attack.value = .003; comp.release.value = .3;
+    const mestre = ac.createGain(); mestre.gain.value = .78; comp.connect(mestre); mestre.connect(ac.destination);
+    const bq = (tipo, f, gan, q) => { const b = ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (gan != null) b.gain.value = gan; if (q != null) b.Q.value = q; return b; };
+    const brilho = bq('highshelf', 3800, -8), teto = bq('lowpass', 9000, null, .5), corpo = bq('lowshelf', 150, 2.5), lama = bq('peaking', 380, -1.5, .9);
+    const sfx = ac.createGain(); sfx.gain.value = volume(); sfx.connect(brilho); brilho.connect(teto); teto.connect(lama); lama.connect(corpo); corpo.connect(comp);
+    const voz = ac.createGain(); voz.gain.value = volume(); voz.connect(comp);
     const mus = ac.createGain(); mus.gain.value = 0; mus.connect(comp);
     const n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -41,12 +49,12 @@ const SOM = (() => {
     }
     const rev = ac.createConvolver(); rev.buffer = ir;
     const revOut = ac.createGain(); revOut.gain.value = .9; rev.connect(revOut); revOut.connect(comp);
-    const eco = ac.createGain(); eco.gain.value = volume() * .32; eco.connect(rev);          /* envio dos efeitos */
+    const eco = ac.createGain(); eco.gain.value = volume() * .32; const ecoLp = bq('lowpass', 4200, null, .5); eco.connect(ecoLp); ecoLp.connect(rev);   /* envio dos efeitos (sem chiado no eco) */
     const musEco = ac.createGain(); musEco.gain.value = .55; mus.connect(musEco); musEco.connect(rev);   /* envio da música */
     /* ruído marrom (grave, "rugido"): fogo, terremoto, explosões, maré */
     const m = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), md = m.getChannelData(0); let b = 0;
     for (let i = 0; i < md.length; i++){ b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; md[i] = b * 3.5; }
-    return {ac, sfx, eco, mus, rev, ruido:n, marrom:m};
+    return {ac, sfx, voz, eco, mus, rev, ruido:n, marrom:m};
   }
   function iniciar(){
     if (G) return G.ac;
@@ -57,6 +65,15 @@ const SOM = (() => {
     return G.ac;
   }
 
+  /* v0.12: menos cansaço — leve variação de volume a cada toque (nada soa idêntico duas vezes) e limite de
+     densidade: com muitos golpes ao mesmo tempo, cada som entra mais baixo e os excedentes são descartados. */
+  const variar = () => .8 + Math.random() * .2;
+  const recentes = [];
+  function densidade(ms){
+    while (recentes.length && ms - recentes[0] > 160) recentes.shift();
+    recentes.push(ms); const n = recentes.length;
+    return n > 14 ? 0 : n > 5 ? 5 / n : 1;
+  }
   /* ---------- blocos de síntese (tempo absoluto t, destino d) ---------- */
   const agora = () => G.ac.currentTime;
   function env(g, t, v, ataque, dur, curva){
@@ -360,7 +377,7 @@ const SOM = (() => {
   }
   /* vozes: tratamento de cada herói (tom <1 = mais grave; eco = salão; coro = leve dobra) */
   const VOZ_FX = {
-    hades:{tom:.95, grave:4, eco:.5}, zeus:{eco:.55, brilho:3}, poseidon:{tom:.97, grave:3, eco:.45, coro:true},
+    hades:{tom:.97, grave:4, eco:.5}, zeus:{eco:.5, brilho:2.5}, poseidon:{grave:3, eco:.45},   /* v0.12: sem coro/tom no Poseidon (deixava a fala estranha) */
     leandros:{grave:3, eco:.3}, nikias:{tom:.96, grave:4, eco:.3}, theron:{eco:.5}, erebos:{tom:.95, grave:3, eco:.6, coro:true},
     nyxara:{eco:.5, coro:true}, aurelios:{eco:.5, brilho:3}, helion:{eco:.4, brilho:2.5}, chloris:{eco:.45}, ianthe:{eco:.4},
   };
@@ -511,7 +528,8 @@ const SOM = (() => {
       if (ultimo[nome] && ms - ultimo[nome] < min) return;   /* evita empilhar o mesmo som */
       ultimo[nome] = ms;
       if (ABAFAR[nome]){ MUS.abafadoAte = ms + ABAFAR[nome] * 1000; ajustarMusica(); }   /* a trilha abaixa sob as vinhetas */
-      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); SONS[nome](t, d, e); } catch (e){}
+      const k = densidade(ms); if (k <= 0) return;
+      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(); d.gain.value = e.gain.value = k * variar(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); SONS[nome](t, d, e); } catch (e){}
     },
     /* som próprio de cada personagem: id 'heroi:<cid>' ou 'monstro:<chave>'; acao: golpe, acerto, forte, disparo, ativa, especial, morte */
     ataque(id, acao, o = {}){
@@ -521,7 +539,8 @@ const SOM = (() => {
       const ms = performance.now(), chave = id + '|' + acao, min = o.intervalo != null ? o.intervalo : 45;
       if (ultimo[chave] && ms - ultimo[chave] < min) return; ultimo[chave] = ms;
       if (acao === 'especial'){ MUS.abafadoAte = ms + 1600; ajustarMusica(); }
-      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(); d.gain.value = o.vol || 1; e.gain.value = o.vol || 1; d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(t, d, e, P, acao, id.startsWith('monstro:')); } catch (err){}
+      const k = densidade(ms); if (k <= 0) return;
+      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(), v = (o.vol || 1) * k * variar(); d.gain.value = v; e.gain.value = v; d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(t, d, e, P, acao, id.startsWith('monstro:')); } catch (err){}
     },
     perfis:() => ({herois:Object.keys(PERFIL_HEROI), monstros:Object.keys(PERFIL_MONSTRO)}),
     /* v0.11.1: VOZ de cada herói falando o nome do especial (js/data/vozes-embutidas.js; Qwen3-TTS com voz
@@ -537,14 +556,14 @@ const SOM = (() => {
       const grave = filtro('lowshelf', 180, null); grave.gain.value = fx.grave || 1.5;
       const presenca = filtro('peaking', 2800, 1); presenca.gain.value = fx.brilho || 1.5;
       const g = ganho(1.15), eco = ganho(fx.eco != null ? fx.eco : .3);
-      src.connect(grave); grave.connect(presenca); presenca.connect(g); g.connect(G.sfx); presenca.connect(eco); eco.connect(G.eco);
-      if (fx.coro){ const d = G.ac.createDelay(.05); d.delayTime.value = .018; const gd = ganho(.35); presenca.connect(d); d.connect(gd); gd.connect(G.sfx); }
+      src.connect(grave); grave.connect(presenca); presenca.connect(g); g.connect(G.voz); presenca.connect(eco); eco.connect(G.eco);
+      if (fx.coro){ const d = G.ac.createDelay(.05); d.delayTime.value = .018; const gd = ganho(.35); presenca.connect(d); d.connect(gd); gd.connect(G.voz); }
       src.start(t);
       MUS.abafadoAte = performance.now() + (b.duration / (fx.tom || 1) + .6) * 1000; ajustarMusica();
       return true;
     },
     temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
-    volume(v){ if (G){ G.sfx.gain.value = v; G.eco.gain.value = v * .32; } },
+    volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32; } },
     destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); },
     nomes: () => Object.keys(SONS),
     musica: {

@@ -47,7 +47,7 @@ function arrumarCampo(){
   const scr = $('s-batalha'), r = telaRetrato();
   scr.classList.toggle('retrato', r);
   if (!BT) return;
-  [...BT.heroes, ...BT.enemies].forEach(u => { if (!u.dom) return; const p = posTela(u, r); u.dom.style.left = p.x + '%'; u.dom.style.top = p.y + '%'; u.dom.style.zIndex = zOf(u); });
+  [...BT.heroes, ...BT.enemies].forEach(u => { if (!u.dom) return; const p = posTela(u, r); u.dom.style.left = p.x + '%'; u.dom.style.top = p.y + '%'; u.dom.style.zIndex = zOf(u); u.dom.style.setProperty('--pz', r ? pzRetrato(p.y) : 1); });
 }
 addEventListener('resize', () => { if ($('s-batalha') && $('s-batalha').classList.contains('on')) arrumarCampo(); });
 function unitHTML(u){
@@ -59,7 +59,7 @@ function placeUnit(b, u){
   const p = posTela(u, telaRetrato());
   const d = document.createElement('div');
   d.className = `unit side-${u.side}${u.boss ? ' boss' : ''}`;
-  d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.zIndex = zOf(u);
+  d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.zIndex = zOf(u); d.style.setProperty('--pz', telaRetrato() ? pzRetrato(p.y) : 1);
   d.style.setProperty('--ec', ELEM[u.elem].c);
   d.innerHTML = unitHTML(u);
   u.dom = d; u.bd = d.querySelector('.u-body');
@@ -71,7 +71,7 @@ function placeUnit(b, u){
     d.classList.add('u2d');
     if (u.side === 'enemy'){   /* inimigo pintado: tamanho pela altura da figura (herói ≈ 300) e caixa própria */
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0], H = sprite2dAltura(def), alt = (def.alt || 280) * (u.boss ? (b.limite ? 1.25 : .85) : 1);   /* titã (Caçada) fica colossal */
-      d.classList.add('u2d-ini'); d.style.width = `calc(min(11.5vw,18.5vh) * ${(1.185 * alt / 300 * W / H).toFixed(3)})`;
+      d.classList.add('u2d-ini'); d.style.width = `calc(var(--ini-base) * ${(1.185 * alt / 300 * W / H).toFixed(3)})`;
       cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / W * 100).toFixed(2)}%`;
     } else {   /* herói pintado: a largura da unidade vale 600 px de textura; caixa mais larga transborda centrada (a capa não é cortada) */
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0];
@@ -373,6 +373,7 @@ async function cutIn(b, u, skill){
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   if (u.sp) u.sp.acao('habilidade');
   som('especial'); somUnidade(u, 'especial'); if (u.side === 'hero') SOM.falar(u.cid, {atraso:.15});   /* v0.11.1: o herói grita o nome do especial */
+  if (especialSemAnimacao()){ fxNum(b, u, skill, 'st hab-nome', ELEM[u.elem].c); await sleep(b, 260); return; }   /* v0.12: opção "pular animação do especial" */
   if (sp && SP2D.temEspecial(sp)){   /* ilustração pintada do especial */
     el.classList.add('ci-ilustrada');
     el.innerHTML = `<div class="ci-splash r-${sp}"></div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;

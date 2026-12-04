@@ -497,3 +497,33 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
 - **Especiais com nome próprio** para cada um dos 16 heróis (provisórios); o efeito continua o da classe.
 - **3D local na RTX 4070:** o pacote gratuito foi baixado, conferido (hash e Defender) e extraído em `C:\Users\perse\IA\hy3d`. Rodar o Python dele foi bloqueado pelo sistema de permissões do Claude Code; o usuário pode liberar.
 - **Arquivo único:** 15,4 MB, perto do limite de 16 MB do link do Claude. O próximo passo é mover o modelo 3D e as vozes para arquivos à parte publicados junto.
+## 20. v0.12: Ascensão 3D jogável, inglês, celular em pé e Escadaria caprichada
+- **Ascensão 3D do Hades** (`js/ascensao/modo3d.js`, `css/99f-ascensao3d.css`):
+  - **Caminho:** lances de escada com monstros → patamares-arena que se fecham com barreira de runas até a onda acabar → Minotauro (subchefe) → templo com a Quimera em 3 fases e barra de vida grande.
+  - **Combate:** combo de 3 golpes, esquiva com invencibilidade, "Chains of the Styx" e "Judgment of the Underworld". Os ataques inimigos são sempre sinalizados no chão. O AUTO vence se o Hades estiver forte.
+  - **Acesso:** 12 templos. Entra pela Escadaria do Olimpo ("Ascensão 3D · Hades") e pela tela do Hades ("Jogar Ascensão 3D").
+  - **Celular:** em pé e deitado.
+  - **Números:** recompensas e vida dos monstros são provisórios.
+- **Idioma inglês** (`js/core/idioma.js`, `js/data/i18n-en.js`):
+  - **Como funciona:** um tradutor percorre a tela usando um dicionário de cerca de 1.270 frases, com números no meio das frases. O que aparecer depois também é traduzido, e voltar ao português restaura o texto original.
+  - **Proteção:** palavrinhas soltas ("de", "da"...) só são traduzidas quando formam o texto inteiro, nunca no meio de uma frase.
+  - **Onde trocar:** Configurações e tela de título.
+- **Vozes dos especiais em inglês:** 19 heróis com Qwen3-TTS (3 tomadas por herói). O Whisper escolhe a tomada que pronuncia melhor o nome (`tools/verificar-vozes.py`). Todos os nomes de especiais foram passados para inglês.
+- **Opções dentro da luta** (engrenagem): pular a animação do especial, voz do especial, música e efeitos. Valem na batalha, na Escadaria e na Ascensão 3D.
+- **Som:** volume padrão menor e agudos suavizados (EQ). Um compressor e um limitador de densidade evitam o "metralhar" de golpes, e as vozes têm canal próprio.
+- **Personagens:**
+  - biografia de cada um (PT/EN);
+  - tamanho coerente (a Phaedra agachada ficou menor);
+  - retratos centrados no rosto;
+  - "Modo teste: todos no máximo", que devolve o progresso real ao desligar.
+- **Celular em pé** (`css/99g-retrato.css`):
+  - **Lobby:** topo em duas linhas (nada mais escondido), barra de baixo com os nomes legíveis e heróis mais espaçados.
+  - **Batalha:** fileiras em zigue-zague com profundidade (longe = menor).
+- **Escadaria do Olimpo:**
+  - câmera mais perto no celular em pé;
+  - topo reorganizado, com o botão de sair visível;
+  - raios de luz e partículas no tom de cada região;
+  - cipreste desfocado em primeiro plano, que some nas arenas;
+  - poeira nos passos;
+  - nome da habilidade legível.
+- **Testes:** 115/115. Arquivo único: 14,0 MB.

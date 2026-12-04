@@ -1,0 +1,70 @@
+/* =========================================================
+   BIOGRAFIAS (v0.12) — descrição de cada personagem, mostrada na tela do herói.
+   Textos originais e PROVISÓRIOS (a identidade narrativa definitiva ainda não foi aprovada).
+   t = título/epíteto; pt / en = texto em cada idioma do jogo.
+   ========================================================= */
+const BIOS = {
+  leandros:{t:['O Escudo de Micenas', 'The Shield of Mycenae'],
+    pt:'Veterano das muralhas de Micenas, Leandros nunca deixou um portão cair enquanto estava de pé. Carrega o escudo de couro de touro do pai e acredita que a glória verdadeira é voltar para casa com todos os companheiros vivos.',
+    en:'A veteran of the walls of Mycenae, Leandros never let a gate fall while he stood. He carries his father\'s bull-hide shield and believes true glory is bringing every comrade home alive.'},
+  kallias:{t:['A Lâmina do Amanhecer', 'The Blade of Dawn'],
+    pt:'Treinado nos templos do sol, Kallias luta como o fogo se espalha: rápido, impaciente e impossível de conter. Jurou acender uma chama em cada terra tomada pelas sombras do Submundo.',
+    en:'Trained in the temples of the sun, Kallias fights the way fire spreads: fast, restless and impossible to contain. He swore to light a flame in every land taken by the shadows of the Underworld.'},
+  ianthe:{t:['A Voz das Fontes', 'The Voice of the Springs'],
+    pt:'Sacerdotisa das fontes sagradas, Ianthe ouve a água como quem ouve uma canção antiga. Onde ela passa, feridas se fecham e rios secos voltam a correr; mas quem ameaça os seus aprende que a maré também afoga.',
+    en:'A priestess of the sacred springs, Ianthe hears water the way others hear an ancient song. Wherever she walks, wounds close and dry rivers run again; those who threaten her people learn that the tide can also drown.'},
+  myron:{t:['O Caçador do Bosque Sagrado', 'Hunter of the Sacred Grove'],
+    pt:'Criado entre carvalhos que falam, Myron caça apenas o que ameaça o equilíbrio da floresta. Sua flecha raramente erra, e ele diz que é o próprio vento do bosque que a guia.',
+    en:'Raised among oaks that speak, Myron hunts only what threatens the balance of the forest. His arrows rarely miss, and he claims the wind of the grove guides them.'},
+  phaedra:{t:['A Sombra do Crepúsculo', 'The Twilight Shadow'],
+    pt:'Ninguém viu o rosto de Phaedra e viveu para contar. Ex-assassina de um culto do Submundo, ela agora caça os antigos mestres, movendo-se agachada entre as sombras com duas lâminas curvas que bebem a luz.',
+    en:'No one has seen Phaedra\'s face and lived to tell it. Once an assassin of an Underworld cult, she now hunts her former masters, moving low through the shadows with two curved blades that drink the light.'},
+  theron:{t:['O Ancião do Inverno', 'The Elder of Winter'],
+    pt:'Theron viveu tanto nos picos gelados que esqueceu a própria idade. Seu cajado de cristal guarda nevascas inteiras, e cada encantamento dele é paciente e implacável como o gelo que avança.',
+    en:'Theron has lived so long among the frozen peaks that he forgot his own age. His crystal staff holds entire blizzards, and every spell he casts is as patient and relentless as advancing ice.'},
+  damon:{t:['O Soldado da Legião', 'The Legionary'],
+    pt:'Damon não nasceu herói: foi forjado em mil marchas e mil batalhas sem nome. Disciplinado e leal, ele confia no gládio, no escudo e no companheiro ao lado mais do que em qualquer deus.',
+    en:'Damon was not born a hero: he was forged in a thousand marches and a thousand nameless battles. Disciplined and loyal, he trusts his gladius, his shield and the comrade beside him more than any god.'},
+  eudora:{t:['A Feiticeira das Brasas', 'The Ember Sorceress'],
+    pt:'Eudora aprendeu a magia sozinha, lendo pergaminhos queimados que ninguém mais conseguia ler. Orgulhosa e intensa, ela transforma raiva em chamas e chamas em chuva de brasas.',
+    en:'Eudora taught herself magic from burned scrolls no one else could read. Proud and fierce, she turns anger into flames and flames into a rain of embers.'},
+  nikias:{t:['O Bastião de Ferro', 'The Iron Bastion'],
+    pt:'Gigante vindo de terras distantes do leste, Nikias veste uma armadura de escamas de ferro que nenhuma lâmina atravessou. Fala pouco e se move devagar, mas, quando finca o escudo no chão, o exército inimigo para.',
+    en:'A giant from distant eastern lands, Nikias wears iron scale armor no blade has ever pierced. He speaks little and moves slowly, but when he plants his shield, enemy armies halt.'},
+  chloris:{t:['A Flor da Renovação', 'The Bloom of Renewal'],
+    pt:'Dizem que onde Chloris pisa nasce uma flor. Guardiã dos jardins sagrados, ela cura com a paciência das estações e lembra a todos que até a terra queimada volta a florescer.',
+    en:'They say a flower blooms wherever Chloris steps. Guardian of the sacred gardens, she heals with the patience of the seasons and reminds everyone that even scorched earth blooms again.'},
+  lykos:{t:['O Lobo da Nevasca', 'The Blizzard Wolf'],
+    pt:'Criado por uma alcateia nas montanhas geladas, Lykos luta curvado como um predador, sempre pronto para o bote. Usa a pele do lobo que o criou e jura que ainda ouve o uivo dele no vento.',
+    en:'Raised by a wolf pack in the frozen mountains, Lykos fights hunched like a predator, always ready to pounce. He wears the pelt of the wolf that raised him and swears he still hears its howl in the wind.'},
+  thalassa:{t:['A Arqueira da Maré', 'The Tide Archer'],
+    pt:'Filha de pescadores de uma ilha esquecida, Thalassa fez seu arco de coral e madeira de naufrágio. Cada flecha dela carrega a força da maré alta, e ela sonha em navegar até o fim do mundo conhecido.',
+    en:'The daughter of fishers from a forgotten island, Thalassa carved her bow from coral and shipwreck wood. Each of her arrows carries the force of the high tide, and she dreams of sailing to the edge of the known world.'},
+  helion:{t:['O Campeão do Sol', 'Champion of the Sun'],
+    pt:'Escolhido pelo sol em um ritual antigo, Hélion carrega uma coroa de raios dourados que nunca se apaga. Nobre e destemido, ele avança sempre na frente, como o primeiro raio da manhã.',
+    en:'Chosen by the sun in an ancient rite, Hélion wears a crown of golden rays that never fades. Noble and fearless, he always leads the charge, like the first light of morning.'},
+  erebos:{t:['O Guardião do Abismo', 'Keeper of the Abyss'],
+    pt:'Érebo estudou o vazio entre as estrelas até que o vazio passou a responder. Sombrio e calculista, ele abre vórtices que engolem a luz, e ninguém sabe ao certo de que lado ele está.',
+    en:'Érebo studied the void between the stars until the void began to answer. Dark and calculating, he opens vortices that swallow the light, and no one is quite sure whose side he is on.'},
+  aurelios:{t:['O Paladino Áureo', 'The Golden Paladin'],
+    pt:'Último herdeiro de uma ordem de cavaleiros dourados, Aurélios ergue uma espada que brilha como o meio-dia. Sua palavra é lei para os justos e sentença para os traidores.',
+    en:'The last heir of an order of golden knights, Aurélios raises a sword that shines like noon. His word is law to the just and a sentence to traitors.'},
+  nyxara:{t:['A Rainha da Obsidiana', 'The Obsidian Queen'],
+    pt:'Nyxara governou um reino que caiu em uma única noite eterna. Com a coroa de obsidiana e um olhar que hipnotiza, ela comanda a escuridão como quem rege uma orquestra.',
+    en:'Nyxara ruled a kingdom that fell into a single endless night. With her obsidian crown and a hypnotic gaze, she commands the darkness as one conducts an orchestra.'},
+  hades:{t:['Senhor do Submundo', 'Lord of the Underworld'],
+    pt:'Rei do mundo dos mortos. Veste a Regalia do Eclipse Eterno, empunha a Lâmina do Último Eclipse e comanda as almas que atravessam o Estige. Seu cão de três cabeças, Cérbero, guarda os portões.',
+    en:'King of the realm of the dead. He wears the Regalia of the Eternal Eclipse, wields the Blade of the Last Eclipse and commands the souls that cross the Styx. His three-headed hound, Cerberus, guards the gates.'},
+  zeus:{t:['Rei do Olimpo', 'King of Olympus'],
+    pt:'Senhor do céu e do trovão. Empunha a Lança do Relâmpago, forjada no coração de uma tempestade, e julga do alto do Olimpo quem ousa subir a Escadaria.',
+    en:'Lord of the sky and thunder. He wields the Lightning Spear, forged in the heart of a storm, and judges from the heights of Olympus all who dare climb the Stairway.'},
+  poseidon:{t:['Senhor dos Mares', 'Lord of the Seas'],
+    pt:'Soberano dos oceanos. Seu tridente ergue ondas do tamanho de montanhas e acalma tempestades com um só gesto.',
+    en:'Sovereign of the oceans. His trident raises waves the size of mountains and calms storms with a single gesture.'},
+};
+/* texto da biografia no idioma atual */
+function bioDe(cid){
+  const b = BIOS[cid]; if (!b) return null;
+  const en = typeof idiomaAtual === 'function' && idiomaAtual() === 'en';
+  return {t:b.t[en ? 1 : 0], txt:en ? b.en : b.pt};
+}

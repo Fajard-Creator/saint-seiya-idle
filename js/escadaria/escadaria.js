@@ -36,9 +36,9 @@ const ESC = {
   deuses:['hades', 'zeus', 'poseidon'],
 };
 const ESC_KITS = {
-  hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#66d6c2', hab:{n:'Correntes do Estige', cd:6}, esp:'Julgamento do Submundo', som:'corte', somEsp:'sombra', hp:1, atk:1},
-  zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Ira do Trovão', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
-  poseidon:{tipo:'onda', alcance:270, combo:[1, 1.1, 1.8], cor:'#3fe0d0', cor2:'#e8fbff', hab:{n:'Onda Quebrante', cd:6}, esp:'Fúria das Marés', som:'agua', somEsp:'agua', hp:1.25, atk:.92},
+  hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#66d6c2', hab:{n:'Correntes do Estige', cd:6}, esp:'Judgment of the Underworld', som:'corte', somEsp:'sombra', hp:1, atk:1},
+  zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Wrath of Thunder', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
+  poseidon:{tipo:'onda', alcance:270, combo:[1, 1.1, 1.8], cor:'#3fe0d0', cor2:'#e8fbff', hab:{n:'Onda Quebrante', cd:6}, esp:'Fury of the Tides', som:'agua', somEsp:'agua', hp:1.25, atk:.92},
 };
 /* v0.11.1: qualquer herói com arte pintada sobe a Escadaria. Os 3 deuses têm kit próprio; os demais
    ganham golpes pela CLASSE (alcance, combo, habilidade) e efeitos/sons pelo ELEMENTO. Números PROVISÓRIOS. */
@@ -51,9 +51,9 @@ const ESC_CLASSE = {
   curandeiro:{tipo:'orbe', alcance:500, combo:[.9, .9, 1.4], hab:{id:'bencao', n:'Bênção Curativa', cd:7}, hp:1, atk:.9},
 };
 const ESC_ELEM = {   /* especial e som de impacto de cada elemento */
-  fogo:{esp:'Inferno Ancestral', som:'fogo'}, agua:{esp:'Maré Sagrada', som:'agua'}, gelo:{esp:'Inverno Eterno', som:'gelo'},
-  natureza:{esp:'Fúria da Floresta', som:'natureza'}, terra:{esp:'Cólera da Montanha', som:'terra'}, metal:{esp:'Tempestade de Bronze', som:'metal'},
-  luz:{esp:'Juízo Solar', som:'luz'}, sombra:{esp:'Eclipse Abissal', som:'sombra'},
+  fogo:{esp:'Ancestral Inferno', som:'fogo'}, agua:{esp:'Sacred Tide', som:'agua'}, gelo:{esp:'Endless Winter', som:'gelo'},
+  natureza:{esp:'Wrath of the Forest', som:'natureza'}, terra:{esp:'Mountain\'s Fury', som:'terra'}, metal:{esp:'Bronze Tempest', som:'metal'},
+  luz:{esp:'Solar Verdict', som:'luz'}, sombra:{esp:'Abyssal Eclipse', som:'sombra'},
 };
 [['hades', 'sombra'], ['zeus', 'luz'], ['poseidon', 'agua']].forEach(([k, el]) => { ESC_KITS[k].el = el; });
 const ESC_KITS_GER = {};
@@ -123,7 +123,7 @@ render_percurso = function(){
         return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div>
       <div class="note">Controles: mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.</div>
       <button class="btn gold big" ${eq.length ? '' : 'disabled'} onclick="escIniciar(${t})">⚔ Subir ao Templo de ${T.n}</button>
-      <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirHades3D()">Hades 3D (prévia nova)</button>` : ''}<button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button></div>
+      <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirAscensao3D()">Ascensão 3D · Hades</button><button class="btn esc-3d" onclick="abrirHades3D()">Ver modelo</button>` : ''}<button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button></div>
     </div></div>`;
   const pin = document.querySelector('.esc-pin.sel'); if (pin) pin.scrollIntoView({block:'center'});
 };
@@ -170,13 +170,13 @@ function escCriar(templo, equipe){
   const scr = $('s-escadaria'), R = ESC.regiao(templo);
   const fundo = ASSETS_IMG['escadaria/fundo' + R] || ASSETS_IMG['escadaria/fundo1'] || '', chaoImg = ASSETS_IMG['escadaria/chao'] || '';
   scr.innerHTML = `<div class="esc-palco" id="escPalco">
-      <div class="esc-ceu" id="escCeu"></div><div class="esc-chao" id="escChao"></div>
-      <div class="esc-mundo" id="escMundo"></div><div class="esc-vinheta"></div><div class="esc-clarao" id="escClarao"></div>
+      <div class="esc-ceu" id="escCeu"></div><div class="esc-raios"></div><div class="esc-chao" id="escChao"></div>
+      <div class="esc-mundo" id="escMundo"></div><div class="esc-part" id="escPart"></div><div class="esc-vinheta"></div><div class="esc-frente" id="escFrente"></div><div class="esc-clarao" id="escClarao"></div>
     </div>
     <div class="esc-hud">
       <div class="esc-time" id="escTime"></div>
       <div class="esc-meio"><b class="serif">Templo de ${ESC.templos[templo - 1].n}</b><div class="esc-prog" id="escProg"></div><small id="escRel"></small></div>
-      <div class="esc-ctl"><button id="escAuto" onclick="ESCJ&&ESCJ.alternarAuto()">AUTO</button><button onclick="escSair()">✕</button></div>
+      <div class="esc-ctl"><button id="escAuto" onclick="ESCJ&&ESCJ.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="escSair()">✕</button></div>
     </div>
     <div class="esc-chefe" id="escChefe" hidden><b id="escChefeN"></b><div class="esc-chefe-bar"><i id="escChefeHp"></i><s id="escChefeAtr"></s></div></div>
     <div class="esc-joy" id="escJoy"><i></i></div>
@@ -191,6 +191,8 @@ function escCriar(templo, equipe){
     <div class="cutin" id="escCut"></div>
     <div class="esc-res" id="escRes"></div>`;
   const palco = $('escPalco'), mundo = $('escMundo'), ceu = $('escCeu'), chaoEl = $('escChao');
+  const frenteEl = $('escFrente'), partEl = $('escPart');
+  scr.classList.remove('esc-r1', 'esc-r2', 'esc-r3'); scr.classList.add('esc-r' + R);
 
   /* ---------- estado ---------- */
   const J = {templo, acabou:false, pausado:false, auto:S.settings.escAuto !== false, tempo:0, parado:0, tremor:0, lento:1,
@@ -214,8 +216,9 @@ function escCriar(templo, equipe){
        para cima dos botões, o céu ocupa o alto e o chão continua até a base da tela */
     const retrato = h > w * 1.08;
     scr.classList.toggle('retrato', retrato);
-    s = retrato ? Math.min(h / ESC_VH, w / 760) : h / ESC_VH; vw = w / s;
-    oy = retrato ? Math.max(0, Math.round(h - Math.min(260, h * .32) - ESC_CHAO1 * s)) : 0;
+    /* v0.12: em pé a câmera chega mais perto (~560 unidades de largura; antes 760 e os heróis ficavam miúdos) */
+    s = retrato ? Math.min(h / ESC_VH, w / 560) : h / ESC_VH; vw = w / s;
+    oy = retrato ? Math.max(0, Math.round(h - Math.min(250, h * .3) - ESC_CHAO1 * s)) : 0;
     mundo.style.transform = `scale(${s}) translate(0,${oy / s}px)`;
     /* fundo maior que a tela (corta o alto do céu): o espelhamento das emendas aparece menos */
     const hc = Math.round(retrato ? (oy + ESC_CHAO0 * s) * 1.25 : h * 1.42);
@@ -224,7 +227,30 @@ function escCriar(templo, equipe){
     const ch = Math.round(retrato ? h - oy - (ESC_CHAO0 - 40) * s : (ESC_VH - ESC_CHAO0 + 40) * s);
     chaoEl.style.height = ch + 'px';
     faixa(chaoEl, chaoImg, Math.round(Math.max(ch, 160) * 1.5), ch);
+    primeiroPlano(h, w);
   }
+  /* ---------- v0.12: profundidade e ar ----------
+     primeiro plano: silhuetas escuras e desfocadas (coluna e cipreste do próprio cenário) passando mais rápido
+     que a câmera; somem nas arenas e no chefe para não esconder a luta. Partículas no tom de cada região. */
+  let frenteP = 1200;
+  function primeiroPlano(h, w){
+    frenteEl.innerHTML = '';
+    frenteP = Math.max(1400, Math.round(w * 2.6));   /* um cipreste fino a cada ~2,6 telas: dá profundidade sem tapar a luta */
+    const itens = [['escadaria/cipreste', .55, Math.min(1.05, w * 1.6 / Math.max(1, h))]];
+    for (const off of [0, frenteP]) for (const [k, px, alt] of itens){
+      if (!ASSETS_IMG[k]) continue;
+      const im = document.createElement('img'); im.src = ASSETS_IMG[k]; im.alt = '';
+      im.style.cssText = `left:${Math.round(off + px * frenteP)}px;height:${Math.round(h * alt)}px`;
+      frenteEl.appendChild(im);
+    }
+    frenteEl.style.width = frenteP * 2 + 'px';
+  }
+  function particulas(){
+    partEl.style.setProperty('--pc', ['#ffd49a', '#ff9c5c', '#cfe8ff'][R - 1] || '#ffd49a');
+    const n = typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 14 : 24;
+    partEl.innerHTML = Array.from({length:n}, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${22 + (i * 53) % 74}%;--d:${(7 + (i % 6) * 1.7).toFixed(1)}s;--a:${(-(i * 1.3) % 9).toFixed(1)}s;--s:${(.6 + (i % 4) * .25).toFixed(2)}"></i>`).join('');
+  }
+  particulas();
   medir();
   const onResize = () => medir();
   addEventListener('resize', onResize);
@@ -565,13 +591,14 @@ function escCriar(templo, equipe){
   function especial(H){
     const u = H.u, k = H.kit, art = C(H.cid).art;
     H.energia = 0; u.estado = 'esp'; u.t = 0; u.inv = 2; pose(u, 'habilidade');
-    J.parado = 1.05; som('especial'); SOM.ataque('heroi:' + H.cid, 'especial'); SOM.falar(H.cid, {atraso:.12});
-    const el = $('escCut'); el.className = 'cutin ci-hero ci-ilustrada';
+    const pula = especialSemAnimacao();   /* v0.12: opção "pular animação do especial" (o golpe continua igual) */
+    J.parado = pula ? .18 : 1.05; som('especial'); SOM.ataque('heroi:' + H.cid, 'especial'); SOM.falar(H.cid, {atraso:.12});
+    const el = $('escCut'); el.className = 'cutin ci-hero ci-ilustrada' + (pula ? ' ci-pulado' : '');
     el.style.setProperty('--ec', k.cor);
     /* sem ilustração própria do especial: a figura pintada do herói em close sobre uma faixa da cor do elemento */
     const splash = SP2D.temEspecial(art) ? `<div class="ci-splash r-${art}"></div>` : `<div class="ci-splash ci-ret" style="--ci:url(${ASSETS_IMG[SPRITES_2D[art].poses.idle.k]})"></div>`;
     el.innerHTML = `${splash}<div class="ci-txt"><small>${C(H.cid).n}</small><b>${k.esp}</b></div>`;
-    void el.offsetWidth; el.classList.add('on');
+    if (pula){ el.innerHTML = ''; aviso(`<small>${C(H.cid).n}</small>${k.esp}`, 900); } else { void el.offsetWidth; el.classList.add('on'); }
     setTimeout(() => {
       el.classList.remove('on');
       if (!ESCJ || ESCJ !== J.api || !H.u) return;
@@ -606,7 +633,7 @@ function escCriar(templo, equipe){
       }
       tremer(18);
       setTimeout(() => { if (H.u){ H.u.estado = 'livre'; pose(H.u, 'idle'); } }, 450);
-    }, 1050);
+    }, pula ? 180 : 1050);
   }
   function esquivar(H, dir){
     const u = H.u;
@@ -689,7 +716,7 @@ function escCriar(templo, equipe){
   function hudTime(){
     $('escTime').innerHTML = herois.map((H, i) => `<button class="esc-ret ${i === ativo ? 'ativo' : ''} ${H.vivo ? '' : 'caiu'}" style="--ec:${H.kit.cor}" onclick="ESCJ&&ESCJ.trocar(${i})" title="${C(H.cid).n} (${i + 1})">
       <div class="esc-ret-f">${SP2D.rostoHTML(C(H.cid).art)}</div><div class="esc-ret-b"><b>${C(H.cid).n}</b><div class="hp"><i style="width:${H.hp / H.max * 100}%"></i></div><div class="en"><i style="width:${H.energia}%"></i></div></div></button>`).join('');
-    const H = heroi(); $('escHabN').textContent = H.kit.hab.n;
+    const H = heroi(); $('escHabN').textContent = H.kit.hab.n; $('escHabN').classList.toggle('longo', H.kit.hab.n.length > 13);
   }
   function hudProg(){
     const n = ondasDef.length;
@@ -927,6 +954,13 @@ function escCriar(templo, equipe){
     mundo.style.transform = `scale(${s}) translate(${-J.cam + tx / s}px,${(ty + oy) / s}px)`;
     const desl = (el, fator) => { const L = +el.dataset.larg || 1; el.style.transform = `translateX(${-((J.cam * s * fator) % (L * 2)) + tx * fator}px)`; };
     desl(ceu, .22); desl(chaoEl, 1);
+    frenteEl.style.transform = `translateX(${(-((J.cam * s * 1.45) % frenteP) + tx * 1.4).toFixed(1)}px)`;
+    frenteEl.classList.toggle('some', !!(J.arena || J.chefe));
+    if (h && dt > 0){   /* poeira dos passos ao correr */
+      const v = Math.abs(h.x - (J.lx == null ? h.x : J.lx)) / dt; J.lx = h.x; J.passo = (J.passo || 0) - dt;
+      if (v > 110 && J.passo <= 0 && !h.voa && h.estado !== 'morto'){ J.passo = .24;
+        fxDom('', h.x - h.face * 26, yDe(h.z) - 4, 'esc-poeira', 520, [{transform:'translate(-50%,-50%) scale(.5)', opacity:.9}, {transform:`translate(-50%,-70%) translateX(${-h.face * 30}px) scale(1.5)`, opacity:0}]); }
+    }
     /* unidades */
     const todos = inimigos.concat(h ? [h] : []);
     for (const u of todos){

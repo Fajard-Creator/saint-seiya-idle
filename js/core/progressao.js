@@ -54,6 +54,28 @@ function alternarDesbloqueioTeste(){
   save(); renderAll(); render_config();
   toast(ligar ? `${n} personagem(ns) desbloqueado(s) para teste` : `${n} personagem(ns) de teste removido(s)`);
 }
+/* ---------- modo teste: TODOS NO MÁXIMO (pedido do usuário para testar os heróis) ----------
+   Guarda o progresso real de cada herói (nível, estrelas, XP e limite de nível) e coloca todos no nível
+   máximo com estrelas máximas: todas as habilidades ativas e passivas liberadas. Desligar devolve exatamente
+   o que era (o que for ganho em nível/estrela durante o teste não fica). Nada de ouro/diamante é gasto. */
+function maximizarHeroi(s, cid){
+  const o = garantirPersonagem(s.owned[cid]); if (!o || s.testeMax[cid]) return;
+  s.testeMax[cid] = {lvl:o.lvl || 1, stars:o.stars || 1, xp:o.xp || 0, capOpen:o.capOpen || 0};
+  Object.assign(o, {lvl:CONFIG.progressao.nivelMax, stars:ECO.estrelas.teto, xp:0, capOpen:CONFIG.progressao.nivelMax});
+}
+function manterTesteMax(s){ Object.keys(s.owned).forEach(cid => maximizarHeroi(s, cid)); }   /* heróis que chegarem durante o teste */
+function alternarTesteMax(){
+  const ligar = !S.testeMax;
+  if (ligar){
+    if (CONFIG.dev.todosDesbloqueados && S.settings.todosTeste === false){ S.settings.todosTeste = true; aplicarDesbloqueioTeste(S); }
+    S.testeMax = {}; manterTesteMax(S);
+  } else {
+    Object.keys(S.testeMax).forEach(cid => { const o = S.owned[cid]; if (o) Object.assign(o, S.testeMax[cid]); });
+    delete S.testeMax;
+  }
+  save(); renderAll(); if (typeof render_config === 'function' && $('s-config').classList.contains('on')) render_config();
+  toast(ligar ? `Teste: ${Object.keys(S.owned).length} heróis no nível ${CONFIG.progressao.nivelMax}, ${ECO.estrelas.teto}★ e todas as habilidades` : 'Teste desligado: progresso real dos heróis restaurado');
+}
 function checarEstrela(cid){
   const o = S.owned[cid]; if (!o) return {ok:false, msg:'Personagem não obtido'};
   garantirPersonagem(o);

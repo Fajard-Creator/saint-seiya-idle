@@ -20,33 +20,33 @@ const ELEM = {
 const CLASSES = {tanque:'Tanque',guerreiro:'Guerreiro',assassino:'Assassino',arqueiro:'Arqueiro',mago:'Mago',curandeiro:'Curandeiro'};
 /* v0.11.1: cada herói tem o NOME do especial próprio (o efeito continua o da classe). Nomes provisórios. */
 const ROSTER = [
-  {id:'leandros', n:'Leandros', cls:'tanque', el:'terra', r:'epico', hair:'#3b2a1a', skin:'#d9a878', art:'leandros', skill:'Égide de Micenas'},
-  {id:'kallias', n:'Kallias', cls:'guerreiro', el:'fogo', r:'raro', hair:'#1e140c', skin:'#c99568', art:'kallias', skill:'Corte do Sol Nascente'},
-  {id:'ianthe', n:'Ianthe', cls:'curandeiro', el:'agua', r:'raro', hair:'#7a4a22', skin:'#f0c9a0', art:'ianthe', skill:'Bênção das Águas Vivas'},
-  {id:'myron', n:'Myron', cls:'arqueiro', el:'natureza', r:'incomum', hair:'#4a3218', skin:'#d6a37a', art:'myron', skill:'Flechas do Bosque Sagrado'},
-  {id:'phaedra', n:'Phaedra', cls:'assassino', el:'sombra', r:'lendario', hair:'#0e0b16', skin:'#e6bfa0', art:'phaedra', skill:'Lâmina do Crepúsculo'},
-  {id:'theron', n:'Theron', cls:'mago', el:'gelo', r:'epico', hair:'#cfd8e0', skin:'#e8c4a2', art:'theron', skill:'Nevasca Eterna'},
-  {id:'damon', n:'Damon', cls:'guerreiro', el:'metal', r:'comum', hair:'#2a2a2a', skin:'#c89060', art:'damon', skill:'Gládio da Legião'},
-  {id:'eudora', n:'Eudora', cls:'mago', el:'fogo', r:'incomum', hair:'#a23a1a', skin:'#f2cfae', art:'eudora', skill:'Chuva de Brasas'},
-  {id:'nikias', n:'Nikias', cls:'tanque', el:'metal', r:'raro', hair:'#5a4630', skin:'#b98258', art:'nikias', skill:'Bastião de Ferro'},
-  {id:'chloris', n:'Chloris', cls:'curandeiro', el:'natureza', r:'epico', hair:'#d8b25a', skin:'#f3d4b4', art:'chloris', skill:'Lótus da Renovação'},
-  {id:'lykos', n:'Lykos', cls:'assassino', el:'gelo', r:'raro', hair:'#e8eef2', skin:'#d8b090', art:'lykos', skill:'Presas da Nevasca'},
-  {id:'thalassa', n:'Thalassa', cls:'arqueiro', el:'agua', r:'lendario', hair:'#1b3a5a', skin:'#e7c19c', art:'thalassa', skill:'Flecha da Maré Alta'},
-  {id:'helion', n:'Hélion', cls:'guerreiro', el:'luz', r:'lendario', hair:'#f2d27a', skin:'#f2cfae', art:'helion', skill:'Golpe do Sol Dourado'},
-  {id:'erebos', n:'Érebo', cls:'mago', el:'sombra', r:'epico', hair:'#120d1a', skin:'#c7a088', art:'erebos', skill:'Vórtice do Abismo'},
-  {id:'aurelios', n:'Aurélios', cls:'guerreiro', el:'luz', r:'mitico', hair:'#fff2c0', skin:'#f4d6b8', cat:'lendaria', art:'aurelios', skill:'Julgamento Áureo'},
-  {id:'nyxara', n:'Nyxara', cls:'mago', el:'sombra', r:'mitico', hair:'#1a0f2e', skin:'#e0b9a0', cat:'lendaria', art:'nyxara', skill:'Eclipse de Obsidiana'},
+  {id:'leandros', n:'Leandros', cls:'tanque', el:'terra', r:'epico', hair:'#3b2a1a', skin:'#d9a878', art:'leandros', skill:'Aegis of Mycenae'},
+  {id:'kallias', n:'Kallias', cls:'guerreiro', el:'fogo', r:'raro', hair:'#1e140c', skin:'#c99568', art:'kallias', skill:'Rising Sun Slash'},
+  {id:'ianthe', n:'Ianthe', cls:'curandeiro', el:'agua', r:'raro', hair:'#7a4a22', skin:'#f0c9a0', art:'ianthe', skill:'Blessing of the Living Waters'},
+  {id:'myron', n:'Myron', cls:'arqueiro', el:'natureza', r:'incomum', hair:'#4a3218', skin:'#d6a37a', art:'myron', skill:'Arrows of the Sacred Grove'},
+  {id:'phaedra', n:'Phaedra', cls:'assassino', el:'sombra', r:'lendario', hair:'#0e0b16', skin:'#e6bfa0', art:'phaedra', skill:'Twilight Blade'},
+  {id:'theron', n:'Theron', cls:'mago', el:'gelo', r:'epico', hair:'#cfd8e0', skin:'#e8c4a2', art:'theron', skill:'Eternal Blizzard'},
+  {id:'damon', n:'Damon', cls:'guerreiro', el:'metal', r:'comum', hair:'#2a2a2a', skin:'#c89060', art:'damon', skill:'Gladius of the Legion'},
+  {id:'eudora', n:'Eudora', cls:'mago', el:'fogo', r:'incomum', hair:'#a23a1a', skin:'#f2cfae', art:'eudora', skill:'Rain of Embers'},
+  {id:'nikias', n:'Nikias', cls:'tanque', el:'metal', r:'raro', hair:'#5a4630', skin:'#b98258', art:'nikias', skill:'Iron Bastion'},
+  {id:'chloris', n:'Chloris', cls:'curandeiro', el:'natureza', r:'epico', hair:'#d8b25a', skin:'#f3d4b4', art:'chloris', skill:'Lotus of Renewal'},
+  {id:'lykos', n:'Lykos', cls:'assassino', el:'gelo', r:'raro', hair:'#e8eef2', skin:'#d8b090', art:'lykos', skill:'Fangs of the Blizzard'},
+  {id:'thalassa', n:'Thalassa', cls:'arqueiro', el:'agua', r:'lendario', hair:'#1b3a5a', skin:'#e7c19c', art:'thalassa', skill:'High Tide Arrow'},
+  {id:'helion', n:'Hélion', cls:'guerreiro', el:'luz', r:'lendario', hair:'#f2d27a', skin:'#f2cfae', art:'helion', skill:'Golden Sun Strike'},
+  {id:'erebos', n:'Érebo', cls:'mago', el:'sombra', r:'epico', hair:'#120d1a', skin:'#c7a088', art:'erebos', skill:'Vortex of the Abyss'},
+  {id:'aurelios', n:'Aurélios', cls:'guerreiro', el:'luz', r:'mitico', hair:'#fff2c0', skin:'#f4d6b8', cat:'lendaria', art:'aurelios', skill:'Golden Judgment'},
+  {id:'nyxara', n:'Nyxara', cls:'mago', el:'sombra', r:'mitico', hair:'#1a0f2e', skin:'#e0b9a0', cat:'lendaria', art:'nyxara', skill:'Obsidian Eclipse'},
   {id:'hades', n:'Hades', cls:'guerreiro', el:'sombra', r:'mitico', hair:'#120d1c', skin:'#efe4ec', cat:'lendaria', art:'hades',
-   skill:'Julgamento do Submundo', title:'Senhor do Submundo',
+   skill:'Judgment of the Underworld', title:'Senhor do Submundo',
    /* texto provisório: a identidade narrativa definitiva ainda não foi aprovada */
    lore:'Rei do mundo dos mortos. Veste a Regalia do Eclipse Eterno, empunha a Lâmina do Último Eclipse e comanda as almas que atravessam o Estige. Seu cão de três cabeças, Cérbero, guarda os portões.'},
   /* deuses da Escadaria do Olimpo (arte pintada pelo Astra). Ainda fora dos banners: jogáveis como
      "prévia" na Escadaria; a forma de obtenção é decisão pendente (textos provisórios) */
   {id:'zeus', n:'Zeus', cls:'mago', el:'luz', r:'mitico', hair:'#e8e8f0', skin:'#e2b48e', cat:'lendaria', art:'zeus',
-   skill:'Ira do Trovão', title:'Rei do Olimpo',
+   skill:'Wrath of Thunder', title:'Rei do Olimpo',
    lore:'Senhor do céu e do trovão. Empunha a Lança do Relâmpago, forjada no coração de uma tempestade, e julga do alto do Olimpo quem ousa subir a Escadaria.'},
   {id:'poseidon', n:'Poseidon', cls:'tanque', el:'agua', r:'mitico', hair:'#13324a', skin:'#c99568', cat:'lendaria', art:'poseidon',
-   skill:'Fúria das Marés', title:'Senhor dos Mares',
+   skill:'Fury of the Tides', title:'Senhor dos Mares',
    lore:'Soberano dos oceanos. Seu tridente ergue ondas do tamanho de montanhas e acalma tempestades com um só gesto.'},
 ];
 const SLOTS = [
@@ -88,8 +88,12 @@ function slotPlace(slots, i){ const r = slots[i], same = []; slots.forEach((x, j
 /* Posições fixas no lobby, derivadas da formação */
 const LOBBY_X = {tras:{1:[56], 2:[49,64], 3:[43,56,69]}, meio:{1:[56], 2:[30,82], 3:[27,49,85]}, frente:{1:[56], 2:[38,74], 3:[34,58,79]}};
 const LOBBY_Y = {tras:58, meio:72, frente:88};
+/* v0.12: celular em pé — fileiras mais abertas (antes as plaquinhas de nome se encostavam) */
+const LOBBY_X_RET = {tras:{1:[50], 2:[31,69], 3:[20,50,80]}, meio:{1:[50], 2:[22,77], 3:[18,50,81]}, frente:{1:[50], 2:[31,69], 3:[20,50,80]}};
+const LOBBY_Y_RET = {tras:57, meio:72, frente:88};
 function lobbyPos(i){
   const f = curForm(), p = slotPlace(formSlots(f), i);
+  if (innerHeight > innerWidth * 1.08) return {r:p.r, x:LOBBY_X_RET[p.r][p.n][p.k], y:LOBBY_Y_RET[p.r] + (p.n === 3 && p.k === 1 ? 2 : 0)};
   const x = p.r === 'meio' && p.n === 1 && f.rows.tras === 3 ? 26 : LOBBY_X[p.r][p.n][p.k];
   return {r:p.r, x, y:LOBBY_Y[p.r] + (p.n === 3 && p.k === 1 ? 2 : 0)};
 }

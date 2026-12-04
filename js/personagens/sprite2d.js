@@ -16,7 +16,7 @@ const SPRITES_2D = {
   hades: {
     escala: .47,                         /* mesma escala de recorte em todas as poses */
     caixa: [-400, -740, 400, 90],        /* área desenhada em px de textura, relativa à âncora (larga: a capa ao vento na corrida e no golpe passava de ±300 e era cortada; embaixo, a ponta da lâmina no impacto) */
-    rosto: [235, 67, 92],                /* centro x/y e lado do recorte do rosto, em px da textura idle */
+    rosto: [283, 70, 165],                /* centro x/y e lado do recorte do rosto, em px da textura idle */
     especial: 'hades2d/especial',
     poses: {
       idle: {k:'hades2d/idle', recorte:[0, 7, 1007, 1518], ancora:[520, 1518],
@@ -42,7 +42,7 @@ const SPRITES_2D = {
     }
   },
   zeus: {
-    escala:.47, caixa:[-400, -740, 400, 90], rosto:[274, 105, 84], especial:'zeus2d/especial',
+    escala:.47, caixa:[-400, -740, 400, 90], rosto:[272, 112, 165], especial:'zeus2d/especial',
     poses: {
       idle: {k:'zeus2d/idle', ancoraX:505, capa:{topo:560, cx:520, meia:430},
         rigidos:[{a:[205, 440], b:[232, 25], r:46}, {a:[205, 440], b:[185, 1425], r:46}]},
@@ -53,7 +53,7 @@ const SPRITES_2D = {
     }
   },
   poseidon: {
-    escala:.47, caixa:[-400, -740, 400, 90], rosto:[274, 101, 84], especial:'poseidon2d/especial',
+    escala:.47, caixa:[-400, -740, 400, 90], rosto:[280, 108, 165], especial:'poseidon2d/especial',
     poses: {
       idle: {k:'poseidon2d/idle', ancoraX:560, capa:{topo:480, cx:560, meia:470},
         rigidos:[{a:[200, 440], b:[200, 20], r:58}, {a:[200, 440], b:[205, 1500], r:44}]},
@@ -67,13 +67,19 @@ const SPRITES_2D = {
 /* v0.11: os demais heróis pintados (GPT-6.2-Astra; visual inspirado em mitologias de várias culturas,
    nomes/classes/elementos mantidos). Por enquanto só a pose parada, animada pela malha (respiração,
    reações); recorte/âncora automáticos (SPRITES_META); rosto = [x, y, lado] em px da textura recortada. */
-[['leandros', 221, 113], ['kallias', 222, 61], ['ianthe', 214, 71], ['myron', 171, 121], ['phaedra', 276, 95], ['theron', 205, 92], ['damon', 175, 92], ['eudora', 264, 96],
- ['nikias', 219, 61], ['chloris', 194, 59], ['lykos', 273, 133], ['thalassa', 178, 93], ['helion', 178, 129], ['erebos', 198, 82], ['aurelios', 256, 77], ['nyxara', 260, 122]].forEach(([k, rx, ry]) => {
+[['leandros', 221, 113], ['kallias', 252, 84], ['ianthe', 214, 71], ['myron', 171, 121], ['phaedra', 276, 95], ['theron', 205, 92], ['damon', 175, 92], ['eudora', 264, 96],
+ ['nikias', 219, 61], ['chloris', 194, 59], ['lykos', 326, 142], ['thalassa', 178, 93], ['helion', 206, 112], ['erebos', 198, 82], ['aurelios', 256, 77], ['nyxara', 260, 122]].forEach(([k, rx, ry]) => {
   /* v0.11.1: pose de ATAQUE pintada (Astra); magos e curandeiros usam a mesma ao lançar habilidade.
      Sem a imagem, a pose parada com inclinação/avanço continua fazendo o papel dela. */
   const imp = {k:'herois2d/' + k + '-impacto'}, conjura = ['ianthe', 'theron', 'eudora', 'chloris', 'erebos', 'nyxara'].includes(k);
-  SPRITES_2D[k] = {escala:.47, caixa:[-360, -770, 400, 80], rosto:[rx, ry, 100], poses:Object.assign({idle:{k:'herois2d/' + k}, impacto:imp}, conjura ? {habilidade:imp} : {})};   /* folga: inclinação/avanço do golpe */
+  SPRITES_2D[k] = {escala:.47, caixa:[-360, -770, 400, 80], rosto:[rx, ry, 165], poses:Object.assign({idle:{k:'herois2d/' + k}, impacto:imp}, conjura ? {habilidade:imp} : {})};   /* folga: inclinação/avanço do golpe */
 });
+/* v0.12: retratos (perfil, cartas, barra de turnos) mostram cabeça e ombros (lado 165, antes 84–100) e o centro do rosto
+   foi corrigido em Hades, Lykos, Hélion, Kallias, Zeus e Poseidon (antes cortava ou mostrava só cabelo/capuz). */
+/* v0.12: TAMANHO coerente em cena. Toda arte foi pintada ocupando o quadro inteiro, então quem está agachado
+   (Phaedra) ou curvado (Lykos) saía da mesma altura de quem está de pé. Multiplicador a partir dos pés,
+   só no desenho em batalha/Escadaria (recorte do rosto e retratos não mudam). */
+Object.assign(SPRITES_2D.phaedra, {tam:.76}); Object.assign(SPRITES_2D.lykos, {tam:.93});
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
 [['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true],
  /* v0.11.1: os três que ainda eram SVG + monstros novos (lobo e autômato) e o chefe Quimera */
@@ -285,8 +291,8 @@ const SP2D = (() => {
      balança a cada passada e avança o corpo no impacto, em vez de deslizar parado */
   const corridaOy = (I, t) => -Math.abs(Math.sin(t * 10.5)) * 16 * I.corre;
   function preencher(I, M, t, cw, ch){
-    const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0);
-    const sx = I.sx, sy = I.sy, rot = I.incl + I.corre * (.1 + .025 * Math.sin(t * 21)) + I.estoque * .16, cr = Math.cos(rot), srt = Math.sin(rot);
+    const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0), tam = def.tam || 1;
+    const sx = I.sx * tam, sy = I.sy * tam, rot = I.incl + I.corre * (.1 + .025 * Math.sin(t * 21)) + I.estoque * .16, cr = Math.cos(rot), srt = Math.sin(rot);
     const ox = I.ox + I.estoque * 46, oy = I.oy + corridaOy(I, t);
     const rigD = M.rig.map(r => { const k0 = vizinho(M, r.a); deformSemRig(I, M, r.a[0], r.a[1], k0, t, tmpA); return [tmpA[0], tmpA[1]]; });
     for (let k = 0; k < M.n; k++){
@@ -362,7 +368,7 @@ const SP2D = (() => {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch);
     if (I.flip){ x.translate(cw, 0); x.scale(-1, 1); }
     x.translate((I.ox + I.estoque * 46 - bx0) * esc, (I.oy + corridaOy(I, t) - by0 + Math.sin(t * 2.1 + I.seed) * -3) * esc);
-    x.rotate(I.incl + I.corre * .1 + I.estoque * .16); x.scale(I.sx * esc, I.sy * esc);
+    x.rotate(I.incl + I.corre * .1 + I.estoque * .16); x.scale(I.sx * esc * (def.tam || 1), I.sy * esc * (def.tam || 1));
     x.drawImage(im, -ax, -ay);
     x.setTransform(1, 0, 0, 1, 0, 0);
   }

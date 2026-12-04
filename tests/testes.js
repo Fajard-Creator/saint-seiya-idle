@@ -295,7 +295,7 @@
   test('Hades 2D pintado: batalha usa malha animada, poses-chave e especial ilustrado', async () => {
     ['idle', 'preparo', 'impacto', 'habilidade'].forEach(p => ok(ASSETS_IMG[SPRITES_2D.hades.poses[p].k], 'pose sem imagem: ' + p));
     ok(retratoPintadoSVG('hades').includes(ASSETS_IMG['hades2d/idle']), 'retrato de corpo não usa a arte pintada');
-    ok(retratoPintadoSVG('hades', {head:true}).includes('viewBox="189'), 'rosto não recorta a arte pintada');
+    { const [rx, ry, l] = SPRITES_2D.hades.rosto; ok(retratoPintadoSVG('hades', {head:true}).includes(`viewBox="${rx - l / 2} ${ry - l / 2}`), 'rosto não recorta a arte pintada'); }
     ok(retratoPintadoSVG('kallias').includes(ASSETS_IMG['herois2d/kallias']) && !retratoPintadoSVG('kallias').includes(ASSETS_IMG['hades2d/idle']), 'v0.11: cada herói com a própria arte (sem misturar com o Hades)');
     fresh(); S.owned.hades = {lvl:30, stars:1, copias:0, eq:{}}; S.team = arrangeTeam(['hades', 'kallias']);
     const b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
@@ -596,6 +596,54 @@
       navDetalhe(1); eq(detAba, 'equip', 'outro herói não tem armadura'); navDetalhe(-1); eq(detCid, 'hades'); eq(detAba, 'armadura', 'aba não voltou no Hades');
       detLista = ['hades', 'nao-obtido']; render_detalhe(); eq($('detNav').innerHTML, '', 'com um só herói não há setas'); navDetalhe(1); eq(detCid, 'hades');
     } finally { detAba = 'equip'; detAbaPedida = null; closeScreens(); } });
+
+  /* ===== v0.12 ===== */
+  test('Idioma: English traduz a tela, não mistura "de"→"of" em frase portuguesa e o Português volta igual', async () => {
+    fresh(); const box = document.createElement('div'); box.id = 'tIdioma';
+    box.innerHTML = '<b>Configurações</b><span title="Correio">Coleção (19/19)</span><i>numa tela de 60 Hz qualquer</i><em class="notranslate">Configurações</em>';
+    document.body.appendChild(box);
+    try {
+      definirIdioma('en'); await new Promise(r => setTimeout(r, 30));
+      eq(box.querySelector('b').textContent, 'Settings'); eq(box.querySelector('span').textContent, 'Collection (19/19)', 'número dentro da frase');
+      eq(box.querySelector('span').getAttribute('title'), 'Mail', 'atributo title');
+      ok(!/ of 60/.test(box.querySelector('i').textContent), 'trocou "de" por "of" no meio da frase');
+      eq(box.querySelector('em').textContent, 'Configurações', 'notranslate foi traduzido');
+      const novo = document.createElement('p'); novo.textContent = 'Inventário'; box.appendChild(novo); await new Promise(r => setTimeout(r, 30));
+      eq(novo.textContent, 'Inventory', 'conteúdo que aparece depois não foi traduzido');
+      eq(T_('Equipe'), 'Team');
+      definirIdioma('pt');
+      eq(box.querySelector('b').textContent, 'Configurações'); eq(box.querySelector('span').textContent, 'Coleção (19/19)'); eq(novo.textContent, 'Inventário');
+      eq(box.querySelector('span').getAttribute('title'), 'Correio');
+    } finally { if (S.settings.idioma === 'en') definirIdioma('pt'); box.remove(); closeScreens(); }
+  });
+  test('Modo teste "todos no máximo": liga no teto e, ao desligar, devolve o progresso real exato', () => {
+    fresh(); const cids = Object.keys(S.owned); ok(cids.length > 0);
+    const antes = JSON.stringify(cids.map(c => [S.owned[c].lvl, S.owned[c].stars, S.owned[c].xp || 0]));
+    alternarTesteMax(); ok(S.testeMax, 'não ligou');
+    cids.forEach(c => { eq(S.owned[c].lvl, CONFIG.progressao.nivelMax, c + ' nível'); eq(S.owned[c].stars, ECO.estrelas.teto, c + ' estrelas'); });
+    const g0 = S.gold, d0 = S.gems; alternarTesteMax(); ok(!S.testeMax, 'não desligou');
+    eq(JSON.stringify(cids.map(c => [S.owned[c].lvl, S.owned[c].stars, S.owned[c].xp || 0])), antes, 'progresso não voltou');
+    eq(S.gold, g0, 'gastou dracmas'); eq(S.gems, d0, 'gastou diamantes');
+  });
+  test('Opções dentro da luta: pular animação do especial e voz do especial', () => {
+    fresh(); S.settings.pularEspecial = false; ok(!especialSemAnimacao());
+    const bt = document.createElement('button'); document.body.appendChild(bt);
+    try {
+      abrirOpcoesLuta(bt); ok($('opLuta'), 'painel não abriu');
+      S.settings.pularEspecial = true; ok(especialSemAnimacao(), 'opção não valeu');
+      abrirOpcoesLuta(bt); ok(!$('opLuta'), 'segundo toque não fechou');
+    } finally { S.settings.pularEspecial = false; bt.remove(); const p = $('opLuta'); if (p) p.remove(); }
+  });
+  test('Ascensão 3D: 12 templos, recomendação crescente e progresso salvo à parte', () => {
+    fresh(); const E = a3dEstado(); eq(E.max, 0); ok(A3D.recomendado(12) > A3D.recomendado(1));
+    ok(A3D.subchefe.hp > 0 && A3D.chefe.hp > A3D.subchefe.hp, 'chefe mais forte que o subchefe');
+    abrirAscensao3D(); ok($('modal').classList.contains('on'), 'menu não abriu'); eq(document.querySelectorAll('.a3-niveis button').length, 12);
+    closeModal();
+  });
+  test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {
+    fresh(); const b = bioDe('hades'); ok(b && b.txt.length > 40, 'sem biografia');
+    ok(Object.keys(BIOS).length >= 19, 'faltam biografias'); ok(SPRITES_2D.phaedra.tam < 1, 'Phaedra sem escala');
+  });
 
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}

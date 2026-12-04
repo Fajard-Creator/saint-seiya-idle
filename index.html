@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="css/99c-lobby.css">
 <link rel="stylesheet" href="css/99d-premium.css">
 <link rel="stylesheet" href="css/99e-abertura.css">
+<link rel="stylesheet" href="css/99f-ascensao3d.css">
+<link rel="stylesheet" href="css/99g-retrato.css">
 </head>
 <body>
 <div id="app">
@@ -105,7 +107,7 @@
     </button>
     <button class="pill-btn orn solo-btn" onclick="openScreen('percurso')">
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M4 9l8-5 8 5z'/><path d='M6 9v8M10 9v8M14 9v8M18 9v8'/><path d='M3 17h18M2 20h20'/></svg></div>
-      <div><b>Escadaria do Olimpo</b><small>12 templos · ação 2D</small></div>
+      <div><b>Escadaria do Olimpo</b><small>12 templos · 2D e 3D</small></div>
     </button>
   </div>
 
@@ -152,7 +154,7 @@
     <div class="b-top">
       <div class="b-title" id="bTitle"></div>
       <div class="turnbar" id="turnbar"></div>
-      <div class="b-ctrl"><button id="bAuto" onclick="toggleAuto()" title="Especiais automáticos">AUTO</button><button id="bSpeed" onclick="cycleSpeed()" title="Velocidade">1x</button><button onclick="exitBattle()" title="Sair">✕</button></div>
+      <div class="b-ctrl"><button id="bAuto" onclick="toggleAuto()" title="Especiais automáticos">AUTO</button><button id="bSpeed" onclick="cycleSpeed()" title="Velocidade">1x</button><button class="op-luta-bt" onclick="abrirOpcoesLuta(this)" title="Opções" aria-label="Opções da luta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4 1a8 8 0 0 0-2-1.2L15.4 3h-3.8l-.4 2.6a8 8 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2 1.2l.4 2.6h3.8l.4-2.6a8 8 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6Z"/></svg></button><button onclick="exitBattle()" title="Sair">✕</button></div>
     </div>
     <div class="b-bonus" id="bBonus"></div>
     <div class="field" id="field"><div class="fx" id="fxl"></div></div>
@@ -199,10 +201,13 @@
 <script src="js/config/economia.js"></script>
 <script src="js/config/atividades.js"></script>
 <script src="js/data/catalogo.js"></script>
+<script src="js/data/biografias.js"></script>
 <script src="js/data/assets-embutidos.js"></script>
 <script src="js/data/vozes-embutidas.js"></script>
 <script src="js/core/estado.js"></script>
 <script src="js/core/util.js"></script>
+<script src="js/data/i18n-en.js"></script>
+<script src="js/core/idioma.js"></script>
 <script src="js/core/desempenho.js"></script>
 <script src="js/core/progressao.js"></script>
 <script src="js/core/diamantes.js"></script>
@@ -250,6 +255,8 @@
 <script src="js/data/modelo-hades.js"></script>
 <script src="js/personagens/hades-ia.js"></script>
 <script src="js/personagens/hades-ia-visor.js"></script>
+<script src="js/ascensao/modo3d.js"></script>
+<script src="js/ui/opcoes-luta.js"></script>
 <script src="js/personagens/visualizador.js"></script>
 <script src="js/personagens/retratos3d.js"></script>
 <script src="js/ui/abertura.js"></script>
