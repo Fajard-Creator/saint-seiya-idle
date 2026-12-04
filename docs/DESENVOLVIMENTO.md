@@ -534,4 +534,11 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
   - **Poses procedurais:** respirar, correr (passos acompanham a velocidade), 3 golpes de espada (dois cortes e um de cima), esquiva, giro das Correntes e Julgamento (espada ao alto, asas abertas, golpe no chão). As transições são suaves (slerp).
   - **Onde aparece:** na prévia 3D (botões de animação) e na Ascensão 3D. Sem o rig, o modelo volta a ser estátua.
   - **Pintura:** a projeção das vistas usa a pose de repouso, então a pintura acompanha o movimento.
+- **Peso dos golpes do Hades (Ascensão 3D):**
+  - **Rastro da lâmina:** fita 3D presa ao osso da espada (`criarRastroEspada`). Aparece só na parte do golpe em que a espada corta, tem forma de meia-lua com fio claro e é suavizada entre quadros (Catmull-Rom). É carmesim nos golpes, verde-água nas Correntes e mais clara no Julgamento. Fica desenhada por cima do corpo, porque com a câmera atrás do Hades a capa escondia o arco.
+  - **Impacto:** pausa no acerto de 0,055 s no golpe leve e 0,11 s no forte, além de um tranco curto da câmera na direção do corte, de poeira no chão no golpe de cima e de um som de "corte no ar" quando a lâmina desce.
+  - **Sincronia:**
+    - **Julgamento:** antes, o jogo congelava 0,9 s e o dano saía antes de o Hades se mexer. Agora os inimigos ficam suspensos (`J.cine`) enquanto ele salta, ergue a espada e crava no chão, e o selo, o dano e a poeira saem na batida (t ≈ 1,02 s).
+    - **Correntes:** o dano sai quando os braços abrem no giro.
+  - **Números provisórios:** todos os tempos e forças acima.
 - **Testes:** 116/116. Arquivo único: 14,2 MB.

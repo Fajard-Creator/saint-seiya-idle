@@ -104,6 +104,59 @@ function poseHadesAlvo(R, s){
   }
   return P;
 }
+/* ---- rastro da lâmina ----  fita presa ao osso da espada (do fio perto da guarda até a ponta), em coordenadas
+   do mundo; cada quadro do golpe acrescenta uma amostra e as antigas somem em "vida" segundos. Entre amostras a
+   fita é suavizada (Catmull-Rom), então o arco fica liso mesmo com poucos quadros por segundo. */
+const HA_LAMINA = [-.27, -1.02, .01];   /* da empunhadura à ponta, no espaço do osso (rig-hades.py: espada) */
+const HA_RASTRO_COR = {
+  golpe:{cor:[.42, 0, .05], fio:[1, .58, .42]},     /* carmesim com fio incandescente */
+  forte:{cor:[.5, .01, .06], fio:[1, .78, .52]},
+  hab:{cor:[.03, .4, .36], fio:[.72, 1, .92]},      /* Correntes: almas verde-água */
+  esp:{cor:[.7, .06, .1], fio:[1, .9, .7]},
+};
+function criarRastroEspada(T, cena, rig){
+  if (!rig || !rig.por.espada) return null;
+  const N = 40, pos = new Float32Array(N * 6), aA = new Float32Array(N * 2), aU = new Float32Array(N * 2), ind = [];
+  for (let i = 0; i < N; i++){ aU[i * 2 + 1] = 1; if (i < N - 1){ const b = i * 2; ind.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('aA', new T.BufferAttribute(aA, 1)); g.setAttribute('aU', new T.BufferAttribute(aU, 1)); g.setIndex(ind);
+  const U = {cor:{value:new T.Color()}, fio:{value:new T.Color()}};
+  /* depthTest desligado: com a câmera atrás do Hades, o corpo e a capa escondiam o arco do corte */
+  const mat = new T.ShaderMaterial({uniforms:U, transparent:true, depthWrite:false, depthTest:false, side:T.DoubleSide,
+    vertexShader:'attribute float aA; attribute float aU; varying float vA; varying float vU; void main(){ vA = aA; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:'uniform vec3 cor; uniform vec3 fio; varying float vA; varying float vU; void main(){ float e = smoothstep(.6, 1.0, vU); gl_FragColor = vec4(mix(cor, fio, e), min(1.0, vA * (.16 + .95 * vU * vU))); }'});   /* meia-lua: forte no fio, suave perto da mão */
+  const m = new T.Mesh(g, mat); m.frustumCulled = false; m.visible = false; m.renderOrder = 50; cena.add(m);
+  const osso = rig.por.espada, am = [], V = () => new T.Vector3(), tmp = V(), tmp2 = V();
+  const cr = (a, b, c, d, f, k) => .5 * ((2 * b[k]) + (-a[k] + c[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * f * f * f);
+  return {
+    malha:m,
+    /* ativo: acrescenta a posição atual da lâmina; tipo: chave de HA_RASTRO_COR; vida: segundos até sumir */
+    atualizar(ativo, dt, tipo = 'golpe', vida = .17){
+      for (const s of am) s.idade += dt;
+      while (am.length && am[0].idade > vida) am.shift();
+      if (ativo){
+        const L = HA_LAMINA;   /* quem chama atualiza as matrizes do grupo do Hades antes (updateMatrixWorld) */
+        tmp.set(L[0] * .16, L[1] * .16, L[2] * .16).applyMatrix4(osso.matrixWorld);
+        tmp2.set(L[0] * 1.03, L[1] * 1.03, L[2] * 1.03).applyMatrix4(osso.matrixWorld);
+        am.push({b:tmp.toArray(), p:tmp2.toArray(), idade:0});
+        if (am.length > 24) am.shift();
+        const c = HA_RASTRO_COR[tipo] || HA_RASTRO_COR.golpe; U.cor.value.setRGB(...c.cor); U.fio.value.setRGB(...c.fio);
+      }
+      if (am.length < 2){ m.visible = false; return; }
+      m.visible = true;
+      const M = am.length;
+      for (let i = 0; i < N; i++){
+        const s = i / (N - 1) * (M - 1), j = Math.min(M - 2, Math.floor(s)), f = s - j;
+        const a = am[Math.max(0, j - 1)], b = am[j], c = am[j + 1], d = am[Math.min(M - 1, j + 2)];
+        for (let k = 0; k < 3; k++){ pos[i * 6 + k] = cr(a.b, b.b, c.b, d.b, f, k); pos[i * 6 + 3 + k] = cr(a.p, b.p, c.p, d.p, f, k); }
+        const idade = b.idade + (c.idade - b.idade) * f, r = Math.min(1, i / (N * .4)), q = Math.min(1, idade / vida), al = (1 - q * q) * r * r * (3 - 2 * r);
+        aA[i * 2] = aA[i * 2 + 1] = al;
+      }
+      g.attributes.position.needsUpdate = true; g.attributes.aA.needsUpdate = true;
+    },
+    limpar(){ am.length = 0; m.visible = false; },
+  };
+}
 /* aplica a pose: cada osso vai ao alvo com rapidez "ritmo" (golpes mais rápidos que a respiração) */
 function poseHades(R, s){
   if (!R) return;

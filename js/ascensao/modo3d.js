@@ -145,6 +145,8 @@ function a3dMontar(J, imgs){
   /* aura sob os pés (fogo das almas) */
   const aura = new T.Mesh(new T.RingGeometry(.55, .9, 40), new T.MeshBasicMaterial({color:0x66d6c2, transparent:true, opacity:.35, blending:T.AdditiveBlending, depthWrite:false}));
   aura.rotation.x = -Math.PI / 2; cena.add(aura); J.h.aura = aura;
+  J.h.rastro = typeof criarRastroEspada === 'function' ? criarRastroEspada(T, cena, h.userData.rig) : null;
+  J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
   J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight, dpr = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
@@ -253,37 +255,66 @@ function a3dGolpe(J){
   const H = J.h, forte = H.combo === 2, alc = forte ? 3.4 : 2.6, mult = [1, 1.15, 2.1][H.combo];
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
   const centro = new THREE.Vector3(H.x + fx * 1.2, H.y + 1.25, H.z + fz * 1.2);
-  a3dFx(J, 'vfx/hades-corte', null, centro, forte ? 4.2 : 3.2, .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
-  if (forte){ a3dDecal(J, H.x + fx * 1.4, H.z + fz * 1.4, 2.8, 0xc51f36, .45, {enche:false}); a3dTremor(J, .45); }
+  /* com o rastro 3D na lâmina, o corte pintado fica mais discreto (só o brilho do arco) */
+  a3dFx(J, 'vfx/hades-corte', null, centro, (forte ? 4.2 : 3.2) * (H.rastro ? .85 : 1), H.rastro ? .2 : .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
+  if (forte){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
+    a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); a3dTremor(J, .45);
+    a3dPoeira(J, px, pz, 11, 1); }
   let acertou = 0;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - (e.chefe || e.sub ? 1.1 : .3);
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > (forte ? 2.4 : 1.25)) continue;
     a3dFerir(J, e, mult, {empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte}); acertou++;
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
   if (typeof SOM === 'object') SOM.ataque('heroi:hades', acertou ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:50});
-  if (acertou) J.parado = Math.max(J.parado, forte ? .08 : .04);
+  /* peso do golpe: congela um instante (hit-stop) e dá um tranco na câmera para o lado do corte */
+  if (acertou){ J.parado = Math.max(J.parado, forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01));
+    if (J.chute) J.chute.set(fx * (forte ? .38 : .16), forte ? -.22 : -.05, fz * (forte ? .38 : .16)); }
 }
-function a3dHabilidade(J){   /* Correntes do Estige: puxa quem estiver perto, atordoa e fere */
-  const H = J.h; H.cdHab = 6; H.estado = 'hab'; H.t = 0;
+/* poeira que se espalha do ponto do impacto (sprites de fumaça macia, sem textura externa) */
+function a3dPoeira(J, x, z, n, forca){
+  if (!J.texPoeira){ const c = document.createElement('canvas'); c.width = c.height = 64; const x2 = c.getContext('2d'), gr = x2.createRadialGradient(32, 32, 2, 32, 32, 31);
+    gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.45, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64);
+    J.texPoeira = new THREE.CanvasTexture(c); }
+  const y = a3dChao(J, z);
+  for (let i = 0; i < n; i++){
+    const a = i / n * Math.PI * 2 + Math.random() * .5, v = (2.2 + Math.random() * 1.6) * forca;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
+    const tam = 1.1 + Math.random() * .7; sp.position.set(x + Math.sin(a) * .5, y + .4 + Math.random() * .25, z + Math.cos(a) * .5); sp.scale.set(tam, tam, 1); J.cena.add(sp);
+    J.efeitos.push({o:sp, t:0, dur:.7 + Math.random() * .3, cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, .5 + Math.random() * .6, Math.cos(a) * v), poeira:true});
+  }
+}
+/* Correntes do Estige: o círculo avisa na hora; o puxão e o dano saem quando os braços abrem no giro (H.t ≈ .16) */
+function a3dHabilidade(J){
+  const H = J.h; H.cdHab = 6; H.estado = 'hab'; H.t = 0; H.habFeito = false;
   a3dAviso('<small>Hades</small>Chains of the Styx', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa');
   a3dDecal(J, H.x, H.z, 7, 0x66d6c2, .7, {enche:false});
+}
+function a3dCorrentes(J){
+  const H = J.h; let n = 0;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz); if (d > 7.5) continue;
     if (!e.chefe && !e.sub){ e.x = H.x + dx / d * 1.6; e.z = H.z + dz / d * 1.6; }
-    a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2}); a3dFx(J, 'vfx/hades-impacto', '#66d6c2', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); }
-  a3dTremor(J, .3);
+    a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2}); a3dFx(J, 'vfx/hades-impacto', '#66d6c2', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
+  a3dTremor(J, .3); if (n) J.parado = Math.max(J.parado, .06);
 }
-function a3dEspecial(J){   /* Julgamento do Submundo: selo no chão, voz, dano em área grande */
-  const H = J.h, pula = especialSemAnimacao(); H.energia = 0; H.estado = 'esp'; H.t = 0; H.inv = 2; J.parado = pula ? .12 : .9; J.camZoom = pula ? 0 : 1.2;
+/* Julgamento do Submundo: os inimigos ficam suspensos (J.cine) enquanto o Hades salta, ergue a espada e
+   CRAVA no chão; o selo, o dano e a poeira saem exatamente na batida da animação (H.t ≈ 1,02) */
+function a3dEspecial(J){
+  const H = J.h, pula = especialSemAnimacao(); H.energia = 0; H.estado = 'esp'; H.t = pula ? .78 : 0; H.inv = 2; H.espFeito = false;
+  J.cine = pula ? .28 : 1.1; J.camZoom = pula ? 0 : 1.2;
   if (typeof som === 'function') som('especial'); if (typeof SOM === 'object'){ SOM.ataque('heroi:hades', 'especial'); SOM.falar('hades', {atraso:.1}); }
   a3dAviso('<small>Hades</small>Judgment of the Underworld', pula ? 900 : 1600, pula ? 'hab' : 'esp');
-  setTimeout(() => { if (!J.vivo) return;
-    const g = new THREE.PlaneGeometry(16, 16), src = vfxSrc('vfx/hades-selo-julgamento');
-    if (src){ const im = new Image(); im.src = src; const t = new THREE.Texture(im); im.onload = () => t.needsUpdate = true; t.encoding = THREE.sRGBEncoding;
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); m.rotation.x = -Math.PI / 2; m.position.set(H.x, H.y + .06, H.z); J.cena.add(m);
-      J.efeitos.push({o:m, t:0, dur:1.4, selo:true}); }
-    for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d > 11) continue;
-      a3dFerir(J, e, 6.5, {stun:1, forte:true, empurra:3, energia:0}); a3dFx(J, 'vfx/hades-corte', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 3.6, .35, {prop:.32, rot:Math.random() * 3}); }
-    a3dTremor(J, .8); if (typeof som === 'function') som('pesado'); }, pula ? 150 : 650);
+}
+function a3dJulgamento(J){
+  const H = J.h, g = new THREE.PlaneGeometry(16, 16), src = vfxSrc('vfx/hades-selo-julgamento');
+  if (src){ const im = new Image(); im.src = src; const t = new THREE.Texture(im); im.onload = () => t.needsUpdate = true; t.encoding = THREE.sRGBEncoding;
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); m.rotation.x = -Math.PI / 2; m.position.set(H.x, H.y + .06, H.z); J.cena.add(m);
+    J.efeitos.push({o:m, t:0, dur:1.4, selo:true}); }
+  for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d > 11) continue;
+    a3dFerir(J, e, 6.5, {stun:1, forte:true, empurra:3, energia:0}); a3dFx(J, 'vfx/hades-corte', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 3.6, .35, {prop:.32, rot:Math.random() * 3}); }
+  const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
+  a3dPoeira(J, H.x + fx * .9, H.z + fz * .9, 14, 1.4);
+  a3dTremor(J, .8); J.parado = Math.max(J.parado, .14); if (J.chute) J.chute.set(0, -.35, 0);
+  if (typeof som === 'function') som('pesado');
 }
 
 /* ---------- atualização ---------- */
@@ -292,7 +323,8 @@ function a3dQuadro(J, agora){
   const real = Math.min(.05, Math.max(0, (agora - J.ult) / 1000)); J.ult = agora;
   if (J.pausado || document.hidden) return;
   let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
-  if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); a3dInimigos(J, dt); a3dRoteiro(J); }
+  /* J.cine (especial): só o Hades se move; inimigos e roteiro esperam a batida */
+  if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { a3dInimigos(J, dt); a3dRoteiro(J); } }
   a3dEfeitos(J, real); a3dCamera(J, real); a3dHud(J, real);
   J.r.render(J.cena, J.cam);
 }
@@ -328,7 +360,10 @@ function a3dHeroi(J, dt){
     if (ent.atk && H.t > dur * .4) H.fila = true;
     if (H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++; a3dIniciarGolpe(J); } else { H.estado = 'livre'; H.comboT = .4; } }
   } else if (H.estado === 'esq'){ if (H.t > .32) H.estado = 'livre'; }
-  else if (H.estado === 'hab' || H.estado === 'esp'){ if (H.t > (H.estado === 'esp' ? 1.3 : .55)) H.estado = 'livre'; }
+  else if (H.estado === 'hab' || H.estado === 'esp'){
+    if (H.estado === 'hab' && !H.habFeito && H.t >= .16){ H.habFeito = true; a3dCorrentes(J); }
+    if (H.estado === 'esp' && !H.espFeito && H.t >= 1.02){ H.espFeito = true; a3dJulgamento(J); }
+    if (H.t > (H.estado === 'esp' ? 1.3 : .55)) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
       H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = .7; H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva'); a3dFantasma(J); }
@@ -363,12 +398,23 @@ function a3dHeroi(J, dt){
     H.malha.scale.set(.82, .82 * (1 + Math.sin(J.tempo * 2) * .006), .82);
   }
   g.position.set(H.x, H.y + salto, H.z); g.rotation.set(incl, giro, 0); g.scale.setScalar(s2);
+  /* rastro da lâmina só na parte do golpe em que a espada corta (não na preparação nem na volta) */
+  if (H.rastro){
+    let ativo = false, tipo = 'golpe';
+    if (H.estado === 'golpe'){ ativo = H.combo === 2 ? kG > .3 && kG < .64 : kG > .22 && kG < .62; tipo = H.combo === 2 ? 'forte' : 'golpe'; }
+    else if (H.estado === 'hab'){ ativo = H.t > .06 && H.t < .46; tipo = 'hab'; }
+    else if (H.estado === 'esp'){ ativo = H.t > .94 && H.t < 1.14; tipo = 'esp'; }
+    if (ativo) g.updateMatrixWorld(true);
+    H.rastro.atualizar(ativo, dt, tipo, tipo === 'hab' ? .24 : .2);
+  }
+  /* "corte no ar" quando a lâmina começa a descer (o impacto vem logo depois, em a3dGolpe) */
+  if (H.estado === 'golpe' && !H.zuniu && kG > (H.combo === 2 ? .34 : .22)){ H.zuniu = true; if (typeof som === 'function') som('golpe', {intervalo:70}); }
   H.aura.position.set(H.x, H.y + .03, H.z); H.aura.material.opacity = .14 + Math.sin(J.tempo * 3) * .05;
   H.malha.material.emissive = H.malha.material.emissive || new THREE.Color(0);
   if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); H.malha.material.emissive.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); } else H.malha.material.emissive.setRGB(0, 0, 0);
   if (H.inv > 0 && H.estado === 'esq') H.malha.material.opacity = .6;
 }
-function a3dIniciarGolpe(J){ const H = J.h; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; }
+function a3dIniciarGolpe(J){ const H = J.h; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
 function a3dMaisPerto(J, r){ let m = null, md = r; for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - J.h.x, e.z - J.h.z); if (d < md){ md = d; m = e; } } return m; }
 function a3dFantasma(J){
   const H = J.h, m = new THREE.Mesh(H.malha.geometry, new THREE.MeshBasicMaterial({color:0x66d6c2, transparent:true, opacity:.35, depthWrite:false}));
@@ -481,7 +527,9 @@ function a3dEfeitos(J, dt){
     if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
-    else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * k); f.o.scale.set(s, s * f.prop, 1); f.o.material.opacity = k < .3 ? 1 : 1 - (k - .3) / .7; f.o.material.rotation += f.gira * dt; }
+    else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
+      f.o.material.opacity = (f.poeira ? .7 : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
+      if (f.vel){ f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(.04, dt)); } }
     if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma) f.o.geometry.dispose(); J.efeitos.splice(i, 1); }
   }
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });
@@ -498,8 +546,10 @@ function a3dCamera(J, dt){
   J.camAlvo.lerp(new THREE.Vector3(fx, fy + 1.4, fz + 2), Math.min(1, dt * 5));
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
-  c.position.set(J.camAlvo.x + (Math.random() - .5) * tr, J.camAlvo.y + alt * J.afasta + (Math.random() - .5) * tr, J.camAlvo.z - dist * J.afasta);
-  c.lookAt(J.camAlvo.x, J.camAlvo.y, J.camAlvo.z + (ret ? 2 : .2));
+  const ch = J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
+  c.position.set(J.camAlvo.x + (Math.random() - .5) * tr + ch.x, J.camAlvo.y + alt * J.afasta + (Math.random() - .5) * tr + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
+  c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + ch.y * .5, J.camAlvo.z + (ret ? 2 : .2) + ch.z * .5);
+  if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
