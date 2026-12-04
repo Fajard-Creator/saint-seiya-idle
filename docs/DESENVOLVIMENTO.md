@@ -576,4 +576,23 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
     - não aparece no Safari (sem transparência em VP9) nem com "reduzir movimento";
     - há uma opção em Configurações › Desempenho › Retratos animados.
   - **Tentativa descartada:** um clipe mais curto (33 quadros), com prompt que fixava as cores, mexeu demais nas asas e na coroa.
-- **Testes:** 117/117. Arquivo único: 14,2 MB, mais o vídeo ao lado.
+- **Retratos vivos dos outros heróis (v0.13):**
+  - **Lote:** `lote_vivos.py` lê `herois-vivos.json` (arte, descrição, movimento e opções por herói), gera cada clipe, recorta na caixa do sprite parado, grava o WebM e uma folha de revisão (arte parada + primeiro, meio e último quadro). Só entram em `RETRATOS_VIVOS` os clipes revisados. A chave é a arte do herói (`C(cid).art`).
+  - **Aprovados:** Zeus, Poseidon, Aurélios, Chloris, Damon, Érebo, Eudora, Hélion, Ianthe, Kallias, Leandros, Lykos, Myron e Nikias.
+  - **Opções do recorte por herói:**
+    - `limiar`: maior protege roupa verde-clara (capa do Poseidon, 120).
+    - `halo`: devolve ao azul-marinho o cabelo esverdeado perto da borda (só Hades; em roupa verde deixava manchas roxas).
+    - `veu`: em véus translúcidos (Chloris), o verde que atravessa o pano vira transparência e o tom não passa do vermelho.
+    - `quadros`: usa só os primeiros N quadros, quando o vídeo deforma no fim (Damon: feixe ciano no rosto a partir do quadro 43; Érebo: o orbe vira redemoinho a partir do 37).
+  - **Prompt:** armas, cajados, arcos e escudos "ficam rígidos", com negativo contra arma que muda de forma (a lança do Zeus entortava na 1ª versão).
+- **Som que picotava depois de um tempo jogando (v0.13, `js/core/som.js`):**
+  - **Causa:** cada efeito cria dezenas de nós de áudio. Depois de calados, eles continuavam ligados à saída até o coletor de lixo do navegador passar. Medido no teste: 50 a 90 nós novos por segundo em batalha e 180 a 830 nós ainda no grafo, com a página travando de tempos em tempos. No celular, mais fraco e esquentando, o motor de áudio deixa de entregar blocos a tempo.
+  - **Correção:**
+    - cada som tem o próprio ramo, desligado da saída quando a última fonte dele termina; o mesmo vale para cada passo da trilha e para as falas;
+    - até 12 sons tocando juntos (golpes e acertos comuns excedentes são descartados; vitória, especial e interface sempre tocam);
+    - com a luta cheia, estalos, bolhas e a camada de elemento dos acertos comuns ficam mais enxutos;
+    - saturação sem sobreamostragem;
+    - buffer "balanced";
+    - 0,6 s de antecedência na trilha.
+  - **Resultado medido:** 85 a 230 nós no grafo, sem depender do coletor; volume e pico iguais (0,3 a 0,45, sem estouro).
+- **Testes:** 117/117. Arquivo único: 14,2 MB, mais os vídeos ao lado.

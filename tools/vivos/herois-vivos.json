@@ -7,7 +7,10 @@
  "poseidon": [
   "poseidon2d/idle",
   "A sea king with long dark hair in teal scale armor and a flowing sea-green cloak, holding a silver trident",
-  "his long hair and the sea-green cloak ripple gently like water, soft light glints on the scales and the trident"
+  "his long hair and the sea-green cloak ripple gently like water, soft light glints on the scales and the trident",
+  {
+   "limiar": 120
+  }
  ],
  "aurelios": [
   "herois2d/aurelios",
@@ -17,17 +20,27 @@
  "chloris": [
   "herois2d/chloris",
   "A gentle priestess with long blonde hair and flowers, in flowing pink and cream robes, holding a staff topped with a pink lotus, one hand raised",
-  "her long hair and translucent veils flutter gently in a soft breeze, the pink lotus on her staff glows softly"
+  "her long hair and translucent veils flutter gently in a soft breeze, the pink lotus on her staff glows softly",
+  {
+   "limiar": 110,
+   "veu": true
+  }
  ],
  "damon": [
   "herois2d/damon",
   "A sturdy soldier in a bronze helmet, segmented iron armor and a red tunic, holding a short sword and a round shield",
-  "the red tunic and the leather straps move slightly, a faint glint of light runs over the helmet and the shield"
+  "the red tunic and the leather straps move slightly, a faint glint of light runs over the helmet and the shield",
+  {
+   "quadros": 41
+  }
  ],
  "erebos": [
   "herois2d/erebos",
   "A pale sorcerer with long black hair in layered purple robes, holding a dark violet orb of shadow energy in his raised hand",
-  "his long black hair and the purple robes sway gently, the dark orb swirls and pulses with violet energy"
+  "his long black hair and the purple robes sway gently, the dark orb swirls and pulses with violet energy",
+  {
+   "quadros": 33
+  }
  ],
  "eudora": [
   "herois2d/eudora",
@@ -42,7 +55,10 @@
  "ianthe": [
   "herois2d/ianthe",
   "A frost mage with long brown hair and a white flower, in flowing blue and white robes, holding a staff topped with a glowing blue crystal orb, one hand raised",
-  "her long hair and the translucent sleeves flutter gently, the crystal orb glows and swirls softly"
+  "her long hair and the translucent sleeves flutter gently, the crystal orb glows and swirls softly",
+  {
+   "limiar": 110
+  }
  ],
  "kallias": [
   "herois2d/kallias",
@@ -82,7 +98,10 @@
  "thalassa": [
   "herois2d/thalassa",
   "A sea huntress with long dark braided hair in layered blue and white clothes, aiming a curved white bow to the right",
-  "she holds the aiming pose with the bow drawn and steady, her long hair and the fabric layers sway gently in the sea breeze"
+  "she holds the aiming pose with the bow drawn and steady, her long hair and the fabric layers sway gently in the sea breeze",
+  {
+   "limiar": 110
+  }
  ],
  "theron": [
   "herois2d/theron",

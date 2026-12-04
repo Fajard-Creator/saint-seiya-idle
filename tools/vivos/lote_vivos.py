@@ -4,6 +4,7 @@ MESMA caixa do sprite parado do jogo (assets/gerados/<k>.json), codifica o WebM 
 <jogo>/assets/vivos/<id>.webm e salva uma folha de revisão (quadros 1, 25 e 49 sobre fundo escuro) em revisao/.
 Uso: python -I lote_vivos.py [id1 id2 ...]  (sem ids: todos os que ainda não têm vídeo)
      python -I lote_vivos.py --refazer id1 ... (gera de novo mesmo se o vídeo já existir)
+     python -I lote_vivos.py --so-recorte id1 ... (só refaz o recorte/WebM com os quadros já gerados)
 Tudo local e gratuito."""
 import json, os, sys, glob, subprocess, time
 from PIL import Image
@@ -26,7 +27,8 @@ def roda(args):
     return r.stdout
 
 
-def um(hid, k, desc, mov, semente=7):
+def um(hid, k, desc, mov, semente=7, opc=None, gerar=True):
+    opc = opc or {}
     t0 = time.time()
     meta = json.load(open(os.path.join(JOGO, 'assets', 'gerados', k + '.json'), encoding='utf-8'))
     x0, y0, x1, y1 = meta['recorte']
@@ -37,20 +39,25 @@ def um(hid, k, desc, mov, semente=7):
     os.makedirs(os.path.dirname(ptxt), exist_ok=True)
     open(ptxt, 'w', encoding='utf-8').write(MODELO.format(desc=desc, mov=mov))
     open(os.path.splitext(ptxt)[0] + '.neg.txt', 'w', encoding='utf-8').write(NEG)
-    for f in glob.glob(os.path.join(SAIDA, hid + '_*.png')):
-        os.remove(f)
-    roda([os.path.join(AQUI, 'vivo_gerar.py'), img, 'vivo/' + hid, ptxt, '512', '768', '49', str(semente), '20'])
+    if gerar:
+        for f in glob.glob(os.path.join(SAIDA, hid + '_*.png')):
+            os.remove(f)
+        roda([os.path.join(AQUI, 'vivo_gerar.py'), img, 'vivo/' + hid, ptxt, '512', '768', '49', str(semente), '20'])
     quadros = sorted(glob.glob(os.path.join(SAIDA, hid + '_*.png')))
-    if len(quadros) < 40:
+    if opc.get('quadros'):   # o vídeo deforma no fim (ex.: orbe vira redemoinho): usa só os primeiros N quadros
+        quadros = quadros[:opc['quadros']]
+    if len(quadros) < 25:
         raise RuntimeError('poucos quadros: %d' % len(quadros))
     pasta = os.path.join(AQUI, 'recortes', hid)
     for f in glob.glob(os.path.join(pasta, 'q*.png')):
         os.remove(f)
-    roda([os.path.join(AQUI, 'vivo_recortar.py'), pasta] + ['%.5f' % c for c in caixa] + quadros)
+    extra = (['--limiar=%g' % opc['limiar']] if 'limiar' in opc else []) + (['--halo'] if opc.get('halo') else []) + (['--veu'] if opc.get('veu') else [])
+    roda([os.path.join(AQUI, 'vivo_recortar.py')] + extra + [pasta] + ['%.5f' % c for c in caixa] + quadros)
     webm = os.path.join(JOGO, 'assets', 'vivos', hid + '.webm')
     out = roda([os.path.join(AQUI, 'vivo_webm.py'), pasta, webm, '24'])
-    # folha de revisão: arte parada do jogo + quadros 1, 25 e 49 recortados, sobre o fundo escuro da tela de detalhe
-    qs = [Image.open(os.path.join(pasta, 'q%04d.png' % i)) for i in (0, 24, 48)]
+    # folha de revisão: arte parada do jogo + primeiro, meio e último quadro recortados, sobre o fundo escuro da tela de detalhe
+    n = len(quadros)
+    qs = [Image.open(os.path.join(pasta, 'q%04d.png' % i)) for i in (0, n // 2, n - 1)]
     W, H = qs[0].size
     parado = Image.open(os.path.join(JOGO, 'assets', 'gerados', k + '.png')).convert('RGBA').resize((W, H))
     folha = Image.new('RGBA', (W * 4, H), (20, 24, 40, 255))
@@ -64,15 +71,18 @@ def um(hid, k, desc, mov, semente=7):
 def main():
     args = sys.argv[1:]
     refazer = '--refazer' in args
+    so_recorte = '--so-recorte' in args   # refaz só recorte + WebM + folha com os quadros já gerados
     ids = [a for a in args if not a.startswith('--')]
     lista = json.load(open(os.path.join(AQUI, 'herois-vivos.json'), encoding='utf-8'))
-    for hid, (k, desc, mov) in lista.items():
+    for hid, item in lista.items():
+        k, desc, mov = item[:3]
+        opc = item[3] if len(item) > 3 else {}
         if ids and hid not in ids:
             continue
-        if not refazer and not ids and os.path.exists(os.path.join(JOGO, 'assets', 'vivos', hid + '.webm')):
+        if not refazer and not so_recorte and not ids and os.path.exists(os.path.join(JOGO, 'assets', 'vivos', hid + '.webm')):
             continue
         try:
-            um(hid, k, desc, mov)
+            um(hid, k, desc, mov, opc=opc, gerar=not so_recorte)
         except Exception as e:
             print('%s: FALHOU %s' % (hid, e), flush=True)
 

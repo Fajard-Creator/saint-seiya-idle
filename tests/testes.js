@@ -670,7 +670,7 @@
       });
       ok(meta && meta.w > 0 && meta.h > meta.w && meta.d > 1, cid + ': vídeo não carregou');
     }
-    const cid = Object.keys(RETRATOS_VIVOS).find(c => S.owned[c]), outro = Object.keys(S.owned).find(c => !RETRATOS_VIVOS[c]);
+    const cid = Object.keys(S.owned).find(c => RETRATOS_VIVOS[vivoChave(c)]), outro = Object.keys(S.owned).find(c => !RETRATOS_VIVOS[vivoChave(c)]);
     if (!cid || !outro || !vivoSuportado()) return;
     const antes = S.settings.retratosVivos;
     try {

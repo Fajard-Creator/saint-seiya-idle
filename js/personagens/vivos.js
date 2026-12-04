@@ -1,10 +1,12 @@
 /* =========================================================
-   RETRATOS VIVOS (v0.12.6) — clipes curtos em laço gerados localmente com o Wan 2.2 TI2V 5B (ComfyUI, grátis),
+   RETRATOS VIVOS (v0.12.6; v0.13: Zeus, Poseidon e os heróis) — clipes curtos em laço gerados localmente com o Wan 2.2 TI2V 5B (ComfyUI, grátis),
    a partir da própria arte pintada sobre fundo verde; o verde é recortado quadro a quadro e o clipe vira
    WebM VP9 com transparência (C:\Users\perse\IA\comfyui\scripts). Os vídeos ficam AO LADO do HTML em
    assets/vivos/ (não entram no arquivo único). Se o vídeo não tocar, a imagem parada continua lá.
    ========================================================= */
-const RETRATOS_VIVOS = {hades:'assets/vivos/hades.webm'};
+/* só entram aqui os clipes revisados (quadro a quadro) — chave = arte do herói (C(cid).art) */
+const RETRATOS_VIVOS = Object.fromEntries(['hades', 'zeus', 'poseidon', 'aurelios', 'chloris', 'damon', 'erebos', 'eudora', 'helion', 'ianthe', 'kallias', 'leandros', 'lykos', 'myron', 'nikias'].map(k => [k, 'assets/vivos/' + k + '.webm']));
+const vivoChave = cid => (typeof C === 'function' && C(cid) && C(cid).art) || cid;
 let vivoAtual = null;   /* {cid, el}: reaproveita o mesmo <video> quando a tela de detalhe é redesenhada */
 let vivoObs = null;     /* pausa o clipe quando a tela de detalhe sai de vista (outra tela, aba do navegador) */
 
@@ -30,7 +32,8 @@ function vivoSoltar(){
 /* coloca o clipe por cima do retrato (.big) da tela de detalhe; a arte parada some só quando o vídeo já está tocando */
 function vivoNoDetalhe(cid){
   const big = document.querySelector('#b-detalhe .det-palco .big');
-  if (!big || !RETRATOS_VIVOS[cid] || !vivosLigados()){ vivoSoltar(); return; }
+  const src = RETRATOS_VIVOS[vivoChave(cid)];
+  if (!big || !src || !vivosLigados()){ vivoSoltar(); return; }
   if (vivoAtual && vivoAtual.cid !== cid) vivoSoltar();
   let v = vivoAtual ? vivoAtual.el : null;
   if (!v){
@@ -39,7 +42,7 @@ function vivoNoDetalhe(cid){
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.addEventListener('playing', () => { const b = v.parentElement; if (b) b.classList.add('vivo-on'); });
     v.addEventListener('error', () => { if (vivoAtual && vivoAtual.el === v) vivoSoltar(); else v.remove(); });
-    v.src = RETRATOS_VIVOS[cid];
+    v.src = src;
     vivoAtual = {cid, el:v};
     if (!vivoObs && 'IntersectionObserver' in window){
       vivoObs = new IntersectionObserver(es => es.forEach(e => {

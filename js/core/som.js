@@ -60,7 +60,11 @@ const SOM = (() => {
     if (G) return G.ac;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    try { G = montarGrafo(new AC()); } catch (e){ G = null; return null; }
+    /* v0.13: buffer "balanced" (um pouco maior que o padrão de latência mínima): com o 3D e as batalhas pesando
+       no celular, o motor de áudio deixava de entregar blocos a tempo e o som picotava; ~20 ms a mais não se percebem */
+    let ac = null;
+    try { ac = new AC({latencyHint:'balanced'}); } catch (e){ try { ac = new AC(); } catch (e2){ return null; } }
+    try { G = montarGrafo(ac); } catch (e){ G = null; return null; }
     if (!MUS.timer) MUS.timer = setInterval(agendar, 90);
     return G.ac;
   }
@@ -72,8 +76,33 @@ const SOM = (() => {
   function densidade(ms){
     while (recentes.length && ms - recentes[0] > 160) recentes.shift();
     recentes.push(ms); const n = recentes.length;
-    return n > 14 ? 0 : n > 5 ? 5 / n : 1;
+    return n > 10 ? 0 : n > 5 ? 5 / n : 1;
   }
+  /* v0.13 — o som "bugava" depois de um tempo jogando: cada efeito cria dezenas de nós (osciladores, filtros,
+     ganhos) e, mesmo depois de calados, eles continuavam ligados à saída até o coletor de lixo do navegador
+     passar; com centenas/milhares de nós mortos no grafo, o motor de áudio (no celular, ainda mais quente) não
+     dava conta e picotava. Agora: (1) cada som tem o próprio "ramo" (d/e), que é DESLIGADO da saída assim que
+     a última fonte dele termina — todo o ramo sai do grafo na hora; (2) limite de sons tocando juntos (os golpes
+     comuns são descartados numa luta cheia; vitória, especial e interface nunca); (3) com muitos sons, as texturas
+     (estalos, bolhas, camada de elemento nos acertos) ficam mais enxutas. */
+  let fimRamo = 0, enxuto = 1;
+  const vivos = [];                                        /* hora de término de cada som que ainda toca */
+  function vigiar(no){ const st = no.stop; no.stop = function (tt){ if (tt > fimRamo) fimRamo = tt; return st.call(this, tt); }; return no; }
+  function soltarDepois(nos, fim){
+    const ms = Math.max(0, (fim - G.ac.currentTime) * 1000) + 300;
+    setTimeout(() => nos.forEach(n => { try { n.disconnect(); } catch (_){} }), ms);
+  }
+  function tocando(){ const t = G.ac.currentTime; for (let i = vivos.length - 1; i >= 0; i--) if (vivos[i] < t) vivos.splice(i, 1); return vivos.length; }
+  /* monta um som no seu ramo: liga, constrói, e agenda o desligamento quando ele acabar */
+  function ramo(v, constroi){
+    const t = agora(), d = G.ac.createGain(), e = G.ac.createGain();
+    d.gain.value = e.gain.value = v; d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco);
+    fimRamo = t;
+    try { constroi(t, d, e); } finally { enxuto = 1; }
+    vivos.push(fimRamo); soltarDepois([d, e], fimRamo);
+  }
+  const LIMITE_SONS = 12;
+  const ESSENCIAL = new Set(['clique', 'abrir', 'moeda', 'diamante', 'nivel', 'vitoria', 'derrota', 'raro', 'invocar', 'especial', 'confirmar', 'erro', 'tecla']);
   /* ---------- blocos de síntese (tempo absoluto t, destino d) ---------- */
   const agora = () => G.ac.currentTime;
   function env(g, t, v, ataque, dur, curva){
@@ -81,7 +110,8 @@ const SOM = (() => {
     if (curva === 'lin'){ g.gain.linearRampToValueAtTime(v, t + ataque); g.gain.setValueAtTime(v, t + Math.max(ataque, dur * .6)); g.gain.linearRampToValueAtTime(.0001, t + dur); }
     else { g.gain.exponentialRampToValueAtTime(v, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
   }
-  function osc(tipo, f, cents){ const o = G.ac.createOscillator(); o.type = tipo; o.frequency.value = f; if (cents) o.detune.value = cents; return o; }
+  function osc(tipo, f, cents){ const o = G.ac.createOscillator(); o.type = tipo; o.frequency.value = f; if (cents) o.detune.value = cents; return vigiar(o); }
+  const fonte = () => vigiar(G.ac.createBufferSource());
   function filtro(tipo, f, q){ const b = G.ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q != null) b.Q.value = q; return b; }
   function ganho(v){ const g = G.ac.createGain(); g.gain.value = v; return g; }
   /* tom simples com glissando (efeitos) */
@@ -94,7 +124,7 @@ const SOM = (() => {
   }
   /* ruído filtrado com varredura */
   function ruidoEm(t, d, dur, o = {}){
-    const src = G.ac.createBufferSource(), fl = filtro(o.filtro || 'bandpass', o.f || 1000, o.q || 1), g = G.ac.createGain();
+    const src = fonte(), fl = filtro(o.filtro || 'bandpass', o.f || 1000, o.q || 1), g = G.ac.createGain();
     src.buffer = G.ruido; src.loop = true;
     if (o.fim) fl.frequency.exponentialRampToValueAtTime(Math.max(20, o.fim), t + dur);
     env(g, t, o.vol || .3, o.ataque || .01, dur);
@@ -165,6 +195,7 @@ const SOM = (() => {
   /* v0.11.1 — texturas "de verdade" em vez de bipes:
      bolhas: modelo físico simples (seno que sobe de afinação enquanto morre) — é o som real de bolhas na água */
   function bolhas(t, d, n, dur, fmin = 300, fmax = 1400, v = .05){
+    n = Math.max(1, Math.round(n * enxuto));   /* luta cheia: menos bolhas (cada uma é um oscilador) */
     for (let i = 0; i < n; i++){
       const t0 = t + Math.random() * dur, f = fmin * Math.pow(fmax / fmin, Math.random()), vida = .02 + Math.random() * .05 * Math.min(2, 600 / f);
       const o = osc('sine', f), g = G.ac.createGain();
@@ -175,9 +206,10 @@ const SOM = (() => {
   }
   /* estalos de poucos ms espalhados no tempo: fogo crepitando, cascalho, gelo rachando, folhas */
   function estalos(t, d, n, dur, o = {}){
+    n = Math.max(1, Math.round(n * enxuto));   /* luta cheia: menos estalos (cada um é uma fonte + filtro) */
     for (let i = 0; i < n; i++){
       const t0 = t + Math.pow(Math.random(), o.curva || 1) * dur, L = (o.ms || 6) / 1000 * (.5 + Math.random());
-      const src = G.ac.createBufferSource(), fl = filtro(o.filtro || 'highpass', (o.f || 2000) * (.7 + Math.random() * .6), o.q || .7), g = G.ac.createGain();
+      const src = fonte(), fl = filtro(o.filtro || 'highpass', (o.f || 2000) * (.7 + Math.random() * .6), o.q || .7), g = G.ac.createGain();
       src.buffer = G.ruido;
       g.gain.setValueAtTime((o.vol || .1) * (.3 + Math.random() * .7), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + L);
       src.connect(fl); fl.connect(g); g.connect(d); src.start(t0, Math.random() * 1.5); src.stop(t0 + L + .01);
@@ -185,7 +217,7 @@ const SOM = (() => {
   }
   /* rugido grave (ruído marrom filtrado) */
   function rugido(t, d, dur, o = {}){
-    const src = G.ac.createBufferSource(), fl = filtro('lowpass', o.f || 500, .7), g = G.ac.createGain();
+    const src = fonte(), fl = filtro('lowpass', o.f || 500, .7), g = G.ac.createGain();
     src.buffer = G.marrom; src.loop = true;
     if (o.fim) fl.frequency.exponentialRampToValueAtTime(Math.max(20, o.fim), t + dur);
     env(g, t, o.vol || .3, o.ataque || .05, dur);
@@ -219,7 +251,7 @@ const SOM = (() => {
   const CURVAS = {};
   function saturador(d, k = 2.5){
     if (!CURVAS[k]){ const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++){ const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } CURVAS[k] = c; }
-    const ws = G.ac.createWaveShaper(); ws.curve = CURVAS[k]; ws.oversample = '2x';
+    const ws = G.ac.createWaveShaper(); ws.curve = CURVAS[k]; ws.oversample = 'none';   /* v0.13: baques graves não serrilham; metade do custo */
     const g = ganho(.6); ws.connect(g); g.connect(d); return ws;
   }
 
@@ -401,7 +433,7 @@ const SOM = (() => {
     const k = P.tom || 1;
     if (acao === 'golpe'){ armaAr(t, d, e, P.arma, k); if (monstro && Math.random() < .55) grito(t, d, e, P); }
     else if (acao === 'disparo'){ armaAr(t, d, e, P.arma, k); }
-    else if (acao === 'acerto' || acao === 'forte'){ armaAcerto(t, d, e, P.arma, k, acao === 'forte'); elemento(t, d, e, P.el, acao === 'forte' ? .45 : .22); }
+    else if (acao === 'acerto' || acao === 'forte'){ armaAcerto(t, d, e, P.arma, k, acao === 'forte'); if (acao === 'forte' || enxuto > .7) elemento(t, d, e, P.el, acao === 'forte' ? .45 : .22); }
     else if (acao === 'ativa'){ armaAr(t, d, e, P.arma, k); elemento(t + .08, d, e, P.el, .6); if (P.ass) assinatura(t + .05, d, e, P, .8); if (monstro) grito(t, d, e, P, true); }
     else if (acao === 'especial'){
       taiko(t, d, 52 * (k > 1 ? 1.08 : .95), .5);
@@ -512,8 +544,10 @@ const SOM = (() => {
     const t = agora();
     if (MUS.prox < t - .2) MUS.prox = t + .05;               /* voltou de segundo plano: não despeja notas atrasadas */
     const C = CENAS[MUS.cena], s16 = 60 / C.bpm / 4;
-    while (MUS.prox < t + .35){
-      try { passoMusica(MUS.cena, MUS.passo, MUS.prox, MUS.bus); } catch (e){}
+    while (MUS.prox < t + .6){   /* v0.13: 0,6 s de antecedência — uma tela pesada travando a página não abre buraco na trilha */
+      const passo = G.ac.createGain(); passo.connect(MUS.bus); fimRamo = MUS.prox;
+      try { passoMusica(MUS.cena, MUS.passo, MUS.prox, passo); } catch (e){}
+      if (fimRamo > MUS.prox) soltarDepois([passo], fimRamo); else passo.disconnect();
       MUS.prox += s16; MUS.passo++;
     }
   }
@@ -528,8 +562,11 @@ const SOM = (() => {
       if (ultimo[nome] && ms - ultimo[nome] < min) return;   /* evita empilhar o mesmo som */
       ultimo[nome] = ms;
       if (ABAFAR[nome]){ MUS.abafadoAte = ms + ABAFAR[nome] * 1000; ajustarMusica(); }   /* a trilha abaixa sob as vinhetas */
-      const k = densidade(ms); if (k <= 0) return;
-      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(); d.gain.value = e.gain.value = k * variar(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); SONS[nome](t, d, e); } catch (e){}
+      const ess = ESSENCIAL.has(nome), n = tocando();
+      if (!ess && n >= LIMITE_SONS) return;                  /* luta cheia: o golpe comum excedente não entra */
+      const k = ess ? 1 : densidade(ms); if (k <= 0) return;
+      enxuto = Math.min(1, 6 / Math.max(1, n));
+      try { ramo(k * variar(), (t, d, e) => SONS[nome](t, d, e)); } catch (e){}
     },
     /* som próprio de cada personagem: id 'heroi:<cid>' ou 'monstro:<chave>'; acao: golpe, acerto, forte, disparo, ativa, especial, morte */
     ataque(id, acao, o = {}){
@@ -539,8 +576,11 @@ const SOM = (() => {
       const ms = performance.now(), chave = id + '|' + acao, min = o.intervalo != null ? o.intervalo : 45;
       if (ultimo[chave] && ms - ultimo[chave] < min) return; ultimo[chave] = ms;
       if (acao === 'especial'){ MUS.abafadoAte = ms + 1600; ajustarMusica(); }
-      const k = densidade(ms); if (k <= 0) return;
-      try { const t = agora(), d = G.ac.createGain(), e = G.ac.createGain(), v = (o.vol || 1) * k * variar(); d.gain.value = v; e.gain.value = v; d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(t, d, e, P, acao, id.startsWith('monstro:')); } catch (err){}
+      const ess = acao === 'especial', n = tocando();
+      if (!ess && n >= (acao === 'ativa' || acao === 'morte' ? LIMITE_SONS + 4 : LIMITE_SONS)) return;
+      const k = ess ? 1 : densidade(ms); if (k <= 0) return;
+      enxuto = Math.min(1, 6 / Math.max(1, n));
+      try { ramo((o.vol || 1) * k * variar(), (t, d, e) => somAcao(t, d, e, P, acao, id.startsWith('monstro:'))); } catch (err){}
     },
     perfis:() => ({herois:Object.keys(PERFIL_HEROI), monstros:Object.keys(PERFIL_MONSTRO)}),
     /* v0.11.1: VOZ de cada herói falando o nome do especial (js/data/vozes-embutidas.js; Qwen3-TTS com voz
@@ -558,6 +598,7 @@ const SOM = (() => {
       const g = ganho(1.15), eco = ganho(fx.eco != null ? fx.eco : .3);
       src.connect(grave); grave.connect(presenca); presenca.connect(g); g.connect(G.voz); presenca.connect(eco); eco.connect(G.eco);
       if (fx.coro){ const d = G.ac.createDelay(.05); d.delayTime.value = .018; const gd = ganho(.35); presenca.connect(d); d.connect(gd); gd.connect(G.voz); }
+      src.onended = () => [g, eco, grave, presenca].forEach(n => { try { n.disconnect(); } catch (_){} });   /* v0.13: sai do grafo ao terminar */
       src.start(t);
       MUS.abafadoAte = performance.now() + (b.duration / (fx.tom || 1) + .6) * 1000; ajustarMusica();
       return true;
