@@ -128,7 +128,7 @@ function conqModo(){
   }
 
   return {
-    id:'conquista', titulo:'Conquista do Vale', fundo:'escadaria/fundo4', chao:'escadaria/chao2', regiao:2, fimX:A.fimX, inicioX:A.inicioX,
+    id:'conquista', titulo:'Conquista do Vale', fundo:'escadaria/fundo4', chao:'escadaria/chao2', regiao:2, luz:ESC_LUZ.poente, fimX:A.fimX, inicioX:A.inicioX,
     livre:x => !A.postos.some(p => Math.abs(p.x - x) < 340) && x < A.portaoX - 420,   /* cenário comum longe dos postos */
     iniciar(ctx){
       ctx.scr.classList.remove('cq-final');

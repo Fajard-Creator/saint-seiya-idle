@@ -43,6 +43,7 @@
 .esc-ceu,.esc-chao{position:absolute;left:0;top:0;width:100%;will-change:transform}
 .esc-chao{top:auto;bottom:0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%);mask-image:linear-gradient(180deg,transparent,#000 14%)}
 .esc-tile{position:absolute;top:0;background-size:100% 100%;background-repeat:no-repeat}
+.esc-chao-faixa{position:absolute;top:0;left:0;will-change:transform}   /* v0.19: faixa que rola dentro do plano em perspectiva */
 .esc-tile.esp{transform:scaleX(-1)}
 .esc-mundo{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
 .esc-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(5,8,20,.55));z-index:2}

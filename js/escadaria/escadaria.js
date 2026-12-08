@@ -99,6 +99,14 @@ function escKit(cid){
     vfxCorte:typeof VFX_ELEM === 'object' ? VFX_ELEM.corte(c.el) : ['vfx/hades-corte'], vfxImp:typeof VFX_ELEM === 'object' ? VFX_ELEM.impacto(c.el) : ['vfx/hades-impacto']});
 }
 const ESC_CURA = '#8ff0a0';
+/* v0.19 (modos de lado): luz de cena dos personagens pintados, por cenário. cor/forca = contorno claro no lado de onde vem
+   a luz; dir = direção da luz na tela (x→direita, y→baixo); amb = tom multiplicado no corpo todo. Só aparência; provisório. */
+const ESC_LUZ = {
+  1:{cor:[1, .78, .5], forca:.55, dir:[-1, -.45], amb:[1.03, .99, .94]},    /* entardecer dourado: sol baixo à esquerda */
+  2:{cor:[1, .93, .78], forca:.45, dir:[-.55, -1], amb:[1.02, 1.01, .98]},  /* dia claro nas nuvens: sol alto à esquerda */
+  3:{cor:[.86, .8, 1], forca:.55, dir:[0, -1], amb:[.97, .96, 1.03]},       /* portões do Olimpo: luz divina de cima */
+  poente:{cor:[1, .55, .26], forca:.65, dir:[.5, -1], amb:[1.03, .93, .86]}, /* Conquista do Vale: pôr do sol e incêndios */
+};
 const escDistancia = k => k.tipo === 'raio' || k.tipo === 'flecha' || k.tipo === 'orbe';
 function prepararEscadaria(s){
   if (!s.escadaria || typeof s.escadaria !== 'object') s.escadaria = {max:0, estrelas:{}, pago:{}, equipe:ESC.deuses.slice()};
@@ -209,9 +217,10 @@ function escSair(){
    hud, quadro, limites, rumo, morreu, resultado. Sem `modo`, a Escadaria segue exatamente como antes. */
 function escCriar(templo, equipe, modo){
   const scr = $('s-escadaria'), R = modo && modo.regiao || ESC.regiao(templo);
+  const luzCena = (modo && modo.luz) || ESC_LUZ[R] || null;
   const fundo = (modo && ASSETS_IMG[modo.fundo]) || ASSETS_IMG['escadaria/fundo' + R] || ASSETS_IMG['escadaria/fundo1'] || '', chaoImg = (modo && ASSETS_IMG[modo.chao]) || ASSETS_IMG['escadaria/chao'] || '';
   scr.innerHTML = `<div class="esc-palco" id="escPalco">
-      <div class="esc-ceu" id="escCeu"></div><div class="esc-raios"></div><div class="esc-chao" id="escChao"></div>
+      <div class="esc-ceu" id="escCeu"></div><div class="esc-raios"></div><div class="esc-chao" id="escChaoP"><div class="esc-chao-faixa" id="escChao"></div></div>
       <div class="esc-mundo" id="escMundo"></div><div class="esc-part" id="escPart"></div><div class="esc-vinheta"></div><div class="esc-frente" id="escFrente"></div><div class="esc-clarao" id="escClarao"></div>
     </div>
     <div class="esc-hud">
@@ -231,7 +240,7 @@ function escCriar(templo, equipe, modo){
     <div class="esc-siga" id="escSiga">SIGA ›</div>
     <div class="cutin" id="escCut"></div>
     <div class="esc-res" id="escRes"></div>`;
-  const palco = $('escPalco'), mundo = $('escMundo'), ceu = $('escCeu'), chaoEl = $('escChao');
+  const palco = $('escPalco'), mundo = $('escMundo'), ceu = $('escCeu'), chaoEl = $('escChao'), chaoP = $('escChaoP');
   const frenteEl = $('escFrente'), partEl = $('escPart');
   scr.classList.remove('esc-r1', 'esc-r2', 'esc-r3', 'esc-r4'); scr.classList.add('esc-r' + R); scr.classList.toggle('cq', !!modo);
 
@@ -266,10 +275,28 @@ function escCriar(templo, equipe, modo){
     const hc = Math.round(retrato ? (oy + ESC_CHAO0 * s) * 1.25 : h * 1.42);
     ceu.style.top = Math.round(retrato ? -hc * .12 : -h * .2) + 'px';
     faixa(ceu, fundo, Math.round(hc * 1.5), hc);
-    const ch = Math.round(retrato ? h - oy - (ESC_CHAO0 - 40) * s : (ESC_VH - ESC_CHAO0 + 40) * s);
-    chaoEl.style.height = ch + 'px';
-    faixa(chaoEl, chaoImg, Math.round(Math.max(ch, 160) * 1.5), ch);
+    chaoPerspectiva(h, w);
     primeiroPlano(h, w);
+  }
+  /* ---------- v0.19 (modos de lado): o chão é um PLANO em perspectiva ----------
+     Antes era uma faixa chapada de pedra vista de cima, espelhada a cada ladrilho (costura em "borboleta").
+     Agora a textura (contínua, sem espelho) fica num plano inclinado: as pedras encolhem rumo ao horizonte na
+     MESMA proporção em que os personagens encolhem ao fundo (escDe), e a linha do meio da faixa dos pés anda
+     exatamente com a câmera. Só aparência: posições, alcance e colisões não mudam. Números provisórios. */
+  const ESC_CHAO_P = {ang:56, fundoEsc:.86 / .94, margem:1.25, sobra:.6, pedra:.6};   /* sobra: plano mais largo que a tela (o fundo encolhe); pedra: lado do ladrilho ÷ altura da tela */   /* fundoEsc = escDe(0) / escDe(.5) (escDe é definido mais abaixo) */
+  function chaoPerspectiva(h, w){
+    const th = ESC_CHAO_P.ang * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
+    const y0 = oy + (ESC_CHAO0 + ESC_CHAO1) / 2 * s, yTopo = oy + (ESC_CHAO0 - 40) * s, yLonge = oy + ESC_CHAO0 * s;
+    /* distância da perspectiva: a linha de trás dos pés (z=0) sai na escala escDe(0)/escDe(.5) */
+    const k = ESC_CHAO_P.fundoEsc, lLonge = (y0 - yLonge) / (co * k), P = k * lLonge * si / (1 - k);
+    const acima = Math.ceil((y0 - yTopo) / co * ESC_CHAO_P.margem * 1.2), abaixo = Math.ceil((h - y0) / co * ESC_CHAO_P.margem);
+    const X = Math.round(w * ESC_CHAO_P.sobra), alt = acima + abaixo;
+    chaoP.style.cssText = `top:${Math.round(y0 - acima)}px;left:${-X}px;width:${w + 2 * X}px;height:${alt}px;transform-origin:50% ${acima}px;transform:perspective(${P.toFixed(0)}px) rotateX(${ESC_CHAO_P.ang}deg)`;
+    /* textura contínua nos dois sentidos (1280×824): uma faixa só, repetida, sem espelhar */
+    const T = Math.round(h * ESC_CHAO_P.pedra), Tv = Math.round(T * 824 / 1280);
+    chaoEl.innerHTML = ''; chaoEl.dataset.larg = T;
+    chaoEl.style.cssText = chaoImg ? `left:${-T * 2}px;width:${w + 2 * X + T * 4}px;height:${alt}px;background:url(${chaoImg}) 0 ${Math.round(acima % Tv)}px / ${T}px ${Tv}px repeat` : '';
+    J.chaoP = {P, ang:ESC_CHAO_P.ang, y0};
   }
   /* ---------- v0.12: profundidade e ar ----------
      primeiro plano: silhuetas escuras e desfocadas (coluna e cipreste do próprio cenário) passando mais rápido
@@ -305,7 +332,7 @@ function escCriar(templo, equipe, modo){
     const cv = document.createElement('canvas'); cv.className = 'esc-cv';
     u.el.innerHTML = `<div class="esc-sombra"></div>${u.heroi ? '' : `<div class="esc-hpb"><i></i></div>`}`;
     u.el.appendChild(cv); mundo.appendChild(u.el);
-    u.sp = SP2D.montar(cv, o.sprite, {res:() => s});
+    u.sp = SP2D.montar(cv, o.sprite, {res:() => s, luz:luzCena});
     const caixa = sprite2dCaixa(def), H = sprite2dAltura(def), k = u.alt / H;
     u.k = k; u.bx0 = caixa[0] * k; u.by0 = caixa[1] * k;
     cv.style.width = (caixa[2] - caixa[0]) * k + 'px'; cv.style.height = (caixa[3] - caixa[1]) * k + 'px';
@@ -1169,7 +1196,8 @@ function escCriar(templo, equipe, modo){
     const desl = (el, fator) => { const L = +el.dataset.larg || 1; el.style.transform = `translateX(${-((J.cam * s * fator) % (L * 2)) + tx * fator}px)`; };
     desl(ceu, .22); desl(chaoEl, 1);
     frenteEl.style.transform = `translateX(${(-((J.cam * s * 1.45) % frenteP) + tx * 1.4).toFixed(1)}px)`;
-    frenteEl.classList.toggle('some', !!(J.arena || J.chefe));
+    /* v0.19: a silhueta escura do primeiro plano também some com inimigo na tela (antes passava por cima da luta) */
+    frenteEl.classList.toggle('some', !!(J.arena || J.chefe || inimigos.some(e => e.hp > 0 && e.x > J.cam - 160 && e.x < J.cam + vw + 160)));
     if (h && dt > 0){   /* poeira dos passos ao correr */
       const v = Math.abs(h.x - (J.lx == null ? h.x : J.lx)) / dt; J.lx = h.x; J.passo = (J.passo || 0) - dt;
       if (v > 110 && J.passo <= 0 && !h.voa && h.estado !== 'morto'){ J.passo = .24;

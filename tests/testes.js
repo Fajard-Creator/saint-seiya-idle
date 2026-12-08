@@ -402,6 +402,29 @@
     eq(S.escadaria.max, 1); ok(S.gems >= g0 + D.base + D.porTemplo, '1ª conquista sem diamantes');
     const g1 = S.gems; escIniciar(1); ESCJ._fim(true); ok(S.gems - g1 <= D.semBaixas, 'pagou a 1ª conquista de novo');
     escFechar(true); closeScreens(); });
+  test('Modos de lado v0.19: chão em plano de perspectiva (sem espelho) e luz de cena por cenário nos personagens', async () => {
+    fresh(); prepararEscadaria(S); S.escadaria.max = 12; S.escadaria.equipe = ['hades', 'perseu'];
+    try {
+      for (const [t, R] of [[1, 1], [6, 2], [10, 3]]){
+        escIniciar(t); await new Promise(r => setTimeout(r, 120));
+        const P = $('escChaoP'), F = $('escChao'), cp = ESCJ._j.chaoP;
+        ok(/perspective\(\d+px\) rotateX\(56deg\)/.test(P.style.transform), 'chão sem perspectiva: ' + P.style.transform);
+        ok(cp && cp.P > 500 && isFinite(cp.P), 'distância da perspectiva inválida');
+        ok(/repeat/.test(F.style.background) && !F.querySelector('.esc-tile.esp'), 'chão ainda em ladrilhos espelhados');
+        ok(P.getBoundingClientRect().width > innerWidth * 1.5, 'plano estreito: o fundo aparece nos cantos');
+        const sp = ESCJ._herois[0].u.sp; eq(sp.luzAtual(), ESC_LUZ[R], 'luz da região ' + R);
+        escFechar(true);
+      }
+      escAbrirCena(ATIV.conquista.forca, ['hades'], conqModo()); await new Promise(r => setTimeout(r, 120));
+      ok(ESCJ, 'Conquista não abriu'); eq(ESCJ._herois[0].u.sp.luzAtual(), ESC_LUZ.poente, 'Conquista sem a luz do poente'); escFechar(true);
+      /* o shader muda mesmo os pixels (contorno do lado da luz) e sem luz o sprite sai igual ao de antes */
+      const mk = luz => { const cv = document.createElement('canvas'); cv.width = 200; cv.height = 280; cv.style.cssText = 'position:fixed;left:-999px;top:0;width:200px;height:280px'; document.body.appendChild(cv); return [cv, SP2D.montar(cv, 'perseu', {luz})]; };
+      const [a, sa] = mk(null), [c, sc] = mk({cor:[1, 0, 0], forca:1, dir:[-1, -1], amb:[1, 1, 1]});
+      await new Promise(r => setTimeout(r, 700));
+      const soma = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let r = 0, g = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 10){ r += d[i]; g += d[i + 1]; } return r / Math.max(1, g); };
+      if (SP2D.usaGL()) ok(soma(c) > soma(a) * 1.03, 'luz de cena não aparece: ' + soma(a).toFixed(3) + ' → ' + soma(c).toFixed(3));
+      sa.destruir(); sc.destruir(); a.remove(); c.remove();
+    } finally { if (ESCJ) escFechar(true); closeScreens(); } });
 
   test('Modo teste: desbloqueia todos, remove só os de teste e o Oráculo torna o personagem real', () => {
     fresh(); const reais = Object.keys(S.owned).length;

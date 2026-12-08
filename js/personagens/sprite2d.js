@@ -218,6 +218,8 @@ function sprite2dChave(u){
   return k && SPRITES_2D[k] && SPRITES_2D[k].rosto && sprite2dDisponivel(k) ? k : null;
 }
 
+/* v0.19: espessura padrão (px de textura) do contorno da luz de cena; cada modo passa a luz em SP2D.montar(cv, chave, {luz}) */
+const SP2D_LUZ = {esp:13, banho:.16};   /* banho: quanto da cor da luz cobre o alto do corpo (luz que vem do céu) */
 const SP2D = (() => {
   const NX = 14, NY = 22;
   const insts = new Set();
@@ -236,12 +238,14 @@ const SP2D = (() => {
       const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
       prog = gl.createProgram();
       gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 aP;attribute vec2 aUV;uniform vec2 uRes;varying vec2 vUV;void main(){vUV=aUV;gl_Position=vec4(aP.x/uRes.x*2.-1.,1.-aP.y/uRes.y*2.,0.,1.);}'));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D uT;uniform float uA;uniform float uFlash;uniform vec3 uCor;varying vec2 vUV;void main(){vec4 c=texture2D(uT,vUV);c.rgb=mix(c.rgb,uCor*c.a,uFlash);gl_FragColor=c*uA;}'));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D uT;uniform float uA;uniform float uFlash;uniform vec3 uCor;uniform vec3 uAmb;uniform vec4 uLuz;uniform vec2 uOff;uniform float uBanho;varying vec2 vUV;'
+        + 'void main(){vec4 c=texture2D(uT,vUV);float b=c.a*(1.-texture2D(uT,vUV+uOff).a)*.6+c.a*(1.-texture2D(uT,vUV+uOff*.45).a)*.4;'
+        + 'c.rgb=c.rgb*uAmb+uLuz.rgb*(b*uLuz.a)+uLuz.rgb*(uBanho*uLuz.a*c.a*(1.-vUV.y));c.rgb=mix(c.rgb,uCor*c.a,uFlash);gl_FragColor=c*uA;}'));
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
       prog.aP = gl.getAttribLocation(prog, 'aP'); prog.aUV = gl.getAttribLocation(prog, 'aUV');
-      ['uRes', 'uT', 'uA', 'uFlash', 'uCor'].forEach(n => prog[n] = gl.getUniformLocation(prog, n));
+      ['uRes', 'uT', 'uA', 'uFlash', 'uCor', 'uAmb', 'uLuz', 'uOff', 'uBanho'].forEach(n => prog[n] = gl.getUniformLocation(prog, n));
       vbo = gl.createBuffer(); ibo = gl.createBuffer();
       const idx = [];
       for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){
@@ -268,8 +272,18 @@ const SP2D = (() => {
       gl = null; return false;
     }
   }
+  const potLado = n => { let p = 1; while (p < n) p *= 2; return Math.min(p, 2048); };
+  /* v0.19 (modos de lado): luz de cena. Contorno claro no lado de onde vem a luz (testa o alfa do vizinho na direção
+     da luz) e tom ambiente multiplicado; sem luz definida o sprite sai igual ao de antes (amb 1, contorno 0) */
+  function luzGL(I, M){
+    const L = I && I.luz;
+    if (!L){ gl.uniform3f(prog.uAmb, 1, 1, 1); gl.uniform4f(prog.uLuz, 0, 0, 0, 0); gl.uniform2f(prog.uOff, 0, 0); gl.uniform1f(prog.uBanho, 0); return; }
+    const px = L.esp || SP2D_LUZ.esp, dx = L.dir[0] * (I.flip ? -1 : 1), dy = L.dir[1], n = Math.hypot(dx, dy) || 1;
+    gl.uniform3f(prog.uAmb, ...L.amb); gl.uniform4f(prog.uLuz, ...L.cor, L.forca); gl.uniform1f(prog.uBanho, L.banho != null ? L.banho : SP2D_LUZ.banho);
+    gl.uniform2f(prog.uOff, dx / n * px / (M.texW || 1024), dy / n * px / (M.texH || 1024));
+  }
   function criarTex(fonte){
-    const pot = n => { let p = 1; while (p < n) p *= 2; return Math.min(p, 2048); };
+    const pot = potLado;
     const w = pot(fonte.width), h = pot(fonte.height);
     let src = fonte;
     if (w !== fonte.width || h !== fonte.height){
@@ -428,12 +442,13 @@ const SP2D = (() => {
     let algum = false;
     for (const [nome, a] of camadas){
       const M = malha(I.def, nome); if (!M) continue;
-      if (!M.tex){ M.tex = criarTex(imgs[M.P.k]); }
+      if (!M.tex){ M.tex = criarTex(imgs[M.P.k]); M.texW = potLado(imgs[M.P.k].width); M.texH = potLado(imgs[M.P.k].height); }
       preencher(I, M, t, cw, ch);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, M.buf);
       gl.bindTexture(gl.TEXTURE_2D, M.tex);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform1f(prog.uA, a); gl.uniform1f(prog.uFlash, I.flash); gl.uniform3f(prog.uCor, 1, .93, .9);
+      luzGL(I, M);
       gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
       algum = true;
       if (M.brilho && a > .5) brilho(I, M, t, cw, a);
@@ -456,7 +471,7 @@ const SP2D = (() => {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, quad);      /* reaproveita o VBO: só os 4 primeiros vértices */
     gl.bindTexture(gl.TEXTURE_2D, glow);
     gl.blendFunc(gl.ONE, gl.ONE);
-    gl.uniform1f(prog.uA, forca); gl.uniform1f(prog.uFlash, 1); gl.uniform3f(prog.uCor, ...M.brilho.cor);
+    gl.uniform1f(prog.uA, forca); gl.uniform1f(prog.uFlash, 1); gl.uniform3f(prog.uCor, ...M.brilho.cor); luzGL(null);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   /* sem WebGL: desenha a pose inteira com as transformações globais */
@@ -527,7 +542,7 @@ const SP2D = (() => {
       iniciarGL(); estiloRosto();
       const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
         seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
-        pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, qv:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0};
+        pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, qv:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0, luz:o.luz || null};
       Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */
       const ctl = {
         acao(nome){
@@ -557,6 +572,8 @@ const SP2D = (() => {
         corpo(t){ return corpo(I, t == null ? performance.now() / 1000 : t); },
         virar(v){ I.flip = !!v; return ctl; },
         clarao(v){ I.flash = Math.max(I.flash, v); return ctl; },
+        luz(L){ I.luz = L || null; return ctl; },
+        luzAtual(){ return I.luz; },
         destruir(){ insts.delete(I); }
       };
       insts.add(I);
