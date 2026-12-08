@@ -1117,3 +1117,15 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - só incomuns não sobem do azul;
   - os 7 sons existem;
   - a cena não muda o estado do jogo.
+
+## 36. v0.22.1: Ascensão sem "placas" cinzentas e barreira de runas
+
+- **Colunas fantasmas:** o pórtico de cada portão ficava translúcido (25–60%) quando a câmera chegava perto e, colado na lente, virava uma placa cinza enorme na tela. Identificado com raio da câmera (`raio3d.ps1`): era a malha do pórtico a 5,7 m.
+  - Agora o pórtico some de vez perto da câmera:
+    - câmera alta (em pé): some entre 8 m e 1,5 m;
+    - câmera baixa (deitado): some entre 8,5 m e 7 m.
+- **Barreira da arena:** antes era uma parede cinza lisa (opacidade .13). Agora:
+  - tem textura própria desenhada em canvas (`a3dTexBarreira`): brilho na base, 70 riscos de luz e uma faixa de runas gregas, repetida 3× na volta;
+  - fica com opacidade alvo .9;
+  - some suavemente entre 7,5 m e 3 m da câmera (`onBeforeCompile` com a profundidade no fragmento), para nunca tampar a visão quando a câmera encosta nela.
+- **Conferência:** passeio acelerado pela Ascensão (`a3-tour.ps1`) deitado e em pé (412×915), sem erros.

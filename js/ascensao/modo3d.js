@@ -152,7 +152,15 @@ function a3dMontar(J, imgs){
       const borda = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .5, 3, s.z1 - s.z0 + .5), new T.MeshLambertMaterial({color:0x5c5462})); borda.position.set(0, s.y - 2.05, (s.z0 + s.z1) / 2); cena.add(borda);
       /* barreira de runas (aparece quando a arena fecha) */
       const bar = new T.Mesh(new T.CylinderGeometry(Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, 3.2, 48, 1, true),
-        new T.MeshBasicMaterial({color:0x66d6c2, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
+        new T.MeshBasicMaterial({color:0x66d6c2, map:a3dTexBarreira(T, J), transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
+      /* v0.22: o trecho da parede a menos de ~4 m da câmera some (não vira véu claro na frente de tudo) */
+      bar.material.onBeforeCompile = sh => {
+        sh.vertexShader = `varying float vProf;
+${sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  vProf = -mvPosition.z;`)}`;
+        sh.fragmentShader = `varying float vProf;
+${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+  gl_FragColor.a *= smoothstep(3.0, 7.5, vProf);`)}`; };
       bar.position.set(0, s.y + 1.4, (s.z0 + s.z1) / 2); cena.add(bar); s.barreira = bar;
     }
   }
@@ -294,6 +302,26 @@ function a3dNum(J, pos, txt, cls){
 function a3dAviso(html, ms = 1600, cls = ''){
   const a = $('a3Aviso'); if (!a) return; a.className = 'a3-aviso ' + cls; a.innerHTML = html; a.getAnimations().forEach(x => x.cancel());
   a.animate([{opacity:0, transform:'translate(-50%,-50%) scale(1.2)'}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.15}, {opacity:1, offset:.8}, {opacity:0}], {duration:ms, fill:'forwards'});
+}
+/* v0.22: desenho da barreira de runas — brilho forte no chão que some para cima, faixa de runas gregas e fios
+   de luz. Em mistura somada o preto não aparece: de dentro da arena, a parede perto da câmera vira só uma faixa
+   luminosa embaixo, e não mais uma placa cinzenta lisa cobrindo a tela. Uma textura só, para todas as arenas. */
+function a3dTexBarreira(T, J){
+  if (J.texBarreira) return J.texBarreira;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 256);
+  const v = g.createLinearGradient(0, 256, 0, 0); v.addColorStop(0, '#ffffff'); v.addColorStop(.12, '#8a8a8a'); v.addColorStop(.45, '#262626'); v.addColorStop(1, '#000000');
+  g.fillStyle = v; g.fillRect(0, 0, 1024, 256);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 70; i++){ const x = Math.random() * 1024, h = 60 + Math.random() * 170, w = 1 + Math.random() * 2.5;
+    const l = g.createLinearGradient(0, 256, 0, 256 - h); l.addColorStop(0, '#ffffff99'); l.addColorStop(1, '#ffffff00'); g.fillStyle = l; g.fillRect(x, 256 - h, w, h); }
+  g.font = '700 30px Cinzel, serif'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.shadowColor = '#ffffff'; g.shadowBlur = 12;
+  const txt = 'ΚΛΕΟΣ · ΜΑΝΤΕΙΟΝ · ΗΡΩΕΣ · ΑΘΑΝΑΤΟΙ · ΜΟΙΡΑ · ';
+  for (let x = 0; x < 1024; x += g.measureText(txt).width) g.fillText(txt, x, 214);
+  g.shadowBlur = 0; g.fillStyle = '#ffffffcc'; g.fillRect(0, 186, 1024, 2); g.fillRect(0, 240, 1024, 2);
+  const tx = J.texBarreira = new T.CanvasTexture(c); tx.wrapS = T.RepeatWrapping; tx.repeat.set(3, 1);
+  if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace;
+  return tx;
 }
 function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 
@@ -837,7 +865,7 @@ function a3dRoteiro(J){
   const H = J.h;
   if (!J.arenaFechada){
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
-    if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .13;
+    if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .9;   /* v0.22: com a textura de runas, a força vem do desenho */
       if (typeof a3dGrupoArena === 'function') a3dGrupoArena(J, s);   /* v0.21: quem ficou para trás entra junto */
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
       a3dDica(J, 'esquiva');
