@@ -762,4 +762,12 @@ Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratui
     - halo somado e fagulhas subindo;
     - as 4 luzes que seguem os braseiros mais próximos continuam.
   - Sem o arquivo, o jogo volta aos cartões.
-- **Testes:** teste novo dos adereços. Ele confere que as malhas têm altura, que há 4 chamas e 4 luzes por arena, que não sobrou cartão de coluna nem de braseiro e que o fogo tremula.
+- **Poses de fim de batalha (§07, `js/personagens/sprite2d.js`):**
+  - 38 pinturas novas (Astra, `-Referencia` = a pose parada de cada herói, revisadas uma a uma): **vitória** com a arma erguida e **derrota** de joelhos com a arma no chão, para os 19 heróis;
+  - com a pintura, `acao('vitoria')` e `acao('derrota')` trocam a pose. O salto da vitória continua, e a queda do corpo fica em 12% (a pintura já está de joelhos);
+  - sem a pintura, tudo funciona como na v0.17.1;
+  - `tam` por pose: Phaedra e Lykos são menores na pose parada (agachada/curvada), mas de pé na vitória e de joelhos na derrota têm a altura dos outros.
+- **Véu do Chloris (`tools/veu-sem-verde.py`):** o Astra pintava os véus finos "vendo" o fundo verde de recorte atrás do pano. Esse tom sálvia não é tirado pelo recorte, porque não está ligado à borda da figura. Os tons de amarelo-esverdeado a verde viram pano branco translúcido; o dourado não muda. Aplicado nas poses parada, ataque, vitória e derrota.
+- **Testes:**
+  - teste novo dos adereços: confere que as malhas têm altura, que há 4 chamas e 4 luzes por arena, que não sobrou cartão de coluna nem de braseiro e que o fogo tremula;
+  - o teste de derrota e vitória confere a troca para a pose pintada.

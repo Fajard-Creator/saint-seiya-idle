@@ -9,7 +9,7 @@
    - Tudo o que o cartão fazia continua: passo, respiração, preparação, bote, reação, atordoado, rugido, queda e cinzas.
    - Sem o modelo de um tipo (ou sem WebGL suficiente), o jogo usa o cartão pintado de antes.
    ========================================================= */
-const A3D_M3 = {balanco:.07, vira:12};   /* balanço do corpo (rad) e rapidez da virada — ajuste visual */
+const A3D_M3 = {balanco:.07, vira:12, tita:.6};   /* balanço do corpo (rad), rapidez da virada e luz própria do titã — ajuste visual */
 const m3Modelo = nome => typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS[nome] || null;
 const m3NomeDe = img => img ? String(img).split('/').pop() : '';
 function m3Geometria(J, nome){
@@ -25,7 +25,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}};
+  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -42,12 +42,13 @@ function materialMonstro(T, tex, caixa, bb){
   float fora = max(0.0, abs(sN.x - 0.5) - 0.16), asa = smoothstep(0.3, 0.55, sN.y);
   transformed.y += sin(uBate) * uVoo * 0.55 * hT * fora * asa;
   transformed.z -= cos(uBate) * uVoo * 0.3 * hT * fora * asa;`);
-    sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
   vec4 c = texture2D(tArte, vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y)));
   float costas = smoothstep(0.15, -0.55, normalize(vN0).z);
   vec3 cor = mix(vec3(0.1, 0.08, 0.07), c.rgb, smoothstep(0.12, 0.55, c.a));
-  diffuseColor.rgb *= sRGBToLinear(vec4(cor * (1.0 - 0.4 * costas), 1.0)).rgb;`);
+  diffuseColor.rgb *= sRGBToLinear(vec4(cor * (1.0 - 0.4 * costas), 1.0)).rgb;
+  totalEmissiveRadiance += diffuseColor.rgb * uAuto;`);
   };
   return m;
 }
@@ -90,6 +91,25 @@ function a3dCorpo3DRemover(J, e){
   if (!e.m3) return;
   J.cena.remove(e.m3.grp); [e.m3.m1, e.m3.m2].forEach(m => { if (m) m.material.dispose(); });   /* a forma é compartilhada pelo tipo */
   e.m3 = null;
+}
+/* v0.18.1: TITÃ acorrentado em 3D (cenário, js/ascensao/cenario3d.js). A forma foi gerada da própria pintura do titã; a
+   figura fica onde estava no cartão (mesmo centro, mesma altura da figura pintada, mesma direção) e recebe a pintura
+   projetada de frente. Devolve o grupo já no lugar, ou null sem a forma (aí fica o cartão). */
+function a3dTita3D(J, T, tex, img, card, WT, HT){
+  const g = m3Geometria(J, 'tita'); if (!g) return null;
+  const bb = g.userData.caixa, cx = m3Caixa(J, img), mat = materialMonstro(T, tex, cx, bb);
+  mat.userData.U.uAuto.value = A3D_M3.tita;   /* luz própria: de longe a pintura do titã lê como no cartão, mesmo do lado da sombra */
+  mat.transparent = true;   /* com a tela em pé ele se desfaz na névoa quando o Hades chega perto (opacidade) */
+  const m = new T.Mesh(g, mat); m.position.set(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2);
+  const grp = new T.Group(); grp.add(m);
+  const k = (cx[3] - cx[1]) * HT / (bb.max.y - bb.min.y);
+  grp.scale.setScalar(k); grp.rotation.copy(card.rotation); grp.renderOrder = 1;
+  /* a frente do corpo (não o meio) fica no plano da pintura: com o volume para trás, ele não avança sobre a escada nem cresce no quadro */
+  const recuo = -.85 * k * (bb.max.z - bb.min.z) / 2;
+  grp.position.copy(new T.Vector3(((cx[0] + cx[2]) / 2 - .5) * WT, (.5 - (cx[1] + cx[3]) / 2) * HT, recuo).applyMatrix4(card.matrixWorld));
+  grp.updateMatrixWorld(true);
+  grp.material = mat;   /* o cenário ajusta a opacidade em J.tita.material, como fazia no cartão */
+  return grp;
 }
 /* pré-aquecimento: decodifica as formas de todos os tipos e devolve um material para compilar o shader antes da luta */
 function a3dAquecer3D(J){

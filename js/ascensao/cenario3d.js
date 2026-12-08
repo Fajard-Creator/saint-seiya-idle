@@ -347,12 +347,20 @@ function a3dEntorno(J, T, imgs){
     const alvoZ = A3a ? A3a.z0 - (ret ? 22 : 10) : 38;   /* encara quem sobe em direção ao portão */
     const card = new T.Mesh(new T.PlaneGeometry(WT, HT), new T.MeshBasicMaterial({map:tx, transparent:true, alphaTest:.08, depthWrite:true, fog:true, toneMapped:false, color:0xd2c8d4}));
     card.position.set(cx, base + HT / 2, cz); card.rotation.y = Math.atan2(-cx, alvoZ - cz); card.renderOrder = 1;
-    cena.add(card); card.updateMatrixWorld(true); J.tita = card; J.titaPerto = ret;   /* em pé ele fica perto do caminho: some quando o Hades chega */
+    card.updateMatrixWorld(true); J.titaPerto = ret;   /* em pé ele fica perto do caminho: some quando o Hades chega */
     /* ponto da pintura (fração da largura/altura, a partir do canto de cima à esquerda) no mundo, um pouco à frente do cartão */
     const naPintura = (px, py, frente = .4) => new T.Vector3((px - .5) * WT, (.5 - py) * HT, frente).applyMatrix4(card.matrixWorld);
-    pulsos = [naPintura(.27, .336), naPintura(.67, .33)];
+    /* v0.18.1: TITÃ 3D — forma gerada pela IA local a partir desta mesma pintura (tools/gerar-monstros3d.ps1 -Pasta escadaria),
+       com a pintura projetada de frente: ganha volume, luz e perfil ao subir a escada. Mesmo lugar, tamanho e direção
+       do cartão; correntes e olhos saem da superfície de verdade (raio da frente até o corpo). Sem a forma, o cartão. */
+    const t3 = !J.sem3d && typeof a3dTita3D === 'function' ? a3dTita3D(J, T, tx, titaImg, card, WT, HT) : null;
+    const naFrente = (px, py, frente) => { if (!t3) return naPintura(px, py, frente);
+      const de = naPintura(px, py, 60), para = naPintura(px, py, -60), ray = new T.Raycaster(de, para.sub(de).normalize(), 0, 200), h = ray.intersectObject(t3, true)[0];
+      return h ? h.point.add(ray.ray.direction.clone().multiplyScalar(-frente)) : naPintura(px, py, frente); };
+    J.tita = t3 || card; cena.add(J.tita); if (t3){ card.geometry.dispose(); card.material.dispose(); }   /* a textura segue no titã 3D */
+    pulsos = [naFrente(.27, .336, .4), naFrente(.67, .33, .4)];
     const brasaOlho = new T.SpriteMaterial({map:a3dTexBrilho(T, [[0, 'rgba(255,170,80,1)'], [.3, 'rgba(255,90,25,.7)'], [1, 'rgba(200,40,10,0)']]), transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false});
-    const o = new T.Sprite(brasaOlho); o.position.copy(naPintura(.465, .132, .8)); o.scale.set(1.9, 1.9, 1); o.renderOrder = 5; cena.add(o); J.olhosTita = brasaOlho;   /* brasa pequena sobre o visor pintado */
+    const o = new T.Sprite(brasaOlho); o.position.copy(naFrente(.465, .132, .8)); o.scale.set(1.9, 1.9, 1); o.renderOrder = 5; cena.add(o); J.olhosTita = brasaOlho;   /* brasa pequena sobre o visor pintado */
   } else {
     const tit = {x:A3a ? A3a.meia + 11.5 : 19.5, z:A3a ? A3a.z1 - 1 : 62, rot:-.32};
     tit.y = (A3a ? A3a.y : 9) + 2.2 - 48;

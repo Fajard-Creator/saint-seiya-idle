@@ -739,11 +739,13 @@
     const sp = SP2D.montar(cv, 'hades');
     try {
       ok(sp && sp.mov.golpe.lunge === movDe('hades').golpe.lunge, 'perfil não aplicado ao sprite');
-      sp.acao('derrota'); ok(sp.estado.caido, 'não caiu');
-      sp.acao('impacto'); eq(sp.pose, 'idle', 'caído atacou'); ok(sp.estado.caido);
+      /* v0.18.1: com a pintura de joelhos / arma erguida, a pose troca; sem ela, fica a parada com a reação do corpo */
+      const pint = n => ASSETS_IMG['hades2d/' + n] && sprite2dPose(SPRITES_2D.hades, n) ? n : 'idle';
+      sp.acao('derrota'); ok(sp.estado.caido, 'não caiu'); eq(sp.pose, pint('derrota'), 'pose da derrota');
+      sp.acao('impacto'); eq(sp.pose, pint('derrota'), 'caído atacou'); ok(sp.estado.caido);
       sp.acao('vitoria'); ok(!sp.estado.vitoria, 'caído comemorou');
-      sp.acao('reviver'); ok(!sp.estado.caido, 'não reviveu');
-      sp.acao('vitoria'); ok(sp.estado.vitoria);
+      sp.acao('reviver'); ok(!sp.estado.caido, 'não reviveu'); eq(sp.pose, 'idle', 'reviveu sem voltar à parada');
+      sp.acao('vitoria'); ok(sp.estado.vitoria); eq(sp.pose, pint('vitoria'), 'pose da vitória');
       const B = sp.corpo(); ['ox', 'oy', 'rot', 'sx', 'sy'].forEach(k => ok(Number.isFinite(B[k]), 'corpo inválido: ' + k));
       sp.acao('preparo'); ok(!sp.estado.vitoria, 'vitória não termina ao voltar a lutar');
     } finally { sp && sp.destruir(); cv.remove(); }
@@ -1256,6 +1258,12 @@
       for (let i = 0; i < 12; i++){ J.tempo += .07; a3dChamasPasso(J, .07); alturas.add(c.a.scale.y.toFixed(3));
         ok(isFinite(c.a.scale.x) && c.b.scale.x < 0 && c.a.material.opacity >= 0 && c.a.material.opacity <= 1, 'chama inválida'); }
       ok(alturas.size > 6, 'o fogo não tremula');
+      /* titã acorrentado: com a forma gerada ele é 3D (mesmo lugar e altura do cartão); sem ela, o cartão */
+      if (typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS.tita){
+        ok(J.tita && J.tita.isGroup, 'titã não virou 3D'); const bt = new THREE.Box3().setFromObject(J.tita);
+        ok(bt.max.y - bt.min.y > 40 && bt.max.y - bt.min.y < 70, 'altura do titã 3D: ' + (bt.max.y - bt.min.y).toFixed(1));
+        ok(isFinite(bt.min.x) && Math.abs((bt.min.z + bt.max.z) / 2 - J.tita.position.z) < 20, 'titã fora do lugar');
+      } else ok(J.tita && J.tita.isMesh, 'sem titã');
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {
