@@ -18278,6 +18278,9 @@ function a3dEntorno(J, T, imgs){
       /* em pé, o titã fica a poucos metros da escada: de perto vira um bloco chapado, então se desfaz na névoa */
       const tv = J.titaPerto && H ? a3dSuave(13, 30, J.tita.position.z - H.z) : 1;
       if (J.titaPerto && J.tita){ J.tita.material.opacity = tv; J.tita.visible = tv > .02; }
+      /* v0.18.2: o titã 3D respira (mesmo shader dos monstros: o peito abre e fecha), lento como um gigante */
+      const UT = J.tita && J.tita.material && J.tita.material.userData && J.tita.material.userData.U;
+      if (UT && UT.uResp && typeof A3D_M3 === 'object'){ UT.uT.value = t * A3D_M3.titaRitmo; UT.uResp.value = A3D_M3.titaResp; }
       if (J.olhosTita) J.olhosTita.opacity = (.75 + Math.sin(t * 1.7) * .2) * tv;
       if (J.fogosLonge) J.fogosLonge.material.size = 1.5 + Math.sin(t * 8) * .12 + Math.random() * .1;
       if (!H) return;
@@ -18626,7 +18629,6 @@ function a3dBraseiros(J, T, lista, imgFogo){
   /* junta um braseiro por posição, por trecho */
   const matB = new T.MeshPhongMaterial({vertexColors:true, shininess:48, specular:0x8a6236, side:T.DoubleSide}), matC = new T.MeshBasicMaterial({vertexColors:true});
   const tex = a3dTexFogo(T, imgFogo), brilho = a3dTexBrilho(T, [[0, 'rgba(255,170,70,1)'], [.4, 'rgba(255,90,30,.45)'], [1, 'rgba(120,20,10,0)']]);
-  const matFag = new T.SpriteMaterial({map:brilho, color:0xffb060, transparent:true, depthWrite:false, blending:T.AdditiveBlending});
   J.chamas = []; J.braseiros3d = []; J.brasas3d = [];
   const porTrecho = new Map(); lista.forEach(b => { const l = porTrecho.get(b.s) || []; l.push(b); porTrecho.set(b.s, l); });
   porTrecho.forEach(bs => {
@@ -18639,14 +18641,8 @@ function a3dBraseiros(J, T, lista, imgFogo){
       nor.set(um.attributes.normal.array, k * n * 3); col.set(um.attributes.color.array, k * n * 3);
       for (let i = 0; i < dI.length; i++){ const vi = dI[i], o = (k * dI.length + i) * 3, c = vi === 0 ? quente : frio;
         cp[o] = b.x + dP.getX(vi); cp[o + 1] = b.y + dP.getY(vi); cp[o + 2] = b.z + dP.getZ(vi); cc[o] = c.r; cc[o + 1] = c.g; cc[o + 2] = c.b; }
-      /* fogo: duas camadas da pintura (uma espelhada) que se revezam, e o halo */
-      if (tex){ const mk = () => { const s = new T.Sprite(new T.SpriteMaterial({map:tex, transparent:true, depthWrite:false, side:T.DoubleSide})); s.center.set(.5, .06); s.position.set(b.x, b.y + 1.0, b.z); J.cena.add(s); return s; };
-        const ch = {a:mk(), b:mk(), fase:k * 1.9 + b.z * .37}; ch.b.material.opacity = .5;
-        const h = new T.Sprite(new T.SpriteMaterial({map:brilho, transparent:true, depthWrite:false, blending:T.AdditiveBlending, opacity:.4})); h.position.set(b.x, b.y + 1.25, b.z); h.scale.set(1.7, 1.7, 1); J.cena.add(h); ch.halo = h;
-        /* fagulhas: sobem do fogo, balançam e somem encolhendo (um material só para todas) */
-        ch.fag = [0, 1, 2].map(i => { const f = new T.Sprite(matFag); f.position.set(b.x, b.y + 1.1, b.z); f.scale.set(.001, .001, 1); J.cena.add(f); return f; });
-        ch.base = new T.Vector3(b.x, b.y, b.z);
-        J.chamas.push(ch); }
+      /* fogo: duas camadas da pintura (uma espelhada) que se revezam, o halo e três fagulhas — desenhados juntos (a3dFogoJunto) */
+      if (tex) J.chamas.push({base:new T.Vector3(b.x, b.y, b.z), fase:k * 1.9 + b.z * .37});
     });
     a3dLinear(cc);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
@@ -18655,26 +18651,71 @@ function a3dBraseiros(J, T, lista, imgFogo){
     const mc = new T.Mesh(gc, matC); J.cena.add(mc); J.brasas3d.push(mc);
   });
   um.dispose(); disco.dispose();
+  if (tex && J.chamas.length) a3dFogoJunto(J, T, tex, brilho);
   a3dChamasPasso(J, 0);
 }
-/* chamas tremulando: altura e largura pulsam, as duas camadas trocam de peso (o fogo "muda de forma") */
-function a3dChamasPasso(J, dt){
-  if (!J.chamas || !J.chamas.length) return;
-  const t = J.tempo || 0, A = A3D_ADERECO, cam = J.cam && J.cam.position;
-  for (const c of J.chamas){
-    /* v0.18.2: cada sprite é uma chamada de desenho — longe (a névoa já apagou) eles não são desenhados */
-    if (cam){ const d = c.a.position.z - cam.z, perto = d > -A3D_LONGE.atras && d < A3D_LONGE.chama, fag = d > -6 && d < A3D_LONGE.fagulha;
-      c.a.visible = c.b.visible = c.halo.visible = perto; if (c.fag) c.fag.forEach(f => { f.visible = fag; }); }
-    if (cam && Math.abs(c.a.position.z - cam.z) > 60) continue;
-    const f = c.fase, alto = 1 + .1 * Math.sin(t * 8.3 + f) + .06 * Math.sin(t * 13.1 + f * 2.3), larg = 1 - .05 * Math.sin(t * 8.3 + f) + .03 * Math.sin(t * 5.2 + f);
-    const p = .5 + .5 * Math.sin(t * 2.7 + f);
-    c.a.scale.set(A.fogoLarg * larg, A.fogoAlt * alto, 1); c.b.scale.set(-A.fogoLarg * (2 - larg) * .96, A.fogoAlt * (2 - alto) * .98, 1);
-    c.a.material.opacity = .45 + .55 * p; c.b.material.opacity = .45 + .55 * (1 - p);
-    c.halo.material.opacity = .3 + .1 * Math.sin(t * 7 + f) + .05 * Math.sin(t * 17 + f);
-    if (c.fag) c.fag.forEach((s, i) => { const u = (t * .55 + f * .13 + i / 3) % 1;
-      s.position.set(c.base.x + Math.sin(t * 2.3 + i * 2.1 + f) * .16 * u, c.base.y + 1.15 + u * 1.5, c.base.z + Math.cos(t * 1.7 + i + f) * .1 * u);
-      const k = .085 * (1 - u) * (u < .08 ? u / .08 : 1); s.scale.set(k, k, 1); });
+/* v0.18.2 (PDF §13): antes, cada chama eram 6 sprites (2 camadas, halo e 3 fagulhas) e cada sprite uma chamada de
+   desenho. Agora o fogo de TODOS os braseiros são duas malhas — camadas (mistura normal) e brilho (halo + fagulhas,
+   aditiva) — com quadros que viram para a câmera no shader. A tremulação, a subida das fagulhas e o corte por distância
+   (A3D_LONGE) são as mesmas contas de antes, feitas na placa a partir do tempo. */
+const A3D_FOGO_VS = `attribute vec2 aCanto;
+attribute vec3 aInfo;
+uniform float uT, uCam, uAtras, uChama, uFagulha;
+uniform vec2 uFogo;
+varying float vOp;
+varying vec3 vTinta;
+`;
+const A3D_FOGO_PROJ = `
+  float f = aInfo.x, tipo = aInfo.y, idx = aInfo.z, d = position.z - uCam;
+  float perto = step(-uAtras, d) * step(d, uChama);
+  vec3 c = position; vec2 tam = vec2(0.0), ancora = vec2(.5); vOp = 1.0; vTinta = vec3(1.0);
+  if (tipo < 1.5){                                   /* camadas do fogo: altura e largura pulsam, as duas trocam de peso */
+    float alto = 1.0 + .1 * sin(uT * 8.3 + f) + .06 * sin(uT * 13.1 + f * 2.3);
+    float larg = 1.0 - .05 * sin(uT * 8.3 + f) + .03 * sin(uT * 5.2 + f);
+    float p = .5 + .5 * sin(uT * 2.7 + f);
+    if (tipo < .5){ tam = vec2(uFogo.x * larg, uFogo.y * alto); vOp = .45 + .55 * p; }
+    else { tam = vec2(uFogo.x * (2.0 - larg) * .96, uFogo.y * (2.0 - alto) * .98); vOp = .45 + .55 * (1.0 - p); }
+    c.y += 1.0; ancora = vec2(.5, .06); tam *= perto;
+  } else if (tipo < 2.5){                            /* halo */
+    c.y += 1.25; tam = vec2(1.7) * perto; vOp = .3 + .1 * sin(uT * 7.0 + f) + .05 * sin(uT * 17.0 + f);
+  } else {                                           /* fagulha: sobe, balança e some encolhendo */
+    float u = fract(uT * .55 + f * .13 + idx / 3.0);
+    c += vec3(sin(uT * 2.3 + idx * 2.1 + f) * .16 * u, 1.15 + u * 1.5, cos(uT * 1.7 + idx + f) * .1 * u);
+    float k = .085 * (1.0 - u) * (u < .08 ? u / .08 : 1.0);
+    tam = vec2(k) * step(-6.0, d) * step(d, uFagulha); vTinta = vec3(1.0, .69, .376);
   }
+  vec4 mvPosition = modelViewMatrix * vec4(c, 1.0);
+  mvPosition.xy += (aCanto - ancora) * tam;
+  gl_Position = projectionMatrix * mvPosition;
+`;
+function a3dFogoJunto(J, T, tex, brilho){
+  const A = A3D_ADERECO, L = A3D_LONGE;
+  const U = {uT:{value:0}, uCam:{value:0}, uFogo:{value:new T.Vector2(A.fogoLarg, A.fogoAlt)}, uAtras:{value:L.atras}, uChama:{value:L.chama}, uFagulha:{value:L.fagulha}};
+  const malha = (quads, mat) => {   /* quads: [chama, tipo (0/1 camadas, 2 halo, 3 fagulha), índice, espelhada] */
+    const q = quads.length, pos = new Float32Array(q * 12), canto = new Float32Array(q * 8), uv = new Float32Array(q * 8), info = new Float32Array(q * 12), ind = [];
+    quads.forEach(([c, tipo, i, esp], k) => {
+      [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([cx, cy], v) => { const o = k * 4 + v;
+        pos.set([c.base.x, c.base.y, c.base.z], o * 3); canto.set([cx, cy], o * 2); uv.set([esp ? 1 - cx : cx, cy], o * 2); info.set([c.fase, tipo, i], o * 3); });
+      ind.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    g.setAttribute('aCanto', new T.BufferAttribute(canto, 2)); g.setAttribute('aInfo', new T.BufferAttribute(info, 3)); g.setIndex(ind);
+    mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = A3D_FOGO_VS + sh.vertexShader.replace('#include <project_vertex>', A3D_FOGO_PROJ);
+      sh.fragmentShader = `varying float vOp;
+varying vec3 vTinta;
+` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  diffuseColor.rgb *= vTinta; diffuseColor.a *= vOp;`); };
+    const m = new T.Mesh(g, mat); m.frustumCulled = false; J.cena.add(m); return m; };
+  const camadas = [], luz = [];
+  J.chamas.forEach(c => { camadas.push([c, 0, 0, false], [c, 1, 0, true]); luz.push([c, 2, 0, false], [c, 3, 0, false], [c, 3, 1, false], [c, 3, 2, false]); });
+  J.fogo3d = {U,
+    camadas:malha(camadas, new T.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, side:T.DoubleSide})),
+    brilho:malha(luz, new T.MeshBasicMaterial({map:brilho, transparent:true, depthWrite:false, side:T.DoubleSide, blending:T.AdditiveBlending}))};
+}
+/* chamas tremulando (as contas estão no shader, A3D_FOGO_PROJ): aqui só o tempo e a câmera */
+function a3dChamasPasso(J, dt){
+  const F = J.fogo3d; if (!F) return;
+  F.U.uT.value = J.tempo || 0; if (J.cam) F.U.uCam.value = J.cam.position.z;
 }
 
 /* ---- v0.18.2 (PDF §13: LOD e controle de efeitos) ----
@@ -19022,7 +19063,8 @@ const MODELOS_MONSTROS = {
    ========================================================= */
 const A3D_M3 = {balanco:.07, vira:12, tita:.6,   /* balanço do corpo (rad), rapidez da virada e luz própria do titã — ajuste visual */
   pano:{sacerdote:1, minotauro:.55},             /* v0.18.2: quanto o pano de baixo (manto, saia) ondula, por tipo */
-  resp:.025};                                    /* v0.18.2: respiração (o peito abre 2,5%) */
+  resp:.025,                                     /* v0.18.2: respiração (o peito abre 2,5%) */
+  titaResp:.035, titaRitmo:.4};                  /* v0.18.2: o titã acorrentado respira fundo e devagar (um ciclo a cada ~7 s) */
 const m3Modelo = nome => typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS[nome] || null;
 const m3NomeDe = img => img ? String(img).split('/').pop() : '';
 function m3Geometria(J, nome){

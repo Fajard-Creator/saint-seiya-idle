@@ -793,6 +793,7 @@ Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratui
 - **Respiração dos monstros 3D:** o peito de todos os monstros 3D abre e fecha 2,5% (`A3D_M3.resp`), cada um numa fase (pela posição), para o corpo não parecer estátua quando parado. Morto, para.
 - **Testes:** o teste dos portões confere que os muros têm cantaria (número de vértices da malha), e o dos monstros 3D confere que o manto do sacerdote ondula e o esqueleto não.
 
+- **Titã que respira (v0.18.2):** o titã acorrentado 3D usa o mesmo shader dos monstros. Por isso basta alimentar a respiração a cada quadro (`A3D_M3.titaResp` e `titaRitmo`): o peito abre 3,5% e fecha num ciclo de ~7 s, lento como um gigante.
 - **Estandartes ao vento (v0.18.2):** cada muro dos portões de saída ganhou um estandarte de desenho original: pano vinho com grega dourada, o bidente do Submundo num medalhão e a ponta em rabo de andorinha. A textura é desenhada em canvas, com trama de ruído fixo. Ele pende de uma haste de bronze sob a cornija, presa por dois suportes que entram na malha de pedra (sem chamada de desenho a mais). Todos os estandartes são uma malha só, e o vento é feito no shader (`A3D_ESTANDARTE`): o pano fica preso no alto e solto embaixo, balança com rajadas, e uma luz corre pelas dobras. Ele fica a 0,62 m do muro e a onda máxima é de 0,16 m, então nunca entra na pedra.
 
 ## 26. v0.18.2: padrões de celular (PDF §03), auditados tela a tela
@@ -860,9 +861,10 @@ O §13 pede para medir FPS, memória e tempo de carregamento e **definir metas d
     - o espelho do cartão de um monstro que tem forma 3D não sobe mais para a placa, porque o cartão dele fica escondido.
 
     Resultado: a 1ª abertura ficou em 2,5–2,8 s (era 3,4 s) e a subida das texturas caiu de 0,48 para 0,36 s;
+  - **fogo junto em duas malhas:** antes, cada braseiro tinha 6 sprites (2 camadas, halo e 3 fagulhas), e cada um era uma chamada de desenho. Agora o fogo de todos os braseiros são duas malhas: as camadas (mistura normal) e o brilho (halo e fagulhas, aditiva). Os quadros viram para a câmera no shader (`A3D_FOGO_PROJ`), com as mesmas contas de antes para a tremulação, a subida das fagulhas e o corte por distância, feitas a partir do tempo. A camada espelhada agora é espelhada de verdade, pela coordenada da textura (no three r128, a escala negativa de um sprite não espelha);
   - **resolução dinâmica na Ascensão 3D:** é o mesmo mecanismo do Percurso e do visualizador (`criarResolucaoDinamica`). Se a média dos quadros fica abaixo do alvo, a resolução interna baixa aos poucos; quando sobra folga, ela volta. Nesta tela, o alvo é no máximo 60 FPS (`alvoMax`). Assim, numa tela de 144 Hz a imagem não embaça para tentar chegar a 144 quando o custo é de objetos. A resolução não desce abaixo de 0,75 pixel por ponto da tela (`prMin`) e não sobe acima da resolução de partida (`prMax`). É no celular, com tela 2× ou 3× e placa fraca, que isso mais ajuda.
 - **Depois (3 medições; a cena varia com o ponto da subida em que o AUTO está):**
-  - **chamadas de desenho:** 189–232 no PC e 213–219 no celular;
+  - **chamadas de desenho:** 189–232 no PC e 213–219 no celular; com o fogo junto, 168–212 no PC e 171–197 no celular;
   - **triângulos:** 175–234 mil, conforme os monstros em tela;
   - **FPS no AUTO:** 121–126 no PC e 99–157 no celular;
   - **quadro p95:** 12–18 ms;
@@ -876,7 +878,7 @@ O §13 pede para medir FPS, memória e tempo de carregamento e **definir metas d
   |---|---|---|
   | quadro p95 na Ascensão 3D (PC de referência) | ≤ 16,7 ms (60 FPS garantidos) | quase: 12–18 ms |
   | quadro p99 | ≤ 33 ms (nenhum engasgo de 2 quadros) | cumprida: 15–29 ms |
-  | chamadas de desenho | ≤ 200 | ainda não: 189–232 |
+  | chamadas de desenho | ≤ 200 | quase: 168–212 |
   | triângulos no quadro | ≤ 200 mil | ainda não: 175–234 mil |
   | montar a Ascensão 3D (1ª abertura) | ≤ 3 s | cumprida: 2,5–2,8 s (2ª abertura ~0,9 s) |
   | memória JS | ≤ 120 MB | cumprida: 51–69 MB |
@@ -884,10 +886,9 @@ O §13 pede para medir FPS, memória e tempo de carregamento e **definir metas d
   | celular de verdade | ≥ 50 FPS na subida, com a resolução dinâmica | medir no aparelho (Configurações → medidor de FPS) |
 
 - **Próximos passos:**
-  - juntar as chamas de um braseiro num só objeto;
   - LOD dos monstros 3D longe da câmera.
 - **Teste:** "Ascensão 3D v0.18.2 (§13)…" verifica que:
-  - a chama perto aparece e a longe some com as fagulhas;
+  - o fogo de todos os braseiros está em 2 malhas, sem sprites sobrando, e segue o tempo e a câmera;
   - o braseiro atrás da câmera some e volta;
   - quadros lentos baixam a resolução até o piso, e o desenho segue;
   - a 100 FPS numa tela de 144 Hz, a resolução não baixa;

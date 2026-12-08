@@ -11,7 +11,8 @@
    ========================================================= */
 const A3D_M3 = {balanco:.07, vira:12, tita:.6,   /* balanço do corpo (rad), rapidez da virada e luz própria do titã — ajuste visual */
   pano:{sacerdote:1, minotauro:.55},             /* v0.18.2: quanto o pano de baixo (manto, saia) ondula, por tipo */
-  resp:.025};                                    /* v0.18.2: respiração (o peito abre 2,5%) */
+  resp:.025,                                     /* v0.18.2: respiração (o peito abre 2,5%) */
+  titaResp:.035, titaRitmo:.4};                  /* v0.18.2: o titã acorrentado respira fundo e devagar (um ciclo a cada ~7 s) */
 const m3Modelo = nome => typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS[nome] || null;
 const m3NomeDe = img => img ? String(img).split('/').pop() : '';
 function m3Geometria(J, nome){

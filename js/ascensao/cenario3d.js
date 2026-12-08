@@ -471,6 +471,9 @@ function a3dEntorno(J, T, imgs){
       /* em pé, o titã fica a poucos metros da escada: de perto vira um bloco chapado, então se desfaz na névoa */
       const tv = J.titaPerto && H ? a3dSuave(13, 30, J.tita.position.z - H.z) : 1;
       if (J.titaPerto && J.tita){ J.tita.material.opacity = tv; J.tita.visible = tv > .02; }
+      /* v0.18.2: o titã 3D respira (mesmo shader dos monstros: o peito abre e fecha), lento como um gigante */
+      const UT = J.tita && J.tita.material && J.tita.material.userData && J.tita.material.userData.U;
+      if (UT && UT.uResp && typeof A3D_M3 === 'object'){ UT.uT.value = t * A3D_M3.titaRitmo; UT.uResp.value = A3D_M3.titaResp; }
       if (J.olhosTita) J.olhosTita.opacity = (.75 + Math.sin(t * 1.7) * .2) * tv;
       if (J.fogosLonge) J.fogosLonge.material.size = 1.5 + Math.sin(t * 8) * .12 + Math.random() * .1;
       if (!H) return;

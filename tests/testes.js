@@ -1265,15 +1265,20 @@
       /* nenhum cartão de coluna ou braseiro sobrou na cena */
       const cartoes = []; J.cena.traverse(o => { if (o.isSprite && o.material.map && [J.imgs['escadaria/coluna'], J.imgs['escadaria/braseiro']].includes(o.material.map.image)) cartoes.push(o); });
       eq(cartoes.length, 0, 'cartões de coluna/braseiro na cena');
-      const c = J.chamas[0], alturas = new Set(); J.cam.position.z = c.a.position.z - 8;   /* só tremulam as chamas perto da câmera */
-      for (let i = 0; i < 12; i++){ J.tempo += .07; a3dChamasPasso(J, .07); alturas.add(c.a.scale.y.toFixed(3));
-        ok(isFinite(c.a.scale.x) && c.b.scale.x < 0 && c.a.material.opacity >= 0 && c.a.material.opacity <= 1, 'chama inválida'); }
-      ok(alturas.size > 6, 'o fogo não tremula');
+      /* v0.18.2: o fogo de todos os braseiros são duas malhas (camadas + brilho), animadas no shader pelo tempo */
+      const F = J.fogo3d; ok(F && F.camadas.isMesh && F.brilho.isMesh, 'fogo não juntado');
+      eq(F.camadas.geometry.index.count, J.chamas.length * 2 * 6, 'camadas do fogo (2 por braseiro)'); eq(F.brilho.geometry.index.count, J.chamas.length * 4 * 6, 'halo + 3 fagulhas por braseiro');
+      const tempos = new Set(); for (let i = 0; i < 12; i++){ J.tempo += .07; a3dChamasPasso(J, .07); tempos.add(F.U.uT.value.toFixed(3)); }
+      ok(tempos.size === 12 && Math.abs(F.U.uT.value - J.tempo) < 1e-9, 'o fogo não tremula (tempo parado no shader)');
+      let sprites = 0; J.cena.traverse(o => { if (o.isSprite && o.material.map === F.camadas.material.map) sprites++; }); eq(sprites, 0, 'sprites de chama sobrando');
       /* titã acorrentado: com a forma gerada ele é 3D (mesmo lugar e altura do cartão); sem ela, o cartão */
       if (typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS.tita){
         ok(J.tita && J.tita.isGroup, 'titã não virou 3D'); const bt = new THREE.Box3().setFromObject(J.tita);
         ok(bt.max.y - bt.min.y > 40 && bt.max.y - bt.min.y < 70, 'altura do titã 3D: ' + (bt.max.y - bt.min.y).toFixed(1));
         ok(isFinite(bt.min.x) && Math.abs((bt.min.z + bt.max.z) / 2 - J.tita.position.z) < 20, 'titã fora do lugar');
+        /* v0.18.2: ele respira (o peito abre e fecha devagar, no shader dos monstros) */
+        const UT = J.tita.material.userData.U, t0 = UT.uT.value; J.entorno.atualizar(.5);
+        ok(UT.uResp.value === A3D_M3.titaResp && UT.uT.value > t0, 'o titã não respira');
       } else ok(J.tita && J.tita.isMesh, 'sem titã');
     } finally { sairAscensao3D(true); fresh(); }
   });
@@ -1282,11 +1287,11 @@
     try {
       await iniciarAscensao3D(1);
       const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
-      /* chamas (cada sprite é uma chamada de desenho): perto aparecem, longe somem com as fagulhas */
-      const c = J.chamas[J.chamas.length - 1], zc = c.a.position.z;
-      J.cam.position.z = zc - 8; a3dChamasPasso(J, .02); ok(c.a.visible && c.b.visible && c.halo.visible, 'chama perto escondida');
-      J.cam.position.z = zc - A3D_LONGE.chama - 5; a3dChamasPasso(J, .02); ok(!c.a.visible && !c.b.visible && !c.halo.visible, 'chama longe ainda desenhada');
-      if (c.fag) ok(c.fag.every(f => !f.visible), 'fagulhas longe ainda desenhadas');
+      /* chamas: todas em 2 chamadas de desenho; o corte por distância é feito no shader com a câmera e os limites */
+      const F = J.fogo3d, c = J.chamas[J.chamas.length - 1];
+      J.cam.position.z = c.base.z - 8; a3dChamasPasso(J, .02); eq(F.U.uCam.value, J.cam.position.z, 'o fogo não segue a câmera');
+      ok(F.U.uChama.value === A3D_LONGE.chama && F.U.uFagulha.value === A3D_LONGE.fagulha && F.U.uAtras.value === A3D_LONGE.atras, 'limites de distância do fogo');
+      const info = J.r.info.render; J.r.render(J.cena, J.cam); ok(J.r.info.programs.length > 0 && info.calls > 0, 'cena não desenhou');
       /* peças grandes: o que fica atrás da câmera some e volta quando ela retorna */
       const b = J.braseiros3d[0]; b.updateMatrixWorld(true); const zb = new THREE.Box3().setFromObject(b).max.z;
       J.cam.position.z = zb + A3D_LONGE.atras + 10; a3dLonge(J); ok(!b.visible && b.userData.longe, 'braseiro atrás da câmera ainda desenhado');
