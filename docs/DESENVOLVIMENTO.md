@@ -893,3 +893,36 @@ O §13 pede para medir FPS, memória e tempo de carregamento e **definir metas d
   - quadros lentos baixam a resolução até o piso, e o desenho segue;
   - a 100 FPS numa tela de 144 Hz, a resolução não baixa;
   - os efeitos tingidos já estão prontos antes de abrir a Ascensão.
+
+## 28. v0.18.2: a expedição 3D antiga saiu; o modo 3D se chama "Ascensão"
+
+- **Expedição 3D (Percurso 3D, protótipo de teste de 01/12) removida a pedido:** bonecos e cenário feitos em código, que ficaram amadores perto do resto. Saíram:
+  - o botão "Protótipo 3D antigo" da tela da Escadaria do Olimpo;
+  - o link "Jogar no Percurso 3D (protótipo)" da página do herói;
+  - a tela `#s-solo` do `index.html`;
+  - os scripts `js/percurso/menu.js` e `js/percurso/motor.js`.
+
+  O que outros modos usavam foi para `js/core/carregar-3d.js`: o carregador do Three.js (`loadThree`) e a XP dos modos de ação (`soloXpNeed`). A tela "percurso" agora é só a Escadaria do Olimpo, com a Ascensão no mesmo lugar. O executor de testes passou a esperar `depoisDaAbertura` (do `main.js`, o último script) em vez de `startSolo`. Os CSS antigos (`55-percurso-menu.css` e `60-percurso-3d.css`) ficaram: as regras da tela removida não têm mais efeito, e outras (subida de nível, kit) ainda servem à Escadaria.
+- **Nome:** o modo 3D passou a se chamar só "Ascensão" (botão da Escadaria, menu, página do herói e eventos), porque outros heróis vão jogá-lo. Hoje ainda só o Hades joga; Perseu, Hércules e Panaceia vêm depois.
+
+## 29. v0.19: Perseu, Hércules e Panaceia
+
+Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolhida foi Panaceia). Arte original pintada pelo GPT-6.2-Astra no mesmo estilo dos outros: 5 poses cada (parado, ataque, corrida, vitória, derrota), recortadas na escala 0,47.
+
+| Herói | Classe | Elemento | Especial | Armadura exclusiva |
+|---|---|---|---|---|
+| Perseu | Guerreiro | Metal | Mirror of the Gorgon | Panóplia do Escudo Espelhado |
+| Hércules | Tanque | Fogo | Wrath of the Twelve Labors | Pele do Leão de Nemeia |
+| Panaceia | Curandeira | Luz | Elixir of All Cures | Vestes do Remédio Universal |
+
+- **Cadastro completo:** elenco (`js/data/catalogo.js`), armadura (`js/config/atividades.js`), som próprio de arma e assinatura (`js/core/som.js`), biografia curta e expandida em PT e EN (`js/data/biografias.js` + `js/data/i18n-en.js`), rosto dos retratos, conjuração da Panaceia e assinatura de movimento (`js/personagens/sprite2d.js`).
+- **Movimento:**
+  - Perseu é leve: as sandálias aladas quase o tiram do chão.
+  - Hércules pisa pesado e golpeia com o corpo todo.
+  - Panaceia flutua serena e se ergue ao curar.
+- **Âncoras à mão:** o quadril da corrida e do ataque de Perseu e Hércules, e da corrida da Panaceia, foi marcado à mão. O automático caía no pé da frente ou na clava.
+- **Obtenção (pendente de aprovação):** como os deuses, ficam FORA dos banners e jogam como "prévia" na Escadaria (`ESC.previas`). Raridade Mítico, atributos e forma de obtenção são provisórios.
+- **Ainda falta:**
+  - jogáveis na Ascensão 3D (precisa de modelo 3D: Tripo grátis com a chave do usuário, ou Hunyuan3D/TripoSG local);
+  - retratos vivos (Wan 2.2 local).
+- **Teste novo:** "Heróis v0.19" confere arte nas 5 poses, rosto, armadura, som, biografia, fora dos banners e prévia na Escadaria (148/148).

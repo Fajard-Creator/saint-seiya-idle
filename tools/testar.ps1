@@ -13,7 +13,7 @@ $url = 'file:///' + ((Join-Path $root 'index.html') -replace '\\', '/') + '?semA
 $falhou = $false
 try {
   Start-Cdp $url '1280,720'
-  if (-not (Wait-Js "typeof startSolo === 'function' && typeof S === 'object' && !!S" 40000)){ throw 'A página não terminou de carregar.' }
+  if (-not (Wait-Js "typeof depoisDaAbertura === 'function' && typeof S === 'object' && !!S" 40000)){ throw 'A página não terminou de carregar.' }
   $boot = Js "JSON.stringify(__erros)"
   Js ([IO.File]::ReadAllText((Join-Path $root 'tests\testes.js'), $enc)) | Out-Null
   $res = (Js "runTests().then(r => JSON.stringify(r))") | ConvertFrom-Json

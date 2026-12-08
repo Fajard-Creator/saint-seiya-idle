@@ -45,7 +45,7 @@ function a3dStatsHades(){
 function abrirAscensao3D(){
   const E = a3dEstado(), H = a3dStatsHades(), prox = Math.min(12, E.max + 1);
   const n = A3 && A3.nivelSel || prox;
-  modal(`<div class="a3-menu"><small class="kicker">Ascensão 3D · só o Hades · primeira versão jogável</small><h3 class="serif">Subir ao Templo ${n}</h3>
+  modal(`<div class="a3-menu"><small class="kicker">Ascensão</small><h3 class="serif">Subir ao Templo ${n}</h3>
     <p>Escadarias com monstros, patamares que se fecham até a onda acabar, o <b>Minotauro</b> no caminho e a <b>Quimera</b> esperando no templo, em 3 fases.</p>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(E.estrelas[k]) + '</i>' : ''}</button>`).join('')}</div>
     <p class="note">Poder recomendado: <b>${fmt(A3D.recomendado(n))}</b> · Hades: <b style="color:${H.poder >= A3D.recomendado(n) ? 'var(--ok)' : '#f87171'}">${fmt(H.poder)}</b>${H.previa ? ' (prévia)' : ''}. Com <b>AUTO</b>, um Hades forte vence sozinho.</p>
@@ -864,7 +864,7 @@ function a3dFim(J, venceu){
   if (venceu){
     const extra = (J.elites || 0) * (300 + 120 * n), ouro = 2500 + 900 * n + extra; S.gold += ouro;   /* elites: dracmas extras (provisório) */
     linhas.push(`${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(ouro)} dracmas${extra ? ` <small>(${J.elites} elite${J.elites > 1 ? 's' : ''})</small>` : ''}`);
-    if (primeira){ const g = ganharDiamantes(60 + 15 * n, 'Ascensão 3D: Templo ' + n); if (g) linhas.push(`${iconeItem('gems', '💎', 'preco-ic')} ${g} diamantes (1ª conquista)`); }
+    if (primeira){ const g = ganharDiamantes(60 + 15 * n, 'Ascensão: Templo ' + n); if (g) linhas.push(`${iconeItem('gems', '💎', 'preco-ic')} ${g} diamantes (1ª conquista)`); }
     const o = S.owned.hades; if (o){ const xp = 120 + 40 * n; o.xp = (o.xp || 0) + xp; const antes = o.lvl; while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; } linhas.push(`Hades +${xp} XP${o.lvl > antes ? ` · Nv ${antes} → ${o.lvl}` : ''}`); }
     E.max = Math.max(E.max, n); E.estrelas[n] = Math.max(E.estrelas[n] || 0, est);
     if (typeof som === 'function') som('vitoria');

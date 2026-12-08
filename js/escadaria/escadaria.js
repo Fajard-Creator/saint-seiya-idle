@@ -6,7 +6,7 @@
    com ilustração, troca de personagem e modo automático.
    Arte: GPT-6.2-Astra (pintada), animada pela malha 2D (sprite2d.js).
    Sons: som.js. Todos os números são PROVISÓRIOS (balanceamento).
-   O Percurso 3D antigo continua acessível pelo mapa ("protótipo 3D").
+   v0.18.2: o Percurso 3D antigo saiu do jogo; a Ascensão (3D) fica nesta mesma tela.
    ========================================================= */
 const ESC = {
   templos:[
@@ -60,6 +60,7 @@ const ESC = {
   subchefe(t){ const R = ESC.regiao(t), L = R === 1 ? ['espartoi', 'lobo', 'hoplita', 'satiro'] : R === 2 ? ['hoplita', 'satiro', 'sacerdote', 'automato'] : ['automato', 'sacerdote', 'satiro', 'hoplita']; return L[(t - 1) % 4]; },
   fatorHp:t => 1 + .38 * (t - 1), fatorAtk:t => 1 + .26 * (t - 1), fatorChefe:t => 1 + .25 * (t - 1),
   deuses:['hades', 'zeus', 'poseidon'],
+  previas:['perseu', 'hercules', 'panaceia'],   /* v0.19: míticos novos jogáveis como prévia até a forma de obtenção ser aprovada */
 };
 /* ficha do guardião do templo: identidade e golpes do templo + força da região (a mesma de antes) */
 function escGuardiao(t, tipo){
@@ -105,8 +106,8 @@ function prepararEscadaria(s){
   if (!Array.isArray(s.escadaria.equipe)) s.escadaria.equipe = ESC.deuses.slice();
   return s;
 }
-/* disponível: herói que você tem (inclusive os liberados para teste) ou um dos 3 deuses (prévia), com arte pintada */
-const escDisponivel = cid => { const c = C(cid); return !!c && (!!S.owned[cid] || ESC.deuses.includes(cid)) && typeof sprite2dDisponivel === 'function' && !!SPRITES_2D[c.art] && sprite2dDisponivel(c.art); };
+/* disponível: herói que você tem (inclusive os liberados para teste), um dos 3 deuses ou um mítico novo (prévia), com arte pintada */
+const escDisponivel = cid => { const c = C(cid); return !!c && (!!S.owned[cid] || ESC.deuses.includes(cid) || ESC.previas.includes(cid)) && typeof sprite2dDisponivel === 'function' && !!SPRITES_2D[c.art] && sprite2dDisponivel(c.art); };
 const escCandidatos = () => ROSTER.map(c => c.id).filter(escDisponivel).sort((a, b) => escPoder([b]) - escPoder([a]));
 function escNivel(cid){
   const o = S.owned[cid];
@@ -122,11 +123,10 @@ function escRecomendado(t){ return Math.round(250 + 85 * (t - 1)); }   /* "níve
 function escPoder(eq){ return eq.filter(Boolean).reduce((a, cid) => { const s = escStats(cid); return a + Math.round(s.atk * .5 + s.hp * .03); }, 0); }
 
 /* ---------------- MAPA (tela "Percurso") ---------------- */
-let escSel = null, escModo3D = false;
-const render_percurso3d = render_percurso;   /* protótipo antigo, ainda acessível */
-render_percurso = function(){
+let escSel = null;
+/* v0.18.2: o Percurso 3D antigo ("expedição 3D", protótipo de teste) saiu do jogo a pedido; a tela é só a Escadaria + Ascensão */
+function render_percurso(){
   prepararEscadaria(S);
-  if (escModo3D){ render_percurso3d(); $('b-percurso').insertAdjacentHTML('afterbegin', `<button class="btn" onclick="escModo3D=false;render_percurso()">‹ Voltar à Escadaria do Olimpo</button>`); return; }
   const E = S.escadaria, prox = Math.min(12, E.max + 1);
   if (escSel == null || escSel > prox) escSel = prox;
   const t = escSel, T = ESC.templos[t - 1], g = escGuardiao(t), feito = t <= E.max, est = E.estrelas[t] || 0;
@@ -155,7 +155,7 @@ render_percurso = function(){
         return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div>
       <details class="esc-ctrl"><summary>Controles</summary><div class="note">Mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe. Esquivar no último instante antes de um golpe marcado deixa os inimigos lentos e o próximo golpe sai crítico; atacar durante a esquiva sai no golpe pesado.</div></details>
       <button class="btn gold big" ${eq.length ? '' : 'disabled'} onclick="escIniciar(${t})">⚔ Subir ao Templo de ${T.n}</button>
-      <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirAscensao3D()">Ascensão 3D · Hades</button><button class="btn esc-3d" onclick="abrirHades3D()">Ver modelo</button>` : ''}<button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button></div>
+      <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirAscensao3D()">Ascensão</button><button class="btn esc-3d" onclick="abrirHades3D()">Ver modelo</button>` : ''}</div>
     </div></div>`;
   const pin = document.querySelector('.esc-pin.sel'); if (pin) pin.scrollIntoView({block:'center'});
 };

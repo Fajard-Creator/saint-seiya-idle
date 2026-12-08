@@ -376,6 +376,17 @@
     ['zeus', 'poseidon'].forEach(cid => { const c = C(cid); eq(c.r, 'mitico'); ok(isLendaria(c)); ok(retratoPintadoSVG(cid), 'sem arte pintada: ' + cid);
       ok(!poolPermanente().includes(cid), 'no permanente: ' + cid); ok(!ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'em banner: ' + cid); });
     ok(!validateData().length, validateData().join('; ')); });
+  test('Heróis v0.19: Perseu, Hércules e Panaceia completos (arte em 5 poses, rosto, armadura, som, biografia) e jogáveis como prévia', () => {
+    const P = SOM.perfis().herois, exp = {perseu:['guerreiro', 'metal'], hercules:['tanque', 'fogo'], panaceia:['curandeiro', 'luz']};
+    Object.entries(exp).forEach(([cid, [cls, el]]) => { const c = C(cid); ok(c, 'fora do elenco: ' + cid); eq(c.cls, cls); eq(c.el, el); eq(c.r, 'mitico'); ok(isLendaria(c));
+      const d = SPRITES_2D[cid]; ok(d && sprite2dDisponivel(cid), 'sem arte: ' + cid);
+      ['idle', 'impacto', 'avanco', 'vitoria', 'derrota'].forEach(p => ok(ASSETS_IMG[d.poses[p].k] && sprite2dPose(d, p), cid + ' sem a pose ' + p));
+      ok(retratoPintadoSVG(cid, {head:true}), 'sem retrato: ' + cid); ok(d.rosto[0] > 150 && d.rosto[0] < 330 && d.rosto[1] > 40 && d.rosto[1] < 140, 'rosto fora da cabeça: ' + cid);
+      const av = sprite2dPose(d, 'avanco'); ok(av.ancora[0] > av.recorte[0] + 200 && av.ancora[0] < av.recorte[2] - 200, 'quadril da corrida na ponta: ' + cid);
+      ok(ARMADURA_EXCLUSIVA.personagens[cid], 'sem armadura: ' + cid); ok(P.includes(cid), 'sem som próprio: ' + cid); ok(BIOS[cid] && BIOS_MAIS[cid], 'sem biografia: ' + cid);
+      ok(!poolPermanente().includes(cid) && !ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'obtenção ainda não aprovada, mas está em banner: ' + cid);
+      const tinha = S.owned[cid]; delete S.owned[cid]; try { ok(escDisponivel(cid), 'não aparece como prévia na Escadaria: ' + cid); } finally { if (tinha) S.owned[cid] = tinha; } });
+    ok(SPRITES_2D.panaceia.poses.habilidade || movDe('panaceia').golpe.ergue > 0, 'Panaceia deveria conjurar'); });
   test('Escadaria: mapa, bloqueio, cena com heróis e ondas, 1ª conquista paga uma vez', async () => {
     fresh(); prepararEscadaria(S); S.escadaria.max = 0; openScreen('percurso');
     ok($('b-percurso').querySelectorAll('.esc-pin').length === 12, 'mapa sem os 12 templos');
@@ -720,7 +731,7 @@
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
   });
   /* ---------- v0.17.1: movimento próprio por classe e por herói (§07) ---------- */
-  test('Movimento v0.17.1: cada classe se move de um jeito, os 19 heróis têm assinatura de movimento própria e inimigos seguem o porte', () => {
+  test('Movimento v0.17.1: cada classe se move de um jeito, todos os heróis têm assinatura de movimento própria e inimigos seguem o porte', () => {
     const cls = Object.keys(MOV_CLASSE); eq(cls.length, 6);
     eq(new Set(cls.map(c => JSON.stringify(MOV_CLASSE[c]))).size, 6, 'duas classes com o mesmo movimento');
     const T = MOV_CLASSE.tanque, A = MOV_CLASSE.assassino, R = MOV_CLASSE.arqueiro, M = MOV_CLASSE.mago;

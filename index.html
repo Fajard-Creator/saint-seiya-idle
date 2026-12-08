@@ -179,24 +179,7 @@
   <section class="screen mj" id="s-minijogo"></section>
 
   <!-- ===== PERCURSO 3D ===== -->
-  <section class="screen solo" id="s-solo">
-    <div class="solo-view" id="soloView"></div>
-    <div class="solo-fx" id="soloFx"></div>
-    <div class="solo-hud">
-      <div class="sl-hero orn" id="soloHero"></div>
-      <div class="sl-mid" id="soloInfo"></div>
-      <div class="sl-ctrl"><span class="sl-fps" id="soloFps"></span><button id="soloAuto" class="on" onclick="soloToggleAuto()" title="Farm automático (T)">AUTO</button><button id="soloQ" onclick="soloQuality()" title="Resolução de renderização">1080p</button><button onclick="exitSolo()" title="Encerrar expedição (Esc)">✕</button></div>
-    </div>
-    <div class="solo-boss" id="soloBoss" hidden><b id="soloBossName"></b><div class="sb-bar"><i id="soloBossHp"></i></div></div>
-    <div class="solo-party" id="soloParty"></div>
-    <div class="solo-skills" id="soloSkills"></div>
-    <div class="solo-joy" id="soloJoy"><i></i></div>
-    <div class="solo-keys">WASD mover · J atacar · K/L habilidades · U especial · Shift esquiva · T liga/desliga AUTO</div>
-    <div class="solo-banner" id="soloBanner"></div>
-    <div class="cutin" id="soloCut"></div>
-    <div class="solo-pick" id="soloPick" hidden></div>
-    <div class="solo-msg" id="soloMsg" hidden></div>
-  </section>
+  <!-- v0.18.2: a tela do Percurso 3D (protótipo antigo, "expedição 3D") saiu do jogo -->
 
   <div id="modal"><div class="mbox orn" id="mbox"></div></div>
   <div id="toast"></div>
@@ -256,8 +239,7 @@
 <script src="js/minijogos/sobrevivencia.js"></script>
 <script src="js/minijogos/enigma.js"></script>
 <script src="js/minijogos/titas.js"></script>
-<script src="js/percurso/menu.js"></script>
-<script src="js/percurso/motor.js"></script>
+<script src="js/core/carregar-3d.js"></script>
 <script src="js/escadaria/escadaria.js"></script>
 <script src="js/escadaria/conquista.js"></script>
 <script src="js/personagens/modelos.js"></script>

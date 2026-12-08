@@ -48,6 +48,17 @@ const ROSTER = [
   {id:'poseidon', n:'Poseidon', cls:'tanque', el:'agua', r:'mitico', hair:'#13324a', skin:'#c99568', cat:'lendaria', art:'poseidon',
    skill:'Fury of the Tides', title:'Senhor dos Mares',
    lore:'Soberano dos oceanos. Seu tridente ergue ondas do tamanho de montanhas e acalma tempestades com um só gesto.'},
+  /* v0.19: heróis míticos pedidos pelo usuário (arte pintada pelo Astra). Raridade, atributos e forma de obtenção
+     são PROVISÓRIOS: ficam fora dos banners (como os deuses) e jogáveis como "prévia" até a aprovação */
+  {id:'perseu', n:'Perseu', cls:'guerreiro', el:'metal', r:'mitico', hair:'#2a1a10', skin:'#c98f62', cat:'lendaria', art:'perseu',
+   skill:'Mirror of the Gorgon', title:'O Matador da Górgona',
+   lore:'Filho de Zeus criado longe do Olimpo. Com a harpe curva, o escudo polido como espelho e as sandálias aladas, venceu a Górgona sem nunca olhar para ela.'},
+  {id:'hercules', n:'Hércules', cls:'tanque', el:'fogo', r:'mitico', hair:'#1e140c', skin:'#b97a4e', cat:'lendaria', art:'hercules',
+   skill:'Wrath of the Twelve Labors', title:'O Herói dos Doze Trabalhos',
+   lore:'O mais forte dos mortais. Veste a pele do leão que nenhuma arma feria e carrega uma clava de oliveira; cumpriu doze trabalhos impossíveis para lavar uma culpa antiga.'},
+  {id:'panaceia', n:'Panaceia', cls:'curandeiro', el:'luz', r:'mitico', hair:'#9a4a22', skin:'#f0caa4', cat:'lendaria', art:'panaceia',
+   skill:'Elixir of All Cures', title:'A Cura de Todos os Males',
+   lore:'Filha do deus da medicina. Carrega o cajado da serpente e a taça do remédio universal; dizem que nenhuma ferida resiste a uma gota dela.'},
 ];
 const SLOTS = [
   {id:'arma',n:'Arma'},{id:'elmo',n:'Elmo'},{id:'peitoral',n:'Peitoral'},

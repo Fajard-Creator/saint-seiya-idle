@@ -13,7 +13,7 @@ const DESEMPENHO = {
 };
 /* ---------- taxa de quadros (v0.10: até 120 fps e além) ----------
    Configurações → Taxa de quadros: 'auto' (segue a tela: 60, 90, 120, 144 Hz…), 120, 60 ou 30.
-   Os laços (personagens 2D, Escadaria, Percurso 3D, visualizador) usam pularQuadro() para
+   Os laços (personagens 2D, Escadaria, Ascensão, visualizador) usam pularQuadro() para
    respeitar um limite menor que a tela; a resolução dinâmica mira esse alvo. */
 const TAXAS_HZ = [30, 48, 60, 72, 75, 90, 100, 120, 144, 165, 240];
 function definirAlvoFps(){

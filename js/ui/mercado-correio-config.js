@@ -36,7 +36,7 @@ function cartaoEvento(e){
         return `<div class="evt-marco ${feito ? 'feito' : ok ? 'pronto' : ''}"><span><b>${m.p}</b> ${e.ponto}</span><span class="evt-rw">${rwEvtTxt(m.rw)}</span>
           ${feito ? '<span class="evt-ok">✔ Resgatado</span>' : ok ? `<button class="btn gold sm" onclick="resgatarEventoUI('${e.id}',${i})">Resgatar</button>` : `<span class="evt-falta">faltam ${m.p - s.p}</span>`}</div>`; }).join('')}</div>`;
   }
-  const locais = e.tipo === 'destaque' ? [{t:'Ir ao Oráculo', f:"irEvento('oraculo')"}, ...(cid === 'hades' && typeof MODELO_HADES === 'object' ? [{t:'Jogar Ascensão 3D', f:"irEvento('ascensao3d')"}] : [])] : (e.locais || []);
+  const locais = e.tipo === 'destaque' ? [{t:'Ir ao Oráculo', f:"irEvento('oraculo')"}, ...(cid === 'hades' && typeof MODELO_HADES === 'object' ? [{t:'Jogar a Ascensão', f:"irEvento('ascensao3d')"}] : [])] : (e.locais || []);
   const acoes = locais.map((l, i) => `<button class="btn ${i ? '' : 'gold'}" ${st.k !== 'ativo' ? 'disabled' : ''} onclick="${l.f}">${l.t}</button>`).join('');
   return `<article class="evt evt2 ${st.k}" style="--ec:${e.cor}">${arte}<div class="evt-txt">${estado}<h4>${tit}</h4><p>${heroi ? `${heroi.n} tem chance aumentada no banner sazonal enquanto ele durar.` : e.d}</p>
     ${corpo}<div class="evt-acoes">${acoes}</div>${e.marcos ? '<small class="evt-prov">Pontos, marcos e recompensas provisórios</small>' : ''}</div></article>`;

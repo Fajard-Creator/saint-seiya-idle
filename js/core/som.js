@@ -330,6 +330,9 @@ const SOM = (() => {
     erebos:{arma:'cajado', el:'sombra', tom:.84, nota:-6, voz:'u', ass:'abismo'},
     aurelios:{arma:'lamina', el:'luz', tom:.96, nota:0, voz:'a', ass:'trombeta'},
     nyxara:{arma:'cajado', el:'sombra', tom:1.12, nota:8, voz:'o', ass:'estrelas'},
+    perseu:{arma:'lamina', el:'metal', tom:1.04, nota:3, voz:'a', ass:'cristal'},     /* a harpe curva e o reflexo do escudo */
+    hercules:{arma:'clava', el:'fogo', tom:.82, nota:-7, voz:'o', ass:'rocha'},      /* clava pesada, voz grave */
+    panaceia:{arma:'cajado', el:'luz', tom:1.26, nota:10, voz:'a', ass:'sino'},     /* a taça do remédio soa como sino */
   };
   const PERFIL_MONSTRO = {
     esqueleto:{arma:'espada', el:'sombra', tom:.9, grito:'ossos'}, harpia:{arma:'garra', el:'natureza', tom:1.3, grito:'grito'},
@@ -528,7 +531,7 @@ const SOM = (() => {
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';
-    if (id === 's-escadaria' || id === 's-solo') return 'acao';
+    if (id === 's-escadaria') return 'acao';
     if (id === 's-atividades') return 'central';
     if (id === 's-gacha') return 'oraculo';
     if (id === 's-provacao') return 'provacao';

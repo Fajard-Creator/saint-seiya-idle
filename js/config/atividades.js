@@ -57,6 +57,9 @@ const ARMADURA_EXCLUSIVA = {
     eudora:{n:'Túnica da Chama de Delfos', cor:'#ff7a3a', d:'Túnica de oráculo com placas de bronze rubro que guardam o fogo da profecia.'},
     myron:{n:'Couraça do Bosque Sagrado', cor:'#6aa84c', d:'Couro curtido com casca de carvalho e placas de bronze em forma de folha.'},
     damon:{n:'Couraça do Ferreiro de Lemnos', cor:'#b8c0c8', d:'Ferro escuro marcado pelos martelos da ilha das forjas; simples e firme.'},
+    perseu:{n:'Panóplia do Escudo Espelhado', cor:'#d9a34a', d:'Bronze polido como espelho, manto azul do céu e sandálias com asas; feita para lutar sem olhar o inimigo nos olhos.'},
+    hercules:{n:'Pele do Leão de Nemeia', cor:'#e0902e', d:'A juba dourada do leão que nenhuma lâmina feria, presa por um cinto de bronze com a cabeça da fera.'},
+    panaceia:{n:'Vestes do Remédio Universal', cor:'#f3e2a8', d:'Linho claro bordado com ervas de cura e fios de ouro; a bolsa de couro guarda raízes de todos os cantos do mundo.'},
   },
   pecas:[
     {id:'elmo', n:'Coroa', at:{hp:.03}},
