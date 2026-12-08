@@ -88,6 +88,9 @@ Object.assign(SPRITES_2D.phaedra, {tam:.76}); Object.assign(SPRITES_2D.lykos, {t
 ['phaedra', 'lykos'].forEach(k => { SPRITES_2D[k].poses.vitoria.tam = 1; SPRITES_2D[k].poses.derrota.tam = 1; });
 /* corrida pintada: quadril ajustado à mão onde a âncora automática cai num pé (passada larga) */
 SPRITES_2D.damon.poses.avanco.ancoraX = 545; SPRITES_2D.erebos.poses.avanco.ancoraX = 570;
+/* v0.18.2: as outras 11 corridas pintadas (px da imagem gerada, 1024 de largura) — conferidas numa folha com a âncora automática */
+Object.entries({helion:600, ianthe:540, kallias:570, leandros:520, lykos:560, myron:580, nikias:540, nyxara:560, phaedra:600, thalassa:540, theron:560})
+  .forEach(([k, x]) => { if (SPRITES_2D[k]) SPRITES_2D[k].poses.avanco.ancoraX = x; });
 function tamPose(def, pose){ const P = def.poses[pose]; return (P && P.tam) || def.tam || 1; }
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
 [['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true],

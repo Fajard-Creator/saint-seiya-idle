@@ -24,11 +24,11 @@ function a3dPortoes(J, T){
     g.computeVertexNormals(); return g; })();
   const caixa = new T.BoxGeometry(1, 1, 1), cil = new T.CylinderGeometry(1, 1, 1, 28), tri = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(0, 1); s.lineTo(-.5, 0);
     const g = new T.ExtrudeGeometry(s, {depth:1, bevelEnabled:false}); g.translate(0, 0, -.5); return g; })();
-  const disco = new T.CylinderGeometry(1, 1, 1, 32), argola = new T.TorusGeometry(.3, .055, 8, 24), equino = new T.CylinderGeometry(.62, .44, .32, 28);
+  const disco = new T.CylinderGeometry(1, 1, 1, 20), argola = new T.TorusGeometry(.3, .055, 6, 18), equino = new T.CylinderGeometry(.62, .44, .32, 28);
   J.portoes = []; J.colisores = J.colisores || [];
   /* pórtico (colunas + entablamento + frontão) em (0, y, z): malha própria, que some quando a câmera chega perto
      da altura da viga (ela sobe com a escada e passaria por dentro do entablamento) */
-  J.porticos = [];
+  J.porticos = []; const estandartes = [];
   const portico = (y0, z, colide) => {
     const pecas = [], y = 0;
     for (const lado of [-1, 1]){
@@ -103,6 +103,12 @@ function a3dPortoes(J, T){
       peca(pecas, caixa, xm, s.y + 3.07, z, P.corFriso, {sx:w + .04, sy:.1, sz:.8});                                    /* cornija: filete */
       peca(pecas, caixa, xm, s.y + 3.21, z, P.corPedra, {sx:w + .12, sy:.18, sz:.94});                                  /*          corona */
       peca(pecas, caixa, xm, s.y + 3.34, z, P.corFriso, {sx:w + .06, sy:.08, sz:.84});                                  /*          capa */
+      /* v0.18.2: estandarte no meio do muro — haste de bronze sob a cornija, presa por dois suportes (na malha de pedra) */
+      const E = A3D_ESTANDARTE;
+      if (w > E.larg + .6){ const ze = z - E.recuo;
+        peca(pecas, cil, xm, s.y + E.alto, ze, P.bronzeClaro, {rz:Math.PI / 2, sx:.035, sy:E.larg + .25, sz:.035});
+        for (const dx of [-.5, .5]) peca(pecas, caixa, xm + dx * E.larg, s.y + E.alto, z - .36 - (E.recuo - .36) / 2, P.bronze, {sx:.06, sy:.07, sz:E.recuo - .36});
+        estandartes.push({x:xm, y:s.y + E.alto - .04, z:ze}); }
     }
     const grp = new T.Group(); grp.position.set(0, s.y, z);
     const fE = folha(1), fD = folha(-1); fE.position.x = P.vao; fD.position.x = -P.vao; grp.add(fE, fD);
@@ -116,12 +122,71 @@ function a3dPortoes(J, T){
   }
   const malha = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));   /* muros */
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
+  if (estandartes.length) a3dEstandartes(J, T, estandartes);
   [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
+}
+/* ---------- ESTANDARTES (v0.18.2) — desenho original: pano vinho com grega dourada e o bidente do Submundo num
+   medalhão, ponta em rabo de andorinha. Todos numa malha só (uma chamada de desenho); o vento é feito no shader:
+   preso no alto, mais solto embaixo, com rajadas, e uma luz que corre pelas dobras. ---------- */
+const A3D_ESTANDARTE = {larg:1.0, comp:2.2, alto:3.0, recuo:.62, onda:.16, lado:.05, freq:2.1, rajada:.45};
+function a3dTexEstandarte(T){
+  const W = 128, H = 320, c = document.createElement('canvas'); c.width = W; c.height = 256; const x = c.getContext('2d');
+  x.scale(1, 256 / H);   /* desenha em 128×320 numa tela 128×256 (potência de 2: sem redimensionar na placa) */
+  const pano = new Path2D(); pano.moveTo(0, 0); pano.lineTo(W, 0); pano.lineTo(W, H); pano.lineTo(W / 2, H - 46); pano.lineTo(0, H); pano.closePath();
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5a171c'); gr.addColorStop(1, '#2c0b0f');
+  x.save(); x.clip(pano); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < W; i++){ const d = .5 + .5 * Math.sin(i / W * Math.PI * 5.0 + .6); x.fillStyle = `rgba(0,0,0,${(.28 * d).toFixed(3)})`; x.fillRect(i, 0, 1, H); }   /* dobras verticais */
+  const ouro = '#b48a3c', ouroEsc = '#7a5a26';
+  x.strokeStyle = ouro; x.lineWidth = 3; x.strokeRect(7, 7, W - 14, H + 20);                                     /* filete (sai pelo rabo) */
+  x.lineWidth = 2.4; x.beginPath();                                                                               /* grega no alto */
+  for (let k = 0, u = 12; k < 8; k++, u += 13){ const y0 = 18, y1 = 34;
+    x.moveTo(u, y1); x.lineTo(u, y0); x.lineTo(u + 10, y0); x.lineTo(u + 10, y1 - 6); x.lineTo(u + 4, y1 - 6); x.lineTo(u + 4, y1 - 11); }
+  x.stroke(); x.beginPath(); x.moveTo(12, 39); x.lineTo(W - 12, 39); x.stroke();
+  const cx = W / 2, cy = 142;                                                                                     /* medalhão com o bidente */
+  x.fillStyle = 'rgba(20,4,6,.55)'; x.beginPath(); x.arc(cx, cy, 34, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = ouro; x.lineWidth = 3.2; x.beginPath(); x.arc(cx, cy, 34, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = ouroEsc; x.lineWidth = 1.4; x.beginPath(); x.arc(cx, cy, 29, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = ouro; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath();
+  x.moveTo(cx, cy + 25); x.lineTo(cx, cy - 6);                                                                    /* haste */
+  x.moveTo(cx - 13, cy - 24); x.lineTo(cx - 13, cy - 8); x.quadraticCurveTo(cx - 13, cy - 2, cx, cy - 2);          /* dente esquerdo */
+  x.quadraticCurveTo(cx + 13, cy - 2, cx + 13, cy - 8); x.lineTo(cx + 13, cy - 24); x.stroke();                     /* dente direito */
+  x.fillStyle = ouro; for (const dx of [-13, 13]){ x.beginPath(); x.moveTo(cx + dx - 4, cy - 22); x.lineTo(cx + dx, cy - 31); x.lineTo(cx + dx + 4, cy - 22); x.fill(); }
+  x.lineWidth = 2.4; x.beginPath(); x.moveTo(20, 196); x.lineTo(W - 20, 196); x.stroke();                           /* faixa sob o medalhão */
+  for (let k = 0; k < 5; k++){ x.beginPath(); x.arc(30 + k * 17, 206, 2.2, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+  /* trama: ruído fixo de pintura (igual em toda partida) */
+  const d = x.getImageData(0, 0, W, H), p = d.data;
+  for (let i = 0; i < p.length; i += 4){ if (!p[i + 3]) continue; const n = (a3dHash2(i * .013, i * .0071) - .5) * 18; p[i] = Math.max(0, p[i] + n); p[i + 1] = Math.max(0, p[i + 1] + n * .8); p[i + 2] = Math.max(0, p[i + 2] + n * .7); }
+  x.putImageData(d, 0, 0);
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+}
+function a3dEstandartes(J, T, pontos){
+  const E = A3D_ESTANDARTE, base = new T.PlaneGeometry(E.larg, E.comp, 4, 14).toNonIndexed();
+  base.rotateY(Math.PI); base.translate(0, -E.comp / 2, 0);   /* frente para a câmera; o alto fica em y = 0 (preso na haste) */
+  const n = base.attributes.position.count, pos = new Float32Array(n * 3 * pontos.length), nor = new Float32Array(n * 3 * pontos.length), uv = new Float32Array(n * 2 * pontos.length);
+  pontos.forEach((pt, k) => { const bp = base.attributes.position.array;
+    for (let i = 0; i < n; i++){ pos[(k * n + i) * 3] = bp[i * 3] + pt.x; pos[(k * n + i) * 3 + 1] = bp[i * 3 + 1] + pt.y; pos[(k * n + i) * 3 + 2] = bp[i * 3 + 2] + pt.z; }
+    nor.set(base.attributes.normal.array, k * n * 3); uv.set(base.attributes.uv.array, k * n * 2); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  base.dispose();
+  const mat = new T.MeshLambertMaterial({map:a3dTexEstandarte(T), side:T.DoubleSide, alphaTest:.5});
+  const U = {uT:{value:0}}; mat.userData.U = U;
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'uniform float uT;\nvarying float vOnda;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float solto = 1.0 - uv.y, f = solto * solto, fase = position.x * .35 + position.z * .9;
+      float rajada = ${(1 - E.rajada).toFixed(2)} + ${E.rajada.toFixed(2)} * (.5 + .5 * sin(uT * .45 + fase));
+      float a = uT * ${E.freq.toFixed(2)} - solto * 3.2 + fase;
+      transformed.z += sin(a) * ${E.onda.toFixed(3)} * f * rajada;
+      transformed.x += sin(uT * 1.3 + fase * 1.7) * ${E.lado.toFixed(3)} * f * rajada;
+      vOnda = cos(a) * f * rajada;`);
+    sh.fragmentShader = 'varying float vOnda;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n      diffuseColor.rgb *= .86 + .22 * vOnda;'); };
+  const m = new T.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; J.cena.add(m); J.estandartes = m;
 }
 /* por quadro: selo pulsa (mais forte com a arena fechada); vencido o patamar, as folhas abrem */
 function a3dPortoesPasso(J, dt){
   if (!J.portoes) return;
   const P = A3D_PORTAO, cam = J.cam && J.cam.position;
+  if (J.estandartes) J.estandartes.material.userData.U.uT.value += dt;   /* vento nos estandartes (segue no especial) */
   /* pórtico perto da câmera: some aos poucos para não tapar a tela */
   if (cam) for (const o of J.porticos || []){
     const dz = o.z - cam.z, alto = cam.y > o.y + 4.4 || Math.abs(cam.x) > P.colX - .9;

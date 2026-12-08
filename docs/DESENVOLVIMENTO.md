@@ -777,7 +777,7 @@ Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratui
   - fica onde estava o cartão, com o mesmo centro, a mesma altura da figura pintada e a mesma direção; a frente do corpo fica no plano da pintura e o volume vai para trás;
   - luz própria (`uAuto`, `A3D_M3.tita = .6`): sem ela, o lado na sombra ficava escuro e a pintura não lia de longe;
   - os pulsos acorrentados e o brilho do olho são presos na superfície 3D por raio, e o desfazer na névoa continua.
-- **Corrida pintada (pose `avanco`):** Aurelios, Chloris, Damon, Erebos e Eudora. Âncora do pé ajustada à mão em Damon e Erebos. Os outros 11 aguardam o limite de uso do Astra renovar.
+- **Corrida pintada (pose `avanco`):** os 16 heróis comuns. Aurelios, Chloris, Damon, Erebos e Eudora saíram no 1º lote. Os outros 11 saíram na v0.18.2, quando o limite de uso do Astra renovou: Hélion, Ianthe, Kallias, Leandros, Lykos, Myron, Nikias, Nyxara, Phaedra, Thalassa e Theron. Todos foram conferidos numa folha de contato (mesmo personagem, correndo para a direita) e por MD5, sem repetidas. Em passada larga, a âncora automática caía num pé (por exemplo Kallias em x=120 e Phaedra em x=844), então o quadril foi marcado à mão em todos (520–600 px da imagem gerada), como já era em Damon e Erebos.
 - **Partes finas no remalhamento (`PISO` em `tools/remalhar-voxel.py`):** a pose de ataque do sacerdote saía partida, com o tronco e a perna de trás faltando. A causa não era a IA, cuja malha estava inteira, e sim a suavização: uma parte com 1 voxel de espessura (manto, véu, membrana de asa) cai para cerca de 0,38 na gaussiana, abaixo do limiar de 0,5, e some. Agora todo voxel ocupado tem um piso de 0,52; nas partes grossas isso não muda nada. Medindo a silhueta de frente, o piso recupera 95% no sacerdote atacando, 60% no sacerdote parado, 34% e 64% na harpia (asas), cerca de 10% no autômato e no Minotauro e 6% na Quimera atacando. Essas formas foram refeitas a partir das malhas que o ComfyUI já tinha gerado, sem gerar de novo; as outras mudam menos de 3% e ficaram como estavam.
 - **`-Semente` no gerador local:** outra semente quando uma forma sai com partes faltando de verdade.
 
@@ -792,6 +792,8 @@ Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratui
 - **Pano que ondula (`js/ascensao/monstros3d.js`):** a faixa entre a canela e a cintura dos monstros 3D com manto ou saia ondula como tecido, mais forte quando andam. Os pés ficam parados, para não escorregar no chão. Por tipo, em `A3D_M3.pano`: sacerdote 1, Minotauro 0,55. Morto, o pano para.
 - **Respiração dos monstros 3D:** o peito de todos os monstros 3D abre e fecha 2,5% (`A3D_M3.resp`), cada um numa fase (pela posição), para o corpo não parecer estátua quando parado. Morto, para.
 - **Testes:** o teste dos portões confere que os muros têm cantaria (número de vértices da malha), e o dos monstros 3D confere que o manto do sacerdote ondula e o esqueleto não.
+
+- **Estandartes ao vento (v0.18.2):** cada muro dos portões de saída ganhou um estandarte de desenho original: pano vinho com grega dourada, o bidente do Submundo num medalhão e a ponta em rabo de andorinha. A textura é desenhada em canvas, com trama de ruído fixo. Ele pende de uma haste de bronze sob a cornija, presa por dois suportes que entram na malha de pedra (sem chamada de desenho a mais). Todos os estandartes são uma malha só, e o vento é feito no shader (`A3D_ESTANDARTE`): o pano fica preso no alto e solto embaixo, balança com rajadas, e uma luz corre pelas dobras. Ele fica a 0,62 m do muro e a onda máxima é de 0,16 m, então nunca entra na pedra.
 
 ## 26. v0.18.2: padrões de celular (PDF §03), auditados tela a tela
 
@@ -819,3 +821,74 @@ A auditoria só conta o que está por cima, testado com `elementFromPoint`.
   - **"fora" intencionais:** o fundo pintado; o painel de missões recolhido, com a aba à mostra; a faixa diagonal "EQUIPE" das cartas; e enfeites de borda.
 - A opção de reduzir efeitos já existia desde a v0.15 (Configurações → Efeitos visuais) e respeita o "reduzir movimento" do sistema.
 
+
+## 27. v0.18.2: desempenho medido na placa de vídeo (PDF §13) e metas
+
+O §13 pede para medir FPS, memória e tempo de carregamento e **definir metas depois de medir a base**. Os testes rodam com renderização por software (SwiftShader), que não serve para medir. Por isso foi criado `tools/medir-desempenho.ps1`, que abre o Chrome com a placa de vídeo de verdade (`Start-Cdp -Gpu`: ANGLE/Direct3D 11, sem trava de 60 quadros) e grava um JSON (`-Saida arquivo.json`). A placa medida é uma Intel Iris Xe integrada, um PC modesto. O script mede dois perfis: PC 1280×720 e celular deitado 844×390.
+
+- **O que o script mede:**
+  - carregamento da página (DOMContentLoaded, load) e memória JS;
+  - FPS do lobby parado;
+  - na Ascensão 3D, com a subida no AUTO:
+    - tempo para montar a cena;
+    - FPS em 8 s e percentis do tempo de quadro (p50, p95, p99);
+    - custo por quadro com a placa sincronizada (lógica + desenho) e o teto de FPS que ele permite;
+    - chamadas de desenho, triângulos, geometrias, texturas e programas.
+- **Base (antes das mudanças desta seção):**
+
+  | | PC 1280×720 | celular deitado 844×390 |
+  |---|---|---|
+  | carregamento (DOM / load) | 0,68 s / 0,86 s | 0,81 s / 1,63 s |
+  | memória JS | 51 MB | 69 MB |
+  | montar a Ascensão 3D | 2,9 s | 2,9 s |
+  | FPS no AUTO | 126 | 150 |
+  | quadro p95 / p99 | 13,6 / 24,9 ms | 11,7 / 15,2 ms |
+  | custo por quadro (lógica + desenho) | 0,4 + 9 ms | 0,6 + 8,9 ms |
+  | chamadas de desenho / triângulos | ~250 / 205 mil | ~230 / 216 mil |
+
+- **Onde está o custo:** o desenho custa o mesmo nas duas resoluções. Então o gargalo no PC são os objetos (chamadas de desenho e triângulos), não os pixels. A lógica do jogo custa menos de 0,6 ms. A sombra do sol já cobre só 16 × 16 m em volta do Hades, e o próprio Hades é o maior peso dela (35 mil triângulos).
+- **Mudanças:**
+  - **chamas longe não são desenhadas:** cada chama é feita de três sprites, e cada sprite é uma chamada de desenho. A mais de 100 m (já na névoa) ou 20 m atrás da câmera, elas somem; as fagulhas somem a mais de 35 m. Isso tira cerca de 60 objetos do quadro no início do Templo 1 (224 → 164);
+  - **corte por distância das peças grandes (`a3dLonge`):** colunas, braseiros, brasas, pórticos e portões a mais de 150 m à frente ou 20 m atrás da câmera não são desenhados. A câmera sempre olha para a frente da subida. No Templo 1 a escada tem só 116 m, então esse corte serve para os templos mais longos;
+  - **braseiros e argolas mais leves:** cada braseiro caiu de ~2.150 para 1.444 triângulos, sem diferença visível na distância da câmera. Os discos e argolas dos portões também ficaram mais leves;
+  - **carregamento progressivo:** uma sonda por etapa mostrou onde vão os ~3,4 s da 1ª abertura:
+    - montar a cena: 0,5 s;
+    - aquecer: 2,7 s, sendo 1,1 s para compilar os 26 programas no 1º desenho, 0,48 s para subir as texturas e ~0,9 s para tingir os 12 efeitos (cada cor vira um PNG).
+
+    Na 2ª abertura o total cai para ~0,9 s, porque o navegador guarda programas e efeitos. Duas mudanças:
+    - os efeitos tingidos agora são preparados um por vez quando o jogo está ocioso depois de carregar (`a3dVfxOcioso`, com `requestIdleCallback`). A Ascensão e as batalhas, que usam o mesmo cache, já os encontram prontos;
+    - o espelho do cartão de um monstro que tem forma 3D não sobe mais para a placa, porque o cartão dele fica escondido.
+
+    Resultado: a 1ª abertura ficou em 2,5–2,8 s (era 3,4 s) e a subida das texturas caiu de 0,48 para 0,36 s;
+  - **resolução dinâmica na Ascensão 3D:** é o mesmo mecanismo do Percurso e do visualizador (`criarResolucaoDinamica`). Se a média dos quadros fica abaixo do alvo, a resolução interna baixa aos poucos; quando sobra folga, ela volta. Nesta tela, o alvo é no máximo 60 FPS (`alvoMax`). Assim, numa tela de 144 Hz a imagem não embaça para tentar chegar a 144 quando o custo é de objetos. A resolução não desce abaixo de 0,75 pixel por ponto da tela (`prMin`) e não sobe acima da resolução de partida (`prMax`). É no celular, com tela 2× ou 3× e placa fraca, que isso mais ajuda.
+- **Depois (3 medições; a cena varia com o ponto da subida em que o AUTO está):**
+  - **chamadas de desenho:** 189–232 no PC e 213–219 no celular;
+  - **triângulos:** 175–234 mil, conforme os monstros em tela;
+  - **FPS no AUTO:** 121–126 no PC e 99–157 no celular;
+  - **quadro p95:** 12–18 ms;
+  - **memória JS:** 51–69 MB;
+  - **montar a cena:** 3,0–3,3 s antes do carregamento progressivo; depois dele, 2,5–2,8 s;
+  - nenhum erro;
+  - a resolução ficou em 1, porque com mais de 60 FPS ela não baixa.
+- **Metas (provisórias, definidas depois da base):**
+
+  | métrica | meta | situação |
+  |---|---|---|
+  | quadro p95 na Ascensão 3D (PC de referência) | ≤ 16,7 ms (60 FPS garantidos) | quase: 12–18 ms |
+  | quadro p99 | ≤ 33 ms (nenhum engasgo de 2 quadros) | cumprida: 15–29 ms |
+  | chamadas de desenho | ≤ 200 | ainda não: 189–232 |
+  | triângulos no quadro | ≤ 200 mil | ainda não: 175–234 mil |
+  | montar a Ascensão 3D (1ª abertura) | ≤ 3 s | cumprida: 2,5–2,8 s (2ª abertura ~0,9 s) |
+  | memória JS | ≤ 120 MB | cumprida: 51–69 MB |
+  | carregamento local (load) | ≤ 2 s | cumprida na maioria; uma medição fora da curva teve 5 s no perfil de celular |
+  | celular de verdade | ≥ 50 FPS na subida, com a resolução dinâmica | medir no aparelho (Configurações → medidor de FPS) |
+
+- **Próximos passos:**
+  - juntar as chamas de um braseiro num só objeto;
+  - LOD dos monstros 3D longe da câmera.
+- **Teste:** "Ascensão 3D v0.18.2 (§13)…" verifica que:
+  - a chama perto aparece e a longe some com as fagulhas;
+  - o braseiro atrás da câmera some e volta;
+  - quadros lentos baixam a resolução até o piso, e o desenho segue;
+  - a 100 FPS numa tela de 144 Hz, a resolução não baixa;
+  - os efeitos tingidos já estão prontos antes de abrir a Ascensão.

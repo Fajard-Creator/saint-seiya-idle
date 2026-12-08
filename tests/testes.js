@@ -1222,6 +1222,10 @@
       /* v0.18.2: muros de cantaria (fiadas de blocos), não mais um bloco liso por lado */
       const vm = J.malhaPortoes.geometry.attributes.position.count;
       ok(vm > J.portoes.length * 2 * 15 * 36, 'muros sem cantaria (' + vm + ' vértices)');
+      /* v0.18.2: estandartes ao vento nos muros — uma malha só, um por muro; o vento anda com o tempo */
+      const es = J.estandartes; ok(es && es.isMesh && es.material.map, 'sem estandartes');
+      eq(es.geometry.attributes.position.count, J.portoes.length * 2 * 4 * 14 * 6, 'estandartes (um por muro)');
+      const tv = es.material.userData.U.uT.value; a3dPortoesPasso(J, .1); ok(es.material.userData.U.uT.value > tv, 'o vento não anda');
       const a = arenas[0], pt = a.portao; ok(pt && pt.k === 0, 'portão já aberto');
       J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
       /* J.cine segura o roteiro (a arena não fecha): só o portão barra o Hades */
@@ -1271,6 +1275,35 @@
         ok(bt.max.y - bt.min.y > 40 && bt.max.y - bt.min.y < 70, 'altura do titã 3D: ' + (bt.max.y - bt.min.y).toFixed(1));
         ok(isFinite(bt.min.x) && Math.abs((bt.min.z + bt.max.z) / 2 - J.tita.position.z) < 20, 'titã fora do lugar');
       } else ok(J.tita && J.tita.isMesh, 'sem titã');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 60 fps, piso 0,75)', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
+      /* chamas (cada sprite é uma chamada de desenho): perto aparecem, longe somem com as fagulhas */
+      const c = J.chamas[J.chamas.length - 1], zc = c.a.position.z;
+      J.cam.position.z = zc - 8; a3dChamasPasso(J, .02); ok(c.a.visible && c.b.visible && c.halo.visible, 'chama perto escondida');
+      J.cam.position.z = zc - A3D_LONGE.chama - 5; a3dChamasPasso(J, .02); ok(!c.a.visible && !c.b.visible && !c.halo.visible, 'chama longe ainda desenhada');
+      if (c.fag) ok(c.fag.every(f => !f.visible), 'fagulhas longe ainda desenhadas');
+      /* peças grandes: o que fica atrás da câmera some e volta quando ela retorna */
+      const b = J.braseiros3d[0]; b.updateMatrixWorld(true); const zb = new THREE.Box3().setFromObject(b).max.z;
+      J.cam.position.z = zb + A3D_LONGE.atras + 10; a3dLonge(J); ok(!b.visible && b.userData.longe, 'braseiro atrás da câmera ainda desenhado');
+      ok(J.longe.length >= J.braseiros3d.length + J.colunas3d.length, 'peças registradas no corte: ' + J.longe.length);
+      J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
+      /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
+      const d = J.dyn; ok(d && d.alvoMax === 60, 'sem resolução dinâmica no 3D');
+      const pr0 = d.pr; ok(pr0 <= 2 && d.prMax === pr0 && d.prMin <= pr0 && d.prMin >= Math.min(pr0, .75), 'limites: ' + d.prMin + '..' + d.prMax);
+      for (let i = 0; i < 400; i++) if (d.amostra(1 / 15)) J.tam();
+      ok(Math.abs(d.pr - d.prMin) < .001, 'não desceu ao piso: ' + d.pr);
+      ok(Math.abs(J.r.getPixelRatio() - d.prMin) < .001, 'o desenho não seguiu a resolução: ' + J.r.getPixelRatio());
+      /* 100 fps numa tela de 144 Hz: acima do alvo de 60, não baixa */
+      const hz = DESEMPENHO.alvoFps; DESEMPENHO.alvoFps = 144; d.pr = pr0;
+      for (let i = 0; i < 400; i++) d.amostra(1 / 100); DESEMPENHO.alvoFps = hz;
+      eq(d.pr, pr0, 'baixou a resolução acima de 60 fps');
+      /* carregamento progressivo: os efeitos tingidos ficam prontos no ocioso, antes de abrir a Ascensão */
+      ok(typeof a3dVfxOcioso === 'function' && A3D_VFX.every(([k, cor]) => !ASSETS_IMG[k] || vfxSrc(k, cor)), 'efeitos tingidos não preparados');
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Padrões de celular v0.18.2 (§03): letra de no mínimo 11 px e área de toque invisível nos botões pequenos', () => {

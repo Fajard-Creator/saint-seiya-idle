@@ -181,7 +181,11 @@ function a3dMontar(J, imgs){
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
+  /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador. Mira no máximo 60 fps e não desce
+     abaixo de 0,75 pixel por ponto da tela (abaixo disso a imagem embaça demais) */
+  const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
+  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:60, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
+  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(prBase, J.dyn ? J.dyn.pr : prBase) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
   a3dControles(J);
@@ -287,6 +291,18 @@ function a3dCriarInimigo(J, tipo, x, z, o = {}){
    ataque) e os efeitos. Antes a 1ª aparição de cada tipo travava o quadro (até ~180 ms no teste com 8 tipos novos). */
 const A3D_VFX = [['vfx/hades-corte', null], ['vfx/hades-impacto', null], ['vfx/hades-impacto', '#66d6c2'], ['vfx/hades-impacto', '#ffd27a'],
   ...['#b8e05a', '#ff7a2a', '#ff7a4a', '#ff5a2a', '#ffb04a', '#c9a27a', '#c8f0ff', '#8f7bff'].map(c => ['vfx/neutro-explosao', c])];
+/* v0.18.2 (PDF §13, carregamento progressivo): tingir os efeitos custa ~0,9 s na 1ª abertura da Ascensão (cada cor
+   vira um PNG). Eles são preparados um por vez quando o jogo está ocioso, depois de carregar, então a Ascensão
+   (e as batalhas, que usam o mesmo cache) já os encontram prontos. */
+const A3D_VFX_OCIOSO = {espera:2500, intervalo:250};
+function a3dVfxOcioso(){
+  if (typeof vfxSrc !== 'function') return;
+  const fila = A3D_VFX.slice(), ocioso = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout:3000}) : setTimeout(f, 60);
+  const passo = () => { if (!fila.length) return; const [k, c] = fila.shift(); try { vfxSrc(k, c); } catch (e){}
+    if (fila.length) setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.intervalo); };
+  setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.espera);
+}
+if (document.readyState === 'complete') a3dVfxOcioso(); else addEventListener('load', a3dVfxOcioso, {once:true});
 async function a3dAquecer(J){
   /* efeitos tingidos: cada cor é gerada pixel a pixel na 1ª vez (assíncrono; antes o 1º efeito de cada cor nem
      aparecia e a geração travava o jogo logo depois). Gera todas aqui, esperando no máximo 3 s. */
@@ -298,8 +314,11 @@ async function a3dAquecer(J){
   }
   try {
     const ks = [], texs = [];
-    Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]).forEach(b => { ks.push(b.img, b.img + '-ataque'); });
-    ks.forEach(k => { const t = a3dTexDe(J, J.imgs[k]); if (t) texs.push(t, a3dEspelho(t)); });   /* virado para os dois lados */
+    /* v0.18.2: monstro com forma 3D esconde o cartão, então o espelho do cartão nunca é desenhado: não sobe para a placa */
+    const so3d = new Set();
+    Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]).forEach(b => { ks.push(b.img, b.img + '-ataque');
+      if (!J.sem3d && typeof m3Modelo === 'function' && m3Modelo(m3NomeDe(b.img))) so3d.add(b.img).add(b.img + '-ataque'); });
+    ks.forEach(k => { const t = a3dTexDe(J, J.imgs[k]); if (t){ texs.push(t); if (!so3d.has(k)) texs.push(a3dEspelho(t)); } });   /* cartão: virado para os dois lados */
     if (J.texFx) J.texFx.forEach(t => { if (t.image && t.image.complete){ t.needsUpdate = true; texs.push(t); } });
     /* texturas do cenário: as que estão longe só subiam quando a câmera chegava perto (travada no meio da subida) */
     const chaves = ['map', 'alphaMap', 'normalMap', 'emissiveMap', 'bumpMap', 'roughnessMap'];
@@ -450,9 +469,11 @@ function a3dJulgamento(J){
 /* ---------- atualização ---------- */
 function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
-  const real = Math.min(.05, Math.max(0, (agora - J.ult) / 1000)); J.ult = agora;
+  const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
   if (J.pausado || document.hidden) return;
+  if (J.dyn && J.dyn.amostra(bruto)) J.tam();
   a3dPasso(J, real);
+  if (typeof a3dLonge === "function") a3dLonge(J);   /* v0.18.2: o que está longe (já na névoa) não é desenhado */
   J.r.render(J.cena, J.cam);
 }
 /* um passo da lógica (sem desenhar): separado para poder simular a subida em tempo acelerado nos testes */

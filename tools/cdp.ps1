@@ -6,11 +6,13 @@ function Find-Chrome(){
                    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe")){ if ($c -and (Test-Path $c)){ return $c } }
   throw 'Chrome ou Edge não encontrado.'
 }
-function Start-Cdp([string]$url, [string]$size = '1280,720', [int]$port = 9334){
+function Start-Cdp([string]$url, [string]$size = '1280,720', [int]$port = 9334, [switch]$Gpu){
   $script:CdpProf = Join-Path $env:TEMP ("agora-teste-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
-  $cargs = @('--headless=new', "--remote-debugging-port=$port", "--user-data-dir=$script:CdpProf", '--no-first-run', '--no-default-browser-check',
-             '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', "--window-size=$size", '--hide-scrollbars',
-             '--allow-file-access-from-files', 'about:blank')   # v0.11.1: o modo 3D carrega o modelo (arquivo à parte) também a partir do disco
+  # padrão: renderização por software (SwiftShader), igual em qualquer máquina. -Gpu (v0.18.2): usa a placa de vídeo de
+  # verdade (ANGLE/Direct3D 11) para MEDIR desempenho (tools\medir-desempenho.ps1); os testes continuam no padrão
+  $gl = if ($Gpu) { @('--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-frame-rate-limit') } else { @('--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist') }
+  $cargs = @('--headless=new', "--remote-debugging-port=$port", "--user-data-dir=$script:CdpProf", '--no-first-run', '--no-default-browser-check') + $gl +
+           @("--window-size=$size", '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank')   # v0.11.1: o modo 3D carrega o modelo (arquivo à parte) também a partir do disco
   $script:CdpProc = Start-Process (Find-Chrome) -ArgumentList $cargs -PassThru
   $tgt = $null
   for ($i = 0; $i -lt 80 -and -not $tgt; $i++){ Start-Sleep -Milliseconds 250; try { $tgt = (Invoke-RestMethod "http://127.0.0.1:$port/json" -TimeoutSec 2) | Where-Object { $_.type -eq 'page' } | Select-Object -First 1 } catch {} }

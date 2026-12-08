@@ -76,18 +76,18 @@ function a3dBraseiros(J, T, lista, imgFogo){
   /* um braseiro (centro no chão), montado uma vez */
   const pecas = [], mt = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3(), cor = c => new T.Color(c);
   const peca = (g, x, y, z, c, o = {}) => { e.set(o.rx || 0, o.ry || 0, o.rz || 0); q.setFromEuler(e); pecas.push({g, m:new T.Matrix4().compose(new T.Vector3(x, y, z), q, new T.Vector3(o.sx || 1, o.sy || 1, o.sz || 1)), cor:cor(c), escurece:o.escurece}); };
-  const perna = new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.08, .76, 0), new T.Vector3(.2, .6, 0), new T.Vector3(.15, .36, 0), new T.Vector3(.21, .15, 0), new T.Vector3(.31, .05, 0)]), 14, .028, 6);
-  const pe = new T.SphereGeometry(.055, 8, 6);
+  const perna = new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.08, .76, 0), new T.Vector3(.2, .6, 0), new T.Vector3(.15, .36, 0), new T.Vector3(.21, .15, 0), new T.Vector3(.31, .05, 0)]), 10, .028, 5);
+  const pe = new T.SphereGeometry(.055, 7, 5);
   for (let k = 0; k < 3; k++){ const a = k * 2 * Math.PI / 3 + Math.PI / 6;
     peca(perna, 0, 0, 0, A.bronze, {ry:a});
     peca(pe, Math.cos(a) * .33, .035, -Math.sin(a) * .33, A.bronzeClaro, {ry:a, sx:1.5, sy:.7, sz:1}); }   /* pés de garra */
-  peca(new T.TorusGeometry(.16, .02, 6, 24), 0, .36, 0, A.bronzeClaro, {rx:Math.PI / 2});                    /* anel que prende as pernas */
-  peca(new T.CylinderGeometry(.06, .1, .1, 14), 0, .73, 0, A.bronzeClaro);                                    /* encaixe da bacia */
+  peca(new T.TorusGeometry(.16, .02, 5, 18), 0, .36, 0, A.bronzeClaro, {rx:Math.PI / 2});                    /* anel que prende as pernas */
+  peca(new T.CylinderGeometry(.06, .1, .1, 12), 0, .73, 0, A.bronzeClaro);                                    /* encaixe da bacia */
   const perfil = [[.01, .74], [.12, .75], [.22, .79], [.3, .85], [.355, .93], [.385, 1], [.395, 1.06]].map(([r, y]) => new T.Vector2(r, y));
-  peca(new T.LatheGeometry(perfil, 28), 0, 0, 0, A.bronze, {escurece:{y0:.74, y1:1.02, forca:.35}});        /* bacia */
-  peca(new T.CylinderGeometry(.394, .376, .07, 28, 1, true), 0, .965, 0, A.bronzeClaro);                      /* faixa de meandro */
-  peca(new T.TorusGeometry(.395, .022, 6, 32), 0, 1.06, 0, A.bronzeClaro, {rx:Math.PI / 2});                  /* borda */
-  const alca = new T.TorusGeometry(.085, .017, 6, 12, Math.PI * 1.3);
+  peca(new T.LatheGeometry(perfil, 22), 0, 0, 0, A.bronze, {escurece:{y0:.74, y1:1.02, forca:.35}});        /* bacia */
+  peca(new T.CylinderGeometry(.394, .376, .07, 22, 1, true), 0, .965, 0, A.bronzeClaro);                      /* faixa de meandro */
+  peca(new T.TorusGeometry(.395, .022, 5, 24), 0, 1.06, 0, A.bronzeClaro, {rx:Math.PI / 2});                  /* borda */
+  const alca = new T.TorusGeometry(.085, .017, 5, 10, Math.PI * 1.3);
   peca(alca, .45, .99, 0, A.bronzeClaro, {rz:-.65 * Math.PI}); peca(alca, -.45, .99, 0, A.bronzeClaro, {rz:.35 * Math.PI});   /* alças */
   const um = a3dJuntar(T, pecas);
   /* brasas: disco com o centro claro e a borda escura */
@@ -97,7 +97,7 @@ function a3dBraseiros(J, T, lista, imgFogo){
   const matB = new T.MeshPhongMaterial({vertexColors:true, shininess:48, specular:0x8a6236, side:T.DoubleSide}), matC = new T.MeshBasicMaterial({vertexColors:true});
   const tex = a3dTexFogo(T, imgFogo), brilho = a3dTexBrilho(T, [[0, 'rgba(255,170,70,1)'], [.4, 'rgba(255,90,30,.45)'], [1, 'rgba(120,20,10,0)']]);
   const matFag = new T.SpriteMaterial({map:brilho, color:0xffb060, transparent:true, depthWrite:false, blending:T.AdditiveBlending});
-  J.chamas = []; J.braseiros3d = [];
+  J.chamas = []; J.braseiros3d = []; J.brasas3d = [];
   const porTrecho = new Map(); lista.forEach(b => { const l = porTrecho.get(b.s) || []; l.push(b); porTrecho.set(b.s, l); });
   porTrecho.forEach(bs => {
     const n = um.attributes.position.count, pos = new Float32Array(n * 3 * bs.length), nor = new Float32Array(n * 3 * bs.length), col = new Float32Array(n * 3 * bs.length);
@@ -122,7 +122,7 @@ function a3dBraseiros(J, T, lista, imgFogo){
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
     const m = new T.Mesh(g, matB); m.castShadow = true; J.cena.add(m); J.braseiros3d.push(m);
     const gc = new T.BufferGeometry(); gc.setAttribute('position', new T.BufferAttribute(cp, 3)); gc.setAttribute('color', new T.BufferAttribute(cc, 3));
-    J.cena.add(new T.Mesh(gc, matC));
+    const mc = new T.Mesh(gc, matC); J.cena.add(mc); J.brasas3d.push(mc);
   });
   um.dispose(); disco.dispose();
   a3dChamasPasso(J, 0);
@@ -132,6 +132,9 @@ function a3dChamasPasso(J, dt){
   if (!J.chamas || !J.chamas.length) return;
   const t = J.tempo || 0, A = A3D_ADERECO, cam = J.cam && J.cam.position;
   for (const c of J.chamas){
+    /* v0.18.2: cada sprite é uma chamada de desenho — longe (a névoa já apagou) eles não são desenhados */
+    if (cam){ const d = c.a.position.z - cam.z, perto = d > -A3D_LONGE.atras && d < A3D_LONGE.chama, fag = d > -6 && d < A3D_LONGE.fagulha;
+      c.a.visible = c.b.visible = c.halo.visible = perto; if (c.fag) c.fag.forEach(f => { f.visible = fag; }); }
     if (cam && Math.abs(c.a.position.z - cam.z) > 60) continue;
     const f = c.fase, alto = 1 + .1 * Math.sin(t * 8.3 + f) + .06 * Math.sin(t * 13.1 + f * 2.3), larg = 1 - .05 * Math.sin(t * 8.3 + f) + .03 * Math.sin(t * 5.2 + f);
     const p = .5 + .5 * Math.sin(t * 2.7 + f);
@@ -141,5 +144,27 @@ function a3dChamasPasso(J, dt){
     if (c.fag) c.fag.forEach((s, i) => { const u = (t * .55 + f * .13 + i / 3) % 1;
       s.position.set(c.base.x + Math.sin(t * 2.3 + i * 2.1 + f) * .16 * u, c.base.y + 1.15 + u * 1.5, c.base.z + Math.cos(t * 1.7 + i + f) * .1 * u);
       const k = .085 * (1 - u) * (u < .08 ? u / .08 : 1); s.scale.set(k, k, 1); });
+  }
+}
+
+/* ---- v0.18.2 (PDF §13: LOD e controle de efeitos) ----
+   As peças fundidas por trecho (colunas, braseiros, brasas, pórticos, portões) não saem da vista sozinhas: cada malha
+   cobre um trecho comprido e o recorte da câmera nunca a descarta. Aqui, a cada quadro desenhado, o que está a mais de
+   A3D_LONGE.frente metros à frente da câmera (a névoa apaga tudo antes de 145 m) ou mais de A3D_LONGE.atras metros
+   atrás dela (a câmera sempre olha escada acima) não é desenhado. Medido na linha de base: ~250 chamadas de desenho e
+   ~210 mil triângulos por quadro, todos desenhados mesmo longe (tools/medir-desempenho.ps1). */
+const A3D_LONGE = {frente:150, atras:20, chama:100, fagulha:35};   /* metros; a névoa vai de 22 a 145 m */
+function a3dLonge(J){
+  const cam = J.cam && J.cam.position; if (!cam) return;
+  if (!J.longe){
+    J.longe = [];
+    const reg = o => { if (!o) return; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) J.longe.push({o, z0:b.min.z, z1:b.max.z}); };
+    (J.colunas3d || []).forEach(reg); (J.braseiros3d || []).forEach(reg); (J.brasas3d || []).forEach(reg);
+    (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp));
+  }
+  for (const L of J.longe){
+    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + A3D_LONGE.frente;
+    if (fora){ if (L.o.visible){ L.o.visible = false; L.o.userData.longe = true; } }
+    else if (L.o.userData.longe){ L.o.visible = true; L.o.userData.longe = false; }
   }
 }

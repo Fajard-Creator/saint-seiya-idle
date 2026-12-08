@@ -55,8 +55,11 @@ DESEMPENHO.qualidadeModelo = DESEMPENHO.movel ? 'baixa' : 'media';
 DESEMPENHO.msaa = DESEMPENHO.movel ? 0 : 4;
 DESEMPENHO.prMax = Math.min(window.devicePixelRatio || 1, DESEMPENHO.movel ? 1.75 : 2);
 DESEMPENHO.prMin = .55;
-function criarResolucaoDinamica(inicial){
+/* opc (v0.18.2, Ascensão 3D): alvoMax = teto do alvo de FPS (60: numa tela de 144 Hz não embaça a imagem para
+   chegar a 144 quando o custo é de objetos e não de pixels); prMin/prMax = piso e teto próprios da resolução interna */
+function criarResolucaoDinamica(inicial, opc = {}){
   return {pr:inicial != null ? inicial : DESEMPENHO.prMax, acc:0, n:0, t:0, fps:0, estavel:0, sondando:false, travaAte:0,
+    alvoMax:opc.alvoMax || 0, prMin:opc.prMin || DESEMPENHO.prMin, prMax:opc.prMax || DESEMPENHO.prMax,
     /* chamar a cada quadro com o tempo real (s); devolve true quando a resolução mudou.
        Correções (análise 2026-12-02): quadros lentos de verdade agora contam (antes, > 0,5 s eram
        ignorados e um aparelho a 1–2 fps nunca baixava a resolução); e numa tela de 60 Hz estável
@@ -66,15 +69,15 @@ function criarResolucaoDinamica(inicial){
       raw = Math.min(raw, .5);
       this.acc += raw; this.n++; this.t += raw; if (this.t < .8) return false;
       const media = this.acc / this.n; this.fps = 1 / media; this.acc = this.n = this.t = 0;
-      const alvo = 1 / DESEMPENHO.alvoFps; let novo = this.pr;
+      const alvo = 1 / (this.alvoMax ? Math.min(this.alvoMax, DESEMPENHO.alvoFps) : DESEMPENHO.alvoFps); let novo = this.pr;
       if (media > alvo * 1.08){
-        novo = Math.max(DESEMPENHO.prMin, this.pr * (media > alvo * 1.5 ? .8 : .9)); this.estavel = 0;
+        novo = Math.max(this.prMin, this.pr * (media > alvo * 1.5 ? .8 : .9)); this.estavel = 0;
         if (this.sondando) this.travaAte = agora + 10000; /* a subida piorou: não tenta de novo por 10 s */
         this.sondando = false;
       } else {
         this.sondando = false; this.estavel++;
-        if (this.pr < DESEMPENHO.prMax && (media < alvo * .85 || (this.estavel >= 4 && agora >= this.travaAte))){
-          novo = Math.min(DESEMPENHO.prMax, this.pr * 1.06); this.estavel = 0; this.sondando = true; }
+        if (this.pr < this.prMax && (media < alvo * .85 || (this.estavel >= 4 && agora >= this.travaAte))){
+          novo = Math.min(this.prMax, this.pr * 1.06); this.estavel = 0; this.sondando = true; }
       }
       if (Math.abs(novo - this.pr) < .01) return false;
       this.pr = novo; return true; },
