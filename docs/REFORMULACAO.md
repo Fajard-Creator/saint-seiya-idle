@@ -9,7 +9,7 @@ Cada item do documento do criador tem um estado:
 
 Os valores de balanceamento, preços e recompensas continuam **provisórios**, aguardando aprovação.
 
-Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 144/144 testes (v0.18).
+Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 145/145 testes (v0.18.1).
 
 ## P0 — críticos
 

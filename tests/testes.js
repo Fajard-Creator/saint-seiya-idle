@@ -1239,6 +1239,25 @@
       e.vivo = false; e.estado = 'morto'; e.t = 2; a3dPasso(J, 1 / 30); ok(!e.m3 && !J.inimigos.includes(e), 'corpo 3D não saiu da cena');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão 3D v0.18.1: colunas e braseiros de verdade no lugar dos cartões, com fogo que tremula', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
+      const arenas = J.seg.filter(s => s.t === 'arena'), escadas = J.seg.filter(s => s.t === 'escada');
+      ok(J.colunas3d && J.colunas3d.length >= 1 && J.colunas3d.length <= escadas.length, 'colunas 3D: ' + (J.colunas3d || []).length + ' malhas');
+      J.colunas3d.forEach(m => { const p = m.geometry.attributes.position; ok(p.count > 100 && p.count % 3 === 0, 'malha de colunas vazia');
+        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; ok(isFinite(b.min.y) && b.max.y - b.min.y > 4, 'colunas sem altura'); });
+      eq(J.chamas.length, arenas.length * 4, 'chamas (4 braseiros por arena)'); eq(J.posFogos.length, arenas.length * 4, 'luzes dos braseiros');
+      /* nenhum cartão de coluna ou braseiro sobrou na cena */
+      const cartoes = []; J.cena.traverse(o => { if (o.isSprite && o.material.map && [J.imgs['escadaria/coluna'], J.imgs['escadaria/braseiro']].includes(o.material.map.image)) cartoes.push(o); });
+      eq(cartoes.length, 0, 'cartões de coluna/braseiro na cena');
+      const c = J.chamas[0], alturas = new Set(); J.cam.position.z = c.a.position.z - 8;   /* só tremulam as chamas perto da câmera */
+      for (let i = 0; i < 12; i++){ J.tempo += .07; a3dChamasPasso(J, .07); alturas.add(c.a.scale.y.toFixed(3));
+        ok(isFinite(c.a.scale.x) && c.b.scale.x < 0 && c.a.material.opacity >= 0 && c.a.material.opacity <= 1, 'chama inválida'); }
+      ok(alturas.size > 6, 'o fogo não tremula');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {
     fresh(); const b = bioDe('hades'); ok(b && b.txt.length > 40, 'sem biografia');
     ok(Object.keys(BIOS).length >= 19, 'faltam biografias'); ok(SPRITES_2D.phaedra.tam < 1, 'Phaedra sem escala');

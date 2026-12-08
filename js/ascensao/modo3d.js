@@ -148,17 +148,22 @@ function a3dMontar(J, imgs){
      longe; agora 4 luzes fixas que vão para os 4 braseiros mais perto do Hades (o número de luzes não muda, então
      nenhum material recompila). Os braseiros longe continuam com o brilho pintado e o fogo do cartão. */
   for (let i = 0; i < 4; i++){ const l = new T.PointLight(0xff9a40, 1.1, 9, 2); l.position.set(0, -500, 0); cena.add(l); J.fogos.push(l); }
+  /* v0.18.1: colunas e braseiros de verdade (js/ascensao/aderecos3d.js); sem ele, os cartões pintados */
+  const ad3 = typeof a3dColunas === 'function', cols3 = [], bras3 = [];
   seg.forEach((s, i) => {
     if (s.t === 'escada'){ for (let k = 1; k < s.n; k += 4){ const zz = s.z0 + s.fundo * k, yy = s.y0 + s.alto * k;
         /* v0.18: perto dos pórticos 3D das arenas não vai o cartão de coluna (ficava uma coluna pintada colada na de pedra) */
-        if (!((k === 1 && i > 0) || s.z1 - zz < 1)){ cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz); }
+        if (!((k === 1 && i > 0) || s.z1 - zz < 1)){
+          if (ad3){ cols3.push({x:-s.meia - .75, y:yy, z:zz, s:i}, {x:s.meia + .75, y:yy, z:zz, s:i}); }
+          else { cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz); } }
         if (k % 8 === 1){ cartao(imgs['escadaria/cipreste'], 5.5, -s.meia - 2.4, yy - .6, zz + .8); cartao(imgs['escadaria/cipreste'], 5.5, s.meia + 2.4, yy - .6, zz + .8); } } }
     else {
       const cs = [[-s.meia + .6, s.z0 + .8], [s.meia - .6, s.z0 + .8], [-s.meia + .6, s.z1 - .8], [s.meia - .6, s.z1 - .8]];
-      cs.forEach(([x, zz]) => { const b = cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b) J.posFogos.push(new T.Vector3(x, s.y + 1.7, zz)); });
+      cs.forEach(([x, zz]) => { const b = ad3 ? bras3.push({x, y:s.y, z:zz, s:i}) : cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b) J.posFogos.push(new T.Vector3(x, s.y + 1.7, zz)); });
       if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
     }
   });
+  if (ad3){ a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
   /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
   if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
   /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
@@ -460,7 +465,7 @@ function a3dPasso(J, real){
   J.dtInim = J.acabou ? real : 0;   /* relógio dos inimigos: as marcas no chão andam com ele (param no especial, ficam lentas na esquiva perfeita) */
   if (J.cadeiaT > 0 && dt > 0){ J.cadeiaT -= dt; if (J.cadeiaT <= 0) a3dCadeiaFim(J); }
   if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { J.dtInim = dtI; a3dInimigos(J, dtI); a3dProjeteis(J, dtI); a3dPerigos(J, dtI); a3dRoteiro(J); } }
-  a3dEfeitos(J, real); if (typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); a3dCamera(J, real); a3dHud(J, real); a3dDicas(J, real);
+  a3dEfeitos(J, real); if (typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno) J.entorno.atualizar(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')) a3dPoseFinal(J, real);
 }

@@ -713,3 +713,53 @@ Todos os números desta seção são **provisórios**: foram ajustados só por s
     - sequência de golpes (contagem, bônus a partir de 10, zera com dano e com o tempo);
     - camadas novas das poses do Hades.
   - **Resultado:** 122/122. Arquivo único: 15,5 MB (15 468 KB).
+
+## 23. v0.18: Ascensão 3D mais viva — cabelo e capa com molas, portões de bronze e monstros 3D
+
+Pedido do usuário: "mais coisas 3D no modo 3D e mais movimento no Hades, cabelo, capa entre outras coisas, portões, monstros e o que for possível". Tudo com ferramentas gratuitas.
+
+- **Hades (`js/personagens/hades-anim.js`, `tools/rigar-hades.py`):**
+  - 3 ossos novos de cabelo (`cabelo1`–`cabelo3`, da nuca à cintura), semeados na camada mais de trás das costas. O rig foi regenerado e tem 35 ossos;
+  - `molasHades`: molas amortecidas (inércia) em capa, cabelo, saia e pontas das asas, alimentadas pela posição real do corpo (`s.corpo`). Ao arrancar, o pano fica para trás; ao frear, balança; ao virar, abre para fora; no giro das Correntes, abre em leque; na queda do salto, sobe. O golpe recebido sacode tudo. Na cadeia, o osso de baixo chicoteia atrasado. Cada osso tem um limite de ângulo, para a malha não rasgar onde o cabelo encosta na capa;
+  - parado e sem perigo por perto: troca o peso de perna e olha em volta.
+- **Portões (`js/ascensao/portoes3d.js`):**
+  - na entrada de cada patamar, um pórtico de pedra: colunas caneladas, arquitrave, tríglifos, cornija e frontão com medalhão;
+  - na saída, portas de bronze de duas folhas e muros laterais. As portas ficam seladas por runas até a onda acabar e depois abrem com poeira e tremor;
+  - o pórtico some aos poucos quando a câmera chega na altura da viga e fica translúcido de perto em paisagem;
+  - colisão: colunas da entrada como círculos; na saída, uma linha com funil para o vão.
+- **Monstros 3D (`js/ascensao/monstros3d.js`, `tools/gerar-monstros3d.ps1`, `tools/juntar-monstros3d.py`, `tools/hunyuan3d-local.py`):**
+  - a forma vem do Hunyuan3D-2mv a partir da própria arte pintada do monstro, só a forma. A pintura é projetada de frente com a mesma imagem do cartão;
+  - a junção tira as ilhas soltas e mantém a caixa original, para a projeção casar;
+  - o corpo fica de frente para a câmera e, ao trocar de lado, vira passando pelo perfil;
+  - pose parada e de ataque;
+  - passo nas pernas feito no vertex shader;
+  - sombra real.
+  - Sem forma, o tipo segue como cartão;
+  - geração: o Space gratuito do Hugging Face tem cota diária, que acabou depois de 4 tipos. O plano pago foi recusado. Agora há também a geração **local** no ComfyUI, com a opção `-Local`, usando o checkpoint `hunyuan3d-dit-v2-mv-turbo_fp16.safetensors` do Comfy-Org (4,9 GB, SHA-256 conferido). A licença Tencent Hunyuan Community vale no Brasil (exclui UE, Reino Unido e Coreia do Sul).
+- **Outros:**
+  - o botão da habilidade no 3D dizia "Chains" em português; agora diz "Correntes";
+  - os cartões de coluna da escada colados nos pórticos foram retirados.
+- **Testes:** molas (sinais, limites, teletransporte); portões (contagem, bloqueio, abertura, funil); monstros 3D (formas válidas, corpo 3D no lugar do cartão, remoção). Rig com 35 ossos. Resultado: 144/144.
+
+## 24. v0.18.1: monstros 3D gerados na máquina, colunas e braseiros de verdade
+
+Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratuitas.
+
+- **Geração local dos monstros (`tools/hunyuan3d-local.py`, `tools/remalhar-voxel.py`):**
+  - o ComfyUI local roda o Hunyuan3D-2mv (turbo) na placa de vídeo, sem cota e sem conta. Cada forma leva uns 4 minutos;
+  - o "surface net" do ComfyUI ligava células vizinhas mesmo onde a superfície não passa. Isso deixava "barbatanas" internas (54 mil arestas com 3+ faces no autômato), e o simplificador travava em 18 mil triângulos;
+  - agora o ComfyUI entrega a malha "basic" (cubinhos de voxel, sempre fechada). O `remalhar-voxel.py` (numpy + scipy) reconstrói a grade pela paridade das faces, suaviza com uma gaussiana e gera a superfície com um surface net correto. No fim, tira as ilhas pequenas;
+  - resultado: malha fechada, quase toda manifold. Simplifica até o alvo com erro 0,002 (antes 0,04) e o arquivo de cada forma cai pela metade.
+- **Adereços da escadaria (`js/ascensao/aderecos3d.js`):** as colunas e os braseiros pintados em cartões (que giravam com a câmera) viraram geometria:
+  - **colunas de mármore** dos dois lados da subida, em fuste canelado sobre um pedestal que desce até a encosta:
+    - umas inteiras, com equino e ábaco;
+    - outras quebradas, com o topo lascado e uma lasca caída;
+    - hera subindo em espiral em algumas;
+    - uma malha por trecho de escada, com sombra;
+  - **braseiros de bronze** nos cantos das arenas: tripé com pés de garra, anel, bacia torneada com faixa, borda e alças, e brasas acesas:
+    - o fogo é o da própria pintura do braseiro, recortado;
+    - duas camadas espelhadas tremulam e se revezam;
+    - halo somado e fagulhas subindo;
+    - as 4 luzes que seguem os braseiros mais próximos continuam.
+  - Sem o arquivo, o jogo volta aos cartões.
+- **Testes:** teste novo dos adereços. Ele confere que as malhas têm altura, que há 4 chamas e 4 luzes por arena, que não sobrou cartão de coluna nem de braseiro e que o fogo tremula.
