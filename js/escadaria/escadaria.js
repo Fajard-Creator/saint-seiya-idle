@@ -30,16 +30,43 @@ const ESC = {
     minotauro:{n:'Minotauro', hp:16500, atk:205, alt:480, vel:105, alcance:265, cd:1.9, prep:.62, def:.2},
     gorgona:{n:'Górgona Rainha', hp:20000, atk:235, alt:470, vel:90, alcance:290, cd:1.8, prep:.6, def:.2},
   },
+  /* v0.15 (§09): um guardião PRÓPRIO por templo — espécie, nome e golpes-assinatura diferentes. Quem reaparece
+     mais acima combina dois golpes. A força (vida, ataque, defesa, ritmo) continua a da região, como antes;
+     muda o padrão de combate. Nomes e padrões são PROVISÓRIOS. */
+  guardioesTemplo:[
+    {tipo:'ciclope', n:'Ciclope Ancião', golpes:['esmagar'], d:'Ergue o porrete e esmaga a área marcada.'},
+    {tipo:'gorgona', n:'Górgona Rainha', golpes:['olhar'], d:'O olhar petrificante deixa lento quem não sai da frente.'},
+    {tipo:'minotauro', n:'Minotauro do Labirinto', golpes:['investida'], d:'Abaixa os chifres e atravessa a arena em linha reta.'},
+    {tipo:'quimera', n:'Quimera Solar', golpes:['brasas'], d:'Cospe brasas que caem em três pontos marcados.'},
+    {tipo:'hidra', n:'Hidra de Lerna', golpes:['cabecas'], d:'Três mordidas em sequência, cada vez mais longe; regenera um pouco.'},
+    {tipo:'hidra', n:'Hidra Abissal', golpes:['cabecas', 'brasas'], d:'Morde em sequência e cospe água fervente em três pontos.'},
+    {tipo:'gorgona', n:'Górgona do Escudo', golpes:['olhar', 'esmagar'], d:'Alterna o olhar petrificante com o golpe da cauda.'},
+    {tipo:'quimera', n:'Quimera Selvagem', golpes:['brasas', 'investida'], d:'Chove brasas e salta em investida.'},
+    {tipo:'minotauro', n:'Minotauro Veloz', golpes:['investida', 'investida', 'esmagar'], d:'Duas investidas seguidas e um golpe esmagador.'},
+    {tipo:'ciclope', n:'Ciclope da Guerra', golpes:['esmagar', 'investida'], d:'Esmaga e avança como um aríete.'},
+    {tipo:'ciclope', n:'Ciclope das Forjas', golpes:['brasas', 'esmagar'], d:'Lança metal derretido e esmaga com o martelo.'},
+    {tipo:'quimera', n:'Quimera do Trovão', golpes:['brasas', 'investida', 'cabecas'], d:'Usa todos os padrões, um após o outro.'},
+  ],
+  altGuardiao:{ciclope:470, minotauro:480, gorgona:470, hidra:430, quimera:470},
   regiao:t => t <= 4 ? 1 : t <= 8 ? 2 : 3,
-  guardiao:t => t <= 4 ? 'ciclope' : t <= 8 ? 'minotauro' : 'gorgona',
+  guardiao:t => (ESC.guardioesTemplo[Math.max(1, Math.min(12, t)) - 1] || {tipo:'ciclope'}).tipo,
   ondas(t){
     const R = ESC.regiao(t);
     const base = R === 1 ? ['espartoi', 'lobo', 'harpia'] : R === 2 ? ['espartoi', 'hoplita', 'satiro', 'harpia', 'sacerdote'] : ['hoplita', 'automato', 'harpia', 'sacerdote', 'satiro'];
     return [base.slice(0, 2 + (t % 2)), base, base.concat(R >= 2 ? ['harpia'] : ['espartoi'])];
   },
+  /* subchefe da última onda: muda de templo para templo dentro da região (provisório) */
+  elite:{hp:3, atk:1.35},
+  subchefe(t){ const R = ESC.regiao(t), L = R === 1 ? ['espartoi', 'lobo', 'hoplita', 'satiro'] : R === 2 ? ['hoplita', 'satiro', 'sacerdote', 'automato'] : ['automato', 'sacerdote', 'satiro', 'hoplita']; return L[(t - 1) % 4]; },
   fatorHp:t => 1 + .38 * (t - 1), fatorAtk:t => 1 + .26 * (t - 1), fatorChefe:t => 1 + .25 * (t - 1),
   deuses:['hades', 'zeus', 'poseidon'],
 };
+/* ficha do guardião do templo: identidade e golpes do templo + força da região (a mesma de antes) */
+function escGuardiao(t, tipo){
+  const G = ESC.guardioesTemplo[Math.max(1, Math.min(12, t)) - 1], base = ESC.guardioes[['ciclope', 'minotauro', 'gorgona'][ESC.regiao(t) - 1]];
+  const g = tipo && G.tipo !== tipo ? {tipo, n:(ESC.guardioes[tipo] || G).n, golpes:['esmagar'], d:''} : G;
+  return Object.assign({}, base, {n:g.n, tipo:g.tipo, golpes:g.golpes, d:g.d, alt:ESC.altGuardiao[g.tipo] || base.alt});
+}
 const ESC_KITS = {
   hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#66d6c2', hab:{n:'Correntes do Estige', cd:6}, esp:'Judgment of the Underworld', som:'corte', somEsp:'sombra', hp:1, atk:1},
   zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Wrath of Thunder', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
@@ -102,7 +129,7 @@ render_percurso = function(){
   if (escModo3D){ render_percurso3d(); $('b-percurso').insertAdjacentHTML('afterbegin', `<button class="btn" onclick="escModo3D=false;render_percurso()">‹ Voltar à Escadaria do Olimpo</button>`); return; }
   const E = S.escadaria, prox = Math.min(12, E.max + 1);
   if (escSel == null || escSel > prox) escSel = prox;
-  const t = escSel, T = ESC.templos[t - 1], g = ESC.guardioes[ESC.guardiao(t)], feito = t <= E.max, est = E.estrelas[t] || 0;
+  const t = escSel, T = ESC.templos[t - 1], g = escGuardiao(t), feito = t <= E.max, est = E.estrelas[t] || 0;
   const D = ECO.diamantes.escadaria, gem = D.base + D.porTemplo * t;
   const eq = E.equipe.filter(escDisponivel);
   const mapa = ASSETS_IMG['escadaria/mapa'];
@@ -116,7 +143,7 @@ render_percurso = function(){
       <small class="kicker">Escadaria do Olimpo · Templo ${t} de 12</small>
       <h3 class="serif">Templo de ${T.n}</h3>
       <div class="esc-guard"><div class="esc-guard-img" style="${ASSETS_IMG['inimigos2d/' + ESC.guardiao(t)] ? `background-image:url(${ASSETS_IMG['inimigos2d/' + ESC.guardiao(t)]})` : ''}"></div>
-        <div><b>Guardião: ${g.n}</b><small>3 ondas de inimigos e o guardião nos degraus do templo</small>
+        <div><b>Guardião: ${g.n}</b><small class="esc-gd">${g.d}</small><small>3 ondas (a última com um subchefe) e o guardião nos degraus do templo</small>
         <div class="esc-numeros"><span>Poder recomendado <b>${fmt(escRecomendado(t))}</b></span><span>Sua equipe <b style="color:${escPoder(eq) >= escRecomendado(t) ? 'var(--ok)' : '#f87171'}">${fmt(escPoder(eq))}</b></span></div>
         <div class="esc-est">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}<small>vencer · ninguém cair · em menos de 2min30</small></div></div></div>
       <div class="esc-rw">${feito ? '<span>Já conquistado: recompensas normais</span>' : `<span>1ª conquista: 💎 ${gem} (+${D.semBaixas} sem baixas)</span>`}<span>🪙 dracmas · ✦ XP · equipamento</span></div>
@@ -305,10 +332,12 @@ function escCriar(templo, equipe){
 
   /* inimigos */
   const inimigos = [];
-  function criarInimigo(tipo, x, z, chefe){
-    const b = chefe ? ESC.guardioes[tipo] : ESC.inimigos[tipo], f = chefe ? ESC.fatorChefe(templo) : ESC.fatorHp(templo);
-    const u = criarUnidade({sprite:'inimigo-' + tipo, tipo, chefe:!!chefe, alt:b.alt, x, z, voa:!!b.voa, base:b,
-      hp:Math.round(b.hp * f), max:Math.round(b.hp * f), atk:Math.round(b.atk * ESC.fatorAtk(templo)), estado:'andar', cd:.6 + Math.random() * .8});
+  /* v0.15: subchefe (elite) na última onda — maior, com aura, 3× a vida e +35% de ataque (provisório) */
+  function criarInimigo(tipo, x, z, chefe, elite){
+    const b = chefe ? escGuardiao(templo, tipo) : ESC.inimigos[tipo], f = (chefe ? ESC.fatorChefe(templo) : ESC.fatorHp(templo)) * (elite ? ESC.elite.hp : 1);
+    const u = criarUnidade({sprite:'inimigo-' + tipo, tipo, chefe:!!chefe, elite:!!elite, alt:b.alt * (elite ? 1.22 : 1), x, z, voa:!!b.voa, base:b,
+      hp:Math.round(b.hp * f), max:Math.round(b.hp * f), atk:Math.round(b.atk * ESC.fatorAtk(templo) * (elite ? ESC.elite.atk : 1)), estado:'andar', cd:.6 + Math.random() * .8});
+    if (elite) u.el.classList.add('elite');
     u.face = -1; u.sp.virar(true);
     u.el.style.opacity = 0; u.alpha = 0; u.entrando = .45;
     inimigos.push(u);
@@ -417,6 +446,7 @@ function escCriar(templo, equipe){
       x, y, 'esc-onda', 420, [{transform:`translate(-50%,-80%) scaleX(${face}) scale(.6)`, opacity:1}, {transform:`translate(-50%,-80%) scaleX(${face}) scale(1.1)`, opacity:0}]);
     return d;
   }
+  function limparMarcas(e){ if (e.marcas){ e.marcas.forEach(m => m && m.remove()); e.marcas = null; } }
   function chao(x, z, raioX, cor, ms, cls){
     const d = fxDom('', x, yDe(z), 'esc-alvo ' + (cls || ''), ms, [{opacity:.2, transform:'translate(-50%,-50%) scale(.6)'}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.85}, {opacity:0, transform:'translate(-50%,-50%) scale(1.05)'}]);
     d.style.width = raioX * 2 + 'px'; d.style.height = raioX * .55 + 'px'; d.style.setProperty('--c', cor);
@@ -440,8 +470,8 @@ function escCriar(templo, equipe){
     alvo.hp -= v; numero(alvo, v, crit ? 'crit' : '');
     alvo.sp.acao('dano');
     if (alvo.chefe) postura(alvo, mult, o);
-    const pesado = alvo.chefe || alvo.base.pesado;
-    if (!pesado || o.forte){ alvo.stun = Math.max(alvo.stun, o.stun || .22); if (alvo.estado === 'preparo'){ alvo.estado = 'andar'; alvo.pulo = 0; if (alvo.marca){ alvo.marca.remove(); alvo.marca = null; } } }
+    const pesado = alvo.chefe || alvo.elite || alvo.base.pesado;
+    if (!pesado || o.forte){ alvo.stun = Math.max(alvo.stun, o.stun || .22); if (alvo.estado === 'preparo'){ alvo.estado = 'andar'; alvo.pulo = 0; if (alvo.marca){ alvo.marca.remove(); alvo.marca = null; } limparMarcas(alvo); } }
     alvo.vx += (o.empurrao || 60) * (alvo.x >= H.u.x ? 1 : -1) * (alvo.chefe ? .25 : alvo.base.pesado ? .45 : 1);
     H.energia = Math.min(100, H.energia + (o.energia != null ? o.energia : 6));
     if (alvo.hp <= 0) morrer(alvo);
@@ -454,9 +484,9 @@ function escCriar(templo, equipe){
     e.post = (e.post || 0) + mult * 4.5 * (o.forte ? 1.6 : 1); e.postT = 1.6;
     if (e.post < 100) return;
     e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); J.quebras = (J.quebras || 0) + 1;
-    if (e.estado === 'preparo'){ e.estado = 'andar'; e.pulo = 0; if (e.marca){ e.marca.remove(); e.marca = null; } }
+    if (e.estado === 'preparo'){ e.estado = 'andar'; e.pulo = 0; if (e.marca){ e.marca.remove(); e.marca = null; } limparMarcas(e); }
     e.el.classList.add('quebrado');
-    aviso(`<small>${ESC.guardioes[e.tipo] ? ESC.guardioes[e.tipo].n : ''}</small>Postura quebrada!`, 1300, 'quebra');
+    aviso(`<small>${e.base.n || ''}</small>Postura quebrada!`, 1300, 'quebra');
     tremer(12); pausaImpacto(.1); som('metal'); respingo(e.x, yDe(e.z) - e.alt * .6, '#ffd27a', 1.6);
   }
   function posturaTempo(e, dt){
@@ -662,7 +692,7 @@ function escCriar(templo, equipe){
   }
   /* v0.14: esquiva perfeita — esquivar no último instante de um golpe que acertaria (ou com um orbe colado)
      deixa os inimigos lentos e o próximo golpe sai crítico (números provisórios) */
-  function durPrep(e){ const b = e.base; return e.golpe === 'esmagar' ? b.prep * 1.5 : e.golpe === 'salto' ? b.prep * 1.4 : b.prep; }
+  function durPrep(e){ const b = e.base, g = e.golpe; return g === 'esmagar' || g === 'olhar' || g === 'cabecas' ? b.prep * 1.5 : g === 'salto' || g === 'investida' ? b.prep * 1.4 : g === 'brasas' ? b.prep * 1.6 : b.prep; }
   function acertaria(e, h){
     const b = e.base, dz = Math.abs(h.z - e.z), fx = (h.x - e.x) * e.face;
     if (e.golpe === 'esmagar') return Math.abs(h.x - e.alvoX) < 240 && Math.abs(h.z - e.alvoZ) < .37;
@@ -822,6 +852,7 @@ function escCriar(templo, equipe){
   function atualizarHeroi(dt){
     const H = heroi(); if (!H || !H.u) return;
     const u = H.u, k = H.kit;
+    if (u.petrif > 0 && (u.petrif -= dt) <= 0){ u.petrif = 0; u.el.classList.remove('petrif'); }
     u.inv = Math.max(0, u.inv - dt); u.cdEsq = Math.max(0, (u.cdEsq || 0) - dt); u.contra = Math.max(0, (u.contra || 0) - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.escudo = Math.max(0, H.escudo - dt);
     u.t += dt;
     if (u.estado === 'morto'){
@@ -859,7 +890,7 @@ function escCriar(templo, equipe){
       else if (ent.hab && H.cdHab <= 0){ habilidade(H); }
       else if (ent.atk){ if (ent.olhar) u.face = ent.olhar; const a = alvoMaisPerto(u, k.alcance + 120, false); if (a && !ent.olhar) u.face = a.x >= u.x ? 1 : -1; u.combo = u.comboT > 0 ? (u.combo + 1) % 3 : 0; iniciarGolpe(u); }
       else {
-        const vel = 290;
+        const vel = 290 * (u.petrif > 0 ? .4 : 1);   /* v0.15: olhar da Górgona deixa lento */
         u.vx = ent.mx * vel; u.vz = ent.mz * .95;
         if (ent.mx) u.face = Math.sign(ent.mx); else if (ent.olhar) u.face = ent.olhar;
         u.sp.virar(u.face < 0);
@@ -905,13 +936,18 @@ function escCriar(templo, equipe){
         const recua = b.distancia && Math.abs(dx) < b.distancia;   /* sacerdote mantém distância */
         e.x += ((recua ? -Math.sign(dx) * b.vel * .8 : longe ? Math.sign(dx) * b.vel : 0) + sep * 60) * dt;
         if (Math.abs(dz) > .05) e.z += Math.sign(dz) * .35 * dt;
-        pose(e, 'idle');
+        pose(e, (longe || recua || Math.abs(dz) > .05) && !b.voa ? 'avanco' : 'idle');   /* v0.15: anda com o corpo (passada na malha) */
         if (!longe && Math.abs(dz) < (b.ia === 'orbe' || b.ia === 'salto' ? .4 : .2) && e.cd <= 0){
           e.estado = 'preparo'; e.t = 0; e.autoViu = false; e.esquivado = false; e.sp.acao('preparo'); e.sp.clarao(.35);
-          e.golpe = e.chefe && (e.serie = (e.serie || 0) + 1) % 3 === 0 ? 'esmagar' : b.ia || 'golpe';
+          e.golpe = e.chefe && (e.serie = (e.serie || 0) + 1) % 3 === 0 ? (b.golpes || ['esmagar'])[(e.serie / 3 - 1) % (b.golpes || ['esmagar']).length] : b.ia || 'golpe';
           if (e.golpe === 'esmagar'){ e.alvoX = h.x; e.alvoZ = h.z; e.marca = chao(h.x, h.z, 200, '#ff3d39', b.prep * 1.5 * 1000, 'perigo'); som('pesado', {intervalo:0}); }
           else if (e.golpe === 'salto'){ e.alvoX = h.x; e.alvoZ = h.z; e.x0 = e.x; e.z0 = e.z; e.marca = chao(h.x, h.z, 115, '#ff3d39', b.prep * 1.4 * 1000, 'perigo'); }
           else if (e.golpe === 'pisao') e.marca = chao(e.x, e.z, 190, '#ffb03a', b.prep * 1000);
+          else if (e.golpe === 'investida'){ e.alvoX = h.x + Math.sign(dx) * 140; e.alvoZ = e.z; e.marcas = [0, 1, 2, 3].map(i => chao(e.x + (e.alvoX - e.x) * (i + .5) / 4, e.z, 120, '#ff3d39', b.prep * 1.4 * 1000, 'perigo')); som('pesado', {intervalo:0}); }
+          else if (e.golpe === 'olhar'){ e.marca = chao(e.x + e.face * 300, e.z, 300, '#b08aff', b.prep * 1.5 * 1000, 'perigo'); e.sp.clarao(.6); }
+          else if (e.golpe === 'brasas'){ e.pontos = [-150, 0, 150].map(o => ({x:h.x + o + (Math.random() - .5) * 60, z:Math.max(0, Math.min(1, h.z + (Math.random() - .5) * .3))}));
+            e.marcas = e.pontos.map(p => chao(p.x, p.z, 105, '#ff7a2a', b.prep * 1.6 * 1000, 'perigo')); }
+          else if (e.golpe === 'cabecas'){ e.pontos = [1, 2, 3].map(i => ({x:e.x + e.face * (110 + i * 120), z:e.z})); e.marcas = e.pontos.map(p => chao(p.x, p.z, 95, '#40c8c0', b.prep * 1.5 * 1000, 'perigo')); }
           else if (e.golpe === 'orbe') respingo(e.x + e.face * 50, yDe(e.z) - e.alt * .6, '#8f7bff', .5);
           else if (e.chefe) chao(e.x + e.face * b.alcance * .55, e.z, b.alcance * .6, '#ffb03a', b.prep * 1000);
         }
@@ -922,7 +958,7 @@ function escCriar(templo, equipe){
           e.x = e.x0 + (e.alvoX - e.x0) * kk; e.z = e.z0 + (e.alvoZ - e.z0) * kk; e.pulo = Math.sin(kk * Math.PI) * 140; e.vx = 0; }
         if (e.t >= dur){
           e.estado = 'ataque'; e.t = 0; pose(e, 'impacto'); SOM.ataque('monstro:' + e.tipo, e.chefe ? 'forte' : 'golpe', {intervalo:60}); if (e.chefe) som('pesado', {intervalo:80});
-          e.marca = null;
+          e.marca = null; e.marcas = null;
           if (e.golpe === 'esmagar'){
             tremer(16); respingo(e.alvoX, yDe(e.alvoZ) - 10, '#ff9a5a', 2.2);
             if (Math.abs(h.x - e.alvoX) < 200 && Math.abs(h.z - e.alvoZ) < .32 && !e.esquivado) sofrer(2.3, e, {forte:true});
@@ -932,6 +968,20 @@ function escCriar(templo, equipe){
           } else if (e.golpe === 'pisao'){
             tremer(11); respingo(e.x, yDe(e.z) - 10, '#ffb03a', 1.8);
             if (Math.abs(h.x - e.x) < 190 && Math.abs(h.z - e.z) < .3 && !e.esquivado) sofrer(1.3, e, {forte:true});
+          } else if (e.golpe === 'investida'){   /* atravessa até o ponto marcado; acerta quem estiver na linha */
+            const x0 = e.x; e.x = e.alvoX; tremer(12); respingo(e.x, yDe(e.z) - 20, '#d8b080', 1.6);
+            if (h.x > Math.min(x0, e.x) - 60 && h.x < Math.max(x0, e.x) + 60 && Math.abs(h.z - e.z) < .25 && !e.esquivado) sofrer(1.9, e, {forte:true});
+          } else if (e.golpe === 'olhar'){   /* olhar petrificante: quem está na frente fica lento (não acumula) */
+            clarao('#b08aff55', 380);
+            if ((h.x - e.x) * e.face > -40 && Math.abs(h.x - e.x) < 620 && Math.abs(h.z - e.z) < .35 && !e.esquivado){ sofrer(.8, e); const HU = heroi(); if (HU && HU.u){ HU.u.petrif = 1.6; HU.u.el.classList.add('petrif'); } }
+          } else if (e.golpe === 'brasas'){
+            tremer(9); let acertou = false;
+            e.pontos.forEach(p => { respingo(p.x, yDe(p.z) - 10, '#ff7a2a', 1.3); if (!acertou && Math.abs(h.x - p.x) < 105 && Math.abs(h.z - p.z) < .2 && !e.esquivado){ acertou = true; sofrer(1.4, e); } });
+          } else if (e.golpe === 'cabecas'){
+            tremer(7); let acertou = false;
+            e.pontos.forEach((p, i) => setTimeout(() => { if (!e.vivo) return; respingo(p.x, yDe(p.z) - 30, '#40c8c0', 1); }, i * 110));
+            e.pontos.forEach(p => { if (!acertou && Math.abs(h.x - p.x) < 95 && Math.abs(h.z - p.z) < .22 && !e.esquivado){ acertou = true; sofrer(1.3, e); } });
+            e.hp = Math.min(e.max, e.hp + Math.round(e.max * .015));   /* "cabeças crescem": regenera 1,5% */
           } else if (e.golpe === 'orbe') orbeInimigo(e);
           else if (e.golpe === 'bote'){   /* lobo: bote longo e rápido */
             e.x += e.face * 110;
@@ -1004,17 +1054,19 @@ function escCriar(templo, equipe){
         o.lista.forEach((tipo, i) => {
           const daDireita = i % 3 !== 2 || J.onda === 0;
           const x = daDireita ? o.x + vw * .5 + 60 + i * 70 : o.x - vw * .5 - 60 - i * 40;
-          const e = criarInimigo(tipo, x, .15 + Math.random() * .75);
+          const sub = J.onda === ondasDef.length - 1 && i === 0, tp = sub ? ESC.subchefe(templo) : tipo;
+          const e = criarInimigo(tp, x, .15 + Math.random() * .75, false, sub);
           e.x = x; e.entrando = .45 + i * .15;
         });
-        aviso(`<small>Onda ${J.onda + 1} de ${ondasDef.length}</small>Inimigos à frente!`, 1200);
+        if (J.onda === ondasDef.length - 1) aviso(`<small>Onda ${J.onda + 1} de ${ondasDef.length} · Subchefe</small>${ESC.inimigos[ESC.subchefe(templo)].n} de elite`, 1500, 'chefe');
+        else aviso(`<small>Onda ${J.onda + 1} de ${ondasDef.length}</small>Inimigos à frente!`, 1200);
         $('escSiga').classList.remove('on'); hudProg();
       } else if (!o && h.x >= chefeX - 380){
         J.fase = 'chefe'; J.arena = [chefeX - vw * .62, chefeX + vw * .3];
         const tipo = ESC.guardiao(templo), e = criarInimigo(tipo, chefeX + 120, .45, true);
         J.chefe = e; e.entrando = .9;
-        $('escChefe').hidden = false; $('escChefeN').textContent = ESC.guardioes[tipo].n;
-        aviso(`<small>Guardião do Templo de ${ESC.templos[templo - 1].n}</small>${ESC.guardioes[tipo].n}`, 1800, 'chefe');
+        $('escChefe').hidden = false; $('escChefeN').textContent = e.base.n;
+        aviso(`<small>Guardião do Templo de ${ESC.templos[templo - 1].n}</small>${e.base.n}`, 1800, 'chefe');
         som('pesado'); SOM.ataque('monstro:' + tipo, 'especial'); tremer(12); $('escSiga').classList.remove('on'); hudProg();
       }
     } else if (J.fase === 'onda'){
@@ -1149,7 +1201,7 @@ function escCriar(templo, equipe){
     _j:J, _herois:herois, _inimigos:inimigos, _passo:dt => { if (J.lentoI > 0){ J.lentoI -= dt; if (J.lentoI <= 0) scr.classList.remove('lento'); } const dtI = J.lentoI > 0 ? dt * .3 : dt; atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(); },
     _esquivar:dir => esquivar(heroi(), dir),
     _causar:(e, m, o) => causar(e, m, o),   /* testes: lógica sem esperar o quadro */
-    _criar:(tipo, x, z, chefe) => { const e = criarInimigo(tipo, x, z, chefe); if (chefe) J.chefe = e; e.entrando = 0; e.alpha = 1; return e; }, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
+    _criar:(tipo, x, z, chefe, elite) => { const e = criarInimigo(tipo, x, z, chefe, elite); if (chefe) J.chefe = e; e.entrando = 0; e.alpha = 1; return e; }, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
     destruir(){ cancelAnimationFrame(J.raf); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', onResize); }
   };
   return J.api;

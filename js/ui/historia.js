@@ -1,22 +1,81 @@
 /* ---------------- HISTÓRIA ---------------- */
+/* v0.15 (§10): a campanha virou um MAPA ilustrado por capítulo — caminho, três regiões, chefes com retrato,
+   marcos narrativos e a ficha da fase (inimigos, objetivos, recompensas, dificuldade e estado). A lógica, a
+   quantidade de fases e as três estrelas (mesmos critérios) não mudaram. */
+let histSel = null, histVisto = null;
+const COND_ESTRELAS = ['Vencer com ≥30% de vida', 'Vencer com mais de 60% de vida', 'Nenhum herói derrotado'];
+function estadoFase(n){ return n <= S.stage ? 'feita' : n === S.stage + 1 ? 'prox' : 'bloq'; }
+function caminhoMapa(pts){
+  if (pts.length < 2) return '';
+  let d = `M${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++){ const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${p1.x + (p2.x - p0.x) / 6} ${p1.y + (p2.y - p0.y) / 6} ${p2.x - (p3.x - p1.x) / 6} ${p2.y - (p3.y - p1.y) / 6} ${p2.x} ${p2.y}`; }
+  return d;
+}
 function render_historia(){
-  const B = $('b-historia');
-  const next = S.stage + 1, isBoss = next % 10 === 0;
-  const preview = enemyWave(S.chapter, next);
-  B.innerHTML = `<div class="hist-head">
-     <div><small class="kicker">Capítulo ${S.chapter}</small><h3 class="serif">${S.chapter === 1 ? 'O Juramento do Hoplita' : 'Os Ventos da Acrópole'}</h3></div>
-     <div class="row hist-atalhos"><button class="btn" onclick="dailyChallenge()">☀ Desafio diário ${S.daily.p.challenge ? '✓' : ''}</button><button class="btn" onclick="elemChallenge()">✦ Desafio elemental</button>
-     <button class="btn" onclick="abrirAtividade('equipe')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
-     <button class="btn" onclick="abrirAtividade()">✦ Atividades</button>
-     ${percursoMaxLevel() ? `<button class="btn" onclick="openScreen('percurso')">🏛 Escadaria do Olimpo</button>` : `<button class="btn" disabled title="Liberado ao concluir o Capítulo 1">Percurso 🔒</button>`}</div></div>
-   <div class="next-stage">
-     <div class="ns-info"><small class="kicker">Próxima fase</small><h3 class="serif">Fase ${next}${isBoss ? ' · <span style="color:#f87171">Chefe</span>' : ''}</h3>
-       <div class="ns-foes">${preview.map(e => `<div class="ns-foe" title="${e.name}" style="--ec:${ELEM[e.elem].c}">${unitSVG({side:'enemy', key:e.key}, true)}</div>`).join('')}</div>
-       <small style="color:var(--txt-dim)">Estrelas: ★ vencer com ≥30% de vida · ★ com mais de 60% · ★ sem baixas</small></div>
-     <button class="btn gold big" onclick="startStoryBattle(${next})">⚔ Batalhar</button>
-   </div>
-   <div class="stages">${Array.from({length:30}, (_, i) => { const n = i + 1, cl = n <= S.stage, nx = n === next; const st = S.stars[S.chapter + '-' + n] || 0;
-     return `<button class="stage ${cl ? 'clear' : nx ? 'next' : 'lock'} ${n % 10 === 0 ? 'bossst' : ''}" ${nx || cl ? `onclick="startStoryBattle(${n})"` : ''}>${n}<small>${cl ? '★'.repeat(st) + '☆'.repeat(3 - st) : n % 10 === 0 ? '☠' : ''}</small></button>`; }).join('')}</div>`;
+  const B = $('b-historia'), ch = S.chapter, cap = capHistoria(ch), next = Math.min(30, S.stage + 1);
+  if (histSel == null || histSel > next) histSel = next;
+  const recem = histVisto && histVisto.ch === ch && S.stage > histVisto.st ? S.stage : 0; histVisto = {ch, st:S.stage};
+  const pts = Array.from({length:30}, (_, k) => posFaseMapa(k + 1)), arte = typeof ASSETS_IMG === 'object' && ASSETS_IMG['historia/' + cap.mapa];
+  const estrelas = Array.from({length:30}, (_, k) => S.stars[ch + '-' + (k + 1)] || 0).reduce((a, b) => a + b, 0);
+  const lider = (S.team || []).find(c => c && S.owned[c]);
+  const nos = pts.map((p, k) => { const n = k + 1, e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;
+    const ini = boss ? `<span class="hm-rosto">${unitSVG({side:'enemy', key:chefeHistoria(ch, n)}, true)}</span>` : `<b>${n}</b>`;
+    return `<button class="hm-no ${e} ${boss ? 'chefe' : ''} ${n === histSel ? 'sel' : ''} ${n === recem ? 'recem' : ''}" data-n="${n}" style="left:${p.x}%;top:${p.y}%;--d:${k * .02}s"
+      onclick="selecionarFase(${n})" aria-label="Fase ${n}">${ini}${e === 'feita' ? `<i class="hm-est">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i>` : ''}
+      ${e === 'prox' && lider ? `<span class="hm-grupo">${heroSVG(C(lider), {head:true})}</span>` : ''}</button>`; }).join('');
+  const regs = cap.reg.map((r, i) => { const y = 100 - i * 100 / 3 - 100 / 3 * .79;   /* à esquerda, entre a última fileira e o chefe: ali o caminho não passa */
+    return `<div class="hm-reg" style="top:${y}%"><small>Região ${i + 1}</small><b>${r.n}</b></div>`; }).join('');
+  const feitoAte = S.stage > 0 ? caminhoMapa(pts.slice(0, Math.min(30, S.stage + 1))) : '';
+  B.innerHTML = `<div class="hist2" style="--cc:${cap.cor}">
+    <div class="hist2-cab"><div><small class="kicker">Capítulo ${ch} · ${cap.local}</small><h3 class="serif">${cap.n}</h3>
+        <p class="hist2-sin">${cap.d}</p>
+        <div class="hist2-prog"><span><b>${S.stage}</b>/30 fases</span><span>★ <b>${estrelas}</b>/90</span>${ch > HIST_CAPS.length ? `<span>Ciclo ${Math.ceil(ch / HIST_CAPS.length)}: inimigos mais fortes</span>` : ''}</div></div>
+      <details class="hist2-atalhos"><summary>Desafios e atalhos</summary><div class="row hist-atalhos">
+        <button class="btn sm" onclick="dailyChallenge()">☀ Desafio diário ${S.daily.p.challenge ? '✓' : ''}</button><button class="btn sm" onclick="elemChallenge()">✦ Desafio elemental</button>
+        <button class="btn sm" onclick="abrirAtividade('equipe')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
+        <button class="btn sm" onclick="abrirAtividade()">✦ Atividades</button>
+        ${percursoMaxLevel() ? `<button class="btn sm" onclick="openScreen('percurso')">🏛 Escadaria do Olimpo</button>` : `<button class="btn sm" disabled title="Liberado ao concluir o Capítulo 1">Escadaria 🔒</button>`}</div></details></div>
+    <div class="hist2-corpo">
+      <div class="hist2-mapa-wrap" id="histMapaWrap"><div class="hist2-mapa ${arte ? '' : 'sem-arte'}" ${arte ? `style="background-image:url(${arte})"` : ''}>
+        <svg class="hm-trilha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="hm-t-todo" d="${caminhoMapa(pts)}" vector-effect="non-scaling-stroke"/>
+          ${feitoAte ? `<path class="hm-t-feito" d="${feitoAte}" vector-effect="non-scaling-stroke"/>` : ''}</svg>
+        ${regs}${nos}</div></div>
+      <aside class="hist2-ficha" id="histFicha">${fichaFase(histSel)}</aside>
+    </div></div>`;
+  requestAnimationFrame(() => centralizarFase());
+}
+function rolador(el){ for (let p = el && el.parentElement; p; p = p.parentElement){ const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p; } return null; }
+function centralizarFase(){
+  const no = document.querySelector('#histMapaWrap .hm-no.sel'), sc = rolador(no); if (!no || !sc) return;
+  const r = no.getBoundingClientRect(), rs = sc.getBoundingClientRect(), f = $('histFicha'), fixa = f && getComputedStyle(f).position === 'sticky' && f.getBoundingClientRect().top > rs.top + rs.height / 2;
+  const util = fixa ? f.getBoundingClientRect().top - rs.top : rs.height;
+  sc.scrollTop += r.top + r.height / 2 - rs.top - util * .45;
+}
+function selecionarFase(n){
+  histSel = n;
+  document.querySelectorAll('.hm-no.sel').forEach(x => x.classList.remove('sel'));
+  const b = document.querySelector(`.hm-no[data-n="${n}"]`); if (b) b.classList.add('sel');
+  const f = $('histFicha'); if (f) f.innerHTML = fichaFase(n);
+}
+function fichaFase(n){
+  const ch = S.chapter, cap = capHistoria(ch), r = cap.reg[regiaoFase(n)], e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;
+  const onda = enemyWave(ch, n), dif = dificuldadeFase(ch, n), D = ECO.diamantes;
+  const diam = [];
+  if (e !== 'feita'){ diam.push(`${D.faseNova} pela 1ª vitória`); if (boss) diam.push(`${D.faseChefe} pelo chefe`); if (n === 30) diam.push(`${D.capitulo} pelo capítulo`); }
+  if (st < 3) diam.push(`${D.tresEstrelas} com 3 estrelas pela 1ª vez`);
+  const estado = e === 'feita' ? `<span class="hf-est feita">Conquistada <b>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</b></span>`
+    : e === 'prox' ? '<span class="hf-est prox">Disponível</span>' : `<span class="hf-est bloq">🔒 Vença a fase ${S.stage + 1} primeiro</span>`;
+  return `<div class="hf-topo"><div><small>${r.n}${boss ? ' · Chefe da região' : ''}</small><h4 class="serif">Fase ${n}</h4></div>${estado}</div>
+    ${boss ? `<p class="hf-marco">${r.marco}</p>` : ''}
+    <div class="hf-ini">${onda.map(x => `<div class="hf-i ${x.boss ? 'boss' : ''}" title="${x.name}" style="--ec:${ELEM[x.elem].c}"><span class="hf-rt">${unitSVG({side:'enemy', key:x.key}, true)}</span><small>${x.boss ? x.name : ''}</small></div>`).join('')}</div>
+    <div class="hf-dif ${dif.k}"><span>Dificuldade estimada: <b>${dif.n}</b></span><small>Inimigos ~${fmt(dif.inimigo)} · sua equipe ${fmt(dif.equipe)}</small></div>
+    <div class="hf-base"><details class="hf-mais"><summary>Objetivos e recompensas</summary>
+      <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${st > i ? 'ok' : ''}">${st > i ? '★' : '☆'} ${t}</li>`).join('')}</ul>
+      <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}</div>
+      <small class="note">A dificuldade é uma estimativa pelo poder (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
+    <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }
 function startStoryBattle(n, kind = 'story'){
   if (!teamReady()) return;
@@ -57,7 +116,7 @@ function aplicarResultadoHistoria(n, res, kind){
 }
 function storyResult(n, res, kind, out){
   const {rw, extra} = out;
-  const condTxt = ['Vencer com ≥30% de vida', 'Vencer com mais de 60% de vida', 'Nenhum herói derrotado'];
+  const condTxt = COND_ESTRELAS;
   const nextBtn = res.win && kind === 'story' && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
   const R = $('bResult');
   som(res.win ? 'vitoria' : 'derrota');

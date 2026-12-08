@@ -31,6 +31,22 @@
 
   /* ---------- História ---------- */
   test('Fase 30 conclui o capítulo e avança', () => { fresh(); S.chapter = 1; S.stage = 29; const r = applyStageClear(30, 3); ok(r.chapterDone); eq(S.chapter, 2); eq(S.stage, 0); eq(S.stars['1-30'], 3); });
+  test('História v0.15: mapa por capítulo com 30 fases, 3 regiões e chefes variados com a MESMA força de antes', () => { fresh();
+    eq(HIST_CAPS.length, 3); HIST_CAPS.forEach(c => { eq(c.reg.length, 3); c.reg.forEach(r => ok(ENEMIES[r.chefe] && ENEMIES[r.chefe].boss && r.marco, 'região sem chefe/marco: ' + r.n)); });
+    const ks = new Set(); for (let ch = 1; ch <= 3; ch++) [10, 20, 30].forEach(n => ks.add(chefeHistoria(ch, n))); ok(ks.size >= 4, 'chefes pouco variados');
+    for (const ch of [1, 2, 5]) [10, 20, 30].forEach(n => { const w = enemyWave(ch, n), b = w.find(x => x.boss); ok(b && b.key === chefeHistoria(ch, n), 'chefe errado ' + ch + '-' + n);
+      const L = 5 + n * .7 + (ch - 1) * 18; eq(b.hp, Math.round((800 + L * 165) * ENEMIES.ciclope.hp), 'força do chefe mudou'); eq(b.atk, Math.round((85 + L * 17) * ENEMIES.ciclope.atk)); eq(b.def, Math.round((28 + L * 4.5) * ENEMIES.ciclope.def)); });
+    eq(enemyWave(1, 9).length, enemyWave(1, 9).length); ok(!enemyWave(1, 9).some(x => x.boss), 'chefe fora das fases 10/20/30');
+    const P = Array.from({length:30}, (_, k) => posFaseMapa(k + 1)); P.forEach(p => ok(p.x > 5 && p.x < 95 && p.y > 0 && p.y < 100, 'fase fora do mapa'));
+    for (let i = 0; i < 30; i++) for (let j = i + 1; j < 30; j++) ok(Math.hypot(P[i].x - P[j].x, (P[i].y - P[j].y) * 1.78) > 9, 'marcadores sobrepostos: ' + (i + 1) + ' e ' + (j + 1));
+    S.chapter = 1; S.stage = 12; S.stars['1-3'] = 2; histSel = null; openScreen('historia'); let h = $('b-historia').innerHTML;
+    eq((h.match(/class="hm-no /g) || []).length, 30, '30 fases no mapa'); eq((h.match(/hm-no feita/g) || []).length, 12); eq((h.match(/hm-no prox/g) || []).length, 1); eq((h.match(/hm-no bloq/g) || []).length, 17);
+    eq((h.match(/hm-no [a-z]+ chefe/g) || []).length, 3, 'três chefes com retrato'); ok(h.includes('hm-t-feito') && h.includes(HIST_CAPS[0].n), 'sem caminho/título');
+    ok($('histFicha').innerHTML.includes('Fase 13') && $('histFicha').innerHTML.includes('Batalhar'), 'ficha não abre na próxima fase');
+    selecionarFase(20); const f = $('histFicha').innerHTML; ok(f.includes(HIST_CAPS[0].reg[1].marco) && f.includes('Bloqueada') && f.includes('disabled'), 'fase bloqueada sem marco/trava');
+    selecionarFase(3); ok($('histFicha').innerHTML.includes('Repetir') && $('histFicha').innerHTML.includes('★★☆'), 'fase feita sem estrelas/repetir');
+    ok(COND_ESTRELAS.length === 3 && $('histFicha').innerHTML.includes(COND_ESTRELAS[2]), 'critérios das estrelas');
+    S.chapter = 4; render_historia(); ok($('b-historia').innerHTML.includes(HIST_CAPS[0].n) && $('b-historia').innerHTML.includes('Ciclo 2'), 'capítulo 4 não reaproveita o 1º lugar'); closeScreens(); });
   test('Repetir fase antiga não avança e guarda a melhor estrela', () => { fresh(); S.stage = 10; S.stars['1-5'] = 3; applyStageClear(5, 1); eq(S.stage, 10); eq(S.stars['1-5'], 3); });
 
   /* ---------- Percurso (desbloqueio v0.7) ---------- */
@@ -70,6 +86,21 @@
   test('Oráculo: invocação só sorteia raridades com peso e superior só em banner que a oferece', () => noDia(1, () => {
     fresh9(); for (let i = 0; i < 30; i++){ invocar('perm-geral', 10); invocar('saz-submundo', 10); }
     (S.historicoInv || []).forEach(x => { if (x.b === 'perm-geral') ok(x.r !== 'mitico', 'superior no permanente: ' + x.id); ok(ECO.taxasPersonagem[x.r] > 0, 'raridade sem peso ' + x.r); }); }));
+  test('Oráculo v0.15: cada banner tem identidade própria (cenário, cor, destaque) e o de cartas é visualmente outro', () => {
+    const todos = [...ECO.banners.permanentes, ...ECO.banners.sazonais];
+    todos.forEach(b => { const t = TEMA_BANNER[b.id]; ok(t && t.fundo && /^#[0-9a-f]{6}$/i.test(t.cor), 'banner sem tema: ' + b.id); });
+    ok(new Set(todos.map(b => TEMA_BANNER[b.id].fundo)).size === todos.length, 'dois banners com o mesmo cenário');
+    noDia(1, () => { fresh9(); oraculoAba = 'invocar'; openScreen('gacha');
+      const saz = bannersAtivos().find(b => b.sazonal); bannerSel = saz.id; render_gacha(); let h = $('b-gacha').innerHTML;
+      ok(h.includes('or-palco pers') && h.includes('or-placa') && h.includes(C(saz.destaque[0]).n), 'sazonal sem o herói em destaque'); ok($('altar'), 'animação de invocação perdeu o alvo');
+      bannerSel = 'cartas-geral'; render_gacha(); h = $('b-gacha').innerHTML;
+      ok(h.includes('or-palco carta') && (h.match(/class="or-lc"/g) || []).length === 5 && h.includes('or-det carta'), 'banner de cartas sem leque/identidade');
+      eq((h.match(/class="or-ban /g) || []).length, bannersAtivos().length, 'lista de banners incompleta'); ok(h.includes('or-mini'), 'banner sem miniatura');
+      oraculoAba = 'loja'; lojaAba = 'cartas'; S.pontos.carta = 10; render_gacha(); h = $('b-gacha').innerHTML; ok(h.includes('loja-mold') && h.includes('faltam'), 'loja sem moldura/quanto falta');
+      S.pontos.carta = 100; const n0 = (S.cartas || []).length; confirmarLoja('carta', 'comum', 'aleatoria'); ok($('mbox').innerHTML.includes('Confirmar compra'), 'compra sem confirmação');
+      eq((S.cartas || []).length, n0, 'abrir a confirmação já gastou'); comprarCartaUI('comum', 'aleatoria'); eq(S.cartas.length, n0 + 1); eq(S.pontos.carta, 100 - ECO.lojaCartas.comum[0]); closeModal();
+      S.pontos.carta = 0; confirmarLoja('carta', 'primevo', 'escolha', CARTAS.find(c => c.r === 'primevo').id); ok(/<button class="btn gold" disabled/.test($('mbox').innerHTML), 'confirmar sem saldo'); closeModal();
+      oraculoAba = 'invocar'; bannerSel = 'perm-geral'; closeScreens(); }); });
   test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
     const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
   test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);
@@ -663,6 +694,29 @@
       for (let k = 0; k < 30 * 8; k++){ A._passo(1 / 30); A._inimigos.forEach(e => { if (e.estado === 'preparo') vistos.add(e.golpe); }); if (J.projI.length) orbe = true; }
       ['bote', 'salto', 'orbe', 'pisao'].forEach(g => ok(vistos.has(g), 'golpe não usado: ' + g)); ok(orbe, 'o sacerdote não lançou orbe');
       ok(H.hp < H.max, 'nenhum golpe acertou o herói parado');
+    } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
+  });
+  test('Escadaria v0.15: guardião próprio em cada templo (golpes-assinatura), subchefe na última onda e força igual à de antes', () => {
+    fresh(); prepararEscadaria(S); S.settings.escAuto = false; S.escadaria.equipe = ['hades'];
+    const assin = new Set();
+    for (let t = 1; t <= 12; t++){ const g = escGuardiao(t), R = ESC.regiao(t), base = ESC.guardioes[['ciclope', 'minotauro', 'gorgona'][R - 1]];
+      ok(SPRITES_2D['inimigo-' + g.tipo] && ASSETS_IMG['inimigos2d/' + g.tipo], 'guardião sem arte: ' + t); eq(g.hp, base.hp, 'vida do guardião mudou'); eq(g.atk, base.atk); eq(g.prep, base.prep);
+      ok(g.n && g.d && g.golpes.length, 'guardião incompleto ' + t); assin.add(g.n + '|' + g.golpes.join('+')); ok(ESC.inimigos[ESC.subchefe(t)], 'subchefe inválido ' + t); }
+    eq(assin.size, 12, 'templos repetem o mesmo guardião'); ok(new Set(ESC.guardioesTemplo.map(g => g.tipo)).size >= 5, 'poucas espécies');
+    S.escadaria.max = 12; escIniciar(9);
+    try {
+      const A = ESCJ, J = A._j, H = A._herois[0], u = H.u; H.hp = H.max = 1e7; J.fase = 'teste'; J.arena = [u.x - 900, u.x + 900];
+      const g = A._criar(ESC.guardiao(9), u.x + 200, u.z, true); g.hp = g.max = 1e12; ok(g.base.golpes.includes('investida'));
+      /* investida: atravessa a linha e acerta o herói no caminho */
+      ['investida', 'brasas', 'cabecas', 'olhar'].forEach(golpe => {
+        g.x = u.x + 200; g.z = u.z; g.estado = 'andar'; g.cd = 0; g.serie = 2; g.base = Object.assign({}, g.base, {golpes:[golpe]}); u.inv = 0; u.petrif = 0;
+        let viu = false; const hp0 = H.hp; for (let k = 0; k < 30 * 3 && !(g.estado === 'ataque'); k++){ A._passo(1 / 30); if (g.estado === 'preparo' && g.golpe === golpe) viu = true; u.x = g.x - 200; u.z = g.z; if (golpe === 'brasas' && g.pontos){ u.x = g.pontos[1].x; u.z = g.pontos[1].z; } if (golpe === 'cabecas' && g.pontos){ u.x = g.pontos[0].x; } u.inv = 0; }
+        ok(viu, 'o guardião não preparou ' + golpe); ok(H.hp < hp0, golpe + ' não acertou o herói parado');
+        if (golpe === 'olhar') ok(u.petrif > 0 && u.el.classList.contains('petrif'), 'olhar não deixou lento');
+        g.estado = 'andar'; g.cd = 99; });
+      for (let k = 0; k < 60; k++) A._passo(1 / 30); ok(!(u.petrif > 0) && !u.el.classList.contains('petrif'), 'lentidão não passou');
+      const el = A._criar('hoplita', u.x + 300, u.z, false, true), co = A._criar('hoplita', u.x + 500, u.z);
+      ok(el.max >= co.max * 2.9 && el.atk > co.atk && el.alt > co.alt && el.el.classList.contains('elite'), 'subchefe igual a inimigo comum');
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
   });
   test('Escadaria v0.14: esquiva perfeita (inimigos lentos, golpe esquivado não acerta, próximo golpe crítico) e corte de saída', () => {

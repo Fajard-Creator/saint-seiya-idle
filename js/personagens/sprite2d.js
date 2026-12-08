@@ -86,6 +86,8 @@ Object.assign(SPRITES_2D.phaedra, {tam:.76}); Object.assign(SPRITES_2D.lykos, {t
  ['satiro', 260], ['sacerdote', 275], ['lamina', 255], ['lobo', 240], ['automato', 300], ['quimera', 470]].forEach(([k, alt, esq]) => {
   SPRITES_2D['inimigo-' + k] = {escala:.4, alt, olhaEsquerda:!!esq, poses:{idle:{k:'inimigos2d/' + k}, impacto:{k:'inimigos2d/' + k + '-ataque'}}};
 });
+/* v0.15: sem pernas para a passada — serpentes e voadores ondulam a parte de baixo do corpo */
+['harpia', 'gorgona', 'hidra'].forEach(k => { SPRITES_2D['inimigo-' + k].semPernas = true; });
 /* inimigos do combate por turnos que já têm arte pintada (sem a imagem, a reserva em SVG continua) */
 const INIMIGO_PINTADO = {esqueleto:'espartoi', harpia:'harpia', hoplita:'hoplita', ciclope:'ciclope', minotauro:'minotauro', gorgona:'gorgona', hidra:'hidra',
   satiro:'satiro', sacerdote:'sacerdote', lamina:'lamina', lobo:'lobo', automato:'automato', quimera:'quimera'};
@@ -271,6 +273,17 @@ const SP2D = (() => {
     dx += x * .012 * br * kb * (1 - sm(.85, 1, h));
     dx += Math.sin(t * 1.05 + I.seed * 2) * 6 * u * h * h;
     dx += -I.recuo * 26 * u * h * h;                   /* reação a dano: o tronco cede para trás */
+    /* v0.15 (§07/§09): locomoção NO CORPO — ao andar, as pernas alternam (a da frente avança, a de trás recua
+       e o pé que passa sobe); quem não tem pernas (serpentes, voadores) ondula a parte de baixo do corpo */
+    if (I.corre > .01 && h < .52){
+      const p = t * 10.5 + I.seed;
+      if (I.def.semPernas){ const w = 1 - h / .52; dx += Math.sin(p * .6 - h * 9) * .045 * H * w * I.corre; }
+      else {
+        const wl = sm(0, 1, 1 - h / .47), c = .035 * H, lado = sm(-c, c, x) * 2 - 1, sw = Math.sin(p) * lado;
+        dx += sw * .085 * H * wl * I.corre;
+        dy -= Math.max(0, Math.cos(p) * lado) * .05 * H * wl * wl * I.corre;
+      }
+    }
     if (M.wc[k]){
       const w = M.wc[k] * (1 + I.vento);
       dx += w * 13 * Math.sin(t * 1.7 + y * .018 + (x < 0 ? 0 : 1.3));

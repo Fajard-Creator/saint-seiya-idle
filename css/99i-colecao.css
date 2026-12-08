@@ -145,3 +145,210 @@
 .bio-arm b{display:block;color:#fff3d6;text-shadow:0 0 12px var(--ac);margin-bottom:3px}
 .bio-arm .btn{margin-top:8px}
 .bio-mais{display:block;margin-top:6px;padding:0;background:none;border:0;color:var(--gold-2,#e6b84f);font-weight:700;font-size:12.5px;cursor:pointer;text-align:left}
+
+/* ===== v0.15 (§14): Oráculo — identidade própria por banner ===== */
+.or-palco{position:relative;width:100%;aspect-ratio:16 / 10;max-height:min(46vh,420px);margin:6px auto 10px;border-radius:16px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--tc) 30%,transparent),transparent 65%),linear-gradient(#141a30,#070a14);
+  background-size:cover;background-position:center;border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);
+  box-shadow:0 0 0 1px #0008,0 10px 30px -12px color-mix(in srgb,var(--tc) 70%,transparent),inset 0 0 60px #000a}
+.or-palco::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--tc) 35%,transparent),transparent 55%)}
+.or-luz{position:absolute;left:50%;bottom:6%;width:62%;height:70%;transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 65%);filter:blur(16px);opacity:.75;animation:orLuz 4s ease-in-out infinite}
+@keyframes orLuz{50%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+.or-palco.spin .or-luz{animation:orFlash .9s ease-in}
+@keyframes orFlash{0%{opacity:.7}60%{opacity:1;transform:translateX(-50%) scale(2.2);filter:blur(6px) brightness(2)}100%{opacity:.2;transform:translateX(-50%) scale(2.6)}}
+.or-palco.spin .or-herois,.or-palco.spin .or-leque{animation:orTreme .9s ease-in}
+@keyframes orTreme{30%{transform:translateY(-2%) scale(1.02)}70%{filter:brightness(1.6)}}
+/* heróis */
+.or-herois{position:absolute;inset:12% 0 0 0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.or-h{height:92%;display:flex;align-items:flex-end;filter:drop-shadow(0 8px 14px #000c)}
+.or-h svg{height:100%;width:auto;aspect-ratio:120 / 170;overflow:visible}
+.or-h.lado{height:70%;margin:0 -7%;filter:brightness(.62) saturate(.85) drop-shadow(0 6px 10px #000c)}
+.or-h.princ{z-index:2}
+.or-herois.saz .or-h.princ{height:100%}
+.or-herois.saz .or-h.seg{position:absolute;right:6%;bottom:0;height:62%;filter:brightness(.55) saturate(.8) drop-shadow(0 6px 10px #000c)}
+/* cartas em leque */
+.or-leque{position:absolute;inset:10% 0 16% 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.or-lc{position:absolute;width:min(23%,140px);transform:translateX(calc(var(--i) * 62%)) translateY(calc(var(--i) * var(--i) * 5%)) rotate(calc(var(--i) * 8deg));
+  z-index:calc(10 - var(--i) * var(--i));filter:drop-shadow(0 10px 14px #000d)}
+.or-lc .carta-svg{width:100%}
+/* faixa e placa */
+.or-faixa{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:3}
+.or-faixa small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#f3e6c4;padding:3px 9px;border-radius:999px;background:#000a;border:1px solid color-mix(in srgb,var(--tc) 50%,transparent)}
+.or-tempo{font-size:11.5px;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--tc) 40%,#000c);border:1px solid var(--tc)}
+.or-placa{position:absolute;left:12px;bottom:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:58%;text-align:left}
+.or-placa small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc)}
+.or-placa b{font-size:clamp(20px,4.2vw,30px);line-height:1.05;color:#fff7e0;text-shadow:0 0 18px var(--tc),0 2px 4px #000}
+.or-placa i{font-size:12.5px;color:#e8dcc0;text-shadow:0 1px 3px #000}
+.or-placa span{margin-top:3px;font-size:12px;color:#d8ccb0}.or-placa em{font-style:normal;opacity:.85}
+.or-palco.pers:not(.saz) .or-placa,.or-palco.carta .or-placa{left:50%;transform:translateX(-50%);align-items:center;text-align:center;max-width:90%}
+.or-palco.pers:not(.saz) .or-placa b,.or-palco.carta .or-placa b{font-size:clamp(17px,3.4vw,24px)}
+/* identidade das cartas: outra paleta e outros botões */
+.or-palco.carta{border-radius:16px 16px 40px 40px}
+.or-det.carta .or-bts .btn.gold{background:linear-gradient(#8f6dff,#4b2c9e);border-color:#c4b2ff;color:#fff;text-shadow:0 1px 2px #0008}
+.or-det.carta .or-topo h3{color:#d9ccff}
+.or-det.pers .or-topo h3{color:color-mix(in srgb,var(--tc) 55%,#fff3d6)}
+/* lista de banners com o cenário e a miniatura */
+.or-ban{display:flex;align-items:center;gap:10px;background-size:cover;background-position:center;border-left:3px solid var(--tc,var(--gold))}
+.or-ban.saz{background-color:transparent}
+.or-ban.on{border-color:var(--tc,var(--gold));box-shadow:0 0 0 1px var(--tc,var(--gold)),0 0 16px -4px var(--tc,var(--gold))}
+.or-mini{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0009;border:1px solid color-mix(in srgb,var(--tc) 60%,transparent)}
+.or-mini svg,.or-mini img{width:100%;height:100%;object-fit:cover}
+.or-ban.carta .or-mini{border-radius:8px}.or-ban.carta .or-mini img{object-fit:contain;padding:3px}
+.or-bt{min-width:0;flex:1}
+.or-bt b{text-shadow:0 1px 3px #000}
+/* loja de pontos: moldura da raridade e quanto falta */
+.loja-mold{width:46px;float:left;margin:0 10px 4px 0}
+.loja-mold .c2-arte b{font-size:22px;color:#fff;opacity:.85}
+.loja-it::after{content:'';display:block;clear:both}
+.loja-falta{display:block;margin-top:4px;font-size:11px;color:#c9a46a}
+@media (max-width:520px){
+  .or-palco{aspect-ratio:4 / 3.4;max-height:none}
+  .or-placa{max-width:62%}
+  .or-herois.saz .or-h.seg{right:2%}
+  .or-mini{width:32px;height:32px}
+  .or-ban{gap:8px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .or-det > .or-palco{grid-column:1;grid-row:1 / span 5;width:100%;margin:0;aspect-ratio:3 / 4;max-height:calc(100vh - 150px)}
+  .or-palco .or-placa b{font-size:18px}
+  .or-palco .or-placa i{display:none}
+  .or-lc{width:30%}
+  .or-mini{width:30px;height:30px}
+}
+.fx-reduz .or-luz{animation:none}
+/* ajuste: herói sazonal um pouco à direita (o nome fica à esquerda, sem cobrir o corpo); leque mais alto que o título */
+.or-herois.saz .or-h.princ{transform:translateX(17%)}
+.or-herois.saz .or-h.seg{right:-3%}
+.or-palco.carta .or-leque{inset:8% 0 30% 0}
+.or-placa{background:radial-gradient(ellipse at 20% 60%,#000b,transparent 70%);padding:4px 8px 2px 2px;border-radius:10px}
+/* palco em camadas: cenário com zoom lento, luz, partículas subindo e o destaque respirando */
+.or-fundo{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;animation:orZoom 24s ease-in-out infinite alternate}
+@keyframes orZoom{to{transform:scale(1.08) translateY(-1.5%)}}
+.or-part{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.or-part i{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:50%;background:var(--tc);box-shadow:0 0 6px var(--tc);opacity:0;animation:orSobe 7s linear infinite}
+.or-part i:nth-child(1){left:8%;animation-delay:0s}.or-part i:nth-child(2){left:16%;animation-delay:2.1s}.or-part i:nth-child(3){left:24%;animation-delay:4.4s}
+.or-part i:nth-child(4){left:33%;animation-delay:1.2s}.or-part i:nth-child(5){left:41%;animation-delay:5.6s}.or-part i:nth-child(6){left:49%;animation-delay:3.3s}
+.or-part i:nth-child(7){left:57%;animation-delay:.7s}.or-part i:nth-child(8){left:65%;animation-delay:4.9s}.or-part i:nth-child(9){left:73%;animation-delay:2.8s}
+.or-part i:nth-child(10){left:81%;animation-delay:6.2s}.or-part i:nth-child(11){left:88%;animation-delay:1.7s}.or-part i:nth-child(12){left:95%;animation-delay:3.9s}
+@keyframes orSobe{10%{opacity:.9}80%{opacity:.5}100%{transform:translate(12px,-52vh);opacity:0}}
+.or-h.princ svg,.or-lc:nth-child(3){animation:orRespira 4.5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes orRespira{50%{transform:translateY(-1%) scale(1.012)}}
+.or-lc:nth-child(3){animation:none}
+.or-chances{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin:2px 0 8px;font-size:11.5px;color:#cfc3a8}
+.or-chances span{white-space:nowrap}.or-chances b{color:var(--rc)}
+.fx-reduz .or-fundo,.fx-reduz .or-part i,.fx-reduz .or-h.princ svg{animation:none}
+@media (prefers-reduced-motion:reduce){.or-fundo,.or-part i,.or-h.princ svg,.or-luz{animation:none}}
+@media (orientation:landscape) and (max-height:500px){
+  .or-faixa{top:6px;left:6px;right:6px}
+  .or-faixa small{font-size:8.5px;letter-spacing:.06em;padding:2px 6px}
+  .or-tempo{font-size:10px;padding:2px 6px}
+}
+
+/* ===== v0.15 (§10): História em mapa ilustrado ===== */
+.hist2{display:flex;flex-direction:column;gap:10px}
+.hist2-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.hist2-cab h3{margin:0;color:#fff3d6;text-shadow:0 0 14px color-mix(in srgb,var(--cc) 60%,transparent)}
+.hist2-cab .kicker{color:var(--cc)}
+.hist2-sin{margin:4px 0 6px;max-width:62ch;font-size:12.5px;color:#d8ccb0;font-style:italic}
+.hist2-prog{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#cfc3a8}
+.hist2-prog span{padding:3px 9px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a}.hist2-prog b{color:#fff3d6}
+.hist2-atalhos summary{cursor:pointer;font-size:12.5px;color:var(--gold-2,#e6b84f);font-weight:700;padding:4px 0}
+.hist2-atalhos .hist-atalhos{margin-top:6px}
+.hist2-corpo{position:relative}
+.hist2-mapa-wrap{border-radius:16px;border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 10px 30px -14px #000;overflow:hidden}
+.hist2-mapa{position:relative;width:100%;aspect-ratio:941 / 1672;background-size:cover;background-position:center;animation:hmEntra .6s ease-out}
+.hist2-mapa.sem-arte{background:linear-gradient(#2a2418,#14202a 50%,#0d1420)}
+.hist2-mapa::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#000a 100%)}
+@keyframes hmEntra{from{opacity:0;transform:scale(1.03)}}
+.hm-trilha{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hm-t-todo{fill:none;stroke:#f3e6c4;stroke-opacity:.45;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+.hm-t-feito{fill:none;stroke:var(--cc);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--cc))}
+.hm-reg{position:absolute;left:3%;z-index:2;max-width:46%;padding:3px 10px 4px;border-radius:8px;background:linear-gradient(90deg,#000c,#0006);border-left:2px solid var(--cc);pointer-events:none}
+.hm-reg small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
+.hm-reg b{font-family:var(--serif,inherit);font-size:13px;color:#fff3d6;text-shadow:0 1px 3px #000}
+.hm-no{position:absolute;z-index:3;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;display:grid;place-items:center;cursor:pointer;
+  border-radius:10px 10px 50% 50%;border:2px solid #6b5a3c;background:linear-gradient(#3a3226,#1a160f);color:#cfc3a8;font-weight:800;font-size:13px;
+  box-shadow:0 4px 8px #000b;animation:hmPop .35s backwards;animation-delay:var(--d)}
+@keyframes hmPop{from{opacity:0;transform:translate(-50%,-30%) scale(.6)}}
+.hm-no.bloq{opacity:.62;filter:grayscale(.7);cursor:pointer}
+.hm-no.feita{border-color:var(--cc);background:linear-gradient(color-mix(in srgb,var(--cc) 55%,#2a2010),#1a140c);color:#fff7e0}
+.hm-no.prox{border-color:#fff3d6;background:linear-gradient(#e6b84f,#8a6420);color:#1a120a;box-shadow:0 0 0 3px #e6b84f55,0 0 18px #e6b84f;animation:hmPop .35s backwards,hmPulsa 1.8s ease-in-out infinite}
+@keyframes hmPulsa{50%{box-shadow:0 0 0 6px #e6b84f22,0 0 26px #e6b84f}}
+.hm-no.sel{outline:3px solid #fff;outline-offset:2px}
+.hm-no.chefe{width:54px;height:54px;border-radius:50%;border-width:3px;padding:0;overflow:visible}
+.hm-no.chefe.bloq{border-color:#8a2a2a}
+.hm-rosto{width:100%;height:100%;border-radius:50%;overflow:hidden;display:block;background:#0b0d14}
+.hm-rosto > *{width:100%;height:100%;object-fit:cover}
+.hm-est{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font-style:normal;font-size:9px;letter-spacing:-1px;white-space:nowrap;color:#ffd76a;text-shadow:0 1px 2px #000,0 0 3px #000}
+.hm-grupo{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;width:30px;height:30px;border-radius:50%;overflow:hidden;
+  border:2px solid #fff3d6;background:#0b0d14;box-shadow:0 2px 6px #000;animation:hmPula 1.4s ease-in-out infinite}
+.hm-grupo svg{width:100%;height:100%}
+@keyframes hmPula{50%{transform:translate(-50%,-4px)}}
+.hm-no.recem{animation:hmConquista 1.2s ease-out}
+@keyframes hmConquista{0%{transform:translate(-50%,-50%) scale(1.6);box-shadow:0 0 40px var(--cc)}100%{transform:translate(-50%,-50%) scale(1)}}
+/* ficha da fase */
+.hist2-ficha{padding:12px;border-radius:14px;background:linear-gradient(#141a30f5,#0a0f1ef5);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 -8px 24px -10px #000}
+.hf-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hf-topo small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cc)}
+.hf-topo h4{margin:0;font-size:19px;color:#fff3d6}
+.hf-est{font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.hf-est.feita{background:#2a2410;color:#ffd76a;border:1px solid #ffd76a55}.hf-est.prox{background:#1f3a1f;color:#9be39b;border:1px solid #9be39b55}.hf-est.bloq{background:#2a1a1a;color:#e6a0a0;border:1px solid #e6a0a044}
+.hf-marco{margin:6px 0;font-size:12.5px;font-style:italic;color:#e8dcc0;border-left:2px solid var(--cc);padding-left:8px}
+.hf-ini{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.hf-i{width:44px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.hf-i img,.hf-i svg{width:100%;height:100%;object-fit:cover}
+.hf-i small{font-size:9.5px;color:#f0a090;white-space:nowrap}
+.hf-dif{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12.5px;padding:6px 9px;border-radius:9px;background:#ffffff08}
+.hf-dif small{font-size:11px;color:#9a8f78}
+.hf-dif.facil b{color:#9be39b}.hf-dif.media b{color:#ffd76a}.hf-dif.dificil b{color:#f0a060}.hf-dif.extrema b{color:#ff6a6a}
+.hf-mais{margin:8px 0}.hf-mais summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--gold-2,#e6b84f)}
+.hf-obj{list-style:none;margin:6px 0;padding:0;font-size:12.5px;color:#cfc3a8}.hf-obj li.ok{color:#ffd76a}
+.hf-rw{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;font-size:12px}
+.hf-rw span{padding:3px 8px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a;color:#e8dcc0}
+.hf-bt{width:100%;margin-top:4px}
+/* celular em pé: a ficha fica presa embaixo, com a ação principal sempre à vista */
+@media (max-width:759px){
+  .hist2-ficha{position:sticky;bottom:0;z-index:8;margin-top:-6px}
+  .hm-no{width:34px;height:34px;font-size:12px}.hm-no.chefe{width:48px;height:48px}
+}
+/* telas largas e celular deitado: mapa rolando à esquerda, ficha ao lado */
+@media (min-width:760px),(orientation:landscape) and (max-height:500px){
+  .hist2-corpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:12px;align-items:start}
+  .hist2-mapa-wrap{max-height:calc(100vh - 190px);overflow-y:auto;overscroll-behavior:contain}
+  .hist2-ficha{position:sticky;top:0}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .hist2-sin{display:none}
+  .hist2-mapa-wrap{max-height:calc(100vh - 120px)}
+  .hist2-corpo{grid-template-columns:minmax(0,1fr) minmax(250px,46%)}
+}
+.fx-reduz .hist2-mapa,.fx-reduz .hm-no,.fx-reduz .hm-grupo{animation:none!important}
+/* ajustes do mapa: retrato do inimigo, região à direita, ficha compacta no celular em pé */
+.hf-rt{display:block;width:44px;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--ec);background-color:#0b0d14}
+.hf-rt .sp2d-mini{background-position:center 20%;background-size:150% auto}
+.hf-rt svg{width:100%;height:100%}
+.hf-i.boss .hf-rt{width:56px;height:56px;border:2px solid #e05a4a;box-shadow:0 0 10px #e05a4a88}
+.hf-base{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hf-base .hf-mais{flex:1 1 160px;margin:0}
+.hf-base .hf-mais[open]{flex-basis:100%;order:-1}
+.hf-base .hf-bt{flex:1 1 140px;width:auto;margin:0}
+@media (max-width:759px){
+  .hist2-ficha{padding:9px 10px}
+  .hf-topo h4{font-size:16px}
+  .hf-marco{font-size:11.5px;margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hf-ini{margin:6px 0;gap:5px}
+  .hf-rt{width:36px;height:36px}.hf-i{width:36px}.hf-i.boss .hf-rt{width:44px;height:44px}
+  .hf-dif{padding:4px 8px;margin-bottom:6px}.hf-dif small{display:none}
+  .hf-base .hf-bt{padding:10px 12px;font-size:15px}
+}
+.hf-i.boss{width:auto;min-width:56px}
+.hm-reg{transform:translateY(-50%);max-width:38%}
+.hm-reg{padding:2px 8px 3px}.hm-reg small{font-size:8px}.hm-reg b{font-size:11.5px;line-height:1.15;display:block}
+
+/* ===== v0.15 (§09): Escadaria — subchefe de elite e herói petrificado ===== */
+.esc-u.elite .esc-cv{filter:drop-shadow(0 0 10px #ffb03a) drop-shadow(0 0 3px #ffd27a)}
+.esc-u.elite .esc-hpb i{background:linear-gradient(90deg,#ffb03a,#ffd27a)}
+.esc-u.elite .esc-sombra{box-shadow:0 0 24px 6px #ffb03a55}
+.esc-u.petrif .esc-cv{filter:grayscale(.85) brightness(.85) sepia(.25)}
+.esc-gd{display:block;font-style:italic;color:#d8ccb0;margin:2px 0 4px}

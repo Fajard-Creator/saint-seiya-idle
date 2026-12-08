@@ -66,6 +66,12 @@ foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\arenas') -Filter 
 # v0.15: ilustracoes das 18 cartas (retrato 2:3, mostradas no maximo a ~160 px de largura)
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\cartas') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
   $webp += @{ k = 'cartas/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\cartas\$($b.Name)"; q = 0.74; w = 320 } }
+# v0.15: mapas pintados dos capitulos da Historia (retrato 9:16)
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\historia') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'historia/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\historia\$($b.Name)"; q = 0.72; w = 720 } }
+# v0.15: cenarios dos banners do Oraculo (um por banner), direto da imagem gerada
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\oraculo') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'oraculo/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\oraculo\$($b.Name)"; q = 0.7; w = 960 } }
 foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\icones') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
   $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 128 } }   # 128: nitido no celular (tela 2x)
 foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria') {

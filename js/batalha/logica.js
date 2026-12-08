@@ -68,7 +68,9 @@ function enemyWave(chapter, stage, opt = {}){
   const order = [4,5,2,3,0,1];
   const n = boss ? 3 + Math.floor(stage / 10) : Math.min(6, 3 + Math.ceil(stage / 8));
   const list = [];
-  if (boss) list.push({key:'ciclope', pos:4});
+  /* v0.15: o chefe varia por região do capítulo (mapa da História), com a força do Ciclope de antes */
+  const chefe = boss ? (typeof chefeHistoria === 'function' ? chefeHistoria(chapter, stage) : 'ciclope') : null;
+  if (boss) list.push({key:chefe, pos:4});
   for (const pos of order){
     if (list.length >= n) break;
     if (list.some(x => x.pos === pos)) continue;
@@ -77,10 +79,10 @@ function enemyWave(chapter, stage, opt = {}){
     list.push({key, pos});
   }
   return list.map(x => {
-    const e = ENEMIES[x.key], mult = opt.mult || 1;
+    const e = ENEMIES[x.key], mult = opt.mult || 1, f = boss && x.key === chefe ? ENEMIES.ciclope : e;   /* f: força (igual à de antes) */
     return { key:x.key, pos:x.pos, name:e.n, elem:opt.elem || e.el, kind:e.kind, boss:!!e.boss,
-      hp:Math.round((800 + L*165) * e.hp * mult), atk:Math.round((85 + L*17) * e.atk * mult),
-      def:Math.round((28 + L*4.5) * e.def), spd:Math.round(e.spd + rnd()*8), crit:.08 };
+      hp:Math.round((800 + L*165) * f.hp * mult), atk:Math.round((85 + L*17) * f.atk * mult),
+      def:Math.round((28 + L*4.5) * f.def), spd:Math.round(f.spd + rnd()*8), crit:.08 };
   });
 }
 

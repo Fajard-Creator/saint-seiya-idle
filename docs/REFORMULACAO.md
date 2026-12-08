@@ -9,7 +9,7 @@ Cada item do documento do criador tem um estado:
 
 Os valores de balanceamento, preços e recompensas continuam **provisórios**, aguardando aprovação.
 
-Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 127/127 testes.
+Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 129/129 testes.
 
 ## P0 — críticos
 
@@ -28,13 +28,13 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 127/127 t
 | §04 Inventário | testado | Coleção com abas (Todos, Baús, Fragmentos, Cartas, Kits, Consumíveis, Materiais), busca sem acento, ordenação (raridade, quantidade, nome), ícone pintado para cada item e ficha com uso, ação e "Onde conseguir" (atalho direto para o modo, com o motivo do bloqueio). Poção e elixir dizem com honestidade que ainda não têm uso no combate. Nada duplicado: os fragmentos aparecem uma vez só. |
 | §05 Cartas (arte por carta, 6 raridades, Lendária animada, Primeva) | testado | 18 ilustrações pintadas, uma por nome (a Lira de Orfeu é uma lira). Moldura própria para cada uma das 6 raridades. A Lendária respira, tem brilho que varre e partículas. A Primeva tem moldura giratória iridescente, acima da Lendária. Os 5 espaços foram mantidos. Configuração → Desempenho → "Efeitos visuais: Reduzidos" desliga as animações (também respeita o "reduzir movimento" do sistema). |
 | §06 Tela do personagem e armadura exclusiva de todos | testado | Os 19 heróis têm armadura exclusiva com nome, descrição e cor próprios, as mesmas 6 peças e os mesmos materiais universais. A aba mostra o retrato aprovado no centro com as 6 peças em volta, que acendem na cor da armadura quando forjadas, e uma prévia quando ainda está bloqueada. Ícones pintados novos para ombreiras, manoplas e cinturão. Abas em dois grupos, "o que veste" (Equipamentos, Cartas, Armadura) e "o que é" (Habilidades, Estrelas, Biografia), presas no topo ao rolar no celular. Nova aba Biografia: origem, em batalha, vínculos e a armadura, em PT e EN (textos provisórios). O nome da armadura do Hades foi unificado como "Regalia do Eclipse Eterno", igual ao do modelo 3D. |
-| §14 Oráculo e loja de pontos | parcial | Por enquanto só a grade de banners sem rolagem lateral. |
+| §14 Oráculo e loja de pontos | testado | Cada banner tem um cenário pintado próprio (7 no total: Submundo, Marés, Aurora, Noite, Templo do Oráculo, Chama Eterna e Observatório Arcano), uma cor e uma miniatura na lista. Banners de personagens mostram o herói em destaque grande (o do Hades é o modelo), com nome, epíteto, raridade, "Estreia" e duração. O banner de cartas tem outra identidade: leque de cartas ilustradas, paleta violeta, moldura e botões próprios. Palco em camadas: zoom lento do cenário, luz, partículas e o destaque respirando (desligável em "Efeitos reduzidos"). As chances ficam visíveis sem abrir "Detalhes", e o contador de garantia, o saldo e o grátis/desconto continuam à vista. Loja de pontos: moldura da raridade em cada item, "faltam N" e confirmação antes de qualquer compra, com o saldo antes e depois. As regras aprovadas não mudaram (grátis diário, múltipla 9/10, garantias 10/40/120, rotação de 14 dias, transferência a cada 28 dias). |
 
 ## P2
 
 | Item | Estado | Notas |
 |---|---|---|
-| §10 Modo História em mapa | pendente | |
+| §10 Modo História em mapa | testado | Cada capítulo é um lugar com mapa pintado próprio (Planícies de Micenas, Cidade Alta, Margens do Estige; do 4º em diante os lugares se repetem com inimigos mais fortes, como antes). O mapa tem três regiões com nome, caminho que acende conforme o avanço, marcadores diferentes para fases bloqueadas, disponível (com o líder da equipe em cima) e conquistadas (com as estrelas), e chefes com retrato. Cada região termina num chefe próprio, com um marco narrativo: Ciclope, Górgona, Minotauro, Quimera e Hidra. Eles lutam com a mesma força do Ciclope de antes, então a dificuldade não mudou. Tocar numa fase abre a ficha: inimigos e chefe, dificuldade estimada pelo poder da equipe, objetivos (as mesmas três estrelas), recompensas (as mesmas) e o botão Batalhar/Repetir. No celular em pé a ficha fica presa embaixo; deitado, ao lado do mapa. Animação de entrada, fases surgindo em sequência e destaque da fase recém-conquistada. 30 fases por capítulo, chefe nas 10/20/30 e critérios das estrelas preservados. |
 | §09 Escadaria: andares variados | pendente | |
 | §15 Eventos com "Ir ao local" | testado | Três eventos reais: Festival Panatenaico (pontos na História e na Central), Destaque do Oráculo (segue o banner sazonal) e Forja do Tártaro (Ruínas; bloqueado até liberar as Ruínas, com o motivo e como liberar). Cada um tem estado, duração (edição de 14 dias, a mesma dos banners), progresso, marcos com resgate único e "Ir ao local", que leva direto ao conteúdo. O que foi alcançado e não resgatado numa edição vai para o Correio. Pontos e recompensas são provisórios. |
 | §07 Animações e proporções | pendente | |
