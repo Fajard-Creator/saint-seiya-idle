@@ -698,7 +698,9 @@ const SOM = (() => {
       cenas: () => Object.keys(CENAS).filter(k => k !== 'misterio'),
       cenaDaTela,
       /* v0.21.1: trilhas gravadas (para as Configurações e os testes) */
-      gravada:{lista:TRILHAS_GRAV, de:TRILHA_DE, para:trilhaPara, arquivo:arqTrilha, get tocando(){ return GRAV.nome; }, get falhou(){ return {...GRAV.falhou}; }}
+      gravada:{lista:TRILHAS_GRAV, de:TRILHA_DE, para:trilhaPara, arquivo:arqTrilha, get tocando(){ return GRAV.nome; }, get falhou(){ return {...GRAV.falhou}; },
+        pertoDoFim(s){ const A = GRAV.decks[GRAV.ativo]; if (A && A.el.duration) A.el.currentTime = Math.max(0, A.el.duration - s); },   /* conferência do laço */
+        get decks(){ return GRAV.decks.map(D => ({nome:D.nome, nivel:+D.nivel.toFixed(2), t:+D.el.currentTime.toFixed(1), dur:+(D.el.duration || 0).toFixed(1), parado:D.el.paused, viaAudio:!!D.g})); }}
     },
     /* renderiza offline (sem tocar) para testes: devolve pico e RMS do trecho */
     async renderizar(tipo, nome, seg = 4){
