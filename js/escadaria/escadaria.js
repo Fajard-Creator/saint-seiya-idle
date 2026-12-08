@@ -19,6 +19,11 @@ const ESC = {
     espartoi:{n:'Espartoi', hp:760, atk:70, alt:265, vel:125, alcance:125, cd:1.6, prep:.42},
     harpia:{n:'Harpia', hp:540, atk:78, alt:240, vel:175, alcance:135, cd:1.4, prep:.38, voa:true},
     hoplita:{n:'Hoplita Corrompido', hp:1150, atk:66, alt:285, vel:95, alcance:175, cd:1.9, prep:.5, def:.25},
+    /* v0.14 (provisório): os outros monstros pintados entram na subida, cada um com o seu golpe (ia) */
+    lobo:{n:'Lobo das Sombras', hp:520, atk:72, alt:240, vel:215, alcance:150, cd:1.3, prep:.32, ia:'bote'},
+    satiro:{n:'Sátiro', hp:820, atk:76, alt:260, vel:140, alcance:330, cd:1.8, prep:.42, ia:'salto'},
+    sacerdote:{n:'Sacerdote do Submundo', hp:620, atk:70, alt:275, vel:115, alcance:560, cd:2.5, prep:.6, ia:'orbe', distancia:330},
+    automato:{n:'Autômato de Bronze', hp:1500, atk:82, alt:300, vel:80, alcance:180, cd:2.3, prep:.72, def:.3, ia:'pisao', pesado:true},
   },
   guardioes:{
     ciclope:{n:'Ciclope Ancião', hp:12500, atk:170, alt:470, vel:80, alcance:250, cd:2.1, prep:.7, def:.15},
@@ -29,7 +34,7 @@ const ESC = {
   guardiao:t => t <= 4 ? 'ciclope' : t <= 8 ? 'minotauro' : 'gorgona',
   ondas(t){
     const R = ESC.regiao(t);
-    const base = R === 1 ? ['espartoi', 'espartoi', 'harpia'] : R === 2 ? ['espartoi', 'hoplita', 'harpia', 'espartoi'] : ['hoplita', 'harpia', 'espartoi', 'hoplita', 'harpia'];
+    const base = R === 1 ? ['espartoi', 'lobo', 'harpia'] : R === 2 ? ['espartoi', 'hoplita', 'satiro', 'harpia', 'sacerdote'] : ['hoplita', 'automato', 'harpia', 'sacerdote', 'satiro'];
     return [base.slice(0, 2 + (t % 2)), base, base.concat(R >= 2 ? ['harpia'] : ['espartoi'])];
   },
   fatorHp:t => 1 + .38 * (t - 1), fatorAtk:t => 1 + .26 * (t - 1), fatorChefe:t => 1 + .25 * (t - 1),
@@ -121,7 +126,7 @@ render_percurso = function(){
           : `<div class="esc-slot vazio"><i>${i + 1}</i><small>vazio</small></div>`; }).join('')}</div>
       <div class="esc-eq">${escCandidatos().map(cid => { const c = C(cid), i = eq.indexOf(cid), s = escStats(cid);
         return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="escAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div>
-      <details class="esc-ctrl"><summary>Controles</summary><div class="note">Mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe.</div></details>
+      <details class="esc-ctrl"><summary>Controles</summary><div class="note">Mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial (energia cheia), <b>Espaço</b> esquiva, <b>1–3</b> troca de herói. Com <b>AUTO</b> a luta segue sozinha. Cada classe luta de um jeito: tanques e guerreiros de perto, arqueiros e magos à distância, curandeiros curam a equipe. Esquivar no último instante antes de um golpe marcado deixa os inimigos lentos e o próximo golpe sai crítico; atacar durante a esquiva sai no golpe pesado.</div></details>
       <button class="btn gold big" ${eq.length ? '' : 'disabled'} onclick="escIniciar(${t})">⚔ Subir ao Templo de ${T.n}</button>
       <div class="row" style="gap:6px">${typeof MODELO_HADES === 'object' ? `<button class="btn gold esc-3d" onclick="abrirAscensao3D()">Ascensão 3D · Hades</button><button class="btn esc-3d" onclick="abrirHades3D()">Ver modelo</button>` : ''}<button class="btn esc-3d" onclick="escModo3D=true;render_percurso()">Protótipo 3D antigo</button></div>
     </div></div>`;
@@ -178,7 +183,7 @@ function escCriar(templo, equipe){
       <div class="esc-meio"><b class="serif">Templo de ${ESC.templos[templo - 1].n}</b><div class="esc-prog" id="escProg"></div><small id="escRel"></small></div>
       <div class="esc-ctl"><button id="escAuto" onclick="ESCJ&&ESCJ.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="escSair()">✕</button></div>
     </div>
-    <div class="esc-chefe" id="escChefe" hidden><b id="escChefeN"></b><div class="esc-chefe-bar"><i id="escChefeHp"></i><s id="escChefeAtr"></s></div></div>
+    <div class="esc-chefe" id="escChefe" hidden><b id="escChefeN"></b><div class="esc-chefe-bar"><i id="escChefeHp"></i><s id="escChefeAtr"></s></div><div class="esc-post" id="escPost"><i id="escPostI"></i></div></div>
     <div class="esc-joy" id="escJoy"><i></i></div>
     <div class="esc-bts">
       <button class="esc-b esq" data-b="esq" title="Esquiva (Espaço)">Esquiva</button>
@@ -195,8 +200,8 @@ function escCriar(templo, equipe){
   scr.classList.remove('esc-r1', 'esc-r2', 'esc-r3'); scr.classList.add('esc-r' + R);
 
   /* ---------- estado ---------- */
-  const J = {templo, acabou:false, pausado:false, auto:S.settings.escAuto !== false, tempo:0, parado:0, tremor:0, lento:1,
-    cam:0, arena:null, fase:'andando', onda:0, quedas:0, abates:0, ouro:0, chefe:null, proj:[], efeitos:[], raf:0, ult:0};
+  const J = {templo, acabou:false, pausado:false, auto:S.settings.escAuto !== false, tempo:0, parado:0, tremor:0, lento:1, lentoI:0, perfeitas:0,
+    cam:0, arena:null, fase:'andando', onda:0, quedas:0, abates:0, ouro:0, chefe:null, proj:[], projI:[], efeitos:[], raf:0, ult:0};
   const ondasDef = ESC.ondas(templo).map((lista, i) => ({x:900 + i * 1050, lista}));
   const chefeX = 900 + 3 * 1050 + 450, fimX = chefeX + 360;
   let s = 1, vw = 960;   /* escala do palco (px por unidade) e largura visível em unidades */
@@ -428,16 +433,35 @@ function escCriar(templo, equipe){
   /* ---------- dano ---------- */
   function causar(alvo, mult, o = {}){
     if (!alvo.vivo || alvo.inv > 0) return 0;
-    const H = heroi(), crit = Math.random() < .12;
-    let v = H.st.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (1 - (alvo.base.def || 0));
+    const H = heroi(), contra = H.u && H.u.contra > 0, crit = contra || Math.random() < .12;
+    if (contra){ mult *= 1.3; H.u.contra = Math.min(H.u.contra, .08); }   /* vale para todos do mesmo golpe e depois acaba */
+    let v = H.st.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (1 - (alvo.base.def || 0)) * (alvo.quebra > 0 ? 1.5 : 1);
     v = Math.max(1, Math.round(v));
     alvo.hp -= v; numero(alvo, v, crit ? 'crit' : '');
     alvo.sp.acao('dano');
-    if (!alvo.chefe || o.forte){ alvo.stun = Math.max(alvo.stun, o.stun || .22); if (alvo.estado === 'preparo') alvo.estado = 'andar'; }
-    alvo.vx += (o.empurrao || 60) * (alvo.x >= H.u.x ? 1 : -1) * (alvo.chefe ? .25 : 1);
+    if (alvo.chefe) postura(alvo, mult, o);
+    const pesado = alvo.chefe || alvo.base.pesado;
+    if (!pesado || o.forte){ alvo.stun = Math.max(alvo.stun, o.stun || .22); if (alvo.estado === 'preparo'){ alvo.estado = 'andar'; alvo.pulo = 0; if (alvo.marca){ alvo.marca.remove(); alvo.marca = null; } } }
+    alvo.vx += (o.empurrao || 60) * (alvo.x >= H.u.x ? 1 : -1) * (alvo.chefe ? .25 : alvo.base.pesado ? .45 : 1);
     H.energia = Math.min(100, H.energia + (o.energia != null ? o.energia : 6));
     if (alvo.hp <= 0) morrer(alvo);
     return v;
+  }
+  /* v0.14: postura do guardião (como no 3D) — acertos enchem a barra dourada, que esvazia se o herói para de bater;
+     cheia, ele cambaleia por 3 s, perde o golpe que preparava e sofre 50% a mais (números provisórios) */
+  function postura(e, mult, o){
+    if (e.quebra > 0 || !e.vivo) return;
+    e.post = (e.post || 0) + mult * 4.5 * (o.forte ? 1.6 : 1); e.postT = 1.6;
+    if (e.post < 100) return;
+    e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); J.quebras = (J.quebras || 0) + 1;
+    if (e.estado === 'preparo'){ e.estado = 'andar'; e.pulo = 0; if (e.marca){ e.marca.remove(); e.marca = null; } }
+    e.el.classList.add('quebrado');
+    aviso(`<small>${ESC.guardioes[e.tipo] ? ESC.guardioes[e.tipo].n : ''}</small>Postura quebrada!`, 1300, 'quebra');
+    tremer(12); pausaImpacto(.1); som('metal'); respingo(e.x, yDe(e.z) - e.alt * .6, '#ffd27a', 1.6);
+  }
+  function posturaTempo(e, dt){
+    if (e.quebra > 0){ e.quebra -= dt; if (e.quebra <= 0) e.el.classList.remove('quebrado'); return; }
+    e.postT = (e.postT || 0) - dt; if (e.postT <= 0 && e.post > 0) e.post = Math.max(0, e.post - 9 * dt);
   }
   function morrer(e){
     e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
@@ -477,6 +501,7 @@ function escCriar(templo, equipe){
   function golpear(H){
     const u = H.u, k = H.kit, passo = u.combo, mult = k.combo[passo], forte = passo === 2;
     const y = yDe(u.z) - 150;
+    if (k.tipo === 'corpo' || k.tipo === 'onda') desfazerOrbes(u, k.alcance * 1.15);
     if (k.tipo === 'corpo'){
       const alvos = noAlcance(u, k.alcance * (forte ? 1.25 : 1));
       corte(u.x + u.face * 120, y, u.face, forte, null, k.vfxCorte);
@@ -635,9 +660,36 @@ function escCriar(templo, equipe){
       setTimeout(() => { if (H.u){ H.u.estado = 'livre'; pose(H.u, 'idle'); } }, 450);
     }, pula ? 180 : 1050);
   }
+  /* v0.14: esquiva perfeita — esquivar no último instante de um golpe que acertaria (ou com um orbe colado)
+     deixa os inimigos lentos e o próximo golpe sai crítico (números provisórios) */
+  function durPrep(e){ const b = e.base; return e.golpe === 'esmagar' ? b.prep * 1.5 : e.golpe === 'salto' ? b.prep * 1.4 : b.prep; }
+  function acertaria(e, h){
+    const b = e.base, dz = Math.abs(h.z - e.z), fx = (h.x - e.x) * e.face;
+    if (e.golpe === 'esmagar') return Math.abs(h.x - e.alvoX) < 240 && Math.abs(h.z - e.alvoZ) < .37;
+    if (e.golpe === 'salto') return Math.abs(h.x - e.alvoX) < 155 && Math.abs(h.z - e.alvoZ) < .3;
+    if (e.golpe === 'pisao') return Math.abs(h.x - e.x) < 230 && dz < .35;
+    if (e.golpe === 'orbe') return false;
+    if (e.golpe === 'bote') return fx > -60 && fx < b.alcance + 150 && dz < .25;
+    return Math.abs(h.x - e.x) < b.alcance + 70 && fx > -30 && dz < (e.chefe ? .35 : .25);
+  }
+  /* o golpe esquivado (e o orbe colado) não acerta mais: com a câmera lenta ele chegaria depois da invencibilidade */
+  function ameacaIminente(u, janela = .34){
+    const g = inimigos.filter(e => e.vivo && e.estado === 'preparo' && durPrep(e) - e.t < janela && acertaria(e, u)),
+      o = J.projI.filter(p => p.vida > 0 && Math.abs(p.z - u.z) < .25 && (u.x - p.x) * Math.sign(p.vx) > -20 && (u.x - p.x) * Math.sign(p.vx) < 130);
+    return g.length || o.length ? {g, o} : null;
+  }
+  function esquivaPerfeita(H, am){
+    const u = H.u; J.lentoI = .9; J.perfeitas++; u.contra = 2.5; u.inv = .55;
+    am.g.forEach(e => { e.esquivado = true; }); am.o.forEach(p => { p.esquivado = true; });
+    H.energia = Math.min(100, H.energia + 15);
+    aviso('Esquiva perfeita', 900, 'perfeita'); som('magia', {intervalo:200});
+    scr.classList.add('lento'); clarao('rgba(120,240,225,.35)', 380);
+    respingo(u.x, yDe(u.z) - 90, '#7ff0e0', 1.1);
+  }
   function esquivar(H, dir){
-    const u = H.u;
-    u.estado = 'esq'; u.t = 0; u.inv = .34; u.cdEsq = .75;
+    const u = H.u, am = ameacaIminente(u);
+    u.estado = 'esq'; u.t = 0; u.inv = .34; u.cdEsq = .75; u.saida = false;
+    if (am) esquivaPerfeita(H, am);
     u.vx = (dir || -u.face) * 900; som('esquiva');
     pose(u, 'avanco'); u.sp.virar((dir || -u.face) < 0);
     fantasma(u);
@@ -733,8 +785,10 @@ function escCriar(templo, equipe){
     scr.querySelector('.esc-b.hab').classList.toggle('pronto', H.cdHab <= 0);
     $('escAuto').classList.toggle('on', J.auto);
     const m = Math.floor(J.tempo / 60), sec = Math.floor(J.tempo % 60);
-    $('escRel').textContent = `${m}:${String(sec).padStart(2, '0')} · ${J.abates} abates`;
-    if (J.chefe){ $('escChefeHp').style.width = Math.max(0, J.chefe.hp / J.chefe.max * 100) + '%'; }
+    const rel = `${m}:${String(sec).padStart(2, '0')} · ${J.abates} abates`; if (J.relTxt !== rel){ J.relTxt = rel; $('escRel').textContent = rel; }
+    if (J.chefe){ const C2 = J.chefe; $('escChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%';
+      $('escPostI').style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%';
+      const pc = 'esc-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('escPost').className = pc; } }
   }
 
   /* ---------- IA do modo automático ---------- */
@@ -743,6 +797,11 @@ function escCriar(templo, equipe){
     const vivos = inimigos.filter(e => e.vivo && e.entrando <= 0);
     const chefe = J.chefe && J.chefe.vivo ? J.chefe : null;
     if (chefe && chefe.estado === 'preparo' && chefe.golpe === 'esmagar' && Math.abs(chefe.alvoX - u.x) < 230 && u.cdEsq <= 0){ ent.esq = true; ent.dir = u.x < chefe.alvoX ? -1 : 1; return; }
+    /* AUTO: tenta a esquiva perfeita em parte dos golpes (decide uma vez por golpe) */
+    if (u.cdEsq <= 0){
+      const g = vivos.find(e => e.estado === 'preparo' && !e.autoViu && durPrep(e) - e.t < .26 && acertaria(e, u));
+      if (g){ g.autoViu = true; if (Math.random() < .55){ ent.esq = true; ent.dir = u.x < (g.alvoX != null && (g.golpe === 'esmagar' || g.golpe === 'salto') ? g.alvoX : g.x) ? -1 : 1; ent.atk = true; return; } }
+    }
     if (!vivos.length){ if (!J.arena) ent.mx = 1; return; }
     const alvo = vivos.sort((a, b) => Math.abs(a.x - u.x) + Math.abs(a.z - u.z) * 300 - Math.abs(b.x - u.x) - Math.abs(b.z - u.z) * 300)[0];
     const dist = escDistancia(k) ? Math.min(380, k.alcance * .62) : k.alcance * .6, lado = alvo.x >= u.x ? 1 : -1;
@@ -763,7 +822,7 @@ function escCriar(templo, equipe){
   function atualizarHeroi(dt){
     const H = heroi(); if (!H || !H.u) return;
     const u = H.u, k = H.kit;
-    u.inv = Math.max(0, u.inv - dt); u.cdEsq = Math.max(0, (u.cdEsq || 0) - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.escudo = Math.max(0, H.escudo - dt);
+    u.inv = Math.max(0, u.inv - dt); u.cdEsq = Math.max(0, (u.cdEsq || 0) - dt); u.contra = Math.max(0, (u.contra || 0) - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.escudo = Math.max(0, H.escudo - dt);
     u.t += dt;
     if (u.estado === 'morto'){
       u.alpha = Math.max(0, 1 - u.t / .7);
@@ -777,7 +836,14 @@ function escCriar(templo, equipe){
     if (J.auto && !manual) decidirAuto(H, ent);
     if (ent.troca >= 0) trocar(ent.troca);
     if (u.estado === 'dano'){ u.vx *= Math.pow(.02, dt); if (u.t > .3){ u.estado = 'livre'; } }
-    else if (u.estado === 'esq'){ u.vx *= Math.pow(.004, dt); if (u.t > .3){ u.estado = 'livre'; u.sp.virar(u.face < 0); } }
+    else if (u.estado === 'esq'){
+      u.vx *= Math.pow(.004, dt);
+      if (ent.atk) u.saida = true;   /* corte de saída: atacar durante a esquiva sai direto no golpe pesado */
+      if (u.t > .3){
+        u.estado = 'livre'; u.sp.virar(u.face < 0);
+        if (u.saida){ u.saida = false; const a = alvoMaisPerto(u, k.alcance + 160, false); if (a) u.face = a.x >= u.x ? 1 : -1; u.combo = 2; iniciarGolpe(u); }
+      }
+    }
     else if (u.estado === 'golpe'){
       const vel = k.vel || 1, dur = (u.combo === 2 ? .42 : .3) * vel, imp = (u.combo === 2 ? .16 : .1) * vel;
       if (!u.bateu && u.t >= imp){ u.bateu = true; pose(u, 'impacto'); golpear(H); u.vx = escDistancia(k) && k.tipo !== 'raio' ? -u.face * 90 : u.face * (u.combo === 2 ? 520 : 200); }   /* quem atira recua um pouco */
@@ -824,6 +890,7 @@ function escCriar(templo, equipe){
       e.t += dt;
       if (e.entrando > 0){ e.entrando -= dt; e.alpha = Math.min(1, 1 - e.entrando / .45); }
       if (e.estado === 'morto'){ e.alpha = Math.max(0, 1 - e.t / .6); continue; }
+      if (e.chefe) posturaTempo(e, dt);
       e.vx *= Math.pow(.02, dt); e.x += e.vx * dt;
       if (e.voa) e.voo = 110 + Math.sin(J.tempo * 3 + e.x) * 14 - (e.estado === 'ataque' ? 90 * Math.max(0, 1 - e.t / .3) : 0);
       if (e.stun > 0){ e.stun -= dt; pose(e, 'idle'); continue; }
@@ -835,25 +902,43 @@ function escCriar(templo, equipe){
         const longe = Math.abs(dx) > b.alcance * .85;
         /* espaçamento entre inimigos */
         let sep = 0; inimigos.forEach(o => { if (o !== e && o.vivo && Math.abs(o.x - e.x) < 70 && Math.abs(o.z - e.z) < .15) sep += (e.x - o.x) >= 0 ? 1 : -1; });
-        e.x += ((longe ? Math.sign(dx) * b.vel : 0) + sep * 60) * dt;
+        const recua = b.distancia && Math.abs(dx) < b.distancia;   /* sacerdote mantém distância */
+        e.x += ((recua ? -Math.sign(dx) * b.vel * .8 : longe ? Math.sign(dx) * b.vel : 0) + sep * 60) * dt;
         if (Math.abs(dz) > .05) e.z += Math.sign(dz) * .35 * dt;
         pose(e, 'idle');
-        if (!longe && Math.abs(dz) < .2 && e.cd <= 0){
-          e.estado = 'preparo'; e.t = 0; e.sp.acao('preparo'); e.sp.clarao(.35);
-          e.golpe = e.chefe && (e.serie = (e.serie || 0) + 1) % 3 === 0 ? 'esmagar' : 'golpe';
+        if (!longe && Math.abs(dz) < (b.ia === 'orbe' || b.ia === 'salto' ? .4 : .2) && e.cd <= 0){
+          e.estado = 'preparo'; e.t = 0; e.autoViu = false; e.esquivado = false; e.sp.acao('preparo'); e.sp.clarao(.35);
+          e.golpe = e.chefe && (e.serie = (e.serie || 0) + 1) % 3 === 0 ? 'esmagar' : b.ia || 'golpe';
           if (e.golpe === 'esmagar'){ e.alvoX = h.x; e.alvoZ = h.z; e.marca = chao(h.x, h.z, 200, '#ff3d39', b.prep * 1.5 * 1000, 'perigo'); som('pesado', {intervalo:0}); }
+          else if (e.golpe === 'salto'){ e.alvoX = h.x; e.alvoZ = h.z; e.x0 = e.x; e.z0 = e.z; e.marca = chao(h.x, h.z, 115, '#ff3d39', b.prep * 1.4 * 1000, 'perigo'); }
+          else if (e.golpe === 'pisao') e.marca = chao(e.x, e.z, 190, '#ffb03a', b.prep * 1000);
+          else if (e.golpe === 'orbe') respingo(e.x + e.face * 50, yDe(e.z) - e.alt * .6, '#8f7bff', .5);
           else if (e.chefe) chao(e.x + e.face * b.alcance * .55, e.z, b.alcance * .6, '#ffb03a', b.prep * 1000);
         }
       } else if (e.estado === 'preparo'){
-        const dur = e.golpe === 'esmagar' ? b.prep * 1.5 : b.prep;
+        const dur = durPrep(e);
+        if (e.golpe === 'salto'){   /* sátiro: agacha e salta em arco até a marca */
+          const k = Math.min(1, e.t / dur), kk = k < .3 ? 0 : (k - .3) / .7;
+          e.x = e.x0 + (e.alvoX - e.x0) * kk; e.z = e.z0 + (e.alvoZ - e.z0) * kk; e.pulo = Math.sin(kk * Math.PI) * 140; e.vx = 0; }
         if (e.t >= dur){
           e.estado = 'ataque'; e.t = 0; pose(e, 'impacto'); SOM.ataque('monstro:' + e.tipo, e.chefe ? 'forte' : 'golpe', {intervalo:60}); if (e.chefe) som('pesado', {intervalo:80});
+          e.marca = null;
           if (e.golpe === 'esmagar'){
             tremer(16); respingo(e.alvoX, yDe(e.alvoZ) - 10, '#ff9a5a', 2.2);
-            if (Math.abs(h.x - e.alvoX) < 200 && Math.abs(h.z - e.alvoZ) < .32) sofrer(2.3, e, {forte:true});
+            if (Math.abs(h.x - e.alvoX) < 200 && Math.abs(h.z - e.alvoZ) < .32 && !e.esquivado) sofrer(2.3, e, {forte:true});
+          } else if (e.golpe === 'salto'){
+            e.pulo = 0; tremer(6); respingo(e.x, yDe(e.z) - 10, '#d8b080', 1.2);
+            if (Math.abs(h.x - e.x) < 115 && Math.abs(h.z - e.z) < .25 && !e.esquivado) sofrer(1.2, e);
+          } else if (e.golpe === 'pisao'){
+            tremer(11); respingo(e.x, yDe(e.z) - 10, '#ffb03a', 1.8);
+            if (Math.abs(h.x - e.x) < 190 && Math.abs(h.z - e.z) < .3 && !e.esquivado) sofrer(1.3, e, {forte:true});
+          } else if (e.golpe === 'orbe') orbeInimigo(e);
+          else if (e.golpe === 'bote'){   /* lobo: bote longo e rápido */
+            e.x += e.face * 110;
+            if ((h.x - e.x) * e.face > -60 && (h.x - e.x) * e.face < b.alcance && Math.abs(h.z - e.z) < .2 && !e.esquivado) sofrer(1.1, e);
           } else {
             e.x += e.face * (e.chefe ? 40 : 30);
-            if (Math.abs(h.x - e.x) < b.alcance && (h.x - e.x) * e.face > -30 && Math.abs(h.z - e.z) < (e.chefe ? .3 : .2)) sofrer(e.chefe ? 1.3 : 1, e, {forte:e.chefe});
+            if (Math.abs(h.x - e.x) < b.alcance && (h.x - e.x) * e.face > -30 && Math.abs(h.z - e.z) < (e.chefe ? .3 : .2) && !e.esquivado) sofrer(e.chefe ? 1.3 : 1, e, {forte:e.chefe});
             if (e.chefe) tremer(8);
           }
         }
@@ -863,6 +948,34 @@ function escCriar(templo, equipe){
       e.z = Math.max(0, Math.min(1, e.z));
     }
     for (let i = inimigos.length - 1; i >= 0; i--){ const e = inimigos[i]; if (e.estado === 'morto' && e.t > .65){ e.el.remove(); inimigos.splice(i, 1); } }
+  }
+  /* v0.14: orbe do sacerdote — anda reto na direção do herói e corrige a profundidade devagar; o golpe corpo a corpo
+     e os projéteis dos heróis o desfazem */
+  function orbeInimigo(e){
+    const d = document.createElement('div'); d.className = 'esc-fx esc-orbe-i'; mundo.appendChild(d);
+    J.projI.push({el:d, x:e.x + e.face * 60, z:e.z, alt:e.alt * .55, vx:e.face * 340, vida:2.8, fonte:e});
+  }
+  function desfazerOrbe(p, rebatido){
+    p.vida = 0; p.el.remove(); respingo(p.x, yDe(p.z) - p.alt, rebatido ? '#c8f0ff' : '#8f7bff', rebatido ? .9 : 1.1);
+    if (rebatido){ const H = heroi(); if (H) H.energia = Math.min(100, H.energia + 4); som('metal', {intervalo:60}); }
+  }
+  function desfazerOrbes(u, alcance){
+    J.projI.forEach(p => { if (p.vida > 0 && (p.x - u.x) * u.face > -50 && (p.x - u.x) * u.face < alcance && Math.abs(p.z - u.z) < .3) desfazerOrbe(p, true); });
+  }
+  function atualizarOrbes(dt){
+    const H = heroi(), u = H && H.vivo && H.u;
+    for (let i = J.projI.length - 1; i >= 0; i--){
+      const p = J.projI[i];
+      if (p.vida > 0){
+        p.vida -= dt; p.x += p.vx * dt;
+        if (u) p.z += Math.sign(u.z - p.z) * Math.min(Math.abs(u.z - p.z), .22 * dt);
+        p.el.style.transform = `translate(${p.x}px,${yDe(p.z) - p.alt}px)`; p.el.style.zIndex = 100 + Math.round(p.z * 300) + 1;
+        if (u && u.inv <= 0 && !p.esquivado && Math.abs(u.x - p.x) < 48 && Math.abs(u.z - p.z) < .2){ sofrer(1, p.fonte); desfazerOrbe(p, false); }
+        else if (J.proj.some(q => q.vida > 0 && Math.abs(q.x - p.x) < 60 && Math.abs(q.z - p.z) < .3)) desfazerOrbe(p, true);
+        else if (p.vida <= 0) desfazerOrbe(p, false);
+      }
+      if (p.vida <= 0) J.projI.splice(i, 1);
+    }
   }
   function atualizarProjeteis(dt){
     for (let i = J.proj.length - 1; i >= 0; i--){
@@ -941,7 +1054,9 @@ function escCriar(templo, equipe){
     J.tempo += dt;
     cdTroca = Math.max(0, cdTroca - dt);
     herois.forEach((X, i) => { if (i !== ativo && X.vivo) X.hp = Math.min(X.max, X.hp + X.max * .02 * dt); });
-    if (dt > 0){ atualizarHeroi(dt); atualizarInimigos(dt); atualizarProjeteis(dt); atualizarFase(); }
+    if (J.lentoI > 0){ J.lentoI -= real; if (J.lentoI <= 0) scr.classList.remove('lento'); }
+    const dtI = J.lentoI > 0 ? dt * .3 : dt;   /* esquiva perfeita: só os inimigos e os orbes ficam lentos */
+    if (dt > 0){ atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(); }
     /* câmera */
     const h = heroi() && heroi().u;
     if (h){
@@ -965,7 +1080,8 @@ function escCriar(templo, equipe){
     const todos = inimigos.concat(h ? [h] : []);
     for (const u of todos){
       const y = yDe(u.z), es = escDe(u.z) * (u.heroi ? 1 : 1);
-      u.el.style.transform = `translate(${u.x}px,${y - (u.voa ? u.voo : 0)}px) scale(${es})`;
+      u.el.style.transform = `translate(${u.x}px,${y - (u.voa ? u.voo : 0) - (u.pulo || 0)}px) scale(${es})`;
+      if (!u.voa && u.sombra) u.sombra.style.transform = u.pulo ? `translate(-50%,${u.pulo}px) scale(${1 - u.pulo / 300})` : '';
       u.el.style.zIndex = 100 + Math.round(u.z * 300);
       u.el.style.opacity = u.alpha * (u.inv > 0 && u.heroi && u.estado !== 'esp' ? .75 : 1);
       if (u.voa) u.sombra.style.transform = `translate(-50%,${u.voo}px) scale(${.6 + .4 * (1 - u.voo / 140)})`;
@@ -1010,6 +1126,7 @@ function escCriar(templo, equipe){
       ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
         <ul class="conds"><li class="ok">✔ Vencer o guardião</li><li class="${J.quedas === 0 ? 'ok' : ''}">${J.quedas === 0 ? '✔' : '✖'} Ninguém caiu</li><li class="${J.tempo < 150 ? 'ok' : ''}">${J.tempo < 150 ? '✔' : '✖'} Menos de 2min30 (${Math.floor(J.tempo / 60)}:${String(Math.floor(J.tempo % 60)).padStart(2, '0')})</li></ul>
         <div class="rw">${linhas.map(l => `<span>${l}</span>`).join('')}</div>` : `<p>Os deuses recuaram. Evolua os heróis ou use a esquiva nos ataques marcados no chão.</p>`}
+      ${J.perfeitas || J.quebras ? `<p class="esc-feitos">${J.perfeitas ? `<i><span>Esquivas perfeitas</span> <b>${J.perfeitas}</b></i>` : ''}${J.quebras ? `<i><span>Posturas quebradas</span> <b>${J.quebras}</b></i>` : ''}</p>` : ''}
       ${xpLin.length ? `<p class="esc-xp">${xpLin.join(' · ')}</p>` : '<p class="esc-xp">Deuses em prévia não recebem XP.</p>'}
       <div class="row">${prox ? `<button class="btn gold" onclick="escIniciar(${templo + 1})">Próximo templo ›</button>` : ''}<button class="btn" onclick="escIniciar(${templo})">↻ Repetir</button><button class="btn" onclick="escFechar()">Mapa</button></div></div>`;
     $('escRes').classList.add('on');
@@ -1029,7 +1146,10 @@ function escCriar(templo, equipe){
     pausar(v){ J.pausado = v; },
     get acabou(){ return J.acabou; },
     estado:() => ({fase:J.fase, onda:J.onda, inimigos:inimigos.filter(e => e.vivo).length, heroi:heroi().cid, hp:heroi().hp, chefe:!!J.chefe, tempo:J.tempo, x:heroi().u && heroi().u.x}),
-    _j:J, _herois:herois, _inimigos:inimigos, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
+    _j:J, _herois:herois, _inimigos:inimigos, _passo:dt => { if (J.lentoI > 0){ J.lentoI -= dt; if (J.lentoI <= 0) scr.classList.remove('lento'); } const dtI = J.lentoI > 0 ? dt * .3 : dt; atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(); },
+    _esquivar:dir => esquivar(heroi(), dir),
+    _causar:(e, m, o) => causar(e, m, o),   /* testes: lógica sem esperar o quadro */
+    _criar:(tipo, x, z, chefe) => { const e = criarInimigo(tipo, x, z, chefe); if (chefe) J.chefe = e; e.entrando = 0; e.alpha = 1; return e; }, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
     destruir(){ cancelAnimationFrame(J.raf); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', onResize); }
   };
   return J.api;

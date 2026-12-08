@@ -5,7 +5,7 @@
    assets/vivos/ (não entram no arquivo único). Se o vídeo não tocar, a imagem parada continua lá.
    ========================================================= */
 /* só entram aqui os clipes revisados (quadro a quadro) — chave = arte do herói (C(cid).art) */
-const RETRATOS_VIVOS = Object.fromEntries(['hades', 'zeus', 'poseidon', 'aurelios', 'chloris', 'damon', 'erebos', 'eudora', 'helion', 'ianthe', 'kallias', 'leandros', 'lykos', 'myron', 'nikias'].map(k => [k, 'assets/vivos/' + k + '.webm']));
+const RETRATOS_VIVOS = Object.fromEntries(['hades', 'zeus', 'poseidon', 'aurelios', 'chloris', 'damon', 'erebos', 'eudora', 'helion', 'ianthe', 'kallias', 'leandros', 'lykos', 'myron', 'nikias', 'nyxara', 'phaedra', 'thalassa', 'theron'].map(k => [k, 'assets/vivos/' + k + '.webm']));
 const vivoChave = cid => (typeof C === 'function' && C(cid) && C(cid).art) || cid;
 let vivoAtual = null;   /* {cid, el}: reaproveita o mesmo <video> quando a tela de detalhe é redesenhada */
 let vivoObs = null;     /* pausa o clipe quando a tela de detalhe sai de vista (outra tela, aba do navegador) */

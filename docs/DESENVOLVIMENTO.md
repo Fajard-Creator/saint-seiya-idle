@@ -576,16 +576,20 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
     - não aparece no Safari (sem transparência em VP9) nem com "reduzir movimento";
     - há uma opção em Configurações › Desempenho › Retratos animados.
   - **Tentativa descartada:** um clipe mais curto (33 quadros), com prompt que fixava as cores, mexeu demais nas asas e na coroa.
-- **Retratos vivos dos outros heróis (v0.13):**
+
+## 21. v0.13: entorno da Ascensão 3D, retratos vivos de todos os heróis e som estável
+
+- **Retratos vivos dos outros heróis:**
   - **Lote:** `lote_vivos.py` lê `herois-vivos.json` (arte, descrição, movimento e opções por herói), gera cada clipe, recorta na caixa do sprite parado, grava o WebM e uma folha de revisão (arte parada + primeiro, meio e último quadro). Só entram em `RETRATOS_VIVOS` os clipes revisados. A chave é a arte do herói (`C(cid).art`).
-  - **Aprovados:** Zeus, Poseidon, Aurélios, Chloris, Damon, Érebo, Eudora, Hélion, Ianthe, Kallias, Leandros, Lykos, Myron e Nikias.
+  - **Aprovados:** todos os 19 heróis (Hades, Zeus, Poseidon, Aurélios, Chloris, Damon, Érebo, Eudora, Hélion, Ianthe, Kallias, Leandros, Lykos, Myron, Nikias, Nyxara, Phaedra, Thalassa e Theron).
   - **Opções do recorte por herói:**
     - `limiar`: maior protege roupa verde-clara (capa do Poseidon, 120).
     - `halo`: devolve ao azul-marinho o cabelo esverdeado perto da borda (só Hades; em roupa verde deixava manchas roxas).
     - `veu`: em véus translúcidos (Chloris), o verde que atravessa o pano vira transparência e o tom não passa do vermelho.
     - `quadros`: usa só os primeiros N quadros, quando o vídeo deforma no fim (Damon: feixe ciano no rosto a partir do quadro 43; Érebo: o orbe vira redemoinho a partir do 37).
+    - `semente` e `neg`: outra semente e negativo extra (Nyxara: o espelho virava um anel brilhante durante metade do clipe; refeito com semente 21, espelho "pequeno, mesma forma" e negativo contra anel/portal).
   - **Prompt:** armas, cajados, arcos e escudos "ficam rígidos", com negativo contra arma que muda de forma (a lança do Zeus entortava na 1ª versão).
-- **Som que picotava depois de um tempo jogando (v0.13, `js/core/som.js`):**
+- **Som que picotava depois de um tempo jogando (`js/core/som.js`):**
   - **Causa:** cada efeito cria dezenas de nós de áudio. Depois de calados, eles continuavam ligados à saída até o coletor de lixo do navegador passar. Medido no teste: 50 a 90 nós novos por segundo em batalha e 180 a 830 nós ainda no grafo, com a página travando de tempos em tempos. No celular, mais fraco e esquentando, o motor de áudio deixa de entregar blocos a tempo.
   - **Correção:**
     - cada som tem o próprio ramo, desligado da saída quando a última fonte dele termina; o mesmo vale para cada passo da trilha e para as falas;
@@ -595,4 +599,117 @@ O núcleo (`MODOS[id].preparar/concluir`) não mudou. Ele continua decidindo req
     - buffer "balanced";
     - 0,6 s de antecedência na trilha.
   - **Resultado medido:** 85 a 230 nós no grafo, sem depender do coletor; volume e pico iguais (0,3 a 0,45, sem estouro).
-- **Testes:** 117/117. Arquivo único: 14,2 MB, mais os vídeos ao lado.
+- **Trilha da Ascensão 3D:** a tela 3D é uma camada por cima das outras, e por isso tocava a música do salão. Agora a subida toca a trilha "ascensão", a arena fechada toca "ação" e o guardião ou chefe toca "chefe". A troca é suave, como nas outras telas.
+- **Entorno da Ascensão 3D (`js/ascensao/cenario3d.js`):**
+  - **Terreno:** duas encostas procedurais (montanha que sobe à direita da tela, abismo à esquerda), com facetas de rocha, estratos, patamares e trilhas de degraus até 6 templos gregos (alguns em ruína) com braseiros. Pináculos de rocha sobem do abismo, e há névoa em 3 camadas, brasas subindo e brilho de lava no fundo. Tudo em uma malha mesclada com iluminação Lambert, para ficar leve no celular.
+  - **Pinturas (GPT-6.2-Astra, revisadas):**
+    - **titã de pedra acorrentado** (`escadaria/tita`): cartão de 66 m em pé no abismo, 24 m além da borda do Portão do Guardião, com a cabeça baixa acima de quem passa e os olhos em brasa pulsando. Correntes 3D vão dos grilhões dos pulsos até o portão. Sem a imagem, entra o titã montado com formas simples.
+    - **panorama** (`escadaria/panorama`): cordilheira, templos, colosso deitado e sol vermelho. É uma faixa de cilindro de 120° que acompanha a câmera, com o horizonte da pintura na altura dos olhos e as bordas dissolvidas no céu. Céu e neblina usam as cores medidas da pintura.
+  - **Câmera:** mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé). O Hades fica no mesmo ponto da tela (pés a ~78% da altura), e o céu, o panorama e o titã aparecem no alto; antes a tela era quase só chão.
+  - **Rochedos:** menores, mais escuros e longe do caminho, em três formas amassadas por ruído. Na primeira versão viravam bolhas cinza enormes na frente da câmera.
+  - **Textura de rocha** (`escadaria/rocha`, pintada pelo Astra e repetível): aplicada no terreno, nos pináculos e nos rochedos (malha própria, separada do mármore) por projeção nos três eixos, para os paredões não esticarem. Ela só acrescenta detalhe (estratos, rachaduras, veios): o brilho médio é neutralizado e metade da saturação é tirada, então a cor continua a das faces. Ocupa 22 KB.
+- **Desempenho da Ascensão 3D** (medido no Chrome sem placa de vídeo, 412×860, forçando o fim do desenho; o número absoluto não vale para o celular, a proporção sim):
+  - **Luzes dos braseiros:** eram 16 luzes pontuais, e cada uma pesava em todo pixel de toda superfície iluminada. Agora são 4 luzes que vão para os 4 braseiros mais próximos do Hades (revisto a cada 0,25 s); os outros braseiros continuam acesos (chama e brilho), só não iluminam o chão. Quadro: 292 → 204 ms.
+  - **Materiais:** o mármore do caminho e das escadas trocou o material físico (Standard) por Phong fosco, e as bases e bordas por Lambert. O chão cobre metade da tela e o mármore tem rugosidade 0,88, então quase nada muda na imagem (brilho médio dentro de 5%). Terreno, pináculos e rochedos não recebem mais a sombra do Hades, que só alcança uns 8 m em volta dele e cai no caminho. Quadro: 204 → 112 ms.
+  - **Total:** cerca de 2,6 vezes mais leve que no começo da versão.
+- **Testes:** 117/117. Arquivo único: 14,9 MB (14 949 KB), mais os vídeos ao lado.
+
+## 22. v0.14: combate da Ascensão 3D com monstros de verdade, esquiva perfeita e postura
+
+Todos os números desta seção são **provisórios**: foram ajustados só por simulação do AUTO e servem para sentir o combate, não são o balanceamento final.
+
+- **Cada monstro luta do seu jeito** (`js/ascensao/inimigos3d.js`, campo `ia` em `A3D.mobs`). Todo golpe continua marcado no chão antes de acertar.
+
+  | Monstro | Golpe | Como fugir ou vencer |
+  |---|---|---|
+  | Esqueleto | corte em leque | sair do leque |
+  | Lobo | bote em linha, rápido | esquivar para o lado |
+  | Hoplita | estocada curta; **escudo** segura os golpes comuns (25% do dano) | 3º golpe do combo, Correntes, especial, contra-ataque, ou acertar enquanto ele ataca |
+  | Sátiro | salta sobre o Hades (marca no chão) | sair da marca |
+  | Autômato | pisão em volta de si; **pesado** (só o 3º golpe e as habilidades interrompem) | afastar-se |
+  | Harpia (nova no 3D) | sobe e mergulha em linha | esquivar para o lado |
+  | Górgona (nova) | de longe, olhar em leque estreito que **petrifica** (Hades fica lento e cinza por 1,8 s); de perto, cauda | sair do leque verde |
+  | Sacerdote (novo) | fica longe e lança um **orbe** que persegue o Hades até passar por ele | cortar o orbe com a espada (+energia), Correntes/especial, ou esquivar para o lado |
+  | Ciclope (novo, pesado) | arremessa uma pedra em arco onde a marca aparece; de perto, pisão | não ficar parado |
+
+- **Percurso:** a nova arena "Patamar dos Olhares" (ciclope, górgona, sacerdote, esqueleto, harpia) fica entre o Portão do Guardião e o templo da Quimera. A harpia e o sacerdote também aparecem nas duas primeiras arenas. A 3ª estrela por tempo passou de 240 s para 270 s, porque a subida ficou maior.
+- **Esquiva perfeita:** esquivar até 0,34 s antes de um golpe acertar, dentro da marca (ou com um orbe colado), deixa os inimigos e os orbes em câmera lenta por 0,9 s, com um véu verde-água nas bordas. O próximo golpe do Hades sai crítico e 30% mais forte, e a energia sobe 15.
+- **Postura do subchefe e do chefe:** cada acerto enche uma barra dourada sob a vida (o 3º golpe, as Correntes e o especial enchem mais). A barra esvazia aos poucos quando o Hades para de bater. Cheia, o guardião cambaleia por 3 s, perde o golpe que preparava e sofre 50% a mais de dano. No teste, quebra com cerca de 13 golpes seguidos.
+- **Força dos inimigos:**
+  - vida e ataque crescem na mesma proporção do poder recomendado de cada templo (antes, no templo 12, o ataque era 4,3× o do templo 1 e o poder recomendado 8,9×);
+  - o ataque de todos tem um multiplicador único, `A3D.dano`, hoje 3.
+  - **Simulação** (subida inteira no AUTO):
+
+    | Poder do Hades | Resultado |
+    |---|---|
+    | igual ao recomendado | vence com 42% a 81% da vida (templos 1, 6 e 12) |
+    | 70% do recomendado | vence por pouco |
+    | 300% do recomendado | vence quase sem dano |
+
+- **Animação:**
+  - **Hades** (por ossos):
+    - **guarda de combate:** parado com inimigos perto, abaixa o corpo e aponta a espada;
+    - **reação ao golpe:** tronco e cabeça para trás, joelhos cedem, capa sacode;
+    - **corrida:** o passo acompanha a velocidade real (fica lento quando petrificado);
+    - **fim da luta:** na vitória, ergue a espada com as asas abertas; na derrota, cai de joelho apoiado na espada. O golpe que derruba o Minotauro ou a Quimera sai em câmera lenta, com aproximação da câmera e onda dourada, e o resultado espera 2,4 s para a pose aparecer.
+  - **Monstros:**
+    - surgem de dentro do piso com poeira escura (a harpia desce do alto);
+    - o guardião com a postura quebrada cede e balança.
+  - **Poses de ataque pintadas:** lobo, sátiro, autômato, sacerdote, Quimera (chefe) e Lâmina ganharam a sua (GPT-6.2-Astra, mesma arte e mesmo lado da pose parada; revisadas, fundo verde recortado). A Escadaria 2D e a batalha por turnos também passam a usá-las automaticamente.
+- **Chefes com golpes novos:**
+  - **Quimera — chuva de brasas** (2ª e 3ª fase): cospe brasas para o alto. Cada uma cai numa marca própria (círculo vermelho de borda clara), uma depois da outra; a 1ª cai onde o Hades está e as outras em volta. São 5 brasas na 2ª fase e 7 na 3ª, com 0,95 s de aviso mais 0,2 s entre uma e outra, e cada uma dá 1,1× de dano (provisório). A brasa aparece despencando nos últimos 0,45 s. Se a Quimera cai, as brasas no ar se apagam. Dica de primeira vez: "Chuva de brasas: cada marca cai na sua vez. Continue se movendo".
+  - **Minotauro — investida dupla** (2ª fase em diante): depois de uma investida, em 65% das vezes ele emenda uma segunda já na direção nova do Hades, com preparo mais curto (62%). Nunca emenda uma terceira.
+  - As marcas soltas (brasas) contam para a esquiva perfeita e para o AUTO, como os outros golpes.
+  - **Simulação** no poder recomendado, com os golpes novos: o AUTO vence os templos 1, 6 e 12 com 78% a 89% da vida.
+- **Sequência de golpes (3D):** cada acerto do Hades conta. Levar dano ou ficar 2,2 s sem acertar zera a contagem. Com 10, 25 e 50 golpes o dano sobe 5%, 10% e 15% (provisório). O número aparece discreto à direita (a partir de 3 golpes), muda de cor em cada faixa e some ao quebrar. A maior sequência entra na linha de desempenho do resultado. Dica de primeira vez ao chegar a 10.
+- **Elites (a partir do templo 2):** um inimigo comum por arena vira elite (dois a partir do templo 6). Fica 20% maior, com 2,6× a vida e 1,25× o ataque, ataca com mais frequência e é pesado (só o 3º golpe e as habilidades o interrompem). Tem um anel dourado pulsando aos pés, tom dourado e barra de vida dourada. Cada elite derrotado rende dracmas a mais no resultado (300 + 120 × templo, provisório), mostrado à parte.
+- **Corte de saída:** atacar durante a esquiva faz o Hades sair dela já com o golpe pesado (o 3º do combo). A dica aparece depois da primeira esquiva perfeita.
+- **Titã visível no celular em pé:** em pé a visão lateral é estreita (~32°) e o titã, ao lado do Portão, ficava fora do quadro. Agora, quando a subida começa com a tela em pé, ele é montado mais perto do eixo e depois do Portão (5 m além da borda, 22 m depois do fim do patamar), com a cabeça bem acima do caminho. Aparece no alto à esquerda desde o começo da subida. Como fica a poucos metros da escada, ele se desfaz na névoa quando o Hades chega a ~30 m (some de vez a 13 m), para não virar um bloco chapado colado à escada. Deitado, nada muda. A posição é escolhida ao entrar; girar o celular no meio da subida não a refaz.
+- **Inimigo na frente da câmera:** quem fica entre a câmera e o Hades fica meio transparente (e a sombra também), para o Hades não sumir atrás de um monstro.
+- **Dicas de primeira vez:** uma faixa discreta explica cada mecânica nova na primeira vez que ela aparece (esquiva perfeita, corte de saída, elite, hoplita, sacerdote, górgona, ciclope, harpia, postura). Aparece uma vez por save e não para a luta. Ela espera o aviso central (arena fechou, nome do chefe) terminar. Em pé fica no alto; deitado, no centro de baixo, entre o direcional e os botões.
+- **Resultado:** uma linha discreta com tempo, inimigos derrotados, esquivas perfeitas, posturas quebradas e maior sequência de golpes.
+- **Escadaria 2D:**
+  - **monstros novos:** lobo (bote longo), sátiro (salta sobre o herói com marca no chão), sacerdote (fica longe; o orbe anda na direção do herói, e o golpe corpo a corpo ou os projéteis dos heróis o desfazem) e autômato (pisão marcado, pesado e com defesa);
+  - **esquiva perfeita e corte de saída também no 2D:**
+    - esquivar até 0,34 s antes de um golpe marcado que acertaria (ou com um orbe colado) deixa só os inimigos e os orbes em câmera lenta por 0,9 s, com véu verde-água nas bordas;
+    - o próximo golpe sai crítico e 30% mais forte (vale para todos atingidos no mesmo golpe), e a energia sobe 15;
+    - atacar durante a esquiva sai direto no golpe pesado;
+    - no AUTO, o herói tenta a esquiva perfeita em cerca de metade dos golpes;
+    - o texto de Controles explica as duas coisas.
+  - **postura do guardião também no 2D:** barra dourada sob a vida do guardião; acertos enchem (habilidades e especial enchem mais) e ela esvazia quando o herói para de bater. Cheia, o guardião cambaleia por 3 s (escurece e balança), perde o golpe que preparava e sofre 50% a mais. Mesmos números provisórios do 3D;
+  - **resultado:** uma linha discreta com esquivas perfeitas e posturas quebradas, quando houver.
+  - **ondas por região:**
+    - 1: espartoi, lobo, harpia;
+    - 2: + hoplita, sátiro, sacerdote;
+    - 3: hoplita, autômato, harpia, sacerdote, sátiro.
+- **Batalha por turnos no celular deitado:** sem o nome em cima de cada figura (os cartões de baixo já dizem quem é quem e o nome cobria a fileira de trás), e barras de vida mais estreitas (72% da figura).
+- **Desempenho do 3D com muitos inimigos** (medido no navegador de teste, sem placa de vídeo; os números relativos é que importam):
+  - **barras de vida dos inimigos:** a cada inimigo, a posição da barra era escrita e logo depois a largura da tela era lida. Isso fazia o navegador recalcular o layout da página inteira uma vez por inimigo, a cada quadro. Agora o tamanho da tela fica guardado (atualizado ao redimensionar) e a barra anda por `transform`. O texto do objetivo e a classe da barra de postura só são regravados quando mudam (antes, a cada quadro, o que também acordava o tradutor no modo inglês). Lógica por quadro com 12-14 inimigos: **24-39 ms → ~1 ms**.
+  - **travadas na 1ª vez:**
+    - cada cor de corte ou explosão era gerada pixel a pixel na 1ª vez em que aparecia. Nessa vez o efeito nem saía, e a geração travava logo depois;
+    - o 1º efeito somado compilava o shader na hora;
+    - as malhas e texturas de trechos ainda não vistos só subiam quando a câmera chegava perto.
+
+    Agora a tela de carregamento faz tudo isso antes: gera as 12 cores usadas, envia à placa de vídeo a arte dos 11 monstros (dos dois lados) e desenha uma vez o cenário inteiro, sem descarte por câmera, com um objeto minúsculo de cada tipo criado na luta. O aquecimento é feito dentro da própria cena, porque luzes e neblina entram na chave do shader. Os materiais do aquecimento ficam vivos, porque o three.js apaga o shader quando o último material que o usa é liberado. 1º quadro de um trecho novo: **2,4 s → 3 ms**; 1ª explosão: **2,9 s → 2 ms**. Nenhum shader novo é compilado durante a luta.
+  - **Escadaria 2D:** a lógica com 10 inimigos custa 0,3-2,7 ms e o JavaScript de cada quadro ~0,2 ms (mediana), sem o mesmo problema. O texto de tempo/abates só é regravado quando muda.
+- **Correções e desempenho:**
+  - **marcas no chão no relógio dos inimigos (3D):** as marcas dos golpes e o brilho de carga do orbe andavam no relógio real. Na câmera lenta da esquiva perfeita sumiam antes de o golpe sair, e no especial continuavam correndo com os inimigos parados. Agora andam junto com os inimigos;
+  - **golpe esquivado na câmera lenta (2D e 3D):** o golpe que motivou a esquiva perfeita (e o orbe colado) não acerta mais. Antes, com os inimigos lentos, ele podia chegar depois que a invencibilidade da esquiva acabava;
+  - **texturas dos efeitos 3D:** cada corte ou impacto criava uma textura nova na placa de vídeo e nunca a liberava. Agora há uma textura por efeito+cor, reaproveitada, e os materiais são liberados quando o efeito acaba;
+  - **contexto WebGL:** ao sair do 3D é devolvido na hora (`forceContextLoss`); antes, entrar e sair várias vezes acumulava contextos;
+  - **golpe interrompido:** a marca vermelha some junto (antes ficava no chão até o fim do tempo);
+  - **pedra do ciclope:** é um bloco irregular, escuro e fosco (na 1ª versão parecia um dado branco).
+- **Testes:**
+  - `a3dPasso(J, dt)` separa a lógica do desenho, e o novo `_passo` da Escadaria faz o mesmo;
+  - cobertura nova:
+    - golpes válidos de cada monstro;
+    - escala de força;
+    - esquiva perfeita, escudo e postura;
+    - subida inteira do Templo 1 simulada no AUTO;
+    - elite (vida, ataque e tamanho) e corte de saída;
+    - os quatro golpes novos da Escadaria 2D;
+    - esquiva perfeita da Escadaria 2D (golpe esquivado não acerta, câmera lenta acaba, contra-ataque crítico), corte de saída e postura do guardião (quebra, cambaleia, dano maior, esvazia);
+    - chuva de brasas (avisos escalonados, acerto, esquiva perfeita, apagam com o chefe), investida dupla do Minotauro (só da 2ª fase, uma vez) e marcas no relógio dos inimigos;
+    - sequência de golpes (contagem, bônus a partir de 10, zera com dano e com o tempo);
+    - camadas novas das poses do Hades.
+  - **Resultado:** 122/122. Arquivo único: 15,5 MB (15 468 KB).

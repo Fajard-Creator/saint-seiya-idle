@@ -564,6 +564,59 @@
     escAlternar('hades'); eq(S.escadaria.equipe.length, 3, 'equipe passou de 3');
     escIniciar(1); try { ok(ESCJ && ESCJ._herois.length === 3, 'não iniciou'); ok(ESCJ._herois[1].kit.tipo === 'flecha'); } finally { escFechar(true); closeScreens(); }
   });
+  test('Escadaria v0.14: lobo, sátiro, sacerdote e autômato entram nas ondas e usam o golpe próprio (bote, salto, orbe, pisão)', () => {
+    const novos = ['lobo', 'satiro', 'sacerdote', 'automato'];
+    novos.forEach(t => { ok(ESC.inimigos[t] && ESC.inimigos[t].ia, t + ': sem golpe próprio'); ok(sprite2dDisponivel('inimigo-' + t), t + ': sem arte'); });
+    const nas = new Set(); for (let t = 1; t <= 12; t++) ESC.ondas(t).forEach(o => o.forEach(k => { nas.add(k); ok(ESC.inimigos[k], 'onda com monstro desconhecido: ' + k); }));
+    novos.forEach(t => ok(nas.has(t), t + ' não aparece em nenhuma onda'));
+    fresh(); prepararEscadaria(S); S.settings.escAuto = false; S.escadaria.equipe = ['hades'];
+    escIniciar(1);
+    try {
+      const A = ESCJ, J = A._j, H = A._herois[0], u = H.u; H.hp = H.max = 1e7; J.fase = 'teste'; J.arena = [u.x - 600, u.x + 600];
+      [['lobo', 320], ['satiro', 420], ['sacerdote', 560], ['automato', -200]].forEach(([t, dx]) => { A._criar(t, u.x + dx, u.z).cd = .2; });
+      const vistos = new Set(); let orbe = false;
+      for (let k = 0; k < 30 * 8; k++){ A._passo(1 / 30); A._inimigos.forEach(e => { if (e.estado === 'preparo') vistos.add(e.golpe); }); if (J.projI.length) orbe = true; }
+      ['bote', 'salto', 'orbe', 'pisao'].forEach(g => ok(vistos.has(g), 'golpe não usado: ' + g)); ok(orbe, 'o sacerdote não lançou orbe');
+      ok(H.hp < H.max, 'nenhum golpe acertou o herói parado');
+    } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
+  });
+  test('Escadaria v0.14: esquiva perfeita (inimigos lentos, golpe esquivado não acerta, próximo golpe crítico) e corte de saída', () => {
+    fresh(); prepararEscadaria(S); S.settings.escAuto = false; S.escadaria.equipe = ['hades'];
+    escIniciar(1);
+    try {
+      const A = ESCJ, J = A._j, H = A._herois[0], u = H.u; H.hp = H.max = 1e7; J.fase = 'teste'; J.arena = [u.x - 900, u.x + 900];
+      const e = A._criar('automato', u.x + 120, u.z); e.hp = e.max = 1e9;
+      /* pisão quase saindo: o herói está dentro da marca */
+      e.estado = 'preparo'; e.golpe = 'pisao'; e.t = e.base.prep - .2; e.cd = 99;
+      const hp0 = H.hp; A._esquivar(1);   /* esquiva para dentro: ainda estaria na marca quando o pisão (lento) sai */
+      eq(J.perfeitas, 1, 'não contou a esquiva perfeita'); ok(J.lentoI > 0 && u.contra > 0, 'sem câmera lenta ou contra-ataque');
+      ok(document.getElementById('s-escadaria').classList.contains('lento'), 'sem véu da câmera lenta');
+      for (let k = 0; k < 40; k++) A._passo(1 / 30);
+      eq(H.hp, hp0, 'o golpe esquivado acertou');
+      ok(J.lentoI <= 0 && !document.getElementById('s-escadaria').classList.contains('lento'), 'a câmera lenta não acabou');
+      /* esquiva comum, longe de qualquer golpe: não é perfeita */
+      for (let k = 0; k < 30; k++) A._passo(1 / 30);
+      e.estado = 'andar'; e.cd = 99; A._esquivar(1); eq(J.perfeitas, 1, 'esquiva sem perigo contou como perfeita');
+      /* corte de saída: atacar durante a esquiva sai no 3º golpe */
+      for (let k = 0; k < 30; k++) A._passo(1 / 30);
+      u.estado = 'livre'; u.cdEsq = 0; A._esquivar(1); u.saida = true;
+      let combo = -1; for (let k = 0; k < 15; k++){ A._passo(1 / 30); if (u.estado === 'golpe'){ combo = u.combo; break; } }
+      eq(combo, 2, 'o corte de saída não saiu no golpe pesado');
+      /* contra-ataque: o golpe seguinte à esquiva perfeita é crítico e mais forte */
+      u.contra = 1; const hpE = e.hp; e.x = u.x + 80 * u.face; e.z = u.z; e.vivo = true; e.inv = 0;
+      A._causar(e, 1); ok(hpE - e.hp >= H.st.atk * 1.3 * 1.6 * .9 * (1 - (e.base.def || 0)) - 1, 'o contra-ataque não saiu crítico');
+      ok(u.contra <= .08, 'o contra-ataque não foi gasto');
+      /* postura do guardião: acertos seguidos quebram, ele cambaleia e sofre mais; parado, a barra esvazia */
+      const g = A._criar(ESC.guardiao(1), u.x + 150 * u.face, u.z, true); g.entrando = 0; g.hp = g.max = 1e12;
+      let n = 0; while (!(g.quebra > 0) && n < 100){ A._causar(g, [1, 1.15, 1.9][n % 3]); n++; }
+      ok(g.quebra > 0 && n < 40, `postura do guardião não quebrou (${n} golpes)`); ok(g.stun >= 2.9 && g.el.classList.contains('quebrado'), 'guardião não cambaleou');
+      const hq = g.hp; u.contra = 0; withRandom(.5, () => A._causar(g, 1)); const dq = hq - g.hp;
+      for (let k = 0; k < 30 * 3.2; k++) A._passo(1 / 30);
+      ok(!(g.quebra > 0) && !g.el.classList.contains('quebrado'), 'a quebra não acabou');
+      const hn = g.hp; withRandom(.5, () => A._causar(g, 1)); ok(dq > (hn - g.hp) * 1.4, 'postura quebrada não aumentou o dano');
+      A._causar(g, 1); const p0 = g.post; for (let k = 0; k < 30 * 3; k++) A._passo(1 / 30); ok(g.post < p0, 'a barra não esvaziou');
+    } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
+  });
   test('Abertura 0.11.3: título → criar conta (local) → nickname válido → entra; convidado e "bem-vindo de volta"', () => {
     fresh(); delete S.perfil.conta; let fechou = 0;
     mostrarAbertura(() => fechou++, true); ok($('abertura'), 'sem tela de abertura'); eq(SOM.musica.cenaDaTela(), 'abertura');
@@ -640,6 +693,99 @@
     abrirAscensao3D(); ok($('modal').classList.contains('on'), 'menu não abriu'); eq(document.querySelectorAll('.a3-niveis button').length, 12);
     closeModal();
   });
+  test('Ascensão 3D v0.14: cada monstro tem arte e um golpe sinalizado válido; a força acompanha o poder recomendado', () => {
+    const J = {h:{x:0, z:0}}, tipos = ['cone', 'linha', 'circulo', 'orbe'];
+    Object.entries(A3D.mobs).forEach(([k, b]) => {
+      ok(typeof ASSETS_IMG !== 'object' || ASSETS_IMG[b.img], k + ': sem arte');
+      [1.5, 4, 8].forEach(d => { const g = a3dGolpeMob(J, {b, x:0, z:d, rosto:1}, 0, -1, d);
+        ok(tipos.includes(g.tipo), k + ': tipo ' + g.tipo); ok(g.prep > 0 && g.mult > 0, k + ': prep/mult');
+        if (g.tipo === 'circulo') ok(g.r > 0 && isFinite(g.x) && isFinite(g.z), k + ': círculo');
+        if (g.tipo === 'linha') ok(g.comp > 0 && g.larg > 0, k + ': linha');
+        if (g.tipo === 'cone') ok(g.r > 0 && g.ang > 0, k + ': cone'); });
+    });
+    ok(new Set(Object.values(A3D.mobs).map(b => b.ia)).size >= 8, 'golpes pouco variados');
+    ok(Math.abs(A3D.fatorAtk(12) / A3D.fatorAtk(1) - A3D.recomendado(12) / A3D.recomendado(1)) < 1e-9, 'ataque não acompanha o poder');
+    ok(Math.abs(A3D.fatorHp(7) / A3D.fatorHp(1) - A3D.recomendado(7) / A3D.recomendado(1)) < 1e-9, 'vida não acompanha o poder');
+  });
+  test('Ascensão 3D v0.14: esquiva perfeita, escudo do hoplita, postura do chefe e subida inteira no AUTO (simulada)', async () => {
+    fresh(); S.settings.a3Auto = true;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
+      /* golpe a 0,2 s de acertar, com o Hades dentro da marca */
+      J.h.x = 0; J.h.z = 3; J.h.estado = 'livre'; J.h.cdEsq = 0;
+      const e = a3dCriarInimigo(J, 'esqueleto', 0, 4.2); e.entra = 0; a3dPreparar(J, e, 0, -1); e.t = e.golpe.prep - .2;
+      J.apertos.esq = true; a3dPasso(J, 1 / 30); ok(J.lento > 0 && J.h.contra > 0, 'esquiva perfeita não disparou');
+      const hop = a3dCriarInimigo(J, 'hoplita', 0, 5); hop.entra = 0; hop.stun = 0; hop.estado = 'andar'; J.h.contra = 0;
+      let comum = 0, forte = 0;
+      withRandom(.5, () => { let a = hop.hp; a3dFerir(J, hop, 1, {}); comum = a - hop.hp; hop.stun = 0; hop.estado = 'andar'; a = hop.hp; a3dFerir(J, hop, 1, {forte:true}); forte = a - hop.hp; });
+      ok(comum > 0 && comum * 3 < forte, `escudo não segurou (${comum} x ${forte})`);
+      const mi = a3dCriarInimigo(J, 'minotauro', 0, 6, {sub:true}); mi.entra = 0; mi.hp = mi.max = 1e9;
+      let n = 0; while (!(mi.quebra > 0) && n < 200){ a3dFerir(J, mi, [1, 1.15, 2.1][n % 3], {forte:n % 3 === 2}); n++; }
+      ok(mi.quebra > 0 && n < 60, `postura não quebrou (${n} golpes)`);
+      const v = mi.hp; withRandom(.5, () => a3dFerir(J, mi, 1, {})); ok(v - mi.hp > forte * 1.3, 'postura quebrada não aumentou o dano');
+      /* elite: maior, mais vida, pesado (golpe comum não interrompe) e com aura */
+      const comum2 = a3dCriarInimigo(J, 'lobo', 2, 6), el = a3dCriarInimigo(J, 'lobo', -2, 6, {elite:true});
+      ok(el.elite && el.aura && el.max > comum2.max * 2 && el.atk > comum2.atk && el.b.alt > comum2.b.alt, 'elite sem diferença');
+      el.entra = 0; el.stun = 0; a3dPreparar(J, el, 0, -1); a3dFerir(J, el, 1, {}); eq(el.estado, 'prep', 'golpe comum interrompeu a elite');
+      eq(A3D.mobs.lobo.alt, 1.5, 'elite alterou o molde do lobo');
+      /* corte de saída: atacar durante a esquiva vira o golpe forte */
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); J.lento = 0; J.h.contra = 0; J.parado = 0; J.finalLento = 0; J.cine = 0;
+      J.h.estado = 'livre'; J.h.cdEsq = 0; J.apertos.esq = true; a3dPasso(J, 1 / 30); eq(J.h.estado, 'esq', 'não esquivou');
+      J.apertos.atk = true; for (let i = 0; i < 12; i++) a3dPasso(J, 1 / 30);
+      ok(J.h.estado === 'golpe' && J.h.combo === 2, 'corte de saída não saiu (' + J.h.estado + '/' + J.h.combo + ')');
+      /* limpa e sobe o templo inteiro no AUTO, em tempo acelerado (lógica sem desenhar) */
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dPasso(J, 1 / 30);
+      J.lento = 0; J.h.contra = 0; J.h.max = J.h.hp = J.h.max * 50; J.h.atk *= 4;
+      for (let i = 0; i < 30 * 400 && !J.acabou; i++) a3dPasso(J, 1 / 30);
+      ok(J.acabou && J.h.hp > 0, `AUTO não venceu (z=${J.h.z.toFixed(1)} de ${J.fimZ.toFixed(0)})`); ok(J.abates >= 20, 'abates: ' + J.abates);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão 3D v0.14: chuva de brasas da Quimera, investida dupla do Minotauro, marcas no relógio dos inimigos e sequência de golpes', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf); J.auto = false;
+      const H = J.h; H.x = 0; H.z = 3; H.hp = H.max = 1e9;
+      const q = a3dCriarInimigo(J, 'quimera', 0, 9, {chefe:true}); q.entra = 0; q.hp = q.max = 1e9; q.cd = 99; q.fase = 2;
+      /* brasas: cada uma com aviso próprio, uma depois da outra; a 1ª cai em cima do Hades */
+      a3dChuvaBrasas(J, q, {n:5, mult:1.1}); eq(J.perigos.length, 5, 'brasas lançadas');
+      ok(J.perigos.every((p, i) => p.prep >= .9 && (!i || p.prep > J.perigos[i - 1].prep)), 'brasas sem aviso ou todas juntas');
+      let hp0 = H.hp; for (let i = 0; i < 30 * 2.5; i++){ H.x = 0; H.z = 3; a3dPasso(J, 1 / 30); }
+      eq(J.perigos.length, 0, 'brasas não caíram'); ok(H.hp < hp0, 'a brasa em cima do Hades não acertou');
+      /* esquiva perfeita na brasa: ela não acerta mesmo se o Hades voltar para a marca */
+      a3dChuvaBrasas(J, q, {n:1, mult:1.1}); const b = J.perigos[0]; H.x = b.x; H.z = b.z; b.t = b.prep - .2;
+      H.estado = 'livre'; H.cdEsq = 0; J.apertos.esq = true; a3dPasso(J, 1 / 30); ok(J.lento > 0 && b.esquivado, 'esquiva perfeita na brasa não disparou');
+      hp0 = H.hp; for (let i = 0; i < 45; i++){ H.x = b.x; H.z = b.z; H.inv = 0; a3dPasso(J, 1 / 30); }
+      eq(H.hp, hp0, 'a brasa esquivada acertou'); eq(J.perigos.length, 0, 'brasa esquivada não caiu');
+      /* chefe caído: as brasas no ar se apagam */
+      a3dChuvaBrasas(J, q, {n:3, mult:1.1}); q.vivo = false; a3dPasso(J, 1 / 30); eq(J.perigos.length, 0, 'brasas continuaram após o chefe cair');
+      /* marcas no chão andam no relógio dos inimigos: lentas na esquiva perfeita, paradas no especial */
+      const sk = a3dCriarInimigo(J, 'esqueleto', 2, 6); sk.entra = 0; a3dPreparar(J, sk, 0, -1);
+      const f = J.efeitos.find(x => x.o === sk.golpe.decal); ok(f, 'marca do golpe');
+      J.lento = 5; let t0 = f.t; a3dPasso(J, .1); ok(f.t - t0 < .05, 'marca andou no relógio real durante a câmera lenta');
+      J.lento = 0; J.cine = 5; t0 = f.t; a3dPasso(J, .1); eq(f.t, t0, 'marca andou durante o especial'); J.cine = 0;
+      /* Minotauro: da 2ª fase em diante emenda uma 2ª investida (uma só) */
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dPasso(J, 1 / 30);
+      const mi = a3dCriarInimigo(J, 'minotauro', 0, 8, {sub:true}); mi.entra = 0; mi.hp = mi.max = 1e9; mi.fase = 2;
+      withRandom(.1, () => { a3dPreparar(J, mi, 0, -1); eq(mi.golpe.tipo, 'linha'); mi.t = mi.golpe.prep - .01;
+        for (let i = 0; i < 20 && !(mi.golpe && mi.golpe.encadeada); i++) a3dPasso(J, 1 / 30); });
+      ok(mi.estado === 'prep' && mi.golpe && mi.golpe.encadeada && mi.golpe.tipo === 'linha', '2ª investida não veio');
+      withRandom(.1, () => { for (let i = 0; i < 60 && mi.estado !== 'andar'; i++) a3dPasso(J, 1 / 30); });
+      eq(mi.estado, 'andar', 'encadeou mais de duas investidas');
+      mi.fase = 1; mi.stun = 0; withRandom(.1, () => { a3dPreparar(J, mi, 0, -1); mi.t = mi.golpe.prep - .01; for (let i = 0; i < 20 && mi.estado !== 'andar'; i++) a3dPasso(J, 1 / 30); });
+      eq(mi.estado, 'andar', 'na 1ª fase não deveria encadear');
+      /* sequência de golpes: conta, dá bônus a partir de 10, zera ao levar dano e depois de 2,2 s sem acertar */
+      a3dCadeiaFim(J); J.h.contra = 0; mi.hp = mi.max = 1e12; mi.quebra = 0; mi.post = 0;
+      const golpe = () => { mi.post = 0; mi.quebra = 0; return withRandom(.5, () => { const a = mi.hp; a3dFerir(J, mi, 1, {}); return a - mi.hp; }); };
+      const d1 = golpe(); for (let i = 0; i < 9; i++) golpe(); eq(J.cadeia, 10);
+      ok($('a3Cad').classList.contains('on') && $('a3CadN').textContent === '10', 'contador não apareceu');
+      const d11 = golpe(); ok(d11 > d1 * 1.04, `sem bônus na sequência (${d1} → ${d11})`);
+      a3dSofrer(J, .01, mi, {}); eq(J.cadeia, 0, 'dano recebido não zerou'); ok(!$('a3Cad').classList.contains('on'), 'contador não sumiu');
+      J.h.inv = 0; golpe(); golpe(); eq(J.cadeia, 2); for (let i = 0; i < 30 * 2.4; i++) a3dPasso(J, 1 / 30); eq(J.cadeia, 0, 'a sequência não expirou');
+      ok(J.maiorCadeia >= 11, 'maior sequência não registrada');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {
     fresh(); const b = bioDe('hades'); ok(b && b.txt.length > 40, 'sem biografia');
     ok(Object.keys(BIOS).length >= 19, 'faltam biografias'); ok(SPRITES_2D.phaedra.tam < 1, 'Phaedra sem escala');
@@ -655,7 +801,7 @@
       eq(s, 255, 'pesos do vértice ' + v);
     }
     const R = {fase:1.3}, nomes = new Set(RIG_HADES.ossos.map(o => o.n));
-    [{estado:'livre', vel:1}, {estado:'golpe', k:.4, combo:0}, {estado:'golpe', k:.4, combo:2}, {estado:'esq', t:.15}, {estado:'hab', t:.3}, {estado:'esp', t:.8}, {estado:'esp', t:1.05}].forEach(s => {
+    [{estado:'livre', vel:1}, {estado:'golpe', k:.4, combo:0}, {estado:'golpe', k:.4, combo:2}, {estado:'esq', t:.15}, {estado:'hab', t:.3}, {estado:'esp', t:.8}, {estado:'esp', t:1.05}, {estado:'livre', vel:0, guarda:1}, {estado:'golpe', k:.5, combo:1, dano:1}, {estado:'livre', vel:.6, guarda:1, dano:.5}, {estado:'vitoria', t:.6}, {estado:'derrota', t:.6}].forEach(s => {
       const P = poseHadesAlvo(R, Object.assign({tempo:2.5}, s));
       Object.keys(P).forEach(b => { ok(nomes.has(b), s.estado + ': osso desconhecido ' + b); P[b].forEach(x => ok(isFinite(x) && Math.abs(x) < 4, s.estado + ': ângulo ruim em ' + b)); });
     });

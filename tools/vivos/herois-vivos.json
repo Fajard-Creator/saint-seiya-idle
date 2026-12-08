@@ -87,8 +87,13 @@
  ],
  "nyxara": [
   "herois2d/nyxara",
-  "A dark sorceress with a black feathered crown, a purple feather cloak and golden jewelry, holding a violet mirror staff, one hand raised",
-  "her purple feather cloak and long hair ruffle gently, the violet mirror glows and pulses softly"
+  "A dark sorceress with a black feathered crown, a purple feather cloak and golden jewelry, holding a small oval hand mirror with a violet surface, one hand raised",
+  "her purple feather cloak and long hair ruffle gently, faint violet smoke swirls slowly inside the small mirror, the mirror frame keeps exactly the same size and shape",
+  {
+   "semente": 21,
+   "neg": "glowing ring, portal, halo ring, mirror growing, mirror changing shape, magic circle",
+   "veu": true
+  }
  ],
  "phaedra": [
   "herois2d/phaedra",

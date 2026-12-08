@@ -84,6 +84,9 @@
 .esc-fagulha{border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 48%,transparent 72%);filter:drop-shadow(0 0 4px var(--c))}
 .esc-num.cura{color:#8ff0a0;font-size:28px}
 .esc-alvo{border-radius:50%;border:4px solid var(--c);background:radial-gradient(ellipse,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%);z-index:60;box-shadow:0 0 18px var(--c)}
+.esc-orbe-i{left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#f0eaff 0 14%,#a898ff 30%,rgba(110,90,240,.55) 52%,transparent 72%);box-shadow:0 0 22px rgba(130,110,255,.7);animation:escOrbeI .18s infinite alternate}
+@keyframes escOrbeI{to{filter:brightness(1.25);width:52px;height:52px;margin:-26px 0 0 -26px}}
 .esc-alvo.perigo{border-style:dashed;animation:escPerigo .25s infinite alternate}
 @keyframes escPerigo{to{filter:brightness(1.6)}}
 .esc-moeda{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c0,#e6b84f 45%,#8a5a1e);box-shadow:0 0 8px #ffd86a;z-index:880}
@@ -200,3 +203,21 @@
 .screen.esc.retrato .esc-meio{position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 46px);width:calc(100% - 184px);text-align:right}
 .screen.esc.retrato .esc-meio .esc-prog{justify-content:flex-end}
 .screen.esc.retrato .esc-bts{transform:scale(.9)}
+
+/* v0.14: esquiva perfeita na Escadaria — véu verde-água sobre o palco e aviso discreto */
+.esc-vinheta::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;
+  background:radial-gradient(ellipse closest-side at 50% 50%,transparent 62%,rgba(40,170,150,.26) 86%,rgba(10,70,70,.55) 100%)}
+.screen.esc.lento .esc-vinheta::after{opacity:1;transition:opacity .08s}
+.esc-aviso.perfeita{top:30%;letter-spacing:.24em;text-transform:uppercase;font-size:clamp(14px,2.6vw,22px);color:#d8fff6;text-shadow:0 0 20px rgba(80,230,200,.85),0 2px 4px #000}
+
+/* v0.14: postura do guardião (barra dourada sob a vida) e o guardião cambaleando quando ela quebra */
+.esc-post{position:relative;height:4px;margin:4px auto 0;width:62%;background:rgba(8,6,8,.85);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
+.esc-post i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6a2a,#e8c060);transition:width .1s}
+.esc-post.cheia i{background:linear-gradient(90deg,#c9902a,#ffe08a);box-shadow:0 0 8px rgba(255,200,90,.8)}
+.esc-post.quebrada i{background:#fff0c0;box-shadow:0 0 12px #ffd27a;animation:escPostPisca .3s steps(2) infinite}
+@keyframes escPostPisca{50%{opacity:.45}}
+.esc-u.quebrado .esc-cv{filter:brightness(.78) saturate(.75);transform-origin:50% 100%;animation:escCambaleia .55s ease-in-out infinite alternate}
+@keyframes escCambaleia{from{rotate:-4deg}to{rotate:3deg}}
+.esc-aviso.quebra{color:#ffe6a8;text-shadow:0 0 22px rgba(255,190,60,.85),0 2px 4px #000;font-size:clamp(20px,3.2vw,34px)}
+.esc-feitos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0;font-size:12px;color:#a8977a}
+.esc-feitos i{font-style:normal;white-space:nowrap}.esc-feitos b{color:#e8d6a8;font-weight:700}

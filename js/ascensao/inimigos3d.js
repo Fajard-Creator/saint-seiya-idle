@@ -1,0 +1,277 @@
+/* KLEOS — Ascensão 3D, v0.14: cada monstro luta do seu jeito, projéteis, esquiva perfeita e postura dos chefes.
+   - Golpe próprio por monstro (campo `ia` em A3D.mobs), sempre sinalizado no chão antes de acertar.
+   - Projéteis (orbe do sacerdote): seguem o Hades até passarem por ele; a espada, as correntes e o especial os desfazem.
+   - Esquiva perfeita: esquivar no último instante antes de um golpe (ou com um orbe colado) deixa os inimigos
+     em câmera lenta por um momento, e o próximo golpe do Hades sai crítico e mais forte.
+   - Postura (subchefe e chefe): cada acerto enche a barra; cheia, o chefe cambaleia, para de atacar e sofre mais dano.
+   - Escudo do hoplita: os golpes comuns do combo batem no escudo; o 3º golpe, as correntes, o especial e o
+     contra-ataque passam. Também dá para acertá-lo enquanto ele ataca.
+   Todos os números são provisórios (servem para sentir o combate, não são o balanceamento final). */
+
+/* golpe de cada monstro comum; d = distância até o Hades, (fx, fz) = direção até ele */
+function a3dGolpeMob(J, e, fx, fz, d){
+  const b = e.b, H = J.h, ia = b.ia || 'corte';
+  const cone = (r, ang, mult, o = {}) => Object.assign({tipo:'cone', x:e.x, z:e.z, fx, fz, r, ang, mult, prep:b.prep}, o);
+  const linha = (comp, larg, mult, dash, o = {}) => Object.assign({tipo:'linha', x:e.x, z:e.z, fx, fz, comp, larg, mult, prep:b.prep, dash}, o);
+  /* alvo no chão perto do Hades, sem passar do alcance de quem ataca */
+  const noHades = (max) => { const k = Math.min(1, max / (d || 1)); return {x:e.x + (H.x - e.x) * k, z:e.z + (H.z - e.z) * k}; };
+  switch (ia){
+    case 'bote': return linha(4.6, .75, 1.1, 16);                                  /* lobo: bote rápido em linha */
+    case 'lanca': return linha(3.6, .55, 1.2, 9);                                  /* hoplita: estocada curta */
+    case 'pisao': return {tipo:'circulo', x:e.x, z:e.z, r:2.7, mult:1.3, prep:b.prep, forte:true, cor:'#ffb04a'};   /* autômato: pisão em volta */
+    case 'pulo': { const p = noHades(4.2); return {tipo:'circulo', x:p.x, z:p.z, r:1.7, mult:1.1, prep:b.prep * 1.25, salto:true, altSalto:1.8}; }   /* sátiro: salta sobre o Hades */
+    case 'mergulho': return d < 2.2 ? cone(2.1, 1.4, .9) : linha(Math.min(8, d + 1.6), .8, 1, 24, {sobe:true});   /* harpia: sobe e mergulha */
+    case 'olhar': return d < 2.3 ? cone(2.5, 1.9, 1, {cauda:true})                 /* górgona: cauda de perto, olhar de longe */
+      : cone(7, .5, .6, {prep:b.prep, petrifica:1.8, corDecal:0xa8d84a});
+    case 'orbe': return {tipo:'orbe', x:e.x, z:e.z, fx, fz, mult:1.1, prep:b.prep};  /* sacerdote: orbe que persegue */
+    case 'pedra': if (d < 2.8) return {tipo:'circulo', x:e.x, z:e.z, r:2.9, mult:1.4, prep:b.prep * .85, forte:true, cor:'#c9a27a'};
+      { const p = noHades(9); return {tipo:'circulo', x:p.x, z:p.z, r:2.2, mult:1.7, prep:b.prep, forte:true, pedra:true, cor:'#c9a27a'}; }   /* ciclope: arremessa pedra */
+    default: return cone(b.alc + .3, 1.4, 1);                                      /* esqueleto e outros: corte em leque */
+  }
+}
+
+/* desfaz um golpe em preparação (inimigo atordoado no meio): some a marca, a pedra e o brilho da carga */
+function a3dCancelarGolpe(J, e){
+  const g = e.golpe;
+  if (g){ if (g.decal) g.decal.visible = false; if (g.carga) g.carga.visible = false;
+    if (g.pedraObj){ J.cena.remove(g.pedraObj); g.pedraObj = null; } }
+  e.golpe = null; e.estado = 'andar'; e.salto = null; e.altSalto = 0;
+}
+
+/* durante a preparação: pedra do ciclope no ar e subida da harpia (o resto já é feito em a3dInimigos) */
+function a3dPrepIA(J, e){
+  const g = e.golpe; if (!g) return;
+  if (g.pedra && e.t > .4){
+    if (!g.pedraObj){ const m = new THREE.Mesh(a3dGeoPedra(J), a3dMatPedra(J)); J.cena.add(m); g.pedraObj = m; g.de = {x:e.x + (e.rosto || 1) * -.6, y:e.y + e.b.alt * .95, z:e.z}; }
+    const k = Math.min(1, (e.t - .4) / Math.max(.1, g.prep - .4)), y1 = a3dChao(J, g.z) + .5, m = g.pedraObj;
+    m.position.set(g.de.x + (g.x - g.de.x) * k, g.de.y + (y1 - g.de.y) * k + Math.sin(k * Math.PI) * 3.6, g.de.z + (g.z - g.de.z) * k);
+    m.rotation.x += .2; m.rotation.z += .13;
+  }
+}
+
+/* pedra do ciclope: bloco irregular, escuro e fosco (uma geometria e um material para todas) */
+function a3dGeoPedra(J){
+  if (J.geoPedra) return J.geoPedra;
+  const g = new THREE.IcosahedronGeometry(.62, 1), P = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++){ v.fromBufferAttribute(P, i);
+    const n = .78 + .3 * Math.abs(Math.sin(v.x * 7.1 + v.y * 3.3) * Math.cos(v.z * 5.7 - v.y * 2.1));
+    v.multiplyScalar(n); v.y *= .82; P.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return J.geoPedra = g;
+}
+function a3dMatPedra(J){ return J.matPedra || (J.matPedra = new THREE.MeshLambertMaterial({color:0x5e544e, flatShading:true})); }
+/* no instante do golpe: o que é próprio de cada tipo (orbe, pedra, salto pequeno) */
+function a3dAtaqueIA(J, e){
+  const g = e.golpe; if (!g) return;
+  if (g.tipo === 'orbe'){ if (g.carga) g.carga.visible = false; a3dDisparar(J, e); }
+  if (g.tipo === 'chuva'){ if (g.carga) g.carga.visible = false; a3dChuvaBrasas(J, e, g); }
+  if (g.pedraObj){ J.cena.remove(g.pedraObj); g.pedraObj = null;
+    a3dPoeira(J, g.x, g.z, 9, 1, {cor:0x6e6258}); a3dOnda(J, g.x, g.z, 0xc9a27a, g.r * 1.3, .45); }
+}
+
+/* brilho que cresce no cajado durante a preparação do orbe */
+function a3dCarga(J, e, cor = 0x9a88ff){
+  if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:cor, transparent:true, opacity:.3, depthWrite:false, blending:THREE.AdditiveBlending}));
+  sp.position.set(e.x - (e.rosto || 1) * e.b.alt * .2, e.y + e.b.alt * .78, e.z); sp.scale.set(.4, .4, 1); J.cena.add(sp);
+  J.efeitos.push({o:sp, t:0, dur:e.golpe.prep, carga:true, base:1.3});
+  return sp;
+}
+
+/* ---------- projéteis ---------- */
+function a3dDisparar(J, e){
+  if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
+  const mat = (cor, op) => new THREE.SpriteMaterial({map:J.texPoeira, color:cor, transparent:true, opacity:op, depthWrite:false, blending:THREE.AdditiveBlending});
+  const o = new THREE.Sprite(mat(0x7a66ff, .95)), n = new THREE.Sprite(mat(0xc8b8ff, .9));
+  o.scale.set(1.3, 1.3, 1); n.scale.set(.42, .42, 1); J.cena.add(o); J.cena.add(n);
+  const H = J.h, x = e.x - (e.rosto || 1) * e.b.alt * .2, z = e.z;
+  J.projeteis.push({o, n, x, z, ang:Math.atan2(H.x - x, H.z - z), vel:4.6, giro:1.7, vida:4.5, raio:.55, t:0, rastro:0,
+    mult:e.golpe.mult, fonte:{atk:e.atk, x:e.x, z:e.z}});
+  if (typeof SOM === 'object') SOM.ataque('monstro:sacerdote', 'ativa', {intervalo:120});
+}
+function a3dEstourar(J, p, rebatido){
+  J.cena.remove(p.o); J.cena.remove(p.n); p.o.material.dispose(); p.n.material.dispose();
+  a3dFx(J, 'vfx/neutro-explosao', rebatido ? '#c8f0ff' : '#8f7bff', new THREE.Vector3(p.x, p.o.position.y, p.z), rebatido ? 1.4 : 1.8, .32);
+  if (rebatido){ J.h.energia = Math.min(100, J.h.energia + 6); if (typeof som === 'function') som('metal', {intervalo:60}); }
+}
+function a3dProjeteis(J, dt){
+  const H = J.h;
+  for (let i = J.projeteis.length - 1; i >= 0; i--){
+    const p = J.projeteis[i]; p.vida -= dt; p.t += dt;
+    const dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz), sx = Math.sin(p.ang), sz = Math.cos(p.ang);
+    /* persegue até passar pelo Hades; depois segue reto (esquivar para o lado funciona) */
+    if (dx * sx + dz * sz < 0) p.giro = 0;
+    if (p.giro){ let da = Math.atan2(dx, dz) - p.ang; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; p.ang += Math.max(-p.giro * dt, Math.min(p.giro * dt, da)); }
+    p.x += Math.sin(p.ang) * p.vel * dt; p.z += Math.cos(p.ang) * p.vel * dt;
+    const y = a3dChao(J, Math.max(0, Math.min(J.fimZ, p.z))) + 1.1 + Math.sin(p.t * 6) * .08, pul = 1 + Math.sin(p.t * 18) * .12;
+    p.o.position.set(p.x, y, p.z); p.n.position.set(p.x, y, p.z); p.o.scale.set(1.3 * pul, 1.3 * pul, 1);
+    p.rastro -= dt; if (p.rastro <= 0 && dt > 0){ p.rastro = .05;
+      const r = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0x5a48d0, transparent:true, opacity:.7, depthWrite:false, blending:THREE.AdditiveBlending}));
+      r.position.set(p.x, y, p.z); r.scale.set(.8, .8, 1); J.cena.add(r); J.efeitos.push({o:r, t:0, dur:.32, cresce:.3, base:.8, prop:1, gira:0, solto:true}); }
+    let fim = p.vida <= 0;
+    if (!fim && !p.esquivado && d < p.raio + .45 && H.inv <= 0){ a3dSofrer(J, p.mult, p.fonte, {}); fim = true; }
+    if (fim){ a3dEstourar(J, p, false); J.projeteis.splice(i, 1); }
+  }
+}
+/* espada, correntes e especial desfazem os orbes ao alcance (cone = {fx, fz, ang} para o corte) */
+function a3dDesfazerProjeteis(J, raio, cone){
+  const H = J.h; let n = 0;
+  for (let i = J.projeteis.length - 1; i >= 0; i--){
+    const p = J.projeteis[i], dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz); if (d > raio) continue;
+    if (cone && d > .5 && Math.acos(Math.max(-1, Math.min(1, (dx * cone.fx + dz * cone.fz) / d))) > cone.ang) continue;
+    a3dEstourar(J, p, true); J.projeteis.splice(i, 1); n++;
+  }
+  return n;
+}
+
+/* ---------- esquiva perfeita ---------- */
+function a3dEsquivaPerfeita(J){
+  /* o golpe esquivado (e o orbe colado) não acerta mais: com a câmera lenta ele chega depois da invencibilidade */
+  const H = J.h; let perfeita = false;
+  for (const e of J.inimigos){ if (!e.vivo || e.estado !== 'prep' || !e.golpe || e.golpe.tipo === 'orbe') continue;
+    const falta = e.golpe.prep - e.t; if (falta < .34 && a3dNaArea(e, H.x, H.z, .35)){ perfeita = true; e.golpe.esquivado = true; } }
+  J.projeteis.forEach(p => { if (Math.hypot(p.x - H.x, p.z - H.z) < 1.8){ perfeita = true; p.esquivado = true; } });
+  (J.perigos || []).forEach(p => { if (p.prep - p.t < .34 && Math.hypot(p.x - H.x, p.z - H.z) < p.r + .35){ perfeita = true; p.esquivado = true; } });
+  if (!perfeita) return false;
+  J.lento = .9; H.contra = 3; H.inv = Math.max(H.inv, .55); H.energia = Math.min(100, H.energia + 15); J.perfeitas = (J.perfeitas || 0) + 1;
+  a3dAviso('Esquiva perfeita', 900, 'hab perfeita'); a3dOnda(J, H.x, H.z, 0x66d6c2, 3.4, .5);
+  if (typeof som === 'function') som('magia', {intervalo:200});
+  J.ov.classList.add('lento'); a3dDica(J, 'saida');
+  return true;
+}
+
+/* ---------- postura (subchefe e chefe) ---------- */
+function a3dPostura(J, e, mult, o){
+  if (!(e.chefe || e.sub) || e.quebra > 0 || e.invul > 0 || !e.vivo) return;
+  e.post = (e.post || 0) + (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
+  if (e.post < 100) return;
+  e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
+  a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
+  a3dOnda(J, e.x, e.z, 0xffd27a, 5, .5); a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z), e.b.alt * 1.1, .4);
+  if (typeof som === 'function') som('metal');
+}
+function a3dPosturaTempo(J, e, dt){
+  if (e.quebra > 0) e.quebra = Math.max(0, e.quebra - dt);
+  if (e.postT > 0) e.postT -= dt; else if (e.post > 0) e.post = Math.max(0, e.post - 9 * dt);
+}
+
+/* ---------- escudo do hoplita ---------- */
+function a3dBloqueia(J, e, o){
+  return !!e.b.escudo && !o.forte && !(J.h.contra > 0) && e.estado === 'andar' && e.stun <= 0 && e.vivo;
+}
+
+/* ---------- dicas de primeira vez (uma vez por save; não param a luta) ---------- */
+const A3D_DICAS = {
+  esquiva:'Esquive no último instante antes do golpe: câmera lenta e o próximo ataque sai crítico',
+  hoplita:'Hoplita: o escudo segura os golpes comuns. Feche o combo (3º golpe) ou use as Correntes',
+  sacerdote:'Sacerdote: o orbe persegue você. Corte-o com a espada ou esquive para o lado',
+  gorgona:'Górgona: o olhar verde petrifica e deixa você lento. Saia do leque',
+  ciclope:'Ciclope: a pedra cai onde a marca aparece. Não fique parado',
+  harpia:'Harpia: sobe antes de mergulhar em linha reta',
+  postura:'Acertos seguidos enchem a barra dourada do guardião: cheia, ele cambaleia e sofre mais dano',
+  elite:'Elite (aura dourada): mais forte e só para com o 3º golpe ou as habilidades. Vale dracmas extras',
+  saida:'Ataque durante a esquiva para sair dela com o golpe forte',
+  brasas:'Chuva de brasas: cada marca cai na sua vez. Continue se movendo',
+  cadeia:'Sequência: acertos seguidos sem levar dano aumentam o dano (10, 25 e 50 golpes)',
+};
+function a3dDica(J, k){
+  const E = a3dEstado(); E.dicas = E.dicas || {};
+  if (E.dicas[k] || !A3D_DICAS[k] || (J.filaDicas || []).includes(A3D_DICAS[k])) return;
+  E.dicas[k] = 1; (J.filaDicas = J.filaDicas || []).push(A3D_DICAS[k]);
+}
+function a3dDicas(J, dt){
+  if (performance.now() < (J.dicaAte || 0)) return;   /* relógio real: a faixa é uma animação CSS */
+  if (!(J.filaDicas || []).length) return;
+  if (performance.now() < (J.dicaChk || 0)) return; J.dicaChk = performance.now() + 250;   /* getAnimations recalcula estilos: basta olhar 4× por segundo */
+  /* espera o aviso central (arena fechou, nome do chefe) terminar, para não sobrepor */
+  const av = $('a3Aviso'); if (av && av.getAnimations().some(a => a.playState === 'running')) return;
+  const d = J.filaDicas.shift(), el = $('a3Dica'); if (!el) return;
+  el.textContent = d; el.getAnimations().forEach(a => a.cancel());
+  el.animate([{opacity:0, transform:'translate(-50%,8px)'}, {opacity:1, transform:'translate(-50%,0)', offset:.08}, {opacity:1, offset:.88}, {opacity:0}], {duration:4600, fill:'forwards'});
+  J.dicaAte = performance.now() + 4800;
+}
+
+/* ---------- v0.14: perigos soltos no chão (marcas que caem cada uma na sua vez, independentes de quem lançou) ---------- */
+function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
+  const p = {fonte, x, z, r, prep, t:0, mult:o.mult || 1, forte:!!o.forte, cor:o.cor || '#ff7a2a'};
+  p.decal = a3dDecal(J, x, z, r, o.corDecal || 0xd8381a, prep, {});
+  /* borda clara: sobre o mármore claro só o preenchimento quase some */
+  const bd = new THREE.Mesh(new THREE.RingGeometry(r * .86, r, 40), new THREE.MeshBasicMaterial({color:0xffb45a, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
+  bd.rotation.x = -Math.PI / 2; bd.position.set(x, a3dChao(J, z) + .05, z); J.cena.add(bd); J.efeitos.push({o:bd, t:0, dur:prep, decal:true, enche:true}); p.borda = bd;
+  if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
+  /* brasa que despenca do alto nos últimos instantes, vinda do lado de quem a lançou */
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0xff8a3a, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+  m.scale.set(2, 2, 1); m.visible = false; J.cena.add(m); p.m = m;
+  const dx = fonte ? fonte.x - x : 0, dz = fonte ? fonte.z - z : 1, d = Math.hypot(dx, dz) || 1; p.de = {dx:dx / d * 3.5, dz:dz / d * 3.5};
+  J.perigos.push(p); return p;
+}
+function a3dPerigos(J, dt){
+  const H = J.h;
+  for (let i = J.perigos.length - 1; i >= 0; i--){
+    const p = J.perigos[i]; p.t += dt;
+    if (p.fonte && !p.fonte.vivo){ a3dPerigoSome(J, p); J.perigos.splice(i, 1); continue; }   /* quem lançou caiu: as brasas se apagam */
+    const falta = p.prep - p.t, y0 = a3dChao(J, p.z);
+    if (falta < .45 && falta > 0){ const k = 1 - falta / .45; p.m.visible = true; p.m.material.opacity = .95;
+      p.m.position.set(p.x + p.de.dx * (1 - k), y0 + .4 + 10 * (1 - k) * (1 - k), p.z + p.de.dz * (1 - k)); }
+    if (falta > 0) continue;
+    J.cena.remove(p.m); p.m.material.dispose();
+    if (p.decal) p.decal.material.opacity = 0; if (p.borda) p.borda.visible = false;
+    a3dFx(J, 'vfx/neutro-explosao', p.cor, new THREE.Vector3(p.x, y0 + .5, p.z), p.r * 1.9, .4);
+    a3dOnda(J, p.x, p.z, 0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
+    if (typeof som === 'function') som('explosao', {intervalo:110});
+    if (!p.esquivado && !J.acabou && Math.hypot(H.x - p.x, H.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte});
+    J.perigos.splice(i, 1);
+  }
+}
+function a3dPerigoSome(J, p){ J.cena.remove(p.m); p.m.material.dispose(); if (p.decal) p.decal.visible = false; if (p.borda) p.borda.visible = false; }
+function a3dLimparPerigos(J){ (J.perigos || []).forEach(p => a3dPerigoSome(J, p)); J.perigos = []; }
+/* Quimera: cospe brasas para o alto; a 1ª cai onde o Hades está, as outras em volta, uma depois da outra */
+function a3dChuvaBrasas(J, e, g){
+  const H = J.h, n = g.n || 5;
+  a3dFx(J, 'vfx/neutro-explosao', '#ff7a2a', new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), 2.4, .4);
+  if (typeof som === 'function') som('fogo', {intervalo:150});
+  a3dDica(J, 'brasas');
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, d = i === 0 ? 0 : 1.6 + Math.random() * 3;
+    const s = J.arenaFechada, x = Math.max(s ? -s.meia + 1 : -6, Math.min(s ? s.meia - 1 : 6, H.x + Math.cos(a) * d));
+    const z = Math.max(s ? s.z0 + 1 : -1e9, Math.min(s ? s.z1 - 1 : 1e9, H.z + Math.sin(a) * d));
+    a3dPerigo(J, e, x, z, 1.5, .95 + i * .2, {mult:g.mult});
+  }
+}
+
+/* ---------- v0.14: sequência de golpes — cada acerto conta; levar dano ou ficar 2,2 s sem acertar zera.
+   10, 25 e 50 golpes dão +5%, +10% e +15% de dano (provisório) ---------- */
+const A3D_CADEIA = {janela:2.2, faixas:[10, 25, 50], bonus:[0, .05, .10, .15]};
+function a3dCadeiaNivel(n){ const f = A3D_CADEIA.faixas; return n >= f[2] ? 3 : n >= f[1] ? 2 : n >= f[0] ? 1 : 0; }
+function a3dCadeiaMult(J){ return 1 + A3D_CADEIA.bonus[a3dCadeiaNivel(J.cadeia || 0)]; }
+function a3dCadeia(J){
+  J.cadeia = (J.cadeia || 0) + 1; J.cadeiaT = A3D_CADEIA.janela; J.maiorCadeia = Math.max(J.maiorCadeia || 0, J.cadeia);
+  const el = document.getElementById('a3Cad'); if (!el || J.cadeia < 3) return;
+  const nv = a3dCadeiaNivel(J.cadeia);
+  if (!el.classList.contains('on') || nv !== (J.cadeiaNv || 0)){
+    J.cadeiaNv = nv; el.className = 'a3-cadeia on t' + nv;
+    document.getElementById('a3CadL').textContent = nv ? 'golpes · +' + Math.round(A3D_CADEIA.bonus[nv] * 100) + '%' : 'golpes';
+    if (nv){ a3dDica(J, 'cadeia'); if (typeof som === 'function') som('luz', {intervalo:200}); }
+  }
+  const n = document.getElementById('a3CadN'); n.textContent = J.cadeia;
+  if (n.animate) n.animate([{transform:'scale(1.28)'}, {transform:'scale(1)'}], {duration:170, easing:'ease-out'});
+}
+function a3dCadeiaFim(J){
+  if (!J.cadeia) return;
+  J.cadeia = 0; J.cadeiaT = 0; J.cadeiaNv = 0;
+  const el = document.getElementById('a3Cad'); if (el && el.classList.contains('on')) el.className = 'a3-cadeia some';
+}
+
+/* ---------- v0.14: o corpo caído se desfaz em cinzas escuras e algumas faíscas verde-água (almas) que sobem ---------- */
+function a3dCinzas(J, e){
+  if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
+  const A = e.b.alt, gr = e.chefe || e.sub ? 2.2 : 1, n = Math.round(13 * gr), m = Math.round(6 * gr);
+  for (let i = 0; i < n + m; i++){
+    const brasa = i >= n, tam = (brasa ? .26 + Math.random() * .18 : .5 + Math.random() * .4) * Math.sqrt(gr);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:brasa ? 0x7fe8d6 : 0x241a2c, transparent:true, opacity:.9, depthWrite:false,
+      blending:brasa ? THREE.AdditiveBlending : THREE.NormalBlending}));
+    sp.position.set(e.x + (Math.random() - .5) * A * .9, e.y + .1 + Math.random() * A * .35, e.z + (Math.random() - .5) * .6);
+    sp.scale.set(tam, tam, 1); J.cena.add(sp);
+    J.efeitos.push({o:sp, t:0, dur:(brasa ? 1.1 : .9) + Math.random() * .5, cresce:brasa ? .4 : .7, base:tam, prop:1, gira:0,
+      vel:new THREE.Vector3((Math.random() - .5) * .8, 0, (Math.random() - .5) * .5), amort:.5, flutua:(brasa ? 1.6 : .9) + Math.random() * .7});
+  }
+}

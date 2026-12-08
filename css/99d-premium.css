@@ -106,6 +106,9 @@ button,.btn{-webkit-user-select:none;user-select:none}
   .battle .b-bonus{display:none}
   .battle .field{top:12%;bottom:78px}
   .battle .unit.u2d{width:min(11.5vw,22vh)}
+  /* v0.14: sem o nome em cima de cada figura (como em pé): os cartões de baixo já dizem quem é quem e o nome cobria a fileira de trás */
+  .battle .u-name{display:none}
+  .battle .u-bars{width:max(72%,56px)}
   .battle .bcard{padding:3px 5px 3px 3px}.battle .bc-face{width:34px;height:34px}.battle .bc-info small{display:none}
   .battle .b-cards{padding:4px 6px max(4px,env(safe-area-inset-bottom))}
   .tb-i{width:28px;height:28px}.tb-i.now{width:34px;height:34px}

@@ -39,6 +39,12 @@
 .a3-chefe-bar s{background:#e8d6a8;opacity:.55;text-decoration:none}
 .a3-chefe-bar i{z-index:1;background:linear-gradient(#e0412c,#7d120e);transition:width .12s}
 .a3-chefe-bar em{position:absolute;z-index:2;top:-1px;bottom:-1px;width:2px;background:#f6e3ad;box-shadow:0 0 4px #000}
+/* v0.14: postura do chefe (enche com os acertos; cheia, ele cambaleia e sofre mais dano) */
+.a3-post{position:relative;height:4px;margin:4px auto 0;width:62%;background:rgba(8,6,8,.85);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
+.a3-post i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6a2a,#e8c060);transition:width .1s}
+.a3-post.cheia i{background:linear-gradient(90deg,#c9902a,#ffe08a);box-shadow:0 0 8px rgba(255,200,90,.8)}
+.a3-post.quebrada i{background:#fff0c0;box-shadow:0 0 12px #ffd27a;animation:a3PostPisca .3s steps(2) infinite}
+@keyframes a3PostPisca{50%{opacity:.35}}
 
 /* avisos centrais (arena fechou, chefe, especial) */
 .a3-aviso{position:absolute;z-index:4;left:50%;top:34%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;text-align:center;width:min(92vw,760px);line-height:1.1;
@@ -48,14 +54,27 @@
 .a3-aviso.hab{color:#a8fff0;text-shadow:0 0 18px rgba(60,200,180,.75),0 2px 4px #000;font-size:clamp(16px,4vw,28px)}
 .a3-aviso.esp{color:#fff;text-shadow:0 0 26px #ff3d39,0 0 8px #66d6c2,0 2px 4px #000}
 .a3-aviso.ok{color:#d8f0c8;font-size:clamp(15px,3.6vw,24px)}
+.a3-dica{position:absolute;z-index:4;left:50%;top:calc(max(10px, env(safe-area-inset-top)) + 64px);transform:translateX(-50%);opacity:0;pointer-events:none;
+  width:min(88vw,520px);padding:7px 14px;text-align:center;font-size:13px;line-height:1.35;color:#e8dcc0;
+  background:linear-gradient(90deg,transparent,rgba(10,8,12,.82) 12%,rgba(10,8,12,.82) 88%,transparent);border-top:1px solid rgba(168,130,63,.45);border-bottom:1px solid rgba(168,130,63,.45)}
+.a3.com-chefe .a3-dica{top:calc(max(10px, env(safe-area-inset-top)) + 118px)}
+.a3-aviso.quebra{color:#ffe6a8;text-shadow:0 0 22px rgba(255,190,60,.85),0 2px 4px #000}
+.a3-aviso.perfeita{top:40%;letter-spacing:.24em;text-transform:uppercase;font-size:clamp(14px,3.4vw,22px)}
+/* câmera lenta da esquiva perfeita: véu verde-água nas bordas (só uma camada, sem filtro no canvas) */
+.a3::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(40,170,150,.28) 82%,rgba(10,60,60,.55) 100%)}
+.a3.lento::before{opacity:1;transition:opacity .08s}
 
 /* números de dano e barras dos inimigos comuns */
 .a3-flut{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .a3-num{position:absolute;font:800 18px/1 var(--serif);color:#f4ead4;text-shadow:0 0 4px #000,0 2px 2px #000;white-space:nowrap}
 .a3-num.crit{font-size:25px;color:#ffcf5a;text-shadow:0 0 10px rgba(255,140,30,.8),0 2px 2px #000}
 .a3-num.heroi{color:#ff6a5a;font-size:17px}
-.a3-hpb{position:absolute;width:46px;height:5px;transform:translate(-50%,-100%);background:rgba(0,0,0,.75);border:1px solid rgba(0,0,0,.9)}
+.a3-num.bloq{font-size:14px;color:#d8c8a0;letter-spacing:.04em}
+.a3-num.petra{font-size:14px;color:#c8d8a0;letter-spacing:.12em;text-transform:uppercase}
+.a3-hpb{position:absolute;left:0;top:0;will-change:transform;width:46px;height:5px;transform:translate(-50%,-100%);background:rgba(0,0,0,.75);border:1px solid rgba(0,0,0,.9)}
 .a3-hpb i{display:block;height:100%;background:linear-gradient(#e0533e,#8f1d15)}
+.a3-hpb.elite{width:58px;height:6px;border-color:#c9a04a;box-shadow:0 0 6px rgba(255,200,96,.55)}
 
 /* direcional (canto esquerdo) */
 .a3-joy{position:absolute;z-index:3;left:max(22px, env(safe-area-inset-left));bottom:max(26px, env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;
@@ -93,6 +112,9 @@
 .a3-res-box .rw{display:flex;flex-direction:column;gap:6px;margin:12px 0 16px;font-size:14px}
 .a3-res-box .rw span{display:flex;align-items:center;justify-content:center;gap:6px}
 .a3-res-box .row{justify-content:center;flex-wrap:wrap;gap:8px}
+.a3-feitos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 14px;font-size:12px;color:#a8977a}
+.a3-feitos i{font-style:normal;white-space:nowrap}
+.a3-feitos b{color:#e8d6a8;font-weight:700}
 
 /* celular EM PÉ: controles menores, barra do chefe mais baixa */
 .a3.retrato .a3-heroi{flex-basis:46%}
@@ -108,6 +130,8 @@
   .a3-chefe{top:calc(max(6px, env(safe-area-inset-top)) + 40px);width:min(60vw,640px)}
   .a3-chefe b{font-size:12px;margin-bottom:2px}
   .a3-chefe-bar{height:11px}
+  /* deitado: a dica vai para o centro de baixo, entre o direcional e os botões */
+  .a3-dica,.a3.com-chefe .a3-dica{top:auto;bottom:max(14px, env(safe-area-inset-bottom));width:min(52vw,460px);font-size:12px}
 }
 
 /* menu de escolha do templo */
@@ -149,3 +173,17 @@
 .v3-anims{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 26px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:min(96vw,560px)}
 .v3-anims button{padding:8px 13px;border-radius:999px;border:1px solid rgba(201,160,74,.45);background:rgba(12,10,18,.78);color:#e8dcc0;font:600 13px var(--sans,inherit);letter-spacing:.03em}
 .v3-anims button.on{background:linear-gradient(#d9b36a,#a77a35);color:#1b1208;border-color:#f0d9a0}
+
+/* v0.14: sequência de golpes (direita, discreta; some ao quebrar) */
+.a3-cadeia{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));top:30%;text-align:right;pointer-events:none;opacity:0;
+  font-family:var(--serif);color:#efe2c4;text-shadow:0 0 12px rgba(0,0,0,.85),0 2px 3px #000;transition:opacity .25s}
+.a3-cadeia.on{opacity:1}
+.a3-cadeia.some{opacity:0;transition:opacity .7s}
+.a3-cadeia b{display:block;font-size:34px;line-height:1;font-weight:900;transform-origin:100% 60%}
+.a3-cadeia small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.85;margin-top:2px}
+.a3-cadeia.t1 b{color:#ffd98a}
+.a3-cadeia.t2 b{color:#ffbe5a;text-shadow:0 0 14px rgba(255,150,40,.55),0 2px 3px #000}
+.a3-cadeia.t3 b{color:#ff8a4a;text-shadow:0 0 18px rgba(255,80,30,.7),0 2px 3px #000}
+.a3.retrato .a3-cadeia{top:36%;right:12px}
+.a3.retrato .a3-cadeia b{font-size:28px}
+@media (max-height:500px){.a3-cadeia{top:27%}.a3-cadeia b{font-size:28px}}

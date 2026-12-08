@@ -1,0 +1,515 @@
+{
+ "hades": {
+  "fala": "Judgment of the Underworld!",
+  "escolhida": "hades-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "hades-1.wav",
+    "ouvido": "Judgment of the Underworld!",
+    "semelhanca": 1.0,
+    "duracao": 2.4,
+    "nota": 0.995
+   },
+   {
+    "arquivo": "hades-2.wav",
+    "ouvido": "Judgment of the Underworld.",
+    "semelhanca": 1.0,
+    "duracao": 2.24,
+    "nota": 0.998
+   },
+   {
+    "arquivo": "hades-3.wav",
+    "ouvido": "Judgment of the Underworld!",
+    "semelhanca": 1.0,
+    "duracao": 3.2,
+    "nota": 0.963
+   }
+  ]
+ },
+ "zeus": {
+  "fala": "Wrath of Thunder!",
+  "escolhida": "zeus-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "zeus-1.wav",
+    "ouvido": "Wrath of Thunder!",
+    "semelhanca": 1.0,
+    "duracao": 1.44,
+    "nota": 0.983
+   },
+   {
+    "arquivo": "zeus-2.wav",
+    "ouvido": "Wrath of Thunder!",
+    "semelhanca": 1.0,
+    "duracao": 1.28,
+    "nota": 0.977
+   },
+   {
+    "arquivo": "zeus-3.wav",
+    "ouvido": "Bluff of thunder!",
+    "semelhanca": 0.667,
+    "duracao": 2.16,
+    "nota": 0.655
+   }
+  ]
+ },
+ "poseidon": {
+  "fala": "Fury of the Tides!",
+  "escolhida": "poseidon-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "poseidon-1.wav",
+    "ouvido": "Theory of the Tides",
+    "semelhanca": 0.75,
+    "duracao": 1.44,
+    "nota": 0.716
+   },
+   {
+    "arquivo": "poseidon-2.wav",
+    "ouvido": "Fury of the tides!",
+    "semelhanca": 1.0,
+    "duracao": 1.76,
+    "nota": 0.979
+   },
+   {
+    "arquivo": "poseidon-3.wav",
+    "ouvido": "Fury of the tides!",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.976
+   }
+  ]
+ },
+ "leandros": {
+  "fala": "Aegis of Mycenae!",
+  "escolhida": "leandros-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "leandros-1.wav",
+    "ouvido": "Aegis of Mycenae!",
+    "semelhanca": 1.0,
+    "duracao": 1.44,
+    "nota": 0.983
+   },
+   {
+    "arquivo": "leandros-2.wav",
+    "ouvido": "Aegis of Mycenae!",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.986
+   },
+   {
+    "arquivo": "leandros-3.wav",
+    "ouvido": "Aegis of Mycenae!",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.986
+   }
+  ]
+ },
+ "kallias": {
+  "fala": "Rising Sun Slash!",
+  "escolhida": "kallias-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "kallias-1.wav",
+    "ouvido": "Rising Sun Slash!",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.986
+   },
+   {
+    "arquivo": "kallias-2.wav",
+    "ouvido": "Rising Sun Slash!",
+    "semelhanca": 1.0,
+    "duracao": 1.6,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "kallias-3.wav",
+    "ouvido": "Rising Sun Slash!",
+    "semelhanca": 1.0,
+    "duracao": 1.92,
+    "nota": 0.998
+   }
+  ]
+ },
+ "ianthe": {
+  "fala": "Blessing of the Living Waters!",
+  "escolhida": "ianthe-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "ianthe-1.wav",
+    "ouvido": "Blessing of the living waters.",
+    "semelhanca": 1.0,
+    "duracao": 1.76,
+    "nota": 0.962
+   },
+   {
+    "arquivo": "ianthe-2.wav",
+    "ouvido": "Blessing of the living waters!",
+    "semelhanca": 1.0,
+    "duracao": 2.0,
+    "nota": 0.972
+   },
+   {
+    "arquivo": "ianthe-3.wav",
+    "ouvido": "Blessing of the living waters.",
+    "semelhanca": 1.0,
+    "duracao": 2.08,
+    "nota": 0.975
+   }
+  ]
+ },
+ "myron": {
+  "fala": "Arrows of the Sacred Grove!",
+  "escolhida": "myron-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "myron-1.wav",
+    "ouvido": "Arrows of the Sacred Grove.",
+    "semelhanca": 1.0,
+    "duracao": 1.84,
+    "nota": 0.966
+   },
+   {
+    "arquivo": "myron-2.wav",
+    "ouvido": "Arrows of the Sacred Grove.",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.959
+   },
+   {
+    "arquivo": "myron-3.wav",
+    "ouvido": "ARROWS OF THE SACRED GROVE!",
+    "semelhanca": 1.0,
+    "duracao": 2.0,
+    "nota": 0.972
+   }
+  ]
+ },
+ "phaedra": {
+  "fala": "Twilight Blade!",
+  "escolhida": "phaedra-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "phaedra-1.wav",
+    "ouvido": "Twilight Blade.",
+    "semelhanca": 1.0,
+    "duracao": 1.2,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "phaedra-2.wav",
+    "ouvido": "Twilight Blade.",
+    "semelhanca": 1.0,
+    "duracao": 1.2,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "phaedra-3.wav",
+    "ouvido": "Twilight Blade.",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.997
+   }
+  ]
+ },
+ "theron": {
+  "fala": "Eternal Blizzard!",
+  "escolhida": "theron-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "theron-1.wav",
+    "ouvido": "Eternal Blizzard!",
+    "semelhanca": 1.0,
+    "duracao": 1.44,
+    "nota": 1.0
+   },
+   {
+    "arquivo": "theron-2.wav",
+    "ouvido": "Eternal Blizzard!",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "theron-3.wav",
+    "ouvido": "Eternal Blizzard!",
+    "semelhanca": 1.0,
+    "duracao": 1.92,
+    "nota": 0.981
+   }
+  ]
+ },
+ "damon": {
+  "fala": "Gladius of the Legion!",
+  "escolhida": "damon-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "damon-1.wav",
+    "ouvido": "Gladius of the Legion!",
+    "semelhanca": 1.0,
+    "duracao": 1.36,
+    "nota": 0.963
+   },
+   {
+    "arquivo": "damon-2.wav",
+    "ouvido": "Gladius of the Legion!",
+    "semelhanca": 1.0,
+    "duracao": 1.6,
+    "nota": 0.973
+   },
+   {
+    "arquivo": "damon-3.wav",
+    "ouvido": "Gladius of the Legion!",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.97
+   }
+  ]
+ },
+ "eudora": {
+  "fala": "Rain of Embers!",
+  "escolhida": "eudora-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "eudora-1.wav",
+    "ouvido": "Reign of the embers!",
+    "semelhanca": 0.571,
+    "duracao": 1.52,
+    "nota": 0.558
+   },
+   {
+    "arquivo": "eudora-2.wav",
+    "ouvido": "Reign of Embers.",
+    "semelhanca": 0.667,
+    "duracao": 1.04,
+    "nota": 0.634
+   },
+   {
+    "arquivo": "eudora-3.wav",
+    "ouvido": "Rain of embers!",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.986
+   }
+  ]
+ },
+ "nikias": {
+  "fala": "Iron Bastion!",
+  "escolhida": "nikias-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "nikias-1.wav",
+    "ouvido": "Iron Bastion!",
+    "semelhanca": 1.0,
+    "duracao": 1.44,
+    "nota": 1.0
+   },
+   {
+    "arquivo": "nikias-2.wav",
+    "ouvido": "Iron Bastion!",
+    "semelhanca": 1.0,
+    "duracao": 1.2,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "nikias-3.wav",
+    "ouvido": "Iron Bastion!",
+    "semelhanca": 1.0,
+    "duracao": 1.28,
+    "nota": 0.994
+   }
+  ]
+ },
+ "chloris": {
+  "fala": "Lotus of Renewal!",
+  "escolhida": "chloris-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "chloris-1.wav",
+    "ouvido": "Lotus of Renewal.",
+    "semelhanca": 1.0,
+    "duracao": 1.28,
+    "nota": 0.977
+   },
+   {
+    "arquivo": "chloris-2.wav",
+    "ouvido": "Lotus of Renewal.",
+    "semelhanca": 1.0,
+    "duracao": 1.6,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "chloris-3.wav",
+    "ouvido": "Lotus of renewal!",
+    "semelhanca": 1.0,
+    "duracao": 1.44,
+    "nota": 0.983
+   }
+  ]
+ },
+ "lykos": {
+  "fala": "Fangs of the Blizzard!",
+  "escolhida": "lykos-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "lykos-1.wav",
+    "ouvido": "Fangs of the blizzard.",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.976
+   },
+   {
+    "arquivo": "lykos-2.wav",
+    "ouvido": "Fangs of the Blizzard!",
+    "semelhanca": 1.0,
+    "duracao": 1.28,
+    "nota": 0.96
+   },
+   {
+    "arquivo": "lykos-3.wav",
+    "ouvido": "Fangs of the Blizzard!",
+    "semelhanca": 1.0,
+    "duracao": 1.76,
+    "nota": 0.979
+   }
+  ]
+ },
+ "thalassa": {
+  "fala": "High Tide Arrow!",
+  "escolhida": "thalassa-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "thalassa-1.wav",
+    "ouvido": "High tight arrow!",
+    "semelhanca": 0.667,
+    "duracao": 1.44,
+    "nota": 0.65
+   },
+   {
+    "arquivo": "thalassa-2.wav",
+    "ouvido": "High tide arrow!",
+    "semelhanca": 1.0,
+    "duracao": 1.28,
+    "nota": 0.977
+   },
+   {
+    "arquivo": "thalassa-3.wav",
+    "ouvido": "High tide arrow!",
+    "semelhanca": 1.0,
+    "duracao": 1.28,
+    "nota": 0.977
+   }
+  ]
+ },
+ "helion": {
+  "fala": "Golden Sun Strike!",
+  "escolhida": "helion-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "helion-1.wav",
+    "ouvido": "Golden Sunstrike!",
+    "semelhanca": 0.4,
+    "duracao": 1.52,
+    "nota": 0.386
+   },
+   {
+    "arquivo": "helion-2.wav",
+    "ouvido": "Golden Sunstrike!",
+    "semelhanca": 0.4,
+    "duracao": 2.48,
+    "nota": 0.375
+   },
+   {
+    "arquivo": "helion-3.wav",
+    "ouvido": "Golden Sunstrike.",
+    "semelhanca": 0.4,
+    "duracao": 1.76,
+    "nota": 0.396
+   }
+  ]
+ },
+ "erebos": {
+  "fala": "Vortex of the Abyss!",
+  "escolhida": "erebos-2.wav",
+  "tomadas": [
+   {
+    "arquivo": "erebos-1.wav",
+    "ouvido": "Vortex of the Abyss.",
+    "semelhanca": 1.0,
+    "duracao": 1.52,
+    "nota": 0.97
+   },
+   {
+    "arquivo": "erebos-2.wav",
+    "ouvido": "Vortex of the Abyss.",
+    "semelhanca": 1.0,
+    "duracao": 1.84,
+    "nota": 0.982
+   },
+   {
+    "arquivo": "erebos-3.wav",
+    "ouvido": "Vortex of the Abyss.",
+    "semelhanca": 1.0,
+    "duracao": 1.84,
+    "nota": 0.982
+   }
+  ]
+ },
+ "aurelios": {
+  "fala": "Golden Judgment!",
+  "escolhida": "aurelios-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "aurelios-1.wav",
+    "ouvido": "Golden judgment.",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "aurelios-2.wav",
+    "ouvido": "GOLDEN JUDGMENT!",
+    "semelhanca": 1.0,
+    "duracao": 2.16,
+    "nota": 0.971
+   },
+   {
+    "arquivo": "aurelios-3.wav",
+    "ouvido": "Call in judgment!",
+    "semelhanca": 0.4,
+    "duracao": 1.36,
+    "nota": 0.397
+   }
+  ]
+ },
+ "nyxara": {
+  "fala": "Obsidian Eclipse!",
+  "escolhida": "nyxara-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "nyxara-1.wav",
+    "ouvido": "Obsidian Eclipse!",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "nyxara-2.wav",
+    "ouvido": "Obsidian Eclipse!",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.99
+   },
+   {
+    "arquivo": "nyxara-3.wav",
+    "ouvido": "Obsidian Eclipse!",
+    "semelhanca": 1.0,
+    "duracao": 1.84,
+    "nota": 0.984
+   }
+  ]
+ }
+}

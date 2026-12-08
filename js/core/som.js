@@ -523,6 +523,8 @@ const SOM = (() => {
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
   function cenaDaTela(){
     if (document.getElementById('abertura')) return 'abertura';
+    /* v0.13: Ascensão 3D (camada por cima das telas): subida solene, arena fechada = ação, chefe = tema do chefe */
+    if (typeof A3 !== 'undefined' && A3 && A3.vivo) return A3.chefeAtual && A3.chefeAtual.vivo ? 'chefe' : A3.arenaFechada ? 'acao' : 'ascensao';
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';

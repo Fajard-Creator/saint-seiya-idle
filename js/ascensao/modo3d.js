@@ -11,13 +11,24 @@
    ========================================================= */
 const A3D = {
   recomendado:n => 900 + 650 * (n - 1),
-  fatorHp:n => 1 + .45 * (n - 1), fatorAtk:n => 1 + .3 * (n - 1),
+  /* v0.14 (PROVISÓRIO, calibrado só por simulação do AUTO): vida e ataque dos inimigos crescem na mesma proporção do
+     poder recomendado, então um Hades no poder recomendado sente o mesmo desafio em todo templo (antes os inimigos
+     ficavam para trás: no templo 12 o ataque era 4,3x o do templo 1 e o poder recomendado, 8,9x).
+     dano: multiplicador único do ataque de todos os inimigos, para ajustar a dificuldade num lugar só. */
+  escala:n => (900 + 650 * (n - 1)) / 900,
+  fatorHp:n => A3D.escala(n), fatorAtk:n => A3D.escala(n), dano:3,
   mobs:{
-    esqueleto:{img:'inimigos2d/espartoi', alt:1.75, hp:900, atk:85, vel:2.6, alc:1.8, prep:.55, cd:1.8},
-    hoplita:{img:'inimigos2d/hoplita', alt:1.9, hp:1300, atk:80, vel:2.1, alc:2.2, prep:.65, cd:2.1},
-    lobo:{img:'inimigos2d/lobo', alt:1.5, hp:800, atk:95, vel:3.6, alc:1.7, prep:.45, cd:1.6},
-    satiro:{img:'inimigos2d/satiro', alt:1.75, hp:1000, atk:90, vel:2.8, alc:1.9, prep:.55, cd:1.9},
-    automato:{img:'inimigos2d/automato', alt:2.0, hp:1600, atk:95, vel:1.9, alc:2.2, prep:.75, cd:2.2},
+    /* v0.14: cada um com o seu golpe (ia, ver inimigos3d.js); distancia = fica longe e recua se o Hades chegar perto;
+       pesado = só o 3º golpe do combo e as habilidades interrompem; escudo = bloqueia os golpes comuns */
+    esqueleto:{img:'inimigos2d/espartoi', alt:1.75, hp:900, atk:85, vel:2.6, alc:1.8, prep:.55, cd:1.8, ia:'corte'},
+    hoplita:{img:'inimigos2d/hoplita', alt:1.9, hp:1300, atk:80, vel:2.1, alc:3.2, prep:.65, cd:2.1, ia:'lanca', escudo:true},
+    lobo:{img:'inimigos2d/lobo', alt:1.5, hp:800, atk:95, vel:3.6, alc:4, prep:.45, cd:1.6, ia:'bote'},
+    satiro:{img:'inimigos2d/satiro', alt:1.75, hp:1000, atk:90, vel:2.8, alc:4, prep:.55, cd:1.9, ia:'pulo'},
+    automato:{img:'inimigos2d/automato', alt:2.0, hp:1600, atk:95, vel:1.9, alc:2.4, prep:.75, cd:2.2, ia:'pisao', pesado:true},
+    harpia:{img:'inimigos2d/harpia', alt:1.7, hp:700, atk:80, vel:3.4, alc:6, prep:.6, cd:2.2, ia:'mergulho'},
+    gorgona:{img:'inimigos2d/gorgona', alt:2.0, hp:1200, atk:75, vel:2.0, alc:6.5, prep:.9, cd:3.2, ia:'olhar', distancia:4.5},
+    sacerdote:{img:'inimigos2d/sacerdote', alt:1.85, hp:900, atk:85, vel:2.2, alc:9.5, prep:.7, cd:2.8, ia:'orbe', distancia:7},
+    ciclope:{img:'inimigos2d/ciclope', alt:2.7, hp:3400, atk:120, vel:1.6, alc:9, prep:1.15, cd:2.8, ia:'pedra', pesado:true},
   },
   subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:3.2, hp:14000, atk:170, vel:2.4, alc:3, prep:.9, cd:2.2},
   chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:3.6, hp:32000, atk:190, vel:2.6, alc:3.4, prep:.95, cd:2},
@@ -49,27 +60,29 @@ async function iniciarAscensao3D(nivel){
     <div class="a3-topo"><div class="a3-heroi"><b>Hades</b><div class="a3-hp"><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
       <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="sairAscensao3D()">✕</button></div></div>
-    <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div></div>
-    <div class="a3-aviso" id="a3Aviso"></div><div class="a3-flut" id="a3Flut"></div>
+    <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
+    <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-joy" id="a3Joy"><i></i></div>
     <div class="a3-bts"><button class="a3-b esq" data-b="esq">Esquiva</button><button class="a3-b hab" data-b="hab"><span>Chains</span><i class="cd" id="a3HabCd"></i></button>
       <button class="a3-b esp" data-b="esp"><span>Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk">Atacar</button></div>
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…</div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
-  const J = A3 = {vivo:true, ov, nivel, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
+  const J = A3 = {vivo:true, ov, nivel, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
     await loadThree();
     const imgs = await a3dCarregarImagens();
     if (!J.vivo) return;
     a3dMontar(J, imgs);
+    await a3dAquecer(J);
+    if (!J.vivo) return;
     $('a3Carr').remove();
     a3dAviso(`<small>Ascensão · Templo ${nivel}</small>A Escadaria do Submundo`, 2000);
     J.ult = performance.now(); J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   } catch (e){ const c = $('a3Carr'); if (c) c.innerHTML = `Não foi possível abrir o 3D: ${e.message || e}<br><button class="btn" onclick="sairAscensao3D()">Voltar</button>`; }
 }
 function a3dCarregarImagens(){
-  const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo',
+  const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo', 'escadaria/tita', 'escadaria/panorama', 'escadaria/rocha',
     ...Object.values(A3D.mobs).map(m => m.img), A3D.subchefe.img, A3D.chefe.img].filter((k, i, a) => a.indexOf(k) === i);
   const extras = [...Object.values(A3D.mobs).map(m => m.img + '-ataque'), A3D.subchefe.img + '-ataque', A3D.chefe.img + '-ataque'];
   const um = k => new Promise(ok => { if (!ASSETS_IMG[k]){ ok([k, null]); return; } const i = new Image(); i.onload = () => ok([k, i]); i.onerror = () => ok([k, null]); i.src = ASSETS_IMG[k]; });
@@ -98,13 +111,16 @@ function a3dMontar(J, imgs){
   const seg = J.seg = []; let z = 0, y = 0;
   const escada = (n, alto = .28, fundo = .62) => { seg.push({t:'escada', z0:z, z1:z + n * fundo, y0:y, y1:y + n * alto, meia:2.7, n, alto, fundo}); z += n * fundo; y += n * alto; };
   const arena = (tam, onda, nome) => { seg.push({t:'arena', z0:z, z1:z + tam, y, meia:tam / 2, onda, nome}); z += tam; };
-  escada(10); arena(14, {mobs:['esqueleto', 'esqueleto', 'lobo', 'satiro']}, 'Patamar das Sombras');
-  escada(12); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'satiro', 'lobo']}, 'Patamar de Bronze');
+  escada(10); arena(14, {mobs:['esqueleto', 'lobo', 'satiro', 'harpia']}, 'Patamar das Sombras');
+  escada(12); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'sacerdote', 'harpia']}, 'Patamar de Bronze');
   escada(10); arena(16, {sub:true, mobs:['esqueleto', 'hoplita']}, 'Portão do Guardião');
+  escada(10); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
   escada(14); arena(22, {chefe:true}, 'Templo da Quimera');
   J.fimZ = z;
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
-  const marm = (rep) => new T.MeshStandardMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:chaoT ? 0x9a9184 : 0x8a8276, roughness:.88, metalness:.02});
+  /* v0.13.2: Phong (fosco) em vez de Standard: o mármore tem rugosidade 0,88 e quase não muda, e o chão cobre meia tela —
+     no teste o quadro ficou bem mais leve */
+  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:chaoT ? 0x9a9184 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
@@ -112,12 +128,12 @@ function a3dMontar(J, imgs){
       const g = new T.BoxGeometry(s.meia * 2, s.alto, s.fundo), m = new T.InstancedMesh(g, marm([3, .4]), s.n), mt = new T.Matrix4();
       for (let i = 0; i < s.n; i++){ mt.makeTranslation(0, s.y0 + s.alto * (i + .5) - s.alto * .5 + s.alto / 2, s.z0 + s.fundo * (i + .5)); m.setMatrixAt(i, mt); }
       /* base maciça sob a escada */
-      const base = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .6, 4, s.z1 - s.z0), new T.MeshStandardMaterial({color:0x6c6470, roughness:.95}));
+      const base = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .6, 4, s.z1 - s.z0), new T.MeshLambertMaterial({color:0x6c6470}));
       base.position.set(0, s.y0 - 2 + (s.y1 - s.y0) * .35, (s.z0 + s.z1) / 2); base.rotation.x = -Math.atan2(s.y1 - s.y0, s.z1 - s.z0); cena.add(base);
       m.receiveShadow = true; cena.add(m);
     } else {
       const p = new T.Mesh(new T.BoxGeometry(s.meia * 2, .5, s.z1 - s.z0), marm([s.meia / 2.5, (s.z1 - s.z0) / 5])); p.position.set(0, s.y - .25, (s.z0 + s.z1) / 2); p.receiveShadow = true; cena.add(p);
-      const borda = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .5, 3, s.z1 - s.z0 + .5), new T.MeshStandardMaterial({color:0x5c5462, roughness:.95})); borda.position.set(0, s.y - 2.05, (s.z0 + s.z1) / 2); cena.add(borda);
+      const borda = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .5, 3, s.z1 - s.z0 + .5), new T.MeshLambertMaterial({color:0x5c5462})); borda.position.set(0, s.y - 2.05, (s.z0 + s.z1) / 2); cena.add(borda);
       /* barreira de runas (aparece quando a arena fecha) */
       const bar = new T.Mesh(new T.CylinderGeometry(Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, 3.2, 48, 1, true),
         new T.MeshBasicMaterial({color:0x66d6c2, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
@@ -127,13 +143,17 @@ function a3dMontar(J, imgs){
   /* adereços pintados em "cartões" (colunas, braseiros, ciprestes) ao longo do caminho */
   const cartao = (img, alt, x, yy, zz) => { if (!img) return null; const t = tex(img), sp = new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, alphaTest:.25}));
     sp.center.set(.5, 0); sp.scale.set(alt * img.width / img.height, alt, 1); sp.position.set(x, yy, zz); cena.add(sp); return sp; };
-  J.fogos = [];
+  J.fogos = []; J.posFogos = [];
+  /* v0.13.2: desempenho — eram 16 luzes pontuais (uma por braseiro) calculadas em cada pixel do mármore, perto ou
+     longe; agora 4 luzes fixas que vão para os 4 braseiros mais perto do Hades (o número de luzes não muda, então
+     nenhum material recompila). Os braseiros longe continuam com o brilho pintado e o fogo do cartão. */
+  for (let i = 0; i < 4; i++){ const l = new T.PointLight(0xff9a40, 1.1, 9, 2); l.position.set(0, -500, 0); cena.add(l); J.fogos.push(l); }
   seg.forEach((s, i) => {
     if (s.t === 'escada'){ for (let k = 1; k < s.n; k += 4){ const zz = s.z0 + s.fundo * k, yy = s.y0 + s.alto * k; cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz);
         if (k % 8 === 1){ cartao(imgs['escadaria/cipreste'], 5.5, -s.meia - 2.4, yy - .6, zz + .8); cartao(imgs['escadaria/cipreste'], 5.5, s.meia + 2.4, yy - .6, zz + .8); } } }
     else {
       const cs = [[-s.meia + .6, s.z0 + .8], [s.meia - .6, s.z0 + .8], [-s.meia + .6, s.z1 - .8], [s.meia - .6, s.z1 - .8]];
-      cs.forEach(([x, zz]) => { const b = cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b){ const l = new T.PointLight(0xff9a40, 1.1, 9, 2); l.position.set(x, s.y + 1.7, zz); cena.add(l); J.fogos.push(l); } });
+      cs.forEach(([x, zz]) => { const b = cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b) J.posFogos.push(new T.Vector3(x, s.y + 1.7, zz)); });
       if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
     }
   });
@@ -152,7 +172,7 @@ function a3dMontar(J, imgs){
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight, dpr = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
+  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
   a3dControles(J);
@@ -184,8 +204,11 @@ function a3dControles(J){
 }
 
 /* ---------- efeitos ---------- */
-function a3dSprite(J, chave, cor){ const src = typeof vfxSrc === 'function' && vfxSrc(chave, cor); if (!src) return null;
-  const im = new Image(); im.src = src; const t = new THREE.Texture(im); im.onload = () => { t.needsUpdate = true; }; t.encoding = THREE.sRGBEncoding;
+/* v0.14: uma textura por efeito+cor, reaproveitada (antes cada corte e impacto criava uma textura nova na placa de
+   vídeo e nunca a liberava: numa subida longa eram centenas) */
+function a3dSprite(J, chave, cor){ const id = chave + '|' + (cor || ''); J.texFx = J.texFx || new Map(); let t = J.texFx.get(id);
+  if (!t){ const src = typeof vfxSrc === 'function' && vfxSrc(chave, cor); if (!src) return null;
+    const im = new Image(); im.src = src; t = new THREE.Texture(im); im.onload = () => { t.needsUpdate = true; }; t.encoding = THREE.sRGBEncoding; J.texFx.set(id, t); }
   return new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); }
 function a3dFx(J, chave, cor, pos, tam, dur, o = {}){
   const sp = a3dSprite(J, chave, cor); if (!sp) return;
@@ -202,7 +225,7 @@ function a3dDecal(J, x, z, raio, cor, dur, o = {}){
 function a3dNum(J, pos, txt, cls){
   const v = pos.clone().project(J.cam); if (v.z > 1) return;
   const d = document.createElement('div'); d.className = 'a3-num ' + (cls || ''); d.textContent = txt;
-  d.style.left = ((v.x + 1) / 2 * J.ov.clientWidth) + 'px'; d.style.top = ((1 - v.y) / 2 * J.ov.clientHeight) + 'px';
+  d.style.left = ((v.x + 1) / 2 * (J.W || J.ov.clientWidth)) + 'px'; d.style.top = ((1 - v.y) / 2 * (J.H || J.ov.clientHeight)) + 'px';   /* tamanho guardado: ler a tela aqui forçava o layout a cada número */
   $('a3Flut').appendChild(d); d.animate([{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-26px) scale(1.15)', opacity:1, offset:.2}, {transform:'translate(-50%,-64px)', opacity:0}], {duration:900, easing:'ease-out'}).finished.then(() => d.remove());
 }
 function a3dAviso(html, ms = 1600, cls = ''){
@@ -213,20 +236,75 @@ function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 
 /* ---------- inimigos ---------- */
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
-  const b = o.chefe ? A3D.chefe : o.sub ? A3D.subchefe : A3D.mobs[tipo], n = J.nivel, img = J.imgs[b.img];
+  let b = o.chefe ? A3D.chefe : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
+  /* v0.14: elite — maior, com aura dourada, mais vida e golpe, e só o 3º golpe/habilidades o interrompem (provisório) */
+  if (o.elite) b = Object.assign({}, b, {alt:b.alt * 1.2, pesado:true, hp:b.hp * 2.6, atk:b.atk * 1.25, cd:b.cd * .85});
   const t1 = a3dTexDe(J, img), imA = J.imgs[b.img + '-ataque'], t2 = a3dTexDe(J, imA);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t1, transparent:true, alphaTest:.2, color:0xffffff}));
   sp.center.set(.5, 0); const asp = img ? img.width / img.height : .7; sp.scale.set(b.alt * asp, b.alt, 1);
   const sombra = new THREE.Mesh(new THREE.CircleGeometry(b.alt * .28, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}));
   sombra.rotation.x = -Math.PI / 2; J.cena.add(sombra); J.cena.add(sp);
-  const fHp = o.chefe || o.sub ? 1 + .55 * (n - 1) : A3D.fatorHp(n);
-  const e = {tipo, b, sp, sombra, t1, t2, asp, x, z, y:a3dChao(J, z), hp:Math.round(b.hp * fHp), max:Math.round(b.hp * fHp), atk:Math.round(b.atk * A3D.fatorAtk(n)), vivo:true, estado:'andar', t:0, cd:.8 + Math.random(),
-    stun:0, chefe:!!o.chefe, sub:!!o.sub, voa:tipo === 'harpia', flash:0, fase:1, entra:.5, vx:0, vz:0, golpe:null};
-  if (!o.chefe && !o.sub){ const hb = document.createElement('div'); hb.className = 'a3-hpb'; hb.innerHTML = '<i></i>'; $('a3Flut').appendChild(hb); e.hpEl = hb; }
+  const fHp = A3D.fatorHp(n);
+  const e = {tipo, b, sp, sombra, t1, t2, asp, x, z, y:a3dChao(J, z), hp:Math.round(b.hp * fHp), max:Math.round(b.hp * fHp), atk:Math.round(b.atk * A3D.fatorAtk(n) * A3D.dano), vivo:true, estado:'andar', t:0, cd:.8 + Math.random(),
+    stun:0, post:0, postT:0, quebra:0, chefe:!!o.chefe, sub:!!o.sub, voa:tipo === 'harpia', flash:0, fase:1, entra:.5, vx:0, vz:0, golpe:null};
+  if (!o.chefe && !o.sub){ const hb = document.createElement('div'); hb.className = 'a3-hpb' + (o.elite ? ' elite' : ''); hb.innerHTML = '<i></i>'; $('a3Flut').appendChild(hb); e.hpEl = hb; }
+  if (o.elite){ e.elite = true;
+    const au = new THREE.Mesh(new THREE.RingGeometry(b.alt * .34, b.alt * .52, 48), new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}));
+    au.rotation.x = -Math.PI / 2; J.cena.add(au); e.aura = au; }
   J.inimigos.push(e); return e;
 }
 /* a arte pintada olha para a DIREITA; para olhar para a esquerda usa a mesma textura espelhada
    (no three r128 a escala negativa de um Sprite é ignorada, então o espelho precisa ser na textura) */
+/* v0.14: manda para a placa de vídeo, ainda atrás da tela de carregamento, a arte de todos os monstros (parado e
+   ataque) e os efeitos. Antes a 1ª aparição de cada tipo travava o quadro (até ~180 ms no teste com 8 tipos novos). */
+const A3D_VFX = [['vfx/hades-corte', null], ['vfx/hades-impacto', null], ['vfx/hades-impacto', '#66d6c2'], ['vfx/hades-impacto', '#ffd27a'],
+  ...['#b8e05a', '#ff7a2a', '#ff7a4a', '#ff5a2a', '#ffb04a', '#c9a27a', '#c8f0ff', '#8f7bff'].map(c => ['vfx/neutro-explosao', c])];
+async function a3dAquecer(J){
+  /* efeitos tingidos: cada cor é gerada pixel a pixel na 1ª vez (assíncrono; antes o 1º efeito de cada cor nem
+     aparecia e a geração travava o jogo logo depois). Gera todas aqui, esperando no máximo 3 s. */
+  if (typeof vfxSrc === 'function'){
+    const ate = performance.now() + 3000;
+    while (performance.now() < ate && A3D_VFX.some(([k, c]) => !vfxSrc(k, c) && typeof ASSETS_IMG === 'object' && ASSETS_IMG[k])) await new Promise(r => setTimeout(r, 60));
+    A3D_VFX.forEach(([k, c]) => { const sp = a3dSprite(J, k, c); if (sp) sp.material.dispose(); });
+    await new Promise(r => setTimeout(r, 120));   /* deixa as imagens decodificarem antes de subir para a placa */
+  }
+  try {
+    const ks = [], texs = [];
+    Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]).forEach(b => { ks.push(b.img, b.img + '-ataque'); });
+    ks.forEach(k => { const t = a3dTexDe(J, J.imgs[k]); if (t) texs.push(t, a3dEspelho(t)); });   /* virado para os dois lados */
+    if (J.texFx) J.texFx.forEach(t => { if (t.image && t.image.complete){ t.needsUpdate = true; texs.push(t); } });
+    /* texturas do cenário: as que estão longe só subiam quando a câmera chegava perto (travada no meio da subida) */
+    const chaves = ['map', 'alphaMap', 'normalMap', 'emissiveMap', 'bumpMap', 'roughnessMap'];
+    J.cena.traverse(o => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      ms.forEach(m => { chaves.forEach(k => { if (m[k] && m[k].isTexture) texs.push(m[k]); });
+        if (m.uniforms) Object.values(m.uniforms).forEach(u => { if (u && u.value && u.value.isTexture) texs.push(u.value); }); }); });
+    if (J.r.initTexture) new Set(texs).forEach(t => { if (!t.image || t.image.complete !== false) J.r.initTexture(t); });
+    /* shaders: os do cenário e um de cada tipo criado durante a luta (cartão de monstro, efeito somado, poeira,
+       marca no chão, sombra, aura). O 1º corte/explosão compilava o seu na hora (~3 s no navegador de teste). */
+    /* shaders dos objetos criados durante a luta (cartão de monstro, efeito somado, poeira, marca no chão, sombra,
+       aura): um de cada, minúsculo, DENTRO da cena — luzes e neblina entram na chave do shader, então numa cena à
+       parte o programa aquecido seria outro. O 1º corte/explosão compilava o seu na hora (~3 s no navegador de teste). */
+    if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
+    const tFx = J.texFx && [...J.texFx.values()][0], cam = J.cam, fr = new THREE.Vector3(0, 0, -3).applyQuaternion(cam.quaternion).add(cam.position);
+    const t0 = texs[0] || null, geo = new THREE.PlaneGeometry(.01, .01), grupo = new THREE.Group(), mats = [
+      new THREE.SpriteMaterial({map:t0, transparent:true, alphaTest:.2, color:0xffffff}),
+      new THREE.SpriteMaterial({map:tFx || t0, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}),   /* cortes e explosões (textura sRGB) */
+      new THREE.SpriteMaterial({map:J.texPoeira, color:0x3fd0bb, transparent:true, depthWrite:false}),
+      new THREE.SpriteMaterial({map:J.texPoeira, color:0xff8a3a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}),
+      new THREE.MeshBasicMaterial({color:0xff3d39, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide}),
+      new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}),
+      new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:.5, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide})];
+    if (!J.r.initTexture) texs.forEach(t => mats.push(new THREE.SpriteMaterial({map:t, transparent:true, alphaTest:.2})));
+    mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); grupo.add(o); });
+    J.cena.add(grupo);
+    /* e um quadro do cenário inteiro sem descarte por câmera: sobe toda malha e textura (antes, a 1ª vista de cada
+       trecho da subida travava ~1-2 s no navegador de teste) */
+    const culled = []; J.cena.traverse(o => { if (o.frustumCulled){ o.frustumCulled = false; culled.push(o); } });
+    J.r.render(J.cena, cam); culled.forEach(o => { o.frustumCulled = true; });
+    J.cena.remove(grupo);
+    J.aquecidos = mats;   /* não liberar: o three apaga o shader quando o último material que o usa é liberado */
+  } catch (e){ /* aquecer é só otimização */ }
+}
 function a3dTexDe(J, img){ if (!img) return null; J.texCache = J.texCache || new Map(); let t = J.texCache.get(img); if (!t){ t = J.tex(img); J.texCache.set(img, t); } return t; }
 function a3dEspelho(t){ if (!t.espelho){ const m = t.clone(); m.repeat.x = -1; m.offset.x = 1; m.needsUpdate = true; t.espelho = m; } return t.espelho; }
 function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e.t1; if (!base) return; const t = e.rosto < 0 ? a3dEspelho(base) : base;
@@ -235,15 +313,22 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 /* ---------- dano ---------- */
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
-  const H = J.h, crit = Math.random() < H.crit;
-  let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1));
+  const H = J.h, contra = H.contra > 0, crit = contra || Math.random() < H.crit, bloq = a3dBloqueia(J, e, o);
+  let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (contra ? 1.3 : 1) * (e.quebra > 0 ? 1.5 : 1) * a3dCadeiaMult(J));
   if (e.invul > 0) v = Math.round(v * .15);
-  e.hp -= v; e.flash = 1; e.reage = Math.min(1.3, (e.reage || 0) + (o.forte ? 1.1 : .75)); a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(v), crit ? 'crit' : '');
-  if (!e.chefe && !e.sub || o.forte){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep'){ e.estado = 'andar'; e.salto = null; } }
-  const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? .2 : 1);
+  if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
+  e.hp -= v; a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
+  a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), bloq ? 'bloq' : crit ? 'crit' : '');
+  if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
+  const pesado = e.chefe || e.sub || e.b.pesado;
+  if (!bloq && (!pesado || o.forte)){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep') a3dCancelarGolpe(J, e); }
+  a3dPostura(J, e, mult, o);
+  const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? .2 : pesado ? .4 : bloq ? .5 : 1);
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
-  H.energia = Math.min(100, H.energia + (o.energia != null ? o.energia : 5));
+  H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if (e.hp <= 0){ e.hp = 0; e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
+    if (e.elite) J.elites = (J.elites || 0) + 1;
+    if (e.chefe || e.sub){ J.finalLento = 1.1; J.camZoom = Math.max(J.camZoom || 0, 1); a3dTremor(J, .6); a3dOnda(J, e.x, e.z, 0xffd27a, 8, .9); }   /* golpe final em câmera lenta */
     if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), 'morte');
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
     a3dAlma(J, new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z)); }
@@ -253,10 +338,11 @@ function a3dFerir(J, e, mult, o = {}){
 function a3dSofrer(J, mult, fonte, o = {}){
   const H = J.h; if (H.inv > 0 || J.acabou) return;
   const v = Math.max(1, Math.round(fonte.atk * mult * (.9 + Math.random() * .2)));
-  H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1;
+  H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1; H.dano = o.forte ? 1 : .7; a3dCadeiaFim(J);
   a3dNum(J, new THREE.Vector3(H.x, H.y + 2, H.z), fmt(v), 'heroi'); a3dTremor(J, o.forte ? .5 : .18);
   if (typeof som === 'function') som('dano', {intervalo:80});
   if (o.forte){ const dx = H.x - fonte.x, dz = H.z - fonte.z, d = Math.hypot(dx, dz) || 1; H.vx += dx / d * 9; H.vz += dz / d * 9; }
+  if (o.petrifica){ H.petra = Math.max(H.petra || 0, o.petrifica); a3dNum(J, new THREE.Vector3(H.x, H.y + 2.6, H.z), 'Petrificado', 'petra'); if (typeof som === 'function') som('terra', {intervalo:200}); }
   if (H.hp <= 0){ H.hp = 0; a3dFim(J, false); }
 }
 
@@ -275,7 +361,10 @@ function a3dGolpe(J){
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > (forte ? 2.4 : 1.25)) continue;
     a3dFerir(J, e, mult, {empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte}); acertou++;
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
+  const rebatidos = J.projeteis.length ? a3dDesfazerProjeteis(J, alc + .4, {fx, fz, ang:forte ? 2.4 : 1.35}) : 0;
+  if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0x66d6c2, 3, .35); }
   if (typeof SOM === 'object') SOM.ataque('heroi:hades', acertou ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:50});
+  if (rebatidos && !acertou) J.parado = Math.max(J.parado, .04);
   /* peso do golpe: congela um instante (hit-stop) e dá um tranco na câmera para o lado do corte */
   if (acertou){ J.parado = Math.max(J.parado, forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01));
     if (J.chute) J.chute.set(fx * (forte ? .38 : .16), forte ? -.22 : -.05, fz * (forte ? .38 : .16)); }
@@ -304,6 +393,7 @@ function a3dCorrentes(J){
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz); if (d > 7.5) continue;
     if (!e.chefe && !e.sub){ e.x = H.x + dx / d * 1.6; e.z = H.z + dz / d * 1.6; }
     a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2}); a3dFx(J, 'vfx/hades-impacto', '#66d6c2', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
+  if (J.projeteis.length) a3dDesfazerProjeteis(J, 7.5);
   a3dTremor(J, .3); if (n) J.parado = Math.max(J.parado, .06);
 }
 /* Julgamento do Submundo: os inimigos ficam suspensos (J.cine) enquanto o Hades salta, ergue a espada e
@@ -320,7 +410,8 @@ function a3dJulgamento(J){
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); m.rotation.x = -Math.PI / 2; m.position.set(H.x, H.y + .06, H.z); J.cena.add(m);
     J.efeitos.push({o:m, t:0, dur:1.4, selo:true}); }
   for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d > 11) continue;
-    a3dFerir(J, e, 6.5, {stun:1, forte:true, empurra:3, energia:0}); a3dFx(J, 'vfx/hades-corte', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 3.6, .35, {prop:.32, rot:Math.random() * 3}); }
+    a3dFerir(J, e, 6.5, {stun:1, forte:true, empurra:3, energia:0, postura:35}); a3dFx(J, 'vfx/hades-corte', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 3.6, .35, {prop:.32, rot:Math.random() * 3}); }
+  if (J.projeteis.length) a3dDesfazerProjeteis(J, 11);
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
   a3dPoeira(J, H.x + fx * .9, H.z + fz * .9, 14, 1.4);
   a3dTremor(J, .8); J.parado = Math.max(J.parado, .14); if (J.chute) J.chute.set(0, -.35, 0);
@@ -332,12 +423,31 @@ function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   const real = Math.min(.05, Math.max(0, (agora - J.ult) / 1000)); J.ult = agora;
   if (J.pausado || document.hidden) return;
-  let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
-  /* J.cine (especial): só o Hades se move; inimigos e roteiro esperam a batida */
-  if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { a3dInimigos(J, dt); a3dRoteiro(J); } }
-  a3dEfeitos(J, real); a3dCamera(J, real); a3dHud(J, real);
-  if (J.entorno) J.entorno.atualizar(real);
+  a3dPasso(J, real);
   J.r.render(J.cena, J.cam);
+}
+/* um passo da lógica (sem desenhar): separado para poder simular a subida em tempo acelerado nos testes */
+function a3dPasso(J, real){
+  let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
+  if (J.finalLento > 0){ J.finalLento -= real; dt *= .3; real *= .45; }
+  /* J.cine (especial): só o Hades se move; inimigos e roteiro esperam a batida */
+  const dtI = J.lento > 0 ? dt * .28 : dt;
+  if (J.lento > 0){ J.lento -= real; if (J.lento <= 0) J.ov.classList.remove('lento'); }
+  J.dtInim = J.acabou ? real : 0;   /* relógio dos inimigos: as marcas no chão andam com ele (param no especial, ficam lentas na esquiva perfeita) */
+  if (J.cadeiaT > 0 && dt > 0){ J.cadeiaT -= dt; if (J.cadeiaT <= 0) a3dCadeiaFim(J); }
+  if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { J.dtInim = dtI; a3dInimigos(J, dtI); a3dProjeteis(J, dtI); a3dPerigos(J, dtI); a3dRoteiro(J); } }
+  a3dEfeitos(J, real); a3dCamera(J, real); a3dHud(J, real); a3dDicas(J, real);
+  if (J.entorno) J.entorno.atualizar(real);
+  if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')) a3dPoseFinal(J, real);
+}
+/* depois do fim: o Hades segue animado (vitória ou derrota) enquanto o resultado aparece */
+function a3dPoseFinal(J, dt){
+  const H = J.h, rig = H.malha.userData.rig; H.t += dt; J.tempoFinal = (J.tempoFinal || J.tempo) + dt;
+  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:J.tempoFinal, dt, vel:0});
+  if (H.rastro) H.rastro.atualizar(false, dt);
+  H.grp.position.y += ((H.estado === 'derrota' ? -.12 : 0) + a3dChao(J, H.z) - H.grp.position.y) * Math.min(1, dt * 6);
+  H.grp.rotation.x *= Math.pow(.02, dt);
+  for (const e of J.inimigos) if (e.estado === 'morto' && e.t < 1.2){ e.t += dt; a3dVisualInimigo(J, e, dt); }   /* a queda do último inimigo termina */
 }
 function a3dEntrada(J){
   const H = J.h, ent = {mx:0, mz:0, atk:J.apertos.atk, hab:J.apertos.hab, esp:J.apertos.esp, esq:J.apertos.esq};
@@ -352,6 +462,11 @@ function a3dEntrada(J){
 function a3dAuto(J, ent){
   const H = J.h, vivos = J.inimigos.filter(e => e.vivo && e.entra <= 0);
   const razao = H.poder / A3D.recomendado(J.nivel), chanceEsq = Math.max(.5, Math.min(.95, .5 + .8 * (razao - .8)));
+  for (const p of J.projeteis){ if (p.decidiu == null) p.decidiu = Math.random() < chanceEsq;
+    if (p.decidiu && H.cdEsq <= 0 && Math.hypot(p.x - H.x, p.z - H.z) < 1.7){ ent.esq = true; ent.mx = Math.cos(p.ang); ent.mz = -Math.sin(p.ang); return; } }
+  for (const p of J.perigos){ if (p.decidiu == null) p.decidiu = Math.random() < chanceEsq;
+    const dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
+    if (p.decidiu && H.cdEsq <= 0 && p.prep - p.t < .5 && d < p.r + .7){ ent.esq = true; ent.mx = d > .1 ? dx / d : 1; ent.mz = d > .1 ? dz / d : 0; return; } }
   for (const e of vivos){ if (e.estado === 'prep' && e.golpe && !e.decidiu){ e.decidiu = true; e.vaiEsquivar = Math.random() < chanceEsq; }
     if (e.estado === 'prep' && e.vaiEsquivar && H.cdEsq <= 0 && a3dNaArea(e, H.x, H.z, .8)){ ent.esq = true; const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; ent.mx = dx / d; ent.mz = dz / d; return; } }
   if (!vivos.length){ ent.mz = 1; return; }
@@ -364,20 +479,24 @@ function a3dAuto(J, ent){
 function a3dHeroi(J, dt){
   const H = J.h, ent = a3dEntrada(J);
   H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
-  const vel = 5.2;
+  H.petra = Math.max(0, (H.petra || 0) - dt); H.contra = Math.max(0, (H.contra || 0) - dt);
+  const vel = 5.2 * (H.petra > 0 ? .45 : 1);
   if (H.estado === 'golpe'){
     const dur = H.combo === 2 ? .55 : .36, imp = H.combo === 2 ? .26 : .14;
     if (!H.bateu && H.t >= imp){ H.bateu = true; a3dGolpe(J); const f = H.combo === 2 ? 5 : 3; H.vx += Math.sin(H.rot) * f; H.vz += Math.cos(H.rot) * f; }
     if (ent.atk && H.t > dur * .4) H.fila = true;
     if (H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++; a3dIniciarGolpe(J); } else { H.estado = 'livre'; H.comboT = .4; } }
-  } else if (H.estado === 'esq'){ if (H.t > .32) H.estado = 'livre'; }
+  } else if (H.estado === 'esq'){
+    if (ent.atk) H.saida = true;   /* v0.14: corte de saída — atacar durante a esquiva emenda direto no golpe forte */
+    if (H.t > .32){ H.estado = 'livre';
+      if (H.saida){ H.saida = false; H.combo = 2; const a = a3dMaisPerto(J, 5); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J); H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
   else if (H.estado === 'hab' || H.estado === 'esp'){
     if (H.estado === 'hab' && !H.habFeito && H.t >= .16){ H.habFeito = true; a3dCorrentes(J); }
     if (H.estado === 'esp' && !H.espFeito && H.t >= 1.02){ H.espFeito = true; a3dJulgamento(J); }
     if (H.t > (H.estado === 'esp' ? 1.3 : .55)) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
-      H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = .7; H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva'); a3dFantasma(J); }
+      H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = .7; H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva'); a3dFantasma(J); a3dEsquivaPerfeita(J); }
     else if (ent.esp && H.energia >= 100) a3dEspecial(J);
     else if (ent.hab && H.cdHab <= 0) a3dHabilidade(J);
     else if (ent.atk){ H.combo = H.comboT > 0 ? (H.combo + 1) % 3 : 0; const a = a3dMaisPerto(J, 4.5); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J); }
@@ -398,7 +517,10 @@ function a3dHeroi(J, dt){
   if (H.estado === 'hab'){ giro += Math.min(1, H.t / .4) * Math.PI * 2; }
   if (H.estado === 'esp'){ salto = Math.sin(Math.min(1, H.t / .9) * Math.PI) * 1.4; s2 = 1 + Math.sin(Math.min(1, H.t / .9) * Math.PI) * .06; }
   if (rig){
-    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, vel:H.estado === 'livre' ? Math.min(1, velH / vel) : 0, tempo:J.tempo, dt});
+    /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
+    const perto = H.estado === 'livre' && J.inimigos.some(e => e.vivo && e.entra <= 0 && Math.abs(e.x - H.x) + Math.abs(e.z - H.z) < 11);
+    H.guarda = (H.guarda || 0) + ((perto ? 1 : 0) - (H.guarda || 0)) * Math.min(1, dt * 5); H.dano = Math.max(0, (H.dano || 0) - dt * 3.2);
+    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo, dt, guarda:H.guarda, dano:H.dano});
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
     if (andando) incl = .12;
@@ -420,9 +542,11 @@ function a3dHeroi(J, dt){
   }
   /* "corte no ar" quando a lâmina começa a descer (o impacto vem logo depois, em a3dGolpe) */
   if (H.estado === 'golpe' && !H.zuniu && kG > (H.combo === 2 ? .34 : .22)){ H.zuniu = true; if (typeof som === 'function') som('golpe', {intervalo:70}); }
-  H.aura.position.set(H.x, H.y + .03, H.z); H.auraBrilho = Math.max(0, (H.auraBrilho || 0) - dt * 2.5); H.aura.material.opacity = .14 + Math.sin(J.tempo * 3) * .05 + H.auraBrilho * .5;   /* brilha ao receber uma alma */
+  H.aura.position.set(H.x, H.y + .03, H.z); H.auraBrilho = Math.max(0, (H.auraBrilho || 0) - dt * 2.5); H.aura.material.opacity = .14 + Math.sin(J.tempo * 3) * .05 + H.auraBrilho * .5 + (H.contra > 0 ? .35 + Math.sin(J.tempo * 14) * .12 : 0);   /* brilha ao receber uma alma */
   H.malha.material.emissive = H.malha.material.emissive || new THREE.Color(0);
   if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); H.malha.material.emissive.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); } else H.malha.material.emissive.setRGB(0, 0, 0);
+  /* petrificado: o corpo vai a cinza-pedra e volta aos poucos */
+  const pk = Math.min(1, (H.petra || 0) / .6); H.malha.material.color.setRGB(1 - .38 * pk, 1 - .4 * pk, 1 - .36 * pk);
   if (H.inv > 0 && H.estado === 'esq') H.malha.material.opacity = .6;
 }
 function a3dIniciarGolpe(J){ const H = J.h; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
@@ -454,30 +578,37 @@ function a3dInimigos(J, dt){
         a3dPose(e, false);
         const perto = d < b.alc * .9;
         let sx = 0, sz = 0; for (const o of J.inimigos){ if (o === e || !o.vivo) continue; const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if (od < 1.4 && od > 0){ sx += ox / od; sz += oz / od; } }
-        if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
+        const recua = b.distancia && d < b.distancia - .6;   /* górgona e sacerdote mantêm distância */
+        if (recua){ e.x += (-fx * b.vel * .8 + sx * 1.5) * dt; e.z += (-fz * b.vel * .8 + sz * 1.5) * dt; }
+        else if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
         if (perto && e.cd <= 0) a3dPreparar(J, e, fx, fz);
       } else if (e.estado === 'prep'){
         if (e.salto){   /* chefe: agacha, salta em arco e cai sobre a marca */
           const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
-          e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * 3.2; }
+          e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * (S2.alt || 3.2); }
+        a3dPrepIA(J, e);
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
-          if (e.salto){ e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, 7, .6); a3dPoeira(J, e.x, e.z, 14, 1.5); }
+          if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); }
+          a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
-          if (g.tipo === 'linha'){ e.vx += g.fx * 22; e.vz += g.fz * 22; a3dPoeira(J, e.x, e.z, 6, .6); }
-          if (a3dNaArea(e, H.x, H.z)) a3dSofrer(J, g.mult, e, {forte:g.forte});
+          if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
+          if (g.tipo !== 'orbe' && !g.esquivado && a3dNaArea(e, H.x, H.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica});
+          if (g.petrifica) a3dFx(J, 'vfx/neutro-explosao', '#b8e05a', new THREE.Vector3(e.x + g.fx * 1.2, e.y + e.b.alt * .85, e.z + g.fz * 1.2), 1.6, .4);
           if (g.forte){ a3dTremor(J, .5); a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
-      } else if (e.estado === 'atq'){ if (e.t > .4){ e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false; } }
-      if (e.chefe || e.sub) a3dFases(J, e);
+      } else if (e.estado === 'atq'){ if (e.t > .4){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
+        /* v0.14: da 2ª fase em diante o Minotauro emenda uma segunda investida (65%, provisório) */
+        if (e.sub && e.fase >= 2 && ant && ant.tipo === 'linha' && !ant.encadeada && e.stun <= 0 && Math.random() < .65){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; a3dPreparar(J, e, dx / d, dz / d, true); } } }
+      if (e.chefe || e.sub){ a3dFases(J, e); a3dPosturaTempo(J, e, dt); }
     }
     const s = a3dSeg(J, e.z); e.x = Math.max(-s.meia + .4, Math.min(s.meia - .4, e.x));
     if (J.arenaFechada){ const A = J.arenaFechada; e.z = Math.max(A.z0 + .5, Math.min(A.z1 - .5, e.z)); }
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > 1.05){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > 1.05){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
@@ -496,15 +627,26 @@ function a3dVisualInimigo(J, e, dt){
   else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
   if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3; rot += rosto * .12 * Math.sin(Math.min(1, k * 1.6) * Math.PI); const p = 1 + .06 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
   let cor = 1, op = e.entra > 0 ? 1 - Math.max(0, e.entra) / .5 : 1;
+  if (e.estado === 'morto' && !e.cinzas && e.t > .5){ e.cinzas = true; a3dCinzas(J, e); }
   if (e.estado === 'morto'){ const k = Math.min(1, e.t / .38); rot = rosto * 1.45 * k * k; sy *= 1 - .08 * k; cor = 1 - .72 * Math.min(1, e.t / .5); op = e.t < .55 ? 1 : Math.max(0, 1 - (e.t - .55) / .45);
     if (!e.cinza && e.t > .42){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
   e.altSalto = e.estado === 'prep' ? (e.altSalto || 0) : Math.max(0, (e.altSalto || 0) - dt * 8);
-  const voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;
+  let voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;
+  /* v0.14: surgir — os de chão sobem de dentro do piso (o mármore esconde o que ainda está embaixo); a harpia desce do alto */
+  if (e.entra > 0){ const q = Math.min(1, e.entra / .5); if (e.voa) voo += q * q * 4; else alt -= q * q * A * 1.05;
+    if (!e.surgiu && q < 1){ e.surgiu = true; if (!e.voa) a3dPoeira(J, e.x, e.z, e.chefe || e.sub ? 12 : 6, e.chefe || e.sub ? .9 : .45, {cor:0x2b2326, sobe:1.3}); } }
+  if (e.voa && e.estado === 'prep' && e.golpe && e.golpe.sobe) voo += Math.min(1, e.t / e.golpe.prep) * .9;
+  if (e.quebra > 0){ sy *= .9; rot += Math.sin(J.tempo * 7) * .06; }
   e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
   const sh = 1 / (1 + e.altSalto * .25); e.sombra.scale.set(sh, sh, 1);
-  e.sp.scale.set(A * e.asp * sx, A * sy, 1); e.sp.material.rotation = rot; e.sp.material.opacity = op;
+  /* v0.14: quem fica entre a câmera e o Hades (e perto dele na tela) fica semitransparente, para o Hades não sumir no meio do bando */
+  if (e.estado !== 'morto' && e.z < H.z - .15 && e.z > H.z - 4 && Math.abs(e.x - H.x) < A * e.asp * .55 + .5){ e.tapa = Math.min(1, (e.tapa || 0) + dt * 6); } else e.tapa = Math.max(0, (e.tapa || 0) - dt * 6);
+  op *= 1 - .5 * (e.tapa || 0);
+  e.sp.scale.set(A * e.asp * sx, A * sy, 1); e.sp.material.rotation = rot; e.sp.material.opacity = op; e.sombra.material.opacity = .35 * Math.max(0, Math.min(1, op));
   /* cor: lampejo do acerto, vermelho na preparação, rugido pulsando, cinza ao morrer */
   let r = cor, g = cor * .97, b = cor * .98;
+  if (e.elite){ r *= 1.1; b *= .82;
+    if (e.aura){ e.aura.position.set(e.x, e.y + .05, e.z); e.aura.material.opacity = e.estado === 'morto' ? Math.max(0, .5 - e.t) : (.55 + .2 * Math.sin(J.tempo * 4 + e.x)) * Math.max(0, Math.min(1, op)); e.aura.rotation.z += dt * .6; } }
   if (e.estado === 'prep'){ r *= 1.25; g *= .85; b *= .8; }
   if (e.ruge > 0){ const p = .5 + .5 * Math.sin(J.tempo * 20); r *= 1 + .5 * p; g *= 1 - .25 * p; b *= 1 - .3 * p; }
   if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3; }
@@ -524,28 +666,33 @@ function a3dAlma(J, de){
   J.efeitos.push({o:sp, t:0, dur:.8, alma:true, de:de.clone()});
 }
 /* golpes sempre SINALIZADOS no chão (círculo, linha de investida ou cone de fogo) */
-function a3dPreparar(J, e, fx, fz){
+function a3dPreparar(J, e, fx, fz, encadeia){
   const b = e.b, H = J.h; e.estado = 'prep'; e.t = 0; e.decidiu = false; e.salto = null;
   let g;
   if (e.chefe){
-    const op = e.fase === 1 ? ['garras', 'cone'] : e.fase === 2 ? ['garras', 'cone', 'salto'] : ['cone', 'salto', 'aneis'];
+    const op = e.fase === 1 ? ['garras', 'cone'] : e.fase === 2 ? ['garras', 'cone', 'salto', 'brasas'] : ['cone', 'salto', 'aneis', 'brasas'];
     const k = op[Math.floor(Math.random() * op.length)];
     if (k === 'garras') g = {tipo:'cone', x:e.x, z:e.z, fx, fz, r:b.alc + .8, ang:1.6, mult:1.2, prep:b.prep};
     if (k === 'cone') g = {tipo:'cone', x:e.x, z:e.z, fx, fz, r:b.alc + 3.5, ang:.9, mult:1.6, prep:b.prep * 1.2, forte:true, cor:'#ff7a2a'};
     if (k === 'salto') g = {tipo:'circulo', x:H.x, z:H.z, r:3.2, mult:2, prep:b.prep * 1.4, forte:true, salto:true};
     if (k === 'aneis') g = {tipo:'circulo', x:e.x, z:e.z, r:6.5, mult:1.5, prep:b.prep * 1.3, forte:true, cor:'#ff5a2a'};
+    if (k === 'brasas') g = {tipo:'chuva', x:e.x, z:e.z, fx, fz, n:e.fase >= 3 ? 7 : 5, mult:1.1, prep:b.prep * .8};   /* cospe brasas para o alto: cada uma cai na sua marca */
+  } else if (e.sub && encadeia){   /* investida encadeada: mais curta de preparar, sai na direção nova do Hades */
+    g = {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9, larg:1.2, mult:1.4, prep:b.prep * .62, forte:true, encadeada:true};
   } else if (e.sub){
     g = Math.random() < .5 ? {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9, larg:1.2, mult:1.6, prep:b.prep * 1.2, forte:true}
       : {tipo:'circulo', x:e.x + fx * 1.8, z:e.z + fz * 1.8, r:2.8, mult:1.5, prep:b.prep, forte:true};
-  } else g = {tipo:'cone', x:e.x, z:e.z, fx, fz, r:b.alc + .3, ang:1.4, mult:1, prep:b.prep};
+  } else g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
   e.golpe = g;
-  const cor = 0xff3d39;
-  if (g.tipo === 'circulo') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {});
+  const cor = g.corDecal || 0xff3d39;
+  if (g.tipo === 'orbe') g.carga = a3dCarga(J, e);
+  else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, 0xff7a2a);
+  else if (g.tipo === 'circulo') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {});
   else if (g.tipo === 'cone') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {cone:g.ang, rot:Math.atan2(g.fz, g.fx) * -1});
   else { const m = new THREE.Mesh(new THREE.PlaneGeometry(g.larg * 2, g.comp), new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
     m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(g.fx, g.fz) * -1 + Math.PI; m.position.set(g.x + g.fx * g.comp / 2, a3dChao(J, g.z) + .05, g.z + g.fz * g.comp / 2); J.cena.add(m);
     J.efeitos.push({o:m, t:0, dur:g.prep, decal:true, enche:true}); g.decal = m; }
-  if (g.salto) e.salto = {x0:e.x, z0:e.z, x1:g.x, z1:g.z - .01};   /* o salto em arco acontece durante a preparação */
+  if (g.salto) e.salto = {x0:e.x, z0:e.z, x1:g.x, z1:g.z - .01, alt:g.altSalto};   /* o salto em arco acontece durante a preparação */
 }
 /* fases do chefe: a 70% e 35% ruge (invulnerável por instantes), muda os golpes e chama reforços */
 function a3dFases(J, e){
@@ -562,10 +709,14 @@ function a3dRoteiro(J){
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
     if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .13;
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
-      if (o.chefe){ const c = a3dCriarInimigo(J, 'quimera', 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.chefe.nome;
+      a3dDica(J, 'esquiva');
+      if (o.chefe){ const c = a3dCriarInimigo(J, 'quimera', 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.chefe.nome;
         a3dAviso(`<small>Templo ${J.nivel}</small>${A3D.chefe.nome}`, 2200, 'chefe'); if (typeof som === 'function') som('pesado'); a3dTremor(J, .6); }
       else { if (o.sub){ const c = a3dCriarInimigo(J, 'minotauro', 0, s.z1 - 3, {sub:true}); J.chefeAtual = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.subchefe.nome; a3dAviso(`<small>Subchefe</small>${A3D.subchefe.nome}`, 1800, 'chefe'); }
-        o.mobs.forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4); e.entra = .5 + i * .15; });
+        const nEl = J.nivel >= 6 ? 2 : J.nivel >= 2 ? 1 : 0, elites = new Set();
+        while (elites.size < Math.min(nEl, o.mobs.length)) elites.add(Math.floor(Math.random() * o.mobs.length));
+        o.mobs.forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4, {elite:elites.has(i)}); e.entra = .5 + i * .15; a3dDica(J, t); if (e.elite) a3dDica(J, 'elite'); });
+        if (o.sub) a3dDica(J, 'postura');
         if (!o.sub) a3dAviso(`<small>${s.nome}</small>A arena se fechou!`, 1400); }
       if (typeof som === 'function') som('sombra');
     }
@@ -577,10 +728,11 @@ function a3dRoteiro(J){
 }
 function a3dEfeitos(J, dt){
   for (let i = J.efeitos.length - 1; i >= 0; i--){
-    const f = J.efeitos[i]; f.t += dt; const k = f.t / f.dur;
+    const f = J.efeitos[i]; f.t += f.enche || f.carga ? (J.dtInim || 0) : dt; const k = f.t / f.dur;
     if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
+    else if (f.carga){ const q = Math.min(1, k), s = f.base * (.3 + .9 * q) * (1 + .08 * Math.sin(f.t * 40)); f.o.scale.set(s, s, 1); f.o.material.opacity = .3 + .7 * q; }
     else if (f.onda){ const q = Math.min(1, k), s = .3 + (f.raio - .3) * (1 - (1 - q) * (1 - q)); f.o.scale.setScalar(s); f.o.material.opacity = .7 * (1 - q); }
     else if (f.alma){ const q = Math.min(1, k), H = J.h, alvo = new THREE.Vector3(H.x, H.y + 1.3, H.z), c = f.de.clone().add(new THREE.Vector3(0, 2.2, 0)), u = 1 - q;
       f.o.position.set(u * u * f.de.x + 2 * u * q * c.x + q * q * alvo.x, u * u * f.de.y + 2 * u * q * c.y + q * q * alvo.y, u * u * f.de.z + 2 * u * q * c.z + q * q * alvo.z);
@@ -588,15 +740,24 @@ function a3dEfeitos(J, dt){
       if (q >= 1 && J.h.aura) J.h.auraBrilho = 1; }
     else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
       f.o.material.opacity = (f.poeira ? .7 : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
-      if (f.vel){ f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(.04, dt)); } }
-    if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma) f.o.geometry.dispose(); J.efeitos.splice(i, 1); }
+      if (f.vel){ f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
+      if (f.flutua) f.o.position.y += f.flutua * dt; }
+    if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
+      if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }
   }
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });
-  J.fogos.forEach((l, i) => { l.intensity = 1 + Math.sin(J.tempo * 7 + i * 1.7) * .25 + Math.random() * .1; });
+  /* as 4 luzes seguem os braseiros mais próximos (reordena 4x por segundo; troca só o que mudou de lugar) */
+  if (J.posFogos.length && (!J.fogosT || J.tempo - J.fogosT > .25)){ J.fogosT = J.tempo; const H = J.h;
+    const perto = J.posFogos.map(p => [p, (p.x - H.x) ** 2 + (p.z - H.z) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, J.fogos.length).map(a => a[0]);
+    J.fogos.forEach(l => { if (!perto.some(p => p.equals(l.position))) l.position.set(0, -500, 0); });
+    perto.forEach(p => { if (!J.fogos.some(l => l.position.equals(p))){ const livre = J.fogos.find(l => l.position.y < -400); if (livre) livre.position.copy(p); } }); }
+  J.fogos.forEach((l, i) => { l.intensity = l.position.y < -400 ? 0 : 1 + Math.sin(J.tempo * 7 + i * 1.7) * .25 + Math.random() * .1; });
 }
 function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
-  const zoom = J.camZoom ? 1 - .2 * Math.min(1, J.camZoom) : 1, dist = (ret ? 9.5 : 8) * zoom, alt = (ret ? 6.4 : 4.6) * zoom;   /* aproxima sem perder o Hades do quadro */
+  /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
+     mesmo ponto da tela (pés a ~78% da altura), mas o horizonte, o panorama e o titã aparecem no alto — antes a tela era só chão */
+  const zoom = J.camZoom ? 1 - .2 * Math.min(1, J.camZoom) : 1, dist = (ret ? 11.5 : 12) * zoom, alt = (ret ? 4.2 : 2.4) * zoom;   /* aproxima sem perder o Hades do quadro */
   if (J.camZoom){ J.camZoom = Math.max(0, J.camZoom - dt * .8); }
   let fx = H.x * .55, fz = H.z, fy = H.y, afasta = 1;
   /* com chefe: a câmera continua no Hades, só inclina um pouco para o chefe e recua para caber os dois */
@@ -607,7 +768,7 @@ function a3dCamera(J, dt){
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
   c.position.set(J.camAlvo.x + (Math.random() - .5) * tr + ch.x, J.camAlvo.y + alt * J.afasta + (Math.random() - .5) * tr + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
-  c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + ch.y * .5, J.camAlvo.z + (ret ? 2 : .2) + ch.z * .5);
+  c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + (ret ? .6 : .5) + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
@@ -620,40 +781,57 @@ function a3dHud(J){
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / 6 : 0);
   const ee = $('a3EspEn'); if (ee) ee.style.setProperty('--p', H.energia / 100);
   const be = J.ov.querySelector('.a3-b.esp'); if (be) be.classList.toggle('cheio', H.energia >= 100);
-  const C2 = J.chefeAtual; if (C2){ $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
+  const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
     J.recDecai = (J.recDecai || 0) + 1; if (J.recDecai % 3 === 0) rec.style.width = Math.max(C2.hp / C2.max * 100, parseFloat(rec.style.width) - 1.2) + '%'; }
-  const obj = $('a3Obj'); if (obj) obj.textContent = J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote a Quimera' : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : 'Suba a escadaria';
+  /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
+  const objTxt = J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote a Quimera' : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : 'Suba a escadaria';
+  if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
   /* barras de vida dos inimigos comuns (posição projetada) */
-  if (J.cam) for (const e of J.inimigos){ if (!e.hpEl || !e.vivo) continue; const v = new THREE.Vector3(e.x, e.y + e.b.alt + (e.voa ? 1.3 : .15), e.z).project(J.cam);
-    e.hpEl.style.display = v.z < 1 ? '' : 'none'; e.hpEl.style.left = ((v.x + 1) / 2 * J.ov.clientWidth) + 'px'; e.hpEl.style.top = ((1 - v.y) / 2 * J.ov.clientHeight) + 'px'; e.hpEl.firstElementChild.style.width = e.hp / e.max * 100 + '%'; }
+  /* v0.14: tamanho da tela guardado no redimensionamento — ler clientWidth aqui, depois de mover a barra anterior,
+     forçava o layout da página inteira uma vez por inimigo (com 12 inimigos eram ~17 ms por quadro só nisso) */
+  const W = J.W || J.ov.clientWidth, Hh = J.H || J.ov.clientHeight, v = J.vHud || (J.vHud = new THREE.Vector3());
+  if (J.cam) for (const e of J.inimigos){ if (!e.hpEl || !e.vivo) continue; v.set(e.x, e.y + e.b.alt + (e.voa ? 1.3 : .15), e.z).project(J.cam);
+    const vis = v.z < 1; if (e.hpVis !== vis){ e.hpVis = vis; e.hpEl.style.display = vis ? '' : 'none'; } if (!vis) continue;
+    e.hpEl.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * Hh).toFixed(1)}px) translate(-50%,-100%)`; const f = e.hp / e.max; if (e.hpF !== f){ e.hpF = f; e.hpEl.firstElementChild.style.width = f * 100 + '%'; } }
 }
 
 /* ---------- fim ---------- */
 function a3dFim(J, venceu){
-  if (J.acabou) return; J.acabou = true;
+  if (J.acabou) return; J.acabou = true; a3dLimparPerigos(J);
+  const Hf = J.h; Hf.estado = venceu ? 'vitoria' : 'derrota'; Hf.t = 0; Hf.vx = Hf.vz = 0; J.camZoom = Math.max(J.camZoom || 0, venceu ? 1 : .6);
+  if (venceu && J.chefeAtual){ const c = J.chefeAtual; Hf.rot = Math.atan2(c.x - Hf.x, c.z - Hf.z); Hf.grp.rotation.y = Hf.rot; }
   const E = a3dEstado(), n = J.nivel, primeira = venceu && n > E.max;
-  const est = venceu ? 1 + (J.h.hp > J.h.max * .5 ? 1 : 0) + (J.tempo < 240 ? 1 : 0) : 0;
+  const est = venceu ? 1 + (J.h.hp > J.h.max * .5 ? 1 : 0) + (J.tempo < 270 ? 1 : 0) : 0;
   const linhas = [];
   if (venceu){
-    const ouro = 2500 + 900 * n; S.gold += ouro; linhas.push(`${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(ouro)} dracmas`);
+    const extra = (J.elites || 0) * (300 + 120 * n), ouro = 2500 + 900 * n + extra; S.gold += ouro;   /* elites: dracmas extras (provisório) */
+    linhas.push(`${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(ouro)} dracmas${extra ? ` <small>(${J.elites} elite${J.elites > 1 ? 's' : ''})</small>` : ''}`);
     if (primeira){ const g = ganharDiamantes(60 + 15 * n, 'Ascensão 3D: Templo ' + n); if (g) linhas.push(`${iconeItem('gems', '💎', 'preco-ic')} ${g} diamantes (1ª conquista)`); }
     const o = S.owned.hades; if (o){ const xp = 120 + 40 * n; o.xp = (o.xp || 0) + xp; const antes = o.lvl; while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; } linhas.push(`Hades +${xp} XP${o.lvl > antes ? ` · Nv ${antes} → ${o.lvl}` : ''}`); }
     E.max = Math.max(E.max, n); E.estrelas[n] = Math.max(E.estrelas[n] || 0, est);
     if (typeof som === 'function') som('vitoria');
   } else if (typeof som === 'function') som('derrota');
   save(); renderHud();
+  /* v0.14: uma linha discreta com o desempenho da subida */
+  const mm = Math.floor(J.tempo / 60), ss = String(Math.floor(J.tempo % 60)).padStart(2, '0');
+  const feitos = [`<span>Tempo</span> <b>${mm}:${ss}</b>`, `<span>Inimigos derrotados</span> <b>${J.abates}</b>`];
+  if (J.perfeitas) feitos.push(`<span>Esquivas perfeitas</span> <b>${J.perfeitas}</b>`);
+  if (J.quebras) feitos.push(`<span>Posturas quebradas</span> <b>${J.quebras}</b>`);
+  if ((J.maiorCadeia || 0) >= 5) feitos.push(`<span>Maior sequência</span> <b>${J.maiorCadeia}</b>`);
   setTimeout(() => { const R = $('a3Res'); if (!R) return;
     R.innerHTML = `<div class="a3-res-box ${venceu ? 'win' : 'lose'}"><small class="kicker">Ascensão · Templo ${n}</small><h2>${venceu ? 'Templo conquistado' : 'O Hades caiu'}</h2>
       ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map(l => `<span>${l}</span>`).join('')}</div>`
         : '<p>Suba de nível o Hades, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>'}
+      <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
       <div class="row">${venceu && n < 12 ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
-    R.classList.add('on'); }, venceu ? 1400 : 900);
+    R.classList.add('on'); }, venceu ? 2400 : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades */
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
   J.vivo = false; cancelAnimationFrame(J.raf);
   removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.tam) removeEventListener('resize', J.tam);
-  try { J.r && J.r.dispose(); } catch (e){}
+  /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
+  try { if (J.r){ J.r.dispose(); J.r.forceContextLoss(); } } catch (e){}
   J.ov.remove(); A3 = null;
   if (!silencioso) openScreen('percurso');
 }

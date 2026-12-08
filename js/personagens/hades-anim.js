@@ -34,7 +34,8 @@ function montarRigHades(T, g){
   return {ossos, por, esq:new T.Skeleton(ossos), alvo:new T.Quaternion(), eu:new T.Euler(), fase:0, ritmo:0};
 }
 
-/* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt} */
+/* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt,
+                        guarda (0–1: parado com inimigos perto), dano (0–1: acabou de levar um golpe)} */
 const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
@@ -60,6 +61,14 @@ function poseHadesAlvo(R, s){
     const vento = Math.sin(2 * f);
     ['E', 'D'].forEach(l => { add('capa' + l + '1', (.45 + .06 * vento) * v); add('capa' + l + '2', (.22 + .1 * Math.sin(2 * f - 1)) * v); add('capa' + l + '3', (.2 + .12 * Math.sin(2 * f - 2)) * v); });
     add('saia1', (.15 - .25 * (sE + sD) * .5) * v + .1 * v);
+  }
+  /* v0.14: guarda de combate — parado com inimigos por perto, abaixa o corpo e aponta a espada à frente */
+  const gd = s.estado === 'livre' ? Math.min(1, s.guarda || 0) * (1 - v) : 0;
+  if (gd > .01){
+    add('coxaE', -.22 * gd); add('coxaD', -.12 * gd, 0, -.06 * gd); add('canelaE', .42 * gd); add('canelaD', .3 * gd); add('peE', -.18 * gd); add('peD', -.16 * gd);
+    add('raiz', 0, -.22 * gd); add('coluna', .14 * gd, .18 * gd); add('cabeca', -.05 * gd, -.12 * gd);
+    add('bracoD', -.55 * gd, 0, -.18 * gd); add('antebracoD', -.45 * gd); add('bracoE', .15 * gd, 0, .32 * gd); add('antebracoE', -.35 * gd);
+    add('asaE1', 0, .12 * gd, -.06 * gd); add('asaD1', 0, -.12 * gd, .06 * gd); add('capaE1', .1 * gd); add('capaD1', .1 * gd);
   }
   if (s.estado === 'golpe'){
     const k = s.k || 0, ida = HA_SUAVE(0, .3, k), corte = HA_SUAVE(.3, .55, k), volta = HA_SUAVE(.7, 1, k), on = 1 - volta;
@@ -101,6 +110,31 @@ function poseHadesAlvo(R, s){
     add('asaE1', 0, 0, -.45 * sobe - .2 * bate); add('asaD1', 0, 0, .45 * sobe + .2 * bate); add('asaE2', 0, 0, -.3 * sobe); add('asaD2', 0, 0, .3 * sobe);
     add('capaE1', .5 * sobe + .3 * bate, 0, .3 * sobe); add('capaD1', .5 * sobe + .3 * bate, 0, -.3 * sobe);
     add('coxaE', -.6 * bate); add('coxaD', -.4 * bate); add('canelaE', 1 * bate); add('canelaD', .8 * bate);
+  }
+  /* v0.14: fim da luta — vitória: ergue a espada, peito aberto, asas abertas; derrota: cai de joelho apoiado na espada */
+  if (s.estado === 'vitoria'){
+    const k = HA_SUAVE(0, .5, s.t || 0);
+    add('bracoD', -2.75 * k, 0, -.25 * k); add('antebracoD', -.15 * k); add('bracoE', .15 * k, 0, .75 * k); add('antebracoE', -.2 * k);
+    add('coluna', -.16 * k); add('cabeca', -.22 * k); add('raiz', 0, .18 * k);
+    add('asaE1', 0, -.2 * k, -.5 * k); add('asaD1', 0, .2 * k, .5 * k); add('asaE2', 0, 0, -.3 * k); add('asaD2', 0, 0, .3 * k);
+    ['E', 'D'].forEach((l, j) => { add('capa' + l + '1', .4 * k + .08 * Math.sin(t * 3 + j)); add('capa' + l + '2', .18 * k + .06 * Math.sin(t * 3 - 1 + j)); });
+  }
+  if (s.estado === 'derrota'){
+    const k = HA_SUAVE(0, .55, s.t || 0);
+    add('coxaE', -1.3 * k); add('canelaE', 1.6 * k); add('coxaD', .35 * k); add('canelaD', 1.9 * k); add('peD', -.6 * k);
+    add('raiz', 0, .1 * k); add('coluna', .45 * k); add('cabeca', .4 * k);
+    add('bracoD', -.7 * k, 0, -.2 * k); add('antebracoD', -.5 * k); add('bracoE', .3 * k, 0, .15 * k); add('antebracoE', -.6 * k);
+    add('asaE1', 0, .3 * k, .35 * k); add('asaD1', 0, -.3 * k, -.35 * k); add('capaE1', -.1 * k); add('capaD1', -.1 * k);
+  }
+  /* v0.14: reação ao levar um golpe (por cima de qualquer estado): tronco e cabeça para trás, joelhos cedem, capa sacode */
+  const dn = Math.min(1, s.dano || 0);
+  if (dn > .01){
+    const q = Math.sin(dn * Math.PI * .5);
+    add('coluna', -.38 * q); add('cabeca', -.3 * q, .1 * q); add('raiz', -.06 * q);
+    add('canelaE', .35 * q); add('canelaD', .3 * q); add('coxaE', -.12 * q); add('coxaD', -.08 * q);
+    add('bracoE', .25 * q, 0, .35 * q); add('bracoD', .15 * q, 0, -.25 * q);
+    add('asaE1', 0, 0, .18 * q); add('asaD1', 0, 0, -.18 * q);
+    ['E', 'D'].forEach((l, j) => { add('capa' + l + '1', .35 * q + .12 * Math.sin(t * 40 + j)); add('capa' + l + '2', .15 * q); });
   }
   return P;
 }
@@ -163,7 +197,7 @@ function poseHades(R, s){
   const dt = Math.min(.05, s.dt || .016);
   R.fase += dt * (s.vel || 0) * 11;   /* passos acompanham a velocidade */
   const P = poseHadesAlvo(R, s);
-  const rapido = s.estado === 'golpe' || s.estado === 'esp' ? 28 : s.estado === 'esq' || s.estado === 'hab' ? 20 : 11;
+  const rapido = s.estado === 'golpe' || s.estado === 'esp' || (s.dano || 0) > .5 ? 28 : s.estado === 'vitoria' || s.estado === 'derrota' ? 9 : s.estado === 'esq' || s.estado === 'hab' ? 20 : 11;
   const a = 1 - Math.exp(-rapido * dt);
   for (const b of R.ossos){
     const v = P[b.name];

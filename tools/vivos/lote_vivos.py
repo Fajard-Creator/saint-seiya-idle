@@ -38,7 +38,7 @@ def um(hid, k, desc, mov, semente=7, opc=None, gerar=True):
     ptxt = os.path.join(AQUI, 'prompts', hid + '.txt')
     os.makedirs(os.path.dirname(ptxt), exist_ok=True)
     open(ptxt, 'w', encoding='utf-8').write(MODELO.format(desc=desc, mov=mov))
-    open(os.path.splitext(ptxt)[0] + '.neg.txt', 'w', encoding='utf-8').write(NEG)
+    open(os.path.splitext(ptxt)[0] + '.neg.txt', 'w', encoding='utf-8').write(NEG + (', ' + opc['neg'] if opc.get('neg') else ''))   # negativo extra por herói
     if gerar:
         for f in glob.glob(os.path.join(SAIDA, hid + '_*.png')):
             os.remove(f)
@@ -82,7 +82,7 @@ def main():
         if not refazer and not so_recorte and not ids and os.path.exists(os.path.join(JOGO, 'assets', 'vivos', hid + '.webm')):
             continue
         try:
-            um(hid, k, desc, mov, opc=opc, gerar=not so_recorte)
+            um(hid, k, desc, mov, semente=opc.get('semente', 7), opc=opc, gerar=not so_recorte)
         except Exception as e:
             print('%s: FALHOU %s' % (hid, e), flush=True)
 
