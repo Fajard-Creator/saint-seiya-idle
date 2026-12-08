@@ -221,3 +221,69 @@
 .esc-aviso.quebra{color:#ffe6a8;text-shadow:0 0 22px rgba(255,190,60,.85),0 2px 4px #000;font-size:clamp(20px,3.2vw,34px)}
 .esc-feitos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0;font-size:12px;color:#a8977a}
 .esc-feitos i{font-style:normal;white-space:nowrap}.esc-feitos b{color:#e8d6a8;font-weight:700}
+
+/* ===== v0.16: CONQUISTA DO VALE (modo de conquista territorial sobre o combate da Escadaria) ===== */
+/* postos no campo: paliçada pintada + bandeira na cor do dono + rótulo e barra de captura */
+.cq-posto{position:absolute;width:460px;height:322px;transform:translate(-50%,-100%);z-index:45;pointer-events:none}
+.cq-posto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:brightness(.86) saturate(.92) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.cq-posto .cq-sem-arte{position:absolute;left:10%;right:10%;bottom:0;height:40%;background:repeating-linear-gradient(90deg,#5a3a20 0 18px,#3a2614 18px 22px);clip-path:polygon(0 20%,4% 0,8% 20%,12% 0,16% 20%,20% 0,24% 20%,28% 0,32% 20%,36% 0,40% 20%,44% 0,48% 20%,52% 0,56% 20%,60% 0,64% 20%,68% 0,72% 20%,76% 0,80% 20%,84% 0,88% 20%,92% 0,96% 20%,100% 0,100% 100%,0 100%)}
+.cq-band{position:absolute;left:calc(50% + 3px);top:3%;width:92px;height:56px;background:linear-gradient(90deg,color-mix(in srgb,var(--dono) 70%,#000),var(--dono) 40%,color-mix(in srgb,var(--dono) 80%,#fff));clip-path:polygon(0 0,100% 6%,86% 50%,100% 94%,0 100%);transform-origin:0 50%;animation:cqBand 1.6s ease-in-out infinite alternate;box-shadow:0 0 18px var(--dono);transition:background .6s}
+@keyframes cqBand{from{transform:skewY(-4deg) scaleX(.94)}to{transform:skewY(5deg) scaleX(1.03)}}
+.cq-rot{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;font-family:var(--serif);font-size:17px;color:#fff3d6;text-shadow:0 1px 3px #000;letter-spacing:.04em;padding:1px 12px;border-radius:12px;background:rgba(10,6,4,.62);border:1px solid color-mix(in srgb,var(--dono,#d8353a) 80%,transparent)}
+.cq-prog{position:absolute;left:50%;top:-4px;width:210px;height:9px;transform:translateX(-50%);border-radius:5px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);overflow:hidden;opacity:0;transition:opacity .2s}
+.cq-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f8cff,#bfe0ff);box-shadow:0 0 10px #4f8cff}
+.cq-posto.tomando .cq-prog{opacity:1}
+.cq-posto.contestado .cq-prog i{background:linear-gradient(90deg,#d8353a,#ffb0a0)}
+/* área de captura no chão (atrás das unidades) */
+.cq-zona{position:absolute;transform:translate(-50%,-50%);border-radius:50%;z-index:60;pointer-events:none;border:4px dashed var(--dono);background:radial-gradient(closest-side,color-mix(in srgb,var(--dono) 26%,transparent),transparent);box-shadow:0 0 0 2px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.3),0 0 18px color-mix(in srgb,var(--dono) 55%,transparent);opacity:.8;transition:border-color .6s}
+.cq-zona[data-dono="aliado"]{opacity:.4;border-style:solid}
+/* fortaleza do general e barreira que só some com os postos tomados */
+.cq-forte{position:absolute;width:760px;height:442px;transform:translate(-50%,-100%);z-index:44;pointer-events:none}
+.cq-forte img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:brightness(.82) drop-shadow(0 0 30px rgba(216,53,58,.35))}
+.cq-forte .cq-rot{--dono:#d8353a;font-size:18px}
+.cq-forte.aberto img{filter:brightness(.95) drop-shadow(0 0 46px rgba(255,140,60,.6))}
+.cq-barreira{position:absolute;width:60px;height:340px;z-index:400;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(216,53,58,.45) 40%,rgba(255,120,90,.7) 50%,rgba(216,53,58,.45) 60%,transparent);filter:blur(2px);animation:cqBarreira 1.2s ease-in-out infinite alternate;transition:opacity .8s}
+@keyframes cqBarreira{from{opacity:.55}to{opacity:.95}}
+.cq-forte.aberto ~ .cq-barreira,.screen.esc.cq .cq-barreira.fora{opacity:0;animation:none}
+/* oficiais: nome sobre a cabeça; soldados um pouco mais apagados; quem foge some */
+.cq-nome{position:absolute;left:0;top:16px;transform:translateX(-50%);white-space:nowrap;font-family:var(--serif);font-weight:700;font-size:15px;color:#ffd27a;text-shadow:0 1px 2px #000;padding:0 10px;border-radius:10px;background:rgba(40,8,6,.7);border:1px solid rgba(255,140,90,.6);pointer-events:none}
+.esc-u.cq-soldado .esc-hpb{width:70px;margin-left:-35px;height:5px}
+.esc-u.cq-soldado .esc-cv{filter:brightness(.9) saturate(.85)}
+.esc-u.cq-foge .esc-cv{filter:brightness(.6) blur(1px)}
+/* HUD: minimapa do vale e objetivo atual */
+.cq-mapa{position:relative;width:min(380px,100%);height:18px;margin:6px auto 2px}
+.cq-trilho{position:absolute;left:0;right:0;top:8px;height:2px;background:linear-gradient(90deg,#4f8cff88,rgba(255,255,255,.25) 30%,rgba(255,255,255,.25) 80%,#d8353a88)}
+.cq-pin{position:absolute;top:0;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;font-size:10px;line-height:17px;text-align:center;font-style:normal;background:var(--dono,#d8353a);color:#fff;border:1px solid rgba(0,0,0,.6);box-shadow:0 0 6px var(--dono,#d8353a)}
+.cq-pin.forte{--dono:#7a1018;width:22px;height:22px;top:-2px;line-height:21px;font-size:12px}
+.cq-pin.forte.aberto{--dono:#e06a2a;animation:cqAlerta .9s infinite alternate}
+.cq-pin.forte.aliado{--dono:#4f8cff;animation:none}
+.cq-pin.alerta{animation:cqAlerta .45s infinite alternate}
+@keyframes cqAlerta{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.35);box-shadow:0 0 14px #ff9a5a}}
+.cq-eu{position:absolute;top:-4px;width:4px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff;transform:translateX(-50%);transition:left .12s linear}
+.cq-obj{font-size:12.5px;color:#ffe9a8;margin-top:3px;text-shadow:0 1px 3px #000}
+.cq-obj span{color:#c9d8ff;margin-right:4px}
+.cq-obj.alerta{color:#ffb0a0;animation:escSiga 1s infinite}
+.screen.esc.retrato .cq-mapa{width:100%;margin-left:auto;margin-right:0}
+.screen.esc.retrato .cq-obj{font-size:11px;line-height:1.25}
+.screen.esc.cq .esc-chefe{top:98px}.screen.esc.cq.cq-final .cq-obj{display:none}
+@media (max-height:430px){.screen.esc.cq .esc-chefe{top:80px}}
+.screen.esc.cq.retrato .esc-chefe{top:150px}
+/* painel na Central de Atividades */
+.cq-card{display:flex;flex-direction:column;gap:8px}
+.cq-cab h3{margin:2px 0 4px;font-size:22px;color:#ffe2b8}.cq-cab p{margin:0;font-size:13px;color:var(--txt-dim);line-height:1.4}
+.cq-faixa{position:relative;height:64px;margin:6px 10px 0;border-radius:10px;background:linear-gradient(90deg,#1b2a4a,#3a2a20 45%,#4a1a18);border:1px solid rgba(255,255,255,.08)}
+.cq-faixa::before{content:'';position:absolute;left:8px;right:8px;top:22px;height:2px;background:rgba(255,255,255,.25)}
+.cq-fp{position:absolute;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:74px}
+.cq-fp b{width:26px;height:26px;border-radius:50%;line-height:25px;text-align:center;font-size:13px;background:var(--dono,#7a1018);border:1px solid rgba(0,0,0,.6);box-shadow:0 0 8px var(--dono,#7a1018)}
+.cq-fp small{font-size:9.5px;line-height:1.1;text-align:center;color:#e8dcc0;text-shadow:0 1px 2px #000}
+.cq-fp.forte b{--dono:#7a1018}
+.cq-est span{font-size:18px;color:#4a4a5a}.cq-est span.on{color:#ffd84a;text-shadow:0 0 8px #f0a020}.cq-est small{margin-left:6px;font-size:11px;color:var(--txt-dim)}
+.cq-nota{margin:2px 0}
+.cq-det summary{cursor:pointer;font-size:13px;color:#ffd9a8;padding:4px 0}
+.cq-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cq-lista li{padding:6px 10px;border-left:3px solid var(--dono);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0}
+.cq-lista b{font-size:13px}.cq-lista em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dono);margin-left:6px}
+.cq-lista small{display:block;font-size:11.5px;color:var(--txt-dim);line-height:1.35;margin-top:2px}
+.cq-eqt{margin:6px 0 0;font-size:15px}.cq-eqt small{font-size:11px;color:var(--txt-dim);font-family:var(--sans,inherit)}
+.cq-eq{max-height:220px}
+@media (max-width:520px){.cq-fp{width:58px}.cq-fp small{font-size:8.5px}}

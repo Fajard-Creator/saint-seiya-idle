@@ -55,7 +55,7 @@ const atividadeLiberada = id => atividadeLiberadaDeVerdade(id) || !!CONFIG.dev.a
 
 /* ---------- tentativas ---------- */
 function tentativasMax(id){
-  return {equipe:ECO.provacao.desafiosPorDia, ascensao:ATIV.ascensao.tentativas, defesa:ATIV.defesa.tentativas, fendas:ATIV.fendas.tentativas, titas:ATIV.titas.tentativas, forja:ATIV.forja.tentativasPorLinha}[id] || 0;
+  return {equipe:ECO.provacao.desafiosPorDia, ascensao:ATIV.ascensao.tentativas, defesa:ATIV.defesa.tentativas, fendas:ATIV.fendas.tentativas, titas:ATIV.titas.tentativas, forja:ATIV.forja.tentativasPorLinha, conquista:ATIV.conquista.tentativas}[id] || 0;
 }
 function tentativasUsadas(id, sub = '_'){
   if (id === 'equipe') return estadoProvacao().feitos.length;   /* mesmo contador da v0.9 */
@@ -774,7 +774,7 @@ function avisosAtividade(id){
   if (id === 'infinito') return ATIV.infinito.marcos.some(m => pontosInfinito(e) >= m.p && !(rodadaInfinito().marcos || {})[m.p]);
   if (id === 'ruinas') return ruinasDoCiclo().some(r => r.nos.some(x => !x));
   if (id === 'guardioes') return guardMax() < ATIV.guardioes.etapas;
-  if (['equipe', 'ascensao', 'titas', 'fendas'].includes(id)) return tentativasRestantes(id) > 0;
+  if (['equipe', 'ascensao', 'titas', 'fendas', 'conquista'].includes(id)) return tentativasRestantes(id) > 0;
   if (id === 'forja') return ATIV.forja.linhas.some(l => tentativasRestantes('forja', l.id) > 0 && forjaMax(ATIV.forja.linhas.indexOf(l)) > 0) || ATIV.forja.linhas.some((l, i) => forjaMax(i) < ATIV.forja.fases);
   return false;
 }

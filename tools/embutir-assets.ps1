@@ -79,9 +79,9 @@ foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 
   Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {
     $webp += @{ k = "$pasta/$($_.BaseName)"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.88 } }
   # ilustracoes de especial, fundos e mapa: direto da imagem gerada, reduzidas
-  Get-ChildItem $dir -Filter *-bruto.png | Where-Object { $_.Name -match '^(especial|fundo\d|mapa|chao|panorama|rocha)-bruto\.png$' } | ForEach-Object {
+  Get-ChildItem $dir -Filter *-bruto.png | Where-Object { $_.Name -match '^(especial|fundo\d|mapa|chao\d?|panorama|rocha)-bruto\.png$' } | ForEach-Object {
     $b = $_.BaseName -replace '-bruto$', ''
-    $w = switch -regex ($b) { '^mapa$' { 900 } '^chao$' { 1024 } '^panorama$' { 1536 } '^rocha$' { 512 } default { 1152 } }
+    $w = switch -regex ($b) { '^mapa$' { 900 } '^chao\d?$' { 1024 } '^panorama$' { 1536 } '^rocha$' { 512 } default { 1152 } }
     $webp += @{ k = "$pasta/$b"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.76; w = $w } }
 }
 # metadados de recorte (recortar-sprite.ps1 grava <sprite>.json): recorte e ancora em px da imagem gerada

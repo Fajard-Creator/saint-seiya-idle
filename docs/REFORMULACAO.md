@@ -1,4 +1,4 @@
-# KLEOS — Reformulação v0.15 (acompanhamento do Prompt Mestre de 07/12/2026)
+# KLEOS — Reformulação v0.15–v0.16 (acompanhamento do Prompt Mestre de 07/12/2026)
 
 Cada item do documento do criador tem um estado:
 - **implementado**: o código existe e roda;
@@ -9,7 +9,7 @@ Cada item do documento do criador tem um estado:
 
 Os valores de balanceamento, preços e recompensas continuam **provisórios**, aguardando aprovação.
 
-Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 129/129 testes.
+Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 134/134 testes (v0.16).
 
 ## P0 — críticos
 
@@ -35,9 +35,9 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 129/129 t
 | Item | Estado | Notas |
 |---|---|---|
 | §10 Modo História em mapa | testado | Cada capítulo é um lugar com mapa pintado próprio (Planícies de Micenas, Cidade Alta, Margens do Estige; do 4º em diante os lugares se repetem com inimigos mais fortes, como antes). O mapa tem três regiões com nome, caminho que acende conforme o avanço, marcadores diferentes para fases bloqueadas, disponível (com o líder da equipe em cima) e conquistadas (com as estrelas), e chefes com retrato. Cada região termina num chefe próprio, com um marco narrativo: Ciclope, Górgona, Minotauro, Quimera e Hidra. Eles lutam com a mesma força do Ciclope de antes, então a dificuldade não mudou. Tocar numa fase abre a ficha: inimigos e chefe, dificuldade estimada pelo poder da equipe, objetivos (as mesmas três estrelas), recompensas (as mesmas) e o botão Batalhar/Repetir. No celular em pé a ficha fica presa embaixo; deitado, ao lado do mapa. Animação de entrada, fases surgindo em sequência e destaque da fase recém-conquistada. 30 fases por capítulo, chefe nas 10/20/30 e critérios das estrelas preservados. |
-| §09 Escadaria: andares variados | pendente | |
+| §09 Escadaria: andares variados | testado | Cada um dos 12 templos tem um guardião próprio (nome, espécie e golpes-assinatura): esmagar, olhar petrificante (deixa lento), investida em linha, brasas em três pontos e mordidas em sequência; os de cima combinam dois ou três golpes. A força continua a da região, como antes. A última onda traz um subchefe de elite (maior, com aura). Os inimigos andam com passada animada na malha 2D (serpentes e harpias ondulam em vez de andar). |
 | §15 Eventos com "Ir ao local" | testado | Três eventos reais: Festival Panatenaico (pontos na História e na Central), Destaque do Oráculo (segue o banner sazonal) e Forja do Tártaro (Ruínas; bloqueado até liberar as Ruínas, com o motivo e como liberar). Cada um tem estado, duração (edição de 14 dias, a mesma dos banners), progresso, marcos com resgate único e "Ir ao local", que leva direto ao conteúdo. O que foi alcançado e não resgatado numa edição vai para o Correio. Pontos e recompensas são provisórios. |
-| §07 Animações e proporções | pendente | |
+| §07 Animações e proporções | parcial | Feito: passada (pernas) e ondulação na malha 2D para heróis e monstros em movimento. Falta: animação própria por herói e ícones de ataque. |
 
 ## P3
 
@@ -50,6 +50,6 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 129/129 t
 
 | Item | Estado | Notas |
 |---|---|---|
-| §16 Conquista territorial (protótipo) | pendente | Recompensas, duração e ranking ficam para aprovação. |
+| §16 Conquista territorial (protótipo) | testado | Novo modo **Conquista do Vale** em Desafios especiais (pedido do criador: "algo que lembre Dynasty Warriors", só como referência de gênero; mapa, nomes, arte e regras são originais). Uma arena e uma missão: Vale de Argos. Usa o combate de ação da Escadaria (até 3 heróis, combos, habilidade, especial, esquiva, troca e AUTO) num campo longo de ida e volta, com minimapa. Postos aliado (acampamento que cura), neutro (Santuário de Ares: captura por presença, +15% de ataque) e inimigos (Paliçada do Vau e Forja de Bronze: captura derrotando o comandante; Torre de Vigia: captura por presença enquanto os reforços tentam impedir). Soldados fracos e numerosos, comandantes de elite com nome, contra-ataque com tempo (o posto pode ser perdido e retomado), portão da fortaleza que só abre com os três postos inimigos tomados e o general (Polemarco das Sombras) com escolta e reforços. Estrelas: vencer · nenhum posto perdido · menos de 4 min. Pelotões inimigos no caminho entre os postos. Arte nova pintada (capa, campo, paliçada, fortaleza e chão). Testes: ciclo completo de captura, contra-ataque, portão, general e resultado; derrota por tempo; missão inteira no AUTO. Simulação de equilíbrio no AUTO só com combos (sem habilidades, cenário pessimista) com Hades, Zeus e Poseidon: nível 22 vence em ~2min50 com 125 abates e 2 quedas; nível 12 cai no general. A simulação também achou um erro antigo da Escadaria (troca automática de herói no meio de um golpe), já corrigido. **Para aprovação (provisório):** força (Templo 4), limite de 10 min, 3ª estrela abaixo de 4 min, 3 vitórias com recompensa por dia (tentativa gasta só na vitória), 1ª vitória 💎100, cada estrela nova 💎30, cada vitória 6.000+2.000×estrelas dracmas, XP e metais de armadura. Ranking: só o recorde local (abates e tempo); ranking online depende de servidor. |
 | §17 Mercado da Ágora | pendente | |
 | §18 Monetização sem pay-to-win | pendente | Só proposta e compra simulada claramente identificada; nada de pagamento real. |

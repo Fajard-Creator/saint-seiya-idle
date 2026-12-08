@@ -91,14 +91,14 @@ const MODIFICADORES = {
 
 /* ---------- a Central ---------- */
 const ATIV = {
-  ordem:{esq:['equipe', 'forja', 'ascensao', 'torre', 'defesa'], dir:['ruinas', 'fendas', 'infinito', 'guardioes', 'titas']},
+  ordem:{esq:['equipe', 'forja', 'ascensao', 'torre', 'defesa'], dir:['ruinas', 'fendas', 'infinito', 'guardioes', 'titas', 'conquista']},
   /* v0.15: o mapa da Central agrupa os modos pela finalidade (cada modo em um grupo só) */
   grupos:[
     {id:'cartas', n:'Cartas', d:'Pacotes para os cinco espaços de carta de cada herói', modos:['equipe']},
     {id:'equip', n:'Equipamentos', d:'Peças comuns e o seu aprimoramento', modos:['ruinas']},
     {id:'armadura', n:'Armadura exclusiva', d:'Metais e centelhas das seis peças exclusivas', modos:['forja', 'defesa']},
     {id:'evolucao', n:'Evolução', d:'Experiência, limites, ascensão e habilidades', modos:['ascensao', 'torre', 'fendas']},
-    {id:'desafios', n:'Desafios especiais', d:'Chefes colossais, recordes e heróis de teste', modos:['titas', 'infinito', 'guardioes']},
+    {id:'desafios', n:'Desafios especiais', d:'Chefes colossais, conquista de territórios, recordes e heróis de teste', modos:['titas', 'conquista', 'infinito', 'guardioes']},
   ],
   /* requisitos: nivel = nível da conta; fase = fase do capítulo 1; capitulo = capítulos concluídos;
      sistema = algum personagem com o sistema liberado (ex.: cartas). Todos provisórios. */
@@ -143,6 +143,11 @@ const ATIV = {
       foco:'Recompensas especiais de chefes.', recursos:['gems', 'cartas', 'centelha', 'fragAleat', 'bau_rec'],
       intro:'Titãs despertam um a cada dia. Não é preciso derrubá-los: cada golpe vale pontos, e cada titã exige uma estratégia diferente.',
       regras:['Chefe rotativo por dia, com mecânica própria.', '4 tentativas por dia; a luta dura 12 turnos do titã.', 'Pontuação = dano causado (×1,5 se derrubar o titã); recompensa por faixa.', 'Caçada rápida usa o seu recorde contra esse titã (nunca acima dele).', 'Pacotes de cartas sem Primevas.']},
+    /* v0.16 (§16): conquista territorial — gênero de batalhas de multidão com bases; conteúdo 100% original */
+    conquista:{n:'Conquista do Vale', sub:'Conquista territorial', cor:'#e0703a', arte:'atividades/conquista', reset:'diario', req:{nivel:12},
+      foco:'Batalha de multidão: tome postos, defenda-os e derrube o general.', recursos:['gold', 'gems', 'lingote', 'refino', 'centelha'],
+      intro:'O exército das sombras tomou o Vale de Argos. Parta do acampamento aliado com até três heróis, tome os postos inimigos, segure o contra-ataque e abra o portão da fortaleza para enfrentar o Polemarco.',
+      regras:['Ação em tempo real com até 3 heróis (os mesmos controles da Escadaria do Olimpo; AUTO disponível).', 'Postos aliados, neutros e inimigos: captura por presença (ficar na área sem inimigos) ou derrotando o comandante do posto.', 'Tomar a Torre de Vigia provoca um contra-ataque: derrote o oficial a tempo ou o posto volta para o inimigo.', 'O portão da fortaleza só abre com os três postos inimigos tomados; vencer o general conclui a missão.', 'Limite de 10 minutos. 3 vitórias com recompensa por dia; a tentativa só é gasta na vitória.', 'Protótipo: uma arena e uma missão. Recompensas, duração e ranking são PROVISÓRIOS (aguardam aprovação).']},
   },
 
   /* ---------- parâmetros por modo (provisórios) ---------- */
@@ -262,6 +267,44 @@ const ATIV = {
     guardiao:['ciclope', 'minotauro', 'gorgona', 'hidra', 'quimera'],
     recompensa:e => { const rw = {gems:40 + e * 10, gold:3000 + e * 1500, xp:30 + e * 5};
       if (e % 7 === 0) rw.bilhetePers = 1; if (e % 4 === 0) rw.bilheteCarta = 1; if (e % 3 === 0) rw.bau_rec = 1; return rw; },
+  },
+  /* v0.16: Conquista do Vale — mapa da missão e números PROVISÓRIOS (aguardam aprovação: força, tempo, tentativas,
+     recompensas). Os inimigos usam a força do Templo 4 da Escadaria; soldados são fracos e numerosos. */
+  conquista:{
+    missao:{n:'Vale de Argos', kicker:'Missão 1 · Conquista territorial',
+      d:'O exército das sombras tomou o vale e ergueu postos até a fortaleza do Polemarco. Parta do acampamento, tome os postos e abra caminho até o general.'},
+    forca:4, limite:600, tempoEstrela:240, tentativas:3,
+    fimX:8400, inicioX:300, portaoX:7350, raio:260,
+    soldado:{hp:.3, atk:.6, alt:.84, cd:1.5, ouro:8},
+    oficial:{hp:2.4, atk:1, ouro:120},
+    maxVivos:{pc:13, movel:9}, reforco:1.6, porReforco:{comandante:3, presenca:2},
+    /* pelotões que avançam pelo campo entre os postos (lutas no caminho; não seguram nada) */
+    pelotoes:[
+      {x:1100, tropa:['espartoi', 'espartoi', 'lobo', 'espartoi']},
+      {x:2500, tropa:['espartoi', 'harpia', 'espartoi', 'lobo', 'espartoi']},
+      {x:4050, tropa:['espartoi', 'satiro', 'espartoi', 'sacerdote', 'espartoi']},
+      {x:5500, tropa:['hoplita', 'espartoi', 'harpia', 'espartoi', 'espartoi']},
+      {x:6850, tropa:['espartoi', 'satiro', 'espartoi', 'lobo', 'espartoi', 'espartoi']},
+    ],
+    postos:[
+      {id:'acamp', n:'Acampamento Aliado', x:300, dono:'aliado', tipo:'base', d:'Ponto de partida. Dentro dele, o herói em campo recupera vida.'},
+      {id:'altar', n:'Santuário de Ares', x:1750, dono:'neutro', tipo:'presenca', tempo:5, guarda:['espartoi', 'lobo', 'espartoi', 'espartoi'], reforcos:6, bonus:{atk:.15},
+        d:'Neutro (opcional). Fique na área sem inimigos por 5 s: a equipe ganha +15% de ataque até o fim.'},
+      {id:'vau', n:'Paliçada do Vau', x:3250, dono:'inimigo', tipo:'comandante', guarda:['espartoi', 'espartoi', 'lobo', 'espartoi', 'harpia'], tropa:['espartoi', 'lobo', 'harpia'],
+        comandante:{tipo:'hoplita', n:'Comandante Hoplita'}, d:'Derrote o comandante para tomar o posto; enquanto ele vive, chegam reforços.'},
+      {id:'torre', n:'Torre de Vigia', x:4800, dono:'inimigo', tipo:'presenca', tempo:7, guarda:['espartoi', 'sacerdote', 'espartoi', 'harpia', 'satiro'], tropa:['espartoi', 'sacerdote', 'harpia'], reforcos:18,
+        d:'Fique na área sem inimigos por 7 s para tomar a torre; os reforços tentam impedir.'},
+      {id:'forja', n:'Forja de Bronze', x:6250, dono:'inimigo', tipo:'comandante', guarda:['espartoi', 'satiro', 'espartoi', 'sacerdote', 'espartoi'], tropa:['espartoi', 'satiro', 'hoplita'],
+        comandante:{tipo:'automato', n:'Capataz de Bronze'}, d:'O Capataz de Bronze comanda a forja: derrote-o para tomar o posto.'},
+    ],
+    contra:{apos:'torre', alvo:'vau', tempo:40, atraso:2.5, comandante:{tipo:'satiro', n:'Oficial Sátiro'}, tropa:['espartoi', 'lobo', 'espartoi', 'lobo'],
+      d:'Ao perder a Torre de Vigia, o inimigo contra-ataca a Paliçada do Vau: derrote o oficial em 40 s ou o posto volta para o inimigo.'},
+    general:{tipo:'minotauro', n:'Polemarco das Sombras', golpes:['investida', 'esmagar', 'investida'], hp:2.4, ouro:600,
+      d:'Senhor da fortaleza: investe em linha reta e esmaga a área marcada. Dois guardas e reforços o protegem.',
+      escolta:[{tipo:'hoplita', n:'Guarda do Polemarco'}, {tipo:'satiro', n:'Guarda do Polemarco'}], tropa:['espartoi', 'espartoi', 'hoplita'], reforco:2.5, maxTropa:7},
+    /* a 1ª vitória e cada estrela nova pagam diamantes uma vez; cada vitória (até 3 por dia) paga dracmas e metais */
+    rwPrimeira:{gems:100}, gemsEstrela:30,
+    rwVitoria:e => ({gold:6000 + 2000 * e, xp:40 + 10 * e, mats:{lingote:2 + e, refino:1 + e, centelha:e >= 3 ? 1 : 0}}),
   },
   titas:{
     tentativas:4, turnosChefe:12,

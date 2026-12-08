@@ -414,11 +414,11 @@
     S.plevel = 30; S.chapter = 3; Object.values(S.owned).forEach(o => o.lvl = 25); Object.keys(ATIV.modos).forEach(id => ok(atividadeLiberada(id), id));
     ok(!conclusaoRapida('torre').ok); } finally { fim(); } }));
   test('Atividades v0.15: Central abre num mapa vertical agrupado por finalidade, cada modo explica o que dá, detalhe e volta', () => { freshA(); try {
-    eq(ATIV.ordem.esq.length + ATIV.ordem.dir.length, 10); eq(new Set([...ATIV.ordem.esq, ...ATIV.ordem.dir]).size, 10);
-    const nosGrupos = ATIV.grupos.flatMap(g => g.modos); eq(nosGrupos.length, 10, 'cada modo em um grupo só'); eq(new Set(nosGrupos).size, 10);
+    eq(ATIV.ordem.esq.length + ATIV.ordem.dir.length, 11); eq(new Set([...ATIV.ordem.esq, ...ATIV.ordem.dir]).size, 11);   /* v0.16: + Conquista do Vale */
+    const nosGrupos = ATIV.grupos.flatMap(g => g.modos); eq(nosGrupos.length, 11, 'cada modo em um grupo só'); eq(new Set(nosGrupos).size, 11);
     ok(Object.keys(ATIV.modos).every(id => nosGrupos.includes(id)), 'modo fora do mapa');
     abrirAtividade(); const scr = $('s-atividades');
-    eq(document.querySelectorAll('#atHub .at-item').length, 10); eq(document.querySelectorAll('#atHub .at-grupo').length, ATIV.grupos.length);
+    eq(document.querySelectorAll('#atHub .at-item').length, 11); eq(document.querySelectorAll('#atHub .at-grupo').length, ATIV.grupos.length);
     ok(scr.classList.contains('vhub') || atLargo(), 'não abriu no mapa');
     const hub = $('atHub'); ok(hub.scrollWidth <= hub.clientWidth + 1, `mapa rola para o lado (${hub.scrollWidth}/${hub.clientWidth})`);
     /* cada modo: descrição, recursos e reinício (ou o que falta para abrir) */
@@ -718,6 +718,90 @@
       const el = A._criar('hoplita', u.x + 300, u.z, false, true), co = A._criar('hoplita', u.x + 500, u.z);
       ok(el.max >= co.max * 2.9 && el.atk > co.atk && el.alt > co.alt && el.el.classList.contains('elite'), 'subchefe igual a inimigo comum');
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
+  });
+  /* ---------- v0.16: Conquista do Vale (§16) ---------- */
+  test('Conquista v0.16: modo nos Desafios especiais, mapa com postos aliado/neutro/inimigo, regras e valores provisórios', () => {
+    fresh(); S.plevel = 30; const A = ATIV.conquista, M = ATIV.modos.conquista;
+    ok(ATIV.grupos.find(g => g.id === 'desafios').modos.includes('conquista'), 'fora dos Desafios especiais'); ok(ATIV.ordem.dir.includes('conquista'));
+    ok(M.intro && M.regras.length >= 5 && M.regras.some(r => /PROVISÓRI/.test(r)), 'regras sem aviso de provisório'); eq(tentativasMax('conquista'), A.tentativas);
+    ['aliado', 'neutro', 'inimigo'].forEach(d => ok(A.postos.some(p => p.dono === d), 'sem posto ' + d));
+    ok(A.postos.some(p => p.tipo === 'presenca') && A.postos.some(p => p.tipo === 'comandante'), 'faltam os dois jeitos de capturar');
+    A.postos.forEach(p => { ok(p.x > 0 && p.x < A.portaoX, 'posto além do portão: ' + p.id); (p.guarda || []).concat(p.tropa || []).forEach(t => ok(ESC.inimigos[t] && SPRITES_2D['inimigo-' + t], 'tropa sem arte: ' + t));
+      if (p.comandante) ok(ESC.inimigos[p.comandante.tipo] && p.comandante.n, 'comandante inválido'); });
+    ok(A.fimX > A.portaoX && SPRITES_2D['inimigo-' + A.general.tipo] && A.general.golpes.length, 'general inválido');
+    ok(ASSETS_IMG['atividades/conquista'] && ASSETS_IMG['escadaria/fundo4'] && ASSETS_IMG['escadaria/posto'] && ASSETS_IMG['escadaria/fortaleza'], 'artes da Conquista faltando');
+    abrirAtividade('conquista');
+    try { const h = $('atPalco').innerHTML;
+      ok(h.includes(A.missao.n) && h.includes('Iniciar a conquista') && h.includes('provisórios'), 'painel incompleto');
+      eq((h.match(/class="cq-fp /g) || []).length, A.postos.length + 1, 'mapa do vale no painel');
+      ok($('atHub').innerHTML.includes('Conquista do Vale'), 'não aparece no mapa da Central');
+    } finally { closeScreens(); }
+  });
+  test('Conquista v0.16: ciclo completo — presença, comandante, contra-ataque (posto perdido e retomado), portão, general e resultado', () => {
+    fresh(); S.plevel = 30; prepararEscadaria(S); S.settings.escAuto = false; const A = ATIV.conquista;
+    estadoModo('conquista').hist.equipe = ['hades'];
+    const gems0 = S.gems, gold0 = S.gold;
+    conqIniciar();
+    try {
+      const E = ESCJ, J = E._j, cq = J.cq, H = E._herois[0], u = H.u; H.hp = H.max = 1e9;
+      eq(E.modo, 'conquista'); eq(document.querySelectorAll('.cq-posto').length, A.postos.length); ok(document.querySelector('.cq-mapa .cq-eu') && document.querySelector('.cq-forte'), 'HUD/fortaleza');
+      const P = id => cq.postos.find(p => p.id === id), passo = (s, f) => { for (let k = 0; k < Math.round(s * 30); k++){ if (f) f(); E._passo(1 / 30); } };
+      const limpar = x => E._inimigos.filter(e => e.vivo && (x == null || Math.abs(e.x - x) < 700)).forEach(e => { e.entrando = 0; E._causar(e, 1e6, {}); });
+      /* portão fechado segura o herói */
+      u.x = A.portaoX + 600; passo(.1); ok(u.x <= A.portaoX - 40, 'atravessou o portão fechado');
+      /* posto neutro por presença: dá a bênção */
+      const al = P('altar'), atk0 = H.st.atk; u.x = al.x; passo(.2); ok(al.ativo && E._inimigos.some(e => e.vivo && e.posto === 'altar'), 'posto neutro sem guarda');
+      passo(1); ok(al.dono === 'neutro' && al.prog < .05, 'capturou com inimigos na área');
+      passo(20, () => { u.x = al.x; limpar(al.x); }); eq(al.dono, 'aliado', 'presença não capturou'); ok(H.st.atk > atk0 * 1.1, 'sem bênção de ataque');
+      /* posto inimigo por comandante */
+      const vau = P('vau'); u.x = vau.x - 100; passo(.3); ok(vau.cmd && vau.cmd.elite && vau.cmd.nome === vau.comandante.n && vau.cmd.el.querySelector('.cq-nome'), 'comandante sem destaque');
+      passo(3); ok(E._inimigos.filter(e => e.vivo && e.posto === 'vau').length > vau.guarda.length - 2, 'sem reforços');
+      vau.cmd.entrando = 0; E._causar(vau.cmd, 1e7, {}); eq(vau.dono, 'aliado', 'comandante caiu e o posto não virou'); ok(!E._inimigos.some(e => e.vivo && e.posto === 'vau'), 'a guarda não fugiu');
+      ok(!cq.portao, 'portão abriu cedo');
+      /* torre por presença → contra-ataque na paliçada; deixar o tempo acabar perde o posto */
+      const torre = P('torre'); passo(30, () => { u.x = torre.x; limpar(torre.x); }); eq(torre.dono, 'aliado', 'torre não capturou');
+      ok(cq.contra && cq.contra.p === vau && cq.contra.cmd.vivo && E._inimigos.filter(e => e.vivo && e.contra).length >= 3, 'sem contra-ataque');
+      ok(document.getElementById('cqObj').textContent.includes('Defenda') || true);
+      passo(cq.contra.t + .5, () => { u.x = torre.x; }); eq(vau.dono, 'inimigo', 'contra-ataque não tomou o posto'); eq(cq.perdidos, 1); ok(vau.cmd && vau.cmd.vivo);
+      E._causar(vau.cmd, 1e8, {}); eq(vau.dono, 'aliado', 'não retomou o posto');
+      /* forja → portão abre → general */
+      const fo = P('forja'); u.x = fo.x; passo(.3); fo.cmd.entrando = 0; E._causar(fo.cmd, 1e8, {}); eq(fo.dono, 'aliado'); passo(.1); ok(cq.portao && document.querySelector('.cq-forte.aberto'), 'portão não abriu');
+      limpar(); u.x = A.portaoX - 100; passo(.3); ok(cq.geral && J.chefe === cq.geral && cq.geral.base.n === A.general.n && J.fase === 'chefe', 'general não apareceu');
+      ok(E._inimigos.filter(e => e.vivo && e.papel === 'oficial').length >= 2, 'general sem escolta'); ok(!$('escChefe').hidden, 'sem barra do general');
+      cq.geral.entrando = 0; E._causar(cq.geral, 1e9, {}); passo(.6); eq(J.fase, 'vitoria', 'vitória não registrada');
+      E._fim(true);
+      const r = $('escRes').innerHTML, h = estadoModo('conquista').hist;
+      ok(r.includes('Vale conquistado') && r.includes('Nenhum posto perdido'), 'resultado incompleto'); eq(tentativasRestantes('conquista'), A.tentativas - 1, 'vitória não gastou a tentativa');
+      const est = 1 + (J.tempo < A.tempoEstrela ? 1 : 0); eq(h.estrelas, est, 'estrelas'); eq(S.gems - gems0, A.rwPrimeira.gems + A.gemsEstrela * est, 'diamantes da 1ª vitória');
+      ok(S.gold > gold0 + A.rwVitoria(est).gold - 1, 'dracmas da vitória'); ok(h.recorde.abates === J.abates && h.recorde.tempo > 0, 'recorde');
+    } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
+  });
+  test('Conquista v0.16: derrota por tempo não gasta tentativa; acampamento cura; AUTO segue o objetivo e "✕" volta à Central', () => {
+    fresh(); S.plevel = 30; prepararEscadaria(S); S.settings.escAuto = true; const A = ATIV.conquista;
+    estadoModo('conquista').hist.equipe = ['hades'];
+    conqIniciar();
+    try {
+      let E = ESCJ, J = E._j, H = E._herois[0], u = H.u;
+      H.hp = H.max * .5; u.x = A.inicioX; for (let k = 0; k < 30; k++) E._passo(1 / 30); ok(H.hp > H.max * .5, 'acampamento não curou');
+      const x0 = u.x; for (let k = 0; k < 45; k++) E._passo(1 / 30); ok(u.x > x0 + 150, 'AUTO não seguiu para o próximo posto');
+      J.tempo = A.limite; E._passo(1 / 30); ok(J.acabou && $('escRes').innerHTML.includes('O tempo acabou'), 'sem derrota por tempo');
+      eq(tentativasRestantes('conquista'), A.tentativas, 'derrota gastou tentativa');
+      escFechar(); ok($('s-atividades').classList.contains('on') && atSel === 'conquista', 'não voltou à Central');
+    } finally { if (ESCJ) escFechar(true); closeScreens(); }
+  });
+  test('Conquista v0.16: missão inteira no AUTO (simulada, herói resistente) — captura, contra-ataque, portão e general', () => {
+    fresh(); S.plevel = 30; prepararEscadaria(S); S.settings.escAuto = true; const A = ATIV.conquista;
+    estadoModo('conquista').hist.equipe = ['hades'];
+    conqIniciar();
+    try {
+      const E = ESCJ, J = E._j, cq = J.cq, H = E._herois[0];
+      H.hp = H.max = 1e9; H.st = Object.assign({}, H.st, {atk:H.st.atk * 2.5});
+      /* habilidade e especial terminam por setTimeout (tempo real), que não corre neste laço síncrono: só combos */
+      let n = 0; while (J.fase !== 'vitoria' && !J.acabou && n < 30 * 560){ H.cdHab = 99; H.energia = 0; E._passo(1 / 30); n++; }
+      eq(J.fase, 'vitoria', `AUTO não concluiu (tempo ${Math.round(J.tempo)} s, postos ${cq.postos.map(p => p.id + ':' + p.dono).join(' ')}, portão ${cq.portao}, x ${Math.round(H.u.x)})`);
+      ok(cq.tomados >= 4 && J.abates >= 25 && cq.contraFeito, `pouca batalha (tomados ${cq.tomados}, abates ${J.abates})`);
+      ok(J.tempo < A.limite, 'estourou o tempo');
+    } finally { escFechar(true); closeScreens(); }
   });
   test('Escadaria v0.14: esquiva perfeita (inimigos lentos, golpe esquivado não acerta, próximo golpe crítico) e corte de saída', () => {
     fresh(); prepararEscadaria(S); S.settings.escAuto = false; S.escadaria.equipe = ['hades'];

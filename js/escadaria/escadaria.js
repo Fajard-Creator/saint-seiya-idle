@@ -172,42 +172,51 @@ function escAlternar(cid){
 let ESCJ = null;
 const ESC_VH = 540, ESC_CHAO0 = 372, ESC_CHAO1 = 520;   /* palco de referência: 540 de altura; faixa do chão (fundo → frente) */
 
-function escIniciar(t){
-  prepararEscadaria(S);
-  if (t > S.escadaria.max + 1) return;
-  const eq = S.escadaria.equipe.filter(escDisponivel);
-  if (!eq.length){ toast('Escolha ao menos um herói para a equipe.'); return; }
+let escVolta = null;   /* v0.16: para onde o "Mapa"/"✕" leva (Escadaria → mapa dos templos; Conquista → Central) */
+function escAbrirCena(t, eq, modo){
   if (ESCJ) escFechar(true);
   closeModal();
   if (BT){ BT.cancel = true; BT = null; }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   const scr = $('s-escadaria'); scr.classList.add('on');
   scr.classList.toggle('toque', matchMedia('(pointer: coarse)').matches);
-  ESCJ = escCriar(t, eq);
+  ESCJ = escCriar(t, eq, modo);
+}
+function escIniciar(t){
+  prepararEscadaria(S);
+  if (t > S.escadaria.max + 1) return;
+  const eq = S.escadaria.equipe.filter(escDisponivel);
+  if (!eq.length){ toast('Escolha ao menos um herói para a equipe.'); return; }
+  escVolta = null;
+  escAbrirCena(t, eq);
 }
 function escFechar(silencioso){
   const J = ESCJ; ESCJ = null;
   if (J) J.destruir();
   $('s-escadaria').classList.remove('on'); $('s-escadaria').innerHTML = '';
-  if (!silencioso) openScreen('percurso');
+  if (!silencioso){ if (escVolta) escVolta(); else openScreen('percurso'); }
 }
 function escSair(){
   if (!ESCJ) return;
   if (ESCJ.acabou){ escFechar(); return; }
   ESCJ.pausar(true);
-  modal(`<h3>Sair do templo?</h3><p>O progresso desta subida será perdido.</p><div class="row"><button class="btn red" onclick="closeModal();escFechar()">Sair</button><button class="btn" onclick="closeModal();ESCJ&&ESCJ.pausar(false)">Continuar</button></div>`);
+  const cq = !!ESCJ.modo;
+  modal(`<h3>${cq ? 'Abandonar a batalha?' : 'Sair do templo?'}</h3><p>${cq ? 'O progresso desta conquista será perdido (a tentativa do dia não é gasta).' : 'O progresso desta subida será perdido.'}</p><div class="row"><button class="btn red" onclick="closeModal();escFechar()">Sair</button><button class="btn" onclick="closeModal();ESCJ&&ESCJ.pausar(false)">Continuar</button></div>`);
 }
 
-function escCriar(templo, equipe){
-  const scr = $('s-escadaria'), R = ESC.regiao(templo);
-  const fundo = ASSETS_IMG['escadaria/fundo' + R] || ASSETS_IMG['escadaria/fundo1'] || '', chaoImg = ASSETS_IMG['escadaria/chao'] || '';
+/* v0.16: `modo` (opcional) troca o roteiro da subida por outro objetivo usando o mesmo combate — hoje só a
+   Conquista do Vale (conquista.js). Ganchos: titulo, fundo, chao, regiao, fimX, inicioX, iniciar, cenario, fase,
+   hud, quadro, limites, rumo, morreu, resultado. Sem `modo`, a Escadaria segue exatamente como antes. */
+function escCriar(templo, equipe, modo){
+  const scr = $('s-escadaria'), R = modo && modo.regiao || ESC.regiao(templo);
+  const fundo = (modo && ASSETS_IMG[modo.fundo]) || ASSETS_IMG['escadaria/fundo' + R] || ASSETS_IMG['escadaria/fundo1'] || '', chaoImg = (modo && ASSETS_IMG[modo.chao]) || ASSETS_IMG['escadaria/chao'] || '';
   scr.innerHTML = `<div class="esc-palco" id="escPalco">
       <div class="esc-ceu" id="escCeu"></div><div class="esc-raios"></div><div class="esc-chao" id="escChao"></div>
       <div class="esc-mundo" id="escMundo"></div><div class="esc-part" id="escPart"></div><div class="esc-vinheta"></div><div class="esc-frente" id="escFrente"></div><div class="esc-clarao" id="escClarao"></div>
     </div>
     <div class="esc-hud">
       <div class="esc-time" id="escTime"></div>
-      <div class="esc-meio"><b class="serif">Templo de ${ESC.templos[templo - 1].n}</b><div class="esc-prog" id="escProg"></div><small id="escRel"></small></div>
+      <div class="esc-meio"><b class="serif">${modo ? modo.titulo : 'Templo de ' + ESC.templos[templo - 1].n}</b><div class="esc-prog" id="escProg"></div><small id="escRel"></small>${modo ? '<div class="cq-obj" id="cqObj"></div>' : ''}</div>
       <div class="esc-ctl"><button id="escAuto" onclick="ESCJ&&ESCJ.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="escSair()">✕</button></div>
     </div>
     <div class="esc-chefe" id="escChefe" hidden><b id="escChefeN"></b><div class="esc-chefe-bar"><i id="escChefeHp"></i><s id="escChefeAtr"></s></div><div class="esc-post" id="escPost"><i id="escPostI"></i></div></div>
@@ -224,13 +233,14 @@ function escCriar(templo, equipe){
     <div class="esc-res" id="escRes"></div>`;
   const palco = $('escPalco'), mundo = $('escMundo'), ceu = $('escCeu'), chaoEl = $('escChao');
   const frenteEl = $('escFrente'), partEl = $('escPart');
-  scr.classList.remove('esc-r1', 'esc-r2', 'esc-r3'); scr.classList.add('esc-r' + R);
+  scr.classList.remove('esc-r1', 'esc-r2', 'esc-r3', 'esc-r4'); scr.classList.add('esc-r' + R); scr.classList.toggle('cq', !!modo);
 
   /* ---------- estado ---------- */
   const J = {templo, acabou:false, pausado:false, auto:S.settings.escAuto !== false, tempo:0, parado:0, tremor:0, lento:1, lentoI:0, perfeitas:0,
     cam:0, arena:null, fase:'andando', onda:0, quedas:0, abates:0, ouro:0, chefe:null, proj:[], projI:[], efeitos:[], raf:0, ult:0};
+  let ctx = null;   /* ganchos do modo (montado no início, depois das funções) */
   const ondasDef = ESC.ondas(templo).map((lista, i) => ({x:900 + i * 1050, lista}));
-  const chefeX = 900 + 3 * 1050 + 450, fimX = chefeX + 360;
+  const chefeX = 900 + 3 * 1050 + 450, fimX = modo ? modo.fimX : chefeX + 360;
   let s = 1, vw = 960;   /* escala do palco (px por unidade) e largura visível em unidades */
 
   /* ---------- camadas de fundo (faixas espelhadas: emendam sem costura) ---------- */
@@ -333,11 +343,20 @@ function escCriar(templo, equipe){
   /* inimigos */
   const inimigos = [];
   /* v0.15: subchefe (elite) na última onda — maior, com aura, 3× a vida e +35% de ataque (provisório) */
-  function criarInimigo(tipo, x, z, chefe, elite){
-    const b = chefe ? escGuardiao(templo, tipo) : ESC.inimigos[tipo], f = (chefe ? ESC.fatorChefe(templo) : ESC.fatorHp(templo)) * (elite ? ESC.elite.hp : 1);
-    const u = criarUnidade({sprite:'inimigo-' + tipo, tipo, chefe:!!chefe, elite:!!elite, alt:b.alt * (elite ? 1.22 : 1), x, z, voa:!!b.voa, base:b,
-      hp:Math.round(b.hp * f), max:Math.round(b.hp * f), atk:Math.round(b.atk * ESC.fatorAtk(templo) * (elite ? ESC.elite.atk : 1)), estado:'andar', cd:.6 + Math.random() * .8});
+  /* v0.16: `o` (modos): base própria, multiplicadores de vida/ataque/altura, papel (soldado/oficial/general),
+     nome sobre a cabeça, "casa" (posto que defende; longe dela, volta) e dracmas por abate */
+  function criarInimigo(tipo, x, z, chefe, elite, o){
+    const b = o && o.base || (chefe ? escGuardiao(templo, tipo) : ESC.inimigos[tipo]), f = (chefe ? ESC.fatorChefe(templo) : ESC.fatorHp(templo)) * (elite ? ESC.elite.hp : 1) * (o && o.hp || 1);
+    const u = criarUnidade({sprite:'inimigo-' + tipo, tipo, chefe:!!chefe, elite:!!elite, alt:b.alt * (elite ? 1.22 : 1) * (o && o.alt || 1), x, z, voa:!!b.voa, base:b,
+      hp:Math.round(b.hp * f), max:Math.round(b.hp * f), atk:Math.round(b.atk * ESC.fatorAtk(templo) * (elite ? ESC.elite.atk : 1) * (o && o.atk || 1)), estado:'andar', cd:.6 + Math.random() * .8});
     if (elite) u.el.classList.add('elite');
+    if (o){
+      if (o.papel){ u.papel = o.papel; u.el.classList.add('cq-' + o.papel); }
+      if (o.casa != null){ u.casa = o.casa; u.coleira = o.coleira || 900; }
+      if (o.ouro != null) u.ouroV = o.ouro;
+      if (o.cd) u.cdMult = o.cd;
+      if (o.nome){ const n = document.createElement('div'); n.className = 'cq-nome'; n.textContent = o.nome; u.el.appendChild(n);   /* plaquinha aos pés: não briga com o HUD */ u.nome = o.nome; }
+    }
     u.face = -1; u.sp.virar(true);
     u.el.style.opacity = 0; u.alpha = 0; u.entrando = .45;
     inimigos.push(u);
@@ -498,7 +517,8 @@ function escCriar(templo, equipe){
     SOM.ataque('monstro:' + e.tipo, 'morte', {intervalo:60}); if (e.chefe) som('pesado');
     const y = yDe(e.z) - e.alt * .5;
     respingo(e.x, y, e.chefe ? '#ffd27a' : '#c9b8ff', e.chefe ? 2.4 : 1.2);
-    const ouro = Math.round((e.chefe ? 400 : 25) * (1 + .15 * templo)); J.ouro += ouro;
+    const ouro = e.ouroV != null ? e.ouroV : Math.round((e.chefe ? 400 : 25) * (1 + .15 * templo)); J.ouro += ouro;
+    if (modo && modo.morreu) modo.morreu(ctx, e);
     for (let i = 0; i < (e.chefe ? 10 : 3); i++){
       const d = fxDom('', e.x + (Math.random() * 60 - 30), y, 'esc-moeda', 700 + i * 30,
         [{transform:'translate(0,0)', opacity:1}, {transform:`translate(${Math.random() * 80 - 40}px,${-60 - Math.random() * 40}px)`, opacity:1, offset:.4}, {transform:`translate(${(J.cam + 120 - e.x)}px,${-y + 40}px) scale(.4)`, opacity:0}]);
@@ -801,6 +821,7 @@ function escCriar(templo, equipe){
     const H = heroi(); $('escHabN').textContent = H.kit.hab.n; $('escHabN').classList.toggle('longo', H.kit.hab.n.length > 13);
   }
   function hudProg(){
+    if (modo){ modo.hud(ctx); return; }
     const n = ondasDef.length;
     $('escProg').innerHTML = ondasDef.map((o, i) => `<i class="${i < J.onda || (i === J.onda && J.fase === 'onda' ? 'x' : '') ? (i < J.onda ? 'ok' : 'agora') : ''}"></i>`).join('') + `<i class="chefe ${J.fase === 'chefe' ? 'agora' : J.fase === 'vitoria' ? 'ok' : ''}">☠</i>`;
   }
@@ -816,6 +837,7 @@ function escCriar(templo, equipe){
     $('escAuto').classList.toggle('on', J.auto);
     const m = Math.floor(J.tempo / 60), sec = Math.floor(J.tempo % 60);
     const rel = `${m}:${String(sec).padStart(2, '0')} · ${J.abates} abates`; if (J.relTxt !== rel){ J.relTxt = rel; $('escRel').textContent = rel; }
+    if (modo && modo.quadro) modo.quadro(ctx);
     if (J.chefe){ const C2 = J.chefe; $('escChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%';
       $('escPostI').style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%';
       const pc = 'esc-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('escPost').className = pc; } }
@@ -824,7 +846,8 @@ function escCriar(templo, equipe){
   /* ---------- IA do modo automático ---------- */
   function decidirAuto(H, ent){
     const u = H.u, k = H.kit;
-    const vivos = inimigos.filter(e => e.vivo && e.entrando <= 0);
+    /* modos com mapa longo: só conta quem está por perto; sem ninguém, segue o objetivo do modo */
+    const vivos = inimigos.filter(e => e.vivo && e.entrando <= 0 && (!modo || Math.abs(e.x - u.x) < 1000));
     const chefe = J.chefe && J.chefe.vivo ? J.chefe : null;
     if (chefe && chefe.estado === 'preparo' && chefe.golpe === 'esmagar' && Math.abs(chefe.alvoX - u.x) < 230 && u.cdEsq <= 0){ ent.esq = true; ent.dir = u.x < chefe.alvoX ? -1 : 1; return; }
     /* AUTO: tenta a esquiva perfeita em parte dos golpes (decide uma vez por golpe) */
@@ -832,7 +855,7 @@ function escCriar(templo, equipe){
       const g = vivos.find(e => e.estado === 'preparo' && !e.autoViu && durPrep(e) - e.t < .26 && acertaria(e, u));
       if (g){ g.autoViu = true; if (Math.random() < .55){ ent.esq = true; ent.dir = u.x < (g.alvoX != null && (g.golpe === 'esmagar' || g.golpe === 'salto') ? g.alvoX : g.x) ? -1 : 1; ent.atk = true; return; } }
     }
-    if (!vivos.length){ if (!J.arena) ent.mx = 1; return; }
+    if (!vivos.length){ if (modo && modo.rumo){ const r = modo.rumo(ctx, u); ent.mx = r.mx || 0; ent.mz = r.mz || 0; } else if (!J.arena) ent.mx = 1; return; }
     const alvo = vivos.sort((a, b) => Math.abs(a.x - u.x) + Math.abs(a.z - u.z) * 300 - Math.abs(b.x - u.x) - Math.abs(b.z - u.z) * 300)[0];
     const dist = escDistancia(k) ? Math.min(380, k.alcance * .62) : k.alcance * .6, lado = alvo.x >= u.x ? 1 : -1;
     const ix = alvo.x - lado * dist;
@@ -865,7 +888,7 @@ function escCriar(templo, equipe){
     ent.mz = (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - (tecla.KeyW || tecla.ArrowUp ? 1 : 0) || toque.mz;
     const manual = ent.mx || ent.mz || ent.atk || ent.hab || ent.esp || ent.esq;
     if (J.auto && !manual) decidirAuto(H, ent);
-    if (ent.troca >= 0) trocar(ent.troca);
+    if (ent.troca >= 0){ const a0 = ativo; trocar(ent.troca); if (ativo !== a0){ apertos.atk = apertos.hab = apertos.esp = apertos.esq = false; return; } }   /* v0.16: quem saiu de campo não termina o golpe (antes quebrava em golpear) */
     if (u.estado === 'dano'){ u.vx *= Math.pow(.02, dt); if (u.t > .3){ u.estado = 'livre'; } }
     else if (u.estado === 'esq'){
       u.vx *= Math.pow(.004, dt);
@@ -903,7 +926,8 @@ function escCriar(templo, equipe){
     u.x += u.vx * dt; u.z = Math.max(0, Math.min(1, u.z + u.vz * dt));
     if (u.estado !== 'livre') u.vx *= Math.pow(.05, dt);
     /* limites: não volta além da câmera; arena trava durante as ondas */
-    const min = J.arena ? J.arena[0] : J.cam + 60, max = J.arena ? J.arena[1] : fimX + 200;
+    const lim = modo && modo.limites ? modo.limites(ctx) : null;
+    const min = lim ? lim[0] : J.arena ? J.arena[0] : J.cam + 60, max = lim ? lim[1] : J.arena ? J.arena[1] : fimX + 200;
     u.x = Math.max(min, Math.min(max, u.x));
     apertos.atk = apertos.hab = apertos.esp = apertos.esq = false;
   }
@@ -930,6 +954,11 @@ function escCriar(templo, equipe){
       e.face = dx >= 0 ? 1 : -1; e.sp.virar(e.face < 0);
       e.cd -= dt;
       if (e.estado === 'andar'){
+        if (e.casa != null && Math.abs(h.x - e.casa) > e.coleira){   /* v0.16: a guarda de um posto não persegue o herói pelo mapa inteiro */
+          const dc = e.casa - e.x;
+          if (Math.abs(dc) > 50){ e.face = Math.sign(dc); e.sp.virar(e.face < 0); e.x += Math.sign(dc) * b.vel * dt; pose(e, b.voa ? 'idle' : 'avanco'); } else pose(e, 'idle');
+          continue;
+        }
         const longe = Math.abs(dx) > b.alcance * .85;
         /* espaçamento entre inimigos */
         let sep = 0; inimigos.forEach(o => { if (o !== e && o.vivo && Math.abs(o.x - e.x) < 70 && Math.abs(o.z - e.z) < .15) sep += (e.x - o.x) >= 0 ? 1 : -1; });
@@ -993,7 +1022,7 @@ function escCriar(templo, equipe){
           }
         }
       } else if (e.estado === 'ataque'){
-        if (e.t > .38){ e.estado = 'andar'; e.cd = b.cd * (.75 + Math.random() * .5); pose(e, 'idle'); }
+        if (e.t > .38){ e.estado = 'andar'; e.cd = b.cd * (.75 + Math.random() * .5) * (e.cdMult || 1); pose(e, 'idle'); }
       }
       e.z = Math.max(0, Math.min(1, e.z));
     }
@@ -1045,8 +1074,9 @@ function escCriar(templo, equipe){
   }
 
   /* ---------- roteiro da subida ---------- */
-  function atualizarFase(){
+  function atualizarFase(dt){
     const h = heroi() && heroi().u; if (!h) return;
+    if (modo){ modo.fase(ctx, dt || 0); return; }
     if (J.fase === 'andando'){
       const o = ondasDef[J.onda];
       if (o && h.x >= o.x - 160){
@@ -1084,11 +1114,12 @@ function escCriar(templo, equipe){
   function cenario(){
     const props = [['escadaria/coluna', 330, .35], ['escadaria/cipreste', 520, .22], ['escadaria/braseiro', 220, .3]];
     for (let x = 300, i = 0; x < fimX + 900; x += 380 + (i * 137) % 260, i++){
-      const [k, alt] = props[i % props.length]; if (!ASSETS_IMG[k]) continue;
+      const [k, alt] = props[i % props.length]; if (!ASSETS_IMG[k] || (modo && modo.livre && !modo.livre(x))) continue;
       const d = document.createElement('div'); d.className = 'esc-prop'; d.style.cssText = `left:${x}px;top:${ESC_CHAO0 + 8}px;height:${alt * (.8 + (i % 3) * .12)}px;background-image:url(${ASSETS_IMG[k]})`;
       if (k.endsWith('braseiro')) d.classList.add('fogo');
       mundo.appendChild(d);
     }
+    if (modo){ if (modo.cenario) modo.cenario(ctx); return; }
     if (ASSETS_IMG['escadaria/templo']){
       const d = document.createElement('div'); d.className = 'esc-templo'; d.style.cssText = `left:${chefeX + 170}px;top:${ESC_CHAO0 + 30}px;background-image:url(${ASSETS_IMG['escadaria/templo']});--tc:${ESC.templos[templo - 1].cor}`;
       mundo.appendChild(d);
@@ -1108,12 +1139,14 @@ function escCriar(templo, equipe){
     herois.forEach((X, i) => { if (i !== ativo && X.vivo) X.hp = Math.min(X.max, X.hp + X.max * .02 * dt); });
     if (J.lentoI > 0){ J.lentoI -= real; if (J.lentoI <= 0) scr.classList.remove('lento'); }
     const dtI = J.lentoI > 0 ? dt * .3 : dt;   /* esquiva perfeita: só os inimigos e os orbes ficam lentos */
-    if (dt > 0){ atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(); }
-    /* câmera */
+    if (dt > 0){ atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(dt); }
+    /* câmera (v0.16: no mapa de ida e volta, a folga acompanha o lado para onde o herói olha) */
     const h = heroi() && heroi().u;
     if (h){
-      let alvo = h.x - vw * .36;
+      if (modo) J.folga = (J.folga == null ? .36 : J.folga) + ((h.face > 0 ? .36 : .64) - (J.folga == null ? .36 : J.folga)) * Math.min(1, real * 1.6);
+      let alvo = h.x - vw * (modo ? J.folga : .36);
       if (J.arena) alvo = Math.max(J.arena[0] - 40, Math.min(J.arena[1] + 60 - vw, alvo));
+      if (modo) alvo = Math.min(fimX + 120 - vw, alvo);
       J.cam += (Math.max(0, alvo) - J.cam) * Math.min(1, real * 6);
     }
     J.tremor *= Math.pow(.02, real);
@@ -1143,9 +1176,27 @@ function escCriar(templo, equipe){
   }
 
   /* ---------- fim ---------- */
-  function fimDeJogo(venceu){
+  function xpEquipe(venceu, base){
+    const xpLin = [];
+    herois.forEach(H => {
+      const o = S.owned[H.cid]; if (!o) return;
+      const xp = Math.round((venceu ? 60 : 20) + base); o.xp = (o.xp || 0) + xp; const antes = o.lvl;
+      while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; }
+      xpLin.push(`${C(H.cid).n} +${xp} XP${o.lvl > antes ? ` · <b class="lvup">Nv ${antes} → ${o.lvl}</b>` : ''}`);
+    });
+    return xpLin;
+  }
+  function fimDeJogo(venceu, motivo){
     if (J.acabou) return; J.acabou = true;
     cancelAnimationFrame(J.raf); J.raf = requestAnimationFrame(function parado(t){ J.raf = requestAnimationFrame(parado); });
+    if (modo){   /* o modo calcula recompensas e monta o resultado; XP dos heróis igual à Escadaria */
+      const xpLin = xpEquipe(venceu, 18 * templo);
+      if (J.abates){ addDaily('percurso'); gainXp(Math.round(J.abates + (venceu ? 30 : 0))); }
+      $('escRes').innerHTML = modo.resultado(ctx, venceu, xpLin, motivo);
+      save(); renderHud(); som(venceu ? 'vitoria' : 'derrota');
+      $('escRes').classList.add('on');
+      return;
+    }
     const E = S.escadaria, primeira = venceu && templo > E.max;
     const est = venceu ? 1 + (J.quedas === 0 ? 1 : 0) + (J.tempo < 150 ? 1 : 0) : 0;
     const linhas = [];
@@ -1162,13 +1213,7 @@ function escCriar(templo, equipe){
       E.max = Math.max(E.max, templo); E.estrelas[templo] = Math.max(E.estrelas[templo] || 0, est);
     }
     /* XP para os deuses já obtidos que participaram */
-    const xpLin = [];
-    herois.forEach(H => {
-      const o = S.owned[H.cid]; if (!o) return;
-      const xp = Math.round((venceu ? 60 : 20) + 18 * templo); o.xp = (o.xp || 0) + xp; const antes = o.lvl;
-      while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; }
-      xpLin.push(`${C(H.cid).n} +${xp} XP${o.lvl > antes ? ` · <b class="lvup">Nv ${antes} → ${o.lvl}</b>` : ''}`);
-    });
+    const xpLin = xpEquipe(venceu, 18 * templo);
     if (J.abates) { addDaily('percurso'); gainXp(Math.round(J.abates * 2 + (venceu ? 20 : 0))); }
     save(); renderHud();
     som(venceu ? 'vitoria' : 'derrota');
@@ -1185,20 +1230,23 @@ function escCriar(templo, equipe){
   }
 
   /* ---------- início ---------- */
+  /* contexto entregue aos ganchos do modo (só o necessário do combate) */
+  ctx = {J, scr, mundo, inimigos, herois, heroi, criarInimigo, aviso, chao, respingo, clarao, tremer, numero, fxDom, yDe, hudTime, hudProg, curaFx, fim:fimDeJogo,
+    get vw(){ return vw; }, get ativo(){ return ativo; }};
+  if (modo && modo.iniciar) modo.iniciar(ctx);
   cenario();
-  entrarHeroi(0, 220, .55, false);
+  entrarHeroi(0, modo ? modo.inicioX : 220, .55, false);
   hudProg(); hudTime();
-  aviso(`<small>Escadaria do Olimpo · Templo ${templo}</small>Templo de ${ESC.templos[templo - 1].n}`, 1800, 'inicio');
-  $('escSiga').classList.add('on');
+  if (!modo){ aviso(`<small>Escadaria do Olimpo · Templo ${templo}</small>Templo de ${ESC.templos[templo - 1].n}`, 1800, 'inicio'); $('escSiga').classList.add('on'); }
   J.raf = requestAnimationFrame(quadro);
   J.api = {
-    templo,
+    templo, modo:modo ? modo.id : null,
     trocar,
     alternarAuto(){ J.auto = !J.auto; S.settings.escAuto = J.auto; save(); },
     pausar(v){ J.pausado = v; },
     get acabou(){ return J.acabou; },
     estado:() => ({fase:J.fase, onda:J.onda, inimigos:inimigos.filter(e => e.vivo).length, heroi:heroi().cid, hp:heroi().hp, chefe:!!J.chefe, tempo:J.tempo, x:heroi().u && heroi().u.x}),
-    _j:J, _herois:herois, _inimigos:inimigos, _passo:dt => { if (J.lentoI > 0){ J.lentoI -= dt; if (J.lentoI <= 0) scr.classList.remove('lento'); } const dtI = J.lentoI > 0 ? dt * .3 : dt; atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(); },
+    _j:J, _herois:herois, _inimigos:inimigos, _passo:dt => { if (J.lentoI > 0){ J.lentoI -= dt; if (J.lentoI <= 0) scr.classList.remove('lento'); } const dtI = J.lentoI > 0 ? dt * .3 : dt; if (modo) J.tempo += dt; atualizarHeroi(dt); atualizarInimigos(dtI); atualizarProjeteis(dt); atualizarOrbes(dtI); atualizarFase(dt); },
     _esquivar:dir => esquivar(heroi(), dir),
     _causar:(e, m, o) => causar(e, m, o),   /* testes: lógica sem esperar o quadro */
     _criar:(tipo, x, z, chefe, elite) => { const e = criarInimigo(tipo, x, z, chefe, elite); if (chefe) J.chefe = e; e.entrando = 0; e.alpha = 1; return e; }, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
