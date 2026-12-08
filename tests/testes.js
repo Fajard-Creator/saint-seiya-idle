@@ -1219,6 +1219,9 @@
       const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
       const arenas = J.seg.filter(s => s.t === 'arena');
       eq(J.portoes.length, arenas.length - 1, 'portões de saída (o templo final não tem)'); eq(J.porticos.length, arenas.length * 2 - 1, 'pórticos');
+      /* v0.18.2: muros de cantaria (fiadas de blocos), não mais um bloco liso por lado */
+      const vm = J.malhaPortoes.geometry.attributes.position.count;
+      ok(vm > J.portoes.length * 2 * 15 * 36, 'muros sem cantaria (' + vm + ' vértices)');
       const a = arenas[0], pt = a.portao; ok(pt && pt.k === 0, 'portão já aberto');
       J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
       /* J.cine segura o roteiro (a arena não fecha): só o portão barra o Hades */
@@ -1238,6 +1241,10 @@
       ok(e.m3 && e.m3.grp && !e.sp.visible, 'esqueleto sem corpo 3D');
       for (let i = 0; i < 5; i++) a3dPasso(J, 1 / 30);
       const sc = e.m3.grp.scale; ok(isFinite(sc.x) && Math.abs(sc.y - e.b.alt / e.m3.alt) < .2, 'escala do corpo 3D errada');
+      /* v0.18.2: o manto do sacerdote ondula; o esqueleto não tem pano */
+      eq(e.m3.m1.material.userData.U.uPano.value, 0, 'esqueleto com pano');
+      if (MODELOS_MONSTROS.sacerdote){ const sa = a3dCriarInimigo(J, 'sacerdote', 1.5, J.h.z + 5); sa.entra = 0; a3dPasso(J, 1 / 30);
+        ok(sa.m3 && sa.m3.m1.material.userData.U.uPano.value > 0, 'o manto do sacerdote não ondula'); sa.vivo = false; sa.estado = 'morto'; sa.t = 2; }
       e.vivo = false; e.estado = 'morto'; e.t = 2; a3dPasso(J, 1 / 30); ok(!e.m3 && !J.inimigos.includes(e), 'corpo 3D não saiu da cena');
     } finally { sairAscensao3D(true); fresh(); }
   });

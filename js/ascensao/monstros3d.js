@@ -9,7 +9,9 @@
    - Tudo o que o cartão fazia continua: passo, respiração, preparação, bote, reação, atordoado, rugido, queda e cinzas.
    - Sem o modelo de um tipo (ou sem WebGL suficiente), o jogo usa o cartão pintado de antes.
    ========================================================= */
-const A3D_M3 = {balanco:.07, vira:12, tita:.6};   /* balanço do corpo (rad), rapidez da virada e luz própria do titã — ajuste visual */
+const A3D_M3 = {balanco:.07, vira:12, tita:.6,   /* balanço do corpo (rad), rapidez da virada e luz própria do titã — ajuste visual */
+  pano:{sacerdote:1, minotauro:.55},             /* v0.18.2: quanto o pano de baixo (manto, saia) ondula, por tipo */
+  resp:.025};                                    /* v0.18.2: respiração (o peito abre 2,5%) */
 const m3Modelo = nome => typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS[nome] || null;
 const m3NomeDe = img => img ? String(img).split('/').pop() : '';
 function m3Geometria(J, nome){
@@ -25,14 +27,15 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}};
+  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     /* passo: a parte de baixo de cada lado da figura (pernas/patas) levanta e avança alternada, no ritmo do passo;
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
-    sh.vertexShader = 'uniform vec3 bMin, bMax; uniform float uPasso, uAnda, uVoo, uBate;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
+    sh.vertexShader = 'uniform vec3 bMin, bMax; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
@@ -41,7 +44,12 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.z += f * uAnda * 0.05 * hT * pe;
   float fora = max(0.0, abs(sN.x - 0.5) - 0.16), asa = smoothstep(0.3, 0.55, sN.y);
   transformed.y += sin(uBate) * uVoo * 0.55 * hT * fora * asa;
-  transformed.z -= cos(uBate) * uVoo * 0.3 * hT * fora * asa;`);
+  transformed.z -= cos(uBate) * uVoo * 0.3 * hT * fora * asa;
+  float pano = smoothstep(0.04, 0.14, sN.y) * (1.0 - smoothstep(0.22, 0.55, sN.y)) * uPano * (1.0 + 1.2 * uAnda);
+  transformed.x += sin(uT * 3.1 + sN.y * 9.0 + sN.x * 4.0) * 0.018 * hT * pano;
+  transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
+  float peito = smoothstep(0.45, 0.62, sN.y) * (1.0 - smoothstep(0.78, 0.92, sN.y));
+  transformed.xz += (position.xz - 0.5 * (bMin.xz + bMax.xz)) * peito * uResp * sin(uT * 2.2);`);
     sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
   vec4 c = texture2D(tArte, vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y)));
@@ -65,7 +73,7 @@ function a3dCorpo3D(J, e){
   const m2 = g2 && im2 && e.t2 ? corpo(g2, e.t2, im2) : null; if (m2) m2.visible = false;
   J.cena.add(grp);
   e.sp.visible = false;
-  return {grp, m1, m2, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null};
+  return {grp, m1, m2, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null, pano:A3D_M3.pano[nome] || 0};
 }
 /* aplica no corpo 3D o que a3dVisualInimigo calculou para o cartão (posição, inclinação, escala, opacidade e cor) */
 function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
@@ -85,6 +93,8 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.anda;
     u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + e.x * 3;
+    u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
+    u.uResp.value = e.estado === 'morto' ? 0 : A3D_M3.resp;
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; } }
 }
 function a3dCorpo3DRemover(J, e){

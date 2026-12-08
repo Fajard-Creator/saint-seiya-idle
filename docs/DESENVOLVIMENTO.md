@@ -771,3 +771,25 @@ Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratui
 - **Testes:**
   - teste novo dos adereços: confere que as malhas têm altura, que há 4 chamas e 4 luzes por arena, que não sobrou cartão de coluna nem de braseiro e que o fogo tremula;
   - o teste de derrota e vitória confere a troca para a pose pintada.
+
+- **Titã acorrentado em 3D (`a3dTita3D` em `js/ascensao/monstros3d.js`, `js/ascensao/cenario3d.js`):**
+  - a forma vem da própria pintura do titã (`tools/gerar-monstros3d.ps1 -Local -Nomes tita -Pasta escadaria`, 14 mil triângulos);
+  - fica onde estava o cartão, com o mesmo centro, a mesma altura da figura pintada e a mesma direção; a frente do corpo fica no plano da pintura e o volume vai para trás;
+  - luz própria (`uAuto`, `A3D_M3.tita = .6`): sem ela, o lado na sombra ficava escuro e a pintura não lia de longe;
+  - os pulsos acorrentados e o brilho do olho são presos na superfície 3D por raio, e o desfazer na névoa continua.
+- **Corrida pintada (pose `avanco`):** Aurelios, Chloris, Damon, Erebos e Eudora. Âncora do pé ajustada à mão em Damon e Erebos. Os outros 11 aguardam o limite de uso do Astra renovar.
+- **Partes finas no remalhamento (`PISO` em `tools/remalhar-voxel.py`):** a pose de ataque do sacerdote saía partida, com o tronco e a perna de trás faltando. A causa não era a IA, cuja malha estava inteira, e sim a suavização: uma parte com 1 voxel de espessura (manto, véu, membrana de asa) cai para cerca de 0,38 na gaussiana, abaixo do limiar de 0,5, e some. Agora todo voxel ocupado tem um piso de 0,52; nas partes grossas isso não muda nada. Medindo a silhueta de frente, o piso recupera 95% no sacerdote atacando, 60% no sacerdote parado, 34% e 64% na harpia (asas), cerca de 10% no autômato e no Minotauro e 6% na Quimera atacando. Essas formas foram refeitas a partir das malhas que o ComfyUI já tinha gerado, sem gerar de novo; as outras mudam menos de 3% e ficaram como estavam.
+- **`-Semente` no gerador local:** outra semente quando uma forma sai com partes faltando de verdade.
+
+## 25. v0.18.2: muros de cantaria e pano que ondula nos monstros 3D
+
+- **Muros dos portões de saída (`js/ascensao/portoes3d.js`):** eram um bloco bege liso de cada lado. Agora são de cantaria:
+  - 5 fiadas desencontradas de blocos, com juntas de argamassa (o miolo escuro aparece entre os blocos);
+  - cada bloco num tom e numa saliência um pouco diferentes. O ruído é fixo (`a3dHash2`), então o muro sai igual em toda partida;
+  - rodapé embaixo e cornija em três degraus em cima (filete, corona e capa);
+  - continua tudo numa malha só para todos os portões; a colisão não mudou;
+  - ajustes em `A3D_PORTAO`: `argamassa`, `fiadas` e `junta`.
+- **Pano que ondula (`js/ascensao/monstros3d.js`):** a faixa entre a canela e a cintura dos monstros 3D com manto ou saia ondula como tecido, mais forte quando andam. Os pés ficam parados, para não escorregar no chão. Por tipo, em `A3D_M3.pano`: sacerdote 1, Minotauro 0,55. Morto, o pano para.
+- **Respiração dos monstros 3D:** o peito de todos os monstros 3D abre e fecha 2,5% (`A3D_M3.resp`), cada um numa fase (pela posição), para o corpo não parecer estátua quando parado. Morto, para.
+- **Testes:** o teste dos portões confere que os muros têm cantaria (número de vértices da malha), e o dos monstros 3D confere que o manto do sacerdote ondula e o esqueleto não.
+

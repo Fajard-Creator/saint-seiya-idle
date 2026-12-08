@@ -9,7 +9,10 @@
    - Colunas e muros barram o Hades (círculos e limite simples, sem física).
    Pedra numa malha só (uma chamada de desenho para todos os portões); cada folha de bronze é uma malha que gira.
    ========================================================= */
-const A3D_PORTAO = {vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2};
+const A3D_PORTAO = {vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2,
+  argamassa:0x7a6e5c, fiadas:5, junta:.05};   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
+/* ruído fixo em [0, 1) — mesmo resultado a cada partida (sem Math.random) */
+const a3dHash2 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function a3dPortoes(J, T){
   const P = A3D_PORTAO, pecas = [], mt = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
   const cor = c => new T.Color(c);
@@ -49,6 +52,12 @@ function a3dPortoes(J, T){
     m.position.y = y0; m.castShadow = true; m.receiveShadow = true; J.cena.add(m);
     J.porticos.push({m, y:y0, z});
   };
+  /* v0.18.2: almofada da porta com BISEL (as bordas inclinadas pegam a luz como bronze trabalhado); uma forma por tamanho */
+  const almofadas = {}, almofada = (w, h) => almofadas[w + 'x' + h] || (almofadas[w + 'x' + h] = (() => {
+    const b = .07, s = new T.Shape(), x = w / 2 - b, y = h / 2 - b;
+    s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y); s.lineTo(-x, y); s.lineTo(-x, -y);
+    const g = new T.ExtrudeGeometry(s, {depth:.16, bevelEnabled:true, bevelThickness:.06, bevelSize:b, bevelSegments:2, curveSegments:1});
+    g.translate(0, 0, -.08); return g; })());
   /* folha de bronze: dobradiça em x = 0, a folha vai para -x (dir = 1) ou +x (dir = -1) */
   const folha = dir => {
     const fp = [], L = P.vao, A = 6.95, cx = -dir * L / 2, esc = {y0:0, y1:1.4, forca:.3};
@@ -57,7 +66,7 @@ function a3dPortoes(J, T){
     peca(fp, caixa, -dir * .12, A / 2, 0, P.bronzeClaro, {sx:.24, sy:A, sz:.32}); peca(fp, caixa, -dir * (L - .1), A / 2, 0, P.bronzeClaro, {sx:.2, sy:A, sz:.32});
     [2.35, 4.6].forEach(y => peca(fp, caixa, cx, y, 0, P.bronzeClaro, {sx:L, sy:.16, sz:.3}));
     [[1.2, 1.7], [3.48, 1.85], [5.76, 1.95]].forEach(([y, h]) => {
-      peca(fp, caixa, cx, y, 0, 0x5e4226, {sx:L - .62, sy:h - .5, sz:.28});                                     /* almofada */
+      peca(fp, almofada(L - .62, h - .5), cx, y, 0, 0x5e4226);                                                  /* almofada */
       peca(fp, disco, cx, y, 0, P.ouro, {rx:Math.PI / 2, sx:.26, sy:.36, sz:.26});                              /* cravo central */
       for (const k of [-1, 1]) for (const j of [-1, 1]) peca(fp, disco, cx + k * (L / 2 - .5), y + j * (h / 2 - .35), 0, P.ouro, {rx:Math.PI / 2, sx:.07, sy:.34, sz:.07});
     });
@@ -73,11 +82,27 @@ function a3dPortoes(J, T){
     portico(s.y, s.z0, true);
     if (s.onda && s.onda.chefe) continue;
     const z = s.z1; portico(s.y, z, false);
-    /* muros dos lados da saída, com capa de pedra */
+    /* muros dos lados da saída (v0.18.2): CANTARIA — fiadas desencontradas de blocos com juntas de argamassa, cada
+       bloco num tom e numa saliência um pouco diferentes (ruído fixo: igual em toda partida), sobre um rodapé e com
+       cornija em degraus. Antes era um bloco liso. */
     for (const lado of [-1, 1]){
-      const x0 = P.colX + .62, x1 = s.meia + .3, w = x1 - x0;
-      peca(pecas, caixa, lado * (x0 + w / 2), s.y + 1.6, z, P.corPedra, {sx:w, sy:3.2, sz:.7, escurece:{y0:s.y, y1:s.y + 1.6, forca:.45}});
-      peca(pecas, caixa, lado * (x0 + w / 2), s.y + 3.3, z, P.corFriso, {sx:w + .1, sy:.2, sz:.86});
+      const x0 = P.colX + .62, x1 = s.meia + .3, w = x1 - x0, xm = lado * (x0 + w / 2), esc = {y0:s.y, y1:s.y + 1.6, forca:.45};
+      peca(pecas, caixa, xm, s.y + 1.7, z, P.argamassa, {sx:w - .04, sy:2.7, sz:.6});                                   /* miolo: aparece nas juntas */
+      peca(pecas, caixa, xm, s.y + .19, z, P.corFriso, {sx:w + .08, sy:.38, sz:.9, escurece:esc});                      /* rodapé */
+      const hf = (3.02 - .38) / P.fiadas;
+      for (let f = 0; f < P.fiadas; f++){
+        const yc = s.y + .38 + (f + .5) * hf;
+        for (let xa = 0, b = 0; xa < w - .01; b++){
+          let len = b === 0 && f % 2 ? .62 : 1.05 + .45 * a3dHash2(f + lado * 7, b + z);
+          if (w - xa - len < .4) len = w - xa;                                                                         /* sem lasca no fim */
+          const k = .88 + .16 * a3dHash2(b * 3.1 + z, f * 5.7 + lado), c = new T.Color(P.corPedra).multiplyScalar(k);
+          peca(pecas, caixa, lado * (x0 + xa + len / 2), yc, z, c, {sx:len - P.junta, sy:hf - P.junta, sz:.7 + .05 * a3dHash2(b + lado, f * 2.3 + z), escurece:esc});
+          xa += len;
+        }
+      }
+      peca(pecas, caixa, xm, s.y + 3.07, z, P.corFriso, {sx:w + .04, sy:.1, sz:.8});                                    /* cornija: filete */
+      peca(pecas, caixa, xm, s.y + 3.21, z, P.corPedra, {sx:w + .12, sy:.18, sz:.94});                                  /*          corona */
+      peca(pecas, caixa, xm, s.y + 3.34, z, P.corFriso, {sx:w + .06, sy:.08, sz:.84});                                  /*          capa */
     }
     const grp = new T.Group(); grp.position.set(0, s.y, z);
     const fE = folha(1), fD = folha(-1); fE.position.x = P.vao; fD.position.x = -P.vao; grp.add(fE, fD);
@@ -91,7 +116,7 @@ function a3dPortoes(J, T){
   }
   const malha = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));   /* muros */
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
-  [fuste, caixa, cil, tri, disco, argola, equino].forEach(g => g.dispose());
+  [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
 }
 /* por quadro: selo pulsa (mais forte com a arena fechada); vencido o patamar, as folhas abrem */
 function a3dPortoesPasso(J, dt){

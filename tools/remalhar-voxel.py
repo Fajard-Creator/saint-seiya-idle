@@ -3,7 +3,9 @@ O "surface net" do ComfyUI liga quatro células vizinhas sempre que existem, mes
 malha cheia de "barbatanas" internas (arestas com 3+ faces) que o simplificador não consegue reduzir. Por isso o
 gerador local pede a malha "basic" (os cubinhos de voxel, sempre fechada) e este módulo:
   1. reconstrói a grade de ocupação pela paridade das faces (exata);
-  2. suaviza a grade (gaussiana) para sumir a escada dos cubinhos;
+  2. suaviza a grade (gaussiana) para sumir a escada dos cubinhos. Todo voxel ocupado fica com um piso um pouco acima
+     do limiar: sem ele, partes de 1 voxel de espessura (mantos, véus, asas finas) caem abaixo de 0,5 e somem (o
+     sacerdote atacando perdia o manto e a perna de trás). Nas partes grossas o piso não muda nada;
   3. gera a superfície com um surface net correto (só onde o sinal muda ao longo de cada aresta da grade);
   4. tira as ilhas pequenas que a IA deixa em volta (fica a maior e as com >= 2% dela).
 Só usa numpy e scipy (já vêm no Python do ComfyUI). Também roda sozinho:
@@ -128,9 +130,13 @@ def sem_ilhas(V, Fc, minimo=.02):
     return V[usados], mapa[Fc], int(nc), int(fica.sum())
 
 
-def remalhar(P, I, sigma=1.0):
+PISO = .52
+
+
+def remalhar(P, I, sigma=1.0, piso=PISO):
     B, o, passo = ocupacao(P, I)
-    F = ndimage.gaussian_filter(np.pad(B, PAD).astype(np.float32), sigma)
+    Bp = np.pad(B, PAD)
+    F = np.maximum(ndimage.gaussian_filter(Bp.astype(np.float32), sigma), Bp * np.float32(piso))
     V, Fc = surface_net(F)
     V, Fc, nc, ficou = sem_ilhas(V, Fc)
     V = (V - PAD + .5) * passo + o                     # volta para o mesmo espaço da malha do ComfyUI
