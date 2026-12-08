@@ -88,5 +88,14 @@
   "esp-hercules": ["massive club smash on the ground, huge earth shattering impact, rocks crumbling", 3, 1.8],
   "esp-panaceia": ["magical healing potion spell, glass vial clink, bubbling liquid and bright shimmer", 3, 1.8],
 
+
+  "inv-carga":   ["magical energy charging up, rising whoosh with a deep hum and growing sparkles", 3, 2.2],
+  "inv-raio":    ["massive beam of light striking down from the sky, powerful impact boom with a shimmering tail", 3, 2.2],
+  "inv-sobe":    ["magical shimmering rising swell, crystalline sparkles getting brighter", 2, 1.4],
+  "inv-ouro":    ["sharp thunder crack with a bright golden magical shimmer and a deep boom", 3, 2.2],
+  "inv-mitico":  ["huge celestial explosion, bright shimmering sparkles, deep resonant boom and a long airy tail", 4, 2.8],
+  "inv-carta":   ["single playing card flipped quickly, short paper swish", 1, 0.35],
+  "inv-revela":  ["bright magical reveal, sparkle burst with a soft clear chime", 2, 1.3],
+
   "morte-queda":      ["body falling on a stone floor with armor, heavy thud", 2, 0.8]
 }

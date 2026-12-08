@@ -1,0 +1,172 @@
+/* =========================================================
+   ORÁCULO ÉPICO (v0.22): partículas em canvas, círculo de runas e efeitos da tela dos banners e da cena da
+   invocação. Inspiração de GÊNERO (banners de gacha vivos, presságio de raridade); desenho, runas e efeitos
+   são do KLEOS. Só aparência: invocar() continua decidindo taxas, garantias e resultados.
+   ========================================================= */
+const OFX = {
+  /* partículas ambientes do banner (celular: menos) e limites da cena */
+  ambiente:{desk:46, cel:28},
+  maxParticulas:520,
+  ritmo:1,   /* só para conferência: < 1 deixa as partículas em câmera lenta */
+};
+let ofxGeracao = 0;
+addEventListener('resize', () => { ofxGeracao++; }, {passive:true});
+const ofxCel = () => Math.min(innerWidth, innerHeight) < 560;
+
+/* brilho redondo pré-desenhado, um por cor (desenhar imagem é bem mais barato que gradiente por partícula) */
+const ofxSprites = {};
+function ofxSprite(cor){
+  if (ofxSprites[cor]) return ofxSprites[cor];
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, '#ffffff'); r.addColorStop(.18, cor); r.addColorStop(.45, cor + '55'); r.addColorStop(1, cor + '00');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return ofxSprites[cor] = c;
+}
+/* cor em #rrggbb (as partículas usam o sufixo de transparência) */
+function ofxHex(c){
+  c = String(c || '#e6b84f').trim();
+  if (/^#[0-9a-f]{6}$/i.test(c)) return c.toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + c.slice(1).split('').map(x => x + x).join('').toLowerCase();
+  return '#e6b84f';
+}
+
+/* ---------- motor: um canvas, várias partículas, laço só enquanto há o que desenhar ---------- */
+function ofxMotor(cv){
+  if (cv._ofx) return cv._ofx;
+  const ctx = cv.getContext('2d'), P = [];
+  const M = cv._ofx = {cv, ctx, P, w:0, h:0, raf:0, ult:0, amb:null, parado:false};
+  M.medir = () => {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (!r.width || !r.height) return false;
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); M.w = r.width; M.h = r.height; return true;
+  };
+  M.add = p => { if (P.length < OFX.maxParticulas) P.push(Object.assign({t:0, vida:1, x:0, y:0, vx:0, vy:0, g:0, arr:0, tam:4, cor:'#ffffff', a:1}, p)); M.ligar(); };
+  M.ligar = () => { if (!M.raf && !M.parado) { M.ult = performance.now(); M.raf = requestAnimationFrame(M.passo); } };
+  M.parar = () => { M.parado = true; cancelAnimationFrame(M.raf); M.raf = 0; P.length = 0; M.amb = null; };
+  M.passo = agora => {
+    M.raf = 0;
+    if (!cv.isConnected){ M.parar(); return; }
+    const dt = Math.max(0, Math.min(.05, (agora - M.ult) / 1000)) * OFX.ritmo; M.ult = agora;   /* o carimbo do quadro pode vir antes de ligar(): nunca negativo */
+    if (document.hidden){ M.raf = requestAnimationFrame(M.passo); return; }
+    if (M.ger !== ofxGeracao){ M.ger = ofxGeracao; M.w = 0; }   /* a janela mudou de tamanho: mede de novo */
+    if (!M.w && !M.medir()){ M.raf = requestAnimationFrame(M.passo); return; }
+    if (M.amb) M.amb(dt);
+    ctx.clearRect(0, 0, M.w, M.h); ctx.globalCompositeOperation = 'lighter';
+    for (let i = P.length - 1; i >= 0; i--){
+      const p = P[i]; p.t += dt;
+      if (p.t >= p.vida){ P.splice(i, 1); continue; }
+      const k = p.t / p.vida;
+      if (p.tipo === 'anel'){   /* onda de choque no chão (elipse) */
+        const r = p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3));
+        ctx.globalAlpha = p.a * (1 - k); ctx.strokeStyle = p.cor; ctx.lineWidth = Math.max(.5, p.lw * (1 - k));
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * p.achata, 0, 0, Math.PI * 2); ctx.stroke(); continue;
+      }
+      if (p.tipo === 'vortice'){   /* espiral para o centro */
+        p.ang += p.giro * dt * (1 + 2 * k); p.r *= Math.pow(p.puxa, dt * 60);
+        const x = p.cx + Math.cos(p.ang) * p.r, y = p.cy + Math.sin(p.ang) * p.r * p.achata;
+        p.vx = x - p.x; p.vy = y - p.y; p.x = x; p.y = y;
+        if (p.r < 6){ P.splice(i, 1); continue; }
+      } else {
+        p.vx *= Math.pow(p.arr, dt * 60); p.vy = p.vy * Math.pow(p.arr, dt * 60) + p.g * dt;
+        p.x += p.vx * dt + (p.balanco ? Math.sin(p.t * p.balanco + p.fase) * 12 * dt : 0); p.y += p.vy * dt;
+      }
+      const vis = p.a * (p.pisca ? .55 + .45 * Math.sin(p.t * p.pisca + p.fase) : 1) * (k < .12 ? k / .12 : 1 - Math.max(0, (k - .55) / .45));
+      if (vis <= .004) continue;
+      ctx.globalAlpha = Math.min(1, vis);
+      if (p.risco){   /* faísca/linha de velocidade: rastro atrás do movimento (no vórtice, vx/vy já são o passo do quadro) */
+        const L = Math.hypot(p.vx, p.vy) || 1, vort = p.tipo === 'vortice';
+        const ex = vort ? p.vx * 3 : p.vx / L * p.risco, ey = vort ? p.vy * 3 : p.vy / L * p.risco;
+        ctx.strokeStyle = p.cor; ctx.lineWidth = p.tam * .45;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - ex, p.y - ey); ctx.stroke();
+      }
+      const s = p.tam * 4; ctx.drawImage(ofxSprite(p.cor), p.x - s / 2, p.y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (P.length || M.amb) M.raf = requestAnimationFrame(M.passo);
+  };
+  M.ger = ofxGeracao;
+  return M;
+}
+
+/* ---------- efeitos prontos ---------- */
+/* brasas/almas subindo devagar, em camadas (as pequenas parecem longe) */
+function ofxAmbiente(M, cor, n){
+  const c = ofxHex(cor); let acum = 0;
+  const criar = (y0) => { const z = Math.random();
+    M.add({x:Math.random() * M.w, y:y0 != null ? y0 : M.h + 8, vy:-(10 + 26 * z), vx:(Math.random() - .5) * 6, tam:1 + 3.2 * z, cor:Math.random() < .18 ? '#fff4d8' : c,
+      vida:5 + 5 * Math.random(), a:.35 + .5 * z, pisca:2 + 4 * Math.random(), fase:Math.random() * 6, balanco:.6 + Math.random(), arr:1}); };
+  M.medir(); for (let i = 0; i < n * .6; i++) criar(Math.random() * M.h);   /* já começa com algumas no ar */
+  M.amb = dt => { acum += dt * n / 7; while (acum >= 1){ acum--; criar(); } };
+  M.ligar();
+}
+/* explosão de faíscas a partir de um ponto */
+function ofxFaiscas(M, x, y, cor, n = 40, o = {}){
+  const c = ofxHex(cor), v0 = o.vel || 380;
+  for (let i = 0; i < n; i++){
+    const a = o.cone != null ? o.dir + (Math.random() - .5) * o.cone : Math.random() * Math.PI * 2, v = v0 * (.35 + .9 * Math.random());
+    M.add({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v * (o.achata || 1), g:o.g != null ? o.g : 420, arr:.93, tam:1.2 + 2.4 * Math.random(),
+      cor:Math.random() < .3 ? '#ffffff' : c, vida:.45 + .8 * Math.random(), risco:6 + 10 * Math.random()});
+  }
+}
+/* onda de choque no chão */
+function ofxAnel(M, x, y, cor, raio, o = {}){
+  M.add({tipo:'anel', x, y, r0:o.r0 || 6, r1:raio, achata:o.achata || .32, lw:o.lw || 5, cor:ofxHex(cor), vida:o.vida || .9, a:o.a || .95});
+}
+/* partículas sugadas em espiral para o centro do círculo */
+function ofxVortice(M, cx, cy, cor, n, raio, achata = .34){
+  const c = ofxHex(cor);
+  for (let i = 0; i < n; i++) M.add({tipo:'vortice', cx, cy, r:raio * (.55 + .6 * Math.random()), ang:Math.random() * Math.PI * 2, giro:1.6 + 1.4 * Math.random(), puxa:.975 - .012 * Math.random(),
+    achata, tam:1 + 2.2 * Math.random(), cor:Math.random() < .25 ? '#ffffff' : c, vida:2.2, a:.9, risco:1});
+}
+/* linhas de velocidade (entrada de um raro): riscos longos e rápidos atravessando a tela */
+function ofxVelocidade(M, cor, n = 26, dir = -1){
+  const c = ofxHex(cor);
+  for (let i = 0; i < n; i++){ const y = M.h * (.08 + .84 * Math.random()), v = (1400 + 1400 * Math.random()) * dir;
+    M.add({x:dir < 0 ? M.w + 60 + Math.random() * M.w * .6 : -60 - Math.random() * M.w * .6, y, vx:v, vy:0, arr:1, tam:.9 + 1.4 * Math.random(), cor:Math.random() < .5 ? '#ffffff' : c, vida:.9 + .5 * Math.random(), a:.55, risco:90 + 140 * Math.random()}); }
+}
+/* chuva de brilhos (Mítico): estrelas caindo devagar, em várias cores */
+function ofxChuva(M, cores, n = 60){
+  for (let i = 0; i < n; i++) M.add({x:Math.random() * M.w, y:-20 - Math.random() * M.h * .5, vx:(Math.random() - .5) * 30, vy:40 + 90 * Math.random(), g:12, arr:1,
+    tam:1.2 + 2.6 * Math.random(), cor:ofxHex(cores[i % cores.length]), vida:3 + 2.5 * Math.random(), a:.85, pisca:5 + 6 * Math.random(), fase:Math.random() * 6, balanco:1.2});
+}
+
+/* ---------- círculo de runas (SVG) — palavras gregas: glória, oráculo, heróis, imortais, destino ---------- */
+let ofxRunaN = 0;
+function ofxRunasSVG(){
+  const id = 'ofxRun' + (++ofxRunaN), txt = 'ΚΛΕΟΣ · ΜΑΝΤΕΙΟΝ · ΗΡΩΕΣ · ΑΘΑΝΑΤΟΙ · ΜΟΙΡΑ · ';
+  const pt = (r, a) => `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
+  const tri = o => [0, 1, 2].map(i => pt(64, o + i * 2 * Math.PI / 3)).join(' ');
+  const marcas = Array.from({length:24}, (_, i) => { const a = i * Math.PI / 12; return `<line x1="${pt(86, a).split(',')[0]}" y1="${pt(86, a).split(',')[1]}" x2="${pt(i % 2 ? 90 : 95, a).split(',')[0]}" y2="${pt(i % 2 ? 90 : 95, a).split(',')[1]}"/>`; }).join('');
+  return `<svg class="ofx-runas" viewBox="-100 -100 200 200" aria-hidden="true"><defs><path id="${id}" d="M -76 0 A 76 76 0 1 1 76 0 A 76 76 0 1 1 -76 0"/></defs>
+    <g class="ru-giro"><circle r="97" class="ru-a"/><circle r="84" class="ru-b"/>${marcas}
+      <text class="ru-t"><textPath href="#${id}">${txt}${txt}</textPath></text></g>
+    <g class="ru-giro2"><circle r="66" class="ru-c"/><polygon points="${tri(-Math.PI / 2)}"/><polygon points="${tri(Math.PI / 2)}"/><circle r="30" class="ru-d"/><circle r="12" class="ru-e"/></g></svg>`;
+}
+
+/* ---------- tela dos banners: liga partículas, runas e o "pulso" do herói ---------- */
+function ofxBanner(palco){
+  const cv = palco && palco.querySelector('canvas.or-fx'); if (!cv) return null;
+  const M = ofxMotor(cv);
+  if (typeof orvAnimar === 'function' && !orvAnimar()) return M;
+  const tc = getComputedStyle(palco).getPropertyValue('--tc').trim();
+  M.w = 0; requestAnimationFrame(() => { if (M.medir()) ofxAmbiente(M, tc, ofxCel() ? OFX.ambiente.cel : OFX.ambiente.desk); });
+  /* paralaxe: o cenário corre ao contrário do ponteiro e os heróis um pouco a favor (só com mouse) */
+  if (!palco._par && matchMedia('(pointer:fine)').matches){
+    palco._par = 1;
+    palco.addEventListener('pointermove', e => { const r = palco.getBoundingClientRect();
+      palco.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); palco.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); }, {passive:true});
+    palco.addEventListener('pointerleave', () => { palco.style.setProperty('--px', 0); palco.style.setProperty('--py', 0); }, {passive:true});
+  }
+  return M;
+}
+/* o herói em destaque faz a pose: faíscas saem do corpo e uma onda corre no chão */
+function ofxPulsoBanner(palco){
+  const cv = palco && palco.querySelector('canvas.or-fx'); if (!cv || !cv._ofx || !orvAnimar()) return;
+  const M = cv._ofx, tc = getComputedStyle(palco).getPropertyValue('--tc').trim(), saz = palco.classList.contains('saz');
+  const x = M.w * (saz ? .585 : .5), chao = M.h * .93;
+  ofxAnel(M, x, chao, tc, M.w * .34, {lw:4, vida:1.1}); ofxAnel(M, x, chao, '#ffffff', M.w * .22, {lw:2, vida:.8, a:.6});
+  ofxFaiscas(M, x, M.h * .55, tc, ofxCel() ? 22 : 36, {vel:260, g:160, dir:-Math.PI / 2, cone:Math.PI * 1.3});
+}

@@ -749,6 +749,17 @@ const SOM = (() => {
       return true;
     },
     temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
+    /* v0.22: toca uma gravação solta (cena da invocação). o: {vol, tom, atraso (s), eco, abafar (s de música
+       abaixada), reserva (nome de um som sintetizado para quando a gravação ainda não chegou ou está desligada)} */
+    efeito(k, o = {}){
+      if (!ligado() || !iniciar()) return false;
+      if (G.ac.state === 'suspended') G.ac.resume().catch(() => {});
+      if (o.abafar){ MUS.abafadoAte = Math.max(MUS.abafadoAte || 0, performance.now() + o.abafar * 1000); ajustarMusica(); }
+      let ok = false;
+      try { ramo(o.vol || 1, (t, d, e) => { ok = gravado(t + (o.atraso || 0), o.eco ? e : d, k, 1, {tom:o.tom}); }); } catch (_){}
+      if (!ok && o.reserva) SOM.tocar(o.reserva, {intervalo:0});
+      return ok;
+    },
     /* v0.21.2: efeitos gravados dos ataques (Configurações, testes e conferência) */
     efeitos:{
       chaves:id => chavesDe(id, perfilDe(id)),
@@ -760,6 +771,8 @@ const SOM = (() => {
         return new Promise(ok => { const ver = () => { const pend = ks.filter(k => !SG.buf[k] || SG.buf[k] === 'carregando');
           if (!pend.length || SG.falhou || performance.now() - t0 > ms) ok(ks.every(k => Array.isArray(SG.buf[k]))); else setTimeout(ver, 50); }; ver(); });
       },
+      /* v0.22: decodifica chaves soltas (sons da invocação) */
+      prepararChaves(ks){ if (iniciar() && gravadosLigados()) ks.forEach(carregarSom); },
       get estado(){ const v = Object.values(SG.buf); return {arquivo:typeof SONS_GRAV === 'object', falhou:SG.falhou, prontos:v.filter(Array.isArray).length, carregando:v.filter(x => x === 'carregando').length, falhas:Object.keys(SG.buf).filter(k => SG.buf[k] === 'falhou' || SG.buf[k] === 'sem')}; },
       /* amostra para as Configurações: golpe, acerto forte e especial de um herói */
       async demo(id = 'heroi:hades'){

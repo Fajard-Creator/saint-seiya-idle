@@ -1071,3 +1071,49 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - "Sintetizados" muda o som;
   - a opção aparece nas Configurações.
 - **Pendente:** o usuário ouvir e aprovar. Para trocar um som, ajuste a descrição em `sons.json` e rode, nesta ordem: `sons-local.py --so <chave> --n 8 --refazer`, depois `escolher-sons.py --so <chave>`, depois `juntar-sons.py`.
+
+## 35. v0.22: Oráculo épico (banner mais vivo e invocação com presságio)
+
+- **Pedido:** "os banners eu quero ainda mais capricho, tela elaborada, efeitos especiais que cativem a pessoa a querer fazer seus summons".
+- **Referência:** só de gênero (banners de gacha vivos e o "presságio" de raridade); o desenho, as runas e os efeitos são do KLEOS.
+- **Banner** (`js/ui/gacha.js` `palcoBanner`, `css/99n-oraculo-epico.css`):
+  - partículas em canvas (`js/ui/oraculo-fx.js`): brasas e almas na cor do banner, em camadas de profundidade; 46 no PC e 28 no celular;
+  - raios de luz que descem do alto e balançam;
+  - círculo de runas no chão, sob o herói, com palavras gregas (ΚΛΕΟΣ, ΜΑΝΤΕΙΟΝ, ΗΡΩΕΣ, ΑΘΑΝΑΤΟΙ, ΜΟΙΡΑ) em dois anéis que giram ao contrário;
+  - névoa rasteira na frente dos pés;
+  - um brilho que percorre a moldura;
+  - faixa "▲ Chance aumentada" no sazonal (é verdade: `ECO.banners.destaqueChance`);
+  - botões de invocar que respiram e têm um brilho que atravessa;
+  - paralaxe com mouse (o cenário corre ao contrário, os heróis um pouco a favor).
+  - Quando o herói em destaque faz a pose, saem faíscas do corpo e duas ondas correm no chão (`ofxPulsoBanner`).
+- **Cena da invocação** (`js/ui/oraculo-vivo.js` `cinematicaInvocacao`):
+  1. **Chamado:** o círculo de runas aparece girando e as partículas são sugadas em espiral para ele.
+  2. **Feixe:** a luz desce do céu até o centro do círculo, com clarão, tremor e onda de choque.
+  3. **Presságio:** a cor do feixe sobe, passo a passo, até a MAIOR raridade tirada (azul → violeta → ouro → arco-íris do Mítico ou carmesim do Primevo). Cada passo tem tremor, faíscas, onda e som próprio. Só sobe se a invocação realmente tem aquela raridade (`ORV_PRESSAGIO`).
+  4. **Cartas:** saem voando do feixe para os lugares (`--dx/--dy`). As de Épico para cima brilham pelo verso antes de virar.
+  5. **Virada:** comuns fazem um "swish"; Épico ou acima tem estouro de faíscas e anel na carta. A frente da carta agora mostra o herói PINTADO, em vez do desenho vetorial.
+  6. **Entrada de Lendário/Mítico:** a arte entra com rastro (`eco`), o nome bate na tela (carimbo), linhas de velocidade cruzam, toca o especial gravado do herói (v0.21.2) e a voz.
+  7. **Fim:** no Mítico ou Primevo, uma chuva de brilhos.
+  - "Pular" continua virando tudo; "Animação da invocação" (Configurações) continua desligando a cena; resultados, taxas e garantias continuam vindo de `invocar()`.
+- **Sons próprios da cena** (gravados como os da v0.21.2):
+  - `inv-carga`: energia subindo;
+  - `inv-raio`: feixe caindo;
+  - `inv-sobe`: brilho subindo;
+  - `inv-ouro`: trovão dourado;
+  - `inv-mitico`: explosão celestial;
+  - `inv-carta`: virada;
+  - `inv-revela`: revelação.
+
+  `SOM.efeito(chave, {vol, abafar, reserva})` toca a gravação, abaixa a música e usa o som sintetizado se a gravação ainda não chegou. Com a cena, o `summon()` não toca mais os sons sintetizados por cima. Os sons são decodificados ao abrir o Oráculo.
+- **Desempenho:**
+  - um único laço `requestAnimationFrame` por canvas, que para sozinho sem partículas ou com a aba oculta;
+  - brilho pré-desenhado por cor;
+  - no máximo 520 partículas;
+  - "Efeitos visuais: Reduzidos" desliga partículas e animações decorativas.
+- **Conferência:** fotos em câmera lenta (`OFX.ritmo`, tempos de `ORV.cena` e `Animation.setPlaybackRate` do Chrome) no PC e no celular em pé.
+- **Teste novo:** "Oráculo épico v0.22". Confere que:
+  - o banner tem partículas, runas, moldura e faixa;
+  - um Mítico passa por todos os passos do presságio;
+  - só incomuns não sobem do azul;
+  - os 7 sons existem;
+  - a cena não muda o estado do jogo.

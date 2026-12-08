@@ -7,7 +7,7 @@
    ========================================================= */
 const ORV = {
   vitrine:{ciclo:7.5, pose:2.6},          /* s: a cada ciclo o herói em destaque faz uma pose pintada e volta à parada */
-  cena:{abrir:1050, cartas:1650, virar:210, fim:450, corte:2600},   /* ms da cena de invocação (provisório) */
+  cena:{abrir:1250, passo:640, cartas:700, voar:820, virar:220, fim:450, corte:2700},   /* ms da cena de invocação (provisório): chamado, cada passo do presságio, cartas, voo, virada */
   ordem:['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico', 'primevo'],
 };
 const orvRaro = r => ORV.ordem.indexOf(r) >= ORV.ordem.indexOf('lendario');
@@ -31,6 +31,7 @@ function oraculoVitrineViva(){
     if (cv._sp) return;
     cv._sp = SP2D.montar(cv, cv.dataset.sp, {luz});
   });
+  if (typeof ofxBanner === 'function') ofxBanner(palco);   /* v0.22: partículas, runas e paralaxe */
   clearInterval(orvTimer);
   if (!orvAnimar()) return;
   let vez = 0;
@@ -44,11 +45,22 @@ function oraculoVitrineViva(){
     const pose = vez++ % 2 === 0 && tem('vitoria') ? 'vitoria' : tem('habilidade') ? 'habilidade' : 'impacto';
     if (pose === 'vitoria') sp.acao('vitoria'); else { sp.acao('preparo'); setTimeout(() => cv.isConnected && sp.acao(pose), 260); }
     setTimeout(() => cv.isConnected && sp.acao('idle'), ORV.vitrine.pose * 1000);
-    const pl = $('altar'); if (pl){ pl.classList.remove('pulso'); void pl.offsetWidth; pl.classList.add('pulso'); }
+    const pl = $('altar'); if (pl){ pl.classList.remove('pulso'); void pl.offsetWidth; pl.classList.add('pulso');
+      if (typeof ofxPulsoBanner === 'function') setTimeout(() => pl.isConnected && ofxPulsoBanner(pl), pose === 'vitoria' ? 180 : 440); }
   }, ORV.vitrine.ciclo * 1000);
 }
 
-/* ---------- a cena da invocação ---------- */
+/* ---------- a cena da invocação (v0.22: presságio, feixe do céu e cartas que saem da luz) ----------
+   Chamado: o círculo de runas acende e as partículas são sugadas para ele. Feixe: a luz desce do céu.
+   Presságio: o feixe sobe de cor, passo a passo, até a MAIOR raridade tirada (azul → violeta → ouro → arco-íris
+   do Mítico / carmesim do Primevo), com tremor e som próprio em cada passo. Cartas: saem voando do feixe; as
+   raras brilham pelo verso antes de virar. Lendário e acima: entrada especial com o especial gravado e a voz. */
+const ORV_PRESSAGIO = [
+  {r:'raro', cor:'#8fd3ff'}, {r:'epico', cor:'#b46bff', som:'inv-sobe'}, {r:'lendario', cor:'#ffc34d', som:'inv-ouro'},
+  {r:'mitico', cor:'#ffffff', som:'inv-mitico', arco:true}, {r:'primevo', cor:'#ff3b4f', som:'inv-mitico'},
+];
+const ORV_SONS = ['inv-carga', 'inv-raio', 'inv-sobe', 'inv-ouro', 'inv-mitico', 'inv-carta', 'inv-revela'];
+const ORV_ARCO = ['#ff6ad5', '#ffd36a', '#6ae4ff', '#b08aff', '#ffffff'];
 let orvCena = null;
 function orvFechar(){
   if (!orvCena) return;
@@ -62,63 +74,105 @@ function orvArte(id){
 }
 function orvCarta(x, i){
   const carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n;
-  return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--i:${i}"><div class="inv-c-in">
+  const pose = !carta && orvArte(x.id), ec = carta ? RAR[x.r].hex : ELEM[C(x.id).el].c;   /* v0.22: o herói pintado na frente da carta */
+  return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
     <div class="inv-c-verso"><i></i></div>
-    <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : heroSVG(C(x.id))}</div>
+    <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
       <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : ''}</div>
   </div></div>`;
 }
-/* entrada especial de um Lendário/Mítico: a arte pintada entra grande, com o nome, o título e a voz */
+const orvSom = (k, o) => typeof SOM === 'object' && SOM.efeito ? SOM.efeito(k, o) : (o && o.reserva && som(o.reserva, {intervalo:0}), false);
+/* entrada especial de um Lendário/Mítico: a arte pintada entra grande (com rastro), o nome bate na tela,
+   linhas de velocidade cruzam e soam o especial gravado do herói e a voz */
 function orvCorte(x){
   const el = orvCena && orvCena.el.querySelector('.inv-corte'); if (!el) return;
   const c = C(x.id), bio = typeof bioDe === 'function' && bioDe(x.id), arte = orvArte(x.id);
   el.style.setProperty('--rc', RAR[x.r].hex); el.style.setProperty('--ec', ELEM[c.el].c);
   el.innerHTML = `<div class="inv-corte-faixa"></div><div class="inv-corte-faixa b"></div>
-    ${arte ? `<img class="inv-corte-arte" src="${arte}" alt="">` : `<div class="inv-corte-arte svg">${heroSVG(c)}</div>`}
+    ${arte ? `<img class="inv-corte-arte eco" src="${arte}" alt=""><img class="inv-corte-arte" src="${arte}" alt="">` : `<div class="inv-corte-arte svg">${heroSVG(c)}</div>`}
     <div class="inv-corte-txt"><small>${RAR[x.r].n}${x.entrega === 'novo' ? ' · Novo herói' : ''}</small><b class="serif">${c.n}</b>${bio ? `<i>${bio.t}</i>` : ''}</div>`;
   el.className = 'inv-corte on r-' + x.r;
-  if (typeof SOM === 'object' && SOM.falar) { SOM.prepararVozes && SOM.prepararVozes([x.id]); setTimeout(() => SOM.falar(x.id), 380); }
-  som('especial', {intervalo:0});
+  const M = orvCena.M; if (M){ M.medir(); ofxVelocidade(M, x.r === 'mitico' ? '#ffd36a' : RAR[x.r].hex, ofxCel() ? 18 : 32); }
+  if (typeof SOM === 'object' && SOM.ataque){ SOM.ataque('heroi:' + x.id, 'especial', {intervalo:0}); if (SOM.falar) setTimeout(() => SOM.falar(x.id), 380); }
+  else som('especial', {intervalo:0});
 }
 function cinematicaInvocacao(res, b){
-  if (S.settings && S.settings.cineInvocacao === false) return;
+  if (S.settings && S.settings.cineInvocacao === false) return false;
   orvFechar();
-  const topo = res.reduce((m, x) => ORV.ordem.indexOf(x.r) > ORV.ordem.indexOf(m) ? x.r : m, 'comum');
+  const ord = r => ORV.ordem.indexOf(r);
+  const topo = res.reduce((m, x) => ord(x.r) > ord(m) ? x.r : m, 'comum');
   const tc = (typeof temaBanner === 'function' ? temaBanner(b) : {}).cor || '#e6b84f';
   const fundo = typeof fundoBanner === 'function' ? fundoBanner(b, '#03050cf2') : '';
   const el = document.createElement('div');
   el.className = `inv-cena r-${topo} n${res.length > 1 ? 'm' : '1'}`;
-  el.style.setProperty('--rc', RAR[topo].hex); el.style.setProperty('--tc', tc);
+  el.style.setProperty('--rc', RAR[topo].hex); el.style.setProperty('--tc', tc); el.style.setProperty('--oc', ORV_PRESSAGIO[0].cor);
   el.innerHTML = `<div class="inv-fundo" style="${fundo}"></div><div class="inv-vinheta"></div>
-    <div class="inv-circulo"><i></i><i></i><i></i></div><div class="inv-feixe"></div><div class="inv-flash"></div>
-    <div class="inv-cartas">${res.map(orvCarta).join('')}</div><div class="inv-corte"></div>
+    <div class="inv-chao">${typeof ofxRunasSVG === 'function' ? ofxRunasSVG() : ''}</div><div class="inv-feixe"><i></i></div><div class="inv-flash"></div>
+    <div class="inv-cartas">${res.map(orvCarta).join('')}</div><canvas class="inv-fx" aria-hidden="true"></canvas><div class="inv-corte"></div>
     <div class="inv-rodape"><button class="btn inv-pular">Pular ›</button></div>`;
   document.body.appendChild(el);
-  const C0 = orvCena = {el, timers:[], fila:[], parado:false};
+  const M = orvAnimar() && typeof ofxMotor === 'function' ? ofxMotor(el.querySelector('.inv-fx')) : null;
+  const C0 = orvCena = {el, timers:[], parado:false, M};
   const T = (ms, f) => C0.timers.push(setTimeout(() => { if (orvCena === C0) f(); }, ms));
+  const fx = f => { if (M && M.medir()) f(M); };
+  const centro = () => [M.w / 2, M.h * .56];
+  const tremer = () => { el.classList.remove('treme'); void el.offsetWidth; el.classList.add('treme'); };
   const cartas = [...el.querySelectorAll('.inv-c')];
   /* vira em ordem, deixando os raros por último (suspense) */
   const ordem = cartas.map((c, i) => i).sort((a, z) => (orvRaro(res[a].r) - orvRaro(res[z].r)) || a - z);
   const cortes = res.filter(x => orvRaro(x.r) && !(typeof CARTA === 'function' && CARTA(x.id))).slice(0, 3);
+  if (typeof SOM === 'object' && SOM.prepararVozes && cortes.length) SOM.prepararVozes(cortes.map(x => x.id));   /* especial gravado e voz prontos na hora da entrada */
+  /* passos do presságio: azul sempre; violeta, ouro e o topo só se a maior raridade chegou lá */
+  const passos = ORV_PRESSAGIO.filter((p, n) => n === 0 || ord(p.r) <= ord(topo) && (p.r !== 'mitico' || topo === 'mitico'));
+  /* 1. chamado */
+  requestAnimationFrame(() => el.classList.add('on'));
+  orvSom('inv-carga', {vol:.8, abafar:7, reserva:'invocar'});
+  fx(M => { const [x, y] = centro(), R = Math.max(M.w, M.h) * .6; ofxVortice(M, x, y, tc, ofxCel() ? 70 : 130, R); });
+  T(480, () => fx(M => { const [x, y] = centro(); ofxVortice(M, x, y, '#ffffff', ofxCel() ? 30 : 60, Math.max(M.w, M.h) * .45); }));
+  /* 2. feixe e 3. presságio */
+  let t = ORV.cena.abrir;
+  passos.forEach((p, n) => T(t + n * ORV.cena.passo, () => {
+    el.style.setProperty('--oc', p.cor); el.classList.add('feixe', 'om-' + p.r); tremer();
+    if (n === 0) orvSom('inv-raio', {vol:.9}); else orvSom(p.som, {vol:.95, reserva:'raro'});
+    fx(M => { const [x, y] = centro(), forte = n > 0;
+      ofxAnel(M, x, y, p.cor, M.w * (forte ? .6 : .45), {lw:forte ? 7 : 5, vida:forte ? 1.2 : .9});
+      ofxFaiscas(M, x, y, p.cor, (ofxCel() ? .6 : 1) * (p.arco ? 110 : forte ? 70 : 45), {vel:p.arco ? 760 : forte ? 600 : 480, achata:.55, g:300});
+      if (p.arco){ ofxAnel(M, x, y, '#ffd36a', M.w * .8, {lw:5, vida:1.5}); ofxAnel(M, x, y, '#6ae4ff', M.w * .7, {lw:3, vida:1.7}); } });
+  }));
+  t += (passos.length - 1) * ORV.cena.passo + ORV.cena.cartas;
+  /* 4. as cartas saem voando do feixe para os lugares */
+  T(t, () => {
+    const box = el.getBoundingClientRect(), grade = el.querySelector('.inv-cartas'), g = grade.getBoundingClientRect();
+    const bx = box.width / 2, by = box.height * .56;
+    cartas.forEach(c => { c.style.setProperty('--dx', (bx - (g.left - box.left + c.offsetLeft + c.offsetWidth / 2)).toFixed(0) + 'px');
+      c.style.setProperty('--dy', (by - (g.top - box.top + c.offsetTop + c.offsetHeight / 2)).toFixed(0) + 'px'); });
+    el.classList.add('cartas'); orvSom('inv-carta', {vol:.5, tom:.85, reserva:'clique'});
+    T(380, () => cartas.forEach((c, i) => { if (ord(res[i].r) >= ord('epico')) c.classList.add('pressente'); }));   /* as raras brilham pelo verso */
+  });
   let k = 0;
-  const concluir = () => { const bt = el.querySelector('.inv-pular'); bt.textContent = 'Concluir'; bt.classList.add('gold'); el.classList.add('fim'); C0.parado = true; };
+  const concluir = () => {
+    const bt = el.querySelector('.inv-pular'); bt.textContent = 'Concluir'; bt.classList.add('gold'); el.classList.add('fim'); C0.parado = true;
+    if (topo === 'mitico' || topo === 'primevo') fx(M => ofxChuva(M, topo === 'mitico' ? ORV_ARCO : ['#ff3b4f', '#ffb199', '#ffffff'], ofxCel() ? 40 : 80));
+  };
   const virarProxima = () => {
     if (k >= ordem.length){ T(ORV.cena.fim, concluir); return; }
-    const i = ordem[k++], x = res[i]; cartas[i].classList.add('virada');
-    som(orvRaro(x.r) ? 'raro' : 'clique', {intervalo:0});
-    if (orvRaro(x.r) && cortes.includes(x)){ T(260, () => { orvCorte(x); el.classList.add('cortando'); }); T(260 + ORV.cena.corte, () => { el.querySelector('.inv-corte').classList.remove('on'); el.classList.remove('cortando'); virarProxima(); }); }
+    const i = ordem[k++], x = res[i], c = cartas[i]; c.classList.add('virada'); c.classList.remove('pressente');
+    if (ord(x.r) >= ord('epico')){
+      orvSom('inv-revela', {vol:.5 + .12 * (ord(x.r) - ord('epico')), reserva:'raro'});
+      fx(M => { const r = c.getBoundingClientRect(), b0 = el.getBoundingClientRect(), x0 = r.left - b0.left + r.width / 2, y0 = r.top - b0.top + r.height / 2;
+        ofxFaiscas(M, x0, y0, x.r === 'mitico' ? '#ffd36a' : RAR[x.r].hex, ofxCel() ? 20 : 34, {vel:340, g:260}); ofxAnel(M, x0, y0, RAR[x.r].hex, r.width * 1.1, {achata:1, lw:3, vida:.6}); });
+    } else orvSom('inv-carta', {vol:.32, reserva:'clique'});
+    if (orvRaro(x.r) && cortes.includes(x)){ T(300, () => { orvCorte(x); el.classList.add('cortando'); }); T(300 + ORV.cena.corte, () => { el.querySelector('.inv-corte').classList.remove('on'); el.classList.remove('cortando'); virarProxima(); }); }
     else T(ORV.cena.virar, virarProxima);
   };
-  requestAnimationFrame(() => el.classList.add('on'));
-  T(ORV.cena.abrir, () => { el.classList.add('feixe'); if (orvRaro(topo)) som('raro', {intervalo:0}); });
-  T(ORV.cena.cartas, () => el.classList.add('cartas'));
-  T(ORV.cena.cartas + 420, virarProxima);
+  T(t + ORV.cena.voar, virarProxima);
   el.querySelector('.inv-pular').onclick = () => {
     if (C0.parado || el.classList.contains('fim')){ orvFechar(); return; }
     /* pular: vira tudo de uma vez, sem as entradas especiais */
     C0.timers.forEach(clearTimeout); C0.timers = [];
-    el.classList.add('on', 'feixe', 'cartas'); el.classList.remove('cortando'); el.querySelector('.inv-corte').classList.remove('on');
-    cartas.forEach(c => c.classList.add('virada')); concluir();
+    el.classList.add('on', 'feixe', 'cartas'); el.classList.remove('cortando', 'treme'); el.querySelector('.inv-corte').classList.remove('on');
+    cartas.forEach(c => { c.classList.add('virada'); c.classList.remove('pressente'); }); concluir();
   };
   el.querySelector('.inv-corte').onclick = e => { e.stopPropagation(); };
+  return true;
 }

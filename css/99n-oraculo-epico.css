@@ -1,0 +1,167 @@
+/* =========================================================
+   ORÁCULO ÉPICO (v0.22): tela dos banners e cena da invocação. Só aparência.
+   ========================================================= */
+@property --orAng{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* ---------- tela dos banners ---------- */
+.or-palco{--px:0;--py:0}
+/* paralaxe (só com mouse): o cenário corre ao contrário, os heróis um pouco a favor */
+.or-fundo{translate:calc(var(--px) * -14px) calc(var(--py) * -8px);transition:translate .7s ease-out}
+.or-herois,.or-leque{translate:calc(var(--px) * 7px) calc(var(--py) * 3px);transition:translate .7s ease-out}
+/* a lista antiga de pontinhos virou partículas em canvas (js/ui/oraculo-fx.js) */
+.or-part{display:none}
+.or-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+/* raios de luz que descem do alto e balançam devagar */
+.or-raios{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;mix-blend-mode:screen}
+.or-raios i{position:absolute;top:-12%;left:var(--x);width:15%;height:100%;transform-origin:50% 0;transform:rotate(var(--r));opacity:.06;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 55%,#fff) 0,color-mix(in srgb,var(--tc) 22%,#0000) 45%,#0000 85%);filter:blur(9px);
+  animation:orRaio 10s ease-in-out infinite;animation-delay:var(--d)}
+.or-raios i:nth-child(1){--x:18%;--r:16deg;--d:0s}
+.or-raios i:nth-child(2){--x:44%;--r:3deg;--d:-3.4s;width:20%}
+.or-raios i:nth-child(3){--x:70%;--r:-12deg;--d:-6.8s}
+@keyframes orRaio{0%,100%{opacity:.05;transform:rotate(var(--r)) translateX(-8%)}50%{opacity:.3;transform:rotate(calc(var(--r) - 6deg)) translateX(8%)}}
+/* círculo de runas no chão, sob o herói: gira devagar e acende no pulso */
+.or-chao{position:absolute;left:50%;top:91%;width:min(72%,520px);aspect-ratio:1;translate:-50% -50%;transform:scaleY(.26);pointer-events:none;z-index:0;opacity:.62;mix-blend-mode:screen;
+  filter:drop-shadow(0 0 3px var(--tc)) drop-shadow(0 0 12px color-mix(in srgb,var(--tc) 55%,#0000))}
+.or-palco.saz .or-chao{left:58.5%}
+.or-palco.pulso .or-chao{animation:orChaoPulso 1.5s ease-out}
+@keyframes orChaoPulso{18%{opacity:1;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 24px var(--tc))}}
+.ofx-runas{display:block;width:100%;height:100%;overflow:visible}
+.ofx-runas circle,.ofx-runas polygon,.ofx-runas line{fill:none;stroke:color-mix(in srgb,var(--tc) 72%,#fff);stroke-width:1.3}
+.ofx-runas .ru-a{stroke-width:2.4}.ofx-runas .ru-b{stroke-dasharray:2 3}.ofx-runas .ru-d{stroke-dasharray:1.5 2.5}.ofx-runas .ru-e{stroke-width:2}
+.ofx-runas .ru-t{fill:color-mix(in srgb,var(--tc) 80%,#fff);stroke:none;font:700 11px/1 'Cinzel',serif;letter-spacing:.6px}
+.ofx-runas .ru-giro,.ofx-runas .ru-giro2{transform-box:fill-box;transform-origin:center;animation:ruGira 46s linear infinite}
+.ofx-runas .ru-giro2{animation-duration:30s;animation-direction:reverse}
+@keyframes ruGira{to{transform:rotate(360deg)}}
+/* névoa rasteira na frente dos pés */
+.or-nevoa{position:absolute;left:-12%;right:-12%;bottom:-6%;height:32%;pointer-events:none;z-index:1;opacity:.42;mix-blend-mode:screen;filter:blur(7px);
+  background:radial-gradient(ellipse 28% 55% at 18% 72%,color-mix(in srgb,var(--tc) 30%,#cfd8e6 30%),#0000 70%),
+    radial-gradient(ellipse 32% 50% at 52% 86%,color-mix(in srgb,var(--tc) 18%,#cfd8e6 22%),#0000 72%),
+    radial-gradient(ellipse 30% 55% at 84% 76%,color-mix(in srgb,var(--tc) 26%,#cfd8e6 26%),#0000 70%);
+  animation:orNevoa 16s ease-in-out infinite alternate}
+@keyframes orNevoa{to{translate:9% 0;opacity:.66}}
+/* moldura: um brilho percorre a borda do banner */
+.or-moldura{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:4;opacity:.95;
+  background:conic-gradient(from var(--orAng),#0000 0 68%,color-mix(in srgb,var(--tc) 85%,#0000) 80%,#fff 85%,color-mix(in srgb,var(--tc) 85%,#0000) 90%,#0000 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:orMoldura 6s linear infinite}
+@keyframes orMoldura{to{--orAng:360deg}}
+/* faixa "Chance aumentada" do destaque sazonal */
+.or-up{display:inline-block;margin:0 0 4px;padding:2px 11px 2px 8px;font-size:11px;font-weight:800;line-height:1.45;letter-spacing:.13em;text-transform:uppercase;color:#1c1303;
+  background:linear-gradient(100deg,#f5d27f 0 40%,#fffbea 48%,#f5d27f 56% 100%);background-size:260% 100%;border-radius:3px 12px 12px 3px;
+  box-shadow:0 0 14px color-mix(in srgb,var(--tc) 55%,#0000),0 2px 4px #000a;animation:orNome 4.5s ease-in-out infinite}
+.or-placa .or-up{color:#1c1303;margin-top:0;font-size:11px}
+.or-up::before{content:'▲ ';vertical-align:1px}
+/* botões de invocar: respiram e um brilho atravessa (fica dentro do botão: não mexe na área de toque) */
+.or-bts .btn.gold:not([disabled]){position:relative;animation:orBtPulso 2.8s ease-in-out infinite}
+.or-bts .btn.gold:not([disabled])::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,#fff0 35%,#fffc 48%,#fff0 60%) no-repeat;background-size:250% 100%;background-position:180% 0;animation:orBtBrilho 3.6s ease-in-out infinite;mix-blend-mode:overlay}
+@keyframes orBtPulso{50%{box-shadow:0 0 0 1px #0006,0 0 22px color-mix(in srgb,var(--tc,#e6b84f) 70%,#0000)}}
+@keyframes orBtBrilho{0%,50%{background-position:180% 0}85%,100%{background-position:-80% 0}}
+.fx-reduz .or-raios i,.fx-reduz .ofx-runas g,.fx-reduz .or-nevoa,.fx-reduz .or-moldura,.fx-reduz .or-up,.fx-reduz .or-bts .btn.gold,.fx-reduz .or-bts .btn.gold::after{animation:none}
+@media (prefers-reduced-motion:reduce){.or-raios i,.ofx-runas g,.or-nevoa,.or-moldura,.or-up,.or-bts .btn.gold,.or-bts .btn.gold::after{animation:none}}
+
+/* ---------- cena da invocação ---------- */
+.inv-cena{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff7e0;background:#03040a;
+  --rc:#e6b84f;--tc:#e6b84f;--oc:#8fd3ff}
+.inv-cena.on{opacity:1}.inv-cena.saindo{opacity:0;pointer-events:none}
+.inv-cena.treme{animation:invTreme .42s linear}
+@keyframes invTreme{20%{transform:translate(-7px,4px) scale(1.02)}40%{transform:translate(6px,-5px) scale(1.02)}60%{transform:translate(-4px,3px) scale(1.01)}80%{transform:translate(2px,-1px)}}
+.inv-fundo{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(2px) brightness(.5) saturate(1.1);transform:scale(1.14);
+  transition:transform 3.4s cubic-bezier(.2,.7,.2,1),filter 1s}
+.inv-cena.on .inv-fundo{transform:scale(1)}
+.inv-cena.feixe .inv-fundo{filter:blur(3px) brightness(.34) saturate(1.2)}
+.inv-cena.cartas .inv-fundo{filter:blur(5px) brightness(.26)}
+.inv-vinheta{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 56%,#0000 16%,#000d 88%)}
+/* círculo de runas no chão: aparece girando e acelera no feixe */
+.inv-chao{position:absolute;left:50%;top:56%;width:min(92vmin,660px);aspect-ratio:1;translate:-50% -50%;transform:scaleY(.34);pointer-events:none;mix-blend-mode:screen;
+  filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 0 16px color-mix(in srgb,var(--tc) 60%,#0000));transition:filter .5s}
+.inv-chao .ofx-runas{animation:invRunas 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes invRunas{from{transform:scale(.25) rotate(-120deg);opacity:0}}
+.inv-cena.feixe .inv-chao{--tc:var(--oc);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 22px var(--oc))}
+.inv-cena.feixe .ofx-runas .ru-giro{animation-duration:7s}.inv-cena.feixe .ofx-runas .ru-giro2{animation-duration:4.5s}
+.inv-cena.cartas .inv-chao{opacity:.45;transition:opacity 1s,filter .5s}
+/* feixe que desce do céu até o centro do círculo; a cor (--oc) sobe a cada passo do presságio */
+.inv-feixe{position:absolute;left:50%;top:-6%;height:62%;width:min(24vmin,180px);translate:-50% 0;transform:scaleY(0);transform-origin:50% 0;pointer-events:none;mix-blend-mode:screen;opacity:0}
+.inv-feixe::before{content:'';position:absolute;inset:0;border-radius:0 0 50% 50% / 0 0 12% 12%;
+  background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--oc) 75%,#0000) 28%,#fff 50%,color-mix(in srgb,var(--oc) 75%,#0000) 72%,#0000);filter:blur(5px)}
+.inv-feixe i{position:absolute;left:-70%;right:-70%;top:0;bottom:-8%;background:radial-gradient(ellipse 50% 100% at 50% 100%,color-mix(in srgb,var(--oc) 55%,#0000),#0000 70%);filter:blur(16px)}
+.inv-cena.feixe .inv-feixe{animation:invFeixe .34s cubic-bezier(.4,0,.2,1) forwards,invFeixePulso 1.4s ease-in-out .4s infinite}
+@keyframes invFeixe{to{transform:scaleY(1);opacity:1}}
+@keyframes invFeixePulso{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(1) scaleX(.82);opacity:.8}}
+.inv-cena.cartas .inv-feixe{animation:invFeixeSai .75s ease-in forwards}
+@keyframes invFeixeSai{from{transform:scaleY(1);opacity:1}to{transform:scaleY(1) scaleX(3.2);opacity:0}}
+.inv-cena.om-mitico .inv-feixe::before{background:linear-gradient(90deg,#0000,#ff6ad5aa 20%,#ffd36a 36%,#fff 50%,#6ae4ff 64%,#b08affaa 80%,#0000)}
+.inv-cena.om-mitico .inv-feixe{filter:hue-rotate(0deg)}
+.inv-cena.om-mitico:not(.cartas) .inv-feixe{animation:invFeixe .34s forwards,invArco 1.6s linear infinite}
+@keyframes invArco{to{filter:hue-rotate(360deg)}}
+.inv-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,#fff 0,var(--oc) 26%,#0000 66%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.inv-cena.treme .inv-flash{animation:invFlash .8s ease-out}
+@keyframes invFlash{12%{opacity:.92}100%{opacity:0}}
+.inv-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* cartas: saem voando do feixe (--dx/--dy = distância até o centro dele), viradas para baixo */
+.inv-cartas{position:relative;z-index:2;display:grid;gap:clamp(6px,1.4vmin,14px);grid-template-columns:repeat(5,clamp(64px,15vmin,132px));perspective:900px}
+.inv-cena.n1 .inv-cartas{grid-template-columns:clamp(120px,30vmin,220px)}
+.inv-c{aspect-ratio:3 / 4.3;opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.1) rotate(-40deg)}
+.inv-cena.cartas .inv-c{animation:invVoa .62s cubic-bezier(.18,.9,.3,1.12) forwards;animation-delay:calc(var(--i) * 55ms)}
+@keyframes invVoa{0%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.1) rotate(-40deg)}22%{opacity:1}100%{opacity:1;transform:none}}
+.inv-c-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.1,.2,1)}
+.inv-c.virada .inv-c-in{transform:rotateY(180deg)}
+.inv-c-verso,.inv-c-frente{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.inv-c-verso{background:radial-gradient(circle at 50% 40%,#2a2340,#0b0918 70%);border:2px solid #b8934a;box-shadow:0 6px 18px #000a;display:grid;place-items:center}
+.inv-c-verso i{width:52%;aspect-ratio:1;border-radius:50%;border:2px solid #e6c378;box-shadow:0 0 14px #e6c37877,inset 0 0 12px #e6c37855;
+  background:conic-gradient(from 0deg,#0000 0 10%,#e6c37833 10% 12%,#0000 12% 35%,#e6c37833 35% 37%,#0000 37% 60%,#e6c37833 60% 62%,#0000 62% 85%,#e6c37833 85% 87%,#0000 87%)}
+/* as raras se denunciam pelo verso antes de virar */
+.inv-c.pressente .inv-c-verso{border-color:var(--rc);animation:invPressente .8s ease-in-out infinite alternate}
+.inv-c.pressente .inv-c-verso i{border-color:var(--rc);animation:invGira 1.6s linear infinite}
+@keyframes invPressente{from{box-shadow:0 0 8px var(--rc),inset 0 0 10px color-mix(in srgb,var(--rc) 40%,#0000)}to{box-shadow:0 0 30px var(--rc),0 0 6px #fff,inset 0 0 24px var(--rc)}}
+@keyframes invGira{to{transform:rotate(360deg)}}
+.inv-c-frente{transform:rotateY(180deg);border:2px solid var(--rc);box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--rc) 60%,#0000);
+  background:radial-gradient(ellipse 70% 55% at 50% 62%,color-mix(in srgb,var(--ec) 34%,#0000),#0000 72%),linear-gradient(180deg,#151022,#07060c);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 3px 5px;text-align:center}
+.inv-c-arte{position:absolute;inset:4px 4px 30% 4px;display:flex;align-items:flex-end;justify-content:center}
+.inv-c-arte img{height:100%;width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 6px #000b)}
+.inv-c-arte svg,.inv-c-arte .carta-svg{height:100%;width:auto;max-width:100%}
+.inv-c-frente b{position:relative;font-size:clamp(10px,1.6vmin,14px);line-height:1.1}
+.inv-c-frente small{position:relative;font-size:clamp(9px,1.3vmin,11px);color:var(--rc);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.inv-c-frente em{position:absolute;top:5px;right:5px;font-style:normal;font-size:11px;font-weight:800;color:#0b1a0b;background:#8ef08e;border-radius:6px;padding:1px 5px}
+.inv-c.virada.r-epico .inv-c-frente,.inv-c.virada.r-lendario .inv-c-frente,.inv-c.virada.r-mitico .inv-c-frente,.inv-c.virada.r-primevo .inv-c-frente{animation:invRaro 1.6s ease-out,invPop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes invRaro{0%{box-shadow:0 0 0 1px #000,0 0 80px var(--rc),0 0 30px #fff}100%{box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--rc) 60%,#0000)}}
+@keyframes invPop{from{scale:1.22}}
+.inv-c.r-mitico .inv-c-frente{border-image:linear-gradient(135deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff) 1}
+/* entrada especial (Lendário/Mítico): faixas, a arte entra com rastro e o nome bate na tela */
+.inv-corte{position:absolute;inset:0;z-index:5;display:none;overflow:hidden;--rc:#e6b84f;--ec:#e6b84f}
+.inv-corte.on{display:block;animation:invCorteEntra .3s ease-out}
+.inv-corte::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 55%,color-mix(in srgb,var(--ec) 28%,#0000),#000b 75%)}
+@keyframes invCorteEntra{from{opacity:0}}
+.inv-corte-faixa{position:absolute;left:-20%;right:-20%;top:30%;height:34%;transform:skewY(-9deg);background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--rc) 75%,#000) 30%,color-mix(in srgb,var(--ec) 60%,#000) 70%,#0000);
+  box-shadow:0 0 60px var(--rc);opacity:.9;animation:invFaixa .6s cubic-bezier(.2,.8,.2,1)}
+.inv-corte-faixa.b{top:58%;height:6%;opacity:.7;animation-delay:.08s;background:linear-gradient(90deg,#0000,#fff 50%,#0000)}
+@keyframes invFaixa{from{transform:skewY(-9deg) translateX(-120%)}}
+.inv-corte-arte{position:absolute;right:4%;bottom:-6%;height:112%;max-width:70%;object-fit:contain;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--rc) 80%,#0000)) drop-shadow(0 10px 20px #000);
+  animation:invArte 2.6s cubic-bezier(.15,.9,.25,1) both}
+.inv-corte-arte.eco{filter:blur(3px) brightness(1.8) drop-shadow(0 0 20px var(--rc));mix-blend-mode:screen;animation:invArteEco .9s cubic-bezier(.2,.8,.2,1) both}
+.inv-corte-arte.svg svg{height:100%;width:auto}
+@keyframes invArte{0%{transform:translateX(40%) scale(1.15);opacity:0}18%{opacity:1}100%{transform:translateX(0) scale(1)}}
+@keyframes invArteEco{0%{transform:translateX(70%) scale(1.2);opacity:0}25%{opacity:.55}100%{transform:translateX(-6%) scale(1.03);opacity:0}}
+.inv-corte-txt{position:absolute;left:6%;top:38%;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 6px #000;z-index:1}
+.inv-corte-txt small{font-size:clamp(12px,2.2vmin,16px);letter-spacing:.22em;text-transform:uppercase;color:var(--rc);font-weight:800;animation:invTxt .6s .1s cubic-bezier(.2,.8,.2,1) both}
+.inv-corte-txt b{font-size:clamp(34px,8vmin,78px);line-height:1;color:#fff7e0;text-shadow:0 0 24px var(--rc),0 3px 6px #000;transform-origin:0 60%;animation:invCarimbo .55s .22s cubic-bezier(.2,1.5,.35,1) both}
+.inv-corte-txt i{font-size:clamp(13px,2.4vmin,19px);color:#efe2c4;animation:invTxt .7s .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes invTxt{from{opacity:0;transform:translateX(-40px)}}
+@keyframes invCarimbo{0%{opacity:0;transform:scale(2.3);filter:blur(6px)}60%{opacity:1;filter:none}}
+.inv-corte.r-mitico .inv-corte-faixa{background:linear-gradient(90deg,#0000,#ff6ad5aa 25%,#ffd36aaa 45%,#6ae4ffaa 65%,#b08affaa 80%,#0000)}
+/* rodapé */
+.inv-rodape{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:6}
+.inv-pular{min-width:140px}
+.fx-reduz .inv-chao .ofx-runas,.fx-reduz .inv-feixe,.fx-reduz .inv-flash,.fx-reduz .inv-cena.treme,.fx-reduz .inv-c.pressente .inv-c-verso,.fx-reduz .inv-c.pressente .inv-c-verso i{animation:none}
+.fx-reduz .inv-cena.feixe .inv-feixe{transform:scaleY(1);opacity:.9}
+@media (prefers-reduced-motion:reduce){.inv-chao .ofx-runas,.inv-flash,.inv-cena.treme,.inv-corte-arte,.inv-corte-faixa,.inv-c.pressente .inv-c-verso{animation:none}}
+/* celular em pé: 5 colunas menores; a arte da entrada fica atrás do texto */
+@media (max-aspect-ratio:3/4){
+  .inv-cartas{grid-template-columns:repeat(5,clamp(54px,17vw,96px))}
+  .inv-chao{width:118vw}
+  .inv-corte-arte{right:-8%;height:78%;bottom:0;max-width:100%}
+  .inv-corte-txt{left:6%;top:14%}
+  .or-chao{width:94%;top:92%}
+}

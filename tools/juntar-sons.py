@@ -13,7 +13,7 @@ L = json.load(open(os.path.join(raiz, 'tools', 'sons.json'), encoding='utf-8'))
 esc = os.path.join(raiz, 'assets', 'gerados', 'sons', 'escolhidos')
 SR = 48000
 # nível de cada categoria (dBFS no trecho de 80 ms mais forte); o jogo ainda ajusta o ganho de cada uso
-ALVO = {'ar': -16, 'acerto': -11, 'el': -14, 'ass': -14, 'grito': -13, 'morte': -12, 'esp': -11}
+ALVO = {'ar': -16, 'acerto': -11, 'el': -14, 'ass': -14, 'grito': -13, 'morte': -12, 'esp': -11, 'inv': -12}
 
 def forte(x):
     J = int(.08 * SR); h = J // 4

@@ -146,6 +146,31 @@
       render_config(); ok($('b-config').innerHTML.includes('Animação da invocação'), 'opção ausente nas Configurações');
     } finally { orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); delete S.settings.cineInvocacao; }
   }));
+  test('Oráculo épico v0.22: banner com partículas, runas e faixa; o presságio sobe só até a maior raridade; sons da cena gravados', async () => {
+    await SOM.efeitos.carregar(['heroi:hades']);
+    ORV_SONS.forEach(k => ok(typeof SONS_GRAV === 'object' && SONS_GRAV[k] && SONS_GRAV[k].length >= 2, 'falta o som ' + k));
+    const salvoT = {...ORV.cena}, salvoB = bannerSel; let antes;
+    try {
+      closeScreens(); openScreen('gacha'); oraculoAba = 'invocar'; bannerSel = (bannersAtivos().find(b => b.sazonal) || bannersAtivos()[0]).id; render_gacha();
+      const p = $('altar'), b = bannerPorId(bannerSel);
+      ok(p.querySelector('canvas.or-fx'), 'banner sem canvas de partículas'); ok(p.querySelector('.or-chao svg.ofx-runas'), 'banner sem círculo de runas'); ok(p.querySelector('.or-moldura'), 'sem moldura');
+      if (b.sazonal) ok(p.querySelector('.or-up'), 'sazonal sem a faixa "Chance aumentada"');
+      antes = JSON.stringify(S);   /* depois de abrir a tela (abrir atualiza o relógio confiável) */
+      Object.keys(ORV.cena).forEach(k => ORV.cena[k] = Math.round(ORV.cena[k] * .1));   /* cena 10x mais rápida só no teste */
+      const espera = ms => new Promise(r => setTimeout(r, ms));
+      const res = (topo, n = 10) => Array.from({length:n}, (_, i) => ({id:'hades', r:i === n - 1 ? topo : 'incomum', entrega:'copia'}));
+      ok(cinematicaInvocacao(res('mitico'), b) === true, 'cena não abriu'); let el = document.querySelector('.inv-cena:not(.saindo)');
+      ok(el.querySelector('canvas.inv-fx') && el.querySelector('.inv-chao svg'), 'cena sem partículas ou runas');
+      await espera(ORV.cena.abrir + 3 * ORV.cena.passo + 150);
+      ['feixe', 'om-raro', 'om-epico', 'om-lendario', 'om-mitico'].forEach(c => ok(el.classList.contains(c), 'Mítico: faltou o passo ' + c));
+      el.querySelector('.inv-pular').click(); el.querySelector('.inv-pular').click(); ok(!orvCena, 'Pular/Concluir não fechou');
+      cinematicaInvocacao(res('incomum'), b); el = document.querySelector('.inv-cena:not(.saindo)');
+      await espera(ORV.cena.abrir + 3 * ORV.cena.passo + 150);
+      ok(el.classList.contains('feixe') && !el.classList.contains('om-epico'), 'só incomuns: o presságio subiu sem motivo');
+      orvFechar();
+      const a0 = JSON.parse(antes); eq(Object.keys(S).filter(k => k !== 'relogio' && JSON.stringify(S[k]) !== JSON.stringify(a0[k])).join(','), '', 'a cena mudou estas partes do estado do jogo');   /* o relógio anda sozinho com a espera */
+    } finally { Object.assign(ORV.cena, salvoT); orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); bannerSel = salvoB; closeScreens(); }
+  });
   test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
     const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
   test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);

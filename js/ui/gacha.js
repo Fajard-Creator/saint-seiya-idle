@@ -29,6 +29,7 @@ function render_gacha(){
   let corpo = oraculoAba === 'invocar' ? htmlInvocar() : oraculoAba === 'loja' ? htmlLoja() : htmlHistorico();
   $('b-gacha').innerHTML = `<div class="tabs">${abas.map(([k, n]) => `<button class="${oraculoAba === k ? 'on' : ''}" onclick="oraculoAba='${k}';render_gacha()">${n}</button>`).join('')}</div>${saldosOraculo()}${corpo}`;
   if (typeof oraculoVitrineViva === 'function') oraculoVitrineViva();   /* v0.20: herói em destaque animado */
+  if (typeof SOM === 'object' && SOM.efeitos && typeof ORV_SONS === 'object') SOM.efeitos.prepararChaves(ORV_SONS);   /* v0.22: sons da cena prontos antes de invocar */
 }
 /* v0.15 (§14): cada banner tem identidade própria — cenário pintado, cor-tema e o que ele oferece em destaque.
    Personagens: o herói em destaque grande no centro (o banner do Hades é o modelo). Cartas: um leque de cartas
@@ -64,11 +65,15 @@ function palcoBanner(b){
   const t = temaBanner(b), carta = b.tipo === 'carta', ids = carta ? [] : heroisVitrine(b), d = ids[0];
   const kicker = carta ? 'Permanente · Cartas' : b.sazonal ? 'Sazonal · Personagens' : 'Permanente · Personagens' + (b.elemento ? ' de ' + ELEM[b.elemento].n : '');
   const bio = d && typeof bioDe === 'function' && bioDe(d), est = b.sazonal && (b.estreias || []).includes(d);
-  const placa = b.sazonal && d ? `<div class="or-placa"><small>Em destaque${est ? ' · Estreia' : ''}</small><b class="serif">${C(d).n}</b>${bio ? `<i>${bio.t}</i>` : ''}<span>${rbadge(C(d).r)}${ids[1] ? ` <em>com ${C(ids[1]).n}</em>` : ''}</span></div>`
+  /* v0.22: o destaque do sazonal tem chance própria (ECO.banners.destaqueChance): a faixa diz isso */
+  const up = b.sazonal && ECO.banners.destaqueChance ? '<span class="or-up">Chance aumentada</span>' : '';
+  const placa = b.sazonal && d ? `<div class="or-placa">${up}<small>Em destaque${est ? ' · Estreia' : ''}</small><b class="serif">${C(d).n}</b>${bio ? `<i>${bio.t}</i>` : ''}<span>${rbadge(C(d).r)}${ids[1] ? ` <em>com ${C(ids[1]).n}</em>` : ''}</span></div>`
     : `<div class="or-placa"><b class="serif">${b.n}</b><i>${t.lema}</i></div>`;
   return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.sazonal ? 'saz' : ''}" id="altar" style="--tc:${t.cor}">
-    <div class="or-fundo" style="${fundoBanner(b)}"></div><div class="or-luz"></div><div class="or-part">${'<i></i>'.repeat(12)}</div>${vitrineBanner(b)}
-    <div class="or-faixa"><small>${kicker}</small>${b.sazonal ? `<span class="or-tempo">⏳ ${tempoRestante(b.fim)}</span>` : ''}</div>${placa}</div>`;
+    <div class="or-fundo" style="${fundoBanner(b)}"></div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div>
+    ${!carta && typeof ofxRunasSVG === 'function' ? `<div class="or-chao">${ofxRunasSVG()}</div>` : ''}${vitrineBanner(b)}
+    <div class="or-nevoa"></div><canvas class="or-fx" aria-hidden="true"></canvas>
+    <div class="or-faixa"><small>${kicker}</small>${b.sazonal ? `<span class="or-tempo">⏳ ${tempoRestante(b.fim)}</span>` : ''}</div>${placa}<div class="or-moldura"></div></div>`;
 }
 function miniBanner(x){
   if (x.tipo === 'carta'){ const im = typeof ASSETS_IMG === 'object' && ASSETS_IMG['icones/carta']; return im ? `<img src="${im}" alt="">` : '🂠'; }
@@ -115,10 +120,11 @@ function summon(n){
   if (summoning) return; const banner = bannerSel, r = invocar(banner, n, novaTx());
   if (!r.ok){ toast(r.msg); return; }
   summoning = true; ultimaRevelacao = {banner, res:r.res, vista:false}; renderHud(); render_gacha();
-  if (typeof cinematicaInvocacao === 'function') cinematicaInvocacao(r.res, bannerPorId(banner) || {id:banner});   /* v0.20: cena da invocação (só visual) */
+  /* v0.20: cena da invocação (só visual). v0.22: com a cena, os sons são os dela (gravados); sem ela, os de antes */
+  const cena = typeof cinematicaInvocacao === 'function' && cinematicaInvocacao(r.res, bannerPorId(banner) || {id:banner});
   const a = $('altar'); if (a) a.classList.add('spin');
-  som('invocar');
-  setTimeout(() => { summoning = false; if (r.res.some(x => ['lendario', 'mitico', 'primevo'].includes(x.r))) som('raro'); mostrarRevelacao(); }, 900);
+  if (!cena) som('invocar');
+  setTimeout(() => { summoning = false; if (!cena && r.res.some(x => ['lendario', 'mitico', 'primevo'].includes(x.r))) som('raro'); mostrarRevelacao(); }, 900);
 }
 function mostrarRevelacao(){
   const rv = ultimaRevelacao; if (!rv || rv.vista) return; rv.vista = true;

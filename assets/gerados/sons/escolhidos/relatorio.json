@@ -3290,5 +3290,355 @@
    "seg": 1.8,
    "fica": false
   }
+ ],
+ "inv-carga": [
+  {
+   "tentativa": "inv-carga-5.flac",
+   "clap": 0.502,
+   "seg": 2.2,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-carga-1.flac",
+   "clap": 0.483,
+   "seg": 2.2,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-carga-3.flac",
+   "clap": 0.477,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carga-4.flac",
+   "clap": 0.474,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carga-2.flac",
+   "clap": 0.455,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carga-8.flac",
+   "clap": 0.353,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carga-6.flac",
+   "clap": 0.336,
+   "seg": 2.11,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carga-7.flac",
+   "clap": 0.28,
+   "seg": 2.2,
+   "fica": false
+  }
+ ],
+ "inv-raio": [
+  {
+   "tentativa": "inv-raio-5.flac",
+   "clap": 0.528,
+   "seg": 2.2,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-raio-1.flac",
+   "clap": 0.512,
+   "seg": 2.2,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-raio-3.flac",
+   "clap": 0.458,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-raio-7.flac",
+   "clap": 0.419,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-raio-4.flac",
+   "clap": 0.391,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-raio-8.flac",
+   "clap": 0.373,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-raio-2.flac",
+   "clap": 0.336,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-raio-6.flac",
+   "clap": 0.32,
+   "seg": 2.2,
+   "fica": false
+  }
+ ],
+ "inv-sobe": [
+  {
+   "tentativa": "inv-sobe-2.flac",
+   "clap": 0.33,
+   "seg": 1.4,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-sobe-4.flac",
+   "clap": 0.325,
+   "seg": 1.4,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-sobe-8.flac",
+   "clap": 0.324,
+   "seg": 1.4,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-sobe-6.flac",
+   "clap": 0.283,
+   "seg": 1.4,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-sobe-7.flac",
+   "clap": 0.27,
+   "seg": 1.4,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-sobe-3.flac",
+   "clap": 0.267,
+   "seg": 1.4,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-sobe-1.flac",
+   "clap": 0.265,
+   "seg": 1.4,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-sobe-5.flac",
+   "clap": 0.219,
+   "seg": 1.4,
+   "fica": false
+  }
+ ],
+ "inv-ouro": [
+  {
+   "tentativa": "inv-ouro-8.flac",
+   "clap": 0.483,
+   "seg": 2.2,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-ouro-2.flac",
+   "clap": 0.449,
+   "seg": 2.2,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-ouro-7.flac",
+   "clap": 0.445,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-ouro-4.flac",
+   "clap": 0.443,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-ouro-3.flac",
+   "clap": 0.438,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-ouro-5.flac",
+   "clap": 0.419,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-ouro-1.flac",
+   "clap": 0.409,
+   "seg": 2.2,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-ouro-6.flac",
+   "clap": 0.393,
+   "seg": 2.2,
+   "fica": false
+  }
+ ],
+ "inv-mitico": [
+  {
+   "tentativa": "inv-mitico-6.flac",
+   "clap": 0.408,
+   "seg": 2.8,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-mitico-4.flac",
+   "clap": 0.407,
+   "seg": 2.8,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-mitico-1.flac",
+   "clap": 0.406,
+   "seg": 2.8,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-mitico-8.flac",
+   "clap": 0.405,
+   "seg": 2.8,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-mitico-5.flac",
+   "clap": 0.397,
+   "seg": 2.8,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-mitico-3.flac",
+   "clap": 0.35,
+   "seg": 2.8,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-mitico-2.flac",
+   "clap": 0.339,
+   "seg": 2.8,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-mitico-7.flac",
+   "clap": 0.318,
+   "seg": 2.8,
+   "fica": false
+  }
+ ],
+ "inv-carta": [
+  {
+   "tentativa": "inv-carta-5.flac",
+   "clap": 0.634,
+   "seg": 0.35,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-carta-3.flac",
+   "clap": 0.625,
+   "seg": 0.35,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-carta-4.flac",
+   "clap": 0.612,
+   "seg": 0.35,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carta-1.flac",
+   "clap": 0.611,
+   "seg": 0.35,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carta-2.flac",
+   "clap": 0.579,
+   "seg": 0.35,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carta-7.flac",
+   "clap": 0.555,
+   "seg": 0.35,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carta-6.flac",
+   "clap": 0.521,
+   "seg": 0.35,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-carta-8.flac",
+   "clap": 0.507,
+   "seg": 0.35,
+   "fica": false
+  }
+ ],
+ "inv-revela": [
+  {
+   "tentativa": "inv-revela-7.flac",
+   "clap": 0.484,
+   "seg": 1.27,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-revela-5.flac",
+   "clap": 0.484,
+   "seg": 1.3,
+   "fica": true
+  },
+  {
+   "tentativa": "inv-revela-2.flac",
+   "clap": 0.483,
+   "seg": 1.3,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-revela-1.flac",
+   "clap": 0.48,
+   "seg": 1.17,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-revela-3.flac",
+   "clap": 0.476,
+   "seg": 1.3,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-revela-4.flac",
+   "clap": 0.463,
+   "seg": 1.16,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-revela-6.flac",
+   "clap": 0.431,
+   "seg": 1.21,
+   "fica": false
+  },
+  {
+   "tentativa": "inv-revela-8.flac",
+   "clap": 0.422,
+   "seg": 1.19,
+   "fica": false
+  }
  ]
 }
