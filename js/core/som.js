@@ -341,7 +341,7 @@ const SOM = (() => {
     lobo:{arma:'mordida', el:'sombra', tom:1, grito:'rosnado'}, automato:{arma:'clava', el:'metal', tom:.7, grito:'engrenagem'},
     ciclope:{arma:'clava', el:'terra', tom:.6, grito:'rugido'}, minotauro:{arma:'machado', el:'fogo', tom:.7, grito:'mugido'},
     gorgona:{arma:'cajado', el:'natureza', tom:.9, grito:'sibilo'}, hidra:{arma:'mordida', el:'agua', tom:.8, grito:'sibilo'},
-    quimera:{arma:'mordida', el:'fogo', tom:.75, grito:'rugido'},
+    quimera:{arma:'mordida', el:'fogo', tom:.75, grito:'quimera'},   /* v0.21.2: rugido de leão com sibilo de serpente */
   };
   /* como a arma corta o ar */
   function armaAr(t, d, e, a, k){
@@ -405,7 +405,7 @@ const SOM = (() => {
       case 'sussurro': sussurro(t, e, .5, .06 * v, 'o'); break;
       case 'rosnado': voz(t, d, {f:95 * k, fim:80 * k, dur:.6, vogal:'u', v:.1 * v, tremor:27, rouco:420}); break;
       case 'engrenagem': engrenagens(t, d, 6, .04 * v); break;
-      case 'rugido': voz(t, e, {f:78 * k, meio:95 * k, fim:60 * k, dur:1.1, vogal:'a', v:.12 * v, tremor:21, rouco:600, ataque:.08}); break;
+      case 'rugido': case 'quimera': voz(t, e, {f:78 * k, meio:95 * k, fim:60 * k, dur:1.1, vogal:'a', v:.12 * v, tremor:21, rouco:600, ataque:.08}); if (P.grito === 'quimera') sibilo(t + .35, d, .6, .05 * v); break;
       case 'mugido': voz(t, e, {f:120 * k, meio:150 * k, fim:85 * k, dur:1, vogal:'o', v:.11 * v, tremor:17, rouco:500, ataque:.12}); break;
       case 'sibilo': sibilo(t, d, .7, .07 * v); break;
     }
@@ -415,6 +415,7 @@ const SOM = (() => {
     hades:{tom:.97, grave:4, eco:.5}, zeus:{eco:.5, brilho:2.5}, poseidon:{grave:3, eco:.45},   /* v0.12: sem coro/tom no Poseidon (deixava a fala estranha) */
     leandros:{grave:3, eco:.3}, nikias:{tom:.96, grave:4, eco:.3}, theron:{eco:.5}, erebos:{tom:.95, grave:3, eco:.6, coro:true},
     nyxara:{eco:.5, coro:true}, aurelios:{eco:.5, brilho:3}, helion:{eco:.4, brilho:2.5}, chloris:{eco:.45}, ianthe:{eco:.4},
+    hercules:{tom:.97, grave:4, eco:.35}, perseu:{eco:.35, brilho:2}, panaceia:{eco:.5, brilho:2},   /* v0.21.2: vozes novas */
   };
   const vozBuf = {};
   function carregarVoz(cid){
@@ -431,20 +432,79 @@ const SOM = (() => {
     const arma = {tanque:'escudo', guerreiro:'espada', assassino:'adagas', arqueiro:'arco', mago:'cajado', curandeiro:'cajado'}[c.cls] || 'espada';
     return {arma, el:c.el, tom:1, nota:0, voz:'a', ass:null};
   }
-  /* acao: 'golpe' (ar), 'acerto', 'forte', 'disparo', 'ativa', 'especial', 'morte' */
-  function somAcao(t, d, e, P, acao, monstro){
-    const k = P.tom || 1;
-    if (acao === 'golpe'){ armaAr(t, d, e, P.arma, k); if (monstro && Math.random() < .55) grito(t, d, e, P); }
-    else if (acao === 'disparo'){ armaAr(t, d, e, P.arma, k); }
-    else if (acao === 'acerto' || acao === 'forte'){ armaAcerto(t, d, e, P.arma, k, acao === 'forte'); if (acao === 'forte' || enxuto > .7) elemento(t, d, e, P.el, acao === 'forte' ? .45 : .22); }
-    else if (acao === 'ativa'){ armaAr(t, d, e, P.arma, k); elemento(t + .08, d, e, P.el, .6); if (P.ass) assinatura(t + .05, d, e, P, .8); if (monstro) grito(t, d, e, P, true); }
+  /* ---------- v0.21.2: EFEITOS GRAVADOS DOS ATAQUES ----------
+     js/data/sons-embutidos.js (SONS_GRAV: 80 sons x 2 variantes, Opus) gerado no computador por um modelo aberto de
+     efeitos (Stable Audio 3 Small SFX) e escolhido pelo CLAP (tools/sons-local.py, escolher-sons.py, juntar-sons.py).
+     O arquivo só é pedido quando o som liga (script injetado: não pesa na abertura e funciona em file://) e cada
+     personagem decodifica só as próprias chaves: arma no ar e no acerto, elemento, assinatura e o ESPECIAL próprio
+     (heróis); grito e queda (monstros). Enquanto não chegou — ou com "Efeitos dos golpes: Sintetizados" — toca a
+     síntese de antes, que continua sendo a reserva de tudo. */
+  const SG = {buf:{}, ult:{}, fila:new Set(), perfis:{}, pedido:false, falhou:false};
+  const ASS_GRAV = {trovao:'el-trovao', rocha:'el-terra', labareda:'el-fogo', onda:'ass-mare', coro:null};   /* assinaturas que reaproveitam outro som (o coro fica sintetizado) */
+  const chaveAss = P => !P.ass ? null : P.ass in ASS_GRAV ? ASS_GRAV[P.ass] : 'ass-' + P.ass;
+  const gravadosLigados = () => cfg('efeitosGravados', true) !== false;
+  function pedirArquivoSons(){
+    if (SG.pedido || typeof SONS_GRAV === 'object' || typeof document === 'undefined') return; SG.pedido = true;
+    const s = document.createElement('script'); s.src = 'js/data/sons-embutidos.js'; s.async = true;
+    s.onload = () => { const f = [...SG.fila]; SG.fila.clear(); f.forEach(carregarSom); };
+    s.onerror = () => { SG.falhou = true; };
+    document.head.appendChild(s);
+  }
+  function carregarSom(k){
+    if (!k || SG.buf[k] || !G) return;
+    if (typeof SONS_GRAV !== 'object'){ SG.fila.add(k); pedirArquivoSons(); return; }
+    if (!SONS_GRAV[k]){ SG.buf[k] = 'sem'; return; }
+    SG.buf[k] = 'carregando';
+    Promise.all(SONS_GRAV[k].map(u => fetch(u).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab))))
+      .then(bs => { SG.buf[k] = bs; }).catch(() => { SG.buf[k] = 'falhou'; });
+  }
+  function chavesDe(id, P){
+    if (!P) return [];
+    const ks = ['ar-' + P.arma, 'acerto-' + P.arma, 'el-' + P.el];
+    if (id.startsWith('monstro:')) ks.push('grito-' + P.grito, 'morte-queda');
+    else { ks.push('esp-' + id.split(':')[1]); if (chaveAss(P)) ks.push(chaveAss(P)); }
+    return ks;
+  }
+  function carregarPerfil(id){
+    if (SG.perfis[id] || !gravadosLigados()) return; SG.perfis[id] = 1;
+    chavesDe(id, perfilDe(id)).forEach(carregarSom);
+  }
+  /* toca uma gravação no destino; false = ainda não dá (a síntese cobre). tom: velocidade (muda altura e duração);
+     dur: corta antes do fim com saída suave (camada de elemento nos acertos comuns). */
+  function gravado(t, dest, k, vol, o = {}){
+    if (!gravadosLigados()) return false;
+    const bs = SG.buf[k]; if (!Array.isArray(bs)){ carregarSom(k); return false; }
+    let i = Math.floor(Math.random() * bs.length); if (bs.length > 1 && i === SG.ult[k]) i = (i + 1) % bs.length; SG.ult[k] = i;
+    const b = bs[i], src = fonte(), r = (o.tom || 1) * (1 + (Math.random() * 2 - 1) * .04), g = ganho(vol);
+    src.buffer = b; src.playbackRate.value = r; src.connect(g); g.connect(dest);
+    let fim = t + b.duration / r;
+    if (o.dur && t + o.dur < fim){ fim = t + o.dur; g.gain.setValueAtTime(vol, fim - .08); g.gain.linearRampToValueAtTime(.0001, fim); }
+    src.start(t); src.stop(fim + .01);
+    return true;
+  }
+  /* acao: 'golpe' (ar), 'acerto', 'forte', 'disparo', 'ativa', 'especial', 'morte'. Cada camada tenta a gravação
+     e, se não der, usa a síntese daquela camada. As gravações seguem o timbre do personagem de leve (raiz do tom). */
+  function somAcao(t, d, e, P, acao, monstro, id = ''){
+    const k = P.tom || 1, kg = Math.sqrt(k), kv = Math.pow(k, .7);
+    const ar = (v = 1) => gravado(t, d, 'ar-' + P.arma, .28 * v, {tom:kg}) || armaAr(t, d, e, P.arma, k);
+    const acerto = forte => gravado(t, d, 'acerto-' + P.arma, forte ? .62 : .48, {tom:forte ? kg * .93 : kg}) || armaAcerto(t, d, e, P.arma, k, forte);
+    const el = (tt, v, dur) => gravado(tt, e, 'el-' + P.el, v, {dur}) || elemento(tt, d, e, P.el, v);
+    const ass = (tt, v) => (!chaveAss(P) || !gravado(tt, e, chaveAss(P), .5 * v, {tom:P.ass === 'onda' ? 1.15 : 1})) && assinatura(tt, d, e, P, v);
+    const grita = (tt, v = 1, tom = 1) => gravado(tt, e, 'grito-' + P.grito, .5 * v, {tom:kv * tom}) || grito(tt, d, e, Object.assign({}, P, {tom:k * tom}), v > 1);
+    if (acao === 'golpe'){ ar(); if (monstro && Math.random() < .45) grita(t, .65); }   /* o golpe comum fica abaixo do acerto e do especial */
+    else if (acao === 'disparo') ar(.8);
+    else if (acao === 'acerto' || acao === 'forte'){ const f = acao === 'forte'; acerto(f); if (f || enxuto > .7) el(t, f ? .4 : .2, f ? .8 : .4); }
+    else if (acao === 'ativa'){ ar(); el(t + .08, .55); if (P.ass) ass(t + .05, .8); if (monstro) grita(t, 1.3); }
     else if (acao === 'especial'){
       taiko(t, d, 52 * (k > 1 ? 1.08 : .95), .5);
-      if (monstro) grito(t, d, e, P, true);
-      else { const n = P.nota || 0; coro(t + .02, e, [hz(n + 12), hz(n + 19), hz(n + 24)], 1.6, P.voz || 'a', .055); metais(t + .02, e, [hz(n), hz(n + 7), hz(n + 12)], 1.2, .08); }
-      elemento(t + .1, d, e, P.el, .9); if (P.ass) assinatura(t + .15, d, e, P, 1.2);
+      if (monstro){ grita(t, 1.5, .95); el(t + .1, .8); return; }
+      const proprio = gravado(t + .04, e, 'esp-' + id.split(':')[1], .75);
+      const n = P.nota || 0, v = proprio ? .7 : 1;   /* com o especial gravado, o coro e os metais ficam de moldura */
+      coro(t + .02, e, [hz(n + 12), hz(n + 19), hz(n + 24)], 1.6, P.voz || 'a', .055 * v); metais(t + .02, e, [hz(n), hz(n + 7), hz(n + 12)], 1.2, .08 * v);
+      if (!proprio) el(t + .1, .9);
+      if (P.ass) ass(t + .15, proprio ? .6 : 1.2);
     }
-    else if (acao === 'morte' && monstro){ grito(t, d, e, Object.assign({}, P, {tom:(P.tom || 1) * .8})); ruidoEm(t + .2, d, .3, {filtro:'lowpass', f:600, fim:120, vol:.18, ataque:.004}); }
+    else if (acao === 'morte' && monstro){ grita(t, 1, .8); gravado(t + .2, d, 'morte-queda', .45, {tom:kg}) || ruidoEm(t + .2, d, .3, {filtro:'lowpass', f:600, fim:120, vol:.18, ataque:.004}); }
   }
 
   /* ---------- MÚSICA: sequenciador com antecedência (16 passos por compasso) ---------- */
@@ -664,12 +724,13 @@ const SOM = (() => {
       if (!ess && n >= (acao === 'ativa' || acao === 'morte' ? LIMITE_SONS + 4 : LIMITE_SONS)) return;
       const k = ess ? 1 : densidade(ms); if (k <= 0) return;
       enxuto = Math.min(1, 6 / Math.max(1, n));
-      try { ramo((o.vol || 1) * k * variar(), (t, d, e) => somAcao(t, d, e, P, acao, id.startsWith('monstro:'))); } catch (err){}
+      carregarPerfil(id);   /* v0.21.2: decodifica as gravações deste personagem (o 1º golpe ainda pode sair sintetizado) */
+      try { ramo((o.vol || 1) * k * variar(), (t, d, e) => somAcao(t, d, e, P, acao, id.startsWith('monstro:'), id)); } catch (err){}
     },
     perfis:() => ({herois:Object.keys(PERFIL_HEROI), monstros:Object.keys(PERFIL_MONSTRO)}),
     /* v0.11.1: VOZ de cada herói falando o nome do especial (js/data/vozes-embutidas.js; Qwen3-TTS com voz
        desenhada por descrição). Tratamento leve por personagem: tom, corpo grave e eco de salão. */
-    prepararVozes(cids){ if (!iniciar()) return; (cids || []).forEach(carregarVoz); },
+    prepararVozes(cids){ if (!iniciar()) return; (cids || []).forEach(c => { carregarVoz(c); carregarPerfil('heroi:' + c); }); },   /* v0.21.2: e os efeitos gravados do herói */
     falar(cid, o = {}){
       if (!ligado() || cfg('vozes', true) === false) return false;
       if (!iniciar()) return false;
@@ -688,6 +749,24 @@ const SOM = (() => {
       return true;
     },
     temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
+    /* v0.21.2: efeitos gravados dos ataques (Configurações, testes e conferência) */
+    efeitos:{
+      chaves:id => chavesDe(id, perfilDe(id)),
+      /* decodifica as gravações destes personagens; resolve quando todas chegaram (ou falharam) */
+      carregar(ids, ms = 8000){
+        if (!iniciar()) return Promise.resolve(false);
+        const ks = [...new Set(ids.flatMap(id => chavesDe(id, perfilDe(id))))]; ids.forEach(id => { SG.perfis[id] = 1; }); ks.forEach(carregarSom);
+        const t0 = performance.now();
+        return new Promise(ok => { const ver = () => { const pend = ks.filter(k => !SG.buf[k] || SG.buf[k] === 'carregando');
+          if (!pend.length || SG.falhou || performance.now() - t0 > ms) ok(ks.every(k => Array.isArray(SG.buf[k]))); else setTimeout(ver, 50); }; ver(); });
+      },
+      get estado(){ const v = Object.values(SG.buf); return {arquivo:typeof SONS_GRAV === 'object', falhou:SG.falhou, prontos:v.filter(Array.isArray).length, carregando:v.filter(x => x === 'carregando').length, falhas:Object.keys(SG.buf).filter(k => SG.buf[k] === 'falhou' || SG.buf[k] === 'sem')}; },
+      /* amostra para as Configurações: golpe, acerto forte e especial de um herói */
+      async demo(id = 'heroi:hades'){
+        await this.carregar([id]);
+        [['golpe', 0], ['forte', 380], ['especial', 1100]].forEach(([a, ms]) => setTimeout(() => SOM.ataque(id, a, {intervalo:0}), ms));
+      }
+    },
     volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32; } },
     destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); try { gravDestravar(); } catch (e){} },
     nomes: () => Object.keys(SONS),
@@ -710,7 +789,7 @@ const SOM = (() => {
         G = montarGrafo(new OAC(2, Math.floor(44100 * seg), 44100));
         G.mus.gain.value = .5; G.sfx.gain.value = .7; G.eco.gain.value = .7 * .32;
         if (tipo === 'musica'){ const b = G.ac.createGain(); b.connect(G.mus); const s16 = 60 / CENAS[nome].bpm / 4; for (let p = 0, t = .05; t < seg - .1; p++, t += s16) passoMusica(nome, p, t, b); }
-        else if (tipo === 'ataque'){ const [id, acao] = nome.split('|'), P = perfilDe(id), d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(.02, d, e, P, acao, id.startsWith('monstro:')); }
+        else if (tipo === 'ataque'){ const [id, acao] = nome.split('|'), P = perfilDe(id), d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); somAcao(.02, d, e, P, acao, id.startsWith('monstro:'), id); }
         else { const d = G.ac.createGain(), e = G.ac.createGain(); d.connect(G.sfx); e.connect(G.sfx); e.connect(G.eco); SONS[nome](.02, d, e); }
         const ac = G.ac;
         G = salvo; Object.assign(MUS, salvoMus);

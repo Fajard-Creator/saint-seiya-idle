@@ -116,6 +116,21 @@
       render_config(); ok($('b-config').innerHTML.includes('Estilo da trilha'), 'opção ausente nas Configurações');
     } finally { S.settings.trilhaGravada = salvo; }
   });
+  test('Efeitos gravados v0.21.2: todo herói e monstro acha os seus sons, eles decodificam e tocam; "Sintetizados" volta à síntese', async () => {
+    const P = SOM.perfis(), ids = P.herois.map(k => 'heroi:' + k).concat(P.monstros.map(k => 'monstro:' + k));
+    ok(await SOM.efeitos.carregar(['heroi:hades', 'monstro:quimera']), 'gravações não decodificaram: ' + JSON.stringify(SOM.efeitos.estado));
+    ok(SOM.efeitos.estado.arquivo && typeof SONS_GRAV === 'object', 'js/data/sons-embutidos.js não chegou');
+    ids.forEach(id => SOM.efeitos.chaves(id).forEach(k => ok(SONS_GRAV[k] && SONS_GRAV[k].length >= 2, `${id}: falta o som ${k}`)));
+    P.herois.forEach(k => ok(SOM.efeitos.chaves('heroi:' + k).includes('esp-' + k), `${k} sem especial próprio`));
+    const salvo = S.settings.efeitosGravados;
+    try {
+      S.settings.efeitosGravados = true; const g = await SOM.renderizar('ataque', 'heroi:hades|especial', 3), m = await SOM.renderizar('ataque', 'monstro:quimera|morte', 2);
+      S.settings.efeitosGravados = false; const s = await SOM.renderizar('ataque', 'heroi:hades|especial', 3);
+      ok(g.pico > .05 && g.pico < 1.2, 'especial gravado: pico ' + g.pico); ok(m.pico > .05, 'morte gravada calada'); ok(s.pico > .05, 'síntese calada');
+      ok(Math.abs(g.rms - s.rms) > 1e-4, 'gravado e sintetizado deram o mesmo som');
+      render_config(); ok($('b-config').innerHTML.includes('Efeitos dos golpes'), 'opção ausente nas Configurações');
+    } finally { S.settings.efeitosGravados = salvo; }
+  });
   test('Oráculo vivo v0.20: cena da invocação (10 cartas, Pular vira todas, Concluir fecha), só visual, e opção para desligar', () => noDia(1, () => {
     fresh9(); const r = withRandom(.0001, () => invocar('perm-geral', 10)); ok(r.ok, 'invocação');
     const antes = JSON.stringify(S), b = bannerPorId('perm-geral');

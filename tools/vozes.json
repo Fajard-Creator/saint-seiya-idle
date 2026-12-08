@@ -19,5 +19,8 @@
   "helion":   ["Golden Sun Strike!", "Radiant heroic adult male voice, noble and bold, triumphant."],
   "erebos":   ["Vortex of the Abyss!", "Dark hollow adult male voice, eerie and sinister, an ominous incantation."],
   "aurelios": ["Golden Judgment!", "Majestic heroic adult male voice, golden and commanding, an epic proclamation."],
-  "nyxara":   ["Obsidian Eclipse!", "Mysterious elegant adult female voice, dark and hypnotic, a powerful incantation."]
+  "nyxara":   ["Obsidian Eclipse!", "Mysterious elegant adult female voice, dark and hypnotic, a powerful incantation."],
+  "perseu":   ["Mirror of the Gorgon!", "Young heroic adult male voice, a brave demigod hero, clear and determined, a strong fearless battle cry."],
+  "hercules": ["Wrath of the Twelve Labors!", "Huge, deep, powerful adult male voice of a mighty demigod strongman, roaring and furious, heavy chest resonance."],
+  "panaceia": ["Elixir of All Cures!", "Warm, radiant adult female voice of a goddess of healing, calm authority rising into a powerful invocation."]
 }

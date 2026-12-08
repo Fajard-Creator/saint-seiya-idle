@@ -511,5 +511,86 @@
     "nota": 0.984
    }
   ]
+ },
+ "perseu": {
+  "fala": "Mirror of the Gorgon!",
+  "escolhida": "perseu-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "perseu-1.wav",
+    "ouvido": "Mirror of the Gorgon.",
+    "semelhanca": 1.0,
+    "duracao": 1.68,
+    "nota": 0.976
+   },
+   {
+    "arquivo": "perseu-2.wav",
+    "ouvido": "Mirror of the Gorgon!",
+    "semelhanca": 1.0,
+    "duracao": 1.44,
+    "nota": 0.966
+   },
+   {
+    "arquivo": "perseu-3.wav",
+    "ouvido": "Mirror of the Gorgon.",
+    "semelhanca": 1.0,
+    "duracao": 1.2,
+    "nota": 0.957
+   }
+  ]
+ },
+ "hercules": {
+  "fala": "Wrath of the Twelve Labors!",
+  "escolhida": "hercules-3.wav",
+  "tomadas": [
+   {
+    "arquivo": "hercules-1.wav",
+    "ouvido": "Wrath of the Twelve Labors!",
+    "semelhanca": 1.0,
+    "duracao": 2.16,
+    "nota": 0.978
+   },
+   {
+    "arquivo": "hercules-2.wav",
+    "ouvido": "Wrath of the 12 Labors!",
+    "semelhanca": 0.889,
+    "duracao": 2.4,
+    "nota": 0.877
+   },
+   {
+    "arquivo": "hercules-3.wav",
+    "ouvido": "Wrath of the Twelve Labors!",
+    "semelhanca": 1.0,
+    "duracao": 2.48,
+    "nota": 0.991
+   }
+  ]
+ },
+ "panaceia": {
+  "fala": "Elixir of All Cures!",
+  "escolhida": "panaceia-1.wav",
+  "tomadas": [
+   {
+    "arquivo": "panaceia-1.wav",
+    "ouvido": "Elixir of all cures!",
+    "semelhanca": 1.0,
+    "duracao": 2.24,
+    "nota": 0.998
+   },
+   {
+    "arquivo": "panaceia-2.wav",
+    "ouvido": "Elixir of all cures!",
+    "semelhanca": 1.0,
+    "duracao": 3.2,
+    "nota": 0.963
+   },
+   {
+    "arquivo": "panaceia-3.wav",
+    "ouvido": "Elixir of all cures.",
+    "semelhanca": 1.0,
+    "duracao": 2.48,
+    "nota": 0.992
+   }
+  ]
  }
 }

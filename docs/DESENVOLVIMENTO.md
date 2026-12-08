@@ -1027,3 +1027,47 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - Se um arquivo falhar, aquela cena volta para a trilha sintetizada.
 - **Teste novo:** "Trilhas gravadas v0.21.1" (as 7 carregam com mais de 1 min, toda cena acha uma faixa, "Sintetizada" desliga, opção nas Configurações).
 - **Pendente:** o usuário ouvir e aprovar; trocar a faixa de que não gostar é só gerar outra semente (`-Cenas sala -Sementes 5`) e rodar o `laco-trilha.py`.
+
+## 34. v0.21.2: efeitos gravados dos ataques (cada herói e monstro com som próprio)
+
+- **Pedido:** "sons condizentes com o ataque de cada um, seja mob ou os próprios personagens".
+- **O que é:** 80 efeitos, 2 variantes cada (160 no total), em `js/data/sons-embutidos.js` (Opus 40 kbps em base64, ~1,3 MB). As chaves:
+
+| Prefixo | O que soa | Quantos |
+|---|---|---|
+| `ar-` | a arma cortando o ar (lâmina, espada, lança, tridente, adagas, clava, machado, escudo, cajado, arco, garra, mordida) | 12 |
+| `acerto-` | a mesma arma acertando | 12 |
+| `el-` | camada do elemento (fogo, gelo, água, terra, natureza, luz, sombra, metal, trovão) | 9 |
+| `ass-` | assinatura do herói (correntes, maré, chama, sino, folhas, sussurro, cristal, bronze, uivo, sol, abismo, trombeta, estrelas) | 13 |
+| `esp-` | o ESPECIAL próprio de cada herói (correntes e estrondo do Hades, trovão do Zeus, onda do Poseidon...) | 22 |
+| `grito-` | voz de cada monstro (ossos, grito de harpia, metal, grunhido, sussurro, rosnado, engrenagem, rugido, mugido, sibilo, quimera) | 11 |
+| `morte-` | corpo caindo | 1 |
+
+- **Como foram feitos (grátis, no computador):**
+  - Modelo: Stable Audio 3 Small SFX + codificador T5Gemma no ComfyUI local. Licença Stability AI Community: grátis abaixo de US$ 1 milhão por ano, e o som gerado é do jogo.
+  - `tools/sons.json` guarda a descrição em inglês de cada som, só de sons genéricos (nunca jogos, filmes ou marcas).
+  - `tools/sons-local.py` gera 4 a 10 tentativas por som (~1 s cada na placa de vídeo).
+  - `tools/escolher-sons.py` (no ambiente `IA\tts\venv`) recorta cada tentativa no som de verdade e usa o CLAP (laion/clap-htsat-unfused, Apache-2.0) para escolher as 2 mais parecidas com a descrição. O relatório fica em `assets/gerados/sons/escolhidos/relatorio.json`; os FLAC não sobem para o GitHub.
+  - Os sons com nota baixa foram refeitos com mais tentativas. Os escolhidos foram conferidos por espectrograma, porque aqui não dá para ouvir.
+  - `tools/juntar-sons.py` iguala o volume por categoria (trecho de 80 ms mais forte; pico até −1 dBFS) e grava o JS.
+- **No jogo** (`js/core/som.js`):
+  - **Carregamento:** o arquivo só é pedido quando o som liga (script injetado: não pesa na abertura e funciona em file://).
+  - **Decodificação:** cada personagem decodifica só as próprias chaves (`SOM.efeitos.chaves(id)`): heróis ao entrar na luta (`prepararVozes`), monstros no primeiro golpe. No Chrome, 36 sons decodificam em ~0,2 s.
+  - **Reserva sintetizada:** em `somAcao`, cada camada tenta a gravação e, se ela ainda não chegou, usa a síntese de antes. A síntese continua sendo a reserva de tudo.
+  - **Variedade:** a variante muda a cada toque (nunca a mesma duas vezes seguidas), com ±4% de velocidade. O timbre do personagem entra de leve: velocidade = raiz do `tom` (grito: tom^0,7).
+  - **Mixagem:**
+    - golpe no ar baixo (0,28);
+    - acerto 0,48, forte 0,62 (um pouco mais grave);
+    - elemento por cima do acerto cortado em 0,4 s (forte: 0,8 s);
+    - especial: o som próprio do herói em cima do tambor, com o coro e os metais sintetizados a 70% como moldura, mais a assinatura;
+    - monstro: grito em 45% dos golpes, forte na habilidade e no especial, e grave na morte, seguido da queda.
+  - **Assinaturas sem som próprio:** trovão, rocha, labareda e onda reaproveitam outro som. O coro da Chloris continua sintetizado.
+  - **Quimera:** ganhou grito próprio (rugido com sibilo), gravado e sintetizado.
+- **Configurações → Som → "Efeitos dos golpes":** Gravados (padrão) ou Sintetizados. Tocar o botão dá uma amostra (golpe, acerto forte e especial do Hades).
+- **Teste novo:** "Efeitos gravados v0.21.2". Confere que:
+  - todo herói e monstro acha os seus sons;
+  - todo herói tem especial próprio;
+  - os sons decodificam e tocam (render offline);
+  - "Sintetizados" muda o som;
+  - a opção aparece nas Configurações.
+- **Pendente:** o usuário ouvir e aprovar. Para trocar um som, ajuste a descrição em `sons.json` e rode, nesta ordem: `sons-local.py --so <chave> --n 8 --refazer`, depois `escolher-sons.py --so <chave>`, depois `juntar-sons.py`.

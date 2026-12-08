@@ -34,4 +34,7 @@ if (Test-Path $vivos){ $dv = Join-Path $dist 'assets/vivos'; New-Item -ItemType 
 # v0.21.1: trilhas gravadas (MP3) também ficam ao lado do HTML (assets/audio/trilhas)
 $trilhas = Join-Path $root 'assets/audio/trilhas'
 if (Test-Path $trilhas){ $dt = Join-Path $dist 'assets/audio/trilhas'; New-Item -ItemType Directory -Force $dt | Out-Null; Copy-Item (Join-Path $trilhas '*.mp3') $dt -Force -ErrorAction SilentlyContinue }
+# v0.21.2: efeitos gravados dos ataques: o jogo injeta este script só quando o som liga (mesmo caminho relativo)
+$sons = Join-Path $root 'js/data/sons-embutidos.js'
+if (Test-Path $sons){ $ds = Join-Path $dist 'js/data'; New-Item -ItemType Directory -Force $ds | Out-Null; Copy-Item $sons $ds -Force }
 "gerado: $file ($([math]::Round((Get-Item $file).Length / 1KB)) KB, $($scripts.Count) scripts)"
