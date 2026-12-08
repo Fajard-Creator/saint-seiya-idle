@@ -80,7 +80,7 @@
 .hero .tag{position:absolute;left:50%;top:-2px;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;padding:2px 8px 2px 5px;border-radius:10px;
   background:linear-gradient(rgba(12,22,42,.92),rgba(6,12,26,.92));border:1px solid var(--rc,#ccc);color:#fff;display:flex;gap:5px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .hero .tag b{font-family:var(--serif);font-size:11px}
-.hero .tag span{color:var(--gold-2);font-weight:700;font-size:10px}
+.hero .tag span{color:var(--gold-2);font-weight:700;font-size:var(--fs-xs)}
 .hero.jump svg{animation:heroJump .7s ease-out}
 @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%)}}
 @keyframes heroJump{0%{transform:none}30%{transform:translateY(-18%) scale(1.05) rotate(-4deg)}60%{transform:scale(.97,1.03)}100%{transform:none}}

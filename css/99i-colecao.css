@@ -76,7 +76,7 @@
 .inv2-ic .mat-ic{width:54px;height:54px;font-size:38px}
 .inv2-q{position:absolute;top:5px;right:7px;font-size:12px;font-weight:800;color:#f7dd8a;text-shadow:0 1px 2px #000}
 .inv2-it b{font-size:12px;line-height:1.2;font-weight:600}
-.inv2-it small{font-size:10px;color:var(--rc);letter-spacing:.06em;text-transform:uppercase}
+.inv2-it small{font-size:var(--fs-xs);color:var(--rc);letter-spacing:.06em;text-transform:uppercase}
 .inv2-ficha .inv2-ficha-ic{width:72px;height:72px;border-radius:14px;display:grid;place-items:center;
   background:radial-gradient(circle,color-mix(in srgb,var(--rc) 35%,transparent),transparent 70%);border:1px solid color-mix(in srgb,var(--rc) 60%,transparent)}
 .inv2-ficha .inv2-ficha-ic .mat-ic{width:62px;height:62px;font-size:44px}
@@ -93,7 +93,7 @@
   border:1px solid #ffffff1c;background:#00000059;color:#cfc3a8;cursor:pointer;min-height:48px}
 .arm-slot i{grid-row:1 / span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:#0b0e16;filter:grayscale(.85) brightness(.6)}
 .arm-slot i img{width:34px;height:34px;object-fit:contain}.arm-slot i span{font-size:20px}
-.arm-slot b{font-size:12.5px;color:#e8dcc0}.arm-slot small{font-size:10.5px;color:#9a8f78}
+.arm-slot b{font-size:12.5px;color:#e8dcc0}.arm-slot small{font-size:var(--fs-xs);color:#9a8f78}
 .arm-slot.ok{border-color:color-mix(in srgb,var(--ac) 70%,transparent);box-shadow:0 0 12px -5px var(--ac)}
 .arm-slot.ok i{filter:none;box-shadow:0 0 0 1px var(--ac),0 0 10px -2px var(--ac)}.arm-slot.ok small{color:var(--ac)}
 .arm-heroi{position:relative;display:flex;align-items:flex-end;justify-content:center;height:clamp(170px,30vh,250px)}
@@ -174,10 +174,10 @@
 .or-lc .carta-svg{width:100%}
 /* faixa e placa */
 .or-faixa{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:3}
-.or-faixa small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#f3e6c4;padding:3px 9px;border-radius:999px;background:#000a;border:1px solid color-mix(in srgb,var(--tc) 50%,transparent)}
+.or-faixa small{font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:#f3e6c4;padding:3px 9px;border-radius:999px;background:#000a;border:1px solid color-mix(in srgb,var(--tc) 50%,transparent)}
 .or-tempo{font-size:11.5px;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--tc) 40%,#000c);border:1px solid var(--tc)}
 .or-placa{position:absolute;left:12px;bottom:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:58%;text-align:left}
-.or-placa small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc)}
+.or-placa small{font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--tc)}
 .or-placa b{font-size:clamp(20px,4.2vw,30px);line-height:1.05;color:#fff7e0;text-shadow:0 0 18px var(--tc),0 2px 4px #000}
 .or-placa i{font-size:12.5px;color:#e8dcc0;text-shadow:0 1px 3px #000}
 .or-placa span{margin-top:3px;font-size:12px;color:#d8ccb0}.or-placa em{font-style:normal;opacity:.85}
@@ -241,8 +241,8 @@
 @media (prefers-reduced-motion:reduce){.or-fundo,.or-part i,.or-h.princ svg,.or-luz{animation:none}}
 @media (orientation:landscape) and (max-height:500px){
   .or-faixa{top:6px;left:6px;right:6px}
-  .or-faixa small{font-size:8.5px;letter-spacing:.06em;padding:2px 6px}
-  .or-tempo{font-size:10px;padding:2px 6px}
+  .or-faixa small{font-size:var(--fs-xs);letter-spacing:.06em;padding:2px 6px}
+  .or-tempo{font-size:var(--fs-xs);padding:2px 6px}
 }
 
 /* ===== v0.15 (§10): História em mapa ilustrado ===== */
@@ -265,7 +265,7 @@
 .hm-t-todo{fill:none;stroke:#f3e6c4;stroke-opacity:.45;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
 .hm-t-feito{fill:none;stroke:var(--cc);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--cc))}
 .hm-reg{position:absolute;left:3%;z-index:2;max-width:46%;padding:3px 10px 4px;border-radius:8px;background:linear-gradient(90deg,#000c,#0006);border-left:2px solid var(--cc);pointer-events:none}
-.hm-reg small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
+.hm-reg small{display:block;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
 .hm-reg b{font-family:var(--serif,inherit);font-size:13px;color:#fff3d6;text-shadow:0 1px 3px #000}
 .hm-no{position:absolute;z-index:3;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;display:grid;place-items:center;cursor:pointer;
   border-radius:10px 10px 50% 50%;border:2px solid #6b5a3c;background:linear-gradient(#3a3226,#1a160f);color:#cfc3a8;font-weight:800;font-size:13px;
@@ -280,7 +280,7 @@
 .hm-no.chefe.bloq{border-color:#8a2a2a}
 .hm-rosto{width:100%;height:100%;border-radius:50%;overflow:hidden;display:block;background:#0b0d14}
 .hm-rosto > *{width:100%;height:100%;object-fit:cover}
-.hm-est{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font-style:normal;font-size:9px;letter-spacing:-1px;white-space:nowrap;color:#ffd76a;text-shadow:0 1px 2px #000,0 0 3px #000}
+.hm-est{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font-style:normal;font-size:var(--fs-xs);letter-spacing:-1px;white-space:nowrap;color:#ffd76a;text-shadow:0 1px 2px #000,0 0 3px #000}
 .hm-grupo{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;width:30px;height:30px;border-radius:50%;overflow:hidden;
   border:2px solid #fff3d6;background:#0b0d14;box-shadow:0 2px 6px #000;animation:hmPula 1.4s ease-in-out infinite}
 .hm-grupo svg{width:100%;height:100%}
@@ -290,7 +290,7 @@
 /* ficha da fase */
 .hist2-ficha{padding:12px;border-radius:14px;background:linear-gradient(#141a30f5,#0a0f1ef5);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 -8px 24px -10px #000}
 .hf-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.hf-topo small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cc)}
+.hf-topo small{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--cc)}
 .hf-topo h4{margin:0;font-size:19px;color:#fff3d6}
 .hf-est{font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .hf-est.feita{background:#2a2410;color:#ffd76a;border:1px solid #ffd76a55}.hf-est.prox{background:#1f3a1f;color:#9be39b;border:1px solid #9be39b55}.hf-est.bloq{background:#2a1a1a;color:#e6a0a0;border:1px solid #e6a0a044}
@@ -298,7 +298,7 @@
 .hf-ini{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .hf-i{width:44px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .hf-i img,.hf-i svg{width:100%;height:100%;object-fit:cover}
-.hf-i small{font-size:9.5px;color:#f0a090;white-space:nowrap}
+.hf-i small{font-size:var(--fs-xs);color:#f0a090;white-space:nowrap}
 .hf-dif{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12.5px;padding:6px 9px;border-radius:9px;background:#ffffff08}
 .hf-dif small{font-size:11px;color:#9a8f78}
 .hf-dif.facil b{color:#9be39b}.hf-dif.media b{color:#ffd76a}.hf-dif.dificil b{color:#f0a060}.hf-dif.extrema b{color:#ff6a6a}
@@ -344,7 +344,7 @@
 }
 .hf-i.boss{width:auto;min-width:56px}
 .hm-reg{transform:translateY(-50%);max-width:38%}
-.hm-reg{padding:2px 8px 3px}.hm-reg small{font-size:8px}.hm-reg b{font-size:11.5px;line-height:1.15;display:block}
+.hm-reg{padding:2px 8px 3px}.hm-reg small{font-size:var(--fs-xs)}.hm-reg b{font-size:11.5px;line-height:1.15;display:block}
 
 /* ===== v0.15 (§09): Escadaria — subchefe de elite e herói petrificado ===== */
 .esc-u.elite .esc-cv{filter:drop-shadow(0 0 10px #ffb03a) drop-shadow(0 0 3px #ffd27a)}

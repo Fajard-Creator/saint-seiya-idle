@@ -26,7 +26,7 @@
 .bh svg{width:12px;height:12px}
 .bh.off{color:#4a4452;border-color:rgba(255,255,255,.1);filter:grayscale(1);opacity:.6}
 .bh-ativa.on{cursor:pointer;color:#9ee7ff;border-color:rgba(158,231,255,.5)}
-.bh-ativa b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-family:var(--serif);color:#fff;background:rgba(0,0,0,.62);border-radius:50%}
+.bh-ativa b{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-xs);font-family:var(--serif);color:#fff;background:rgba(0,0,0,.62);border-radius:50%}
 .bh-ativa b:empty{display:none}
 .bh-ativa.pronta{box-shadow:0 0 8px rgba(158,231,255,.7),inset 0 0 4px rgba(0,0,0,.6)}
 .bh-ativa.armada{background:radial-gradient(circle,#9ee7ff,#1d4a66);color:#081420;box-shadow:0 0 12px #9ee7ff}
@@ -40,7 +40,7 @@
 .hab-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#e8c77a;
   background:radial-gradient(circle at 40% 35%,#2e2434,#0b0810);border:1px solid rgba(214,170,90,.6);box-shadow:inset 0 0 8px rgba(0,0,0,.8),0 0 10px color-mix(in srgb,var(--ec) 30%,transparent)}
 .hab-ativa .hab-ic{color:#9ee7ff;border-color:rgba(158,231,255,.55)}
-.hab-txt small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 60%,#d8c8a8)}
+.hab-txt small{display:block;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 60%,#d8c8a8)}
 .hab-txt b{font-family:var(--serif);font-size:15px}.hab-txt p{margin:2px 0 0;font-size:12px;color:var(--txt-dim)}
 .hab-req{text-align:right;font-size:11px;color:var(--txt-dim);min-width:74px}.hab-req b{font-size:14px;color:#e8c77a}
 .hab-req .ok{color:#8fd8a0;font-weight:700;letter-spacing:.04em}

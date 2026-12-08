@@ -2,7 +2,7 @@
 .profile{position:relative}
 .profile>.dot{top:0;left:44px;right:auto}
 .avatar{border:0;background:none;box-shadow:none;overflow:visible}
-.ptitulo{display:block;font-family:var(--sans);font-size:10.5px;font-weight:700;color:var(--gold-2);letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.ptitulo{display:block;font-family:var(--sans);font-size:var(--fs-xs);font-weight:700;color:var(--gold-2);letter-spacing:.08em;text-transform:uppercase;opacity:.9}
 .ppower{margin-left:var(--sp-2);color:var(--gold-2);font-family:var(--serif);font-weight:700}
 
 /* ---------- Avatar e molduras (estática, animada, com partículas) ---------- */
@@ -27,12 +27,12 @@
 @keyframes avPt{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-130%);opacity:0}}
 
 /* título acima do personagem representativo no lobby */
-.hero .h-titulo{position:absolute;left:50%;top:-24px;transform:translate(-50%,-100%);white-space:nowrap;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+.hero .h-titulo{position:absolute;left:50%;top:-24px;transform:translate(-50%,-100%);white-space:nowrap;font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   color:var(--gold-2);padding:1px 8px;border-radius:var(--rad-pill);background:linear-gradient(90deg,transparent,rgba(12,22,42,.85) 15%,rgba(12,22,42,.85) 85%,transparent);text-shadow:0 1px 2px #000;pointer-events:none}
 
 /* ---------- Tela de perfil ---------- */
 .pf-abas{margin-bottom:var(--sp-4)}
-.pf-novo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:var(--rad-pill);background:var(--alert);color:#fff;font-size:10px;font-weight:700;vertical-align:middle}
+.pf-novo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:var(--rad-pill);background:var(--alert);color:#fff;font-size:var(--fs-xs);font-weight:700;vertical-align:middle}
 .pf-cartao{display:flex;gap:var(--sp-5);align-items:center;flex-wrap:wrap;margin-bottom:var(--sp-5)}
 .pf-nome b{display:block;font-family:var(--serif);font-size:var(--fs-xl)}
 .pf-tit{display:block;color:var(--gold-2);font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;margin:2px 0 var(--sp-3)}

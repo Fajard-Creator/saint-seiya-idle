@@ -27,11 +27,11 @@ button.card:hover{transform:translateY(-3px)}
 .card .nm{font-family:var(--serif);font-weight:700;font-size:14px;margin-top:4px}
 .card .meta{font-size:11px;color:var(--txt-dim);margin-top:2px}
 .card .pw{font-family:var(--serif);font-weight:700;color:var(--gold-2);font-size:13px;margin-top:3px}
-.card .inteam{position:absolute;top:8px;left:-24px;transform:rotate(-45deg);background:var(--gold);color:var(--ink);font-size:9px;font-weight:900;padding:2px 26px;text-transform:uppercase}
+.card .inteam{position:absolute;top:8px;left:-24px;transform:rotate(-45deg);background:var(--gold);color:var(--ink);font-size:var(--fs-xs);font-weight:900;padding:2px 26px;text-transform:uppercase}
 .card.locked .portrait{filter:grayscale(1) brightness(.5)}
 .card.locked::after{content:"";position:absolute;left:50%;top:38%;width:46px;height:54px;transform:translate(-50%,-50%);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M6 12V8a6 6 0 0 1 12 0v4' fill='none' stroke='%23e6b84f' stroke-width='2.5'/%3E%3Crect x='3' y='12' width='18' height='14' rx='3' fill='%23e6b84f'/%3E%3Ccircle cx='12' cy='19' r='2.2' fill='%231d2433'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 6px #000)}
-.rbadge{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;color:#111;background:var(--rc)}
+.rbadge{display:inline-block;font-size:var(--fs-xs);font-weight:700;padding:1px 6px;border-radius:6px;color:#111;background:var(--rc)}
 .rbadge.mitico{background:var(--r-mitico)}
 .el{display:inline-flex;align-items:center;gap:3px;font-size:11px;vertical-align:middle}
 .btn{transition:filter var(--dur-fast),transform var(--dur-fast)}
@@ -62,16 +62,16 @@ button.card:hover{transform:translateY(-3px)}
 .slot.filled{border-style:solid;border-color:var(--rc);color:var(--txt);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 32%,transparent),rgba(0,0,0,.3) 70%)}
 .slot.sel{outline:2px solid var(--gold-2);outline-offset:2px}
 .slot svg{width:40px;height:40px}
-.slot .lv{position:absolute;top:4px;right:6px;font-weight:700;font-size:10px;color:var(--gold-2)}
+.slot .lv{position:absolute;top:4px;right:6px;font-weight:700;font-size:var(--fs-xs);color:var(--gold-2)}
 .slot.primevo,.item.primevo{animation:primevo 1.6s ease-in-out infinite}
 @keyframes primevo{0%,100%{box-shadow:0 0 10px rgba(220,38,38,.6),inset 0 0 10px rgba(220,38,38,.35)}50%{box-shadow:0 0 22px rgba(255,60,40,.95),inset 0 0 18px rgba(220,38,38,.6)}}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
-.item{aspect-ratio:1;border-radius:10px;border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 28%,transparent),rgba(0,0,0,.35) 70%);position:relative;padding:3px;text-align:center;line-height:1.1}
+.item{aspect-ratio:1;border-radius:10px;border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--fs-xs);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 28%,transparent),rgba(0,0,0,.35) 70%);position:relative;padding:3px;text-align:center;line-height:1.1}
 .item svg{width:32px;height:32px}
 .item .pw{position:absolute;bottom:2px;right:4px;font-weight:700;color:var(--gold-2)}
 .item .up{position:absolute;top:2px;left:4px;color:var(--ok);font-weight:900;font-size:13px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.legend span{font-size:10px;padding:1px 6px;border-radius:5px;color:#111;font-weight:700}
+.legend span{font-size:var(--fs-xs);padding:1px 6px;border-radius:5px;color:#111;font-weight:700}
 .sel-info{min-height:84px;border-radius:10px;background:rgba(0,0,0,.28);padding:10px;margin:10px 0;font-size:13px}
 .sel-info h4{margin:0 0 4px;font-family:var(--serif)}
 
@@ -105,7 +105,7 @@ button.card:hover{transform:translateY(-3px)}
 .stage.next{border-color:var(--gold-2);background:radial-gradient(circle at 40% 30%,#d49c52,#5b3b19);animation:pulse 1.4s infinite;box-shadow:0 0 14px var(--gold)}
 .stage.lock{opacity:.4}
 .stage.bossst{border-color:#b51f2a}
-.stage small{font-size:10px;color:var(--gold-2);letter-spacing:-1px}
+.stage small{font-size:var(--fs-xs);color:var(--gold-2);letter-spacing:-1px}
 
 /* inventário */
 .invgrid,.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}

@@ -4,7 +4,7 @@
 .esc-mapa-wrap{overflow-y:auto;border-radius:16px;border:1px solid rgba(230,184,79,.35);box-shadow:inset 0 0 30px rgba(0,0,0,.5);max-height:calc(100vh - 110px)}
 .esc-mapa{position:relative;width:100%;aspect-ratio:1024/1536;background:#2a3550 center/cover no-repeat}
 .esc-pin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid var(--tc);background:radial-gradient(circle,#1b2540,#0a1020);color:#fff;font-family:var(--serif);font-weight:900;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.6);padding:0}
-.esc-pin i{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:#ffd84a;text-shadow:0 1px 2px #000;white-space:nowrap}
+.esc-pin i{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:var(--fs-xs);color:#ffd84a;text-shadow:0 1px 2px #000;white-space:nowrap}
 .esc-pin.feito{background:radial-gradient(circle,color-mix(in srgb,var(--tc) 60%,#000),#120a04)}
 .esc-pin.atual{animation:escPulso 1.2s infinite;background:radial-gradient(circle,var(--tc),#3a2108)}
 .esc-pin.bloq{opacity:.55;filter:grayscale(.8)}
@@ -24,14 +24,14 @@
 .esc-lado > *{flex:none}
 .esc-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;min-height:118px;background:linear-gradient(#22192e,#0c0a14);border:1px solid color-mix(in srgb,var(--ec,#888) 70%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--ec,#000) 25%,transparent)}
 .esc-slot svg{width:62px;height:62px;border-radius:10px;border:2px solid var(--ec);background:#120a14}
-.esc-slot b{font-family:var(--serif);font-size:14px}.esc-slot small{font-size:10px;color:var(--txt-dim);text-align:center;line-height:1.2}
+.esc-slot b{font-family:var(--serif);font-size:14px}.esc-slot small{font-size:var(--fs-xs);color:var(--txt-dim);text-align:center;line-height:1.2}
 .esc-slot.vazio{justify-content:center;border:1px dashed rgba(255,255,255,.18);background:rgba(0,0,0,.25)}
 .esc-slot i,.esc-deus i{position:absolute;left:6px;top:4px;font-style:normal;font-family:var(--serif);font-weight:900;font-size:13px;color:#f7dd8a;text-shadow:0 1px 2px #000}
 .esc-eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:260px;overflow-y:auto;padding:2px}
 .esc-deus{position:relative;padding:6px 4px;border-radius:12px;background:linear-gradient(#1a1622,#0b0a10);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:1px}
 .esc-deus svg{width:50px;height:50px;border-radius:9px;border:2px solid var(--ec);background:#120a14}
 .esc-deus b{font-family:var(--serif);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.esc-deus small{font-size:10px;color:var(--txt-dim)}.esc-deus em{font-style:normal;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 70%,#fff)}
+.esc-deus small{font-size:var(--fs-xs);color:var(--txt-dim)}.esc-deus em{font-style:normal;font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 70%,#fff)}
 .esc-deus.on{border-color:var(--gold-2);box-shadow:0 0 12px rgba(247,221,138,.35);background:linear-gradient(#2a2232,#120e18)}
 .esc-deus:not(.on){opacity:.78}.esc-deus:not(.on):hover{opacity:1}
 .esc-3d{align-self:flex-start;font-size:12px;opacity:.75}
@@ -164,7 +164,7 @@
 /* ===== diamantes: presença diária e painel de fontes ===== */
 .pres-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 .pres-dia{position:relative;padding:10px 6px;border-radius:12px;background:linear-gradient(#1b2d52,#0a1428);border:1px solid rgba(255,255,255,.12);text-align:center}
-.pres-dia small{display:block;color:var(--txt-dim);font-size:11px}.pres-dia b{display:block;font-size:15px}.pres-dia em{display:block;font-size:10px;font-style:normal;color:var(--gold-2)}
+.pres-dia small{display:block;color:var(--txt-dim);font-size:11px}.pres-dia b{display:block;font-size:15px}.pres-dia em{display:block;font-size:var(--fs-xs);font-style:normal;color:var(--gold-2)}
 .pres-dia.grande{grid-column:span 2;background:linear-gradient(#3a2a52,#140a28);border-color:rgba(247,221,138,.5)}
 .pres-dia.hoje{border-color:var(--gold-2);box-shadow:0 0 16px rgba(247,221,138,.45);animation:escPulsoB 1.2s infinite}
 .pres-dia.feito{opacity:.55}.pres-dia i{position:absolute;right:6px;top:4px;font-style:normal;color:var(--ok);font-weight:900}
@@ -275,18 +275,18 @@
 .cq-faixa::before{content:'';position:absolute;left:8px;right:8px;top:22px;height:2px;background:rgba(255,255,255,.25)}
 .cq-fp{position:absolute;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:74px}
 .cq-fp b{width:26px;height:26px;border-radius:50%;line-height:25px;text-align:center;font-size:13px;background:var(--dono,#7a1018);border:1px solid rgba(0,0,0,.6);box-shadow:0 0 8px var(--dono,#7a1018)}
-.cq-fp small{font-size:9.5px;line-height:1.1;text-align:center;color:#e8dcc0;text-shadow:0 1px 2px #000}
+.cq-fp small{font-size:var(--fs-xs);line-height:1.1;text-align:center;color:#e8dcc0;text-shadow:0 1px 2px #000}
 .cq-fp.forte b{--dono:#7a1018}
 .cq-est span{font-size:18px;color:#4a4a5a}.cq-est span.on{color:#ffd84a;text-shadow:0 0 8px #f0a020}.cq-est small{margin-left:6px;font-size:11px;color:var(--txt-dim)}
 .cq-nota{margin:2px 0}
 .cq-det summary{cursor:pointer;font-size:13px;color:#ffd9a8;padding:4px 0}
 .cq-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .cq-lista li{padding:6px 10px;border-left:3px solid var(--dono);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0}
-.cq-lista b{font-size:13px}.cq-lista em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dono);margin-left:6px}
+.cq-lista b{font-size:13px}.cq-lista em{font-style:normal;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--dono);margin-left:6px}
 .cq-lista small{display:block;font-size:11.5px;color:var(--txt-dim);line-height:1.35;margin-top:2px}
 .cq-eqt{margin:6px 0 0;font-size:15px}.cq-eqt small{font-size:11px;color:var(--txt-dim);font-family:var(--sans,inherit)}
 .cq-eq{max-height:220px}
-@media (max-width:520px){.cq-fp{width:58px}.cq-fp small{font-size:8.5px}}
+@media (max-width:520px){.cq-fp{width:58px}.cq-fp small{font-size:var(--fs-xs)}}
 /* v0.16.1 (PDF §03/§07): botões de combate com arte pintada; o nome continua embaixo, legível */
 .esc-bi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;z-index:0;-webkit-user-drag:none}
 img.esc-bi:not([src]){display:none}

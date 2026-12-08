@@ -793,3 +793,29 @@ Continuação do pedido "mais coisas 3D no modo 3D". Tudo com ferramentas gratui
 - **Respiração dos monstros 3D:** o peito de todos os monstros 3D abre e fecha 2,5% (`A3D_M3.resp`), cada um numa fase (pela posição), para o corpo não parecer estátua quando parado. Morto, para.
 - **Testes:** o teste dos portões confere que os muros têm cantaria (número de vértices da malha), e o dos monstros 3D confere que o manto do sacerdote ondula e o esqueleto não.
 
+## 26. v0.18.2: padrões de celular (PDF §03), auditados tela a tela
+
+O §03 pede alvos de toque confortáveis, leitura sem zoom, nada cortado e nenhuma rolagem horizontal obrigatória. Uma auditoria automática abriu as 15 telas principais em retrato (390×844) e em paisagem (844×390) e mediu quatro coisas em cada uma:
+- elemento visível saindo pela lateral;
+- rolagem horizontal;
+- área de toque real menor que 38 px (o toque a 19 px do centro ainda cai no botão?);
+- texto menor que 11 px.
+
+A auditoria só conta o que está por cima, testado com `elementFromPoint`.
+
+- **Antes:**
+  - toques pequenos em todas as telas: o "+" dos recursos (22 px), o botão das missões (26 px), o voltar (34 px), nós do mapa, pinos da escadaria, abas e botões pequenos (30–32 px de altura), controles deslizantes (16 px);
+  - letras de 8 a 10,8 px em todas as telas;
+  - 6 px de rolagem lateral na página do herói em paisagem;
+  - a etiqueta de um herói do lobby escondida atrás do menu lateral em paisagem.
+- **Padrões novos (`css/99k-padroes-celular.css`, carregado por último):**
+  - **toque de no mínimo 40 px (`--toque`):** os botões pequenos por desenho ganham uma área de toque invisível em volta (`::before`), sem mudar o desenho. A posição relativa é dada com `:where()`, que tem especificidade zero, para não mexer em quem já é `absolute`. A pílula de idioma tinha `overflow:hidden`, que cortava a área; agora os cantos arredondados ficam nos botões das pontas. O controle deslizante cresce na altura e devolve o espaço com margem negativa;
+  - **letra de no mínimo 11 px (`--fs-xs`):** 74 regras com 8–10,5 px passaram a usar o token. O `<small>` sem tamanho próprio, que o navegador deixava em 9–10,8 px, ganhou piso de 11 px. Exceções: os rótulos dentro dos botões redondos de combate (o ícone já diz a ação) e os números dentro de barras e pinos de 18 px;
+  - **barra de navegação em retrato:** cada item tem como base a largura do próprio rótulo e reparte o que sobra. Com 11 px, "PERSONAGENS" não cabia num quinto da tela;
+  - **lobby deitado:** a formação encolhe para a esquerda (`LOBBY_ENCAIXE`, x′ = 6 + 0,78·x), então o herói mais à direita fica fora do menu lateral;
+  - **página do herói:** sem a rolagem lateral de 6 px.
+- **Depois:** nenhuma letra abaixo de 11 px e nenhuma rolagem horizontal nas 30 combinações de tela e orientação. Sobram:
+  - **toques que só perdem para vizinhos encostados:** nós do mapa da História no trecho coberto pela ficha da fase; dois pinos bloqueados da Escadaria em paisagem; as duas primeiras abas do perfil, cuja borda de baixo encosta no conteúdo; e o número de diamantes do topo, um segundo alvo da mesma ação do "+" ao lado, que passa;
+  - **"fora" intencionais:** o fundo pintado; o painel de missões recolhido, com a aba à mostra; a faixa diagonal "EQUIPE" das cartas; e enfeites de borda.
+- A opção de reduzir efeitos já existia desde a v0.15 (Configurações → Efeitos visuais) e respeita o "reduzir movimento" do sistema.
+

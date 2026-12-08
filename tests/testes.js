@@ -1273,6 +1273,20 @@
       } else ok(J.tita && J.tita.isMesh, 'sem titã');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Padrões de celular v0.18.2 (§03): letra de no mínimo 11 px e área de toque invisível nos botões pequenos', () => {
+    fresh();
+    /* nenhuma regra com letra < 11 px — exceto rótulos dos botões redondos de combate e números dentro de pinos/barras */
+    const exc = /\.esc-b|\.a3-b|\.sk\b|\.sl-hp|\.cq-pin/, pequenas = []; let lidas = 0;
+    const varre = regras => { for (const r of regras){ if (r.cssRules) varre(r.cssRules); if (!r.style || !r.selectorText) continue; lidas++;
+      const m = /^([\d.]+)px$/.exec(r.style.fontSize || ''); if (m && +m[1] < 11 && !exc.test(r.selectorText)) pequenas.push(r.selectorText + ' ' + r.style.fontSize); } };
+    for (const f of document.styleSheets){ try { varre(f.cssRules); } catch (e) {} }
+    ok(lidas > 300, 'não consegui ler as folhas de estilo (' + lidas + ' regras)');
+    ok(!pequenas.length, 'letra abaixo de 11 px: ' + pequenas.slice(0, 5).join(' | '));
+    eq(getComputedStyle(document.documentElement).getPropertyValue('--toque').trim(), '40px', 'token de toque');
+    /* o "+" dos recursos (22 px) e o botão das missões (26 px) ganham a área invisível de toque */
+    ['.res .plus', '#mtoggle'].forEach(s => { const el = document.querySelector(s); ok(el, 'sem ' + s); const b = getComputedStyle(el, '::before');
+      ok(b.content !== 'none' && b.position === 'absolute', s + ' sem área de toque'); });
+  });
   test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {
     fresh(); const b = bioDe('hades'); ok(b && b.txt.length > 40, 'sem biografia');
     ok(Object.keys(BIOS).length >= 19, 'faltam biografias'); ok(SPRITES_2D.phaedra.tam < 1, 'Phaedra sem escala');

@@ -12,7 +12,7 @@
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:4px 0}
 .pg{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:12px;border:2px solid rgba(255,255,255,.08);background:rgba(0,0,0,.25)}
 .pg svg{width:52px;height:52px;border-radius:50%;border:2px solid var(--ec);background:radial-gradient(#2c4a7a,#0d1a33)}
-.pg small{font-size:10px}
+.pg small{font-size:var(--fs-xs)}
 .pg.on{border-color:var(--gold-2);box-shadow:0 0 12px rgba(247,221,138,.45)}
 .perc-side .btn.big{align-self:flex-start;margin-top:6px}
 .xpl{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px;font-size:13px}

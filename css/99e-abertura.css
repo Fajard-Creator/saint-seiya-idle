@@ -20,7 +20,7 @@
 .ab-painel{width:100%;padding:22px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(16,14,22,.9),rgba(8,8,12,.94));border:1px solid rgba(201,160,74,.45);box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;animation:abPainel .45s ease-out both}
 @keyframes abPainel{from{opacity:0;transform:translateY(12px)}}
 .ab-painel h2{margin:0;font-family:var(--serif);font-size:26px;color:#f3e3bb}
-.ab-kicker{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#9fd8cc}
+.ab-kicker{font-size:var(--fs-xs);letter-spacing:.3em;text-transform:uppercase;color:#9fd8cc}
 .ab-k2{margin-top:4px}
 .ab-nota{margin:0;font-size:12.5px;color:rgba(232,220,192,.72);line-height:1.45}
 .ab-inp{width:100%;font-size:17px;padding:12px 14px;border-radius:10px;background:#0c0b12;border:1px solid rgba(201,160,74,.45);color:#f3e3bb;text-align:center}
@@ -35,7 +35,7 @@
 .ab-erro{margin:0;min-height:16px;font-size:12px;color:#f08a7a}
 .ab-entrar{width:100%;margin-top:4px}
 .ab-sec{width:100%}
-.ab-rodape{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:10.5px;letter-spacing:.12em;color:rgba(232,220,192,.45);z-index:2}
+.ab-rodape{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:var(--fs-xs);letter-spacing:.12em;color:rgba(232,220,192,.45);z-index:2}
 @media (orientation:landscape) and (max-height:500px){
   .ab-logo h1{font-size:clamp(48px,11vh,84px)}.ab-centro{gap:8px}.ab-painel{padding:12px 16px;gap:6px;max-height:calc(100vh - 40px);overflow-y:auto}
   .ab-painel h2{font-size:20px}.ab-avatares{grid-template-columns:repeat(6,44px);justify-content:center}

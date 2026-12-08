@@ -88,6 +88,7 @@ function slotPlace(slots, i){ const r = slots[i], same = []; slots.forEach((x, j
 /* Posições fixas no lobby, derivadas da formação */
 const LOBBY_X = {tras:{1:[56], 2:[49,64], 3:[43,56,69]}, meio:{1:[56], 2:[30,82], 3:[27,49,85]}, frente:{1:[56], 2:[38,74], 3:[34,58,79]}};
 const LOBBY_Y = {tras:58, meio:72, frente:88};
+const LOBBY_ENCAIXE = {base:6, k:.78};   /* deitado: x' = base + k·x (ajuste visual) */
 /* v0.12: celular em pé — fileiras mais abertas (antes as plaquinhas de nome se encostavam) */
 const LOBBY_X_RET = {tras:{1:[50], 2:[31,69], 3:[20,50,80]}, meio:{1:[50], 2:[22,77], 3:[18,50,81]}, frente:{1:[50], 2:[31,69], 3:[20,50,80]}};
 const LOBBY_Y_RET = {tras:57, meio:72, frente:88};
@@ -95,7 +96,9 @@ function lobbyPos(i){
   const f = curForm(), p = slotPlace(formSlots(f), i);
   if (innerHeight > innerWidth * 1.08) return {r:p.r, x:LOBBY_X_RET[p.r][p.n][p.k], y:LOBBY_Y_RET[p.r] + (p.n === 3 && p.k === 1 ? 2 : 0)};
   const x = p.r === 'meio' && p.n === 1 && f.rows.tras === 3 ? 26 : LOBBY_X[p.r][p.n][p.k];
-  return {r:p.r, x, y:LOBBY_Y[p.r] + (p.n === 3 && p.k === 1 ? 2 : 0)};
+  /* v0.18.2: deitado, o menu lateral ocupa a direita (começa perto de 79% num celular): a formação encolhe para a
+     esquerda e o herói mais à direita para em 72% — antes a plaquinha dele (85%) sumia atrás do Treino AFK */
+  return {r:p.r, x:LOBBY_ENCAIXE.base + LOBBY_ENCAIXE.k * x, y:LOBBY_Y[p.r] + (p.n === 3 && p.k === 1 ? 2 : 0)};
 }
 
 /* Inimigos (mitologia grega — domínio público) */

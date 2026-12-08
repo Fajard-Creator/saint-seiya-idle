@@ -21,7 +21,7 @@
 .a3-hp i{background:linear-gradient(#d24a3c,#8e1f1a)}
 .a3-en i{background:linear-gradient(#8ff3e2,#2d9c8a);box-shadow:0 0 6px #66d6c2}
 .a3-meio{flex:1;text-align:center;padding-top:2px}
-.a3-meio small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#a99b80}
+.a3-meio small{display:block;font-size:var(--fs-xs);letter-spacing:.22em;text-transform:uppercase;color:#a99b80}
 .a3-meio b{font-family:var(--serif);font-size:14px;font-weight:600;color:#f3e7c8;text-shadow:0 1px 4px #000}
 .a3.com-chefe .a3-meio{visibility:hidden}
 .a3-ctl{display:flex;gap:6px}
@@ -141,7 +141,7 @@
 .a3-niveis button{position:relative;height:44px;border-radius:4px;border:1px solid rgba(201,162,92,.4);background:rgba(20,16,14,.8);color:#e9d39a;font:700 15px/1 var(--serif)}
 .a3-niveis button.on{background:linear-gradient(#c9a25c,#8a6a2e);color:#160f05;border-color:#f1d79a}
 .a3-niveis button:disabled{opacity:.35}
-.a3-niveis button i{position:absolute;left:0;right:0;bottom:2px;font-size:8px;font-style:normal;color:#f2c94c;letter-spacing:0}
+.a3-niveis button i{position:absolute;left:0;right:0;bottom:2px;font-size:var(--fs-xs);font-style:normal;color:#f2c94c;letter-spacing:0}
 .a3-niveis button.on i{color:#3a2508}
 
 /* opções rápidas dentro das lutas (engrenagem) */
@@ -160,7 +160,7 @@
 
 /* biografia do herói (tela de detalhe) */
 .lore.bio{color:#e4dccb;background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 22%,transparent),rgba(0,0,0,.2));border-left-color:var(--ec)}
-.lore.bio small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#a99b80}
+.lore.bio small{display:block;font-size:var(--fs-xs);letter-spacing:.22em;text-transform:uppercase;color:#a99b80}
 .lore.bio b{color:#f0dcaa}
 
 /* seletor de idioma (Configurações e tela de título) */
@@ -181,7 +181,7 @@
 .a3-cadeia.on{opacity:1}
 .a3-cadeia.some{opacity:0;transition:opacity .7s}
 .a3-cadeia b{display:block;font-size:34px;line-height:1;font-weight:900;transform-origin:100% 60%}
-.a3-cadeia small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.85;margin-top:2px}
+.a3-cadeia small{display:block;font-size:var(--fs-xs);letter-spacing:.2em;text-transform:uppercase;opacity:.85;margin-top:2px}
 .a3-cadeia.t1 b{color:#ffd98a}
 .a3-cadeia.t2 b{color:#ffbe5a;text-shadow:0 0 14px rgba(255,150,40,.55),0 2px 3px #000}
 .a3-cadeia.t3 b{color:#ff8a4a;text-shadow:0 0 18px rgba(255,80,30,.7),0 2px 3px #000}

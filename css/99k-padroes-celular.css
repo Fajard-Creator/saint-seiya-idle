@@ -1,0 +1,33 @@
+/* =========================================================
+   PADRÕES DE CELULAR (v0.18.2, PDF §03) — valem para o jogo todo:
+   - ALVO DE TOQUE de no mínimo 40 px (--toque). Botões pequenos por desenho (o "+" dos recursos, o voltar, as setas,
+     os nós do mapa da História, os pinos da Escadaria, abas e botões pequenos) ganham uma área de toque invisível em
+     volta (::before), sem mudar o desenho. O controle deslizante cresce na altura e devolve o espaço com margem.
+   - LETRA de no mínimo 11 px (--fs-xs) para texto de leitura: as regras com 8–10 px passaram a usar o token.
+     Exceções (ficam como estão): rótulos dentro dos botões redondos de combate (o ícone já diz a ação) e números
+     dentro de barras e pinos de 18 px.
+   A auditoria de telas (retrato 390×844 e paisagem 844×390) confere as duas regras.
+   ========================================================= */
+:root{--toque:40px}
+/* posição só onde ninguém definiu (especificidade zero): quem já é absolute continua absolute */
+:where(.res .plus, #mtoggle, .back, .det-seta, .tabs button, .btn.sm, .btn-link, .det-est, .idioma-sel button, .btn-events){position:relative}
+/* botões de ícone: área de toque quadrada em volta do centro */
+.res .plus::before, #mtoggle::before, .back::before, .det-seta.mini::before, .hm-no::before, .esc-pin::before{
+  content:'';position:absolute;left:50%;top:50%;width:max(100%, var(--toque));height:max(100%, var(--toque));transform:translate(-50%, -50%)}
+/* botões de texto (já largos): só a altura cresce */
+.tabs button::before, .btn.sm::before, .btn-link::before, .det-est::before, .idioma-sel button::before, .btn-events::before{
+  content:'';position:absolute;left:0;right:0;top:50%;height:max(100%, var(--toque));transform:translateY(-50%)}
+.cfg input[type=range]{height:var(--toque);margin-top:-12px;margin-bottom:-12px}
+:where(#gems){position:relative}
+#gems::before{content:'';position:absolute;left:0;right:0;top:50%;height:var(--toque);transform:translateY(-50%)}
+/* a pílula de idioma cortava a área de toque (overflow:hidden): os cantos agora ficam nos botões das pontas */
+.idioma-sel{overflow:visible}
+.idioma-sel button:first-child{border-radius:999px 0 0 999px}
+.idioma-sel button:last-child{border-radius:0 999px 999px 0}
+/* <small> sem tamanho próprio vinha do navegador (texto do pai ÷ 1,2): 9–10,8 px. Agora nunca abaixo de 11 px */
+small{font-size:max(var(--fs-xs), .85em)}
+/* página do herói: a barra de abas sangra 6 px para os lados (margin negativa) e abria rolagem horizontal */
+.det-direita{overflow-x:hidden}
+/* barra de navegação em retrato: com 11 px, "PERSONAGENS" não cabia num quinto da tela; a base de cada item agora é
+   o próprio rótulo e o que sobra é repartido igual (os rótulos curtos cedem espaço ao longo) */
+@media (max-width:640px) and (orientation:portrait){ .navb{flex:1 1 auto} .navb span{letter-spacing:0} }

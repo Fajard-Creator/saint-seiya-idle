@@ -130,7 +130,7 @@
 .evt-ok{color:#9fe0a8;font-size:12px}.evt-falta{color:#a99c80;font-size:12px}
 .evt-acoes{display:flex;flex-wrap:wrap;gap:8px}
 .evt2 .btn{max-width:none}
-.evt-prov{display:block;margin-top:6px;font-size:10.5px;color:#9a8f78}
+.evt-prov{display:block;margin-top:6px;font-size:var(--fs-xs);color:#9a8f78}
 .evt2.bloqueado .evt-pint,.evt2.encerrado .evt-pint{filter:grayscale(.7) brightness(.6)}
 @media (max-width:700px){
   .evt2{padding:12px}.evt2 .evt-pint{inset:0;opacity:.35}
