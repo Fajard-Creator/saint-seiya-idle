@@ -1,20 +1,24 @@
 /* =========================================================
-   CENTRAL DE ATIVIDADES — interface (v0.10)
-   Cinco modos à esquerda, cinco à direita e a apresentação artística do modo
-   escolhido no centro (arte pintada pelo GPT-6.2-Astra, com movimento lento).
+   CENTRAL DE ATIVIDADES — interface (v0.10; mapa vertical na v0.15)
+   v0.15: a Central abre num MAPA vertical agrupado por finalidade (cartas, equipamentos, armadura, evolução e
+   desafios). Cada modo mostra o que dá, tentativas, progresso, reinício e o que falta para abrir. Tocar abre o
+   detalhe; "‹" volta ao mapa. Em telas largas o mapa vira coluna à esquerda e o detalhe fica ao lado.
+   (Antes: 5 + 5 botões nas laterais que, no celular, viravam faixas roladas para o lado sem descrição.)
    Componentes reutilizáveis: botão lateral, chips de informação, seletor de
    dificuldade, prévia de recompensa, barra de ações e resultado da batalha.
    ========================================================= */
-let atSel = null, atUltimaArte = null, atRelogio = 0;
+let atSel = null, atUltimaArte = null, atRelogio = 0, atVista = 'hub';
+const atLargo = () => matchMedia('(min-width:1100px) and (min-height:640px)').matches;
 const atEsc = {equipe:{dif:null}, forja:{linha:0, fase:null}, ascensao:{cat:0, dif:null}, fendas:{dif:null}, guardioes:{etapa:null, equipe:null}, titas:{}};
 const ROTULO_REC = {cartas:['🃏', 'Cartas'], gold:['🪙', 'Dracmas'], gems:['💎', 'Diamantes'], equip:['🛡', 'Equipamentos'], bau_eq:['🎁', 'Baús de equip.'], bau_rec:['🧧', 'Baús raros'], pocao:['🧪', 'Consumíveis'],
   fragAleat:['🧩', 'Fragmentos'], bilhetePers:['🎟', 'Bilhetes'], bilheteCarta:['🃏', 'Bilhetes de carta'], cosmetico:['🏅', 'Molduras e títulos']};
 const recIcone = k => MATERIAIS[k] ? `<span class="at-rec" title="${MATERIAIS[k].n}" onclick="ondeObter('${k}')">${iconeMaterial(k)}</span>` : `<span class="at-rec" title="${(ROTULO_REC[k] || ['', k])[1]}">${iconeItem(k, (ROTULO_REC[k] || ['•'])[0])}</span>`;
+const recMini = k => `<span class="at-rm" title="${MATERIAIS[k] ? MATERIAIS[k].n : (ROTULO_REC[k] || ['', k])[1]}">${MATERIAIS[k] ? iconeMaterial(k) : iconeItem(k, (ROTULO_REC[k] || ['•'])[0])}</span>`;
 const arteAtiv = id => { const k = ATIV.modos[id].arte; return typeof ASSETS_IMG === 'object' && ASSETS_IMG[k] ? ASSETS_IMG[k] : null; };
 
 /* ---------- abrir ---------- */
 function abrirAtividade(id, o = {}){
-  if (id && ATIV.modos[id]) atSel = id;
+  if (id && ATIV.modos[id]){ atSel = id; atVista = 'modo'; } else atVista = 'hub';
   if (o.material && id === 'ascensao'){ const i = ATIV.ascensao.categorias.findIndex(k => k.mat === o.material); if (i >= 0){ atEsc.ascensao.cat = i; atEsc.ascensao.dif = null; } }
   if (o.material && id === 'forja'){ const i = ATIV.forja.linhas.findIndex(l => l.mats[o.material]); if (i >= 0){ atEsc.forja.linha = i; atEsc.forja.fase = null; } }
   if (BT){ closeBattle(); }
@@ -26,10 +30,10 @@ function render_atividades(){
   if (!scr.dataset.pronto){
     scr.dataset.pronto = 1;
     scr.innerHTML = `<div class="at-bg"><div class="at-bgi" id="atBgA"></div><div class="at-bgi" id="atBgB"></div></div><div class="at-vin"></div><div class="at-poeira"></div>
-      <header class="at-top"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button>
+      <header class="at-top"><button class="back orn" onclick="voltarCentral()" aria-label="Voltar">‹</button>
         <div class="at-tit"><small class="kicker">Central de Atividades</small><h2 id="atNome"></h2><span id="atSub"></span></div>
         <div class="at-res" id="atRes"></div></header>
-      <nav class="at-lado esq" id="atEsq"></nav><nav class="at-lado dir" id="atDir"></nav>
+      <nav class="at-hub" id="atHub" aria-label="Atividades"></nav>
       <main class="at-palco" id="atPalco"></main><div class="at-intro" id="atIntro"></div>`;
   }
   /* arte central: troca com dissolução e um leve avanço de câmera */
@@ -41,30 +45,51 @@ function render_atividades(){
     atUltimaArte = url;
   }
   scr.style.setProperty('--at', ATIV.modos[atSel].cor);
-  const M = ATIV.modos[atSel];
-  $('atNome').textContent = M.n; $('atSub').textContent = M.sub;
+  const M = ATIV.modos[atSel], noModo = atVista === 'modo' || atLargo();
+  scr.classList.toggle('vhub', !noModo); scr.classList.toggle('vmodo', noModo);
+  $('atNome').textContent = noModo ? M.n : 'Atividades'; $('atSub').textContent = noModo ? M.sub : 'Escolha pela finalidade';
   $('atRes').innerHTML = `<span>🪙 ${fmt(S.gold)}</span><span>💎 ${fmt(S.gems)}</span>`;
-  $('atEsq').innerHTML = ATIV.ordem.esq.map(botaoLateral).join('');
-  $('atDir').innerHTML = ATIV.ordem.dir.map(botaoLateral).join('');
-  $('atPalco').innerHTML = palcoAtividade(atSel);
-  if (!S.atividades.intro[atSel] && atividadeLiberada(atSel)) mostrarIntro(atSel); else $('atIntro').classList.remove('on');
+  const hub = $('atHub'), rol = hub.scrollTop; hub.innerHTML = hubAtividades(); hub.scrollTop = rol;
+  $('atPalco').innerHTML = noModo ? palcoAtividade(atSel) : '';
+  if (noModo && !S.atividades.intro[atSel] && atividadeLiberada(atSel)) mostrarIntro(atSel); else $('atIntro').classList.remove('on');
   clearInterval(atRelogio);
-  atRelogio = setInterval(() => { if (!$('s-atividades').classList.contains('on')){ clearInterval(atRelogio); return; } const r = document.getElementById('atReinicio'); if (r) r.textContent = textoReinicio(ATIV.modos[atSel].reset); const x = document.getElementById('atExp'); if (x && atSel === 'torre') x.innerHTML = htmlExploracao(); }, 1000);
+  atRelogio = setInterval(() => { if (!$('s-atividades').classList.contains('on')){ clearInterval(atRelogio); return; } const r = document.getElementById('atReinicio'); if (r) r.textContent = textoReinicio(ATIV.modos[atSel].reset); document.querySelectorAll('#atHub .at-ic.rei').forEach(x => { const v = reinicioCurto(x.dataset.r); if (x.textContent !== v) x.textContent = v; }); const x = document.getElementById('atExp'); if (x && atSel === 'torre') x.innerHTML = htmlExploracao(); }, 1000);
 }
-function botaoLateral(id){
-  const M = ATIV.modos[id], lib = atividadeLiberada(id), deVerdade = atividadeLiberadaDeVerdade(id), url = arteAtiv(id);
-  const t = tentativasMax(id), sub = !lib ? '🔒 ' + faltasAtividade(id)[0] : t && id !== 'forja' ? `${tentativasRestantes(id)}/${t} hoje` : statusCurto(id);
-  return `<button class="at-bt ${atSel === id ? 'on' : ''} ${lib ? '' : 'bloq'}" style="--c:${M.cor}" onclick="atSel='${id}';som('abrir');render_atividades()">
-    <span class="at-bt-arte" style="${url ? `background-image:url(${url})` : ''}"></span>
-    <span class="at-bt-txt"><b>${M.n}</b><small>${sub}${lib && !deVerdade ? ' · teste' : ''}</small></span>${avisosAtividade(id) ? '<i class="dot on"></i>' : ''}</button>`;
+/* ---------- mapa da Central (v0.15) ---------- */
+function hubAtividades(){
+  return ATIV.grupos.map(g => `<section class="at-grupo"><header><h3>${g.n}</h3><small>${g.d}</small></header>
+    <div class="at-grade">${g.modos.map(id => itemAtividade(id, g)).join('')}</div></section>`).join('');
 }
+function reinicioCurto(tipo){
+  if (tipo === 'nenhum') return 'Permanente';
+  return `${tipo === 'semanal' ? 'Semanal' : 'Diária'} · ↻ ${textoReinicio(tipo).replace('Reinicia em ', '').replace(/ \d+s$/, '')}`;
+}
+function itemAtividade(id, g){
+  const M = ATIV.modos[id], lib = atividadeLiberada(id), deVerdade = atividadeLiberadaDeVerdade(id), url = arteAtiv(id), t = tentativasMax(id), st = statusCurto(id), ch = [];
+  if (!lib) ch.push(`<span class="at-ic bloq">🔒 ${faltasAtividade(id).join(' · ')}</span>`);
+  else {
+    if (t && id !== 'forja'){ const r = tentativasRestantes(id); ch.push(`<span class="at-ic ${r ? 'ok' : 'zero'}">⚔ ${r}/${t} hoje</span>`); }
+    if (st) ch.push(`<span class="at-ic">${st}</span>`);
+    ch.push(`<span class="at-ic rei" data-r="${M.reset}">${reinicioCurto(M.reset)}</span>`);
+    if (!deVerdade) ch.push('<span class="at-ic teste">aberta para teste</span>');
+  }
+  return `<div class="at-item ${atSel === id ? 'on' : ''} ${lib ? '' : 'bloq'}" role="button" tabindex="0" data-id="${id}" style="--c:${M.cor}"
+      onclick="abrirModoCentral('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModoCentral('${id}')}">
+    <span class="at-item-arte" style="${url ? `background-image:url(${url})` : ''}"></span>
+    <span class="at-item-txt"><span class="at-item-nome"><b>${M.n}</b>${g && g.n === M.sub ? '' : `<small>${M.sub}</small>`}</span><span class="at-item-foco">${M.foco}</span>
+      <span class="at-item-recs">${M.recursos.slice(0, 6).map(recMini).join('')}</span><span class="at-item-st">${ch.join('')}</span></span>
+    ${avisosAtividade(id) ? '<i class="dot on"></i>' : ''}</div>`;
+}
+function abrirModoCentral(id){ atSel = id; atVista = 'modo'; som('abrir'); render_atividades(); const p = $('atPalco'); if (p) p.scrollTop = 0; }
+/* "‹": do detalhe volta ao mapa (no celular); do mapa (ou em tela larga) sai da Central */
+function voltarCentral(){ if (atVista === 'modo' && !atLargo()){ atVista = 'hub'; render_atividades(); } else closeScreens(); }
 function statusCurto(id){
   const h = estadoModo(id).hist;
   if (id === 'torre') return `Andar ${h.max || 0}`;
   if (id === 'guardioes') return `${h.max || 0}/${ATIV.guardioes.etapas} etapas`;
   if (id === 'ruinas') return `${ruinasDoCiclo().filter(r => r.nos.every(Boolean)).length}/3 ruínas`;
   if (id === 'infinito') return `Etapa ${rodadaInfinito().etapa}`;
-  if (id === 'forja') return `${ATIV.forja.linhas.map((l, i) => forjaMax(i)).join(' · ')}`;
+  if (id === 'forja') return `Fases ${ATIV.forja.linhas.map((l, i) => forjaMax(i)).join(' · ')}`;
   return '';
 }
 function textoReinicio(tipo){

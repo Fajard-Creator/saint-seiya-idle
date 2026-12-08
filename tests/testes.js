@@ -382,12 +382,76 @@
     Object.values(S.owned).forEach(o => o.lvl = 5); ok(!atividadeLiberada('equipe'), 'Provação sem cartas liberadas');
     S.plevel = 30; S.chapter = 3; Object.values(S.owned).forEach(o => o.lvl = 25); Object.keys(ATIV.modos).forEach(id => ok(atividadeLiberada(id), id));
     ok(!conclusaoRapida('torre').ok); } finally { fim(); } }));
-  test('Atividades: Central com 5 + 5 modos, troca de modo e apresentação que pode ser pulada', () => { freshA(); try {
+  test('Atividades v0.15: Central abre num mapa vertical agrupado por finalidade, cada modo explica o que dá, detalhe e volta', () => { freshA(); try {
     eq(ATIV.ordem.esq.length + ATIV.ordem.dir.length, 10); eq(new Set([...ATIV.ordem.esq, ...ATIV.ordem.dir]).size, 10);
-    openScreen('atividades'); eq(document.querySelectorAll('#atEsq .at-bt').length, 5); eq(document.querySelectorAll('#atDir .at-bt').length, 5);
-    [...ATIV.ordem.esq, ...ATIV.ordem.dir].forEach(id => { atSel = id; render_atividades(); eq($('atNome').textContent, ATIV.modos[id].n); ok($('atPalco').innerHTML.length > 100, id + ' sem conteúdo'); fecharIntro(id); });
-    atSel = 'torre'; S.atividades.intro.torre = 0; render_atividades(); ok($('atIntro').classList.contains('on'), 'apresentação não abriu');
-    fecharIntro('torre'); render_atividades(); ok(!$('atIntro').classList.contains('on'), 'apresentação vista voltou'); closeScreens(); } finally { fim(); } });
+    const nosGrupos = ATIV.grupos.flatMap(g => g.modos); eq(nosGrupos.length, 10, 'cada modo em um grupo só'); eq(new Set(nosGrupos).size, 10);
+    ok(Object.keys(ATIV.modos).every(id => nosGrupos.includes(id)), 'modo fora do mapa');
+    abrirAtividade(); const scr = $('s-atividades');
+    eq(document.querySelectorAll('#atHub .at-item').length, 10); eq(document.querySelectorAll('#atHub .at-grupo').length, ATIV.grupos.length);
+    ok(scr.classList.contains('vhub') || atLargo(), 'não abriu no mapa');
+    const hub = $('atHub'); ok(hub.scrollWidth <= hub.clientWidth + 1, `mapa rola para o lado (${hub.scrollWidth}/${hub.clientWidth})`);
+    /* cada modo: descrição, recursos e reinício (ou o que falta para abrir) */
+    document.querySelectorAll('#atHub .at-item').forEach(el => { const id = el.dataset.id;
+      ok(el.querySelector('.at-item-foco').textContent.length > 10, id + ' sem descrição');
+      ok(el.querySelectorAll('.at-rm').length >= 3, id + ' sem recursos');
+      ok(atividadeLiberada(id) ? !!el.querySelector('.at-ic.rei') : /🔒/.test(el.querySelector('.at-ic.bloq').textContent), id + ' sem reinício/requisito'); });
+    ok(document.querySelector('#atHub [data-id="equipe"] .at-ic').textContent.includes('/'), 'tentativas da Provação ausentes');
+    [...ATIV.ordem.esq, ...ATIV.ordem.dir].forEach(id => { abrirModoCentral(id); ok(scr.classList.contains('vmodo'), id + ' não abriu o detalhe');
+      eq($('atNome').textContent, ATIV.modos[id].n); ok($('atPalco').innerHTML.length > 100, id + ' sem conteúdo'); fecharIntro(id); });
+    if (!atLargo()){ voltarCentral(); ok(scr.classList.contains('vhub') && scr.classList.contains('on'), '‹ não voltou ao mapa'); }
+    atSel = 'torre'; S.atividades.intro.torre = 0; abrirModoCentral('torre'); ok($('atIntro').classList.contains('on'), 'apresentação não abriu');
+    fecharIntro('torre'); render_atividades(); ok(!$('atIntro').classList.contains('on'), 'apresentação vista voltou');
+    /* "Onde conseguir" de um material abre direto o modo certo */
+    abrirAtividade('forja'); ok(scr.classList.contains('vmodo'), 'atalho não abriu o detalhe'); eq(atSel, 'forja');
+    closeScreens(); } finally { fim(); } });
+  test('Eventos v0.15: pontos por vitória/atividade/ruína, bloqueio explicado, resgate único, edição nova manda o pendente ao Correio e "Ir ao local" leva ao conteúdo', () => { freshA(); try {
+    S.plevel = 5; S.chapter = 1; S.stage = 3; prepararEventos(S);
+    const fest = evento('panatenaico'), tart = evento('tartaro');
+    eq(estadoEvento(fest).k, 'ativo'); if (!CONFIG.dev.atividadesAbertas) eq(estadoEvento(tart).k, 'bloqueado');
+    pontuarEvento('historia'); registrarAtividade('equipe'); eq(virarEdicaoEvento(fest).p, 2, 'vitória + atividade');
+    /* bloqueado: não pontua, e a tela explica por quê e como liberar */
+    const ab = CONFIG.dev.atividadesAbertas; CONFIG.dev.atividadesAbertas = false;
+    try { eq(estadoEvento(tart).k, 'bloqueado'); pontuarEvento('ruinas'); eq(virarEdicaoEvento(tart).p, 0, 'pontuou bloqueado');
+      openScreen('eventos'); const c = [...document.querySelectorAll('#b-eventos .evt2')]; eq(c.length, EVENTOS.lista.length);
+      const ct = c.find(x => x.textContent.includes('Forja do Tártaro')); ok(/Como liberar/.test(ct.textContent) && ct.querySelector('.evt-acoes .btn').disabled, 'bloqueio sem explicação');
+    } finally { CONFIG.dev.atividadesAbertas = ab; }
+    S.plevel = 30; S.chapter = 3; eq(estadoEvento(tart).k, 'ativo'); pontuarEvento('ruinas', 4); eq(virarEdicaoEvento(tart).p, 4);
+    /* resgate: falta → nega; alcançou → dá uma vez só */
+    ok(!resgatarMarcoEvento('panatenaico', 0).ok, 'resgatou sem pontos');
+    pontuarEvento('historia', 3); const k0 = S.inv.kit_evento; ok(resgatarMarcoEvento('panatenaico', 0).ok); eq(S.inv.kit_evento, k0 + 1);
+    ok(!resgatarMarcoEvento('panatenaico', 0).ok, 'resgatou duas vezes'); eq(S.inv.kit_evento, k0 + 1);
+    /* edição nova: marcos alcançados e não resgatados vão ao Correio; pontuação zera */
+    const st = virarEdicaoEvento(fest); st.p = 20; st.ed -= 1; const nMail = S.mail.length;
+    virarEdicaoEvento(fest); eq(st.p, 0, 'não zerou'); eq(S.mail.length, nMail + 1, 'pendente não foi ao Correio');
+    const m = S.mail[S.mail.length - 1]; eq(m.itens.kit_evento, 1, 'só o marco de 15 estava pendente (o de 5 já fora resgatado, o de 30 não foi alcançado)');
+    const k1 = S.inv.kit_evento; ok(collectMail(m.id)); eq(S.inv.kit_evento, k1 + 1); ok(!collectMail(m.id), 'correio pagou duas vezes');
+    /* "Ir ao local" */
+    openScreen('eventos'); const bts = [...document.querySelectorAll('#b-eventos .evt-acoes .btn')].filter(b => !b.disabled);
+    ok(bts.length >= 3 && bts.every(b => /irEvento\(/.test(b.getAttribute('onclick'))), 'evento sem ação');
+    irEvento('ruinas'); ok($('s-atividades').classList.contains('on') && atSel === 'ruinas', 'não abriu as Ruínas');
+    irEvento('historia'); ok($('s-historia').classList.contains('on'), 'não abriu a História');
+    irEvento('oraculo'); ok($('s-gacha').classList.contains('on') && bannersAtivos().find(b => b.id === bannerSel).sazonal, 'não abriu o banner sazonal');
+    closeScreens(); } finally { fim(); } });
+  test('Inventário v0.15: coleção com categorias, busca sem acento, ordenação, ficha com uso e "Onde conseguir", nada escondido e baú sem duplicar', () => { freshA(); try {
+    const nums = Object.keys(S.inv).filter(k => typeof S.inv[k] === 'number');
+    ok(nums.every(k => INV_ITENS[k]), 'item do save fora do inventário: ' + nums.filter(k => !INV_ITENS[k]).join(','));
+    Object.keys(INV_ITENS).forEach(k => { const x = infoItem(k); ok(x.n && x.uso && x.uso.length > 10, k + ' sem nome/uso'); ok(x.fontes.length >= 1, k + ' sem fonte'); ok(RAR[x.r], k + ' sem raridade'); });
+    invTab = 'todos'; invBusca = ''; invOrdem = 'raridade'; openScreen('inventario');
+    eq(document.querySelectorAll('.inv2-cats button').length, INV_CATS.length);
+    const vis = [...document.querySelectorAll('#invLista .inv2-it')]; eq(vis.length, nums.filter(k => S.inv[k] > 0).length, 'Todos mostra só o que você tem');
+    const rs = vis.map(b => RAR_ORD.indexOf(Object.keys(RAR).find(r => b.querySelector('small').textContent === RAR[r].n)));
+    ok(rs.every((r, i) => !i || r <= rs[i - 1]), 'ordem por raridade');
+    invOrdem = 'qtd'; render_inventario_lista(); const q = [...document.querySelectorAll('#invLista .inv2-q')].map(x => +x.textContent.replace(/\D/g, ''));
+    ok(q.every((v, i) => !i || v <= q[i - 1]), 'ordem por quantidade');
+    invTab = 'mat'; invBusca = 'minerio'; render_inventario(); const m = [...document.querySelectorAll('#invLista .inv2-it b')].map(b => b.textContent);
+    ok(m.length >= 1 && /Minério/.test(m[0]) && m.every(n => !/Lingote|Brasa/.test(n)), 'busca sem acento: ' + m.join(','));
+    invBusca = ''; render_inventario(); eq(document.querySelectorAll('#invLista .inv2-it').length, Object.values(INV_ITENS).filter(x => x.cat === 'mat').length, 'materiais com zero também aparecem');
+    fichaItem('bau_eq'); const f = document.querySelector('.modal.on, #modal.on, .modal') ; const txt = document.body.innerText;
+    ok(/Onde conseguir/.test(txt) && /Ruínas Ancestrais/.test(txt) && /Uso:/.test(txt), 'ficha incompleta'); closeModal();
+    /* abrir: consome 1 e entrega 3 peças; sem baú, nada acontece */
+    S.inv.bau_eq = 1; const n0 = S.storage.length; openChest('bau_eq'); eq(S.inv.bau_eq, 0); eq(S.storage.length, n0 + 3); closeModal();
+    openChest('bau_eq'); eq(S.storage.length, n0 + 3, 'abriu sem baú');
+    closeScreens(); } finally { invTab = 'todos'; invBusca = ''; invOrdem = 'raridade'; fim(); } });
   test('Atividades: dificuldades em sequência e tentativas consumidas só na vitória', () => { freshA(); try {
     ok(!MODOS.equipe.preparar({dif:1}).ok, 'pulou dificuldade'); ok(!MODOS.ascensao.preparar({cat:0, dif:2}).ok); ok(!MODOS.forja.preparar({linha:0, fase:2}).ok);
     let tok = abrirLuta('ascensao', {cat:0, dif:1}); resolverLuta(tok, resV({win:false})); eq(tentativasRestantes('ascensao'), 5, 'derrota consumiu');
@@ -459,6 +523,27 @@
     S.inv.lingote = 50; S.inv.brasa = 50; S.gold = 1e6; const hp0 = heroStats('hades').hp;
     ok(melhorarPeca('hades', 'elmo', 'forjar').ok); eq(S.inv.lingote, 50 - ARMADURA_EXCLUSIVA.forjar.lingote); ok(melhorarPeca('hades', 'elmo', 'nivel').ok);
     ok(heroStats('hades').hp > hp0, 'armadura não somou atributos'); ok(!melhorarPeca('hades', 'elmo', 'forjar').ok, 'forjou duas vezes'); } finally { fim(); } });
+  test('Armadura v0.15: todo herói do elenco tem armadura exclusiva própria, forjável com os mesmos materiais', () => { freshA(); try {
+    const A = ARMADURA_EXCLUSIVA, nomes = new Set();
+    ROSTER.forEach(c => { const d = A.personagens[c.id]; ok(d, 'sem armadura: ' + c.id); ok(d.n && d.d && /^#[0-9a-f]{6}$/i.test(d.cor), 'armadura incompleta: ' + c.id);
+      ok(!nomes.has(d.n), 'nome repetido: ' + d.n); nomes.add(d.n); ok(temArmaduraExclusiva(c.id)); ok(abasDetalhe(c.id).includes('data-aba="armadura"'), 'sem aba: ' + c.id); });
+    eq(A.pecas.length, 6, 'seis peças para todos'); S.gold = 1e7;
+    ROSTER.forEach(c => { S.owned[c.id] = garantirPersonagem(S.owned[c.id] || {lvl:1, stars:1}); S.owned[c.id].lvl = 30;
+      S.inv.lingote = 99; S.inv.brasa = 99; const r = melhorarPeca(c.id, 'peitoral', 'forjar'); ok(r.ok, 'não forjou: ' + c.id + ' ' + (r.msg || ''));
+      ok(bonusArmadura(c.id).def > 0 || bonusArmadura(c.id).hp > 0, 'peça sem bônus: ' + c.id); });
+    detailReturn = null; openDetail('kallias'); detAba = 'armadura'; render_detalhe(); const h = $('s-detalhe').innerHTML;
+    ok(h.includes('arm-vit') && h.includes(A.personagens.kallias.n), 'vitrine não mostra a armadura do herói'); eq((h.match(/class="arm-slot/g) || []).length, 6, 'seis peças em volta');
+    ok(/arm-slot ok/.test(h), 'peça forjada não acende'); S.owned.kallias.lvl = 1; render_detalhe(); ok($('s-detalhe').innerHTML.includes('arm-vit bloq'), 'sem prévia bloqueada');
+    closeScreens(); } finally { fim(); } });
+  test('Herói v0.15: biografia expandida (origem, batalha, vínculos) para todo o elenco em PT e EN, abas em dois grupos', () => { freshA(); try {
+    ROSTER.forEach(c => { const b = BIOS_MAIS[c.id]; ok(b, 'sem biografia expandida: ' + c.id);
+      ['o', 'b', 'l'].forEach(k => { ok(b[k] && b[k][0].length > 40 && b[k][1].length > 40, c.id + '.' + k); ok(b[k][0] !== b[k][1], 'EN igual ao PT: ' + c.id + '.' + k); ok(I18N_EN[b[k][0]] === b[k][1], 'sem tradução: ' + c.id + '.' + k); }); });
+    ROSTER.forEach(c => { const a = ARMADURA_EXCLUSIVA.personagens[c.id]; ok(I18N_EN[a.n] && I18N_EN[a.d], 'armadura sem tradução: ' + c.id); });
+    S.owned.kallias = garantirPersonagem(S.owned.kallias || {lvl:1, stars:1}); detailReturn = null; detAba = 'equip'; openDetail('kallias'); render_detalhe();
+    let h = $('s-detalhe').innerHTML; eq((h.match(/class="det-grupo"/g) || []).length, 2, 'abas não estão em dois grupos'); ok(h.includes('data-aba="bio"') && h.includes('bio-mais'), 'sem aba/atalho de biografia');
+    detAba = 'bio'; render_detalhe(); h = $('s-detalhe').innerHTML;
+    ok(h.includes('bio-col') && h.includes(BIOS_MAIS.kallias.o[0]) && h.includes(BIOS_MAIS.kallias.l[0]) && h.includes(ARMADURA_EXCLUSIVA.personagens.kallias.n), 'biografia incompleta');
+    navDetalhe(1); eq(detAba, 'bio', 'aba Biografia não se mantém ao trocar de herói'); closeScreens(); } finally { fim(); } });
   test('Atividades: recompensas entram no inventário, missões diárias, conquistas, perfil e "onde obter"', () => { freshA(); try {
     const st0 = S.storage.length; const r = ruinasDoCiclo()[0]; r.nos = [true, true, true, true, true, false];
     resolverLuta(abrirLuta('ruinas', {r:0, no:5}), resV()); ok(S.storage.length > st0, 'chefe da ruína sem equipamento'); ok(r.nos.every(Boolean));
@@ -646,7 +731,7 @@
       navDetalhe(-1); navDetalhe(-1); eq(detCid, ordem[ordem.length - 1], 'não deu a volta para o último');
       closeModal(); dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight'})); eq(detCid, ordem[0], 'seta → do teclado');
       openDetail('hades'); detAba = 'armadura'; render_detalhe();
-      navDetalhe(1); eq(detAba, 'equip', 'outro herói não tem armadura'); navDetalhe(-1); eq(detCid, 'hades'); eq(detAba, 'armadura', 'aba não voltou no Hades');
+      navDetalhe(1); eq(detAba, 'armadura', 'v0.15: todo herói tem armadura, a aba se mantém'); navDetalhe(-1); eq(detCid, 'hades'); eq(detAba, 'armadura', 'aba não voltou no Hades');
       detLista = ['hades', 'nao-obtido']; render_detalhe(); eq($('detNav').innerHTML, '', 'com um só herói não há setas'); navDetalhe(1); eq(detCid, 'hades');
     } finally { detAba = 'equip'; detAbaPedida = null; closeScreens(); } });
 
@@ -784,6 +869,52 @@
       a3dSofrer(J, .01, mi, {}); eq(J.cadeia, 0, 'dano recebido não zerou'); ok(!$('a3Cad').classList.contains('on'), 'contador não sumiu');
       J.h.inv = 0; golpe(); golpe(); eq(J.cadeia, 2); for (let i = 0; i < 30 * 2.4; i++) a3dPasso(J, 1 / 30); eq(J.cadeia, 0, 'a sequência não expirou');
       ok(J.maiorCadeia >= 11, 'maior sequência não registrada');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão 3D v0.15: analógico e teclado seguem a TELA (4 eixos e diagonais), zona morta, magnitude, soltar para e perder o foco', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf); J.auto = false;
+      const H = J.h; H.hp = H.max = 1e9; J.inimigos.forEach(e => { e.vivo = false; e.estado = 'morto'; e.t = 9; });
+      /* anda 0,4 s com a entrada dada e mede o deslocamento NA TELA, com a câmera congelada do início */
+      const anda = (mx, mz, teclas) => { H.x = 0; H.z = 3; H.vx = H.vz = 0; H.estado = 'livre'; H.cdEsq = 0;
+        J.toque.mx = mx; J.toque.mz = mz; J.tecla = Object.assign({}, teclas || {});
+        for (let i = 0; i < 20; i++) a3dCamera(J, 1 / 30);
+        J.cam.updateMatrixWorld(); const cam = J.cam.clone(), p0 = new THREE.Vector3(H.x, a3dChao(J, H.z), H.z).project(cam), x0 = H.x, z0 = H.z;
+        for (let i = 0; i < 12; i++) a3dPasso(J, 1 / 30);
+        const p1 = new THREE.Vector3(H.x, a3dChao(J, H.z), H.z).project(cam);
+        J.toque.mx = J.toque.mz = 0; J.tecla = {};
+        return {dx:p1.x - p0.x, dy:p1.y - p0.y, d:Math.hypot(H.x - x0, H.z - z0)}; };
+      const lim = .01;
+      /* J.toque está em eixos da tela: x para a direita, y para BAIXO (como o dedo) */
+      let r = anda(1, 0); ok(r.dx > lim && Math.abs(r.dy) < r.dx * .3, `analógico → foi para (${r.dx.toFixed(3)}, ${r.dy.toFixed(3)})`);
+      r = anda(-1, 0); ok(r.dx < -lim && Math.abs(r.dy) < -r.dx * .3, `analógico ← foi para (${r.dx.toFixed(3)}, ${r.dy.toFixed(3)})`);
+      r = anda(0, -1); ok(r.dy > lim * .3 && Math.abs(r.dx) < r.dy, `analógico ↑ foi para (${r.dx.toFixed(3)}, ${r.dy.toFixed(3)})`);
+      r = anda(0, 1); ok(r.dy < -lim * .3 && Math.abs(r.dx) < -r.dy, `analógico ↓ foi para (${r.dx.toFixed(3)}, ${r.dy.toFixed(3)})`);
+      r = anda(.7, -.7); ok(r.dx > lim && r.dy > 0, 'diagonal ↗ errada');
+      r = anda(-.7, -.7); ok(r.dx < -lim && r.dy > 0, 'diagonal ↖ errada');
+      r = anda(.7, .7); ok(r.dx > lim && r.dy < 0, 'diagonal ↘ errada');
+      r = anda(-.7, .7); ok(r.dx < -lim && r.dy < 0, 'diagonal ↙ errada');
+      /* teclado: mesmas direções; e quando há tecla ela manda inteira (o analógico não soma um eixo) */
+      r = anda(0, 0, {KeyD:true}); ok(r.dx > lim, 'tecla D não foi para a direita');
+      r = anda(0, 0, {ArrowLeft:true}); ok(r.dx < -lim, 'seta ← não foi para a esquerda');
+      r = anda(0, 0, {KeyW:true}); ok(r.dy > 0, 'tecla W não foi para frente');
+      r = anda(0, 1, {KeyD:true}); ok(r.dx > lim && Math.abs(r.dy) < r.dx * .3, 'teclado e analógico misturaram eixos');
+      /* zona morta radial, e inclinar pouco anda mais devagar */
+      const z = a3dZonaMorta(.1, .05); ok(!z.x && !z.y, 'zona morta não segurou');
+      const zm = a3dZonaMorta(.6, 0); ok(zm.x > .4 && zm.x < .6, 'magnitude não reescalada');
+      const cheio = anda(1, 0).d, meio = anda(zm.x, 0).d; ok(meio < cheio * .8 && meio > cheio * .2, `magnitude ignorada (${meio.toFixed(2)} de ${cheio.toFixed(2)})`);
+      /* soltar: para logo */
+      H.x = 0; H.z = 3; H.estado = 'livre'; J.toque.mx = 1; for (let i = 0; i < 6; i++) a3dPasso(J, 1 / 30);
+      J.toque.mx = 0; for (let i = 0; i < 8; i++) a3dPasso(J, 1 / 30); const xs = H.x; for (let i = 0; i < 6; i++) a3dPasso(J, 1 / 30);
+      ok(Math.abs(H.x - xs) < .05, 'continuou andando depois de soltar');
+      /* perder o foco com a tecla apertada não deixa o Hades andando */
+      dispatchEvent(new KeyboardEvent('keydown', {code:'KeyD'})); ok(J.tecla.KeyD, 'tecla não registrada');
+      dispatchEvent(new Event('blur')); ok(!J.tecla.KeyD && !J.toque.mx, 'blur não soltou os controles');
+      /* com o automático ligado, mexer no analógico assume o controle (não briga com o auto) */
+      J.auto = true; const sk = a3dCriarInimigo(J, 'esqueleto', 4, 8); sk.entra = 0; sk.cd = 99;   /* +x fica à esquerda da tela: o auto iria para lá */
+      r = anda(1, 0); ok(r.dx > lim, 'o automático brigou com o analógico'); J.auto = false;
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {

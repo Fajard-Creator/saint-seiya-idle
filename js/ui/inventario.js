@@ -1,24 +1,112 @@
 /* ---------------- INVENTÁRIO ---------------- */
-let invTab = 'baus';
+let invTab = 'todos', invOrdem = 'raridade', invBusca = '';
+/* =========================================================
+   v0.15: inventário como COLEÇÃO — cada item tem categoria, raridade, descrição, uso, saldo, ação e
+   "Onde conseguir" com atalho direto (ou o requisito, se o local ainda está bloqueado).
+   Ids e quantidades antigos são os mesmos (S.inv.*): nada foi convertido.
+   Raridade de itens e materiais é só apresentação (ordenar e emoldurar); não muda regra nenhuma.
+   ========================================================= */
+const INV_CATS = [['todos', 'Todos'], ['baus', 'Baús'], ['frag', 'Fragmentos'], ['cartas', 'Cartas'], ['kits', 'Kits de eventos'], ['cons', 'Consumíveis'], ['mat', 'Materiais de evolução']];
+const INV_ORDENS = [['raridade', 'Raridade'], ['qtd', 'Quantidade'], ['fim', 'Finalidade']];
+const RAR_ORD = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'primevo'];
+/* fontes: {ativ:'id'} (Central), {tela:'mercado'|'oraculo'|'loja'|'personagens'|'historia'}, {evento:'id'}, {t:'texto'} */
+const INV_ITENS = {
+  bau_eq:{cat:'baus', r:'raro', ic:'🎁', n:'Baú de equipamentos', d:'Baú de bronze reforçado com peças de equipamento convencionais.',
+    uso:'Abra para receber 3 peças de equipamento (Comum a Primevo; Primevo é raríssimo e nunca garantido).', acao:['Abrir', "openChest('bau_eq')"],
+    fontes:[{ativ:'ruinas'}, {tela:'mercado'}, {evento:'tartaro'}]},
+  bau_rec:{cat:'baus', r:'epico', ic:'🧧', n:'Baú de recompensas', d:'Cofre lacrado com moedas, diamantes e minério.',
+    uso:'Abra para receber 5.000 dracmas, 50 diamantes e 15 minérios de bronze.', acao:['Abrir', "openChest('bau_rec')"],
+    fontes:[{ativ:'titas'}, {ativ:'guardioes'}, {evento:'tartaro'}, {t:'Missões principais'}]},
+  bauMat:{cat:'baus', r:'raro', mat:true, acao:['Abrir', "const r=abrirBauMateriais();mostrarRw('Baú de materiais',r,'render_inventario();')"]},
+  fragAleat:{cat:'frag', r:'incomum', ic:'🧩', n:'Fragmento aleatório', d:'Lasca de um selo de invocação.',
+    uso:() => `Rende ${ECO.fragmentos.aleatorioQtd} fragmentos de um personagem elegível (sorteado).`, acao:['Usar', 'abrirFragUI()'],
+    fontes:[{ativ:'fendas'}, {ativ:'titas'}, {tela:'loja'}]},
+  bauFrag:{cat:'frag', r:'raro', ic:'🧩', n:'Baú de fragmentos', d:'Baú com vários fragmentos de personagens.',
+    uso:() => `${ECO.fragmentos.bauQtd[0]} sorteios de ${ECO.fragmentos.bauQtd[1]} fragmentos de personagens elegíveis.`, acao:['Abrir', 'abrirBauFragUI()'],
+    fontes:[{tela:'loja'}]},
+  seletorFrag:{cat:'frag', r:'epico', ic:'🧩', n:'Seletor de fragmentos', d:'Selo que se molda ao herói escolhido.',
+    uso:() => `${ECO.fragmentos.seletorQtd} fragmentos do personagem que você escolher (entre os elegíveis).`, acao:['Usar', 'seletorUI()'],
+    fontes:[{t:'Pacote inicial'}]},
+  kit_evento:{cat:'kits', r:'epico', ic:'🎁', n:'Kit do Festival Panatenaico', d:'Presente dos jogos da Acrópole.',
+    uso:'Abra para receber 150 diamantes, 2 pergaminhos de XP e 1 amuleto Épico.', acao:['Abrir', "openChest('kit_evento')"],
+    fontes:[{evento:'panatenaico'}, {tela:'mercado'}]},
+  pergaminho:{cat:'cons', r:'incomum', mat:true, acao:['Usar em um herói', "closeModal();openScreen('personagens')"]},
+  bilhetePers:{cat:'cons', r:'raro', ic:'🎟', n:'Bilhete de personagem', d:'Bilhete selado do Oráculo.',
+    uso:'Invoca personagens no Oráculo (banners de personagem).', acao:['Ir ao Oráculo', "closeModal();oraculoAba='invocar';openScreen('gacha')"],
+    fontes:[{ativ:'torre'}, {ativ:'guardioes'}, {t:'Missões e eventos'}]},
+  bilheteCarta:{cat:'cons', r:'raro', ic:'🃏', n:'Bilhete de carta', d:'Bilhete do Oráculo das cartas.',
+    uso:'Invoca cartas no Oráculo (banner Arcanos do Oráculo).', acao:['Ir ao Oráculo', "closeModal();oraculoAba='invocar';openScreen('gacha')"],
+    fontes:[{ativ:'guardioes'}, {t:'Missões e eventos'}]},
+  pocao:{cat:'cons', r:'comum', ic:'🧪', n:'Poção de vida', d:'Frasco de bálsamo curativo.',
+    uso:'Ainda sem uso no combate: reservada para um sistema futuro (pendente de definição).', fontes:[{ativ:'ruinas'}, {tela:'mercado'}]},
+  elixir:{cat:'cons', r:'incomum', ic:'⚗️', n:'Elixir de energia', d:'Elixir azul que pulsa como cosmo.',
+    uso:'Ainda sem uso no combate: reservado para um sistema futuro (pendente de definição).', fontes:[{t:'Pacote inicial'}]},
+  minerio:{cat:'mat', r:'comum', mat:true}, essencia:{cat:'mat', r:'incomum', mat:true}, estelar:{cat:'mat', r:'incomum', mat:true}, selo:{cat:'mat', r:'incomum', mat:true},
+  afiar:{cat:'mat', r:'comum', mat:true}, cristal:{cat:'mat', r:'raro', mat:true}, brasa:{cat:'mat', r:'raro', mat:true}, refino:{cat:'mat', r:'raro', mat:true},
+  lingote:{cat:'mat', r:'epico', mat:true}, centelha:{cat:'mat', r:'lendario', mat:true},
+};
+/* onde cada material de evolução é usado (atalho "Ir usar") */
+const USO_MAT = {minerio:'personagens', cristal:'personagens', essencia:'estrelas', lingote:'armadura', brasa:'armadura', refino:'armadura', estelar:'armadura', centelha:'armadura', afiar:'equip', selo:'cartas'};
+function infoItem(k){
+  const it = INV_ITENS[k], m = it.mat && MATERIAIS[k];
+  const uso = typeof it.uso === 'function' ? it.uso() : it.uso || (m ? m.uso : '');
+  let acao = it.acao;
+  if (!acao && USO_MAT[k]) acao = USO_MAT[k] === 'personagens' ? ['Ir usar', "closeModal();openScreen('personagens')"]
+    : ['Ir usar', `closeModal();detailReturn='inventario';detAba='${USO_MAT[k]}';openDetail(${USO_MAT[k] === 'armadura' ? "Object.keys(S.owned).find(temArmaduraExclusiva)||S.team.find(Boolean)" : 'S.team.find(Boolean)'})`];
+  const fontes = it.fontes || (m ? [...fontesMaterial(k).ativ.map(a => ({ativ:a})), ...fontesMaterial(k).outras.map(t => ({t}))] : []);
+  return {k, cat:it.cat, r:it.r, n:it.n || (m ? m.n : k), d:it.d || '', uso, acao, fontes, qtd:S.inv[k] || 0,
+    ic:m ? iconeMaterial(k) : iconeItem(k, it.ic, 'mat-ic')};
+}
+function fonteHTML(f){
+  if (f.ativ){ const lib = atividadeLiberada(f.ativ), M = ATIV.modos[f.ativ];
+    return `<li><b>${M.n}</b><span>${lib ? `<button class="btn sm gold" onclick="closeModal();abrirAtividade('${f.ativ}')">Ir</button>` : '🔒 ' + faltasAtividade(f.ativ).join(', ')}</span><small>${M.foco}</small></li>`; }
+  if (f.evento){ const e = evento(f.evento), st = estadoEvento(e);
+    return `<li><b>${e.n} <small>(evento)</small></b><span>${st.k === 'ativo' ? `<button class="btn sm" onclick="closeModal();openScreen('eventos')">Ver evento</button>` : '🔒 ' + (st.motivo || ['Fora de época']).join(', ')}</span></li>`; }
+  if (f.tela){ const T = {mercado:['Mercado da Ágora', "openScreen('mercado')"], oraculo:['Oráculo de Invocação', "oraculoAba='invocar';openScreen('gacha')"], loja:['Loja de pontos do Oráculo', "oraculoAba='loja';openScreen('gacha')"]}[f.tela];
+    return `<li><b>${T[0]}</b><span><button class="btn sm" onclick="closeModal();${T[1]}">Ir</button></span></li>`; }
+  return `<li><b>${f.t}</b><span></span></li>`;
+}
+function fichaItem(k){
+  const x = infoItem(k);
+  modal(`<div class="ond inv2-ficha r-${x.r}"><div class="ond-ic inv2-ficha-ic" style="--rc:${RAR[x.r].hex}">${x.ic}</div><div><h3>${x.n}</h3>${rbadge(x.r)}<small>Você tem <b>${fmt(x.qtd)}</b></small></div></div>
+    ${x.d ? `<p class="inv2-desc">${x.d}</p>` : ''}<p><b>Uso:</b> ${x.uso}</p>
+    ${x.acao ? `<div class="row" style="margin:6px 0 10px"><button class="btn gold" ${x.qtd > 0 || /Ir/.test(x.acao[0]) ? '' : 'disabled'} onclick="${x.acao[1].replace(/"/g, '&quot;')}">${x.acao[0]}</button></div>` : ''}
+    <b class="serif">Onde conseguir</b><ul class="fontes-d">${x.fontes.map(fonteHTML).join('') || '<li><b>Sem fonte no momento</b><span></span></li>'}</ul>
+    <button class="btn" onclick="closeModal()">Fechar</button>`);
+}
+const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function listaInventario(cat){
+  let L = Object.keys(INV_ITENS).map(infoItem).filter(x => cat === 'todos' ? x.qtd > 0 : x.cat === cat);
+  if (invBusca) { const q = semAcento(invBusca); L = L.filter(x => semAcento(x.n + ' ' + x.d + ' ' + x.uso).includes(q)); }
+  const ordCat = INV_CATS.map(c => c[0]);
+  L.sort(invOrdem === 'qtd' ? (a, b) => b.qtd - a.qtd || a.n.localeCompare(b.n)
+    : invOrdem === 'fim' ? (a, b) => ordCat.indexOf(a.cat) - ordCat.indexOf(b.cat) || a.n.localeCompare(b.n)
+    : (a, b) => RAR_ORD.indexOf(b.r) - RAR_ORD.indexOf(a.r) || (b.qtd > 0) - (a.qtd > 0) || a.n.localeCompare(b.n));
+  /* buscando: quem tem a palavra no NOME vem antes de quem só a cita na descrição/uso */
+  if (invBusca){ const q = semAcento(invBusca), noNome = x => semAcento(x.n).includes(q) ? 1 : 0; L.sort((a, b) => noNome(b) - noNome(a)); }
+  return L;
+}
+function tileItem(x){
+  return `<button class="inv2-it ${x.qtd ? '' : 'zero'}" style="--rc:${RAR[x.r].hex}" onclick="fichaItem('${x.k}')" aria-label="${x.n}: ${x.qtd}">
+    <span class="inv2-ic">${x.ic}</span><span class="inv2-q">×${fmt(x.qtd)}</span><b>${x.n}</b><small>${RAR[x.r].n}</small></button>`;
+}
 function render_inventario(){
-  const I = S.inv, B = $('b-inventario');
-  const tabs = [['baus','Baús'],['frag','Fragmentos'],['cartas','Cartas'],['kits','Kits de eventos'],['cons','Consumíveis'],['mat','Materiais de evolução']];
-  const box = (ic, n, q, act = '') => `<div class="inv"><span class="qty">×${q}</span><div class="ic">${ic}</div>${n}${act}</div>`;
-  const chest = c => `<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="${c}" stroke="#2a1608"/><path d="M3 9a9 5 0 0 1 18 0" fill="${c}" stroke="#2a1608"/><path d="M3 12h18" stroke="#f7dd8a" stroke-width=".8"/><rect x="10" y="11" width="4" height="4" fill="#f7dd8a"/></svg>`;
-  let c = '';
-  /* v0.11.1: ícones pintados (Astra) no lugar dos desenhos chapados e emojis; sem a imagem, o antigo continua */
-  const ic = (k, reserva) => iconeItem(k, reserva, 'inv-ic');
-  if (invTab === 'baus') c = box(ic('bau_eq', chest('#a8702f')), 'Baú de equipamentos', I.bau_eq, I.bau_eq ? `<br><button class="btn gold" onclick="openChest('bau_eq')">Abrir</button>` : '') + box(ic('bau_rec', chest('#7a1f2b')), 'Baú de recompensas', I.bau_rec, I.bau_rec ? `<br><button class="btn gold" onclick="openChest('bau_rec')">Abrir</button>` : '');
-  if (invTab === 'frag' || invTab === 'cartas'){ B.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';render_inventario()">${n}</button>`).join('')}</div>` + (invTab === 'frag' ? htmlInvFragmentos() : htmlInvCartas()); return; }
-  if (invTab === 'kits') c = box(ic('kit_evento', '🎁'), 'Kit do Festival Panatenaico', I.kit_evento, I.kit_evento ? `<br><button class="btn gold" onclick="openChest('kit_evento')">Abrir</button>` : '');
-  if (invTab === 'cons') c = box(ic('pocao', '🧪'), 'Poção de vida', I.pocao) + box(ic('elixir', '⚗️'), 'Elixir de energia', I.elixir) + box(ic('pergaminho', '📜'), 'Pergaminho de XP', I.pergaminho);
-  /* v0.10: materiais universais com ícone pintado; tocar mostra o uso e onde obter */
-  if (invTab === 'mat') c = Object.keys(MATERIAIS).filter(k => k !== 'pergaminho').map(k => `<button class="inv inv-mat ${I[k] ? '' : 'zero'}" onclick="ondeObter('${k}')"><span class="qty">×${I[k] || 0}</span><div class="ic">${iconeMaterial(k)}</div>${MATERIAIS[k].n}
-    ${k === 'bauMat' && I.bauMat ? `<br><span class="btn gold sm" onclick="event.stopPropagation();const r=abrirBauMateriais();mostrarRw('Baú de materiais',r,'render_inventario();')">Abrir</span>` : ''}</button>`).join('');
-  B.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';render_inventario()">${n}</button>`).join('')}</div>
-   <div class="invgrid">${c}</div>
-   <div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, acessível pela tela de cada personagem.</div>
+  const B = $('b-inventario');
+  const cats = `<div class="inv2-cats" role="tablist">${INV_CATS.map(([k, n]) => `<button role="tab" class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';invBusca='';render_inventario()">${n}</button>`).join('')}</div>`;
+  const ferr = ['todos', 'mat', 'cons', 'baus'].includes(invTab) ? `<div class="inv2-ferr"><input type="search" id="invBusca" placeholder="Buscar item" value="${invBusca.replace(/"/g, '')}" oninput="invBusca=this.value;render_inventario_lista()" aria-label="Buscar item">
+    <label>Ordenar <select onchange="invOrdem=this.value;render_inventario_lista()">${INV_ORDENS.map(([k, n]) => `<option value="${k}" ${invOrdem === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>` : '';
+  let corpo;
+  if (invTab === 'cartas') corpo = htmlInvCartas();
+  else if (invTab === 'frag') corpo = `<div class="inv2-grade">${listaInventario('frag').map(tileItem).join('')}</div>` + htmlInvFragmentos(true);
+  else corpo = `<div class="inv2-grade" id="invLista"></div>`;
+  B.innerHTML = cats + ferr + corpo + `<div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, na tela de cada personagem.</div>
    <button class="btn" onclick="detailReturn='inventario';openDetail(S.team.find(Boolean))">Ir ao armazenamento (${S.storage.filter(i => !equippedBy(i.id)).length} peças)</button>`;
+  if ($('invLista')) render_inventario_lista();
+}
+function render_inventario_lista(){
+  const el = $('invLista'); if (!el) return;
+  const L = listaInventario(invTab);
+  el.innerHTML = L.map(tileItem).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
 }
 function openChest(k){
   if (!S.inv[k]) return; S.inv[k]--;

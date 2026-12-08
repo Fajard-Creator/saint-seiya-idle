@@ -762,7 +762,7 @@ function escCriar(templo, equipe){
   joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); toque.ativo = true; joyMove(e); });
   joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
   const joyFim = e => { if (e.pointerId !== joyId) return; joyId = null; toque.mx = toque.mz = 0; toque.ativo = false; jb.style.transform = ''; };
-  joy.addEventListener('pointerup', joyFim); joy.addEventListener('pointercancel', joyFim);
+  joy.addEventListener('pointerup', joyFim); joy.addEventListener('pointercancel', joyFim); joy.addEventListener('lostpointercapture', joyFim);
 
   /* ---------- HUD ---------- */
   function hudTime(){

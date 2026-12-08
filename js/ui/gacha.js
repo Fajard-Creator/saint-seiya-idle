@@ -1,12 +1,18 @@
 /* ---------------- ORÁCULO v0.9: banners, garantias, benefícios diários, lojas de pontos e histórico ---------------- */
 let oraculoAba = 'invocar', bannerSel = 'perm-geral', lojaAba = 'cartas', summoning = false;
 const ICO_ATR = {hp:'♥', atk:'⚔', def:'⛨', spd:'➶', crit:'✦', roubo:'❦'};
+/* v0.15: carta com ILUSTRAÇÃO própria (assets 'cartas/<id>', pintadas pelo Astra) e MOLDURA por raridade:
+   Comum (ferro), Incomum (bronze com pátina), Raro (prata azulada), Épico (violeta dourado com cantos),
+   Lendário (ouro com brilho que varre, brasas subindo e a arte "respirando") e Primevo (moldura viva que gira,
+   brasas carmesim e núcleo pulsante). A animação é só visual: não muda nenhum atributo.
+   Sem a ilustração (asset ausente) cai no símbolo do atributo principal, como antes.
+   O nome "cartaSVG" foi mantido para não mexer nos 8 lugares que desenham cartas. */
 function cartaSVG(id, extra = ''){
-  const d = CARTA(id), cor = RAR[d.r].hex, a = Object.keys(d.at)[0];
-  return `<svg class="carta-svg ${extra}" viewBox="0 0 60 84"><defs><linearGradient id="cg-${d.r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".55"/><stop offset="1" stop-color="#0b0e16"/></linearGradient></defs>
-    <rect x="2" y="2" width="56" height="80" rx="6" fill="url(#cg-${d.r})" stroke="${cor}" stroke-width="2"/><rect x="7" y="7" width="46" height="70" rx="4" fill="none" stroke="${cor}" stroke-opacity=".45"/>
-    <circle cx="30" cy="36" r="15" fill="#0b0e16" stroke="${cor}" stroke-width="1.5"/><text x="30" y="42" text-anchor="middle" font-size="17" fill="${cor}">${ICO_ATR[a] || '✦'}</text>
-    ${d.r === 'primevo' ? `<path d="M30 9 L33 16 L30 14 L27 16Z" fill="${cor}"/>` : ''}</svg>`;
+  const d = CARTA(id), cor = RAR[d.r].hex, a = Object.keys(d.at)[0], url = typeof ASSETS_IMG === 'object' && ASSETS_IMG['cartas/' + id];
+  const anim = d.r === 'lendario' || d.r === 'primevo';
+  return `<span class="carta-svg carta2 r-${d.r} ${extra}" style="--rc:${cor}" role="img" aria-label="${d.n} (${RAR[d.r].n})">
+    <span class="c2-arte" ${url ? `style="background-image:url(${url})"` : ''}>${url ? '' : `<b>${ICO_ATR[a] || '✦'}</b>`}</span>
+    ${anim ? '<span class="c2-brilho"></span><span class="c2-part"></span>' : ''}<span class="c2-mold"></span><span class="c2-gema"></span></span>`;
 }
 const descAtr = at => Object.keys(at).map(k => `${ATRIB_NOMES[k]} +${(at[k] * 100).toFixed(k === 'crit' || k === 'roubo' ? 1 : 1)}%`).join(' · ');
 function tempoRestante(fim){ const ms = Math.max(0, fim - agoraConfiavel()), d = Math.floor(ms / DIA_MS), h = Math.floor(ms % DIA_MS / 3600e3); return d ? `${d}d ${h}h` : `${h}h ${Math.floor(ms % 3600e3 / 60e3)}min`; }

@@ -195,12 +195,30 @@ function a3dControles(J){
   addEventListener('keydown', J.onKey); addEventListener('keyup', J.onKey);
   J.ov.querySelectorAll('.a3-b').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); J.apertos[b.dataset.b] = true; b.classList.add('ap'); setTimeout(() => b.classList.remove('ap'), 120); }));
   const joy = $('a3Joy'), jb = joy.firstElementChild; let id = null;
+  /* v0.15: zona morta RADIAL (antes era por eixo, o que "grudava" o movimento nos eixos perto do centro) e magnitude
+     analógica reescalada (inclinar pouco = andar devagar). J.toque guarda o eixo da TELA: x para a direita, y para baixo. */
   const mv = e => { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1){ dx /= m; dy /= m; }
-    J.toque.mx = Math.abs(dx) > .12 ? dx : 0; J.toque.mz = Math.abs(dy) > .12 ? dy : 0; jb.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
+    const a = a3dZonaMorta(dx, dy); J.toque.mx = a.x; J.toque.mz = a.y; jb.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
   joy.addEventListener('pointerdown', e => { id = e.pointerId; joy.setPointerCapture(id); mv(e); });
   joy.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
   const fim = e => { if (e.pointerId !== id) return; id = null; J.toque.mx = J.toque.mz = 0; jb.style.transform = ''; };
-  joy.addEventListener('pointerup', fim); joy.addEventListener('pointercancel', fim);
+  joy.addEventListener('pointerup', fim); joy.addEventListener('pointercancel', fim); joy.addEventListener('lostpointercapture', fim);
+  /* trocar de aba/app com o dedo ou uma tecla apertada não deixa o Hades andando sozinho */
+  J.onBlur = () => { J.tecla = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
+  addEventListener('blur', J.onBlur);
+}
+const A3D_ZONA_MORTA = .15;
+function a3dZonaMorta(x, y){ const m = Math.hypot(x, y); if (m < A3D_ZONA_MORTA) return {x:0, y:0};
+  const k = Math.min(1, (m - A3D_ZONA_MORTA) / (1 - A3D_ZONA_MORTA)) / m; return {x:x * k, y:y * k}; }
+/* v0.15 (correção do analógico): converte "direita/cima da TELA" para o chão do mundo usando a direção real da câmera.
+   Antes "direita" ia direto para +x do mundo — mas a câmera fica atrás do Hades olhando para +z, e assim +x aparece à
+   ESQUERDA da tela: analógico e A/D andavam invertidos (cima/baixo estavam certos). */
+function a3dTelaParaMundo(J, sx, sy){
+  const f = J.vCamF || (J.vCamF = new THREE.Vector3());
+  if (J.cam) J.cam.getWorldDirection(f); else f.set(0, 0, 1);
+  f.y = 0; if (f.lengthSq() < 1e-6) f.set(0, 0, 1); f.normalize();
+  /* direita da câmera no chão = frente × cima = (-fz, 0, fx) */
+  return {x:sx * -f.z + sy * f.x, z:sx * f.x + sy * f.z};
 }
 
 /* ---------- efeitos ---------- */
@@ -451,8 +469,11 @@ function a3dPoseFinal(J, dt){
 }
 function a3dEntrada(J){
   const H = J.h, ent = {mx:0, mz:0, atk:J.apertos.atk, hab:J.apertos.hab, esp:J.apertos.esp, esq:J.apertos.esq};
-  ent.mx = (J.tecla.KeyD || J.tecla.ArrowRight ? 1 : 0) - (J.tecla.KeyA || J.tecla.ArrowLeft ? 1 : 0) || J.toque.mx;
-  ent.mz = (J.tecla.KeyW || J.tecla.ArrowUp ? 1 : 0) - (J.tecla.KeyS || J.tecla.ArrowDown ? 1 : 0) || -J.toque.mz;
+  /* eixos da tela (x direita, y cima): o teclado manda inteiro quando há tecla; senão vale o analógico (sem misturar eixos) */
+  const kx = (J.tecla.KeyD || J.tecla.ArrowRight ? 1 : 0) - (J.tecla.KeyA || J.tecla.ArrowLeft ? 1 : 0),
+        ky = (J.tecla.KeyW || J.tecla.ArrowUp ? 1 : 0) - (J.tecla.KeyS || J.tecla.ArrowDown ? 1 : 0);
+  const sx = kx || ky ? kx : J.toque.mx, sy = kx || ky ? ky : -J.toque.mz;
+  if (sx || sy){ const w = a3dTelaParaMundo(J, sx, sy); ent.mx = w.x; ent.mz = w.z; }
   J.apertos = {};
   const manual = ent.mx || ent.mz || ent.atk || ent.hab || ent.esp || ent.esq;
   if (J.auto && !manual) a3dAuto(J, ent);
@@ -829,7 +850,7 @@ function a3dFim(J, venceu){
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
   J.vivo = false; cancelAnimationFrame(J.raf);
-  removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.tam) removeEventListener('resize', J.tam);
+  removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
   try { if (J.r){ J.r.dispose(); J.r.forceContextLoss(); } } catch (e){}
   J.ov.remove(); A3 = null;

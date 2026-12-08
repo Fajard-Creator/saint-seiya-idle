@@ -17,24 +17,22 @@
 .or-info > :not(summary){margin:0 14px 12px}
 .or-info .or-gar{font-size:13px}
 
-/* lista de banners vira uma fileira de abas roláveis em telas estreitas */
+/* v0.15: em telas estreitas a lista de banners vira uma GRADE (2 colunas no celular em pé) — antes era uma fileira
+   rolada para o lado e os últimos banners ficavam escondidos */
 @media (max-width:900px){
-  .or-lista{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .or-lista::-webkit-scrollbar{display:none}
-  .or-ban{flex:0 0 auto;min-width:148px;max-width:190px;padding:8px 12px}
+  .or-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-bottom:4px}
+  .or-ban{min-width:0;padding:8px 12px}
   .or-ban small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .or-ban .or-free{position:static;display:inline-block;margin-top:4px}
   .or-det .altar{width:min(260px,70%)}
   .or-det .altar .orb{width:76px;height:76px}
 }
 
-/* ---- História: atalhos numa linha só (rola de lado), sem empilhar três fileiras de botões ---- */
-.hist-atalhos{flex-wrap:nowrap !important;overflow-x:auto;gap:6px !important;scrollbar-width:none;max-width:100%;padding-bottom:2px}
-.hist-atalhos::-webkit-scrollbar{display:none}
-.hist-atalhos .btn{flex:0 0 auto;padding:6px 12px;font-size:12.5px;white-space:nowrap}
+/* ---- História: atalhos compactos que quebram linha (v0.15: sem rolagem lateral) ---- */
+.hist-atalhos{flex-wrap:wrap !important;gap:6px !important;max-width:100%;padding-bottom:2px}
+.hist-atalhos .btn{flex:1 1 auto;padding:6px 10px;font-size:12.5px;white-space:nowrap}
 @media (max-width:700px){
   .hist-head{flex-direction:column;align-items:stretch}
-  .hist-atalhos{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 }
 .next-stage small{opacity:.8}
 
@@ -104,3 +102,37 @@
 .det-palco .big .det-vivo{position:absolute;left:-5%;width:110%;bottom:0;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .5s;pointer-events:none}
 .det-palco .big.vivo-on .det-vivo{opacity:1}
 .det-palco .big.vivo-on > svg{opacity:0;transition:opacity .5s .15s}
+
+/* v0.15: formações da Equipe em grade (antes: fileira rolada para o lado no celular) */
+.forms{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));overflow:visible !important;scroll-snap-type:none}
+.forms .fcard{flex:none;min-width:0;padding:8px}
+.forms .fcard .serif{font-size:13px}
+@media (max-width:420px){ .forms .fcard{gap:6px} .forms .fcard > :first-child{flex:0 0 auto} }
+
+/* ===== v0.15: Eventos com estado, progresso, marcos e "Ir ao local" ===== */
+.evt2{display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:14px 16px;border-color:color-mix(in srgb,var(--ec) 60%,transparent);
+  background:linear-gradient(110deg,rgba(14,10,22,.96) 0,rgba(14,10,22,.88) 52%,rgba(14,10,22,.35) 100%),#120c18}
+.evt2 .evt-pint{position:absolute;inset:0 0 0 30%;background:center/cover;opacity:.75;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);z-index:0}
+.evt2 .evt-txt{position:relative;z-index:1;max-width:min(640px,100%)}
+.evt2 h4,.evt2 p{max-width:none}
+.evt2 p{color:#e3d8c0;margin-bottom:8px;max-width:58ch;text-shadow:0 1px 2px #000}
+.evt-st{display:inline-block;font-size:11px;letter-spacing:.06em;padding:2px 9px;border-radius:10px;margin-bottom:6px;background:#00000066;border:1px solid #ffffff25}
+.evt-st.on{color:#bff0c6;border-color:#7fd08a66}.evt-st.bloq{color:#f3b8a8;border-color:#f0a0a066}.evt-st.fim{color:#a99c80}
+.evt-bloq{font-size:12.5px;line-height:1.45;color:#f0d8c8;background:#00000066;border:1px solid #f0a0a040;border-radius:10px;padding:8px 10px;margin:4px 0 10px;max-width:58ch}
+.evt-prog{margin:2px 0 8px;max-width:440px}.evt-prog small{color:#d8ccb0;font-size:12px}
+.evt-barra{position:relative;height:8px;border-radius:6px;background:#ffffff1a;margin-bottom:4px;overflow:visible}
+.evt-barra i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 70%,#fff),var(--ec));box-shadow:0 0 10px var(--ec)}
+.evt-barra em{position:absolute;top:-3px;width:2px;height:14px;background:#fff8;transform:translateX(-1px)}
+.evt-marcos{display:grid;gap:6px;margin:6px 0 10px;max-width:440px}
+.evt-marco{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;padding:6px 8px;border-radius:9px;background:#00000059;border:1px solid #ffffff1a}
+.evt-marco > span:first-child{min-width:84px;color:#e8dcc0}.evt-rw{flex:1;color:#f4ecd8}
+.evt-marco.pronto{border-color:var(--gold);box-shadow:0 0 12px -4px var(--gold)}.evt-marco.feito{opacity:.65}
+.evt-ok{color:#9fe0a8;font-size:12px}.evt-falta{color:#a99c80;font-size:12px}
+.evt-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.evt2 .btn{max-width:none}
+.evt-prov{display:block;margin-top:6px;font-size:10.5px;color:#9a8f78}
+.evt2.bloqueado .evt-pint,.evt2.encerrado .evt-pint{filter:grayscale(.7) brightness(.6)}
+@media (max-width:700px){
+  .evt2{padding:12px}.evt2 .evt-pint{inset:0;opacity:.35}
+  .evt2 .evt-art{width:min(46%,200px);opacity:.55}
+}

@@ -993,7 +993,7 @@ function createSolo(startCid, level){
     if (m > mx){ dx *= mx / m; dy *= mx / m; } joy.x = dx / mx; joy.y = dy / mx; knob.style.transform = `translate(${dx}px,${dy}px)`; }
   joyEl.onpointerdown = e => { joy.active = true; joy.id = e.pointerId; try { joyEl.setPointerCapture(e.pointerId); } catch (_){} joyMove(e); };
   joyEl.onpointermove = e => { if (joy.active && e.pointerId === joy.id) joyMove(e); };
-  joyEl.onpointerup = joyEl.onpointercancel = () => { joy.active = false; joy.x = joy.y = 0; knob.style.transform = ''; };
+  joyEl.onpointerup = joyEl.onpointercancel = joyEl.onlostpointercapture = () => { joy.active = false; joy.x = joy.y = 0; knob.style.transform = ''; };
 
   /* ---------- HUD ---------- */
   function buildHud(){
@@ -1291,7 +1291,7 @@ function createSolo(startCid, level){
   function dispose(){
     g.over = true; cancelAnimationFrame(g.raf); g.activeEnd = H.cid;
     removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', applySize);
-    joyEl.onpointerdown = joyEl.onpointermove = joyEl.onpointerup = joyEl.onpointercancel = null;
+    joyEl.onpointerdown = joyEl.onpointermove = joyEl.onpointerup = joyEl.onpointercancel = joyEl.onlostpointercapture = null;
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); });
     Object.values(GEOS).forEach(x => x && x.dispose()); TEX.forEach(t => t.dispose()); WORLD_MATS.forEach(m => m.dispose());
     if (scene.environment) scene.environment.dispose();

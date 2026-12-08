@@ -9,7 +9,7 @@ function prepararDetalhe(cid){
   /* aba pedida que este herói não tem (ex.: Armadura só no Hades): mostra Equipamentos e volta à aba pedida no próximo que tiver */
   const quer = detAbaPedida || detAba; let aba = quer;
   if (aba === 'armadura'){ if (!temArmaduraExclusiva(cid)) aba = 'equip'; }
-  else if (aba !== 'estrelas' && !sistemaLiberado(cid, aba === 'cartas' ? 'cartas' : 'equipamentos')) aba = 'equip';
+  else if (aba !== 'estrelas' && aba !== 'bio' && !sistemaLiberado(cid, aba === 'cartas' ? 'cartas' : 'equipamentos')) aba = 'equip';
   detAbaPedida = aba !== quer ? quer : null; detAba = aba;
 }
 function openDetail(cid){
@@ -69,14 +69,14 @@ function render_detalhe(){
        <div>Defesa<b>${fmt(st.def)}</b></div><div>Velocidade<b>${st.spd}</b></div>
        <div>Crítico<b>${Math.round(st.crit * 100)}%</b></div><div>Especial<b style="font-size:11px">${heroSkill(cid)}</b></div>
      </div>
-     ${(b => b ? `<div class="lore bio"><small>Quem é</small><b>${b.t}</b>${b.txt}</div>` : c.lore ? `<div class="lore"><b>${c.title || ''}</b>${c.lore}</div>` : '')(typeof bioDe === 'function' && bioDe(cid))}
+     ${(b => b ? `<div class="lore bio"><small>Quem é</small><b>${b.t}</b>${b.txt}${typeof bioMais === 'function' && bioMais(cid) && detAba !== 'bio' ? `<button class="btn-link bio-mais" onclick="detAba='bio';detAbaPedida=null;render_detalhe();const t=document.querySelector('.det-abas');if(t)t.scrollIntoView({behavior:'smooth'})">Ler a biografia completa ›</button>` : ''}</div>` : c.lore ? `<div class="lore"><b>${c.title || ''}</b>${c.lore}</div>` : '')(typeof bioDe === 'function' && bioDe(cid))}
      ${c.lore ? `<button class="btn btn-link" style="margin-bottom:4px" onclick="soloPick='${cid}';openScreen('percurso')">Jogar no Percurso 3D (protótipo)</button>` : ''}
      ${cid === 'hades' && typeof MODELO_HADES === 'object' ? `<div class="row" style="gap:6px;margin-bottom:8px"><button class="btn gold" onclick="abrirAscensao3D()">Jogar Ascensão 3D</button><button class="btn" onclick="abrirHades3D()">Ver em 3D</button></div>` : temModelo3D(cid) ? `<button class="btn gold" style="margin-bottom:8px" onclick="abrirVisualizador3D('${cid}')">🔍 Modelo 3D (personagem-piloto)</button>` : ''}
      <div class="note" style="text-align:left;width:100%">Evolução visual — ${nextT}. O modelo no lobby atualiza automaticamente, mantendo a posição fixa.</div>
      ${maxed ? `<button class="btn" disabled>Nível máximo</button>` : cap ? `<button class="btn red" onclick="breakCap()">Romper limite Nv ${o.lvl} · ${textoCusto(custoRomper(o))}</button>` :
      `<div class="row" style="justify-content:center"><button class="btn gold" ${S.gold < cost ? 'disabled' : ''} onclick="levelUp()">Evoluir · ${fmt(cost)} dracmas</button><button class="btn" onclick="usarPergaminhoUI()" title="Sobe 1 nível sem dracmas">📜 Pergaminho (${S.inv.pergaminho || 0})</button></div>`}
    </div>
-   <div class="det-direita">${abasDetalhe(cid)}<div class="det-cols">${detAba === 'habilidades' ? htmlAbaHabilidades(cid) : detAba === 'cartas' ? htmlAbaCartas(cid) : detAba === 'estrelas' ? htmlAbaEstrelas(cid) : detAba === 'armadura' && temArmaduraExclusiva(cid) ? htmlAbaArmadura(cid) : `
+   <div class="det-direita">${abasDetalhe(cid)}<div class="det-cols">${detAba === 'habilidades' ? htmlAbaHabilidades(cid) : detAba === 'cartas' ? htmlAbaCartas(cid) : detAba === 'estrelas' ? htmlAbaEstrelas(cid) : detAba === 'armadura' && temArmaduraExclusiva(cid) ? htmlAbaArmadura(cid) : detAba === 'bio' ? htmlAbaBiografia(cid) : `
    <div class="d-col">
      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b class="serif">Equipamentos</b>
        <div class="row"><button class="btn" onclick="autoEquip()">⚡ Melhor equipamento</button><button class="btn" onclick="unequipAll()">Remover tudo</button></div></div>

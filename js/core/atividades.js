@@ -76,7 +76,7 @@ function consumirTentativa(id, sub = '_', tx = null, valor = 0){
 const iconeMaterial = k => { const m = MATERIAIS[k]; return m && m.img && typeof ASSETS_IMG === 'object' && ASSETS_IMG[m.img] ? `<img class="mat-ic" src="${ASSETS_IMG[m.img]}" alt="">` : `<span class="mat-ic e">${m ? m.ic : '•'}</span>`; };
 /* v0.11.1: ícones pintados de itens/moedas (Astra); sem a imagem, o símbolo antigo continua */
 const ICONE_ITEM = {gold:'dracma', gems:'diamante', bau_eq:'bau-eq', bau_rec:'bau-rec', bauMat:'baumat', pocao:'pocao', elixir:'elixir', pergaminho:'pergaminho', essencia:'essencia', minerio:'minerio',
-  kit_evento:'kit', bilhetePers:'bilhete-pers', bilheteCarta:'bilhete-carta', fragAleat:'fragmento', cartas:'carta', equip:'equip'};
+  kit_evento:'kit', bilhetePers:'bilhete-pers', bilheteCarta:'bilhete-carta', fragAleat:'fragmento', cartas:'carta', equip:'equip', bauFrag:'bau-frag', seletorFrag:'seletor-frag'};
 const iconeItem = (k, reserva = '•', cls = 'mat-ic') => { const im = ICONE_ITEM[k] && typeof ASSETS_IMG === 'object' && ASSETS_IMG['icones/' + ICONE_ITEM[k]]; return im ? `<img class="${cls}" src="${im}" alt="">` : `<span class="${cls} e">${reserva}</span>`; };
 const ROTULO_RW = {gold:['🪙', 'dracmas'], gems:['💎', 'diamantes'], xp:['✦', 'XP de conta'], bau_eq:['🎁', 'baú de equipamentos'], bau_rec:['🧧', 'baú de recompensas'], bauMat:['🧰', 'baú de materiais'],
   pocao:['🧪', 'poções de vida'], fragAleat:['🧩', 'fragmento aleatório'], bilhetePers:['🎟', 'bilhete de personagem'], bilheteCarta:['🃏', 'bilhete de carta']};
@@ -122,7 +122,7 @@ function textoRw(rw){
   return a.join(' · ');
 }
 function registrarAtividade(id){
-  addDaily('atividade');
+  addDaily('atividade'); if (typeof pontuarEvento === 'function') pontuarEvento('atividade');   /* v0.15: eventos */
   const A = S.atividades; A.feitas = A.feitas || {}; A.feitas[id] = (A.feitas[id] || 0) + 1;
 }
 
@@ -414,7 +414,7 @@ MODOS.ruinas = {
     return MODOS.ruinas._marcar(r, k);
   },
   _marcar(r, k){
-    r.nos[k] = true;
+    r.nos[k] = true; if (typeof pontuarEvento === 'function') pontuarEvento('ruinas');   /* v0.15: Forja do Tártaro */
     const D = ATIV.ruinas.dificuldades[r.d], out = darRecompensas(rwNoRuina(r, k), 'Ruínas Ancestrais', {pesosEquip:D.pesosEquip});
     if (r.nos.every(Boolean)){ const h = estadoModo('ruinas').hist; h.limpas = h.limpas || {}; h.limpas[ATIV.ruinas.modelos[r.m].id + ':' + r.d] = 1; registrarAtividade('ruinas'); }
     return {rw:out};

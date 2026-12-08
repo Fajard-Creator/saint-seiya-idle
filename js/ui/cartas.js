@@ -1,11 +1,29 @@
 /* ---------------- TELAS v0.9: estrelas, cartas, fragmentos e Provação de Equipe ---------------- */
 let detAba = 'equip', cartaSlotSel = 0, cartaSel = null;
 const estrelasHTML = (n, max = ECO.estrelas.teto) => `<span class="estrelas">${Array.from({length:max}, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
+/* v0.15 (§06): abas em dois grupos — o que o herói VESTE (equipamentos, cartas, armadura) e o que ele É (habilidades,
+   estrelas, biografia). A barra fica presa no topo ao rolar no celular. */
 function abasDetalhe(cid){
-  const ab = [['equip', 'Equipamentos', 'equipamentos'], ['habilidades', 'Habilidades', null], ['cartas', 'Cartas', 'cartas'], ['estrelas', 'Estrelas e evolução', null]];
-  if (temArmaduraExclusiva(cid)) ab.push(['armadura', 'Armadura exclusiva', 'armadura']);   /* v0.10 (piloto: Hades) */
-  return `<div class="tabs det-abas">${ab.map(([k, n, sis]) => { const lib = !sis || sistemaLiberado(cid, sis), d = sis && sistema(sis);
-    return `<button class="${detAba === k ? 'on' : ''} ${lib ? '' : 'bloq'}" onclick="detAba='${k}';detAbaPedida=null;render_detalhe()" title="${lib ? '' : 'Requer ' + reqTexto(d.req)}">${lib ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;
+  const veste = [['equip', 'Equipamentos', 'equipamentos', '⚔'], ['cartas', 'Cartas', 'cartas', '🂠']];
+  if (temArmaduraExclusiva(cid)) veste.push(['armadura', 'Armadura', 'armadura', '🛡']);   /* v0.10 piloto Hades; v0.15: todo o elenco */
+  const e = [['habilidades', 'Habilidades', null, '✦'], ['estrelas', 'Estrelas', null, '★']];
+  if (typeof bioMais === 'function' && bioMais(cid)) e.push(['bio', 'Biografia', null, '📜']);
+  const bt = ([k, n, sis, ic]) => { const lib = !sis || sistemaLiberado(cid, sis), d = sis && sistema(sis);
+    return `<button class="${detAba === k ? 'on' : ''} ${lib ? '' : 'bloq'}" data-aba="${k}" onclick="detAba='${k}';detAbaPedida=null;render_detalhe()" title="${lib ? '' : 'Requer ' + reqTexto(d.req)}"><i>${lib ? ic : '🔒'}</i>${n}</button>`; };
+  return `<div class="tabs det-abas"><div class="det-grupo">${veste.map(bt).join('')}</div><div class="det-grupo">${e.map(bt).join('')}</div></div>`;
+}
+/* ----- aba Biografia: origem, em batalha, vínculos e a armadura exclusiva (textos provisórios) ----- */
+function htmlAbaBiografia(cid){
+  const c = C(cid), b = bioDe(cid), m = bioMais(cid), A = typeof ARMADURA_EXCLUSIVA === 'object' && ARMADURA_EXCLUSIVA.personagens[cid];
+  if (!m) return `<div class="d-col">${b ? b.txt : c.lore || ''}</div>`;
+  return `<div class="d-col bio-col" style="--ac:${A && A.cor || ELEM[c.el].c}">
+    <small class="kicker">Biografia</small><h3 class="serif">${b ? b.t : c.title || c.n}</h3>${b ? `<p class="bio-resumo">${b.txt}</p>` : ''}
+    <div class="bio-secs">
+      <section><h4>Origem</h4><p>${m.origem}</p></section>
+      <section><h4>Em batalha</h4><p>${m.batalha}</p><div class="bio-fichas"><span>${CLASSES[c.cls]}</span><span style="border-color:${ELEM[c.el].c}88;color:${ELEM[c.el].c}">${ELEM[c.el].n}</span><span>Linha ${ROW_NAME[CLASS_ROW[c.cls]]}</span><span>Especial: ${heroSkill(cid)}</span></div></section>
+      <section><h4>Vínculos</h4><p>${m.lacos}</p></section>
+      ${A ? `<section class="bio-arm"><h4>Armadura exclusiva</h4><b class="serif">${A.n}</b><p>${A.d}</p><button class="btn sm" onclick="detAba='armadura';detAbaPedida=null;render_detalhe()">🛡 Ver a armadura</button></section>` : ''}
+    </div><div class="note">Textos originais e provisórios, aguardando a aprovação da identidade narrativa.</div></div>`;
 }
 /* ----- aba Cartas: cinco espaços, requisitos, seleção, comparação e equipar/desequipar ----- */
 function htmlAbaCartas(cid){
@@ -83,18 +101,32 @@ function evoluirHabilidadeUI(cid){
   const r = evoluirHabilidade(cid); if (r.ok){ toast(`${heroSkill(cid)} Nv ${nivelHabilidade(cid)}`); renderHud(); } render_detalhe();
 }
 /* v0.10: aba da armadura exclusiva — seis peças, materiais universais dos Templos da Forja */
+/* v0.15: vitrine da armadura exclusiva — o herói (retrato aprovado, que já veste a armadura) no centro e as seis
+   peças em volta; as forjadas acendem na cor da armadura. Aparece também bloqueada, como prévia. */
+const ICONE_PECA = {elmo:['eq-elmo', '⛑'], peitoral:['eq-peitoral', '🛡'], ombreiras:['arm-ombreiras', '◭'], manoplas:['arm-manoplas', '✊'], cinturao:['arm-cinturao', '⊜'], grevas:['eq-grevas', '🥾']};
+const iconePeca = id => { const [k, r] = ICONE_PECA[id] || ['', '◆'], im = typeof ASSETS_IMG === 'object' && ASSETS_IMG['icones/' + k]; return im ? `<img src="${im}" alt="">` : `<span>${r}</span>`; };
+function vitrineArmadura(cid, bloq){
+  const A = ARMADURA_EXCLUSIVA, d = A.personagens[cid], P = bloq ? {} : pecasArmadura(cid), n = A.pecas.filter(x => P[x.id]).length;
+  const slot = x => { const p = P[x.id]; return `<button class="arm-slot ${p ? 'ok' : ''}" ${bloq ? 'disabled' : `onclick="const el=document.getElementById('armp-${x.id}');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})"`}>
+    <i>${iconePeca(x.id)}</i><b>${x.n}</b><small>${p ? `Nv ${p.nv}${p.desp ? ' · ' + '◆'.repeat(p.desp) : ''}` : bloq ? 'bloqueada' : 'não forjada'}</small></button>`; };
+  return `<div class="arm-vit ${bloq ? 'bloq' : ''}" style="--ac:${d.cor || ELEM[C(cid).el].c}">
+    <div class="arm-lado">${A.pecas.slice(0, 3).map(slot).join('')}</div>
+    <div class="arm-heroi"><div class="arm-aura" style="opacity:${.25 + n / 6 * .75}"></div>${heroSVG(C(cid))}</div>
+    <div class="arm-lado">${A.pecas.slice(3).map(slot).join('')}</div>
+    <div class="arm-id"><b class="serif">${d.n}</b><p>${d.d || ''}</p><small>${bloq ? 'Prévia' : `${n}/6 peças forjadas`}</small></div></div>`;
+}
 function htmlAbaArmadura(cid){
   const A = ARMADURA_EXCLUSIVA, d = A.personagens[cid];
-  if (!sistemaLiberado(cid, 'armadura')) return `<div class="d-col"><b class="serif">${d.n}</b><div class="note">Requer <b>${reqTexto(sistema('armadura').req)}</b> (provisório). Enquanto isso, junte materiais nos <a href="#" onclick="abrirAtividade('forja');return false">Templos da Forja</a>.</div></div>`;
+  if (!sistemaLiberado(cid, 'armadura')) return `<div class="d-col arm-col">${vitrineArmadura(cid, true)}<div class="note">🔒 Requer <b>${reqTexto(sistema('armadura').req)}</b> (provisório). Enquanto isso, junte materiais nos <a href="#" onclick="abrirAtividade('forja');return false">Templos da Forja</a>: eles servem para a armadura de qualquer herói.</div></div>`;
   const P = pecasArmadura(cid), b = bonusArmadura(cid);
   const acao = (pid, a, rot) => { const c = custoPeca(cid, pid, a); return c ? `<button class="btn sm ${custoOk(c) ? 'gold' : ''}" onclick="melhorarPecaUI('${cid}','${pid}','${a}')">${rot}<small>${textoCusto(c)}</small></button>` : ''; };
   const pecas = A.pecas.map(x => { const p = P[x.id];
-    return `<div class="arm-peca ${p ? 'ok' : ''}"><div class="arm-cab"><b>${x.n}</b><small>${Object.keys(x.at).map(k => ATRIB_NOMES[k]).join(' + ')}</small></div>
+    return `<div class="arm-peca ${p ? 'ok' : ''}" id="armp-${x.id}"><div class="arm-cab"><i class="arm-pic">${iconePeca(x.id)}</i><b>${x.n}</b><small>${Object.keys(x.at).map(k => ATRIB_NOMES[k]).join(' + ')}</small></div>
       ${p ? `<div class="arm-niv">Nv <b>${p.nv}/${nivelMaxPeca(p)}</b> · Refino <b>+${p.ref}</b> · Aprim. <b>+${p.apr}</b> · Despertar <b>${'◆'.repeat(p.desp)}${'◇'.repeat(A.despertar.max - p.desp)}</b></div>
         <div class="arm-acoes">${acao(x.id, 'nivel', 'Nível')}${acao(x.id, 'refino', 'Refinar')}${acao(x.id, 'aprim', 'Aprimorar')}${acao(x.id, 'desp', 'Despertar')}</div>`
       : `<div class="arm-acoes">${acao(x.id, 'forjar', 'Forjar')}</div>`}</div>`; }).join('');
   const tot = Object.keys(b).filter(k => b[k] > 0).map(k => `${ATRIB_NOMES[k]} +${(b[k] * 100).toFixed(1)}%`).join(' · ') || 'nenhuma peça forjada';
-  return `<div class="d-col arm-col"><div class="row" style="justify-content:space-between"><b class="serif">${d.n}</b><button class="btn sm" onclick="abrirAtividade('forja')">⚒ Templos da Forja</button></div>
+  return `<div class="d-col arm-col">${vitrineArmadura(cid)}<div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="abrirAtividade('forja')">⚒ Templos da Forja</button></div>
       <div class="arm-grade">${pecas}</div>
       <div class="note">Bônus total: <b>${tot}</b>. Materiais universais (servem a qualquer personagem com armadura exclusiva). Valores provisórios.</div></div>
     <div class="d-col"><b class="serif">Materiais</b><div class="arm-mats">${['lingote', 'brasa', 'refino', 'estelar', 'centelha'].map(k => `<button class="arm-mat" onclick="ondeObter('${k}')">${iconeMaterial(k)}<b>${S.inv[k] || 0}</b><small>${MATERIAIS[k].n}</small></button>`).join('')}</div>
@@ -117,12 +149,12 @@ function htmlInvCartas(){
     <b>${CARTA(k.id).n}</b><small>${RAR[CARTA(k.id).r].n} · Nv ${k.lvl}/${tetoNivelCarta(k)} · ${estrelasHTML(k.stars)}</small><small>${descAtr(atributosCarta(k))}</small><small>${em ? 'Equipada em ' + C(em).n : 'Livre'}</small>
     <div class="row">${botoesEvolucaoCarta(k, 'render_inventario()')}</div></div>`; }).join('')}</div>`;
 }
-function htmlInvFragmentos(){
+function htmlInvFragmentos(semItens){
   const ids = [...new Set([...Object.keys(S.inv.frag || {}).filter(id => S.inv.frag[id] > 0)])];
   const itens = [['fragAleat', 'Fragmento aleatório', `Rende ${ECO.fragmentos.aleatorioQtd} fragmentos de um personagem elegível`, 'abrirFragUI()'],
     ['bauFrag', 'Baú de fragmentos', `${ECO.fragmentos.bauQtd[0]} sorteios de ${ECO.fragmentos.bauQtd[1]} fragmentos`, 'abrirBauFragUI()'],
     ['seletorFrag', 'Seletor de fragmentos', `${ECO.fragmentos.seletorQtd} fragmentos do personagem escolhido`, 'seletorUI()']];
-  return `<div class="invgrid">${itens.map(([k, n, d, f]) => `<div class="inv"><span class="qty">×${S.inv[k] || 0}</span><div class="ic">🧩</div>${n}<small style="display:block;color:var(--txt-dim)">${d}</small>${S.inv[k] ? `<button class="btn gold" onclick="${f}">Usar</button>` : ''}</div>`).join('')}</div>
+  return `${semItens ? '' : `<div class="invgrid">${itens.map(([k, n, d, f]) => `<div class="inv"><span class="qty">×${S.inv[k] || 0}</span><div class="ic">🧩</div>${n}<small style="display:block;color:var(--txt-dim)">${d}</small>${S.inv[k] ? `<button class="btn gold" onclick="${f}">Usar</button>` : ''}</div>`).join('')}</div>`}
     <div class="frag-lista">${ids.map(id => { const c = C(id), q = fragDisponiveis(id), need = fragNecessarios(id), o = S.owned[id];
       return `<div class="frag-it"><div class="or-port sm">${heroSVG(c, {head:true})}</div><div><b>${c.n}</b> ${rbadge(c.r)}<small>${o ? `${o.stars}★ · cópias ${o.copias || 0}` : 'Não obtido'}</small>
         <div class="frag-bar"><i style="width:${Math.min(100, q / need * 100)}%"></i><span>${q}/${need}</span></div><small>Fontes: ${ECO.fragmentos.fontes.join(' · ')}</small></div>

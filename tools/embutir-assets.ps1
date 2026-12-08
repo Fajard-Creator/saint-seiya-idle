@@ -63,6 +63,9 @@ foreach ($v in 'frente', 'costas', 'perfil-esq', 'perfil-dir') { $b = Join-Path 
 # v0.11.1: arenas de batalha (uma por modo e por capitulo), direto da imagem gerada
 foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\arenas') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
   $webp += @{ k = 'arenas/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\arenas\$($b.Name)"; q = 0.74; w = 1280 } }   # leve: o arquivo unico tem limite de 16 MB
+# v0.15: ilustracoes das 18 cartas (retrato 2:3, mostradas no maximo a ~160 px de largura)
+foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\cartas') -Filter *-bruto.png -ErrorAction SilentlyContinue)) {
+  $webp += @{ k = 'cartas/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\cartas\$($b.Name)"; q = 0.74; w = 320 } }
 foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\icones') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
   $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 128 } }   # 128: nitido no celular (tela 2x)
 foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria') {

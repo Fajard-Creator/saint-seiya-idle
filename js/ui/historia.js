@@ -39,6 +39,7 @@ function aplicarResultadoHistoria(n, res, kind){
     save(); renderHud(); return {rw, extra:'<div class="note">Desafio diário já concluído hoje: sem nova recompensa.</div>'};
   }
   if (res.win){
+    if (typeof pontuarEvento === 'function') pontuarEvento('historia');   /* v0.15: eventos */
     const gold = kind === 'story' ? 400 + n * 40 : 1500; S.gold += gold; gainXp(30); rw.push(`🪙 ${fmt(gold)} dracmas`, '✦ 30 XP');
     if (kind === 'story'){
       const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [35,30,20,10,4.6,.4])); S.storage.push(it);

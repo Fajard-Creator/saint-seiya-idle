@@ -108,8 +108,9 @@ function load(){
   }
   S.team = arrangeTeam(S.team);
   if (!S.perfil) S.perfil = perfilPadrao(S);
-  prepararV09(S); prepararDiamantes(S); prepararAtividades(S);   /* v0.10: só acrescenta (nada é apagado) */
+  prepararV09(S); prepararDiamantes(S); prepararAtividades(S); if (typeof prepararEventos === 'function') prepararEventos(S);   /* v0.10: só acrescenta (nada é apagado) */
   if (typeof prepararEscadaria === 'function') prepararEscadaria(S);
+  if (typeof aplicarFxReduz === 'function') aplicarFxReduz();
   if (CONFIG.dev.todosDesbloqueados && S.settings.todosTeste !== false) aplicarDesbloqueioTeste(S);
   if (S.testeMax) manterTesteMax(S);
   if (!S.settings.mix12){   /* v0.12: nova mixagem — volumes salvos antes ficam ~35% mais baixos uma única vez */

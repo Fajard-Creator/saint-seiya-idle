@@ -11,14 +11,50 @@ function render_mercado(){
   $('b-mercado').innerHTML = `<div class="note">Valores ilustrativos. Monetização (VIP, passe, pacotes) ainda em estudo.</div><div class="shop">${SHOP.map(([n,k,p,cur], i) => `<div class="inv"><div class="ic">${MATERIAIS[k] ? iconeMaterial(k).replace('mat-ic', 'inv-ic') : iconeItem(k, cur === 'gold' ? '🏺' : '💎', 'inv-ic')}</div><b>${n}</b><br><button class="btn ${cur === 'gold' ? 'gold' : ''}" onclick="buy(${i})">${moeda(cur)} ${fmt(p)}</button></div>`).join('')}</div>`;
 }
 function buy(i){ const [n,k,p,cur] = SHOP[i]; if (S[cur] < p){ toast('Recursos insuficientes'); return; } S[cur] -= p; const q = {pocao:5, minerio:20, essencia:5, pergaminho:3}[k] || 1; S.inv[k] += q; save(); renderHud(); toast('Comprado: ' + n); }
-function render_eventos(){ $('b-eventos').innerHTML = `
-  <div class="evt"><h4>Festival Panatenaico</h4><p>Vença batalhas para acumular ramos de oliveira e troque por kits exclusivos. (protótipo)</p></div>
-  <div class="evt" style="background:linear-gradient(120deg,#13294b,#3b145a)"><div class="evt-art">${heroSVG(C('hades'))}</div><h4>Destaque: Hades, Senhor do Submundo</h4><p>Personagem Mítico da categoria Lendária. Experimente o Judgment of the Underworld na Ascensão 3D.</p><br><button class="btn gold" onclick="openScreen('gacha')">Ir ao Oráculo</button></div>
-  <div class="evt" style="background:linear-gradient(120deg,#5a1010,#1a0606)"><h4>Forja do Tártaro</h4><p>Masmorra temporária com chance de equipamentos <b style="color:#f87171">Primevos</b>.</p></div>`; }
+/* v0.15: eventos de verdade (js/core/eventos.js): estado, duração, progresso, marcos e "Ir ao local" */
+const ROT_ITEM_EVT = {kit_evento:['🎁', 'Kit do Festival'], bau_eq:['🎁', 'Baú de equipamentos'], bau_rec:['🧧', 'Baú raro']};
+const rwEvtTxt = rw => Object.keys(rw).map(k => `${iconeItem(k, (ROT_ITEM_EVT[k] || ['•'])[0])} ${rw[k]}× ${(ROT_ITEM_EVT[k] || ['', k])[1]}`).join(' · ');
+function irEvento(dest){
+  som('abrir');
+  if (dest === 'historia'){ closeScreens(); openScreen('historia'); }
+  else if (dest === 'central') abrirAtividade();
+  else if (dest === 'ruinas') abrirAtividade('ruinas');
+  else if (dest === 'oraculo'){ const b = bannersAtivos().find(x => x.sazonal); if (b) bannerSel = b.id; oraculoAba = 'invocar'; openScreen('gacha'); }
+  else if (dest === 'ascensao3d' && typeof abrirAscensao3D === 'function') abrirAscensao3D();
+}
+function resgatarEventoUI(id, i){ const r = resgatarMarcoEvento(id, i); if (!r.ok){ toast(r.msg); return; } save(); som('moeda'); toast(`Resgatado: ${rwEvtTxt(r.rw)}`); renderHud(); render_eventos(); }
+function cartaoEvento(e){
+  const st = estadoEvento(e), ed = edicaoEventos(), b = e.tipo === 'destaque' ? bannersAtivos().find(x => x.sazonal) : null;
+  const cid = b && b.destaque && b.destaque[0], heroi = cid ? C(cid) : null;
+  const tit = heroi ? `Destaque: ${heroi.n}${heroi.title ? `, ${heroi.title}` : ''}` : e.n;
+  const fim = b ? b.fim : ed.fim;
+  const estado = st.k === 'ativo' ? `<span class="evt-st on">Ativo · termina em ${tempoRestante(fim)}</span>`
+    : st.k === 'bloqueado' ? '<span class="evt-st bloq">🔒 Bloqueado</span>' : '<span class="evt-st fim">Encerrado</span>';
+  const arte = heroi ? `<div class="evt-art">${heroSVG(heroi)}</div>` : e.arte && typeof ASSETS_IMG === 'object' && ASSETS_IMG[e.arte] ? `<div class="evt-pint" style="background-image:url(${ASSETS_IMG[e.arte]})"></div>` : '';
+  let corpo = '';
+  if (st.k === 'bloqueado') corpo = `<div class="evt-bloq"><b>Por que está bloqueado:</b> ${st.motivo.join(' · ')}<br><b>Como liberar:</b> ${st.como}</div>`;
+  else if (st.k === 'encerrado') corpo = `<div class="evt-bloq">${(st.motivo || []).join(' · ')}</div>`;
+  else if (e.marcos){
+    const s = virarEdicaoEvento(e), max = e.marcos[e.marcos.length - 1].p;
+    corpo = `<div class="evt-prog"><div class="evt-barra"><i style="width:${Math.min(100, s.p / max * 100)}%"></i>${e.marcos.map(m => `<em style="left:${m.p / max * 100}%"></em>`).join('')}</div>
+      <small><b>${s.p}</b> ${e.ponto} nesta edição</small></div>
+      <div class="evt-marcos">${e.marcos.map((m, i) => { const ok = s.p >= m.p, feito = s.res[i];
+        return `<div class="evt-marco ${feito ? 'feito' : ok ? 'pronto' : ''}"><span><b>${m.p}</b> ${e.ponto}</span><span class="evt-rw">${rwEvtTxt(m.rw)}</span>
+          ${feito ? '<span class="evt-ok">✔ Resgatado</span>' : ok ? `<button class="btn gold sm" onclick="resgatarEventoUI('${e.id}',${i})">Resgatar</button>` : `<span class="evt-falta">faltam ${m.p - s.p}</span>`}</div>`; }).join('')}</div>`;
+  }
+  const locais = e.tipo === 'destaque' ? [{t:'Ir ao Oráculo', f:"irEvento('oraculo')"}, ...(cid === 'hades' && typeof MODELO_HADES === 'object' ? [{t:'Jogar Ascensão 3D', f:"irEvento('ascensao3d')"}] : [])] : (e.locais || []);
+  const acoes = locais.map((l, i) => `<button class="btn ${i ? '' : 'gold'}" ${st.k !== 'ativo' ? 'disabled' : ''} onclick="${l.f}">${l.t}</button>`).join('');
+  return `<article class="evt evt2 ${st.k}" style="--ec:${e.cor}">${arte}<div class="evt-txt">${estado}<h4>${tit}</h4><p>${heroi ? `${heroi.n} tem chance aumentada no banner sazonal enquanto ele durar.` : e.d}</p>
+    ${corpo}<div class="evt-acoes">${acoes}</div>${e.marcos ? '<small class="evt-prov">Pontos, marcos e recompensas provisórios</small>' : ''}</div></article>`;
+}
+function render_eventos(){ $('b-eventos').innerHTML = EVENTOS.lista.map(cartaoEvento).join(''); }
+/* v0.15: opção de menos efeitos decorativos (o PDF pede; respeita também o "reduzir movimento" do sistema) */
+function aplicarFxReduz(){ document.documentElement.classList.toggle('fx-reduz', !!(S && S.settings && S.settings.fxReduz)); }
 function render_correio(){ $('b-correio').innerHTML = S.mail.map(m => `<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read ? '#777' : '#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-  <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small class="mail-rw">${iconeItem('gems', '💎', 'preco-ic')} ${m.gems} diamantes</small>` : ''}${m.gold ? `<small class="mail-rw">${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(m.gold)} dracmas</small>` : ''}</div>
+  <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small class="mail-rw">${iconeItem('gems', '💎', 'preco-ic')} ${m.gems} diamantes</small>` : ''}${m.gold ? `<small class="mail-rw">${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(m.gold)} dracmas</small>` : ''}${m.itens ? `<small class="mail-rw">${rwEvtTxt(m.itens)}</small>` : ''}</div>
   ${m.read ? '<span style="color:var(--txt-dim);font-size:12px">Coletado</span>' : `<button class="btn gold" onclick="readMail(${m.id})">Coletar</button>`}</div>`).join(''); }
-function collectMail(id){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) S.gems += m.gems; if (m.gold) S.gold += m.gold; save(); som(m.gems ? 'diamante' : 'moeda'); return true; }
+function collectMail(id){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) S.gems += m.gems; if (m.gold) S.gold += m.gold;
+  for (const k in m.itens || {}) S.inv[k] = (S.inv[k] || 0) + m.itens[k]; save(); som(m.gems ? 'diamante' : 'moeda'); return true; }
 function readMail(id){ if (collectMail(id)){ renderHud(); render_correio(); } }
 function definirSom(liga, vol){
   if (liga != null) S.settings.som = liga;
@@ -51,6 +87,8 @@ function render_config(){
   <section class="cfg-g"><h4 class="kicker">Desempenho</h4>
     ${linha(`Quadros por segundo <small>· tela de ${DESEMPENHO.hz} Hz</small>`, '"Automática" segue a tela. Acima da taxa da tela não há ganho; limitar economiza bateria.',
       `${[['auto', `Auto (${Math.min(240, DESEMPENHO.hz)})`], ['120', '120'], ['60', '60'], ['30', '30']].map(([v, n]) => `<button class="btn sm ${(S.settings.fps || 'auto') === v ? 'gold' : ''}" onclick="S.settings.fps='${v}';definirAlvoFps();save();render_config()">${n}</button>`).join('')}`)}
+    ${linha('Efeitos visuais', 'Reduzidos desliga brilhos, partículas e movimentos decorativos (cartas, fundos dos menus). Não muda nada no combate nem nos atributos.',
+      `<button class="btn sm ${S.settings.fxReduz ? '' : 'gold'}" onclick="S.settings.fxReduz=false;aplicarFxReduz();save();render_config()">Completos</button><button class="btn sm ${S.settings.fxReduz ? 'gold' : ''}" onclick="S.settings.fxReduz=true;aplicarFxReduz();save();render_config()">Reduzidos</button>`)}
     ${linha('Mostrar FPS', '', `<button class="btn sm ${S.settings.mostrarFps ? 'gold' : ''}" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${lig(S.settings.mostrarFps, 'Visível', 'Oculto')}</button>`)}
     ${linha('Retratos animados', 'Alguns heróis ganham um retrato em movimento na tela de detalhe (vídeo curto). Desligar economiza dados e bateria.',
       `<button class="btn sm ${S.settings.retratosVivos !== false ? 'gold' : ''}" onclick="alternarRetratosVivos();render_config()">${lig(S.settings.retratosVivos !== false, 'Ligados', 'Desligados')}</button>`)}

@@ -31,10 +31,33 @@ const MATERIAIS = {
 /* conteúdo do Baú de Materiais (3 sorteios) */
 const BAU_MATERIAIS = {sorteios:3, tabela:[['estelar', 4, 30], ['refino', 3, 22], ['brasa', 4, 22], ['cristal', 1, 10], ['centelha', 1, 8], ['essencia', 3, 8]]};
 
-/* ---------- armadura exclusiva (sistema de seis peças; piloto: Hades) ----------
-   Materiais universais [v0.10]. Nenhuma placa nova: são as seis peças já previstas. */
+/* ---------- armadura exclusiva (sistema de seis peças) ----------
+   Materiais universais [v0.10]. Nenhuma placa nova: são as seis peças já previstas.
+   v0.15: TODO o elenco tem armadura exclusiva própria (o Hades foi o piloto e é a referência gráfica, não exceção).
+   Mesmas seis peças, mesmos custos e materiais universais para todos; o que muda é a identidade:
+   nome, descrição e cor. A aparência de cada armadura é a que o herói veste no retrato aprovado. Nomes provisórios. */
 const ARMADURA_EXCLUSIVA = {
-  personagens:{hades:{n:'Regalia do Último Eclipse'}},
+  personagens:{
+    hades:{n:'Regalia do Eclipse Eterno', cor:'#66d6c2', d:'Placas negras de bordas prateadas, forjadas na noite em que o sol se apagou; o fogo das almas arde no peito.'},
+    zeus:{n:'Égide do Trovão Soberano', cor:'#f2d46a', d:'Ouro branco e mármore celeste; cada placa guarda um relâmpago adormecido que desperta no golpe.'},
+    poseidon:{n:'Couraça do Abismo Coralino', cor:'#2f8fd8', d:'Escamas de bronze azulado incrustadas de coral e pérolas negras do fundo do mar.'},
+    aurelios:{n:'Regalia da Aurora Dourada', cor:'#ffd27a', d:'Ouro polido que reflete o primeiro raio do dia; o elmo coroa o portador com um halo de luz.'},
+    nyxara:{n:'Manto das Estrelas Caídas', cor:'#8f7bff', d:'Tecido de noite viva costurado com estrelas mortas; as placas violetas sussurram feitiços antigos.'},
+    helion:{n:'Armadura do Carro Solar', cor:'#f5b84a', d:'Bronze incandescente em raios, inspirada nos cavalos de fogo que puxam o sol.'},
+    thalassa:{n:'Escamas da Maré Profunda', cor:'#3fb6c8', d:'Placas leves como escamas de peixe, que nunca enferrujam e cantam com o vento do mar.'},
+    phaedra:{n:'Mortalha da Lua Nova', cor:'#a070e0', d:'Couro tingido de sombra e placas silenciosas; não reflete luz nenhuma.'},
+    leandros:{n:'Couraça das Muralhas de Micenas', cor:'#b0844a', d:'Bronze sobre couro de touro, reforçado com lascas da pedra das muralhas; pesada como um portão que não cai.'},
+    theron:{n:'Manto do Inverno Hiperbóreo', cor:'#9fe4f4', d:'Gelo que não derrete, trançado com prata do norte distante.'},
+    chloris:{n:'Grinalda da Primavera Eterna', cor:'#6fc25a', d:'Folhas de bronze verde e flores que desabrocham a cada cura.'},
+    erebos:{n:'Véu do Crepúsculo Primordial', cor:'#7a5ab8', d:'Sombras sólidas do mundo antes da luz, presas por anéis de obsidiana.'},
+    kallias:{n:'Armadura da Alvorada Rubra', cor:'#e2531d', d:'Bronze avermelhado aquecido no fogo da forja; as placas brilham como brasas ao amanhecer.'},
+    ianthe:{n:'Vestes da Nascente Sagrada', cor:'#5fb0e8', d:'Linho sagrado e placas de nácar banhadas na nascente de um templo esquecido.'},
+    nikias:{n:'Bastião de Escamas do Oriente', cor:'#a9b2bc', d:'Escamas de ferro sobrepostas em camadas grossas, trazidas das terras do leste; nenhuma lâmina as atravessou.'},
+    lykos:{n:'Pele do Lobo Boreal', cor:'#8fd0e8', d:'Couro de lobo branco sobre placas de ferro gelado; leve para a caçada.'},
+    eudora:{n:'Túnica da Chama de Delfos', cor:'#ff7a3a', d:'Túnica de oráculo com placas de bronze rubro que guardam o fogo da profecia.'},
+    myron:{n:'Couraça do Bosque Sagrado', cor:'#6aa84c', d:'Couro curtido com casca de carvalho e placas de bronze em forma de folha.'},
+    damon:{n:'Couraça do Ferreiro de Lemnos', cor:'#b8c0c8', d:'Ferro escuro marcado pelos martelos da ilha das forjas; simples e firme.'},
+  },
   pecas:[
     {id:'elmo', n:'Coroa', at:{hp:.03}},
     {id:'peitoral', n:'Peitoral', at:{def:.04, hp:.015}},
@@ -69,6 +92,14 @@ const MODIFICADORES = {
 /* ---------- a Central ---------- */
 const ATIV = {
   ordem:{esq:['equipe', 'forja', 'ascensao', 'torre', 'defesa'], dir:['ruinas', 'fendas', 'infinito', 'guardioes', 'titas']},
+  /* v0.15: o mapa da Central agrupa os modos pela finalidade (cada modo em um grupo só) */
+  grupos:[
+    {id:'cartas', n:'Cartas', d:'Pacotes para os cinco espaços de carta de cada herói', modos:['equipe']},
+    {id:'equip', n:'Equipamentos', d:'Peças comuns e o seu aprimoramento', modos:['ruinas']},
+    {id:'armadura', n:'Armadura exclusiva', d:'Metais e centelhas das seis peças exclusivas', modos:['forja', 'defesa']},
+    {id:'evolucao', n:'Evolução', d:'Experiência, limites, ascensão e habilidades', modos:['ascensao', 'torre', 'fendas']},
+    {id:'desafios', n:'Desafios especiais', d:'Chefes colossais, recordes e heróis de teste', modos:['titas', 'infinito', 'guardioes']},
+  ],
   /* requisitos: nivel = nível da conta; fase = fase do capítulo 1; capitulo = capítulos concluídos;
      sistema = algum personagem com o sistema liberado (ex.: cartas). Todos provisórios. */
   modos:{
