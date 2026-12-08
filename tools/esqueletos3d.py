@@ -1,0 +1,113 @@
+"""Esqueletos dos heróis 3D (fora o Hades, que tem o seu em tools/rigar-hades.py).
+Lido por tools/rigar-heroi.py e tools/ver-grade-modelo.py. Ferramenta de desenvolvimento.
+
+Eixos do modelo (preparar-modelo: altura 2,25, pés em y=0, de frente para +z): +x = lado ESQUERDO do herói.
+Os nomes dos ossos são os mesmos do Hades, então as poses de js/personagens/hades-anim.js servem para todos.
+Cada osso: (nome, pai, cabeça, ponta). Um z = None vira o centro do material naquela coluna (x, y) da malha,
+com o filtro opcional Z_FILTRO[nome] = (zmin, zmax) — assim só x e y precisam ser medidos na vista de frente.
+ARMA: osso rígido (nome 'arma'), preso à mão; 'raio' = espessura da peça e 'lamina' = do cabo à ponta (rastro).
+"""
+
+def corpo(sh, cot, mao, quadril, joelho, tornozelo, raiz=.92, peito=1.38, pesc=1.72, cab=1.84, topo=2.12, pe_z=.2, tronco_z=None):
+    """esqueleto básico simétrico: sh = (x, y) do ombro, cot = cotovelo, mao = (pulso, ponta) por lado."""
+    O = [
+        ('raiz', None, (0, raiz, tronco_z), (0, (raiz + peito) / 2, tronco_z)),
+        ('coluna', 'raiz', (0, (raiz + peito) / 2, tronco_z), (0, peito, tronco_z)),
+        ('peito', 'coluna', (0, peito, tronco_z), (0, pesc, tronco_z)),
+        ('pescoco', 'peito', (0, pesc, tronco_z), (0, cab, None)),
+        ('cabeca', 'pescoco', (0, cab, None), (0, topo, None)),
+    ]
+    for lado, s in (('E', 1), ('D', -1)):
+        m = mao[lado]
+        O += [
+            ('ombro' + lado, 'peito', (s * .07, sh[1] + .02, tronco_z), (s * sh[0], sh[1], None)),
+            ('braco' + lado, 'ombro' + lado, (s * sh[0], sh[1], None), (s * cot[0], cot[1], None)),
+            ('antebraco' + lado, 'braco' + lado, (s * cot[0], cot[1], None), (s * m[0][0], m[0][1], None)),
+            ('mao' + lado, 'antebraco' + lado, (s * m[0][0], m[0][1], None), (s * m[1][0], m[1][1], None)),
+            ('coxa' + lado, 'raiz', (s * quadril[0], quadril[1], None), (s * joelho[0], joelho[1], None)),
+            ('canela' + lado, 'coxa' + lado, (s * joelho[0], joelho[1], None), (s * tornozelo[0], tornozelo[1], None)),
+            ('pe' + lado, 'canela' + lado, (s * tornozelo[0], tornozelo[1], None), (s * tornozelo[0], .03, pe_z)),
+        ]
+    return O
+
+def cadeia(prefixo, pai, pontos, lados=('E', 'D')):
+    """corrente de ossos (capa, cabelo, saia). pontos = [(x, y, z), ...] do lado ESQUERDO (x espelhado no direito);
+    sem lados (lados=('',)) é uma corrente do meio."""
+    O = []
+    for lado in lados:
+        s = -1 if lado == 'D' else 1
+        P = [(s * p[0], p[1], p[2]) for p in pontos]
+        for i in range(len(P) - 1):
+            O.append(('%s%s%d' % (prefixo, lado, i + 1), pai if i == 0 else '%s%s%d' % (prefixo, lado, i), P[i], P[i + 1]))
+    return O
+
+HEROIS = {}
+
+# ---------------- Hércules (tanque): clava na mão direita, pele do leão (cabeça sobre a dele, pele nas costas) ----------------
+_h = corpo(sh=(.30, 1.64), cot=(.50, 1.30), mao={'E': ((.62, 1.05), (.65, .92)), 'D': ((.57, 1.07), (.58, .97))},
+           quadril=(.13, .9), joelho=(.16, .5), tornozelo=(.17, .16), raiz=.92, peito=1.36, pesc=1.72, cab=1.84, topo=2.14)
+_h += [('arma', 'maoD', (-.57, 1.02, None), (-.60, .36, None))]
+_h += cadeia('capa', 'peito', [(.16, 1.62, -.17), (.27, 1.15, -.23), (.31, .66, -.26), (.31, .26, -.26)])
+_h += [('saia1', 'raiz', (0, .93, None), (0, .64, None)), ('saia2', 'saia1', (0, .64, None), (0, .42, None))]
+HEROIS['hercules'] = dict(
+    ossos=_h,
+    z_filtro={'*': (-.04, 9), 'capa': (-9, -.05), 'saia': (.12, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.15, raio_cabo=.05, cabo_ate=.78, lamina=[0, -.64, 0], tipo='clava'),
+    # sementes por região: a pele do leão (atrás), a saia de pele (frente, entre as pernas)
+    regioes=[('capa', lambda x, y, z: (z < -.1) & (y < 1.75) & (y > .2)), ('saia', lambda x, y, z: (z > .16) & (abs(x) < .1) & (y < .95) & (y > .4))],
+)
+
+# ---------------- Panaceia (curandeira): cajado na mão direita (do chão até acima da cabeça), taça na esquerda, vestido ----------------
+_p = corpo(sh=(.24, 1.68), cot=(.38, 1.49), mao={'E': ((.50, 1.40), (.60, 1.38)), 'D': ((.47, 1.40), (.52, 1.36))},
+           quadril=(.11, .92), joelho=(.13, .5), tornozelo=(.13, .12), raiz=.94, peito=1.42, pesc=1.75, cab=1.86, topo=2.22, pe_z=.12)
+_p += [('arma', 'maoD', (-.52, 2.15, None), (-.52, .02, None))]
+_p += cadeia('cabelo', 'cabeca', [(0, 1.92, -.1), (0, 1.62, -.18), (0, 1.35, -.2), (0, 1.12, -.2)], lados=('',))
+_p += cadeia('saia', 'raiz', [(0, .9, None), (0, .5, None), (0, .1, None)], lados=('',))
+HEROIS['panaceia'] = dict(
+    ossos=_p,
+    z_filtro={'*': (-.12, 9), 'saia': (.05, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.06, raio_cabo=.06, cabo_ate=1, lamina=[0, 1.0, 0], tipo='cajado', passa_mao=True),
+    regioes=[('cabelo', lambda x, y, z: (z < -.12) & (abs(x) < .2) & (y > 1.05) & (y < 1.98)), ('saia', lambda x, y, z: (z > .08) & (abs(x) < .22) & (y < .9))],
+    sem_corte={('perna', 'saia')},   # o vestido É a superfície das pernas: nada de abrir entre eles
+)
+
+# ---------------- Perseu (guerreiro): harpe na mão direita, escudo espelhado no antebraço esquerdo, capa ----------------
+_s = corpo(sh=(.30, 1.72), cot=(.47, 1.37), mao={'E': ((.52, 1.2), (.55, 1.1)), 'D': ((.62, 1.1), (.67, .98))},
+           quadril=(.12, .92), joelho=(.14, .5), tornozelo=(.16, .15), raiz=.95, peito=1.42, pesc=1.78, cab=1.9, topo=2.22)
+_s += [('arma', 'maoD', (-.66, .98, None), (-.52, .36, None)), ('escudo', 'antebracoE', (.52, 1.18, None), (.52, 1.17, None))]
+_s += cadeia('capa', 'peito', [(.16, 1.62, -.16), (.26, 1.2, -.22), (.3, .8, -.24), (.32, .5, -.24)])
+HEROIS['perseu'] = dict(
+    ossos=_s,
+    z_filtro={'*': (-.1, 9), 'capa': (-9, -.1)},
+    arma=dict(osso='arma', mao='maoD', raio=.05, raio_cabo=.05, cabo_ate=1, lamina=[.14, -.64, 0], tipo='espada'),
+    escudo=dict(osso='escudo', centro=(.53, 1.15), raio=.42),
+    regioes=[('capa', lambda x, y, z: (z < -.14) & (y < 1.7) & (y > .45))],
+)
+
+# ---------------- Phaedra (assassina): uma adaga curva em cada mão, cabelo longo nas costas, faixa da frente até o chão ----------------
+_f = corpo(sh=(.22, 1.75), cot=(.43, 1.37), mao={'E': ((.53, 1.15), (.57, 1.05)), 'D': ((.53, 1.15), (.57, 1.05))},
+           quadril=(.12, .95), joelho=(.15, .5), tornozelo=(.17, .16), raiz=.97, peito=1.45, pesc=1.8, cab=1.9, topo=2.22, pe_z=.14)
+_f += [('arma', 'maoD', (-.57, 1.05, None), (-.6, .6, None)), ('arma2', 'maoE', (.57, 1.05, None), (.58, .6, None))]
+_f += cadeia('cabelo', 'cabeca', [(0, 1.95, -.08), (0, 1.6, -.13), (0, 1.25, -.15), (0, .9, -.15)], lados=('',))
+_f += cadeia('saia', 'raiz', [(0, .95, None), (0, .5, None), (0, .12, None)], lados=('',))
+HEROIS['phaedra'] = dict(
+    ossos=_f,
+    z_filtro={'*': (-.03, 9), 'cabelo': (-9, -.03), 'saia': (.06, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.09, raio_cabo=.05, cabo_ate=.2, lamina=[0, -.45, 0], tipo='adagas'),
+    armas_extra=[dict(osso='arma2', mao='maoE', raio=.09, raio_cabo=.05, cabo_ate=.2, lamina=[0, -.45, 0], tipo='adagas')],
+    regioes=[('cabelo', lambda x, y, z: (z < -.04) & (abs(x) < .32) & (y > .85) & (y < 2.0)), ('saia', lambda x, y, z: (z > .06) & (abs(x) < .09) & (y < .93))],
+)
+
+# ---------------- Thalassa (arqueira): arco de coral em pé na mão ESQUERDA, aljava nas costas, cabelo longo, saia de escamas ----------------
+_t = corpo(sh=(.22, 1.77), cot=(.42, 1.48), mao={'E': ((.53, 1.4), (.6, 1.36)), 'D': ((.6, 1.23), (.68, 1.13))},
+           quadril=(.11, .95), joelho=(.12, .5), tornozelo=(.13, .15), raiz=.97, peito=1.45, pesc=1.8, cab=1.9, topo=2.22, pe_z=.14)
+_t += [('arma', 'maoE', (.48, 2.2, None), (.43, .47, None))]
+_t += cadeia('cabelo', 'cabeca', [(0, 1.95, -.1), (0, 1.62, -.2), (0, 1.32, -.24), (0, 1.05, -.24)], lados=('',))
+_t += cadeia('saia', 'raiz', [(0, .98, None), (0, .7, None), (0, .45, None)], lados=('',))
+HEROIS['thalassa'] = dict(
+    ossos=_t,
+    z_filtro={'*': (-.12, 9), 'cabelo': (-9, -.08), 'saia': (.06, 9)},
+    arma=dict(osso='arma', mao='maoE', raio=.1, raio_cabo=.1, cabo_ate=1, lamina=[0, -1, 0], tipo='arco', passa_mao=True),
+    regioes=[('cabelo', lambda x, y, z: (z < -.1) & (abs(x) < .3) & (y > 1.0) & (y < 2.0)), ('saia', lambda x, y, z: (z > .08) & (abs(x) < .2) & (y < 1.0) & (y > .44))],
+    sem_corte={('perna', 'saia')},
+)

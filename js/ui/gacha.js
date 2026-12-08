@@ -28,6 +28,7 @@ function render_gacha(){
   const abas = [['invocar', 'Invocar'], ['loja', 'Loja de pontos'], ['historico', 'Histórico']];
   let corpo = oraculoAba === 'invocar' ? htmlInvocar() : oraculoAba === 'loja' ? htmlLoja() : htmlHistorico();
   $('b-gacha').innerHTML = `<div class="tabs">${abas.map(([k, n]) => `<button class="${oraculoAba === k ? 'on' : ''}" onclick="oraculoAba='${k}';render_gacha()">${n}</button>`).join('')}</div>${saldosOraculo()}${corpo}`;
+  if (typeof oraculoVitrineViva === 'function') oraculoVitrineViva();   /* v0.20: herói em destaque animado */
 }
 /* v0.15 (§14): cada banner tem identidade própria — cenário pintado, cor-tema e o que ele oferece em destaque.
    Personagens: o herói em destaque grande no centro (o banner do Hades é o modelo). Cartas: um leque de cartas
@@ -53,8 +54,11 @@ function vitrineBanner(b){
     return `<div class="or-leque">${ordem.map((id, i) => `<div class="or-lc" style="--i:${i - (ordem.length - 1) / 2}">${cartaSVG(id)}</div>`).join('')}</div>`;
   }
   const ids = heroisVitrine(b);
-  if (b.sazonal) return `<div class="or-herois saz"><div class="or-h princ">${heroSVG(C(ids[0]))}</div>${ids[1] ? `<div class="or-h seg">${heroSVG(C(ids[1]))}</div>` : ''}</div>`;
-  return `<div class="or-herois">${[ids[1], ids[0], ids[2]].filter(Boolean).map(id => `<div class="or-h ${id === ids[0] ? 'princ' : 'lado'}">${heroSVG(C(id))}</div>`).join('')}</div>`;
+  /* v0.20: os heróis da vitrine são o sprite pintado animado (orvHeroi); sem WebGL, o retrato de antes */
+  const H = (id, cls) => typeof orvHeroi === 'function' ? orvHeroi(id, cls) : `<div class="or-h ${cls}">${heroSVG(C(id))}</div>`;
+  const aura = `<div class="or-aura" style="--ec:${ELEM[C(ids[0]).el].c}"></div>`;
+  if (b.sazonal) return `<div class="or-herois saz">${aura}${H(ids[0], 'princ')}${ids[1] ? H(ids[1], 'seg') : ''}</div>`;
+  return `<div class="or-herois">${aura}${[ids[1], ids[0], ids[2]].filter(Boolean).map(id => H(id, id === ids[0] ? 'princ' : 'lado')).join('')}</div>`;
 }
 function palcoBanner(b){
   const t = temaBanner(b), carta = b.tipo === 'carta', ids = carta ? [] : heroisVitrine(b), d = ids[0];
@@ -111,6 +115,7 @@ function summon(n){
   if (summoning) return; const banner = bannerSel, r = invocar(banner, n, novaTx());
   if (!r.ok){ toast(r.msg); return; }
   summoning = true; ultimaRevelacao = {banner, res:r.res, vista:false}; renderHud(); render_gacha();
+  if (typeof cinematicaInvocacao === 'function') cinematicaInvocacao(r.res, bannerPorId(banner) || {id:banner});   /* v0.20: cena da invocação (só visual) */
   const a = $('altar'); if (a) a.classList.add('spin');
   som('invocar');
   setTimeout(() => { summoning = false; if (r.res.some(x => ['lendario', 'mitico', 'primevo'].includes(x.r))) som('raro'); mostrarRevelacao(); }, 900);

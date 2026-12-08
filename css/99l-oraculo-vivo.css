@@ -1,0 +1,104 @@
+/* =========================================================
+   ORÁCULO VIVO (v0.20): vitrine animada e cena da invocação. Só aparência.
+   ========================================================= */
+/* ---------- vitrine ---------- */
+.or-h.viva{height:100%;align-items:flex-end;justify-content:center}
+.or-h.viva canvas.or-sp{height:100%;width:auto;display:block}
+.or-herois.saz .or-h.princ.viva{height:104%}
+.or-h.lado.viva{height:74%}
+/* aura do elemento atrás do herói em destaque: pulsa devagar e acende no ciclo da pose */
+.or-aura{position:absolute;left:50%;bottom:2%;width:min(58%,420px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--ec) 55%,#fff0) 0,color-mix(in srgb,var(--ec) 22%,#0000) 38%,#0000 68%);
+  filter:blur(10px);mix-blend-mode:screen;opacity:.75;animation:orAura 5.5s ease-in-out infinite}
+.or-herois.saz .or-aura{left:calc(50% + 8%)}
+@keyframes orAura{50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+.or-palco.pulso .or-aura{animation:orAuraPulso 1.4s ease-out}
+@keyframes orAuraPulso{0%{opacity:.8}25%{opacity:1;transform:translateX(-50%) scale(1.35);filter:blur(6px) brightness(1.6)}100%{opacity:.75;transform:translateX(-50%) scale(1)}}
+/* raios lentos atrás da vitrine */
+.or-palco.pers::after{content:'';position:absolute;left:50%;top:58%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;opacity:.22;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--tc) 70%,#fff0) 0 4deg,#0000 4deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,#0000 62%);mask-image:radial-gradient(circle,#000 8%,#0000 62%);animation:orRaios 60s linear infinite}
+@keyframes orRaios{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* nome do destaque com brilho metálico que varre */
+.or-placa b{background:linear-gradient(100deg,#fff7e0 0 40%,#fff 46%,var(--tc) 50%,#fff 54%,#fff7e0 60% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tc) 70%,#0000)) drop-shadow(0 2px 3px #000);animation:orNome 6s ease-in-out infinite}
+@keyframes orNome{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+.fx-reduz .or-aura,.fx-reduz .or-palco.pers::after,.fx-reduz .or-placa b{animation:none}
+@media (prefers-reduced-motion:reduce){.or-aura,.or-palco.pers::after,.or-placa b{animation:none}}
+
+/* ---------- cena da invocação ---------- */
+.inv-cena{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff7e0;
+  --rc:#e6b84f;--tc:#e6b84f}
+.inv-cena.on{opacity:1}.inv-cena.saindo{opacity:0;pointer-events:none}
+.inv-fundo{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:blur(3px) brightness(.45) saturate(1.1);transform:scale(1.06);transition:transform 2.4s ease}
+.inv-cena.on .inv-fundo{transform:scale(1)}
+.inv-vinheta{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#0000 20%,#000c 85%)}
+/* círculo de runas que gira e acelera */
+.inv-circulo{position:absolute;left:50%;top:56%;width:min(70vmin,560px);aspect-ratio:1;transform:translate(-50%,-50%) rotateX(64deg);pointer-events:none}
+.inv-circulo i{position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--tc) 80%,#fff);box-shadow:0 0 18px var(--tc),inset 0 0 22px color-mix(in srgb,var(--tc) 60%,#0000);opacity:.85;
+  animation:invGira 6s linear infinite}
+.inv-circulo i:nth-child(2){inset:12%;border-style:dashed;border-width:3px;animation-duration:3.2s;animation-direction:reverse}
+.inv-circulo i:nth-child(3){inset:26%;border-width:1px;border-style:dotted;animation-duration:2s}
+.inv-cena.feixe .inv-circulo i{border-color:var(--rc);box-shadow:0 0 26px var(--rc),inset 0 0 30px var(--rc);animation-duration:1.4s}
+@keyframes invGira{to{transform:rotate(360deg)}}
+/* feixe de luz na cor da maior raridade */
+.inv-feixe{position:absolute;left:50%;bottom:44%;width:min(22vmin,160px);height:0;transform:translateX(-50%);border-radius:50% 50% 0 0;pointer-events:none;
+  background:linear-gradient(0deg,var(--rc),color-mix(in srgb,var(--rc) 50%,#fff0) 60%,#0000);filter:blur(6px);mix-blend-mode:screen;opacity:0}
+.inv-cena.feixe .inv-feixe{animation:invFeixe 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes invFeixe{0%{height:0;opacity:.2}35%{height:70vh;opacity:1}100%{height:110vh;opacity:.0;width:min(80vmin,620px)}}
+.inv-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,#fff 0,var(--rc) 30%,#0000 70%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.inv-cena.feixe .inv-flash{animation:invFlash .9s ease-out .25s}
+@keyframes invFlash{20%{opacity:.95}100%{opacity:0}}
+.inv-cena.r-mitico{--rc:#f6e7ff}
+.inv-cena.r-mitico.feixe .inv-feixe{background:linear-gradient(0deg,#ff6ad5,#ffd36a 30%,#6ae4ff 60%,#0000);}
+/* cartas: viradas para baixo, distribuídas e depois reveladas */
+.inv-cartas{position:relative;z-index:2;display:grid;gap:clamp(6px,1.4vmin,14px);grid-template-columns:repeat(5,clamp(64px,15vmin,132px));perspective:900px}
+.inv-cena.n1 .inv-cartas{grid-template-columns:clamp(120px,30vmin,220px)}
+.inv-c{aspect-ratio:3 / 4.3;opacity:0;transform:translateY(40px) scale(.7)}
+.inv-cena.cartas .inv-c{animation:invDa .42s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(var(--i) * 45ms)}
+@keyframes invDa{to{opacity:1;transform:none}}
+.inv-c-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.1,.2,1)}
+.inv-c.virada .inv-c-in{transform:rotateY(180deg)}
+.inv-c-verso,.inv-c-frente{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.inv-c-verso{background:radial-gradient(circle at 50% 40%,#2a2340,#0b0918 70%);border:2px solid #b8934a;box-shadow:0 6px 18px #000a;display:grid;place-items:center}
+.inv-c-verso i{width:52%;aspect-ratio:1;border-radius:50%;border:2px solid #e6c378;box-shadow:0 0 14px #e6c37877,inset 0 0 12px #e6c37855;
+  background:conic-gradient(from 0deg,#0000 0 10%,#e6c37833 10% 12%,#0000 12% 35%,#e6c37833 35% 37%,#0000 37% 60%,#e6c37833 60% 62%,#0000 62% 85%,#e6c37833 85% 87%,#0000 87%)}
+.inv-c-frente{transform:rotateY(180deg);background:linear-gradient(180deg,#141020,#07060c);border:2px solid var(--rc);box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--rc) 60%,#0000);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 3px 5px;text-align:center}
+.inv-c-arte{position:absolute;inset:4px 4px 30% 4px;display:flex;align-items:flex-end;justify-content:center}
+.inv-c-arte svg,.inv-c-arte .carta-svg{height:100%;width:auto;max-width:100%}
+.inv-c-frente b{position:relative;font-size:clamp(10px,1.6vmin,14px);line-height:1.1}
+.inv-c-frente small{position:relative;font-size:clamp(9px,1.3vmin,11px);color:var(--rc);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.inv-c-frente em{position:absolute;top:5px;right:5px;font-style:normal;font-size:11px;font-weight:800;color:#0b1a0b;background:#8ef08e;border-radius:6px;padding:1px 5px}
+.inv-c.virada.r-lendario .inv-c-frente,.inv-c.virada.r-mitico .inv-c-frente,.inv-c.virada.r-primevo .inv-c-frente{animation:invRaro 1.6s ease-out}
+@keyframes invRaro{0%{box-shadow:0 0 0 1px #000,0 0 80px var(--rc),0 0 30px #fff}100%{box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--rc) 60%,#0000)}}
+.inv-c.r-mitico .inv-c-frente{border-image:linear-gradient(135deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff) 1}
+/* entrada especial (Lendário/Mítico) */
+.inv-corte{position:absolute;inset:0;z-index:5;display:none;overflow:hidden;--rc:#e6b84f;--ec:#e6b84f}
+.inv-corte.on{display:block;animation:invCorteEntra .35s ease-out}
+@keyframes invCorteEntra{from{opacity:0}}
+.inv-corte-faixa{position:absolute;left:-20%;right:-20%;top:30%;height:34%;transform:skewY(-9deg);background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--rc) 75%,#000) 30%,color-mix(in srgb,var(--ec) 60%,#000) 70%,#0000);
+  box-shadow:0 0 60px var(--rc);opacity:.9;animation:invFaixa .7s cubic-bezier(.2,.8,.2,1)}
+.inv-corte-faixa.b{top:58%;height:6%;opacity:.7;animation-delay:.08s;background:linear-gradient(90deg,#0000,#fff 50%,#0000)}
+@keyframes invFaixa{from{transform:skewY(-9deg) translateX(-120%)}}
+.inv-corte-arte{position:absolute;right:4%;bottom:-6%;height:112%;max-width:70%;object-fit:contain;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--rc) 80%,#0000)) drop-shadow(0 10px 20px #000);
+  animation:invArte 2.6s cubic-bezier(.15,.9,.25,1) both}
+.inv-corte-arte.svg svg{height:100%;width:auto}
+@keyframes invArte{0%{transform:translateX(40%) scale(1.15);opacity:0}18%{opacity:1}100%{transform:translateX(0) scale(1)}}
+.inv-corte-txt{position:absolute;left:6%;top:38%;display:flex;flex-direction:column;gap:2px;animation:invTxt .8s .15s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 2px 6px #000}
+.inv-corte-txt small{font-size:clamp(12px,2.2vmin,16px);letter-spacing:.22em;text-transform:uppercase;color:var(--rc);font-weight:800}
+.inv-corte-txt b{font-size:clamp(34px,8vmin,78px);line-height:1;color:#fff7e0;text-shadow:0 0 24px var(--rc),0 3px 6px #000}
+.inv-corte-txt i{font-size:clamp(13px,2.4vmin,19px);color:#efe2c4}
+@keyframes invTxt{from{opacity:0;transform:translateX(-40px)}}
+.inv-corte.r-mitico .inv-corte-faixa{background:linear-gradient(90deg,#0000,#ff6ad5aa 25%,#ffd36aaa 45%,#6ae4ffaa 65%,#b08affaa 80%,#0000)}
+/* rodapé */
+.inv-rodape{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:6}
+.inv-pular{min-width:140px}
+.fx-reduz .inv-circulo i,.fx-reduz .inv-feixe,.fx-reduz .inv-flash{animation:none}
+@media (prefers-reduced-motion:reduce){.inv-circulo i,.inv-feixe,.inv-flash,.inv-corte-arte,.inv-corte-faixa{animation:none}}
+/* celular em pé: 5 colunas menores, cartas sobem um pouco */
+@media (max-aspect-ratio:3/4){
+  .inv-cartas{grid-template-columns:repeat(5,clamp(54px,17vw,96px))}
+  .inv-corte-arte{right:-8%;height:78%;bottom:0;max-width:100%}
+  .inv-corte-txt{left:6%;top:14%}
+}

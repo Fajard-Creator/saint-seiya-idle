@@ -945,3 +945,46 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
 - **Primeiro plano:** a silhueta escura do cipreste também some quando há inimigo na tela (antes passava por cima da luta na Conquista).
 - **Só aparência:** posições, alcance e colisões não mudam; os números são provisórios.
 - **Teste novo:** "Modos de lado v0.19" confere o plano em perspectiva nas 3 regiões, a falta de espelho, a largura do plano, a luz certa em cada região e na Conquista, e que o shader muda mesmo os pixels (149/149).
+
+## 31. v0.20: Oráculo vivo (banners que se mexem e invocação com cena própria)
+
+- **Vitrine viva:** o herói em destaque do banner é o personagem pintado animado (mesmo motor de malha das batalhas, `SP2D`), com a luz na cor do tema do banner. A cada ciclo ele faz uma pose pintada e volta à parada (`ORV.vitrine`).
+- **Cena de invocação:** abre o portal, as cartas entram viradas e são reveladas uma a uma; as raras (Lendário para cima) ficam por último e ganham entrada especial. "Concluir" pula para o fim.
+- **Só aparência:** taxas, garantias, custos e resultados continuam saindo de `invocar()` (`js/core/invocacao.js`); a grade de resultados (`#gres`) é preenchida como antes.
+- **Movimento reduzido:** com `fxReduz` ou "reduzir movimento" do sistema, nada anima.
+- **Inspiração só de gênero** (banners de gacha com herói animado, revelação carta a carta). Arte, layout e efeitos são do KLEOS.
+- **Arquivos:** `js/ui/oraculo-vivo.js`, `css/99l-oraculo-vivo.css`. Tempos em `ORV` (provisórios).
+- **Ainda falta:** opção nas Configurações para desligar só a animação da invocação e um teste próprio.
+
+## 32. v0.21: Ascensão em grupo (até 3 heróis) e heróis 3D por classe
+
+- **Grupo:** na tela da Ascensão o jogador escolhe até 3 heróis (`a3dMenuGrupo`, salvo em `S.a3d.grupo`). O 1º é o **líder** (você controla); os outros lutam sozinhos. Sem grupo escolhido: Hades, Hércules e Panaceia. Quem não está na coleção entra como **prévia** (atributos por classe em `A3D_PREVIA`).
+- **Heróis 3D prontos** (`HEROIS3D_PRONTOS` em `js/personagens/herois3d.js`), um por classe:
+
+| Herói | Classe | Arma | Habilidade | Especial |
+|---|---|---|---|---|
+| Hades | Guerreiro | espada | Correntes do Estige | Judgment of the Underworld |
+| Hércules | Tanque | clava | Tremor de Héracles (provoca e reduz o dano) | Wrath of the Twelve Labors (protege o grupo) |
+| Panaceia | Curandeira | cajado | Bênção da Serpente (cura o grupo) | Elixir of All Cures (levanta quem caiu) |
+| Phaedra | Assassina | duas adagas | Passo do Crepúsculo (avança cortando a linha) | Twilight Blade (duas ondas de cortes) |
+| Thalassa | Arqueira | arco | Chuva da Maré (até 5 marcas) | High Tide Arrow (flecha que atravessa a fila) |
+
+  - Zeus (mago, cetro) já tem kit e poses; falta o modelo (as vistas do Astra voltaram vazias, refazer depois do limite).
+  - Perseu tem modelo e esqueleto, mas as pernas ainda deformam na corrida: fica fora até revisar.
+- **Como cada herói 3D é feito** (ferramentas de desenvolvimento, nada disso vai para o jogo):
+  1. Astra pinta 4 vistas em pose A (frente, costas, dois perfis) sobre fundo branco.
+  2. Hunyuan3D-2mv local (ComfyUI) gera a forma.
+  3. `tools/preparar-modelo.ps1` simplifica (~24 mil triângulos), põe altura 2,25 e os pés no chão.
+  4. `tools/ver-grade-modelo.py` desenha frente e lado com grade para medir as juntas; o esqueleto de cada herói fica em `tools/esqueletos3d.py` (mesmos nomes de ossos do Hades).
+  5. `tools/rigar-heroi.py <herói>` calcula os pesos (harmônicos, com arma rígida, cortes entre capa/saia e pernas) e grava `js/data/herois3d/<herói>.js` com as vistas recortadas em WebP. O arquivo só é baixado quando o herói entra na Ascensão.
+- **Animação:** as poses do Hades servem a todos (`poseHades`). O que muda por arma (golpes, guarda, habilidade, especial, vitória) está em `POSE_ARMA`.
+- **Kits** (`A3D_KITS` em `js/ascensao/grupo3d.js`): tempos dos golpes casados com as poses, alcance, rastro da arma, habilidade e especial. Arqueira, curandeira e mago atiram (`a3dTiro`).
+- **Inimigos:** cada um escolhe um herói (o mais perto, com leve preferência pelo líder, revisto a cada ~1 s). O Tremor do Hércules puxa todos em volta. Golpes em área, brasas e orbes acertam qualquer herói dentro deles. A vida dos inimigos cresce 35% por aliado.
+- **Queda e troca:**
+  - quem cai fica no chão até a arena acabar (levanta com 35%) ou até o Elixir da Panaceia;
+  - se o líder cair, o próximo de pé assume;
+  - tocar no retrato de um aliado (ou Q) troca o líder;
+  - todos caídos = derrota.
+- **Aliado entre a câmera e o líder** fica semitransparente; a formação é ao lado do líder.
+- **Números provisórios:** `A3D_GRUPO` (aliados com 85% da vida e 75% do dano; +35% de vida nos inimigos por aliado; levanta com 35%), recargas e multiplicadores dos kits.
+- **Teste novo:** "Ascensão em grupo v0.21" confere o menu, aliados atacando sozinhos, alvo por inimigo, provocação, cura, queda/troca de líder, levantar, subida inteira no AUTO com o grupo, flechas da arqueira e o avanço da assassina (150/150).

@@ -8,11 +8,12 @@
    Cada pose vira um alvo e os ossos chegam nele suavemente (slerp), então as transições não "pulam".
    v0.18: molas no cabelo (3 ossos novos), na capa, na saia e nas pontas das asas; corpo vivo quando parado.
    ========================================================= */
-function montarRigHades(T, g){
-  if (typeof RIG_HADES !== 'object') return null;
+function montarRigHades(T, g){ return typeof RIG_HADES === 'object' ? montarRig(T, g, RIG_HADES) : null; }
+/* v0.21: o mesmo para qualquer herói 3D (js/personagens/herois3d.js); RIG = {ossos:[{n, pai, p}], idx, pes, corte?} */
+function montarRig(T, g, RIG_HADES){
   const bin = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   const idx = bin(RIG_HADES.idx), pes = bin(RIG_HADES.pes), n = g.attributes.position.count;
-  if (idx.length !== n * 4) { console.warn('rig do Hades não casa com o modelo'); return null; }
+  if (idx.length !== n * 4) { console.warn('esqueleto não casa com o modelo'); return null; }
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n * 4; i++){ si[i] = idx[i]; sw[i] = pes[i] / 255; }
   g.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
@@ -109,6 +110,8 @@ const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b -
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
   const t = s.tempo || 0;
+  /* v0.21: golpes, guarda e habilidades próprios da arma de cada herói (js/personagens/herois3d.js); sem arma = espada do Hades */
+  const PA = s.arma && typeof POSE_ARMA === 'object' ? POSE_ARMA[s.arma] : null;
   /* respiração, asas e capa sempre vivas */
   add('peito', .03 * Math.sin(t * 1.8)); add('cabeca', .02 * Math.sin(t * 1.8 + 1), .07 * Math.sin(t * .55));
   const fl = Math.sin(t * 1.4);
@@ -142,13 +145,15 @@ function poseHadesAlvo(R, s){
   }
   /* v0.14: guarda de combate — parado com inimigos por perto, abaixa o corpo e aponta a espada à frente */
   const gd = s.estado === 'livre' ? Math.min(1, s.guarda || 0) * (1 - v) : 0;
-  if (gd > .01){
+  if (gd > .01 && PA && PA.guarda) PA.guarda(add, gd);
+  else if (gd > .01){
     add('coxaE', -.22 * gd); add('coxaD', -.12 * gd, 0, -.06 * gd); add('canelaE', .42 * gd); add('canelaD', .3 * gd); add('peE', -.18 * gd); add('peD', -.16 * gd);
     add('raiz', 0, -.22 * gd); add('coluna', .14 * gd, .18 * gd); add('cabeca', -.05 * gd, -.12 * gd);
     add('bracoD', -.55 * gd, 0, -.18 * gd); add('antebracoD', -.45 * gd); add('bracoE', .15 * gd, 0, .32 * gd); add('antebracoE', -.35 * gd);
     add('asaE1', 0, .12 * gd, -.06 * gd); add('asaD1', 0, -.12 * gd, .06 * gd); add('capaE1', .1 * gd); add('capaD1', .1 * gd);
   }
-  if (s.estado === 'golpe'){
+  if (s.estado === 'golpe' && PA && PA.golpe) PA.golpe(add, s);
+  else if (s.estado === 'golpe'){
     const k = s.k || 0, ida = HA_SUAVE(0, .3, k), corte = HA_SUAVE(.3, .55, k), volta = HA_SUAVE(.7, 1, k), on = 1 - volta;
     if (s.combo === 2){   /* golpe de cima, com salto */
       const sobe = ida * (1 - corte), desce = corte;
@@ -174,13 +179,15 @@ function poseHadesAlvo(R, s){
     add('bracoE', .6 * on); add('bracoD', .5 * on); add('asaE1', 0, .5 * on); add('asaD1', 0, -.5 * on);
     ['E', 'D'].forEach(l => { add('capa' + l + '1', .8 * on); add('capa' + l + '2', .3 * on); });
   }
-  if (s.estado === 'hab'){   /* Correntes do Estige: braços abertos girando (o grupo gira), capa e asas abrem */
+  if (s.estado === 'hab' && PA && PA.hab) PA.hab(add, s);
+  else if (s.estado === 'hab'){   /* Correntes do Estige: braços abertos girando (o grupo gira), capa e asas abrem */
     const on = HA_SUAVE(0, .12, s.t || 0) * (1 - HA_SUAVE(.42, .55, s.t || 0));
     add('bracoD', -.2 * on, 0, -1.4 * on); add('bracoE', -.1 * on, 0, 1.3 * on); add('coluna', .15 * on);
     add('asaE1', 0, 0, -.3 * on); add('asaD1', 0, 0, .3 * on);
     add('capaE1', .5 * on, 0, .22 * on); add('capaD1', .5 * on, 0, -.22 * on); add('capaE2', .2 * on); add('capaD2', .2 * on);
   }
-  if (s.estado === 'esp'){   /* Julgamento do Submundo */
+  if (s.estado === 'esp' && PA && PA.esp) PA.esp(add, s);
+  else if (s.estado === 'esp'){   /* Julgamento do Submundo */
     const tt = s.t || 0, sobe = HA_SUAVE(0, .55, tt) * (1 - HA_SUAVE(.95, 1.1, tt)), bate = HA_SUAVE(.95, 1.1, tt) * (1 - HA_SUAVE(1.15, 1.3, tt));
     const treme = tt > .55 && tt < .95 ? Math.sin(tt * 70) * .02 : 0;
     add('bracoD', -2.9 * sobe - .5 * bate + treme); add('bracoE', -2.7 * sobe - .4 * bate); add('antebracoD', -.3 * sobe); add('antebracoE', -.3 * sobe);
@@ -190,7 +197,8 @@ function poseHadesAlvo(R, s){
     add('coxaE', -.6 * bate); add('coxaD', -.4 * bate); add('canelaE', 1 * bate); add('canelaD', .8 * bate);
   }
   /* v0.14: fim da luta — vitória: ergue a espada, peito aberto, asas abertas; derrota: cai de joelho apoiado na espada */
-  if (s.estado === 'vitoria'){
+  if (s.estado === 'vitoria' && PA && PA.vitoria) PA.vitoria(add, HA_SUAVE(0, .5, s.t || 0));
+  else if (s.estado === 'vitoria'){
     const k = HA_SUAVE(0, .5, s.t || 0);
     add('bracoD', -2.75 * k, 0, -.25 * k); add('antebracoD', -.15 * k); add('bracoE', .15 * k, 0, .75 * k); add('antebracoE', -.2 * k);
     add('coluna', -.16 * k); add('cabeca', -.22 * k); add('raiz', 0, .18 * k);
@@ -226,8 +234,9 @@ const HA_RASTRO_COR = {
   hab:{cor:[.03, .4, .36], fio:[.72, 1, .92]},      /* Correntes: almas verde-água */
   esp:{cor:[.7, .06, .1], fio:[1, .9, .7]},
 };
-function criarRastroEspada(T, cena, rig){
-  if (!rig || !rig.por.espada) return null;
+/* v0.21: serve a qualquer herói — ossoN = osso da arma, lamina = do cabo à ponta no espaço desse osso */
+function criarRastroEspada(T, cena, rig, ossoN = 'espada', lamina = HA_LAMINA){
+  if (!rig || !rig.por[ossoN]) return null;
   const N = 40, pos = new Float32Array(N * 6), aA = new Float32Array(N * 2), aU = new Float32Array(N * 2), ind = [];
   for (let i = 0; i < N; i++){ aU[i * 2 + 1] = 1; if (i < N - 1){ const b = i * 2; ind.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
   const g = new T.BufferGeometry();
@@ -238,21 +247,21 @@ function criarRastroEspada(T, cena, rig){
     vertexShader:'attribute float aA; attribute float aU; varying float vA; varying float vU; void main(){ vA = aA; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader:'uniform vec3 cor; uniform vec3 fio; varying float vA; varying float vU; void main(){ float e = smoothstep(.6, 1.0, vU); gl_FragColor = vec4(mix(cor, fio, e), min(1.0, vA * (.16 + .95 * vU * vU))); }'});   /* meia-lua: forte no fio, suave perto da mão */
   const m = new T.Mesh(g, mat); m.frustumCulled = false; m.visible = false; m.renderOrder = 50; cena.add(m);
-  const osso = rig.por.espada, am = [], V = () => new T.Vector3(), tmp = V(), tmp2 = V();
+  const osso = rig.por[ossoN], am = [], V = () => new T.Vector3(), tmp = V(), tmp2 = V();
   const cr = (a, b, c, d, f, k) => .5 * ((2 * b[k]) + (-a[k] + c[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * f * f * f);
   return {
     malha:m,
-    /* ativo: acrescenta a posição atual da lâmina; tipo: chave de HA_RASTRO_COR; vida: segundos até sumir */
+    /* ativo: acrescenta a posição atual da lâmina; tipo: chave de HA_RASTRO_COR ou {cor, fio}; vida: segundos até sumir */
     atualizar(ativo, dt, tipo = 'golpe', vida = .17){
       for (const s of am) s.idade += dt;
       while (am.length && am[0].idade > vida) am.shift();
       if (ativo){
-        const L = HA_LAMINA;   /* quem chama atualiza as matrizes do grupo do Hades antes (updateMatrixWorld) */
+        const L = lamina;   /* quem chama atualiza as matrizes do grupo do Hades antes (updateMatrixWorld) */
         tmp.set(L[0] * .16, L[1] * .16, L[2] * .16).applyMatrix4(osso.matrixWorld);
         tmp2.set(L[0] * 1.03, L[1] * 1.03, L[2] * 1.03).applyMatrix4(osso.matrixWorld);
         am.push({b:tmp.toArray(), p:tmp2.toArray(), idade:0});
         if (am.length > 24) am.shift();
-        const c = HA_RASTRO_COR[tipo] || HA_RASTRO_COR.golpe; U.cor.value.setRGB(...c.cor); U.fio.value.setRGB(...c.fio);
+        const c = typeof tipo === 'object' && tipo ? tipo : HA_RASTRO_COR[tipo] || HA_RASTRO_COR.golpe; U.cor.value.setRGB(...c.cor); U.fio.value.setRGB(...c.fio);
       }
       if (am.length < 2){ m.visible = false; return; }
       m.visible = true;

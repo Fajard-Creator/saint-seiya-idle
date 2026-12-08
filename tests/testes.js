@@ -1345,6 +1345,55 @@
       ok(typeof a3dVfxOcioso === 'function' && A3D_VFX.every(([k, cor]) => !ASSETS_IMG[k] || vfxSrc(k, cor)), 'efeitos tingidos não preparados');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão em grupo v0.21: líder + 2 aliados com IA, alvo por inimigo, provocação, cura, queda/troca de líder e subida no AUTO', async () => {
+    fresh(); S.settings.a3Auto = false;
+    /* menu: um retrato por herói pronto, 3 escolhidos, o 1º é o líder */
+    abrirAscensao3D(); const chips = document.querySelectorAll('.a3-gchip');
+    eq(chips.length, HEROIS3D_PRONTOS.length, 'retratos no menu'); eq(document.querySelectorAll('.a3-gchip.on').length, 3, 'grupo padrão'); closeModal();
+    const morto = x => { x.vivo = false; x.estado = 'morto'; x.t = 9; };
+    try {
+      await iniciarAscensao3D(1, ['hades', 'hercules', 'panaceia']);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf); J.auto = false;
+      eq(J.h.k, 'hades', 'líder'); eq(J.aliados.map(a => a.k).join(), 'hercules,panaceia', 'aliados');
+      ok(J.aliados.every(a => a.malha.userData.rig && a.kit && a.kit !== A3D_KIT_HADES), 'aliado sem esqueleto ou kit');
+      eq($('a3Grupo').querySelectorAll('.a3-al').length, 2, 'retratos dos aliados');
+      const e1 = a3dCriarInimigo(J, 'esqueleto', 0, 30); ok(e1.max > A3D.mobs.esqueleto.hp * A3D.fatorHp(1) * 1.5, 'vida do inimigo não cresceu com o grupo'); morto(e1);
+      /* o aliado ataca sozinho e o inimigo mira quem está mais perto */
+      const Hc = J.aliados[0], Pn = J.aliados[1]; J.h.x = -1.5; J.h.z = 2; Hc.x = 1.5; Hc.z = 6; Pn.x = 0; Pn.z = 2.5;
+      const alvo = a3dCriarInimigo(J, 'esqueleto', 1.5, 7.8); alvo.entra = 0; alvo.hp = alvo.max = 1e9; alvo.cd = 99;
+      for (let i = 0; i < 60; i++){ J.h.x = -1.5; J.h.z = 2; a3dPasso(J, 1 / 30); }
+      ok(alvo.hp < 1e9, 'o aliado não atacou'); ok(alvo.alvo === Hc, 'o inimigo não mirou o aliado mais perto');
+      /* Tremor do Hércules: provoca (todos miram nele) e reduz o dano que ele leva */
+      Hc.cdHab = 0; Hc.estado = 'livre'; Hc.kit.hab.iniciar(J, Hc); for (let i = 0; i < 20; i++) a3dPasso(J, 1 / 30);
+      ok(J.provoca && J.provoca.H === Hc && Hc.escudoT > 0, 'Tremor não provocou'); alvo.alvoT = 0; eq(a3dAlvo(J, alvo, 0), Hc, 'provocação ignorada');
+      /* a curandeira cura quem está ferido */
+      morto(alvo); a3dPasso(J, 1 / 30); Pn.energia = 0; Pn.cdHab = 0; Pn.estado = 'livre'; J.h.hp = Math.round(J.h.max * .3); J.h.x = Pn.x + 1; J.h.z = Pn.z;
+      for (let i = 0; i < 45; i++) a3dPasso(J, 1 / 30); ok(J.h.hp > J.h.max * .4, 'a curandeira não curou');
+      /* o líder cai: o próximo de pé assume; caído não vira líder; arena limpa levanta */
+      const hades = J.h; J.h.inv = 0; J.h.escudoT = 0; a3dSofrer(J, 1e6, {atk:1e6, x:0, z:0}, {}, J.h);
+      ok(hades.caido && J.h !== hades && !J.acabou, 'líder caído não foi trocado'); eq($('a3Nome').textContent, a3dNome(J.h), 'nome do novo líder');
+      ok(!a3dTrocar(J, hades), 'caído virou líder'); const outro = J.aliados.find(a => !a.caido); ok(a3dTrocar(J, outro) && J.h === outro, 'troca manual');
+      a3dGrupoLevantar(J); ok(!hades.caido && hades.hp > 0 && hades.hp <= hades.max * .4, 'arena limpa não levantou');
+      /* subida inteira no AUTO com o grupo (heróis resistentes, em tempo acelerado) */
+      J.inimigos.forEach(morto); a3dPasso(J, 1 / 30); J.auto = true;
+      [J.h, ...J.aliados].forEach(a => { a.max = a.hp = a.max * 50; a.atk *= 4; });
+      for (let i = 0; i < 30 * 400 && !J.acabou; i++) a3dPasso(J, 1 / 30);
+      ok(J.acabou && J.h.hp > 0 && J.h.estado === 'vitoria', `grupo não venceu (z=${J.h.z.toFixed(1)} de ${J.fimZ.toFixed(0)})`);
+      ok(J.aliados.every(a => a.estado === 'vitoria'), 'aliados sem a pose de vitória');
+    } finally { sairAscensao3D(true); }
+    /* arqueira (flechas) e assassina (Passo do Crepúsculo) */
+    try {
+      await iniciarAscensao3D(1, ['thalassa', 'phaedra']);
+      const J = A3; ok(J && J.h, '3D não montou (2º grupo)'); cancelAnimationFrame(J.raf); J.auto = true;
+      eq(J.h.k + ',' + J.aliados.map(a => a.k).join(), 'thalassa,phaedra', '2º grupo');
+      const e = a3dCriarInimigo(J, 'esqueleto', 0, 9); e.entra = 0; e.hp = e.max = 1e9; e.cd = 99; J.h.x = 0; J.h.z = 2;
+      let tiros = 0; for (let i = 0; i < 60; i++){ a3dPasso(J, 1 / 30); tiros = Math.max(tiros, (J.tiros || []).length); }
+      ok(tiros > 0 && e.hp < 1e9, 'a arqueira não atirou'); morto(e); a3dPasso(J, 1 / 30);
+      const P = J.aliados[0], z0 = P.z, f = a3dCriarInimigo(J, 'esqueleto', P.x, P.z + 4); f.entra = 0; f.hp = f.max = 1e9; f.cd = 99;
+      P.cdHab = 0; P.estado = 'livre'; P.kit.hab.iniciar(J, P); for (let i = 0; i < 12; i++) a3dPasso(J, 1 / 30);
+      ok(P.z - z0 > 2.5 && f.hp < 1e9, `Passo do Crepúsculo não avançou nem cortou (${(P.z - z0).toFixed(1)} m)`);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Padrões de celular v0.18.2 (§03): letra de no mínimo 11 px e área de toque invisível nos botões pequenos', () => {
     fresh();
     /* nenhuma regra com letra < 11 px — exceto rótulos dos botões redondos de combate e números dentro de pinos/barras */

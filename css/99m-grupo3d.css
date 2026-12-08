@@ -1,0 +1,42 @@
+/* =========================================================
+   ASCENSÃO EM GRUPO (v0.21) — retratos dos aliados (tocar troca o líder), números do grupo e escolha no menu.
+   Celular primeiro; discreto: o líder continua sendo o foco da tela.
+   ========================================================= */
+.a3-grupo{position:absolute;z-index:3;left:max(12px, env(safe-area-inset-left));top:calc(max(10px, env(safe-area-inset-top)) + 50px);display:flex;gap:6px}
+.a3-grupo:empty{display:none}
+.a3-al{position:relative;width:46px;height:54px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;touch-action:manipulation}
+.a3-al-av{display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#0c0a10;border:1px solid rgba(201,162,92,.6);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.a3-al-av svg{display:block;width:100%;height:100%}
+.a3-al-hp{position:relative;width:40px;height:5px;background:rgba(10,10,14,.85);border:1px solid rgba(201,162,92,.45);border-radius:2px;overflow:hidden}
+.a3-al-hp i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(#d24a3c,#8e1f1a);transition:width .2s ease-out}
+.a3-al.cheio .a3-al-av{border-color:#f1d79a;box-shadow:0 0 10px rgba(241,215,154,.65)}
+.a3-al.caido .a3-al-av{filter:grayscale(1) brightness(.5);border-color:rgba(120,110,100,.5)}
+.a3-al.caido::after{content:'';position:absolute;left:7px;right:7px;top:19px;height:2px;background:#e08a7a;transform:rotate(-35deg);box-shadow:0 0 4px #000}
+.a3-al:active .a3-al-av{transform:scale(.94)}
+.a3.retrato .a3-grupo{top:calc(max(10px, env(safe-area-inset-top)) + 54px)}
+@media (max-height:500px){
+  .a3-grupo{top:calc(max(6px, env(safe-area-inset-top)) + 46px)}
+  .a3-al{width:40px;height:46px}
+  .a3-al-av{width:34px;height:34px}
+  .a3-al-hp{width:34px}
+}
+
+/* números: aliados menores (o líder continua em destaque), cura em verde, reforços em ouro */
+.a3-num.aliado{font-size:14px;opacity:.85}
+.a3-num.crit.aliado{font-size:18px}
+.a3-num.heroi.aliado{font-size:14px;color:#ff8f80}
+.a3-num.cura{font-size:15px;color:#a6f0b0;text-shadow:0 0 6px rgba(80,200,120,.6),0 2px 2px #000}
+.a3-num.buff{font-size:12px;color:#ffd27a;letter-spacing:.12em;text-transform:uppercase}
+
+/* menu: escolha do grupo */
+.a3-gchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0 6px}
+.a3-gchip{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:8px 4px 6px;border:1px solid rgba(201,162,92,.28);
+  border-radius:6px;background:rgba(14,12,16,.55);cursor:pointer;text-align:center;touch-action:manipulation}
+.a3-gchip.on{border-color:#c9a25c;background:linear-gradient(rgba(201,162,92,.2),rgba(14,12,16,.6))}
+.a3-gchip.lider{box-shadow:inset 0 0 0 1px #f1d79a}
+.a3-gav{display:block;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#0c0a10}
+.a3-gav svg{display:block;width:100%;height:100%}
+.a3-gchip b{font-size:12px;line-height:1.2;color:#f3e7c8}
+.a3-gchip small{font-size:11px;line-height:1.2;color:#a99b80}
+.a3-gchip em{position:absolute;top:4px;right:4px;font:700 11px/1 var(--sans, system-ui);font-style:normal;color:#160f05;background:#e9c879;border-radius:3px;padding:2px 4px}
+.a3-glider{position:absolute;top:2px;right:2px;min-height:24px;padding:0 6px;border:1px dashed rgba(201,162,92,.55);border-radius:3px;background:transparent;color:#c9b48a;font:600 11px/1 var(--sans, system-ui)}

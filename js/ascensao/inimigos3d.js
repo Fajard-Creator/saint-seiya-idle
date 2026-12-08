@@ -8,9 +8,9 @@
      contra-ataque passam. Também dá para acertá-lo enquanto ele ataca.
    Todos os números são provisórios (servem para sentir o combate, não são o balanceamento final). */
 
-/* golpe de cada monstro comum; d = distância até o Hades, (fx, fz) = direção até ele */
+/* golpe de cada monstro comum; d = distância até o alvo (v0.21: o herói que ele escolheu), (fx, fz) = direção até ele */
 function a3dGolpeMob(J, e, fx, fz, d){
-  const b = e.b, H = J.h, ia = b.ia || 'corte';
+  const b = e.b, H = e.alvo && !e.alvo.caido ? e.alvo : J.h, ia = b.ia || 'corte';
   const cone = (r, ang, mult, o = {}) => Object.assign({tipo:'cone', x:e.x, z:e.z, fx, fz, r, ang, mult, prep:b.prep}, o);
   const linha = (comp, larg, mult, dash, o = {}) => Object.assign({tipo:'linha', x:e.x, z:e.z, fx, fz, comp, larg, mult, prep:b.prep, dash}, o);
   /* alvo no chão perto do Hades, sem passar do alcance de quem ataca */
@@ -83,20 +83,20 @@ function a3dDisparar(J, e){
   const mat = (cor, op) => new THREE.SpriteMaterial({map:J.texPoeira, color:cor, transparent:true, opacity:op, depthWrite:false, blending:THREE.AdditiveBlending});
   const o = new THREE.Sprite(mat(0x7a66ff, .95)), n = new THREE.Sprite(mat(0xc8b8ff, .9));
   o.scale.set(1.3, 1.3, 1); n.scale.set(.42, .42, 1); J.cena.add(o); J.cena.add(n);
-  const H = J.h, x = e.x - (e.rosto || 1) * e.b.alt * .2, z = e.z;
-  J.projeteis.push({o, n, x, z, ang:Math.atan2(H.x - x, H.z - z), vel:4.6, giro:1.7, vida:4.5, raio:.55, t:0, rastro:0,
+  const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, x = e.x - (e.rosto || 1) * e.b.alt * .2, z = e.z;
+  J.projeteis.push({o, n, x, z, alvo:H, ang:Math.atan2(H.x - x, H.z - z), vel:4.6, giro:1.7, vida:4.5, raio:.55, t:0, rastro:0,
     mult:e.golpe.mult, fonte:{atk:e.atk, x:e.x, z:e.z}});
   if (typeof SOM === 'object') SOM.ataque('monstro:sacerdote', 'ativa', {intervalo:120});
 }
-function a3dEstourar(J, p, rebatido){
+function a3dEstourar(J, p, rebatido, quem = J.h){
   J.cena.remove(p.o); J.cena.remove(p.n); p.o.material.dispose(); p.n.material.dispose();
   a3dFx(J, 'vfx/neutro-explosao', rebatido ? '#c8f0ff' : '#8f7bff', new THREE.Vector3(p.x, p.o.position.y, p.z), rebatido ? 1.4 : 1.8, .32);
-  if (rebatido){ J.h.energia = Math.min(100, J.h.energia + 6); if (typeof som === 'function') som('metal', {intervalo:60}); }
+  if (rebatido){ quem.energia = Math.min(100, quem.energia + 6); if (typeof som === 'function') som('metal', {intervalo:60}); }
 }
 function a3dProjeteis(J, dt){
-  const H = J.h;
   for (let i = J.projeteis.length - 1; i >= 0; i--){
     const p = J.projeteis[i]; p.vida -= dt; p.t += dt;
+    const H = p.alvo && !p.alvo.caido ? p.alvo : J.h;   /* v0.21: persegue quem foi mirado */
     const dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz), sx = Math.sin(p.ang), sz = Math.cos(p.ang);
     /* persegue até passar pelo Hades; depois segue reto (esquivar para o lado funciona) */
     if (dx * sx + dz * sz < 0) p.giro = 0;
@@ -108,17 +108,18 @@ function a3dProjeteis(J, dt){
       const r = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0x5a48d0, transparent:true, opacity:.7, depthWrite:false, blending:THREE.AdditiveBlending}));
       r.position.set(p.x, y, p.z); r.scale.set(.8, .8, 1); J.cena.add(r); J.efeitos.push({o:r, t:0, dur:.32, cresce:.3, base:.8, prop:1, gira:0, solto:true}); }
     let fim = p.vida <= 0;
-    if (!fim && !p.esquivado && d < p.raio + .45 && H.inv <= 0){ a3dSofrer(J, p.mult, p.fonte, {}); fim = true; }
+    if (!fim) for (const A of (typeof a3dHerois === 'function' ? a3dHerois(J) : [J.h])){ if (A === J.h && p.esquivado) continue;
+      if (Math.hypot(A.x - p.x, A.z - p.z) < p.raio + .45 && A.inv <= 0){ a3dSofrer(J, p.mult, p.fonte, {}, A); fim = true; break; } }
     if (fim){ a3dEstourar(J, p, false); J.projeteis.splice(i, 1); }
   }
 }
 /* espada, correntes e especial desfazem os orbes ao alcance (cone = {fx, fz, ang} para o corte) */
-function a3dDesfazerProjeteis(J, raio, cone){
-  const H = J.h; let n = 0;
+function a3dDesfazerProjeteis(J, raio, cone, H = J.h){
+  let n = 0;
   for (let i = J.projeteis.length - 1; i >= 0; i--){
     const p = J.projeteis[i], dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz); if (d > raio) continue;
     if (cone && d > .5 && Math.acos(Math.max(-1, Math.min(1, (dx * cone.fx + dz * cone.fz) / d))) > cone.ang) continue;
-    a3dEstourar(J, p, true); J.projeteis.splice(i, 1); n++;
+    a3dEstourar(J, p, true, H); J.projeteis.splice(i, 1); n++;
   }
   return n;
 }
@@ -156,7 +157,7 @@ function a3dPosturaTempo(J, e, dt){
 
 /* ---------- escudo do hoplita ---------- */
 function a3dBloqueia(J, e, o){
-  return !!e.b.escudo && !o.forte && !(J.h.contra > 0) && e.estado === 'andar' && e.stun <= 0 && e.vivo;
+  return !!e.b.escudo && !o.forte && !((o.de || J.h).contra > 0) && e.estado === 'andar' && e.stun <= 0 && e.vivo;
 }
 
 /* ---------- dicas de primeira vez (uma vez por save; não param a luta) ---------- */
@@ -205,7 +206,6 @@ function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
   J.perigos.push(p); return p;
 }
 function a3dPerigos(J, dt){
-  const H = J.h;
   for (let i = J.perigos.length - 1; i >= 0; i--){
     const p = J.perigos[i]; p.t += dt;
     if (p.fonte && !p.fonte.vivo){ a3dPerigoSome(J, p); J.perigos.splice(i, 1); continue; }   /* quem lançou caiu: as brasas se apagam */
@@ -218,7 +218,7 @@ function a3dPerigos(J, dt){
     a3dFx(J, 'vfx/neutro-explosao', p.cor, new THREE.Vector3(p.x, y0 + .5, p.z), p.r * 1.9, .4);
     a3dOnda(J, p.x, p.z, 0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
     if (typeof som === 'function') som('explosao', {intervalo:110});
-    if (!p.esquivado && !J.acabou && Math.hypot(H.x - p.x, H.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte});
+    if (!J.acabou) for (const A of (typeof a3dHerois === 'function' ? a3dHerois(J) : [J.h])) if ((A !== J.h || !p.esquivado) && Math.hypot(A.x - p.x, A.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte}, A);
     J.perigos.splice(i, 1);
   }
 }
@@ -226,7 +226,7 @@ function a3dPerigoSome(J, p){ J.cena.remove(p.m); p.m.material.dispose(); if (p.
 function a3dLimparPerigos(J){ (J.perigos || []).forEach(p => a3dPerigoSome(J, p)); J.perigos = []; }
 /* Quimera: cospe brasas para o alto; a 1ª cai onde o Hades está, as outras em volta, uma depois da outra */
 function a3dChuvaBrasas(J, e, g){
-  const H = J.h, n = g.n || 5;
+  const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, n = g.n || 5;
   a3dFx(J, 'vfx/neutro-explosao', '#ff7a2a', new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), 2.4, .4);
   if (typeof som === 'function') som('fogo', {intervalo:150});
   a3dDica(J, 'brasas');
