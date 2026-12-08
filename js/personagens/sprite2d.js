@@ -138,6 +138,58 @@ function retratoPintadoSVG(cid, o = {}){
   return `<svg viewBox="0 0 120 170"${st}><image href="${href}" x="-6" y="0" width="132" height="170" preserveAspectRatio="xMidYMax meet"/></svg>`;
 }
 
+/* =========================================================
+   v0.17.1 (PDF §07): PERFIS DE MOVIMENTO. O motor de malha é o mesmo para todos, mas o RITMO, o PESO e a
+   INTENÇÃO mudam: o tanque pisa pesado e golpeia com o corpo todo; o assassino anda agachado, rápido, e dá
+   o bote longo; o arqueiro puxa o arco para trás e recua ao disparar; magos e curandeiros flutuam e se
+   erguem ao conjurar. Cada herói tem ainda um toque próprio (Zeus crepita, Poseidon balança como a maré).
+   Só aparência: nada aqui muda dano, tempo de turno ou resultado.
+   resp [veloc., amplitude] · bal [veloc., amplitude] · flutua [veloc., px] · passo [cadência, passada,
+   quique, inclinação] · peso (pisada) · agacha · tremor · golpe {prep (antecipação), lunge (bote; <0 recua),
+   squash (impacto), ergue (sobe ao conjurar), rec (recuperação)} · dano (quanto cede ao apanhar)
+   ========================================================= */
+const MOV_CLASSE = {
+  tanque:    {resp:[1.55, 1.3], bal:[.7, .75], passo:[7.6, .07, 1.5, .06], peso:1.6, golpe:{prep:-.17, lunge:.75, squash:1.4, rec:.65}, dano:.55},
+  guerreiro: {resp:[2.1, 1], bal:[1.05, 1], passo:[10.5, .085, 1, .1], peso:1, golpe:{prep:-.12, lunge:1, squash:1, rec:1}, dano:1},
+  assassino: {resp:[2.9, .7], bal:[1.7, .6], passo:[13.8, .1, .7, .2], peso:.7, agacha:.035, golpe:{prep:-.22, lunge:1.65, squash:.8, rec:1.6}, dano:1.3},
+  arqueiro:  {resp:[2.25, .9], bal:[1.2, .9], passo:[11.5, .08, .9, .12], peso:.85, golpe:{prep:-.07, lunge:-.55, squash:.7, rec:1.25}, dano:1.1},
+  mago:      {resp:[1.5, 1.1], bal:[.8, 1.25], flutua:[1.3, 7], passo:[8, .03, .4, .05], peso:.6, golpe:{prep:.08, lunge:.3, squash:.6, ergue:1, rec:.8}, dano:1.05},
+  curandeiro:{resp:[1.7, 1.05], bal:[.95, 1.1], flutua:[1.1, 4], passo:[9, .05, .6, .06], peso:.75, golpe:{prep:.05, lunge:.25, squash:.6, ergue:.6, rec:.85}, dano:1},
+};
+const MOV_HEROI = {
+  hades:{resp:[1.6, 1.1], bal:[.7, .8], passo:[9.2, .08, .8, .08], golpe:{lunge:1.2, squash:1.15}},   /* majestoso, sem pressa */
+  zeus:{flutua:[1.5, 5], tremor:.5, golpe:{prep:.12, ergue:1.2}},                                        /* paira e crepita */
+  poseidon:{resp:[1.3, 1.35], bal:[.55, 1.75]},                                                           /* balança como a maré */
+  kallias:{passo:[11.6, .09, 1.1, .12], golpe:{lunge:1.25, rec:1.2}},                                     /* impetuoso */
+  damon:{bal:[.8, .5], golpe:{squash:1.25, rec:.85}},                                                     /* rígido como metal */
+  helion:{resp:[1.8, 1.15], golpe:{prep:-.15}},                                                           /* postura nobre */
+  aurelios:{bal:[.9, .85], golpe:{lunge:.9, squash:1.1}},
+  leandros:{},                                                                                            /* a muralha (perfil do tanque) */
+  nikias:{peso:1.8, bal:[.6, .6]},
+  phaedra:{agacha:.05, bal:[1.9, .5]},                                                                    /* felina, rente ao chão */
+  lykos:{passo:[15, .11, .65, .24], golpe:{lunge:1.8}},                                                   /* corre como lobo */
+  myron:{},
+  thalassa:{bal:[1, 1.35]},
+  theron:{flutua:[1, 3], resp:[1.3, .9]},                                                                 /* frio e contido */
+  eudora:{tremor:.25, bal:[1.1, 1.2]},                                                                    /* inquieta como chama */
+  erebos:{flutua:[.9, 8]},
+  nyxara:{flutua:[1.2, 6], bal:[.7, 1.4]},
+  ianthe:{},
+  chloris:{bal:[1, 1.3]},
+};
+/* inimigos: pelo porte (pesados, ágeis, conjuradores e voadores) */
+const MOV_INIMIGO = {ciclope:['tanque', {peso:2}], minotauro:['tanque', {passo:[8.4, .08, 1.6, .12]}], automato:['tanque', {tremor:.15}], hoplita:['tanque'], quimera:['tanque', {peso:1.9}],
+  hidra:['tanque', {bal:[.6, 1.8]}], lobo:['assassino', {passo:[15, .11, .65, .24]}], harpia:['assassino', {flutua:[2.2, 9]}], lamina:['assassino'], satiro:['assassino', {agacha:0}],
+  espartoi:['guerreiro', {tremor:.12}], sacerdote:['mago', {flutua:0}], gorgona:['mago', {flutua:0, bal:[.7, 1.6]}]};
+function movDe(chave){
+  const juntar = (a, b) => { const o = {...a, ...b}; o.golpe = {...(a.golpe || {}), ...((b && b.golpe) || {})}; return o; };
+  if (chave && chave.startsWith('inimigo-')){ const [cl, x] = MOV_INIMIGO[chave.slice(8)] || ['guerreiro']; return juntar(MOV_CLASSE[cl], x || {}); }
+  const c = typeof C === 'function' ? C(chave) : null;
+  return juntar(MOV_CLASSE[(c && c.cls) || 'guerreiro'] || MOV_CLASSE.guerreiro, MOV_HEROI[chave] || {});
+}
+/* "assinatura" do movimento (teste: dois heróis nunca se movem igual) */
+const movAssinatura = chave => JSON.stringify(movDe(chave));
+
 function sprite2dChave(u){
   if (!u || typeof ASSETS_IMG !== 'object') return null;
   if (u.side === 'enemy') return sprite2dInimigo(u.key);
@@ -265,22 +317,24 @@ const SP2D = (() => {
 
   /* deformação "parada" + reações (px de textura, relativo à âncora) */
   function deform(I, M, x, y, k, t, out){
-    const H = I.H, h = Math.max(0, -y / H), u = H / 711;   /* amplitudes proporcionais ao tamanho da figura */
+    const H = I.H, h = Math.max(0, -y / H), u = H / 711, mv = I.mov;   /* amplitudes proporcionais ao tamanho da figura */
     let dx = 0, dy = 0;
-    const br = Math.sin(t * 2.1 + I.seed);
+    const vivo = 1 - I.queda, br = Math.sin(t * mv.resp[0] + I.seed) * mv.resp[1] * (1 + .35 * I.vitoria) * vivo;
     const kb = sm(.36, .62, h);
     dy -= br * 7 * u * kb * h;
     dx += x * .012 * br * kb * (1 - sm(.85, 1, h));
-    dx += Math.sin(t * 1.05 + I.seed * 2) * 6 * u * h * h;
+    dx += Math.sin(t * mv.bal[0] + I.seed * 2) * 6 * mv.bal[1] * u * h * h * vivo;
+    if (mv.tremor) dx += Math.sin(t * 43 + y * .07 + I.seed) * mv.tremor * 2.4 * u * h * vivo;   /* crepitar (raio, chama, engrenagem) */
     dx += -I.recuo * 26 * u * h * h;                   /* reação a dano: o tronco cede para trás */
+    dx += -I.queda * 34 * u * h * h;                   /* derrota: o tronco tomba */
     /* v0.15 (§07/§09): locomoção NO CORPO — ao andar, as pernas alternam (a da frente avança, a de trás recua
        e o pé que passa sobe); quem não tem pernas (serpentes, voadores) ondula a parte de baixo do corpo */
     if (I.corre > .01 && h < .52){
-      const p = t * 10.5 + I.seed;
+      const p = t * mv.passo[0] + I.seed;
       if (I.def.semPernas){ const w = 1 - h / .52; dx += Math.sin(p * .6 - h * 9) * .045 * H * w * I.corre; }
       else {
         const wl = sm(0, 1, 1 - h / .47), c = .035 * H, lado = sm(-c, c, x) * 2 - 1, sw = Math.sin(p) * lado;
-        dx += sw * .085 * H * wl * I.corre;
+        dx += sw * mv.passo[1] * H * wl * I.corre;
         dy -= Math.max(0, Math.cos(p) * lado) * .05 * H * wl * wl * I.corre;
       }
     }
@@ -302,11 +356,24 @@ const SP2D = (() => {
 
   /* heróis só com a pose parada (v0.11.1): corrida e golpe "de mentira" — inclina para a frente,
      balança a cada passada e avança o corpo no impacto, em vez de deslizar parado */
-  const corridaOy = (I, t) => -Math.abs(Math.sin(t * 10.5)) * 16 * I.corre;
+  const corridaOy = (I, t) => -Math.abs(Math.sin(t * I.mov.passo[0])) * 16 * I.mov.passo[2] * I.corre;
+  /* posição/rotação do corpo inteiro: bote do golpe, flutuar, erguer ao conjurar, salto da vitória e queda */
+  function corpo(I, t){
+    const mv = I.mov, uu = I.H / 711, g = mv.golpe;
+    const flut = mv.flutua ? (Math.sin(t * mv.flutua[0] + I.seed) - 1) * mv.flutua[1] * uu * (1 - I.queda) : 0;
+    const k = t - I.vitT, salto = I.vitT && k < .55 ? Math.sin(k / .55 * Math.PI) * 30 * uu : 0;
+    const ox = I.ox + I.estoque * 46 * g.lunge;
+    const oy = I.oy + corridaOy(I, t) + flut - I.ergue * 22 * uu - salto + I.queda * 14 * uu;
+    const rot = I.incl + (mv.agacha || 0) * 1.5 * (1 - I.queda) + I.corre * (mv.passo[3] + .025 * Math.sin(t * mv.passo[0] * 2))
+      + I.estoque * .16 * Math.sign(g.lunge) - I.queda * .42 - I.vitoria * .05;
+    let sy = (1 - (mv.agacha || 0)) * (1 - .2 * I.queda) * (1 + .03 * I.vitoria);
+    if (I.corre > .01 && mv.peso > 1) sy *= 1 - (1 - Math.abs(Math.sin(t * mv.passo[0]))) * .035 * (mv.peso - 1) * I.corre;   /* pisada pesada */
+    return {ox, oy, rot, sx:1 + .06 * I.queda, sy};
+  }
   function preencher(I, M, t, cw, ch){
-    const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0), tam = def.tam || 1;
-    const sx = I.sx * tam, sy = I.sy * tam, rot = I.incl + I.corre * (.1 + .025 * Math.sin(t * 21)) + I.estoque * .16, cr = Math.cos(rot), srt = Math.sin(rot);
-    const ox = I.ox + I.estoque * 46, oy = I.oy + corridaOy(I, t);
+    const def = I.def, [bx0, by0, bx1] = def.caixa, esc = cw / (bx1 - bx0), tam = def.tam || 1, B = corpo(I, t);
+    const sx = I.sx * tam * B.sx, sy = I.sy * tam * B.sy, rot = B.rot, cr = Math.cos(rot), srt = Math.sin(rot);
+    const ox = B.ox, oy = B.oy;
     const rigD = M.rig.map(r => { const k0 = vizinho(M, r.a); deformSemRig(I, M, r.a[0], r.a[1], k0, t, tmpA); return [tmpA[0], tmpA[1]]; });
     for (let k = 0; k < M.n; k++){
       let x = M.x[k], y = M.y[k];
@@ -361,7 +428,8 @@ const SP2D = (() => {
     const idade = t - I.trocaT, pulso = .75 + .25 * Math.sin(t * 9);
     const forca = Math.min(1, idade / .08) * (M.nome === 'impacto' ? Math.max(0, 1 - idade / .45) : 1) * pulso * a;
     if (forca <= .01) return;
-    let cx = (M.brilho.p[0] * I.sx + I.ox + I.estoque * 46 - bx0) * esc, cy = (M.brilho.p[1] * I.sy + I.oy + corridaOy(I, t) - by0) * esc;
+    const B = corpo(I, t);
+    let cx = (M.brilho.p[0] * I.sx + B.ox - bx0) * esc, cy = (M.brilho.p[1] * I.sy + B.oy - by0) * esc;
     if (I.flip) cx = cw - cx;
     const r = M.brilho.tam * esc * (.8 + .2 * forca) / 2;
     quad[0] = cx - r; quad[1] = cy - r; quad[4] = cx + r; quad[5] = cy - r; quad[8] = cx - r; quad[9] = cy + r; quad[12] = cx + r; quad[13] = cy + r;
@@ -380,8 +448,9 @@ const SP2D = (() => {
     const x = I.ctx;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch);
     if (I.flip){ x.translate(cw, 0); x.scale(-1, 1); }
-    x.translate((I.ox + I.estoque * 46 - bx0) * esc, (I.oy + corridaOy(I, t) - by0 + Math.sin(t * 2.1 + I.seed) * -3) * esc);
-    x.rotate(I.incl + I.corre * .1 + I.estoque * .16); x.scale(I.sx * esc * (def.tam || 1), I.sy * esc * (def.tam || 1));
+    const B = corpo(I, t);
+    x.translate((B.ox - bx0) * esc, (B.oy - by0 + Math.sin(t * I.mov.resp[0] + I.seed) * -3 * I.mov.resp[1]) * esc);
+    x.rotate(B.rot); x.scale(I.sx * esc * (def.tam || 1) * B.sx, I.sy * esc * (def.tam || 1) * B.sy);
     x.drawImage(im, -ax, -ay);
     x.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -399,11 +468,15 @@ const SP2D = (() => {
       I.sx += (I.alvoSx - I.sx) * vol; I.sy += (I.alvoSy - I.sy) * vol;
       I.alvoSx += (1 - I.alvoSx) * (1 - Math.exp(-dt * 6)); I.alvoSy += (1 - I.alvoSy) * (1 - Math.exp(-dt * 6));
       I.recuo *= Math.exp(-dt * 7); I.flash *= Math.exp(-dt * 14);
-      I.incl += (I.alvoIncl - I.incl) * vol; I.alvoIncl *= Math.exp(-dt * 5);
+      const rec = I.mov.golpe.rec || 1;
+      I.incl += (I.alvoIncl - I.incl) * vol; I.alvoIncl *= Math.exp(-dt * 5 * rec);
+      I.queda += (I.morto - I.queda) * (1 - Math.exp(-dt * 4.5));
+      I.vitoria += (I.vitAlvo - I.vitoria) * (1 - Math.exp(-dt * 4));
+      I.ergue += (((I.pose === 'habilidade' || I.pedido === 'habilidade') ? I.mov.golpe.ergue || 0 : I.pedido === 'impacto' ? (I.mov.golpe.ergue || 0) * .45 : 0) - I.ergue) * (1 - Math.exp(-dt * 6));
       I.asas += ((I.pose === 'habilidade' ? 1 : 0) - I.asas) * (1 - Math.exp(-dt * 4));
       I.vento += ((I.pose === 'avanco' || I.pedido === 'avanco' ? 1 : I.pose === 'impacto' || I.pose === 'preparo' ? .8 : 0) - I.vento) * (1 - Math.exp(-dt * 5));
       I.corre += ((I.pedido === 'avanco' && I.pose === 'idle' ? 1 : 0) - I.corre) * (1 - Math.exp(-dt * 10));
-      I.estoque *= Math.exp(-dt * 6);
+      I.estoque *= Math.exp(-dt * 6 * rec);
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
       const r = Math.min(2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
       if (!cw || !ch) continue;
@@ -433,22 +506,33 @@ const SP2D = (() => {
       iniciarGL(); estiloRosto();
       const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
         seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
-        pedido:'idle', corre:0, estoque:0};
+        pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0};
       Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */
       const ctl = {
         acao(nome){
           const t = performance.now() / 1000;
-          if (nome === 'dano'){ I.recuo = 1; I.flash = .55; I.alvoSx = .97; I.alvoSy = 1.02; return ctl; }
+          const mv = I.mov, g = mv.golpe;
+          if (nome === 'dano'){ I.recuo = mv.dano; I.flash = .55; I.alvoSx = 1 - .03 * mv.dano; I.alvoSy = 1 + .02 * mv.dano; return ctl; }
+          /* v0.17.1: derrota (o corpo desaba e fica caído) e vitória (salto e postura altiva) */
+          if (nome === 'derrota'){ I.morto = 1; I.vitAlvo = 0; I.vitT = 0; nome = 'idle'; }
+          else if (nome === 'vitoria'){ if (I.morto) return ctl; I.vitAlvo = 1; I.vitT = t; I.alvoSy = 1.06; nome = 'idle'; }
+          else if (nome === 'reviver'){ I.morto = 0; I.vitAlvo = 0; I.vitT = 0; nome = 'idle'; }
+          else if (I.morto) return ctl;   /* caído não ataca nem conjura até reviver */
+          else { I.vitAlvo = 0; I.vitT = 0; }
           const pedido = nome; I.pedido = pedido;
           if (!def.poses[nome] || !ASSETS_IMG[def.poses[nome].k] || !sprite2dPose(def, nome)) nome = 'idle';   /* pose sem imagem: fica na parada */
           if (nome !== I.pose){ I.anterior = I.pose; I.pose = nome; I.trocaT = t; I.trocaMs = nome === 'impacto' ? .05 : .1; }
           const falsa = nome !== pedido;   /* sem a pose pintada: a reação do corpo faz o papel dela */
-          if (pedido === 'preparo'){ I.alvoSx = 1.05; I.alvoSy = .95; I.alvoIncl = falsa ? -.12 : -.05; }
-          else if (pedido === 'impacto'){ I.alvoSx = 1.1; I.alvoSy = .93; I.alvoIncl = .07; I.flash = .25; if (falsa) I.estoque = 1; }
+          /* antecipação → execução → impacto → recuperação, no ritmo de cada perfil */
+          if (pedido === 'preparo'){ I.alvoSx = 1 + .05 * g.squash; I.alvoSy = 1 - .05 * g.squash; I.alvoIncl = g.prep * (falsa ? 1 : .45); }
+          else if (pedido === 'impacto'){ I.alvoSx = 1 + .1 * g.squash; I.alvoSy = 1 - .07 * g.squash; I.alvoIncl = .07 * Math.sign(g.lunge || 1); I.flash = .25; if (falsa) I.estoque = 1; }
           else if (pedido === 'habilidade'){ I.alvoSx = .96; I.alvoSy = 1.05; if (falsa){ I.alvoIncl = -.08; I.flash = Math.max(I.flash, .35); } }
           return ctl;
         },
         get pose(){ return I.pose; },
+        get mov(){ return I.mov; },
+        get estado(){ return {caido:I.morto === 1, queda:I.queda, vitoria:I.vitAlvo === 1, ergue:I.ergue}; },
+        corpo(t){ return corpo(I, t == null ? performance.now() / 1000 : t); },
         virar(v){ I.flip = !!v; return ctl; },
         clarao(v){ I.flash = Math.max(I.flash, v); return ctl; },
         destruir(){ insts.delete(I); }

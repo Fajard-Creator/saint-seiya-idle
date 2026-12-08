@@ -90,6 +90,7 @@
   font:700 10px/1.1 var(--sans, system-ui);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.55);overflow:hidden;transition:transform .08s}
 .a3-b.ap{transform:scale(.9)}
 .a3-b span{position:relative;z-index:1}
+.a3-b.hab span{font-size:9px;letter-spacing:0}   /* v0.18: "Correntes" cabe no botão de 64 px */
 .a3-b.atk{right:0;bottom:0;width:96px;height:96px;font-size:13px;border-width:2px;background:radial-gradient(circle at 50% 35%,#6b2420,#260b0a);border-color:#d9a85a}
 .a3-b.esq{right:106px;bottom:0;width:62px;height:62px}
 .a3-b.hab{right:92px;bottom:74px;width:64px;height:64px;color:#a8fff0;border-color:rgba(102,214,194,.6)}

@@ -1,4 +1,4 @@
-# KLEOS — Reformulação v0.15–v0.17 (acompanhamento do Prompt Mestre de 07/12/2026)
+# KLEOS — Reformulação v0.15–v0.18 (acompanhamento do Prompt Mestre de 07/12/2026)
 
 Cada item do documento do criador tem um estado:
 - **implementado**: o código existe e roda;
@@ -9,7 +9,7 @@ Cada item do documento do criador tem um estado:
 
 Os valores de balanceamento, preços e recompensas continuam **provisórios**, aguardando aprovação.
 
-Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 140/140 testes (v0.17).
+Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 144/144 testes (v0.18).
 
 ## P0 — críticos
 
@@ -37,14 +37,14 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 140/140 t
 | §10 Modo História em mapa | testado | Cada capítulo é um lugar com mapa pintado próprio (Planícies de Micenas, Cidade Alta, Margens do Estige; do 4º em diante os lugares se repetem com inimigos mais fortes, como antes). O mapa tem três regiões com nome, caminho que acende conforme o avanço, marcadores diferentes para fases bloqueadas, disponível (com o líder da equipe em cima) e conquistadas (com as estrelas), e chefes com retrato. Cada região termina num chefe próprio, com um marco narrativo: Ciclope, Górgona, Minotauro, Quimera e Hidra. Eles lutam com a mesma força do Ciclope de antes, então a dificuldade não mudou. Tocar numa fase abre a ficha: inimigos e chefe, dificuldade estimada pelo poder da equipe, objetivos (as mesmas três estrelas), recompensas (as mesmas) e o botão Batalhar/Repetir. No celular em pé a ficha fica presa embaixo; deitado, ao lado do mapa. Animação de entrada, fases surgindo em sequência e destaque da fase recém-conquistada. 30 fases por capítulo, chefe nas 10/20/30 e critérios das estrelas preservados. |
 | §09 Escadaria: andares variados | testado | Cada um dos 12 templos tem um guardião próprio (nome, espécie e golpes-assinatura): esmagar, olhar petrificante (deixa lento), investida em linha, brasas em três pontos e mordidas em sequência; os de cima combinam dois ou três golpes. A força continua a da região, como antes. A última onda traz um subchefe de elite (maior, com aura). Os inimigos andam com passada animada na malha 2D (serpentes e harpias ondulam em vez de andar). |
 | §15 Eventos com "Ir ao local" | testado | Três eventos reais: Festival Panatenaico (pontos na História e na Central), Destaque do Oráculo (segue o banner sazonal) e Forja do Tártaro (Ruínas; bloqueado até liberar as Ruínas, com o motivo e como liberar). Cada um tem estado, duração (edição de 14 dias, a mesma dos banners), progresso, marcos com resgate único e "Ir ao local", que leva direto ao conteúdo. O que foi alcançado e não resgatado numa edição vai para o Correio. Pontos e recompensas são provisórios. |
-| §07 Animações e proporções | parcial | Feito: passada (pernas) e ondulação na malha 2D para heróis e monstros em movimento. v0.16.1: ícones de ataque básico, especial e habilidades diferenciados (ver §03), testado. Falta: animação própria por herói. |
+| §07 Animações e proporções | parcial | Feito: passada (pernas) e ondulação na malha 2D para heróis e monstros em movimento. v0.16.1: ícones de ataque básico, especial e habilidades diferenciados (ver §03), testado. v0.17.1: PERFIS DE MOVIMENTO por classe e por herói (`MOV_CLASSE`/`MOV_HEROI` em sprite2d.js): ritmo de respiração e balanço, cadência/passada/quique da corrida, pisada pesada, agachar, flutuar, crepitar, antecipação → bote → impacto → recuperação próprios (arqueiro recua ao disparar, mago se ergue ao conjurar) e quanto cede ao apanhar; inimigos pelo porte. Derrota (o corpo desaba e fica caído até reviver) e vitória (salto e postura altiva) na batalha por turnos, Escadaria e Conquista. Os 19 heróis têm assinatura de movimento distinta (teste). Só visual: o resultado não muda (teste). Falta: poses pintadas próprias de corrida/derrota/vitória por herói. |
 
 ## P3
 
 | Item | Estado | Notas |
 |---|---|---|
-| §12 Hades 3D via Tripo 3D | bloqueado | Não há conta nem créditos Tripo disponíveis neste ambiente, e a regra do projeto é não gastar dinheiro. O modelo atual (Hunyuan3D-2mv local, gratuito, com rig próprio) foi mantido. O caminho de importação GLB/glTF já existe. |
-| §13 Cenários e encontros 3D | parcial | Veja a seção 22 de DESENVOLVIMENTO.md: 9 monstros com ataques próprios, elites, subchefe e chefe, titã, panorama e terreno. |
+| §12 Hades 3D via Tripo 3D | bloqueado | Não há conta nem créditos Tripo disponíveis neste ambiente, e a regra do projeto é não gastar dinheiro. O modelo atual (Hunyuan3D-2mv local, gratuito, com rig próprio) foi mantido. O caminho de importação GLB/glTF já existe. v0.18 (pedido do usuário): mais movimento no Hades — 3 ossos novos de CABELO (rig regenerado, 35 ossos) e MOLAS (inércia) em cabelo, capa, saia e pontas das asas: ficam para trás ao arrancar, balançam ao frear, abrem para fora ao virar e em leque no giro das Correntes, sobem na queda do salto; parado e sem perigo, o corpo troca o peso de perna e olha em volta. Testado (teste automático das molas e capturas). |
+| §13 Cenários e encontros 3D | parcial | Veja a seção 22 de DESENVOLVIMENTO.md: 9 monstros com ataques próprios, elites, subchefe e chefe, titã, panorama e terreno. v0.18 (testado): PÓRTICOS de pedra com geometria real (colunas caneladas, arquitrave, friso, frontão com medalhão) na entrada de cada patamar e PORTÕES DE BRONZE de duas folhas com muros na saída — selados por runas até a onda acabar, depois abrem com poeira e tremor; colunas e muros barram o Hades, com funil para o vão; o pórtico some quando a câmera chega perto. MONSTROS 3D: forma gerada por IA gratuita (Hunyuan3D-2mv, Space público) a partir da própria arte do monstro, com a pintura projetada de frente; sombra real, luz dos braseiros, virada mostrando o perfil; pose parada e de ataque. Feitos: esqueleto, hoplita, lobo e sátiro. Pendente: autômato, harpia, górgona, sacerdote, ciclope, Minotauro e Quimera — a cota GRATUITA de GPU do Hugging Face acabou no meio do lote (renova sozinha; o aviso oferecia plano pago, recusado). Rodar de novo `tools/gerar-monstros3d.ps1`: ele pula o que já existe. Sem a forma, o tipo segue como cartão pintado. |
 
 ## P4
 

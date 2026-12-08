@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Monstros 3D (teste)</title>
+<style>body{margin:0;background:#1a1820;color:#ddd;font:12px sans-serif}canvas{display:block}</style></head>
+<body>
+<!-- Ferramenta de desenvolvimento (v0.18): cada monstro 3D (forma por IA + arte projetada) de frente, 3/4 e perfil.
+     Uso: tools/ver-monstros3d.html?n=espartoi,lobo  (sem ?n mostra todos os modelos de js/data/modelos-monstros.js) -->
+<canvas id="c"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/data/modelos-monstros.js"></script>
+<script src="../js/personagens/hades-ia.js"></script>
+<script>const A3D = {mobs:{}}; function a3dTexDe(){ return null; }</script>
+<script src="../js/ascensao/monstros3d.js"></script>
+<script>
+const carregar = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+window.INFO = null;
+(async () => {
+  try {
+    const q = new URLSearchParams(location.search).get('n');
+    const nomes = q ? q.split(',') : Object.keys(MODELOS_MONSTROS);
+    const T = THREE, W = 260, H = 340, angs = [0, .6, 1.25, Math.PI];
+    const cv = document.getElementById('c'); cv.width = W * angs.length; cv.height = H * nomes.length;
+    const r = new T.WebGLRenderer({canvas:cv, antialias:true, preserveDrawingBuffer:true}); r.setScissorTest(true);
+    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .9;
+    const cena = new T.Scene(); cena.background = new T.Color(0x2a2632);
+    cena.add(new T.HemisphereLight(0x8fa2d8, 0x2a1a1c, .55));
+    const sol = new T.DirectionalLight(0xffb878, 1.6); sol.position.set(3, 5, 4); cena.add(sol);
+    const contra = new T.DirectionalLight(0x6f8fd0, .5); contra.position.set(-3, 3, -4); cena.add(contra);
+    const J = {imgs:{}};
+    let i = 0;
+    for (const n of nomes){
+      const img = await carregar('../assets/gerados/inimigos2d/' + n + '.png');
+      const tex = new T.Texture(img); tex.encoding = T.sRGBEncoding; tex.needsUpdate = true;
+      const g = m3Geometria(J, n); if (!g) { i++; continue; }
+      const bb = g.userData.caixa, m = new T.Mesh(g, materialMonstro(T, tex, caixaDaVista(img), bb));
+      m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+      const grp = new T.Group(); grp.add(m); cena.add(grp);
+      angs.forEach((a, k) => {
+        const cam = new T.PerspectiveCamera(32, W / H, .1, 50); cam.position.set(Math.sin(a) * 5.4, 1.5, Math.cos(a) * 5.4); cam.lookAt(0, 1.1, 0);
+        const y = (nomes.length - 1 - i) * H; r.setViewport(k * W, y, W, H); r.setScissor(k * W, y, W, H); r.render(cena, cam);
+      });
+      cena.remove(grp); i++;
+    }
+    INFO = {ok:true, n:nomes.length};
+  } catch (e){ INFO = {ok:false, erro:String(e && e.message || e)}; }
+})();
+</script>
+</body></html>

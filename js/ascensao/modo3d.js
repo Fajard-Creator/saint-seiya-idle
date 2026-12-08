@@ -63,7 +63,7 @@ async function iniciarAscensao3D(nivel){
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-joy" id="a3Joy"><i></i></div>
-    <div class="a3-bts"><button class="a3-b esq" data-b="esq">Esquiva</button><button class="a3-b hab" data-b="hab"><span>Chains</span><i class="cd" id="a3HabCd"></i></button>
+    <div class="a3-bts"><button class="a3-b esq" data-b="esq">Esquiva</button><button class="a3-b hab" data-b="hab"><span>Correntes</span><i class="cd" id="a3HabCd"></i></button>
       <button class="a3-b esp" data-b="esp"><span>Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk">Atacar</button></div>
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…</div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
@@ -149,7 +149,9 @@ function a3dMontar(J, imgs){
      nenhum material recompila). Os braseiros longe continuam com o brilho pintado e o fogo do cartão. */
   for (let i = 0; i < 4; i++){ const l = new T.PointLight(0xff9a40, 1.1, 9, 2); l.position.set(0, -500, 0); cena.add(l); J.fogos.push(l); }
   seg.forEach((s, i) => {
-    if (s.t === 'escada'){ for (let k = 1; k < s.n; k += 4){ const zz = s.z0 + s.fundo * k, yy = s.y0 + s.alto * k; cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz);
+    if (s.t === 'escada'){ for (let k = 1; k < s.n; k += 4){ const zz = s.z0 + s.fundo * k, yy = s.y0 + s.alto * k;
+        /* v0.18: perto dos pórticos 3D das arenas não vai o cartão de coluna (ficava uma coluna pintada colada na de pedra) */
+        if (!((k === 1 && i > 0) || s.z1 - zz < 1)){ cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz); }
         if (k % 8 === 1){ cartao(imgs['escadaria/cipreste'], 5.5, -s.meia - 2.4, yy - .6, zz + .8); cartao(imgs['escadaria/cipreste'], 5.5, s.meia + 2.4, yy - .6, zz + .8); } } }
     else {
       const cs = [[-s.meia + .6, s.z0 + .8], [s.meia - .6, s.z0 + .8], [-s.meia + .6, s.z1 - .8], [s.meia - .6, s.z1 - .8]];
@@ -157,6 +159,8 @@ function a3dMontar(J, imgs){
       if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
     }
   });
+  /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
+  if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
   /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
   if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* HADES */
@@ -269,6 +273,7 @@ function a3dCriarInimigo(J, tipo, x, z, o = {}){
   if (o.elite){ e.elite = true;
     const au = new THREE.Mesh(new THREE.RingGeometry(b.alt * .34, b.alt * .52, 48), new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}));
     au.rotation.x = -Math.PI / 2; J.cena.add(au); e.aura = au; }
+  if (typeof a3dCorpo3D === 'function') e.m3 = a3dCorpo3D(J, e);   /* v0.18: corpo 3D (forma por IA + arte projetada); sem modelo, fica o cartão */
   J.inimigos.push(e); return e;
 }
 /* a arte pintada olha para a DIREITA; para olhar para a esquerda usa a mesma textura espelhada
@@ -313,7 +318,8 @@ async function a3dAquecer(J){
       new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}),
       new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:.5, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide})];
     if (!J.r.initTexture) texs.forEach(t => mats.push(new THREE.SpriteMaterial({map:t, transparent:true, alphaTest:.2})));
-    mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); grupo.add(o); });
+    const m3 = typeof a3dAquecer3D === 'function' ? a3dAquecer3D(J) : null; if (m3) mats.push(m3);   /* v0.18: shader dos monstros 3D (e a sombra deles) */
+    mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); if (m === m3) o.castShadow = true; grupo.add(o); });
     J.cena.add(grupo);
     /* e um quadro do cenário inteiro sem descarte por câmera: sobe toda malha e textura (antes, a 1ª vista de cada
        trecho da subida travava ~1-2 s no navegador de teste) */
@@ -403,7 +409,7 @@ function a3dPoeira(J, x, z, n, forca, o = {}){
 /* Correntes do Estige: o círculo avisa na hora; o puxão e o dano saem quando os braços abrem no giro (H.t ≈ .16) */
 function a3dHabilidade(J){
   const H = J.h; H.cdHab = 6; H.estado = 'hab'; H.t = 0; H.habFeito = false;
-  a3dAviso('<small>Hades</small>Chains of the Styx', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa');
+  a3dAviso('<small>Hades</small>Correntes do Estige', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa');
   a3dDecal(J, H.x, H.z, 7, 0x66d6c2, .7, {enche:false});
 }
 function a3dCorrentes(J){
@@ -454,14 +460,15 @@ function a3dPasso(J, real){
   J.dtInim = J.acabou ? real : 0;   /* relógio dos inimigos: as marcas no chão andam com ele (param no especial, ficam lentas na esquiva perfeita) */
   if (J.cadeiaT > 0 && dt > 0){ J.cadeiaT -= dt; if (J.cadeiaT <= 0) a3dCadeiaFim(J); }
   if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { J.dtInim = dtI; a3dInimigos(J, dtI); a3dProjeteis(J, dtI); a3dPerigos(J, dtI); a3dRoteiro(J); } }
-  a3dEfeitos(J, real); a3dCamera(J, real); a3dHud(J, real); a3dDicas(J, real);
+  a3dEfeitos(J, real); if (typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); a3dCamera(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno) J.entorno.atualizar(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')) a3dPoseFinal(J, real);
 }
 /* depois do fim: o Hades segue animado (vitória ou derrota) enquanto o resultado aparece */
 function a3dPoseFinal(J, dt){
   const H = J.h, rig = H.malha.userData.rig; H.t += dt; J.tempoFinal = (J.tempoFinal || J.tempo) + dt;
-  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:J.tempoFinal, dt, vel:0});
+  const gp = H.grp.position;
+  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:J.tempoFinal, dt, vel:0, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
   if (H.rastro) H.rastro.atualizar(false, dt);
   H.grp.position.y += ((H.estado === 'derrota' ? -.12 : 0) + a3dChao(J, H.z) - H.grp.position.y) * Math.min(1, dt * 6);
   H.grp.rotation.x *= Math.pow(.02, dt);
@@ -528,7 +535,9 @@ function a3dHeroi(J, dt){
   /* limites: corredor da escada / arena; arena fechada prende até a onda acabar */
   const s = a3dSeg(J, H.z); H.x = Math.max(-s.meia + .6, Math.min(s.meia - .6, H.x));
   if (J.arenaFechada){ const A = J.arenaFechada; H.z = Math.max(A.z0 + .6, Math.min(A.z1 - .6, H.z)); }
-  H.z = Math.max(.4, Math.min(J.fimZ - .5, H.z)); H.y = a3dChao(J, H.z);
+  H.z = Math.max(.4, Math.min(J.fimZ - .5, H.z));
+  if (typeof a3dColidirPortoes === 'function') a3dColidirPortoes(J, H);   /* v0.18: colunas e muros dos portões */
+  H.y = a3dChao(J, H.z);
   /* v0.12: com esqueleto, o corpo é animado osso a osso (hades-anim.js); o grupo só cuida de salto, giro e direção */
   const g = H.grp, velH = Math.hypot(H.vx, H.vz), andando = H.estado === 'livre' && velH > .5, rig = H.malha.userData.rig;
   let giro = H.rot, incl = 0, salto = 0, s2 = 1;
@@ -541,7 +550,8 @@ function a3dHeroi(J, dt){
     /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
     const perto = H.estado === 'livre' && J.inimigos.some(e => e.vivo && e.entra <= 0 && Math.abs(e.x - H.x) + Math.abs(e.z - H.z) < 11);
     H.guarda = (H.guarda || 0) + ((perto ? 1 : 0) - (H.guarda || 0)) * Math.min(1, dt * 5); H.dano = Math.max(0, (H.dano || 0) - dt * 3.2);
-    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo, dt, guarda:H.guarda, dano:H.dano});
+    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo, dt, guarda:H.guarda, dano:H.dano,
+      corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
     if (andando) incl = .12;
@@ -629,7 +639,7 @@ function a3dInimigos(J, dt){
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > 1.05){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > 1.05){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
@@ -672,6 +682,7 @@ function a3dVisualInimigo(J, e, dt){
   if (e.ruge > 0){ const p = .5 + .5 * Math.sin(J.tempo * 20); r *= 1 + .5 * p; g *= 1 - .25 * p; b *= 1 - .3 * p; }
   if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3; }
   e.sp.material.color.setRGB(r, g, b);
+  if (e.m3) a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b);
 }
 /* onda de choque no chão (rugido do chefe, aterrissagem do salto) */
 function a3dOnda(J, x, z, cor, raio, dur){

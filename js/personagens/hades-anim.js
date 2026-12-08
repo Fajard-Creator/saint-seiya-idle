@@ -6,6 +6,7 @@
    - osso que aponta para BAIXO (braço, perna, capa): rot.x < 0 leva a ponta para a FRENTE; rot.z > 0 para o lado esquerdo;
    - osso que aponta para CIMA (coluna, cabeça): rot.x > 0 inclina para a frente; rot.y > 0 gira para a esquerda.
    Cada pose vira um alvo e os ossos chegam nele suavemente (slerp), então as transições não "pulam".
+   v0.18: molas no cabelo (3 ossos novos), na capa, na saia e nas pontas das asas; corpo vivo quando parado.
    ========================================================= */
 function montarRigHades(T, g){
   if (typeof RIG_HADES !== 'object') return null;
@@ -31,7 +32,75 @@ function montarRigHades(T, g){
     else { const q = RIG_HADES.ossos[o.pai].p; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); ossos[o.pai].add(b); }
   });
   const por = {}; ossos.forEach(b => { por[b.name] = b; });
-  return {ossos, por, esq:new T.Skeleton(ossos), alvo:new T.Quaternion(), eu:new T.Euler(), fase:0, ritmo:0};
+  return {ossos, por, esq:new T.Skeleton(ossos), alvo:new T.Quaternion(), eu:new T.Euler(), fase:0, ritmo:0,
+    base:ossos.map(() => new T.Quaternion()), qm:new T.Quaternion(), em:new T.Euler(), mola:{}, ant:null};
+}
+
+/* ---- v0.18: movimento secundário (molas) ----
+   Capa, cabelo, saia e pontas das asas têm inércia: ao arrancar ficam para trás, ao frear balançam para a frente,
+   ao virar abrem para o lado de fora, no giro das Correntes se abrem como um leque e, caindo do salto, sobem.
+   Cada osso guarda um desvio (x = para trás, z = para o lado) e uma velocidade; a pose-alvo continua mandando e a
+   mola só soma por cima. Na cadeia, o osso de baixo "chicoteia" atrasado em relação ao de cima.
+   k = rigidez, c = amortecimento, g = quanto a inércia empurra, w = vento, lado = +1 esquerda / -1 direita / 0 meio,
+   lim = desvio máximo (rad) para a malha não rasgar onde o cabelo encosta na capa. Valores de ajuste visual. */
+const HA_MOLAS = [
+  ['capaE1', {k:62, c:9, g:.05, w:.035, lado:1, lim:.55}], ['capaD1', {k:62, c:9, g:.05, w:.035, lado:-1, lim:.55}],
+  ['capaE2', {k:42, c:6.5, g:.07, w:.06, lado:1, lim:.5, pai:'capaE1'}], ['capaD2', {k:42, c:6.5, g:.07, w:.06, lado:-1, lim:.5, pai:'capaD1'}],
+  ['capaE3', {k:30, c:5, g:.09, w:.09, lado:1, lim:.5, pai:'capaE2'}], ['capaD3', {k:30, c:5, g:.09, w:.09, lado:-1, lim:.5, pai:'capaD2'}],
+  ['cabelo1', {k:70, c:10, g:.035, w:.02, lado:0, lim:.16, cabelo:true}],
+  ['cabelo2', {k:50, c:7.5, g:.045, w:.03, lado:0, lim:.14, pai:'cabelo1', cabelo:true}],
+  ['cabelo3', {k:36, c:6, g:.055, w:.045, lado:0, lim:.14, pai:'cabelo2', cabelo:true}],
+  ['saia1', {k:70, c:10, g:.03, w:.015, lado:0, lim:.3, frente:true}], ['saia2', {k:48, c:7, g:.045, w:.025, lado:0, lim:.3, pai:'saia1', frente:true}],
+  ['asaE2', {k:85, c:8, g:.03, w:.02, lado:1, lim:.3, asa:true}], ['asaD2', {k:85, c:8, g:.03, w:.02, lado:-1, lim:.3, asa:true}],
+];
+/* corpo = {x, y, z, giro}: posição do grupo no mundo (com salto) e direção; devolve o desvio por osso */
+function molasHades(R, s, P, dt){
+  const c = s.corpo; if (!c || !(dt > 0)) return null;
+  const a = R.ant;
+  R.ant = {x:c.x, y:c.y, z:c.z, giro:c.giro, vx:0, vy:0, vz:0, w:0};
+  if (!a) return null;
+  /* velocidade do corpo (mundo) e giro; um "teletransporte" (troca de arena, recomeço) não vira tranco */
+  let vx = (c.x - a.x) / dt, vy = (c.y - a.y) / dt, vz = (c.z - a.z) / dt;
+  if (Math.hypot(vx, vz) > 40){ vx = vy = vz = 0; }
+  let dg = c.giro - a.giro; dg = Math.atan2(Math.sin(dg), Math.cos(dg)); const w = dg / dt;
+  Object.assign(R.ant, {vx, vy, vz, w});
+  /* variação de velocidade, levada para o referencial do Hades (frente = +z do modelo, esquerda = +x) */
+  const lim = (v, m) => Math.max(-m, Math.min(m, v));
+  const dvx = lim(vx - a.vx, 9), dvz = lim(vz - a.vz, 9), dvy = lim(vy - a.vy, 6), dw = lim(w - a.w, 12);
+  const sn = Math.sin(c.giro), cs = Math.cos(c.giro);
+  const fr = dvx * sn + dvz * cs, la = dvx * cs - dvz * sn;          /* Δv para a frente / para a esquerda */
+  const vfr = vx * sn + vz * cs, rap = Math.hypot(vx, vz);           /* velocidade atual para a frente e rapidez */
+  const t = s.tempo || 0, abre = Math.min(.6, .0028 * w * w);       /* giro rápido (Correntes): a capa abre em leque */
+  const queda = Math.max(0, -vy), dano = Math.max(0, (s.dano || 0) - (R.danoAnt || 0)); R.danoAnt = s.dano || 0;
+  const out = {};
+  for (const [n, m] of HA_MOLAS){
+    if (!R.por[n]) continue;
+    const st = R.mola[n] || (R.mola[n] = {x:0, z:0, vx:0, vz:0, ph:n.length * 1.7 + (m.lado + 1) * 2.1});
+    /* impulsos: a ponta fica para trás quando o corpo arranca, vai para o lado oposto ao da guinada */
+    const dir = m.frente ? -1 : 1;   /* na guinada, o que fica na frente vai para o lado contrário do que fica atrás */
+    let ix = fr * m.g * 9 - dvy * m.g * 3, iz = -la * m.g * 9 + dw * m.g * 1.6 * dir;
+    if (m.asa){ ix = fr * m.g * 6; iz = -dvy * m.g * 4 * m.lado; }   /* subindo, as pontas das asas fecham; caindo, abrem */
+    if (dano > .3){ ix += (Math.random() - .3) * 2.2 * m.g * 9; iz += (Math.random() - .5) * 2.2 * m.g * 9; }
+    if (m.pai && R.mola[m.pai]){ const p = R.mola[m.pai]; ix -= (p.vx - (p.vx0 || 0)) * .45; iz -= (p.vz - (p.vz0 || 0)) * .45; }   /* chicote */
+    st.vx0 = st.vx; st.vz0 = st.vz;
+    st.vx += ix; st.vz += iz;
+    /* alvo contínuo: velocidade (o pano fica para trás), queda (sobe), giro (abre), vento que cresce correndo */
+    const vento = m.w * (Math.sin(t * 1.7 + st.ph) * .6 + Math.sin(t * 2.9 + st.ph * 1.3) * .4) * (1 + rap * .35);
+    let ax = (m.asa ? 0 : (m.frente ? .02 : .045) * Math.max(0, vfr) + .06 * queda) * (m.cabelo ? .6 : 1) + vento + (m.asa ? 0 : abre * .5);
+    let az = (m.lado ? m.lado * (abre + .02 * queda) : 0) + vento * .7 + .012 * w * (m.asa ? 0 : dir);   /* girando, o pano arrasta para fora */
+    /* o cabelo fica pendurado: compensa parte da inclinação da cabeça e do pescoço */
+    if (m.cabelo && n === 'cabelo1'){ const hc = P.cabeca || [0, 0, 0], hp = P.pescoco || [0, 0, 0]; ax -= .7 * (hc[0] + hp[0]); az += .45 * (hc[1] + hp[1]) - .5 * (hc[2] + hp[2]); }
+    /* mola amortecida (semi-implícita, em 2 passos para ficar estável com quadro lento) */
+    const h = dt / 2;
+    for (let i = 0; i < 2; i++){
+      st.vx += (m.k * (ax - st.x) - m.c * st.vx) * h; st.x += st.vx * h;
+      st.vz += (m.k * (az - st.z) - m.c * st.vz) * h; st.z += st.vz * h;
+    }
+    if (Math.abs(st.x) > m.lim){ st.x = Math.sign(st.x) * m.lim; st.vx *= -.3; }
+    if (Math.abs(st.z) > m.lim){ st.z = Math.sign(st.z) * m.lim; st.vz *= -.3; }
+    out[n] = st;
+  }
+  return out;
 }
 
 /* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt,
@@ -44,7 +113,16 @@ function poseHadesAlvo(R, s){
   add('peito', .03 * Math.sin(t * 1.8)); add('cabeca', .02 * Math.sin(t * 1.8 + 1), .07 * Math.sin(t * .55));
   const fl = Math.sin(t * 1.4);
   add('asaE1', 0, 0, .05 * fl); add('asaD1', 0, 0, -.05 * fl); add('asaE2', 0, 0, .05 * Math.sin(t * 1.4 - .6)); add('asaD2', 0, 0, -.05 * Math.sin(t * 1.4 - .6));
-  ['E', 'D'].forEach((l, j) => { for (let k = 1; k <= 3; k++) add('capa' + l + k, (k === 1 ? .03 : 0) + .035 * Math.sin(t * 1.2 - k * .6 + j * .9)); });
+  ['E', 'D'].forEach((l, j) => { for (let k = 1; k <= 3; k++) add('capa' + l + k, (k === 1 ? .03 : 0) + (R.mola && R.mola.capaE1 ? 0 : .035 * Math.sin(t * 1.2 - k * .6 + j * .9))); });   /* com molas, o vento vem delas */
+  /* v0.18: parado e sem perigo por perto, o corpo vive: o peso passa de uma perna à outra e a cabeça olha em volta */
+  const calmo = s.estado === 'livre' ? Math.max(0, 1 - Math.min(1, (s.vel || 0) * 6)) * (1 - Math.min(1, s.guarda || 0)) : 0;
+  if (calmo > .01){
+    const pe = Math.sin(t * .62), olha = Math.sin(t * .23) * Math.sin(t * .11 + 1.3);
+    add('raiz', 0, .05 * pe * calmo, .035 * pe * calmo); add('coluna', 0, -.04 * pe * calmo, -.03 * pe * calmo);
+    add('coxaE', -.05 * Math.max(0, pe) * calmo); add('canelaE', .1 * Math.max(0, pe) * calmo); add('coxaD', -.05 * Math.max(0, -pe) * calmo); add('canelaD', .1 * Math.max(0, -pe) * calmo);
+    add('cabeca', .04 * Math.sin(t * .37) * calmo, .32 * olha * calmo);
+    add('bracoD', -.06 * calmo, 0, -.04 * calmo); add('antebracoD', -.1 * calmo + .04 * Math.sin(t * .9) * calmo);
+  }
   add('bracoE', 0, 0, .03 * Math.sin(t * 1.8)); add('bracoD', 0, 0, -.03 * Math.sin(t * 1.8));
 
   const v = Math.min(1, s.vel || 0);
@@ -191,18 +269,23 @@ function criarRastroEspada(T, cena, rig){
     limpar(){ am.length = 0; m.visible = false; },
   };
 }
-/* aplica a pose: cada osso vai ao alvo com rapidez "ritmo" (golpes mais rápidos que a respiração) */
+/* aplica a pose: cada osso vai ao alvo com rapidez "ritmo" (golpes mais rápidos que a respiração);
+   v0.18: com s.corpo = {x, y, z, giro}, capa, cabelo, saia e asas ganham as molas por cima */
 function poseHades(R, s){
   if (!R) return;
   const dt = Math.min(.05, s.dt || .016);
   R.fase += dt * (s.vel || 0) * 11;   /* passos acompanham a velocidade */
   const P = poseHadesAlvo(R, s);
+  const M = molasHades(R, s, P, dt);
   const rapido = s.estado === 'golpe' || s.estado === 'esp' || (s.dano || 0) > .5 ? 28 : s.estado === 'vitoria' || s.estado === 'derrota' ? 9 : s.estado === 'esq' || s.estado === 'hab' ? 20 : 11;
   const a = 1 - Math.exp(-rapido * dt);
-  for (const b of R.ossos){
-    const v = P[b.name];
+  R.ossos.forEach((b, i) => {
+    const v = P[b.name], q = R.base[i];
     if (v) R.eu.set(v[0], v[1], v[2]); else R.eu.set(0, 0, 0);
     R.alvo.setFromEuler(R.eu);
-    b.quaternion.slerp(R.alvo, a);
-  }
+    q.slerp(R.alvo, a);
+    b.quaternion.copy(q);
+    const m = M && M[b.name];
+    if (m){ R.em.set(m.x, 0, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
+  });
 }

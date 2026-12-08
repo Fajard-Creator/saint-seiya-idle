@@ -513,7 +513,7 @@ function escCriar(templo, equipe, modo){
     e.postT = (e.postT || 0) - dt; if (e.postT <= 0 && e.post > 0) e.post = Math.max(0, e.post - 9 * dt);
   }
   function morrer(e){
-    e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
+    e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++; if (e.sp) e.sp.acao('derrota');   /* v0.17.1: desaba antes de sumir */
     SOM.ataque('monstro:' + e.tipo, 'morte', {intervalo:60}); if (e.chefe) som('pesado');
     const y = yDe(e.z) - e.alt * .5;
     respingo(e.x, y, e.chefe ? '#ffd27a' : '#c9b8ff', e.chefe ? 2.4 : 1.2);
@@ -535,7 +535,7 @@ function escCriar(templo, equipe, modo){
     H.energia = Math.min(100, H.energia + 4);
     u.sp.acao('dano'); som('dano', {intervalo:80}); tremer(o.forte ? 14 : 5);
     if (o.forte){ u.estado = 'dano'; u.t = 0; u.vx = (u.x >= fonte.x ? 1 : -1) * 320; }
-    if (H.hp <= 0){ H.hp = 0; H.vivo = false; J.quedas++; u.estado = 'morto'; u.t = 0; som('morte'); }
+    if (H.hp <= 0){ H.hp = 0; H.vivo = false; J.quedas++; u.estado = 'morto'; u.t = 0; som('morte'); u.sp.acao('derrota'); }
     hudTime();
   }
 
@@ -1202,6 +1202,7 @@ function escCriar(templo, equipe, modo){
   }
   function fimDeJogo(venceu, motivo){
     if (J.acabou) return; J.acabou = true;
+    if (venceu){ const Hv = heroi(); if (Hv && Hv.u && Hv.u.sp) Hv.u.sp.acao('vitoria'); }   /* v0.17.1: comemora no corpo */
     cancelAnimationFrame(J.raf); J.raf = requestAnimationFrame(function parado(t){ J.raf = requestAnimationFrame(parado); });
     if (modo){   /* o modo calcula recompensas e monta o resultado; XP dos heróis igual à Escadaria */
       const xpLin = xpEquipe(venceu, 18 * templo);

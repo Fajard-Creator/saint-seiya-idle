@@ -719,6 +719,40 @@
       ok(el.max >= co.max * 2.9 && el.atk > co.atk && el.alt > co.alt && el.el.classList.contains('elite'), 'subchefe igual a inimigo comum');
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
   });
+  /* ---------- v0.17.1: movimento próprio por classe e por herói (§07) ---------- */
+  test('Movimento v0.17.1: cada classe se move de um jeito, os 19 heróis têm assinatura de movimento própria e inimigos seguem o porte', () => {
+    const cls = Object.keys(MOV_CLASSE); eq(cls.length, 6);
+    eq(new Set(cls.map(c => JSON.stringify(MOV_CLASSE[c]))).size, 6, 'duas classes com o mesmo movimento');
+    const T = MOV_CLASSE.tanque, A = MOV_CLASSE.assassino, R = MOV_CLASSE.arqueiro, M = MOV_CLASSE.mago;
+    ok(T.passo[0] < A.passo[0] && T.peso > A.peso && T.dano < A.dano, 'tanque não é mais pesado que o assassino');
+    ok(R.golpe.lunge < 0 && A.golpe.lunge > MOV_CLASSE.guerreiro.golpe.lunge, 'arqueiro deveria recuar e assassino dar o bote mais longo');
+    ok(M.flutua && M.golpe.ergue > 0 && !T.flutua, 'mago deveria flutuar e se erguer ao conjurar');
+    const herois = ROSTER.map(c => c.id).filter(k => SPRITES_2D[k]);
+    eq(herois.length, ROSTER.length, 'herói sem sprite');
+    eq(new Set(herois.map(movAssinatura)).size, herois.length, 'dois heróis com o mesmo movimento');
+    herois.forEach(k => { const m = movDe(k); ok(m.resp && m.bal && m.passo.length === 4 && m.golpe.rec > 0 && m.dano > 0, 'perfil incompleto: ' + k); });
+    ok(movDe('zeus').tremor > 0 && movDe('zeus').flutua, 'Zeus sem o crepitar'); ok(movDe('poseidon').bal[1] > movDe('leandros').bal[1], 'Poseidon sem a maré');
+    ok(movDe('inimigo-ciclope').peso > 1.5 && movDe('inimigo-lobo').passo[0] > 13 && movDe('inimigo-harpia').flutua, 'inimigos sem porte');
+  });
+  test('Movimento v0.17.1: derrota desaba e trava o corpo até reviver; vitória comemora; o fim da batalha comemora sem mudar o resultado', () => {
+    const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:-999px;width:120px;height:160px'; document.body.appendChild(cv);
+    const sp = SP2D.montar(cv, 'hades');
+    try {
+      ok(sp && sp.mov.golpe.lunge === movDe('hades').golpe.lunge, 'perfil não aplicado ao sprite');
+      sp.acao('derrota'); ok(sp.estado.caido, 'não caiu');
+      sp.acao('impacto'); eq(sp.pose, 'idle', 'caído atacou'); ok(sp.estado.caido);
+      sp.acao('vitoria'); ok(!sp.estado.vitoria, 'caído comemorou');
+      sp.acao('reviver'); ok(!sp.estado.caido, 'não reviveu');
+      sp.acao('vitoria'); ok(sp.estado.vitoria);
+      const B = sp.corpo(); ['ox', 'oy', 'rot', 'sx', 'sy'].forEach(k => ok(Number.isFinite(B[k]), 'corpo inválido: ' + k));
+      sp.acao('preparo'); ok(!sp.estado.vitoria, 'vitória não termina ao voltar a lutar');
+    } finally { sp && sp.destruir(); cv.remove(); }
+    /* fim de batalha: só os vencedores vivos comemoram, e o resultado não muda */
+    const chama = []; const un = (alive, lado) => ({alive, hp:alive ? 5 : 0, maxHp:10, cid:'x' + lado, sp:{acao:n => chama.push(lado + ':' + n)}});
+    const b = {heroes:[un(true, 'h'), un(false, 'h')], enemies:[un(false, 'e')], stats:{}, wave:1, fast:false};
+    finish(b, true); const r = b.result; eq(chama.join(), 'h:vitoria'); eq(r.win, true); eq(r.deaths, 1); eq(r.stars, 0);
+    chama.length = 0; b.fast = true; finish(b, true); eq(chama.length, 0, 'simulação rápida animou');
+  });
   /* ---------- v0.17: Mercado da Ágora (§17) e monetização sem pay-to-win (§18) ---------- */
   test('Mercado v0.17: 5 seções separadas; todo produto com arte, conteúdo, preço, moeda, disponibilidade e finalidade; chances somam 100%', () => {
     fresh(); const ids = MERCADO.secoes.map(s => s.id);
@@ -1160,18 +1194,64 @@
       r = anda(1, 0); ok(r.dx > lim, 'o automático brigou com o analógico'); J.auto = false;
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Hades 3D v0.18: molas da capa e do cabelo reagem ao corpo (arrancar, frear, virar, girar) e ficam dentro do limite', () => {
+    ok(typeof molasHades === 'function' && Array.isArray(HA_MOLAS), 'sem molas');
+    const R = {por:{}, mola:{}, ant:null}; HA_MOLAS.forEach(([n]) => { R.por[n] = 1; });
+    const c = {x:0, y:0, z:0, giro:0}, passo = (n, f) => { for (let i = 0; i < n; i++){ f && f(); molasHades(R, {tempo:i / 30, corpo:c}, {}, 1 / 30); } };
+    passo(30);
+    const parado = R.mola.capaE1.x;
+    passo(5, () => { c.z += 5.2 / 30; });
+    ok(R.mola.capaE1.x > parado + .08 && R.mola.cabelo1.x > .03, 'ao arrancar a capa/cabelo não ficaram para trás');
+    passo(40, () => { c.z += 5.2 / 30; }); const correndo = R.mola.capaE3.x;
+    passo(6); ok(R.mola.capaE3.x < correndo, 'ao frear a capa não voltou');
+    passo(30); passo(8, () => { c.giro += 15 / 30; });
+    ok(R.mola.capaE1.z > .2 && R.mola.capaD1.z < -.05, 'no giro a capa não abriu em leque');
+    HA_MOLAS.forEach(([n, m]) => { const st = R.mola[n]; ok(isFinite(st.x) && isFinite(st.z) && Math.abs(st.x) <= m.lim + 1e-9 && Math.abs(st.z) <= m.lim + 1e-9, n + ' fora do limite'); });
+    /* teletransporte (troca de arena) não vira tranco */
+    passo(60); const antes = R.mola.capaE1.x; c.z += 80; passo(1); ok(Math.abs(R.mola.capaE1.x - antes) < .05, 'teletransporte sacudiu a capa');
+  });
+  test('Ascensão 3D v0.18: portões de bronze (fecham a saída até vencer, abrem e deixam passar) e monstros 3D no lugar dos cartões', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
+      const arenas = J.seg.filter(s => s.t === 'arena');
+      eq(J.portoes.length, arenas.length - 1, 'portões de saída (o templo final não tem)'); eq(J.porticos.length, arenas.length * 2 - 1, 'pórticos');
+      const a = arenas[0], pt = a.portao; ok(pt && pt.k === 0, 'portão já aberto');
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      /* J.cine segura o roteiro (a arena não fecha): só o portão barra o Hades */
+      J.cine = 99; J.h.x = 0; J.h.z = a.z1 - 2; J.h.estado = 'livre';
+      for (let i = 0; i < 30; i++){ J.tecla = {KeyW:true}; a3dPasso(J, 1 / 30); }
+      ok(J.h.z <= a.z1 - .55 + 1e-6, 'passou pelo portão fechado (z=' + J.h.z.toFixed(2) + ')');
+      a.feita = true; J.cine = 0; J.tecla = {}; for (let i = 0; i < 70; i++) a3dPasso(J, 1 / 30);
+      eq(pt.k, 1, 'portão não terminou de abrir');
+      J.h.x = 4.5; J.h.z = a.z1 - 1;   /* encostado no muro: o funil leva ao vão */
+      for (let i = 0; i < 90; i++){ J.tecla = {KeyW:true}; a3dPasso(J, 1 / 30); }
+      J.tecla = {};
+      ok(J.h.z > a.z1 + 1, 'não atravessou o portão aberto (z=' + J.h.z.toFixed(2) + ', x=' + J.h.x.toFixed(2) + ')');
+      /* monstros 3D: os tipos com forma gerada viram corpo 3D (o cartão some); quem não tem forma segue como cartão */
+      ok(typeof MODELOS_MONSTROS === 'object' && Object.keys(MODELOS_MONSTROS).length >= 2, 'sem formas 3D de monstros');
+      Object.entries(MODELOS_MONSTROS).forEach(([n, M]) => { const g = decodificarModeloIA(THREE, M); ok(g.attributes.position.count > 500 && g.index.count % 3 === 0, n + ': forma vazia'); g.dispose(); });
+      const e = a3dCriarInimigo(J, 'esqueleto', 0, J.h.z + 4); e.entra = 0;
+      ok(e.m3 && e.m3.grp && !e.sp.visible, 'esqueleto sem corpo 3D');
+      for (let i = 0; i < 5; i++) a3dPasso(J, 1 / 30);
+      const sc = e.m3.grp.scale; ok(isFinite(sc.x) && Math.abs(sc.y - e.b.alt / e.m3.alt) < .2, 'escala do corpo 3D errada');
+      e.vivo = false; e.estado = 'morto'; e.t = 2; a3dPasso(J, 1 / 30); ok(!e.m3 && !J.inimigos.includes(e), 'corpo 3D não saiu da cena');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Personagens: biografia em PT e EN e tamanho coerente da Phaedra (agachada)', () => {
     fresh(); const b = bioDe('hades'); ok(b && b.txt.length > 40, 'sem biografia');
     ok(Object.keys(BIOS).length >= 19, 'faltam biografias'); ok(SPRITES_2D.phaedra.tam < 1, 'Phaedra sem escala');
   });
   test('Hades 3D animado: esqueleto casa com o modelo, pesos somam 1 e todas as poses dão números válidos', () => {
     ok(typeof RIG_HADES === 'object' && typeof MODELO_HADES === 'object', 'rig ou modelo ausente');
-    eq(RIG_HADES.ossos.length, 32, 'ossos');
+    eq(RIG_HADES.ossos.length, 35, 'ossos (32 + 3 do cabelo, v0.18)');
+    ['cabelo1', 'cabelo2', 'cabelo3'].forEach(n => ok(RIG_HADES.ossos.some(o => o.n === n), 'sem ' + n));
     RIG_HADES.ossos.forEach((o, i) => ok(o.pai < i, o.n + ': pai depois do filho'));
     const n = atob(MODELO_HADES.pos).length / 6, idx = atob(RIG_HADES.idx), pes = atob(RIG_HADES.pes);
     eq(idx.length, n * 4, 'índices por vértice'); eq(pes.length, n * 4, 'pesos por vértice');
     for (let v = 0; v < n; v += 97){
-      let s = 0; for (let k = 0; k < 4; k++){ s += pes.charCodeAt(v * 4 + k); ok(idx.charCodeAt(v * 4 + k) < 32, 'osso inexistente'); }
+      let s = 0; for (let k = 0; k < 4; k++){ s += pes.charCodeAt(v * 4 + k); ok(idx.charCodeAt(v * 4 + k) < RIG_HADES.ossos.length, 'osso inexistente'); }
       eq(s, 255, 'pesos do vértice ' + v);
     }
     const R = {fase:1.3}, nomes = new Set(RIG_HADES.ossos.map(o => o.n));

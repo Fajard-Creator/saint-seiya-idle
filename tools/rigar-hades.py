@@ -60,6 +60,10 @@ O = [
     ('capaD3',     'capaD2',    (-.38, .55, -.26),   (-.46, .02, -.30)),
     ('saia1',      'raiz',      (0, .98, .22),       (0, .52, .26)),
     ('saia2',      'saia1',     (0, .52, .26),       (0, .08, .24)),
+    # v0.18: cabelo comprido nas costas (da nuca até a cintura), em cadeia, para balançar com molas
+    ('cabelo1',    'cabeca',    (0, 1.92, -.06),     (0, 1.66, -.16)),
+    ('cabelo2',    'cabelo1',   (0, 1.66, -.16),     (0, 1.42, -.21)),
+    ('cabelo3',    'cabelo2',   (0, 1.42, -.21),     (0, 1.18, -.21)),
 ]
 nomes = [o[0] for o in O]; B = len(O); ix = {n: i for i, n in enumerate(nomes)}
 A = np.array([o[2] for o in O], dtype=np.float64); Bt = np.array([o[3] for o in O], dtype=np.float64)
@@ -101,6 +105,13 @@ for lado in 'ED':
     semear('pe' + lado, (D[:, ix['pe' + lado]] < .11) & (y < .13))
     semear('canela' + lado, (D[:, ix['canela' + lado]] < .10) & (z > -.12) & (y > .1))
     semear('coxa' + lado, (D[:, ix['coxa' + lado]] < .075) & (z > -.1))
+# v0.18: cabelo = camada mais de trás das costas, no meio (antes da capa: no centro o cabelo cobre a capa)
+cel = np.floor(np.stack([x / .04, y / .04], 1)).astype(np.int64); chave = cel[:, 0] * 100000 + cel[:, 1]
+_, inv_ = np.unique(chave, return_inverse=True); zmin = np.full(inv_.max() + 1, 9.0); np.minimum.at(zmin, inv_, z)
+fora_ = z < zmin[inv_] + .035
+semear('cabelo1', fora_ & (z < -.04) & (ax_ < .13) & (y >= 1.66) & (y < 1.95))
+semear('cabelo2', fora_ & (z < -.1) & (ax_ < .13) & (y >= 1.42) & (y < 1.66))
+semear('cabelo3', fora_ & (z < -.12) & (ax_ < .11) & (y >= 1.2) & (y < 1.42))
 # capa (atrás) por altura e lado; saia da frente
 capa = ((z < -.17) & (y < 1.3)) | ((z < -.12) & (y < .92))
 for lado, sx in (('E', x > .035), ('D', x < -.035)):
@@ -136,7 +147,7 @@ raio = {n: .30 for n in nomes}
 raio.update({'maoE': .16, 'maoD': .16, 'antebracoE': .17, 'antebracoD': .17, 'bracoE': .2, 'bracoD': .2, 'ombroE': .22, 'ombroD': .22,
              'espada': .06, 'cabeca': .26, 'pescoco': .16, 'coxaE': .26, 'coxaD': .26, 'canelaE': .2, 'canelaD': .2, 'peE': .18, 'peD': .18,
              'asaE1': .5, 'asaD1': .5, 'asaE2': .6, 'asaD2': .6, 'capaE1': .45, 'capaD1': .45, 'capaE2': .45, 'capaD2': .45, 'capaE3': .45, 'capaD3': .45,
-             'saia1': .3, 'saia2': .3, 'raiz': .34, 'coluna': .34, 'peito': .4})
+             'saia1': .3, 'saia2': .3, 'raiz': .34, 'coluna': .34, 'peito': .4, 'cabelo1': .2, 'cabelo2': .2, 'cabelo3': .2})
 R = np.array([raio[n] for n in nomes])
 fall = np.clip(1 - (D - R * .45) / (R * .55), 0, 1) ** 2
 Wt = Wt * fall
@@ -185,7 +196,7 @@ cortados = np.where(cortar)[0].astype(np.uint16 if len(I) < 65536 else np.uint32
 ossos =',\n  '.join('{n:%r, pai:%s, p:[%s]}' % (n, ix[o[1]] if o[1] else -1, ','.join('%.3f' % v for v in o[2])) for n, o in zip(nomes, O))
 saida = os.path.join(raiz, 'js', 'data', 'rig-hades.js')
 io.open(saida, 'w', encoding='utf-8', newline='\n').write(
-    '/* GERADO por tools/rigar-hades.py - nao editar a mao.\n   Esqueleto do Hades 3D (32 ossos) e pesos de pele (4 por vertice), calculados como o "bone heat":\n'
+    '/* GERADO por tools/rigar-hades.py - nao editar a mao.\n   Esqueleto do Hades 3D (35 ossos) e pesos de pele (4 por vertice), calculados como o "bone heat":\n'
     '   sementes por regiao + pesos harmonicos na malha + limite por distancia. Espada rigida na mao direita. */\n'
     'const RIG_HADES = {ossos:[\n  ' + ossos + '\n],\n'
     "idx:'" + base64.b64encode(top8.tobytes()).decode() + "',\n"
@@ -204,7 +215,8 @@ def rot(eixo, a):
     c, s_ = np.cos(a), np.sin(a)
     return {'x': np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]]), 'y': np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]]), 'z': np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])}[eixo]
 pose = {'bracoD': rot('x', -1.4) @ rot('z', -.3), 'antebracoD': rot('x', -.6), 'bracoE': rot('z', 1.1), 'coxaE': rot('x', -.7), 'canelaE': rot('x', .9),
-        'asaE1': rot('z', .35) @ rot('y', -.3), 'asaD1': rot('z', -.35) @ rot('y', .3), 'capaE1': rot('x', .4), 'capaD1': rot('x', .4), 'coluna': rot('y', .3), 'cabeca': rot('y', -.3)}
+        'asaE1': rot('z', .35) @ rot('y', -.3), 'asaD1': rot('z', -.35) @ rot('y', .3), 'capaE1': rot('x', .4), 'capaD1': rot('x', .4), 'coluna': rot('y', .3), 'cabeca': rot('y', -.3),
+        'cabelo1': rot('z', .35), 'cabelo2': rot('z', .3), 'cabelo3': rot('x', .5)}
 G = [None] * B   # transformação global de cada osso (R, t) aplicada à pose de repouso
 for i, o in enumerate(O):
     Rl = pose.get(o[0], np.eye(3)); pai = ix[o[1]] if o[1] else None

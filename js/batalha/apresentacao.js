@@ -355,7 +355,7 @@ function fxHeal(b, u){
 }
 function fxDeath(b, u){
   if (u.side === 'enemy') somUnidade(u, 'morte'); else som('morte');
-  u.dom.classList.add('dead');
+  u.dom.classList.add('dead'); if (u.sp) u.sp.acao('derrota');   /* v0.17.1: o corpo desaba (perfil de cada um) */
   fxBurst(b, center(b, u), '#222', 120);
 }
 function fxWave(b, side, color){

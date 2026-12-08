@@ -428,7 +428,7 @@ async function endCheck(b){
   if (b.mode === 'afk'){
     b.actions = 0;
     await sleep(b, 700);
-    if (!hAlive){ b.heroes.forEach(u => { u.alive = true; u.hp = u.maxHp; u.status = []; u.energy = 20; if (!b.fast) u.dom.classList.remove('dead'); refresh(b, u); }); b.afkFails++; }
+    if (!hAlive){ b.heroes.forEach(u => { u.alive = true; u.hp = u.maxHp; u.status = []; u.energy = 20; if (!b.fast) u.dom.classList.remove('dead'); if (u.sp) u.sp.acao('reviver'); refresh(b, u); }); b.afkFails++; }
     else { b.wave++; b.heroes.forEach(u => { if (u.alive) healUnit(b, u, u.maxHp * .35); }); }
     b.enemies = buildEnemies(enemyWave(S.chapter, Math.max(1, S.stage), {wave:b.wave, noBoss:true, seed:b.wave * 17}));
     if (!b.fast){ spawnEnemies(b); renderAfkPanel(); }
@@ -459,6 +459,8 @@ function finish(b, win){
     hpFinal:Object.fromEntries(b.heroes.map(u => [u.cid, u.alive ? u.hp / u.maxHp : 0])), mortos:b.heroes.filter(u => !u.alive).map(u => u.cid),
     ondas:b.wave, derrotados:b.stats.derrotados || 0, danoChefe:b.stats.danoChefe || 0, fracChefe:chefe ? (b.stats.danoChefe || 0) / chefe.maxHp : 0, tempo:!!b.tempo};
   b.result = res;
+  /* v0.17.1 (§07): quem venceu comemora no corpo (só visual, depois do resultado já calculado) */
+  if (!b.fast) (win ? b.heroes : b.enemies).forEach(u => { if (u.alive && u.sp) u.sp.acao('vitoria'); });
   if (b.onEnd) b.onEnd(res);
 }
 

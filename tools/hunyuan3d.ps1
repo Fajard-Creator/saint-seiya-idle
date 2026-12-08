@@ -11,7 +11,7 @@ param(
   [string]$Costas = '', [string]$Esquerda = '', [string]$Direita = '',
   [Parameter(Mandatory = $true)][string]$Saida,
   [string]$Space = 'https://tencent-hunyuan3d-2mv.hf.space',
-  [int]$Passos = 5, [int]$Octree = 256, [int]$Faces = 40000, [switch]$SemTextura, [int]$Semente = 1234
+  [int]$Passos = 5, [int]$Octree = 256, [int]$Faces = 40000, [switch]$SemTextura, [switch]$SoForma, [int]$Semente = 1234
 )
 $ErrorActionPreference = 'Stop'
 $cfg = curl.exe -s "$Space/config" | ConvertFrom-Json
@@ -58,6 +58,7 @@ if ($SemTextura) {
   $r = Fila 'shape_generation' $entrada
   "  estatÃ­sticas: $($r[2] | ConvertTo-Json -Depth 3 -Compress)"
   Baixar $r[0] ($Saida -replace '\.glb$', '-bruto.glb')
+  if ($SoForma) { return }   # v0.18: a simplificação é local (tools\preparar-modelo.ps1); a exportação do Space falhava ("ply")
   # simplifica no prÃ³prio Space (sem GPU): menos faces para o celular
   $x = Fila 'on_export_click' @(($r[0].value), ($r[0].value), 'glb', $true, $false, $Faces)
   Baixar $x[1] $Saida
