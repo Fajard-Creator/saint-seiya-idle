@@ -5990,7 +5990,7 @@ const SOM = (() => {
     /* ruído marrom (grave, "rugido"): fogo, terremoto, explosões, maré */
     const m = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), md = m.getChannelData(0); let b = 0;
     for (let i = 0; i < md.length; i++){ b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; md[i] = b * 3.5; }
-    return {ac, sfx, voz, eco, mus, rev, ruido:n, marrom:m};
+    return {ac, sfx, voz, eco, mus, rev, comp, ruido:n, marrom:m};
   }
   function iniciar(){
     if (G) return G.ac;
@@ -6450,13 +6450,91 @@ const SOM = (() => {
     if (L.chamado && st === 0 && bar % L.chamado.cada === 0) metais(t, b, [hz(norm(r) + 12), hz(norm(r) + 19)], s16 * 6, .07);   /* toque de trompa */
     if (L.brilho && st % 4 === 2 && Math.random() < .5) metalEm(t, b, hz(norm(r) + 36 + [0, 6, 13][Math.floor(Math.random() * 3)]), 1.4, [1, 2.76], L.brilho.v);
   }
+  /* ---- v0.21.1: TRILHAS GRAVADAS ----
+     Faixas instrumentais originais geradas no próprio computador (ACE-Step 1.5, licença MIT; tools/gerar-trilhas.ps1 e
+     tools/laco-trilha.py), em assets/audio/trilhas/<nome>.mp3. Com a opção "Trilha gravada" ligada (padrão) tocam no
+     lugar da sintetizada; a cena sem faixa própria usa a de clima mais próximo (TRILHA_DE); se o arquivo falhar, a
+     sintetizada volta sozinha. Laço sem emenda: dois "decks"; ~5 s antes do fim o outro entra do começo enquanto este
+     some. Volume e "abafar" sob as vinhetas passam pelo canal da música (G.mus) quando a página vem de um servidor;
+     aberta como arquivo (file://) o navegador não deixa o som do elemento entrar no WebAudio, e o volume vai no elemento. */
+  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe'];
+  const TRILHA_DE = {misterio:'oraculo', central:'oraculo', ruinas:'oraculo', fendas:'oraculo', provacao:'combate', torre:'combate', forja:'sala',
+    defesa:'acao', infinito:'acao', titas:'chefe', guardioes:'chefe'};
+  const gravadaLigada = () => cfg('trilhaGravada', true) !== false;
+  const arqTrilha = n => 'assets/audio/trilhas/' + n + '.mp3';
+  const GRAV = {nome:null, decks:[], ativo:0, falhou:{}, viaAudio:/^https?:$/.test(location.protocol), CRUZA:5, ganho:2, t:0};   /* ganho 2 (+6 dB): medido para ficar no nível da sintetizada (~-21 dB na saída) */
+  function trilhaPara(cena){
+    if (!cena || !gravadaLigada() || typeof Audio === 'undefined') return null;
+    const n = TRILHAS_GRAV.includes(cena) ? cena : TRILHA_DE[cena];
+    return n && !GRAV.falhou[n] ? n : null;
+  }
+  function deck(i){
+    if (GRAV.decks[i]) return GRAV.decks[i];
+    const el = new Audio(); el.preload = 'auto';
+    const D = {el, nome:null, nivel:0, alvo:0, vel:1, g:null, tenta:0};
+    el.addEventListener('error', () => {   /* faixa que não carrega: a cena volta para a sintetizada */
+      if (!D.nome || !el.getAttribute('src')) return;
+      GRAV.falhou[D.nome] = true; D.alvo = D.nivel = 0;
+      if (GRAV.nome === D.nome){ const c = MUS.cena; GRAV.nome = null; MUS.cena = null; trocarCena(c); }
+    });
+    el.addEventListener('ended', () => { if (D.alvo > 0 && D.nome === GRAV.nome){ el.currentTime = 0; tocarEl(D); } });   /* sem duração conhecida, o laço é o fim */
+    if (GRAV.viaAudio && G) try {
+      if (!G.musSeco){ G.musSeco = G.ac.createGain(); G.musSeco.gain.value = G.mus.gain.value; G.musSeco.connect(G.comp); }   /* a faixa já tem ambiência: não vai ao eco do salão */
+      const s = G.ac.createMediaElementSource(el); D.g = G.ac.createGain(); D.g.gain.value = 0; s.connect(D.g); D.g.connect(G.musSeco);
+    } catch (e){ D.g = null; }
+    return GRAV.decks[i] = D;
+  }
+  function tocarEl(D){ D.tenta = performance.now(); const p = D.el.play(); if (p && p.catch) p.catch(() => {}); }
+  function gravEntrar(D, nome, seg){   /* o deck começa a faixa do zero e chega ao volume cheio em seg segundos */
+    if (D.nome !== nome || !D.el.getAttribute('src')){ D.nome = nome; D.el.src = arqTrilha(nome); }
+    try { D.el.currentTime = 0; } catch (e){}
+    D.el.muted = false; D.alvo = 1; D.vel = 1 / seg; tocarEl(D);
+  }
+  function gravTrocar(nome){   /* a faixa atual some em 1,5 s e a nova entra em 2,8 s (null = só some) */
+    if (GRAV.nome === nome) return;
+    GRAV.decks.forEach(D => { D.alvo = 0; D.vel = 1 / 1.5; });
+    GRAV.nome = nome;
+    if (!nome) return;
+    const [a, b] = [deck(0), deck(1)];
+    GRAV.ativo = a.nivel <= b.nivel ? 0 : 1;   /* entra no deck mais calado */
+    gravEntrar(GRAV.decks[GRAV.ativo], nome, 2.8);
+  }
+  /* a cada passo do sequenciador (~90 ms): rampas de volume, laço cruzado, pausa fora de cena */
+  function gravPasso(){
+    const ms = performance.now(), dt = Math.min(.5, (ms - (GRAV.t || ms)) / 1000); GRAV.t = ms;
+    if (!GRAV.decks.length) return;
+    const fora = document.hidden || !musicaLigada();
+    const mestre = (fora ? 0 : volMusica() * (ms < MUS.abafadoAte ? .3 : 1)) * GRAV.ganho;
+    const A = GRAV.decks[GRAV.ativo], d = A && A.el.duration;
+    if (A && GRAV.nome && A.nome === GRAV.nome && A.alvo > 0 && d > GRAV.CRUZA * 3 && A.el.currentTime > d - GRAV.CRUZA){
+      A.alvo = 0; A.vel = 1 / GRAV.CRUZA; GRAV.ativo = 1 - GRAV.ativo; gravEntrar(deck(GRAV.ativo), GRAV.nome, GRAV.CRUZA);
+    }
+    for (const D of GRAV.decks){
+      D.nivel += Math.sign(D.alvo - D.nivel) * Math.min(Math.abs(D.alvo - D.nivel), D.vel * dt);
+      const g = Math.sin(D.nivel * Math.PI / 2);   /* cruzamento de potência constante */
+      if (D.g) D.g.gain.setTargetAtTime(g * GRAV.ganho, G.ac.currentTime, .04);
+      else D.el.volume = Math.max(0, Math.min(1, g * mestre));
+      if ((fora || (D.nivel <= 0 && D.alvo <= 0)) && !D.el.paused) D.el.pause();
+      else if (!fora && D.alvo > 0 && D.el.paused && D.nome && ms - D.tenta > 2000) tocarEl(D);
+    }
+  }
+  /* iPhone: cada elemento de áudio só toca sozinho depois de tocar uma vez dentro de um toque do jogador */
+  function gravDestravar(){
+    if (GRAV.destravado || !gravadaLigada() || typeof Audio === 'undefined' || !G) return;
+    GRAV.destravado = true;
+    const n = trilhaPara(cenaDaTela()) || 'sala';
+    [0, 1].forEach(i => { const D = deck(i); if (D.nome) return; D.nome = n; D.el.src = arqTrilha(n); D.el.muted = true;
+      const p = D.el.play(); if (p && p.then) p.then(() => { if (D.alvo <= 0) D.el.pause(); }, () => {}); });
+  }
   /* troca de trilha: a anterior some em ~1,5 s, a nova entra em ~2,5 s */
   function trocarCena(nome){
     if (!G || MUS.cena === nome) return;
     const t = agora();
     if (MUS.bus){ const velho = MUS.bus; velho.gain.cancelScheduledValues(t); velho.gain.setValueAtTime(velho.gain.value, t); velho.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => { try { velho.disconnect(); } catch (_){} }, 9000); }
     MUS.cena = nome; MUS.passo = 0; MUS.prox = t + .3;
-    if (!nome){ MUS.bus = null; return; }
+    const grav = trilhaPara(nome);
+    gravTrocar(grav);
+    if (!nome || grav){ MUS.bus = null; return; }
     MUS.bus = G.ac.createGain(); MUS.bus.gain.setValueAtTime(0, t); MUS.bus.gain.linearRampToValueAtTime(1, t + 2.8); MUS.bus.connect(G.mus);
   }
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
@@ -6476,11 +6554,12 @@ const SOM = (() => {
   function ajustarMusica(){
     if (!G) return;
     const alvo = musicaLigada() && !document.hidden ? volMusica() * (performance.now() < MUS.abafadoAte ? .3 : 1) : 0, t = agora();
-    if (Math.abs(G.mus.gain.value - alvo) > .005){ G.mus.gain.cancelScheduledValues(t); G.mus.gain.setValueAtTime(G.mus.gain.value, t); G.mus.gain.linearRampToValueAtTime(alvo, t + .6); }
+    for (const c of [G.mus, G.musSeco]) if (c && Math.abs(c.gain.value - alvo) > .005){ c.gain.cancelScheduledValues(t); c.gain.setValueAtTime(c.gain.value, t); c.gain.linearRampToValueAtTime(alvo, t + .6); }   /* musSeco: trilhas gravadas, sem o eco do salão */
   }
   function agendar(){
     if (!G || G.ac.state !== 'running') return;
     if (++MUS.checa % 5 === 0){ ajustarMusica(); if (musicaLigada()) trocarCena(cenaDaTela()); }
+    gravPasso();
     if (!musicaLigada() || document.hidden || !MUS.cena || !MUS.bus) return;
     const t = agora();
     if (MUS.prox < t - .2) MUS.prox = t + .05;               /* voltou de segundo plano: não despeja notas atrasadas */
@@ -6546,14 +6625,16 @@ const SOM = (() => {
     },
     temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
     volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32; } },
-    destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); },
+    destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); try { gravDestravar(); } catch (e){} },
     nomes: () => Object.keys(SONS),
     musica: {
       volume(){ ajustarMusica(); },
-      ligar(){ if (!G) return; ajustarMusica(); if (musicaLigada()) trocarCena(cenaDaTela()); else trocarCena(null); },
+      ligar(){ if (!G) return; ajustarMusica(); MUS.cena = undefined; if (musicaLigada()) trocarCena(cenaDaTela()); else trocarCena(null); },   /* refaz a escolha (trilha gravada ou sintetizada) */
       get cena(){ return MUS.cena; },
       cenas: () => Object.keys(CENAS).filter(k => k !== 'misterio'),
-      cenaDaTela
+      cenaDaTela,
+      /* v0.21.1: trilhas gravadas (para as Configurações e os testes) */
+      gravada:{lista:TRILHAS_GRAV, de:TRILHA_DE, para:trilhaPara, arquivo:arqTrilha, get tocando(){ return GRAV.nome; }, get falhou(){ return {...GRAV.falhou}; }}
     },
     /* renderiza offline (sem tocar) para testes: devolve pico e RMS do trecho */
     async renderizar(tipo, nome, seg = 4){
@@ -11108,6 +11189,8 @@ function render_config(){
       `<button class="btn sm ${som ? 'gold' : ''}" onclick="definirSom(${!som});render_config()">${lig(som, 'Ligado', 'Desligado')}</button><input type="range" aria-label="Volume dos efeitos" min="0" max="1" step=".05" value="${vol(S.settings.vol, .45)}" onchange="definirSom(null, this.value)">`)}
     ${linha('Música', 'Trilha original gerada pelo jogo; muda com a tela: salão, mistério (Central e Oráculo), combate e ação.',
       `<button class="btn sm ${mus ? 'gold' : ''}" onclick="definirMusica(${!mus});render_config()">${lig(mus, 'Ligada', 'Desligada')}</button><input type="range" aria-label="Volume da música" min="0" max="1" step=".05" value="${vol(S.settings.volMus, .35)}" oninput="definirMusica(null, this.value)">`)}
+    ${linha('Estilo da trilha', 'Orquestra: faixas instrumentais originais gravadas para o jogo (geradas no computador por um modelo aberto de música). Sintetizada: a trilha leve criada na hora pelo jogo, sem baixar nada.',
+      `<button class="btn sm ${S.settings.trilhaGravada !== false ? 'gold' : ''}" onclick="S.settings.trilhaGravada=true;definirMusica();render_config()">Orquestra</button><button class="btn sm ${S.settings.trilhaGravada === false ? 'gold' : ''}" onclick="S.settings.trilhaGravada=false;definirMusica();render_config()">Sintetizada</button>`)}
     ${linha('Vozes dos heróis', 'Cada herói grita o nome do especial (vozes provisórias, criadas por um modelo aberto de voz).',
       `<button class="btn sm ${voz ? 'gold' : ''}" onclick="S.settings.vozes=${!voz};save();render_config();if(S.settings.vozes!==false){SOM.prepararVozes(['hades']);setTimeout(()=>SOM.falar('hades'),400)}">${lig(voz, 'Ligadas', 'Desligadas')}</button>`)}
   </section>
@@ -11119,6 +11202,8 @@ function render_config(){
     ${linha('Mostrar FPS', '', `<button class="btn sm ${S.settings.mostrarFps ? 'gold' : ''}" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${lig(S.settings.mostrarFps, 'Visível', 'Oculto')}</button>`)}
     ${linha('Retratos animados', 'Alguns heróis ganham um retrato em movimento na tela de detalhe (vídeo curto). Desligar economiza dados e bateria.',
       `<button class="btn sm ${S.settings.retratosVivos !== false ? 'gold' : ''}" onclick="alternarRetratosVivos();render_config()">${lig(S.settings.retratosVivos !== false, 'Ligados', 'Desligados')}</button>`)}
+    ${linha('Animação da invocação', 'Cena do Oráculo: portal, cartas viradas uma a uma e entrada especial dos raros. Desligada, o resultado aparece direto (as chances não mudam).',
+      `<button class="btn sm ${S.settings.cineInvocacao !== false ? 'gold' : ''}" onclick="S.settings.cineInvocacao=${S.settings.cineInvocacao === false};save();render_config()">${lig(S.settings.cineInvocacao !== false, 'Ligada', 'Desligada')}</button>`)}
   </section>
   <section class="cfg-g"><h4 class="kicker">Conta</h4>
     ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}
@@ -15583,6 +15668,10 @@ function poseHadesAlvo(R, s){
   }
   /* v0.14: guarda de combate — parado com inimigos por perto, abaixa o corpo e aponta a espada à frente */
   const gd = s.estado === 'livre' ? Math.min(1, s.guarda || 0) * (1 - v) : 0;
+  /* v0.21.1: os heróis novos nasceram em pose "A" (braços abertos, para a IA ver o corpo); em pé e correndo os braços
+     descem para junto do corpo (R.abaixa, por herói em HEROIS3D.bracos); na guarda e nos golpes a pose da arma manda */
+  const ab = (R.abaixa || 0) * (s.estado === 'livre' ? 1 - .7 * gd : s.estado === 'vitoria' ? .5 : 0);
+  if (ab > .001){ add('bracoE', 0, 0, -ab); add('bracoD', 0, 0, ab); }
   if (gd > .01 && PA && PA.guarda) PA.guarda(add, gd);
   else if (gd > .01){
     add('coxaE', -.22 * gd); add('coxaD', -.12 * gd, 0, -.06 * gd); add('canelaE', .42 * gd); add('canelaD', .3 * gd); add('peE', -.18 * gd); add('peD', -.16 * gd);
@@ -15759,31 +15848,33 @@ function decodificarModeloIA(T, M){
   g.computeBoundingBox();
   return g;
 }
-/* caixa da figura (pixels não brancos/não transparentes) numa imagem de vista, em fração 0–1 */
-function caixaDaVista(img){
+/* caixa da figura (pixels não brancos/não transparentes) numa imagem de vista, em fração 0–1;
+   soAlfa (v0.21.1): o fundo é transparente, então branco é figura (a barra branca de um vestido conta) */
+function caixaDaVista(img, soAlfa){
   const W = 160, H = Math.round(W * img.height / img.width), c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
   const d = x.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
-  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++){ const p = (y * W + i) * 4; const fundo = d[p + 3] < 20 || (d[p] > 235 && d[p + 1] > 235 && d[p + 2] > 235);
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++){ const p = (y * W + i) * 4; const fundo = d[p + 3] < 20 || (!soAlfa && d[p] > 235 && d[p + 1] > 235 && d[p + 2] > 235);
     if (!fundo){ if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
   return [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H];
 }
-/* material: MeshStandard com a cor vinda das 4 projeções (onBeforeCompile) */
-function materialProjetado(T, vistas, caixas, bb){
+/* material: MeshStandard com a cor vinda das 4 projeções (onBeforeCompile); alfa = vistas com fundo transparente */
+function materialProjetado(T, vistas, caixas, bb, alfa){
   const m = new T.MeshStandardMaterial({roughness:.62, metalness:.18});
   const U = {
     tFrente:{value:vistas.frente}, tCostas:{value:vistas.costas}, tEsq:{value:vistas.esq}, tDir:{value:vistas.dir},
     cFrente:{value:new T.Vector4(...caixas.frente)}, cCostas:{value:new T.Vector4(...caixas.costas)}, cEsq:{value:new T.Vector4(...caixas.esq)}, cDir:{value:new T.Vector4(...caixas.dir)},
-    bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()},
+    bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAlfa:{value:alfa ? 1 : 0},
   };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute vec3 pos0;\nattribute vec3 nor0;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0 = pos0; vN0 = nor0;');
-    sh.fragmentShader = `uniform sampler2D tFrente, tCostas, tEsq, tDir; uniform vec4 cFrente, cCostas, cEsq, cDir; uniform vec3 bMin, bMax;
+    sh.fragmentShader = `uniform sampler2D tFrente, tCostas, tEsq, tDir; uniform vec4 cFrente, cCostas, cEsq, cDir; uniform vec3 bMin, bMax; uniform float uAlfa;
 varying vec3 vP0; varying vec3 vN0;
 vec4 amostra(sampler2D t, vec4 c, float u, float v){ return texture2D(t, vec2(mix(c.x, c.z, u), 1.0 - mix(c.y, c.w, 1.0 - v))); }
-/* o fundo BRANCO das vistas não é pintura: perde peso e a vista vizinha assume */
-float vale(vec4 c){ return 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b))); }
+/* o fundo das vistas não é pintura: perde peso e a vista vizinha assume. Vistas antigas: fundo BRANCO (todo pixel quase
+   branco sai, até tecido claro); v0.21.1: fundo TRANSPARENTE (a roupa branca fica) */
+float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b))); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = (vP0 - bMin) / (bMax - bMin); vec3 n = normalize(vN0);
   vec4 cF = amostra(tFrente, cFrente, s.x, s.y), cC = amostra(tCostas, cCostas, 1.0 - s.x, s.y), cE = amostra(tEsq, cEsq, 1.0 - s.z, s.y), cD = amostra(tDir, cDir, s.z, s.y);
@@ -15793,7 +15884,11 @@ float vale(vec4 c){ return 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b)))
   wq.x += cab * max(0.0, n.z + 0.45) * 3.0 * vale(cF); wq.zw *= 1.0 - cab * 0.85;
   float soma = wq.x + wq.y + wq.z + wq.w; wq /= soma;
   vec4 cor = cF * wq.x + cC * wq.y + cE * wq.z + cD * wq.w;
-  cor.rgb = mix(vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));   /* sem nenhuma vista válida: armadura escura */
+  /* sem nenhuma vista válida: armadura escura; com fundo transparente (v0.21.1) a cor da figura está espalhada por baixo
+     do fundo, então a dobra que nenhuma vista vê pega a cor pintada mais próxima em vez de virar mancha preta */
+  vec4 wn = pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(3.0)) + 0.01;
+  vec3 perto = (cF.rgb * wn.x + cC.rgb * wn.y + cE.rgb * wn.z + cD.rgb * wn.w) / (wn.x + wn.y + wn.z + wn.w);
+  cor.rgb = mix(uAlfa > 0.5 ? perto : vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));
   diffuseColor.rgb *= sRGBToLinear(vec4(cor.rgb, 1.0)).rgb;   /* as vistas estão em sRGB */`);
   };
   return m;
@@ -15922,15 +16017,15 @@ function fecharHades3D(){
    ========================================================= */
 const HEROIS3D = {
   hades:{cls:'guerreiro', arma:'espada', escala:.82},
-  perseu:{cls:'guerreiro', arma:'espada', escala:.8},
-  hercules:{cls:'tanque', arma:'clava', escala:.88},
-  panaceia:{cls:'curandeiro', arma:'cajado', escala:.78},
-  phaedra:{cls:'assassino', arma:'adagas', escala:.78},
-  thalassa:{cls:'arqueiro', arma:'arco', escala:.79},
-  zeus:{cls:'mago', arma:'cetro', escala:.84},
+  perseu:{cls:'guerreiro', arma:'espada', escala:.8, bracos:.25},
+  hercules:{cls:'tanque', arma:'clava', escala:.88, bracos:.25},
+  panaceia:{cls:'curandeiro', arma:'cajado', escala:.78, bracos:.25},
+  phaedra:{cls:'assassino', arma:'adagas', escala:.78, bracos:.25},
+  thalassa:{cls:'arqueiro', arma:'arco', escala:.79, bracos:.25},
+  zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades', 'hercules', 'panaceia', 'phaedra', 'thalassa'];   /* perseu: pernas ainda deformam na corrida (rever o esqueleto) */
+const HEROIS3D_PRONTOS = ['hades', 'hercules', 'panaceia', 'phaedra', 'thalassa', 'zeus', 'perseu'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
@@ -15952,11 +16047,12 @@ function criarHeroi3D(T, k, imgsHades){
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;
   const g = decodificarModeloIA(T, D.modelo), tex = {}, cx = {};
   for (const v of ['frente', 'costas', 'esq', 'dir']){
-    const t = new T.Texture(D.imgs[v]); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; tex[v] = t; cx[v] = caixaDaVista(D.imgs[v]);
+    const t = new T.Texture(D.imgs[v]); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; tex[v] = t; cx[v] = caixaDaVista(D.imgs[v], D.alfa);
   }
-  const mat = materialProjetado(T, tex, cx, g.boundingBox);
+  const mat = materialProjetado(T, tex, cx, g.boundingBox, D.alfa);
   const rig = typeof montarRig === 'function' ? montarRig(T, g, D.rig) : null;
   let mesh;
+  if (rig) rig.abaixa = HEROIS3D[k] && HEROIS3D[k].bracos || 0;
   if (rig){ mat.skinning = true; mesh = new T.SkinnedMesh(g, mat); mesh.add(rig.ossos[0]); mesh.bind(rig.esq); mesh.frustumCulled = false; mesh.userData.rig = rig; }
   else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true; mesh.userData.heroi = k; mesh.userData.arma = D.arma;
@@ -16058,7 +16154,7 @@ const POSE_ARMA = {
       add('coxaE', -.3 * mira * on); add('canelaE', .35 * mira * on); add('canelaD', .25 * mira * on);
     },
     guarda(add, gd){ add('bracoE', -.5 * gd, 0, .15 * gd); add('maoE', .45 * gd); add('bracoD', -.25 * gd, 0, -.1 * gd); add('antebracoD', -.5 * gd); add('coluna', .06 * gd, -.15 * gd); },
-    vitoria(add, k){ add('bracoE', -2.6 * k, 0, .2 * k); add('maoE', .9 * k); add('bracoD', .1 * k, 0, -.5 * k); add('cabeca', -.2 * k); },
+    vitoria(add, k){ add('bracoE', -2.6 * k, 0, .2 * k); add('maoE', .9 * k); add('bracoD', .1 * k, 0, -.2 * k); add('antebracoD', -.3 * k); add('cabeca', -.2 * k); },
   },
   /* ADAGAS (Phaedra): cortes rápidos alternando as mãos; o 3º cruza as duas lâminas */
   adagas:{
@@ -16078,7 +16174,9 @@ const POSE_ARMA = {
     },
     guarda(add, gd){ add('bracoD', -.6 * gd, 0, -.2 * gd); add('antebracoD', -.9 * gd); add('bracoE', -.6 * gd, 0, .2 * gd); add('antebracoE', -.9 * gd);
       add('coxaE', -.35 * gd); add('coxaD', -.2 * gd); add('canelaE', .6 * gd); add('canelaD', .45 * gd); add('raiz', 0, -.25 * gd); add('coluna', .3 * gd); },
-    vitoria(add, k){ add('bracoD', -.2 * k, 0, -.7 * k); add('bracoE', -.2 * k, 0, .7 * k); add('antebracoD', -.4 * k); add('antebracoE', -.4 * k); add('cabeca', -.1 * k); },
+    vitoria(add, k){   /* lâminas cruzadas diante do rosto, base baixa, olhar por cima delas */
+      add('bracoD', -1.25 * k, 0, .5 * k); add('bracoE', -1.25 * k, 0, -.5 * k); add('antebracoD', -1.1 * k); add('antebracoE', -1.1 * k);
+      add('coxaE', -.3 * k); add('canelaE', .45 * k); add('canelaD', .3 * k); add('raiz', 0, -.2 * k); add('coluna', .12 * k, .1 * k); add('cabeca', -.05 * k); },
   },
 };
 </script>
@@ -17434,7 +17532,9 @@ function a3dHudLider(J){
   const H = J.h, K = H.kit || A3D_KIT_HADES;
   const n = $('a3Nome'); if (n) n.textContent = a3dNome(H);
   const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
-  const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || 'Judgment';
+  /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Mirror of the Gorgon → Gorgon) */
+  const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
+  const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
   J.grupoEls = {};
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }

@@ -9,15 +9,15 @@
    ========================================================= */
 const HEROIS3D = {
   hades:{cls:'guerreiro', arma:'espada', escala:.82},
-  perseu:{cls:'guerreiro', arma:'espada', escala:.8},
-  hercules:{cls:'tanque', arma:'clava', escala:.88},
-  panaceia:{cls:'curandeiro', arma:'cajado', escala:.78},
-  phaedra:{cls:'assassino', arma:'adagas', escala:.78},
-  thalassa:{cls:'arqueiro', arma:'arco', escala:.79},
-  zeus:{cls:'mago', arma:'cetro', escala:.84},
+  perseu:{cls:'guerreiro', arma:'espada', escala:.8, bracos:.25},
+  hercules:{cls:'tanque', arma:'clava', escala:.88, bracos:.25},
+  panaceia:{cls:'curandeiro', arma:'cajado', escala:.78, bracos:.25},
+  phaedra:{cls:'assassino', arma:'adagas', escala:.78, bracos:.25},
+  thalassa:{cls:'arqueiro', arma:'arco', escala:.79, bracos:.25},
+  zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades', 'hercules', 'panaceia', 'phaedra', 'thalassa'];   /* perseu: pernas ainda deformam na corrida (rever o esqueleto) */
+const HEROIS3D_PRONTOS = ['hades', 'hercules', 'panaceia', 'phaedra', 'thalassa', 'zeus', 'perseu'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
@@ -39,11 +39,12 @@ function criarHeroi3D(T, k, imgsHades){
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;
   const g = decodificarModeloIA(T, D.modelo), tex = {}, cx = {};
   for (const v of ['frente', 'costas', 'esq', 'dir']){
-    const t = new T.Texture(D.imgs[v]); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; tex[v] = t; cx[v] = caixaDaVista(D.imgs[v]);
+    const t = new T.Texture(D.imgs[v]); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; tex[v] = t; cx[v] = caixaDaVista(D.imgs[v], D.alfa);
   }
-  const mat = materialProjetado(T, tex, cx, g.boundingBox);
+  const mat = materialProjetado(T, tex, cx, g.boundingBox, D.alfa);
   const rig = typeof montarRig === 'function' ? montarRig(T, g, D.rig) : null;
   let mesh;
+  if (rig) rig.abaixa = HEROIS3D[k] && HEROIS3D[k].bracos || 0;
   if (rig){ mat.skinning = true; mesh = new T.SkinnedMesh(g, mat); mesh.add(rig.ossos[0]); mesh.bind(rig.esq); mesh.frustumCulled = false; mesh.userData.rig = rig; }
   else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true; mesh.userData.heroi = k; mesh.userData.arma = D.arma;
@@ -145,7 +146,7 @@ const POSE_ARMA = {
       add('coxaE', -.3 * mira * on); add('canelaE', .35 * mira * on); add('canelaD', .25 * mira * on);
     },
     guarda(add, gd){ add('bracoE', -.5 * gd, 0, .15 * gd); add('maoE', .45 * gd); add('bracoD', -.25 * gd, 0, -.1 * gd); add('antebracoD', -.5 * gd); add('coluna', .06 * gd, -.15 * gd); },
-    vitoria(add, k){ add('bracoE', -2.6 * k, 0, .2 * k); add('maoE', .9 * k); add('bracoD', .1 * k, 0, -.5 * k); add('cabeca', -.2 * k); },
+    vitoria(add, k){ add('bracoE', -2.6 * k, 0, .2 * k); add('maoE', .9 * k); add('bracoD', .1 * k, 0, -.2 * k); add('antebracoD', -.3 * k); add('cabeca', -.2 * k); },
   },
   /* ADAGAS (Phaedra): cortes rápidos alternando as mãos; o 3º cruza as duas lâminas */
   adagas:{
@@ -165,6 +166,8 @@ const POSE_ARMA = {
     },
     guarda(add, gd){ add('bracoD', -.6 * gd, 0, -.2 * gd); add('antebracoD', -.9 * gd); add('bracoE', -.6 * gd, 0, .2 * gd); add('antebracoE', -.9 * gd);
       add('coxaE', -.35 * gd); add('coxaD', -.2 * gd); add('canelaE', .6 * gd); add('canelaD', .45 * gd); add('raiz', 0, -.25 * gd); add('coluna', .3 * gd); },
-    vitoria(add, k){ add('bracoD', -.2 * k, 0, -.7 * k); add('bracoE', -.2 * k, 0, .7 * k); add('antebracoD', -.4 * k); add('antebracoE', -.4 * k); add('cabeca', -.1 * k); },
+    vitoria(add, k){   /* lâminas cruzadas diante do rosto, base baixa, olhar por cima delas */
+      add('bracoD', -1.25 * k, 0, .5 * k); add('bracoE', -1.25 * k, 0, -.5 * k); add('antebracoD', -1.1 * k); add('antebracoE', -1.1 * k);
+      add('coxaE', -.3 * k); add('canelaE', .45 * k); add('canelaD', .3 * k); add('raiz', 0, -.2 * k); add('coluna', .12 * k, .1 * k); add('cabeca', -.05 * k); },
   },
 };

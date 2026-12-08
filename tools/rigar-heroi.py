@@ -146,24 +146,9 @@ cortar = np.array([corta(t[0], t[1]) or corta(t[1], t[2]) or corta(t[0], t[2]) f
 print('triângulos de cola cortados:', int(cortar.sum()), 'de', len(I))
 cortados = np.where(cortar)[0].astype(np.uint16 if len(I) < 65536 else np.uint32)
 
-# ---------- vistas pintadas (recortadas na figura, WebP) ----------
-def vista(nome):
-    im = Image.open(os.path.join(raiz, 'assets', 'gerados', 'herois3d', '%s-%s-bruto.png' % (k, nome))).convert('RGB')
-    # fundo -> branco PURO (preenchimento a partir das bordas) e a borda da figura recua 2 px: o halo claro do
-    # recorte deixava manchas brancas onde a projeção pega a silhueta de raspão
-    from PIL import ImageDraw, ImageFilter
-    marca = (255, 0, 255); im2 = im.copy()
-    for c in ((0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1)):
-        if im2.getpixel(c) != marca: ImageDraw.floodfill(im2, c, marca, thresh=26)
-    fundo = Image.fromarray(((np.asarray(im2) == marca).all(2) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
-    a = np.asarray(im).copy(); a[np.asarray(fundo) > 0] = 255; im = Image.fromarray(a)
-    a = np.asarray(im).astype(np.int16); fig = (a.min(2) < 236)
-    ys, xs = np.where(fig); m = int(.02 * im.height)
-    im = im.crop((max(0, xs.min() - m), max(0, ys.min() - m), min(im.width, xs.max() + m + 1), min(im.height, ys.max() + m + 1)))
-    if im.height > 760: im = im.resize((round(im.width * 760 / im.height), 760), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'WEBP', quality=82, method=6)
-    return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
-vistas = {v: vista(f) for v, f in (('frente', 'frente'), ('costas', 'costas'), ('esq', 'perfil-esq'), ('dir', 'perfil-dir'))}
+# ---------- vistas pintadas (recortadas na figura, WebP com fundo transparente: tools/vistas_heroi.py) ----------
+import vistas_heroi
+vistas = vistas_heroi.todas(k, raiz)
 
 # ---------- grava ----------
 src = io.open(os.path.join(raiz, 'assets', 'gerados', 'herois3d', k + '-modelo.js'), encoding='utf-8').read()
@@ -179,7 +164,7 @@ io.open(saida, 'w', encoding='utf-8', newline='\n').write(
     "idx:'" + base64.b64encode(top.astype(np.uint8).tobytes()).decode() + "',\n" +
     "pes:'" + base64.b64encode(q8.astype(np.uint8).tobytes()).decode() + "',\n" +
     "corte:'" + base64.b64encode(cortados.tobytes()).decode() + "'},\n" +
-    'arma:%s,\nvistas:{%s}};\n' % (arma, ', '.join("%s:'%s'" % (v, d) for v, d in vistas.items())))
+    'arma:%s,\n%s};\n' % (arma, vistas_heroi.texto(vistas)))
 print('gravado', saida, os.path.getsize(saida) // 1024, 'KB')
 
 # ---------- conferência: osso dominante + pose de teste ----------

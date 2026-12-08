@@ -101,6 +101,36 @@
       eq((S.cartas || []).length, n0, 'abrir a confirmação já gastou'); comprarCartaUI('comum', 'aleatoria'); eq(S.cartas.length, n0 + 1); eq(S.pontos.carta, 100 - ECO.lojaCartas.comum[0]); closeModal();
       S.pontos.carta = 0; confirmarLoja('carta', 'primevo', 'escolha', CARTAS.find(c => c.r === 'primevo').id); ok(/<button class="btn gold" disabled/.test($('mbox').innerHTML), 'confirmar sem saldo'); closeModal();
       oraculoAba = 'invocar'; bannerSel = 'perm-geral'; closeScreens(); }); });
+  test('Trilhas gravadas v0.21.1: as 7 faixas carregam (> 1 min), toda cena acha a sua e "Sintetizada" desliga', async () => {
+    const G = SOM.musica.gravada; eq(G.lista.length, 7);
+    for (const n of G.lista){
+      const d = await new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(-1); setTimeout(() => r(-2), 8000); a.src = G.arquivo(n); });
+      ok(d > 60, `faixa ${n}: duração ${d}`);
+    }
+    const salvo = S.settings.trilhaGravada;
+    try {
+      S.settings.trilhaGravada = true;
+      SOM.musica.cenas().forEach(c => ok(G.lista.includes(G.para(c)), `cena ${c} sem faixa gravada`));
+      eq(G.para('sala'), 'sala'); eq(G.para('central'), 'oraculo'); eq(G.para('titas'), 'chefe'); eq(G.para(null), null);
+      S.settings.trilhaGravada = false; eq(G.para('combate'), null, 'Sintetizada ainda escolhe faixa gravada');
+      render_config(); ok($('b-config').innerHTML.includes('Estilo da trilha'), 'opção ausente nas Configurações');
+    } finally { S.settings.trilhaGravada = salvo; }
+  });
+  test('Oráculo vivo v0.20: cena da invocação (10 cartas, Pular vira todas, Concluir fecha), só visual, e opção para desligar', () => noDia(1, () => {
+    fresh9(); const r = withRandom(.0001, () => invocar('perm-geral', 10)); ok(r.ok, 'invocação');
+    const antes = JSON.stringify(S), b = bannerPorId('perm-geral');
+    try {
+      cinematicaInvocacao(r.res, b); const el = document.querySelector('.inv-cena'); ok(el, 'cena não abriu');
+      eq(el.querySelectorAll('.inv-c').length, 10, 'cartas na cena');
+      el.querySelector('.inv-pular').click(); eq(el.querySelectorAll('.inv-c.virada').length, 10, 'Pular não virou todas');
+      eq(el.querySelector('.inv-pular').textContent, 'Concluir', 'botão Concluir');
+      el.querySelector('.inv-pular').click(); ok(!orvCena && el.classList.contains('saindo'), 'Concluir não fechou');
+      eq(JSON.stringify(S), antes, 'a cena mudou o estado do jogo');
+      S.settings.cineInvocacao = false; const n = document.querySelectorAll('.inv-cena:not(.saindo)').length; cinematicaInvocacao(r.res, b);
+      eq(document.querySelectorAll('.inv-cena:not(.saindo)').length, n, 'opção desligada abriu a cena');
+      render_config(); ok($('b-config').innerHTML.includes('Animação da invocação'), 'opção ausente nas Configurações');
+    } finally { orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); delete S.settings.cineInvocacao; }
+  }));
   test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
     const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
   test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);

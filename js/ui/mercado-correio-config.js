@@ -75,6 +75,8 @@ function render_config(){
       `<button class="btn sm ${som ? 'gold' : ''}" onclick="definirSom(${!som});render_config()">${lig(som, 'Ligado', 'Desligado')}</button><input type="range" aria-label="Volume dos efeitos" min="0" max="1" step=".05" value="${vol(S.settings.vol, .45)}" onchange="definirSom(null, this.value)">`)}
     ${linha('Música', 'Trilha original gerada pelo jogo; muda com a tela: salão, mistério (Central e Oráculo), combate e ação.',
       `<button class="btn sm ${mus ? 'gold' : ''}" onclick="definirMusica(${!mus});render_config()">${lig(mus, 'Ligada', 'Desligada')}</button><input type="range" aria-label="Volume da música" min="0" max="1" step=".05" value="${vol(S.settings.volMus, .35)}" oninput="definirMusica(null, this.value)">`)}
+    ${linha('Estilo da trilha', 'Orquestra: faixas instrumentais originais gravadas para o jogo (geradas no computador por um modelo aberto de música). Sintetizada: a trilha leve criada na hora pelo jogo, sem baixar nada.',
+      `<button class="btn sm ${S.settings.trilhaGravada !== false ? 'gold' : ''}" onclick="S.settings.trilhaGravada=true;definirMusica();render_config()">Orquestra</button><button class="btn sm ${S.settings.trilhaGravada === false ? 'gold' : ''}" onclick="S.settings.trilhaGravada=false;definirMusica();render_config()">Sintetizada</button>`)}
     ${linha('Vozes dos heróis', 'Cada herói grita o nome do especial (vozes provisórias, criadas por um modelo aberto de voz).',
       `<button class="btn sm ${voz ? 'gold' : ''}" onclick="S.settings.vozes=${!voz};save();render_config();if(S.settings.vozes!==false){SOM.prepararVozes(['hades']);setTimeout(()=>SOM.falar('hades'),400)}">${lig(voz, 'Ligadas', 'Desligadas')}</button>`)}
   </section>
@@ -86,6 +88,8 @@ function render_config(){
     ${linha('Mostrar FPS', '', `<button class="btn sm ${S.settings.mostrarFps ? 'gold' : ''}" onclick="S.settings.mostrarFps=!S.settings.mostrarFps;alternarMedidorFps(S.settings.mostrarFps);save();render_config()">${lig(S.settings.mostrarFps, 'Visível', 'Oculto')}</button>`)}
     ${linha('Retratos animados', 'Alguns heróis ganham um retrato em movimento na tela de detalhe (vídeo curto). Desligar economiza dados e bateria.',
       `<button class="btn sm ${S.settings.retratosVivos !== false ? 'gold' : ''}" onclick="alternarRetratosVivos();render_config()">${lig(S.settings.retratosVivos !== false, 'Ligados', 'Desligados')}</button>`)}
+    ${linha('Animação da invocação', 'Cena do Oráculo: portal, cartas viradas uma a uma e entrada especial dos raros. Desligada, o resultado aparece direto (as chances não mudam).',
+      `<button class="btn sm ${S.settings.cineInvocacao !== false ? 'gold' : ''}" onclick="S.settings.cineInvocacao=${S.settings.cineInvocacao === false};save();render_config()">${lig(S.settings.cineInvocacao !== false, 'Ligada', 'Desligada')}</button>`)}
   </section>
   <section class="cfg-g"><h4 class="kicker">Conta</h4>
     ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}

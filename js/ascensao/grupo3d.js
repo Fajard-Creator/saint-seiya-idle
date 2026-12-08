@@ -374,7 +374,9 @@ function a3dHudLider(J){
   const H = J.h, K = H.kit || A3D_KIT_HADES;
   const n = $('a3Nome'); if (n) n.textContent = a3dNome(H);
   const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
-  const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || 'Judgment';
+  /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Mirror of the Gorgon → Gorgon) */
+  const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
+  const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
   J.grupoEls = {};
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }

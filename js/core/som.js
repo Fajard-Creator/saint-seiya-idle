@@ -54,7 +54,7 @@ const SOM = (() => {
     /* ruído marrom (grave, "rugido"): fogo, terremoto, explosões, maré */
     const m = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), md = m.getChannelData(0); let b = 0;
     for (let i = 0; i < md.length; i++){ b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; md[i] = b * 3.5; }
-    return {ac, sfx, voz, eco, mus, rev, ruido:n, marrom:m};
+    return {ac, sfx, voz, eco, mus, rev, comp, ruido:n, marrom:m};
   }
   function iniciar(){
     if (G) return G.ac;
@@ -514,13 +514,91 @@ const SOM = (() => {
     if (L.chamado && st === 0 && bar % L.chamado.cada === 0) metais(t, b, [hz(norm(r) + 12), hz(norm(r) + 19)], s16 * 6, .07);   /* toque de trompa */
     if (L.brilho && st % 4 === 2 && Math.random() < .5) metalEm(t, b, hz(norm(r) + 36 + [0, 6, 13][Math.floor(Math.random() * 3)]), 1.4, [1, 2.76], L.brilho.v);
   }
+  /* ---- v0.21.1: TRILHAS GRAVADAS ----
+     Faixas instrumentais originais geradas no próprio computador (ACE-Step 1.5, licença MIT; tools/gerar-trilhas.ps1 e
+     tools/laco-trilha.py), em assets/audio/trilhas/<nome>.mp3. Com a opção "Trilha gravada" ligada (padrão) tocam no
+     lugar da sintetizada; a cena sem faixa própria usa a de clima mais próximo (TRILHA_DE); se o arquivo falhar, a
+     sintetizada volta sozinha. Laço sem emenda: dois "decks"; ~5 s antes do fim o outro entra do começo enquanto este
+     some. Volume e "abafar" sob as vinhetas passam pelo canal da música (G.mus) quando a página vem de um servidor;
+     aberta como arquivo (file://) o navegador não deixa o som do elemento entrar no WebAudio, e o volume vai no elemento. */
+  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe'];
+  const TRILHA_DE = {misterio:'oraculo', central:'oraculo', ruinas:'oraculo', fendas:'oraculo', provacao:'combate', torre:'combate', forja:'sala',
+    defesa:'acao', infinito:'acao', titas:'chefe', guardioes:'chefe'};
+  const gravadaLigada = () => cfg('trilhaGravada', true) !== false;
+  const arqTrilha = n => 'assets/audio/trilhas/' + n + '.mp3';
+  const GRAV = {nome:null, decks:[], ativo:0, falhou:{}, viaAudio:/^https?:$/.test(location.protocol), CRUZA:5, ganho:2, t:0};   /* ganho 2 (+6 dB): medido para ficar no nível da sintetizada (~-21 dB na saída) */
+  function trilhaPara(cena){
+    if (!cena || !gravadaLigada() || typeof Audio === 'undefined') return null;
+    const n = TRILHAS_GRAV.includes(cena) ? cena : TRILHA_DE[cena];
+    return n && !GRAV.falhou[n] ? n : null;
+  }
+  function deck(i){
+    if (GRAV.decks[i]) return GRAV.decks[i];
+    const el = new Audio(); el.preload = 'auto';
+    const D = {el, nome:null, nivel:0, alvo:0, vel:1, g:null, tenta:0};
+    el.addEventListener('error', () => {   /* faixa que não carrega: a cena volta para a sintetizada */
+      if (!D.nome || !el.getAttribute('src')) return;
+      GRAV.falhou[D.nome] = true; D.alvo = D.nivel = 0;
+      if (GRAV.nome === D.nome){ const c = MUS.cena; GRAV.nome = null; MUS.cena = null; trocarCena(c); }
+    });
+    el.addEventListener('ended', () => { if (D.alvo > 0 && D.nome === GRAV.nome){ el.currentTime = 0; tocarEl(D); } });   /* sem duração conhecida, o laço é o fim */
+    if (GRAV.viaAudio && G) try {
+      if (!G.musSeco){ G.musSeco = G.ac.createGain(); G.musSeco.gain.value = G.mus.gain.value; G.musSeco.connect(G.comp); }   /* a faixa já tem ambiência: não vai ao eco do salão */
+      const s = G.ac.createMediaElementSource(el); D.g = G.ac.createGain(); D.g.gain.value = 0; s.connect(D.g); D.g.connect(G.musSeco);
+    } catch (e){ D.g = null; }
+    return GRAV.decks[i] = D;
+  }
+  function tocarEl(D){ D.tenta = performance.now(); const p = D.el.play(); if (p && p.catch) p.catch(() => {}); }
+  function gravEntrar(D, nome, seg){   /* o deck começa a faixa do zero e chega ao volume cheio em seg segundos */
+    if (D.nome !== nome || !D.el.getAttribute('src')){ D.nome = nome; D.el.src = arqTrilha(nome); }
+    try { D.el.currentTime = 0; } catch (e){}
+    D.el.muted = false; D.alvo = 1; D.vel = 1 / seg; tocarEl(D);
+  }
+  function gravTrocar(nome){   /* a faixa atual some em 1,5 s e a nova entra em 2,8 s (null = só some) */
+    if (GRAV.nome === nome) return;
+    GRAV.decks.forEach(D => { D.alvo = 0; D.vel = 1 / 1.5; });
+    GRAV.nome = nome;
+    if (!nome) return;
+    const [a, b] = [deck(0), deck(1)];
+    GRAV.ativo = a.nivel <= b.nivel ? 0 : 1;   /* entra no deck mais calado */
+    gravEntrar(GRAV.decks[GRAV.ativo], nome, 2.8);
+  }
+  /* a cada passo do sequenciador (~90 ms): rampas de volume, laço cruzado, pausa fora de cena */
+  function gravPasso(){
+    const ms = performance.now(), dt = Math.min(.5, (ms - (GRAV.t || ms)) / 1000); GRAV.t = ms;
+    if (!GRAV.decks.length) return;
+    const fora = document.hidden || !musicaLigada();
+    const mestre = (fora ? 0 : volMusica() * (ms < MUS.abafadoAte ? .3 : 1)) * GRAV.ganho;
+    const A = GRAV.decks[GRAV.ativo], d = A && A.el.duration;
+    if (A && GRAV.nome && A.nome === GRAV.nome && A.alvo > 0 && d > GRAV.CRUZA * 3 && A.el.currentTime > d - GRAV.CRUZA){
+      A.alvo = 0; A.vel = 1 / GRAV.CRUZA; GRAV.ativo = 1 - GRAV.ativo; gravEntrar(deck(GRAV.ativo), GRAV.nome, GRAV.CRUZA);
+    }
+    for (const D of GRAV.decks){
+      D.nivel += Math.sign(D.alvo - D.nivel) * Math.min(Math.abs(D.alvo - D.nivel), D.vel * dt);
+      const g = Math.sin(D.nivel * Math.PI / 2);   /* cruzamento de potência constante */
+      if (D.g) D.g.gain.setTargetAtTime(g * GRAV.ganho, G.ac.currentTime, .04);
+      else D.el.volume = Math.max(0, Math.min(1, g * mestre));
+      if ((fora || (D.nivel <= 0 && D.alvo <= 0)) && !D.el.paused) D.el.pause();
+      else if (!fora && D.alvo > 0 && D.el.paused && D.nome && ms - D.tenta > 2000) tocarEl(D);
+    }
+  }
+  /* iPhone: cada elemento de áudio só toca sozinho depois de tocar uma vez dentro de um toque do jogador */
+  function gravDestravar(){
+    if (GRAV.destravado || !gravadaLigada() || typeof Audio === 'undefined' || !G) return;
+    GRAV.destravado = true;
+    const n = trilhaPara(cenaDaTela()) || 'sala';
+    [0, 1].forEach(i => { const D = deck(i); if (D.nome) return; D.nome = n; D.el.src = arqTrilha(n); D.el.muted = true;
+      const p = D.el.play(); if (p && p.then) p.then(() => { if (D.alvo <= 0) D.el.pause(); }, () => {}); });
+  }
   /* troca de trilha: a anterior some em ~1,5 s, a nova entra em ~2,5 s */
   function trocarCena(nome){
     if (!G || MUS.cena === nome) return;
     const t = agora();
     if (MUS.bus){ const velho = MUS.bus; velho.gain.cancelScheduledValues(t); velho.gain.setValueAtTime(velho.gain.value, t); velho.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => { try { velho.disconnect(); } catch (_){} }, 9000); }
     MUS.cena = nome; MUS.passo = 0; MUS.prox = t + .3;
-    if (!nome){ MUS.bus = null; return; }
+    const grav = trilhaPara(nome);
+    gravTrocar(grav);
+    if (!nome || grav){ MUS.bus = null; return; }
     MUS.bus = G.ac.createGain(); MUS.bus.gain.setValueAtTime(0, t); MUS.bus.gain.linearRampToValueAtTime(1, t + 2.8); MUS.bus.connect(G.mus);
   }
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
@@ -540,11 +618,12 @@ const SOM = (() => {
   function ajustarMusica(){
     if (!G) return;
     const alvo = musicaLigada() && !document.hidden ? volMusica() * (performance.now() < MUS.abafadoAte ? .3 : 1) : 0, t = agora();
-    if (Math.abs(G.mus.gain.value - alvo) > .005){ G.mus.gain.cancelScheduledValues(t); G.mus.gain.setValueAtTime(G.mus.gain.value, t); G.mus.gain.linearRampToValueAtTime(alvo, t + .6); }
+    for (const c of [G.mus, G.musSeco]) if (c && Math.abs(c.gain.value - alvo) > .005){ c.gain.cancelScheduledValues(t); c.gain.setValueAtTime(c.gain.value, t); c.gain.linearRampToValueAtTime(alvo, t + .6); }   /* musSeco: trilhas gravadas, sem o eco do salão */
   }
   function agendar(){
     if (!G || G.ac.state !== 'running') return;
     if (++MUS.checa % 5 === 0){ ajustarMusica(); if (musicaLigada()) trocarCena(cenaDaTela()); }
+    gravPasso();
     if (!musicaLigada() || document.hidden || !MUS.cena || !MUS.bus) return;
     const t = agora();
     if (MUS.prox < t - .2) MUS.prox = t + .05;               /* voltou de segundo plano: não despeja notas atrasadas */
@@ -610,14 +689,16 @@ const SOM = (() => {
     },
     temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
     volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32; } },
-    destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); },
+    destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); try { gravDestravar(); } catch (e){} },
     nomes: () => Object.keys(SONS),
     musica: {
       volume(){ ajustarMusica(); },
-      ligar(){ if (!G) return; ajustarMusica(); if (musicaLigada()) trocarCena(cenaDaTela()); else trocarCena(null); },
+      ligar(){ if (!G) return; ajustarMusica(); MUS.cena = undefined; if (musicaLigada()) trocarCena(cenaDaTela()); else trocarCena(null); },   /* refaz a escolha (trilha gravada ou sintetizada) */
       get cena(){ return MUS.cena; },
       cenas: () => Object.keys(CENAS).filter(k => k !== 'misterio'),
-      cenaDaTela
+      cenaDaTela,
+      /* v0.21.1: trilhas gravadas (para as Configurações e os testes) */
+      gravada:{lista:TRILHAS_GRAV, de:TRILHA_DE, para:trilhaPara, arquivo:arqTrilha, get tocando(){ return GRAV.nome; }, get falhou(){ return {...GRAV.falhou}; }}
     },
     /* renderiza offline (sem tocar) para testes: devolve pico e RMS do trecho */
     async renderizar(tipo, nome, seg = 4){

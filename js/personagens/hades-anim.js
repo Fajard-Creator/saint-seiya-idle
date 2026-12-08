@@ -145,6 +145,10 @@ function poseHadesAlvo(R, s){
   }
   /* v0.14: guarda de combate — parado com inimigos por perto, abaixa o corpo e aponta a espada à frente */
   const gd = s.estado === 'livre' ? Math.min(1, s.guarda || 0) * (1 - v) : 0;
+  /* v0.21.1: os heróis novos nasceram em pose "A" (braços abertos, para a IA ver o corpo); em pé e correndo os braços
+     descem para junto do corpo (R.abaixa, por herói em HEROIS3D.bracos); na guarda e nos golpes a pose da arma manda */
+  const ab = (R.abaixa || 0) * (s.estado === 'livre' ? 1 - .7 * gd : s.estado === 'vitoria' ? .5 : 0);
+  if (ab > .001){ add('bracoE', 0, 0, -ab); add('bracoD', 0, 0, ab); }
   if (gd > .01 && PA && PA.guarda) PA.guarda(add, gd);
   else if (gd > .01){
     add('coxaE', -.22 * gd); add('coxaD', -.12 * gd, 0, -.06 * gd); add('canelaE', .42 * gd); add('canelaD', .3 * gd); add('peE', -.18 * gd); add('peD', -.16 * gd);

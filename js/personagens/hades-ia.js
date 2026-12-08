@@ -19,31 +19,33 @@ function decodificarModeloIA(T, M){
   g.computeBoundingBox();
   return g;
 }
-/* caixa da figura (pixels não brancos/não transparentes) numa imagem de vista, em fração 0–1 */
-function caixaDaVista(img){
+/* caixa da figura (pixels não brancos/não transparentes) numa imagem de vista, em fração 0–1;
+   soAlfa (v0.21.1): o fundo é transparente, então branco é figura (a barra branca de um vestido conta) */
+function caixaDaVista(img, soAlfa){
   const W = 160, H = Math.round(W * img.height / img.width), c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
   const d = x.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
-  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++){ const p = (y * W + i) * 4; const fundo = d[p + 3] < 20 || (d[p] > 235 && d[p + 1] > 235 && d[p + 2] > 235);
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++){ const p = (y * W + i) * 4; const fundo = d[p + 3] < 20 || (!soAlfa && d[p] > 235 && d[p + 1] > 235 && d[p + 2] > 235);
     if (!fundo){ if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
   return [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H];
 }
-/* material: MeshStandard com a cor vinda das 4 projeções (onBeforeCompile) */
-function materialProjetado(T, vistas, caixas, bb){
+/* material: MeshStandard com a cor vinda das 4 projeções (onBeforeCompile); alfa = vistas com fundo transparente */
+function materialProjetado(T, vistas, caixas, bb, alfa){
   const m = new T.MeshStandardMaterial({roughness:.62, metalness:.18});
   const U = {
     tFrente:{value:vistas.frente}, tCostas:{value:vistas.costas}, tEsq:{value:vistas.esq}, tDir:{value:vistas.dir},
     cFrente:{value:new T.Vector4(...caixas.frente)}, cCostas:{value:new T.Vector4(...caixas.costas)}, cEsq:{value:new T.Vector4(...caixas.esq)}, cDir:{value:new T.Vector4(...caixas.dir)},
-    bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()},
+    bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAlfa:{value:alfa ? 1 : 0},
   };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute vec3 pos0;\nattribute vec3 nor0;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0 = pos0; vN0 = nor0;');
-    sh.fragmentShader = `uniform sampler2D tFrente, tCostas, tEsq, tDir; uniform vec4 cFrente, cCostas, cEsq, cDir; uniform vec3 bMin, bMax;
+    sh.fragmentShader = `uniform sampler2D tFrente, tCostas, tEsq, tDir; uniform vec4 cFrente, cCostas, cEsq, cDir; uniform vec3 bMin, bMax; uniform float uAlfa;
 varying vec3 vP0; varying vec3 vN0;
 vec4 amostra(sampler2D t, vec4 c, float u, float v){ return texture2D(t, vec2(mix(c.x, c.z, u), 1.0 - mix(c.y, c.w, 1.0 - v))); }
-/* o fundo BRANCO das vistas não é pintura: perde peso e a vista vizinha assume */
-float vale(vec4 c){ return 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b))); }
+/* o fundo das vistas não é pintura: perde peso e a vista vizinha assume. Vistas antigas: fundo BRANCO (todo pixel quase
+   branco sai, até tecido claro); v0.21.1: fundo TRANSPARENTE (a roupa branca fica) */
+float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b))); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = (vP0 - bMin) / (bMax - bMin); vec3 n = normalize(vN0);
   vec4 cF = amostra(tFrente, cFrente, s.x, s.y), cC = amostra(tCostas, cCostas, 1.0 - s.x, s.y), cE = amostra(tEsq, cEsq, 1.0 - s.z, s.y), cD = amostra(tDir, cDir, s.z, s.y);
@@ -53,7 +55,11 @@ float vale(vec4 c){ return 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b)))
   wq.x += cab * max(0.0, n.z + 0.45) * 3.0 * vale(cF); wq.zw *= 1.0 - cab * 0.85;
   float soma = wq.x + wq.y + wq.z + wq.w; wq /= soma;
   vec4 cor = cF * wq.x + cC * wq.y + cE * wq.z + cD * wq.w;
-  cor.rgb = mix(vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));   /* sem nenhuma vista válida: armadura escura */
+  /* sem nenhuma vista válida: armadura escura; com fundo transparente (v0.21.1) a cor da figura está espalhada por baixo
+     do fundo, então a dobra que nenhuma vista vê pega a cor pintada mais próxima em vez de virar mancha preta */
+  vec4 wn = pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(3.0)) + 0.01;
+  vec3 perto = (cF.rgb * wn.x + cC.rgb * wn.y + cE.rgb * wn.z + cD.rgb * wn.w) / (wn.x + wn.y + wn.z + wn.w);
+  cor.rgb = mix(uAlfa > 0.5 ? perto : vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));
   diffuseColor.rgb *= sRGBToLinear(vec4(cor.rgb, 1.0)).rgb;   /* as vistas estão em sRGB */`);
   };
   return m;

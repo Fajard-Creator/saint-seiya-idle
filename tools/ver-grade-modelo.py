@@ -52,7 +52,8 @@ if __name__ == '__main__':
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import esqueletos3d
         O = esqueletos3d.HEROIS[sys.argv[3]]['ossos']
-        ossos = [(o[0], np.array(o[2]), np.array(o[3])) for o in O]
+        num = lambda p: np.array([0. if v is None else v for v in p])   # z automático (None) aparece em 0 na vista de lado
+        ossos = [(o[0], num(o[2]), num(o[3])) for o in O]
     a = render(P, I, 0, ossos=ossos); b = render(P, I, 2, ossos=ossos)
     out = Image.new('RGB', (a.width + b.width, a.height)); out.paste(a, (0, 0)); out.paste(b, (a.width, 0)); out.save(sys.argv[2])
     print('caixa', P.min(0).round(3), P.max(0).round(3), 'vértices', len(P), 'triângulos', len(I))

@@ -968,9 +968,9 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
 | Panaceia | Curandeira | cajado | Bênção da Serpente (cura o grupo) | Elixir of All Cures (levanta quem caiu) |
 | Phaedra | Assassina | duas adagas | Passo do Crepúsculo (avança cortando a linha) | Twilight Blade (duas ondas de cortes) |
 | Thalassa | Arqueira | arco | Chuva da Maré (até 5 marcas) | High Tide Arrow (flecha que atravessa a fila) |
+| Zeus | Mago | lança-raio | Raio Encadeado (salta por até 5 inimigos) | Wrath of Thunder (sete raios do céu) |
 
-  - Zeus (mago, cetro) já tem kit e poses; falta o modelo (as vistas do Astra voltaram vazias, refazer depois do limite).
-  - Perseu tem modelo e esqueleto, mas as pernas ainda deformam na corrida: fica fora até revisar.
+  - Perseu (guerreiro, harpe e escudo espelhado) também está pronto, com o kit de espada genérico (Corte Giratório e o especial em área). A parte de trás das pernas grudava na capa e voava com ela na corrida; o limite de profundidade da capa passou para z < −0,17 e as pernas ficaram limpas.
 - **Como cada herói 3D é feito** (ferramentas de desenvolvimento, nada disso vai para o jogo):
   1. Astra pinta 4 vistas em pose A (frente, costas, dois perfis) sobre fundo branco.
   2. Hunyuan3D-2mv local (ComfyUI) gera a forma.
@@ -988,3 +988,42 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
 - **Aliado entre a câmera e o líder** fica semitransparente; a formação é ao lado do líder.
 - **Números provisórios:** `A3D_GRUPO` (aliados com 85% da vida e 75% do dano; +35% de vida nos inimigos por aliado; levanta com 35%), recargas e multiplicadores dos kits.
 - **Teste novo:** "Ascensão em grupo v0.21" confere o menu, aliados atacando sozinhos, alvo por inimigo, provocação, cura, queda/troca de líder, levantar, subida inteira no AUTO com o grupo, flechas da arqueira e o avanço da assassina (150/150).
+- **Braços em repouso (v0.21.1):** os heróis novos nasceram em pose A (braços abertos, para a IA enxergar o corpo). Em pé e correndo, os braços agora descem para junto do corpo (`HEROIS3D[k].bracos`, 0,25 rad; metade na vitória; some na guarda e nos golpes). A vitória da Phaedra virou lâminas cruzadas diante do rosto (antes parecia uma pose T).
+- **Desempenho do grupo** (`tools/medir-desempenho.ps1 -Grupo "hades,hercules,panaceia"`, mesma placa de vídeo da §27):
+
+| | Só o Hades | Grupo de 3 |
+|---|---|---|
+| montar a cena | 2,47 s | 2,61 s |
+| FPS no AUTO (PC 1280×720) | 137 | 126 |
+| quadro p95 (PC) | 12,9 ms | 13,9 ms |
+| FPS no AUTO (celular deitado 844×390) | 163 | 153 |
+| triângulos desenhados | 181–195 mil | 224 mil |
+
+  O custo extra é pequeno: cada herói tem ~24 mil triângulos e o arquivo dele (~0,6 MB) só baixa quando entra no grupo. No celular de verdade a medida ainda falta (medidor de FPS nas Configurações).
+- **Roupa branca sem manchas (v0.21.1):** as vistas pintadas tinham fundo branco, e o shader descartava todo pixel quase branco como "fundo". Tecido claro, conchas e ouro claro (10% da pintura do Zeus, 9% da Thalassa, 6% da Panaceia) perdiam a cor e viravam manchas pretas. Agora `tools/vistas_heroi.py` grava as vistas com **fundo transparente** e, por baixo dele, a cor da figura mais próxima espalhada. O shader (`materialProjetado(..., alfa)`, `uAlfa`) decide o que é fundo pela transparência. Onde nenhuma vista enxerga a dobra, usa essa cor espalhada em vez do preto. `caixaDaVista(img, soAlfa)` conta o branco como figura (a barra branca do vestido entra na caixa). Para trocar só as vistas de um herói pronto, sem refazer o esqueleto: `python -I tools/vistas_heroi.py <herói>`. O `rigar-heroi.py` já usa o mesmo módulo. Cada arquivo de herói cresceu ~80–115 KB. O Hades continua com as vistas antigas: é escuro e não sofria disso.
+
+## 33. v0.21.1: trilha orquestral gravada (ACE-Step 1.5, local e grátis)
+
+- **O que é:** 7 faixas instrumentais originais, uma por clima de tela, em `assets/audio/trilhas/<nome>.mp3` (112 kbps, ~1,1–2 MB cada, 10 MB no total):
+
+| Faixa | Onde toca | Duração | Andamento / tom |
+|---|---|---|---|
+| abertura | tela de título | 106 s | 60 BPM, Ré menor |
+| sala | salão (lobby) e Forja | 140 s | 70 BPM, Ré menor |
+| oraculo | Oráculo, Central, Ruínas, Fendas | 97 s | 66 BPM, Lá menor |
+| combate | batalhas, Provação, Torre | 117 s | 120 BPM, Ré menor |
+| acao | Escadaria, arenas da Ascensão, Defesa, Infinito | 115 s | 132 BPM, Mi menor |
+| ascensao | subida da Ascensão | 114 s | 80 BPM, Fá menor |
+| chefe | chefes, Titãs, Guardiões | 113 s | 110 BPM, Dó menor |
+
+- **Como foram feitas:** ACE-Step 1.5 turbo (licença MIT, ACE Studio + StepFun) no ComfyUI do próprio computador, sem conta e sem custo: `tools/gerar-trilhas.ps1` → `tools/musica-local.py` (fluxo oficial do Comfy-Org: 8 passos, euler, shift 3; letra "[Instrumental]"). ~20–50 s por faixa de 2 min na placa de vídeo. As etiquetas de estilo descrevem só instrumentos e clima (tambores de guerra, metais graves, coro masculino sem letra, lira, harpa...), nunca nomes de jogos, filmes ou compositores. Os FLAC brutos ficam em `assets/gerados/trilhas/brutas` e não sobem para o GitHub.
+- **Preparo:** `tools/laco-trilha.py` corta o silêncio do começo e o rabo mudo do fim (30 dB abaixo das partes fortes, piso de −60 dBFS), nivela em −19 dBFS RMS com pico abaixo de −1 dBFS e grava MP3 (toca em qualquer navegador, inclusive iPhone). Como não dá para ouvir aqui, cada faixa foi conferida por envelope de volume e espectrograma.
+- **No jogo** (`js/core/som.js`): com "Estilo da trilha: Orquestra" (padrão nas Configurações → Som) a faixa toca no lugar da trilha sintetizada; "Sintetizada" volta à trilha leve feita na hora.
+  - Laço sem emenda: dois "decks"; 5 s antes do fim, o outro entra do começo enquanto este some (potência constante).
+  - Troca de tela: a faixa atual some em 1,5 s e a nova entra em 2,8 s. Telas com o mesmo clima (por exemplo, Oráculo → Central) não reiniciam a faixa.
+  - Volume da música, liga/desliga e o "abafar" sob vinhetas, vozes e especiais valem igual. Num servidor (GitHub Pages) a faixa passa por um canal seco (`G.musSeco`, sem o eco de salão: a faixa já tem ambiência). Aberto como arquivo (file://), o volume vai no próprio elemento de áudio.
+  - Nível: a sintetizada sai em ~−21 dB; as gravadas recebem ganho 2 (+6 dB) para ficar no mesmo nível (`GRAV.ganho`).
+  - iPhone: no primeiro toque os dois decks "tocam" mudos uma vez, porque o iOS só deixa um elemento de áudio tocar sozinho depois disso.
+  - Se um arquivo falhar, aquela cena volta para a trilha sintetizada.
+- **Teste novo:** "Trilhas gravadas v0.21.1" (as 7 carregam com mais de 1 min, toda cena acha uma faixa, "Sintetizada" desliga, opção nas Configurações).
+- **Pendente:** o usuário ouvir e aprovar; trocar a faixa de que não gostar é só gerar outra semente (`-Cenas sala -Sementes 5`) e rodar o `laco-trilha.py`.

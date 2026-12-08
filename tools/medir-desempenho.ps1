@@ -10,12 +10,14 @@
   Um PC não é um celular: os números de celular de verdade continuam a medir no aparelho (medidor de FPS nas
   Configurações). Isto dá a BASE e mostra onde está o custo.
 #>
-param([string]$Saida = '', [int]$Porta = 9591)
+param([string]$Saida = '', [int]$Porta = 9591, [string]$Grupo = '')   # -Grupo "hades,hercules,panaceia" mede a Ascensão em grupo (v0.21)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'cdp.ps1')
 $root = Split-Path $PSScriptRoot
 $url = 'file:///' + ($root -replace '\\', '/') + '/index.html?semAbertura=1'
 $res = [ordered]@{}
+$GrupoJs = if ($Grupo) { '[' + ((($Grupo -split ',') | ForEach-Object { "'" + $_.Trim() + "'" }) -join ',') + ']' } else { 'null' }
+if ($Grupo) { $res.grupo = $Grupo }
 foreach ($vp in @(@(1280, 720, $false, 'desktop-1280x720'), @(844, 390, $true, 'celular-deitado-844x390'))) {
   Start-Cdp $url "$($vp[0]),$($vp[1])" $Porta -Gpu
   try {
@@ -30,7 +32,7 @@ foreach ($vp in @(@(1280, 720, $false, 'desktop-1280x720'), @(844, 390, $true, '
     $m.a3d = Js @"
 (async () => {
   const t0 = performance.now(); S.a3d = {max:0, estrelas:{}}; S.settings.a3Auto = true;
-  await iniciarAscensao3D(1);
+  await iniciarAscensao3D(1, $GrupoJs);
   /* A3 é "let" (não fica em window); espera com limite de 60 s */
   const pronto = () => typeof A3 !== 'undefined' && A3 && A3.r && A3.h && !document.getElementById('a3Carr');
   for (let i = 0; i < 1200 && !pronto(); i++) await new Promise(r => setTimeout(r, 50));

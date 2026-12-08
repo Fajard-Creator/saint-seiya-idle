@@ -78,10 +78,11 @@ _s += [('arma', 'maoD', (-.66, .98, None), (-.52, .36, None)), ('escudo', 'anteb
 _s += cadeia('capa', 'peito', [(.16, 1.62, -.16), (.26, 1.2, -.22), (.3, .8, -.24), (.32, .5, -.24)])
 HEROIS['perseu'] = dict(
     ossos=_s,
-    z_filtro={'*': (-.1, 9), 'capa': (-9, -.1)},
+    # a capa fica em z -.2..-.31; a parte de trás das coxas e canelas vai até ~-.14: limite em -.17 (antes -.1/-.14 grudava as pernas na capa)
+    z_filtro={'*': (-.1, 9), 'capa': (-9, -.17)},
     arma=dict(osso='arma', mao='maoD', raio=.05, raio_cabo=.05, cabo_ate=1, lamina=[.14, -.64, 0], tipo='espada'),
     escudo=dict(osso='escudo', centro=(.53, 1.15), raio=.42),
-    regioes=[('capa', lambda x, y, z: (z < -.14) & (y < 1.7) & (y > .45))],
+    regioes=[('capa', lambda x, y, z: (z < -.18) & (y < 1.7) & (y > .45))],
 )
 
 # ---------------- Phaedra (assassina): uma adaga curva em cada mão, cabelo longo nas costas, faixa da frente até o chão ----------------
@@ -110,4 +111,20 @@ HEROIS['thalassa'] = dict(
     arma=dict(osso='arma', mao='maoE', raio=.1, raio_cabo=.1, cabo_ate=1, lamina=[0, -1, 0], tipo='arco', passa_mao=True),
     regioes=[('cabelo', lambda x, y, z: (z < -.1) & (abs(x) < .3) & (y > 1.0) & (y < 2.0)), ('saia', lambda x, y, z: (z > .08) & (abs(x) < .2) & (y < 1.0) & (y > .44))],
     sem_corte={('perna', 'saia')},
+)
+
+# ---------- Zeus (mago): lança-raio em pé na mão direita (do chão até acima da cabeça), capa ampla até perto do chão ----------
+_z = corpo(sh=(.27, 1.66), cot=(.46, 1.44), mao={'E': ((.59, 1.15), (.63, 1.04)), 'D': ((.55, 1.35), (.6, 1.3))},
+           quadril=(.12, .93), joelho=(.19, .52), tornozelo=(.2, .14), raiz=.95, peito=1.42, pesc=1.76, cab=1.86, topo=2.15, pe_z=.12)
+# braços assimétricos: o direito segura a lança mais alto, o esquerdo pende aberto
+_cot = {'D': (-.45, 1.47), 'E': (.47, 1.38)}
+_z = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _z]
+_z += [('arma', 'maoD', (-.57, 2.22, None), (-.57, .02, None))]
+_z += cadeia('capa', 'peito', [(.16, 1.62, -.17), (.3, 1.15, -.21), (.38, .68, -.22), (.42, .25, -.22)])
+HEROIS['zeus'] = dict(
+    ossos=_z,
+    z_filtro={'*': (-.06, 9), 'capa': (-9, -.08)},
+    arma=dict(osso='arma', mao='maoD', raio=.11, raio_cabo=.11, cabo_ate=1, lamina=[0, -1, 0], tipo='cetro', passa_mao=True),
+    # a capa: atrás do corpo e as duas abas dos lados (fora das pernas, abaixo da mão esquerda)
+    regioes=[('capa', lambda x, y, z: ((z < -.11) & (y < 1.68) & (y > .18)) | ((abs(x) > .3) & (abs(x) < .52) & (y < 1.0) & (y > .18) & (z < .05)))],
 )
