@@ -29,6 +29,8 @@ const MOLDURAS = {
   bronze:{n:'Bronze da Ágora', tipo:'estatica'}, prata:{n:'Prata do Desbravador', tipo:'estatica'}, ouro:{n:'Ouro Antigo', tipo:'estatica'},
   epica:{n:'Brilho Épico', tipo:'animada'}, eclipse:{n:'Eclipse', tipo:'animada'}, brasas:{n:'Brasas do Colecionador', tipo:'particulas'}, arco1:{n:'Coroa do Primeiro Arco', tipo:'particulas'},
   muralha:{n:'Muralha de Bronze', tipo:'estatica'}, guardia:{n:'Vigília dos Guardiões', tipo:'animada'}, infinita:{n:'Espiral Infinita', tipo:'particulas'},
+  /* v0.17: molduras PINTADAS do Mercado (Visual) — só aparência */
+  ...Object.fromEntries(Object.entries(typeof MOLDURAS_LOJA === 'object' ? MOLDURAS_LOJA : {}).map(([k, m]) => [k, {n:m.n, tipo:'pintada', img:m.img, ri:m.ri, loja:true}])),
 };
 const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse',
   abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
@@ -37,7 +39,8 @@ const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', vet
    seja alterado depois (ex.: ferramentas de teste do cenário) */
 const conquistasFeitas = (s = S) => { const ob = (s.perfil && s.perfil.obtidas) || []; return CONQUISTAS.filter(c => ob.includes(c.id) || c.cond(s)).map(c => c.id); };
 function sincronizarConquistas(){ const f = conquistasFeitas(), ob = S.perfil.obtidas || (S.perfil.obtidas = []); const novas = f.filter(id => !ob.includes(id)); if (novas.length){ ob.push(...novas); save(); } return novas; }
-function liberados(tipo, s = S){ const f = conquistasFeitas(s); return CONQUISTAS.filter(c => f.includes(c.id) && c.rw[tipo]).map(c => c.rw[tipo]); }
+function liberados(tipo, s = S){ const f = conquistasFeitas(s), r = CONQUISTAS.filter(c => f.includes(c.id) && c.rw[tipo]).map(c => c.rw[tipo]);
+  return tipo === 'moldura' && typeof molduraComprada === 'function' ? r.concat(Object.keys(MOLDURAS).filter(k => MOLDURAS[k].loja && molduraComprada(k))) : r; }
 const conquistaDe = (tipo, id) => CONQUISTAS.find(c => c.rw[tipo] === id);
 function perfilPadrao(s){ const av = (s.team || []).find(c => c && s.owned[c]) || Object.keys(s.owned || {})[0] || null; return {avatar:av, moldura:'bronze', titulo:'aspirante', vistos:['chamado'], obtidas:[]}; }
 /* avatar efetivo: o escolhido, se ainda for um personagem conquistado */
@@ -58,7 +61,8 @@ function estatisticasConta(){
 }
 function avatarHTML(cid, moldura, extra = ''){
   const c = cid ? C(cid) : null, m = MOLDURAS[moldura] || MOLDURAS.bronze;
-  return `<span class="av-frame mold-${moldura} tipo-${m.tipo} ${extra}" style="--ec:${c ? ELEM[c.el].c : '#888'}">${m.tipo === 'particulas' ? '<i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i>' : ''}<span class="av-img">${c ? heroSVG(c, {head:true}) : ''}</span></span>`;
+  const pint = m.tipo === 'pintada' && typeof ASSETS_IMG === 'object' && ASSETS_IMG[m.img];   /* arte do anel por cima; o retrato encolhe até o miolo */
+  return `<span class="av-frame mold-${moldura} tipo-${m.tipo} ${extra}" style="--ec:${c ? ELEM[c.el].c : '#888'}${pint ? `;--pad:${((1 - 1.32 * m.ri) / 2).toFixed(3)}` : ''}">${m.tipo === 'particulas' ? '<i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i>' : ''}<span class="av-img">${c ? heroSVG(c, {head:true}) : ''}</span>${pint ? `<img class="av-pint" src="${pint}" alt="">` : ''}</span>`;
 }
 /* HUD superior esquerdo */
 function renderPerfilHud(){
@@ -87,7 +91,7 @@ function render_perfil(){
   } else if (perfilAba === 'moldura'){
     const lib = liberados('moldura');
     corpo = `<div class="pf-grade">${Object.keys(MOLDURAS).map(id => { const ok = lib.includes(id), cq = conquistaDe('moldura', id), m = MOLDURAS[id];
-      return `<button class="pf-op ${id === mold ? 'on' : ''} ${ok ? '' : 'bloq'}" ${ok ? `onclick="escolherMoldura('${id}')"` : 'disabled'}>${avatarHTML(cidAv, id)}<span>${m.n}</span><small>${ok ? {estatica:'Estática', animada:'Animada', particulas:'Com partículas'}[m.tipo] : '🔒 ' + (cq ? cq.n : '')}</small></button>`; }).join('')}</div>`;
+      return `<button class="pf-op ${id === mold ? 'on' : ''} ${ok ? '' : 'bloq'}" ${ok ? `onclick="escolherMoldura('${id}')"` : 'disabled'}>${avatarHTML(cidAv, id)}<span>${m.n}</span><small>${ok ? {estatica:'Estática', animada:'Animada', particulas:'Com partículas', pintada:'Pintada · Mercado'}[m.tipo] : '🔒 ' + (m.loja ? 'Mercado · Visual' : cq ? cq.n : '')}</small></button>`; }).join('')}</div>`;
   } else if (perfilAba === 'titulo'){
     const lib = liberados('titulo');
     corpo = `<div class="pf-lista"><button class="pf-tit-op ${!tit ? 'on' : ''}" onclick="escolherTitulo(null)">Não usar título</button>

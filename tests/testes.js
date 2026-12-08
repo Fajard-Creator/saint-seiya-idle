@@ -719,6 +719,75 @@
       ok(el.max >= co.max * 2.9 && el.atk > co.atk && el.alt > co.alt && el.el.classList.contains('elite'), 'subchefe igual a inimigo comum');
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
   });
+  /* ---------- v0.17: Mercado da Ágora (§17) e monetização sem pay-to-win (§18) ---------- */
+  test('Mercado v0.17: 5 seções separadas; todo produto com arte, conteúdo, preço, moeda, disponibilidade e finalidade; chances somam 100%', () => {
+    fresh(); const ids = MERCADO.secoes.map(s => s.id);
+    eq(ids.join(), 'gratis,recursos,diamantes,passe,visual');
+    MERCADO.produtos.forEach(p => {
+      ok(ids.includes(p.sec), 'seção inválida ' + p.id); ok(p.n && ASSETS_IMG[p.arte], 'sem arte: ' + p.id);
+      ok(mercadoConteudo(p).length > 3, 'sem conteúdo ' + p.id); ok(mkParaTxt(p).length > 15, 'sem finalidade ' + p.id);
+      const m = mercadoMoeda(p); ok(['gratis', 'gold', 'gems', 'brl'].includes(m));
+      eq(m === 'brl', ['diamantes', 'passe'].includes(p.sec), 'dinheiro real fora de Diamantes/Passe: ' + p.id);
+      if (p.sec === 'gratis') eq(m, 'gratis'); if (p.sec === 'visual') eq(m, 'gems');
+      ok(!(p.rw && (p.rw.pocao || p.rw.kit_evento)), 'vende item sem uso: ' + p.id);
+      if (p.rw && p.rw.mats) Object.keys(p.rw.mats).forEach(k => ok(MATERIAIS[k], 'material inexistente ' + k));
+      ok(mkDispTxt(p).length > 3);
+    });
+    ['r-bau-eq', 'r-baumat'].forEach(id => { const ch = mercadoChances(mercadoProduto(id)); ok(ch && ch.l.length >= 3); ok(Math.abs(ch.l.reduce((a, x) => a + x[1], 0) - 1) < 1e-9, 'chances não somam 100%: ' + id); });
+    openScreen('mercado');
+    try { MERCADO.secoes.forEach(s => { mkAbrir(s.id); const b = $('b-mercado');
+        eq(b.querySelectorAll('.mk-p').length, MERCADO.produtos.filter(p => p.sec === s.id).length, 'cartões da seção ' + s.id);
+        ok(b.querySelector('.mk-aba.on').textContent.includes(s.n));
+        ok(!/\bde R\$|%\s*OFF|só hoje|últimas unidades/i.test(b.textContent), 'promoção falsa em ' + s.id);
+        if (['diamantes', 'passe'].includes(s.id)) ok(b.querySelector('.mk-sim') && b.querySelectorAll('.mk-tag').length === b.querySelectorAll('.mk-p').length, 'simulação sem aviso'); });
+      mkFicha('r-bau-eq'); ok($('mbox').textContent.includes('Chances') && $('mbox').textContent.includes('Primevo'), 'ficha sem chances'); closeModal();
+      mkFicha('p-passe'); ok($('mbox').querySelector('.mk-trilha') && $('mbox').textContent.includes('Trilha grátis'), 'passe sem trilhas'); closeModal();
+    } finally { closeModal(); closeScreens(); mkSec = 'gratis'; }
+    const T = trilhaPasse(); eq(T.niveis.length, MERCADO.passe.niveis); ok(Object.keys(T.totalG).length >= 3, 'trilha grátis irrelevante'); eq(T.cosmeticos.length, 3);
+  });
+  test('Mercado v0.17: dracmas/diamantes respeitam saldo e limite do dia; oferenda grátis 1× e renova; limite persiste; diamantes pedem confirmação', () => {
+    fresh(); S.gold = 100000; S.gems = 1000;
+    const b0 = S.inv.bau_eq || 0, g0 = S.gold;
+    ok(comprarMercado('r-bau-eq').ok); eq(S.gold, g0 - 4000); eq(S.inv.bau_eq, b0 + 1);
+    for (let i = 0; i < 4; i++) ok(comprarMercado('r-bau-eq').ok);
+    const r = comprarMercado('r-bau-eq'); ok(!r.ok && /amanhã/.test(r.msg), 'passou do limite diário'); eq(S.inv.bau_eq, b0 + 5); eq(S.gold, g0 - 20000);
+    S.mercado.c['r-bau-eq'].k = '2000-01-01'; ok(comprarMercado('r-bau-eq').ok, 'não renovou no dia seguinte');
+    S.gems = 50; const e0 = S.inv.essencia || 0; ok(!comprarMercado('r-essencia').ok); eq(S.gems, 50); eq(S.inv.essencia || 0, e0);
+    S.gems = 1000; ok(comprarMercado('r-essencia').ok); eq(S.gems, 850); eq(S.inv.essencia, e0 + 5);
+    const gg = S.gold; ok(comprarMercado('g-diaria').ok); eq(S.gold, gg + 3000); ok(!comprarMercado('g-diaria').ok, 'oferenda 2× no dia');
+    const gm = S.gems; ok(comprarMercado('g-semanal').ok); eq(S.gems, gm + 30); ok(!comprarMercado('g-semanal').ok);
+    save(); load(); eq(mercadoUsado(mercadoProduto('g-diaria')), 1, 'limite não persistiu'); ok(!mercadoDisp(mercadoProduto('g-semanal')).pode);
+    openScreen('mercado'); mkAbrir('recursos');
+    try { const g1 = S.gems; mkComprar('r-pergaminho'); eq(S.gems, g1, 'gastou diamante sem confirmar'); ok($('modal').classList.contains('on') && $('mbox').textContent.includes('Confirmar compra'));
+      $('mbox').querySelector('.btn.gold').click(); eq(S.gems, g1 - 90);
+    } finally { closeModal(); closeScreens(); mkSec = 'gratis'; }
+  });
+  test('Mercado v0.17: dinheiro real é SÓ simulação — nada cobrado nem creditado, fluxo identificado, recibo SIM e nenhum pagamento no front-end', () => {
+    fresh(); const foto = () => JSON.stringify({g:S.gold, d:S.gems, inv:S.inv, c:S.mercado.c}), antes = foto(), reais = MERCADO.produtos.filter(mercadoReal);
+    ok(reais.length >= 8, 'catálogo premium incompleto');
+    reais.forEach(p => { ok(!comprarMercado(p.id).ok, 'creditou de verdade: ' + p.id); const r = simularCompraMercado(p.id); ok(r.ok && /^SIM-\d{8}-\d{4}$/.test(r.recibo), 'recibo ' + p.id); });
+    eq(foto(), antes, 'a simulação mexeu em saldo, inventário ou limites'); eq(S.mercado.sim, reais.length);
+    ok(!simularCompraMercado('r-bau-eq').ok, 'simulou item de moeda do jogo');
+    openScreen('mercado'); mkAbrir('diamantes');
+    try { mkComprar('d-320'); let t = $('mbox').textContent; ok(/nada é cobrado/i.test(t) && /nada é creditado/i.test(t) && t.includes('R$ 24,90'), 'aviso de simulação ausente');
+      ok(!$('mbox').querySelector('input'), 'pediu dado de pagamento');
+      $('mbox').querySelector('.btn.gold').click(); t = $('mbox').textContent; ok(t.includes('Recibo simulado') && t.includes('Nada foi cobrado'), 'recibo');
+      eq(foto(), antes);
+    } finally { closeModal(); closeScreens(); mkSec = 'gratis'; }
+    ok(!/(api[_-]?key|secret|token|stripe|paypal|pagseguro|mercadopago)/i.test(comprarMercado.toString() + simularCompraMercado.toString() + mkSimularOk.toString() + mkSimular.toString()), 'integração de pagamento no front-end');
+  });
+  test('Mercado v0.17: moldura pintada comprada entra no perfil e no avatar; cosmético não muda poder; prévia não vende; compra única', () => {
+    fresh(); S.gems = 2000; const pw = poderEquipe();
+    ok(!liberados('moldura').includes('louro')); ok(escolherMoldura('louro') === false, 'usou moldura sem comprar');
+    ok(!comprarMercado('v-brasas').ok, 'vendeu prévia'); eq(S.gems, 2000);
+    ok(comprarMercado('v-louro').ok); eq(S.gems, 1520); ok(liberados('moldura').includes('louro'));
+    ok(!comprarMercado('v-louro').ok, 'comprou a mesma moldura 2×'); eq(S.gems, 1520);
+    ok(escolherMoldura('louro')); eq(molduraAtual(), 'louro');
+    renderHud(); ok($('avatar').querySelector('.av-frame.tipo-pintada .av-pint'), 'avatar sem a moldura pintada');
+    eq(poderEquipe(), pw, 'cosmético mudou o poder');
+    save(); load(); eq(molduraAtual(), 'louro', 'moldura não persistiu');
+    closeScreens();
+  });
   /* ---------- v0.16.1: ícones pintados das habilidades (§03/§07) ---------- */
   test('Ícones v0.16.1: arte própria para básico/ativa/passiva de cada classe e cada elemento; Especial = rosto do herói; formas distintas', () => {
     fresh();

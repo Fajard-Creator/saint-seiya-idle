@@ -4,13 +4,7 @@
   const r = document.querySelectorAll('.resources .res');
   [['gold', 0], ['gems', 1]].forEach(([k, i]) => { const ic = r[i] && r[i].querySelector('svg.ico'); const h = iconeItem(k, ''); if (ic && h.startsWith('<img')) ic.outerHTML = h.replace('class="mat-ic"', 'class="ico ico-pint"'); });
 })();
-const SHOP = CONFIG.mercado;
-function render_mercado(){
-  /* v0.11.1: a arte mostra o PRODUTO (não a moeda); a moeda fica junto do preço */
-  const moeda = cur => iconeItem(cur === 'gold' ? 'gold' : 'gems', cur === 'gold' ? '🪙' : '💎', 'preco-ic');
-  $('b-mercado').innerHTML = `<div class="note">Valores ilustrativos. Monetização (VIP, passe, pacotes) ainda em estudo.</div><div class="shop">${SHOP.map(([n,k,p,cur], i) => `<div class="inv"><div class="ic">${MATERIAIS[k] ? iconeMaterial(k).replace('mat-ic', 'inv-ic') : iconeItem(k, cur === 'gold' ? '🏺' : '💎', 'inv-ic')}</div><b>${n}</b><br><button class="btn ${cur === 'gold' ? 'gold' : ''}" onclick="buy(${i})">${moeda(cur)} ${fmt(p)}</button></div>`).join('')}</div>`;
-}
-function buy(i){ const [n,k,p,cur] = SHOP[i]; if (S[cur] < p){ toast('Recursos insuficientes'); return; } S[cur] -= p; const q = {pocao:5, minerio:20, essencia:5, pergaminho:3}[k] || 1; S.inv[k] += q; save(); renderHud(); toast('Comprado: ' + n); }
+/* v0.17: o Mercado da Ágora mudou para js/ui/mercado.js (regras em js/core/mercado.js, dados em js/config/mercado.js) */
 /* v0.15: eventos de verdade (js/core/eventos.js): estado, duração, progresso, marcos e "Ir ao local" */
 const ROT_ITEM_EVT = {kit_evento:['🎁', 'Kit do Festival'], bau_eq:['🎁', 'Baú de equipamentos'], bau_rec:['🧧', 'Baú raro']};
 const rwEvtTxt = rw => Object.keys(rw).map(k => `${iconeItem(k, (ROT_ITEM_EVT[k] || ['•'])[0])} ${rw[k]}× ${(ROT_ITEM_EVT[k] || ['', k])[1]}`).join(' · ');

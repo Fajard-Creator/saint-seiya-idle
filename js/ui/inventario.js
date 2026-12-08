@@ -29,7 +29,7 @@ const INV_ITENS = {
     fontes:[{t:'Pacote inicial'}]},
   kit_evento:{cat:'kits', r:'epico', ic:'🎁', n:'Kit do Festival Panatenaico', d:'Presente dos jogos da Acrópole.',
     uso:'Abra para receber 150 diamantes, 2 pergaminhos de XP e 1 amuleto Épico.', acao:['Abrir', "openChest('kit_evento')"],
-    fontes:[{evento:'panatenaico'}, {tela:'mercado'}]},
+    fontes:[{evento:'panatenaico'}]},
   pergaminho:{cat:'cons', r:'incomum', mat:true, acao:['Usar em um herói', "closeModal();openScreen('personagens')"]},
   bilhetePers:{cat:'cons', r:'raro', ic:'🎟', n:'Bilhete de personagem', d:'Bilhete selado do Oráculo.',
     uso:'Invoca personagens no Oráculo (banners de personagem).', acao:['Ir ao Oráculo', "closeModal();oraculoAba='invocar';openScreen('gacha')"],
@@ -38,7 +38,7 @@ const INV_ITENS = {
     uso:'Invoca cartas no Oráculo (banner Arcanos do Oráculo).', acao:['Ir ao Oráculo', "closeModal();oraculoAba='invocar';openScreen('gacha')"],
     fontes:[{ativ:'guardioes'}, {t:'Missões e eventos'}]},
   pocao:{cat:'cons', r:'comum', ic:'🧪', n:'Poção de vida', d:'Frasco de bálsamo curativo.',
-    uso:'Ainda sem uso no combate: reservada para um sistema futuro (pendente de definição).', fontes:[{ativ:'ruinas'}, {tela:'mercado'}]},
+    uso:'Ainda sem uso no combate: reservada para um sistema futuro (pendente de definição).', fontes:[{ativ:'ruinas'}]},
   elixir:{cat:'cons', r:'incomum', ic:'⚗️', n:'Elixir de energia', d:'Elixir azul que pulsa como cosmo.',
     uso:'Ainda sem uso no combate: reservado para um sistema futuro (pendente de definição).', fontes:[{t:'Pacote inicial'}]},
   minerio:{cat:'mat', r:'comum', mat:true}, essencia:{cat:'mat', r:'incomum', mat:true}, estelar:{cat:'mat', r:'incomum', mat:true}, selo:{cat:'mat', r:'incomum', mat:true},
@@ -108,10 +108,12 @@ function render_inventario_lista(){
   const L = listaInventario(invTab);
   el.innerHTML = L.map(tileItem).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
 }
+/* chances de raridade de CADA uma das 3 peças do Baú de equipamentos (o Mercado mostra as mesmas) */
+const PESOS_BAU_EQ = [25, 30, 25, 13, 6, 1];
 function openChest(k){
   if (!S.inv[k]) return; S.inv[k]--;
   let got = [];
-  if (k === 'bau_eq'){ for (let i = 0; i < 3; i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [25,30,25,13,6,1])); S.storage.push(it); got.push(`<b style="color:${RAR[it.r].hex}">${it.name}</b> (${RAR[it.r].n})`); if (['epico','lendario','primevo'].includes(it.r)) S.side.epicGot = 1; } }
+  if (k === 'bau_eq'){ for (let i = 0; i < 3; i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, PESOS_BAU_EQ)); S.storage.push(it); got.push(`<b style="color:${RAR[it.r].hex}">${it.name}</b> (${RAR[it.r].n})`); if (['epico','lendario','primevo'].includes(it.r)) S.side.epicGot = 1; } }
   else if (k === 'bau_rec'){ S.gold += 5000; S.gems += 50; S.inv.minerio += 15; got = ['5.000 dracmas', '50 diamantes', '15 minério de bronze']; }
   else { S.gems += 150; S.inv.pergaminho += 2; const it = newItem('amuleto', 'epico'); S.storage.push(it); S.side.epicGot = 1; got = ['150 diamantes', '2 pergaminhos de XP', `<b style="color:${RAR.epico.hex}">${it.name}</b>`]; }
   save(); modal(`<h3>Conteúdo</h3><p>${got.join('<br>')}</p><button class="btn gold" onclick="closeModal();render_inventario()">Ok</button>`); renderHud();

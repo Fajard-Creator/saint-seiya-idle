@@ -683,7 +683,7 @@ async function jogarProvacao(i){
 /* =========================================================
    MATERIAIS: onde obter + usos (pergaminho, essência, pedra de afiar, selo, baú)
    ========================================================= */
-const FONTES_EXTRAS = {minerio:['História e Treino AFK', 'Mercado'], pergaminho:['Mercado', 'Kits de eventos'], essencia:['Desafios da História', 'Mercado'], gold:['História', 'Treino AFK'], pocao:['Mercado'], bau_eq:['Mercado', 'Missões']};
+const FONTES_EXTRAS = {minerio:['História e Treino AFK', 'Mercado'], pergaminho:['Mercado', 'Kits de eventos'], essencia:['Desafios da História', 'Mercado'], gold:['História', 'Treino AFK'], afiar:['Mercado'], selo:['Mercado'], bau_eq:['Mercado', 'Missões']};
 function fontesMaterial(k){
   const ativ = Object.keys(ATIV.modos).filter(id => ATIV.modos[id].recursos.includes(k) || (k === 'cartas' && ATIV.modos[id].recursos.includes('cartas')));
   return {ativ, outras:FONTES_EXTRAS[k] || []};

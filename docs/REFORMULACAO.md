@@ -1,4 +1,4 @@
-# KLEOS — Reformulação v0.15–v0.16.1 (acompanhamento do Prompt Mestre de 07/12/2026)
+# KLEOS — Reformulação v0.15–v0.17 (acompanhamento do Prompt Mestre de 07/12/2026)
 
 Cada item do documento do criador tem um estado:
 - **implementado**: o código existe e roda;
@@ -9,7 +9,7 @@ Cada item do documento do criador tem um estado:
 
 Os valores de balanceamento, preços e recompensas continuam **provisórios**, aguardando aprovação.
 
-Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 136/136 testes (v0.16.1).
+Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 140/140 testes (v0.17).
 
 ## P0 — críticos
 
@@ -51,5 +51,5 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 136/136 t
 | Item | Estado | Notas |
 |---|---|---|
 | §16 Conquista territorial (protótipo) | testado | Novo modo **Conquista do Vale** em Desafios especiais (pedido do criador: "algo que lembre Dynasty Warriors", só como referência de gênero; mapa, nomes, arte e regras são originais). Uma arena e uma missão: Vale de Argos. Usa o combate de ação da Escadaria (até 3 heróis, combos, habilidade, especial, esquiva, troca e AUTO) num campo longo de ida e volta, com minimapa. Postos aliado (acampamento que cura), neutro (Santuário de Ares: captura por presença, +15% de ataque) e inimigos (Paliçada do Vau e Forja de Bronze: captura derrotando o comandante; Torre de Vigia: captura por presença enquanto os reforços tentam impedir). Soldados fracos e numerosos, comandantes de elite com nome, contra-ataque com tempo (o posto pode ser perdido e retomado), portão da fortaleza que só abre com os três postos inimigos tomados e o general (Polemarco das Sombras) com escolta e reforços. Estrelas: vencer · nenhum posto perdido · menos de 4 min. Pelotões inimigos no caminho entre os postos. Arte nova pintada (capa, campo, paliçada, fortaleza e chão). Testes: ciclo completo de captura, contra-ataque, portão, general e resultado; derrota por tempo; missão inteira no AUTO. Simulação de equilíbrio no AUTO só com combos (sem habilidades, cenário pessimista) com Hades, Zeus e Poseidon: nível 22 vence em ~2min50 com 125 abates e 2 quedas; nível 12 cai no general. A simulação também achou um erro antigo da Escadaria (troca automática de herói no meio de um golpe), já corrigido. **Para aprovação (provisório):** força (Templo 4), limite de 10 min, 3ª estrela abaixo de 4 min, 3 vitórias com recompensa por dia (tentativa gasta só na vitória), 1ª vitória 💎100, cada estrela nova 💎30, cada vitória 6.000+2.000×estrelas dracmas, XP e metais de armadura. Ranking: só o recorde local (abates e tempo); ranking online depende de servidor. |
-| §17 Mercado da Ágora | pendente | |
-| §18 Monetização sem pay-to-win | pendente | Só proposta e compra simulada claramente identificada; nada de pagamento real. |
+| §17 Mercado da Ágora | testado | v0.17: 5 seções bem separadas (Grátis · Recursos · Diamantes · Passe · Visual), abas em grade sem rolagem lateral. Cada produto mostra arte pintada (18 novas, Astra), conteúdo e quantidade, preço e moeda, disponibilidade (limite do dia/semana/mês/conta) e para que serve; tocar abre a ficha completa com chances do que é sorteado. Sem "de/por", sem cronômetro, sem escassez falsa; diamantes pedem confirmação. Grátis (oferenda diária e semanal) e Recursos funcionam de verdade, com limite que persiste no save. A Poção de vida saiu (ainda não tem uso). Preços e limites provisórios. |
+| §18 Monetização sem pay-to-win | testado (proposta) | Proposta completa em `docs/MONETIZACAO.md` (pacotes de diamantes, Passe da Glória com trilha grátis e premium, assinatura Bênção de Héstia, pacotes com limite, cosméticos, impacto da aceleração e requisitos de pagamento real). Dinheiro real só em COMPRA SIMULADA identificada: revisar → simular → recibo SIM; nada cobrado, nada creditado, nenhum dado de pagamento pedido, nenhuma integração no front-end (teste automático). As 3 molduras pintadas já se compram com diamantes do jogo e aparecem no avatar e no perfil (só aparência). Falta: aprovar valores; progresso do passe; prévias de cosméticos virarem produto. |

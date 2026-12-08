@@ -20,7 +20,6 @@ const CONFIG = {
   /* LEGADO (pré-v0.9): o Oráculo agora usa ECO (js/config/economia.js); mantido só para compatibilidade */
   gacha:{ pesos:{comum:0, incomum:38, raro:34, epico:19, lendario:8, mitico:1}, custo1:300, custo10:2700, fragmentosPorDuplicata:10, fragmentosParaHeroi:30 },
   missoes:{ diariaGemas:30, diariaXp:40, marcos:[{n:2, rw:{gold:3000}}, {n:3, rw:{gems:50}}, {n:5, rw:{bau:1, gems:100}}] },  /* [v0.6] marcos 2/3/5 são exemplos */
-  mercado:[['Baú de equipamentos','bau_eq',4000,'gold'],['Poção de vida ×5','pocao',1200,'gold'],['Minério de bronze ×20','minerio',2500,'gold'],['Essência elemental ×5','essencia',150,'gems'],['Pergaminho de XP ×3','pergaminho',90,'gems'],['Kit do Festival','kit_evento',300,'gems']],
   percurso:{ xpOutros:.3, xpBase:60, xpPorNivel:30 },  /* [v0.7] ativo recebe a XP principal; a fração dos demais ainda será definida */
   lobby:{ melhoriaACadaCapitulos:2 },                   /* [v0.7] pequenas melhorias a cada 2 capítulos (implementação na Etapa 7) */
   revive:{ comumVida:.5, superiorVida:1, limiteDiarioComum:50 },  /* [v0.7] 50% e 100% aprovados; limite 50/dia é hipótese de teste (Etapa 6) */

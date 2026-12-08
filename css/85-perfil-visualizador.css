@@ -82,3 +82,7 @@
   .v3d-esq{left:0}.v3d-dir{right:0;width:50%}
   .v3d-info{bottom:calc(30vh + 8px);font-size:var(--fs-xs)}
 }
+/* v0.17: molduras PINTADAS do Mercado — o anel pintado fica por cima (132% do tamanho) e o retrato encolhe até o miolo */
+.av-frame.tipo-pintada{background:none;box-shadow:none;padding:calc(54px * var(--pad,.08))}
+.av-frame.grande.tipo-pintada{padding:calc(112px * var(--pad,.08))}
+.av-pint{position:absolute;inset:-16%;width:132%;height:132%;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
