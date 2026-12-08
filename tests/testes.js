@@ -719,6 +719,42 @@
       ok(el.max >= co.max * 2.9 && el.atk > co.atk && el.alt > co.alt && el.el.classList.contains('elite'), 'subchefe igual a inimigo comum');
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
   });
+  /* ---------- v0.16.1: ícones pintados das habilidades (§03/§07) ---------- */
+  test('Ícones v0.16.1: arte própria para básico/ativa/passiva de cada classe e cada elemento; Especial = rosto do herói; formas distintas', () => {
+    fresh();
+    Object.keys(HAB_CLASSE).forEach(cl => ['basico', 'ativa', 'passiva'].forEach(t => ok(ASSETS_IMG['habs/' + t + '-' + cl], 'sem arte: ' + t + '-' + cl)));
+    Object.keys(HAB_ELEMENTO).forEach(el => ok(ASSETS_IMG['habs/el-' + el], 'sem arte do elemento ' + el));
+    ['especial', 'despertar', 'esquiva', 'hab-hades', 'hab-zeus', 'hab-poseidon'].forEach(n => ok(ASSETS_IMG['habs/' + n], 'sem arte: ' + n));
+    const srcs = Object.keys(ASSETS_IMG).filter(k => k.startsWith('habs/')).map(k => ASSETS_IMG[k]);
+    eq(new Set(srcs).size, srcs.length, 'ícones repetidos');
+    const c = C('kallias'), H = habilidadesDe('kallias'), por = id => habIcone(H.find(h => h.id === id), 'kallias', 26);
+    ok(por('basico').includes(ASSETS_IMG['habs/basico-' + c.cls]), 'básico sem a arte da classe');
+    ok(por('ativa').includes(ASSETS_IMG['habs/ativa-' + c.cls]) && por('passiva').includes(ASSETS_IMG['habs/passiva-' + c.cls]), 'ativa/passiva sem arte');
+    ok(por('elemento').includes(ASSETS_IMG['habs/el-' + c.el]) && por('despertar').includes(ASSETS_IMG['habs/despertar']), 'elemento/despertar sem arte');
+    ok(/hab-esp/.test(por('especial')) && por('especial').includes('sp2d-rosto r-' + c.art), 'Especial sem o rosto do herói');
+    ok(por('basico') !== por('ativa') && por('basico') !== por('especial'), 'básico, ativa e especial iguais');
+    const aba = htmlAbaHabilidades('kallias');
+    eq((aba.match(/class="hab-img"/g) || []).length, 5); eq((aba.match(/class="hab-esp"/g) || []).length, 1);
+    ok(!/<svg/.test(aba), 'ainda há traço SVG na aba');
+    ok([...document.styleSheets].some(ss => { try { return [...ss.cssRules].some(r => r.selectorText && r.selectorText.includes('.hab-passiva .hab-ic')); } catch (e) { return false; } }), 'passivas sem medalhão quadrado');
+  });
+  test('Ícones v0.16.1: botões da Escadaria com arte (Atacar/Habilidade/Especial/Esquiva) que acompanham o herói em campo', async () => {
+    fresh(); prepararEscadaria(S); S.plevel = 30; S.escadaria.equipe = ['hades', 'zeus']; escIniciar(1);
+    try {
+      ok(ESCJ, 'cena não abriu');
+      const ic = id => $(id).getAttribute('src'), chk = cid => {
+        const c = C(cid);
+        eq(ic('escIcAtk'), ASSETS_IMG['habs/basico-' + c.cls]); eq(ic('escIcHab'), ASSETS_IMG['habs/hab-' + cid]); eq(ic('escIcEsq'), ASSETS_IMG['habs/esquiva']);
+        ok($('escIcEsp').classList.contains('r-' + c.art), 'Especial sem o rosto de ' + cid);
+        ok([...document.querySelectorAll('#s-escadaria .esc-b')].every(b => b.classList.contains('ic') && b.textContent.trim()), 'botão sem arte ou sem texto');
+      };
+      chk('hades'); ESCJ.trocar(1); eq(ESCJ.estado().heroi, 'zeus'); chk('zeus');
+      eq($('escHabN').textContent, ESC_KITS.zeus.hab.n);
+    } finally { escFechar(true); closeScreens(); }
+    /* herói comum: a habilidade usa a arte da ativa da classe */
+    fresh(); prepararEscadaria(S); S.plevel = 30; S.escadaria.equipe = ['kallias']; escIniciar(1);
+    try { eq($('escIcHab').getAttribute('src'), ASSETS_IMG['habs/ativa-' + C('kallias').cls]); } finally { escFechar(true); closeScreens(); }
+  });
   /* ---------- v0.16: Conquista do Vale (§16) ---------- */
   test('Conquista v0.16: modo nos Desafios especiais, mapa com postos aliado/neutro/inimigo, regras e valores provisórios', () => {
     fresh(); S.plevel = 30; const A = ATIV.conquista, M = ATIV.modos.conquista;

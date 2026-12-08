@@ -287,3 +287,18 @@
 .cq-eqt{margin:6px 0 0;font-size:15px}.cq-eqt small{font-size:11px;color:var(--txt-dim);font-family:var(--sans,inherit)}
 .cq-eq{max-height:220px}
 @media (max-width:520px){.cq-fp{width:58px}.cq-fp small{font-size:8.5px}}
+/* v0.16.1 (PDF §03/§07): botões de combate com arte pintada; o nome continua embaixo, legível */
+.esc-bi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;z-index:0;-webkit-user-drag:none}
+img.esc-bi:not([src]){display:none}
+.esc-b.ic{align-items:end;padding-bottom:9%}
+.esc-b.ic::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle at 50% 40%,transparent 38%,rgba(0,0,0,.35) 70%),linear-gradient(transparent 48%,rgba(0,0,0,.78))}
+.esc-b > span,.esc-b.ic > span{position:relative;z-index:3}
+.esc-b .cd,.esc-b .en{z-index:2}
+.esc-b.ic.atk{font-size:14px;border-width:3px}
+.esc-b.ic.esp{border-color:var(--ec,#6a4a9a);box-shadow:0 0 10px color-mix(in srgb,var(--ec,#6a4a9a) 55%,transparent)}
+.esc-b.esp .esc-bi.sp2d-rosto{background-color:color-mix(in srgb,var(--ec,#6a4a9a) 35%,#0a0612)}
+.esc-b.ic.esq{font-size:9.5px}
+.esc-b.ic.hab span{font-size:10px}
+.esc-b.ic.hab span.longo{font-size:8.8px}
+.esc-b.ic.esp.cheio{border-color:#ffd84a}

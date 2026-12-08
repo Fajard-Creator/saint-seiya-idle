@@ -222,10 +222,10 @@ function escCriar(templo, equipe, modo){
     <div class="esc-chefe" id="escChefe" hidden><b id="escChefeN"></b><div class="esc-chefe-bar"><i id="escChefeHp"></i><s id="escChefeAtr"></s></div><div class="esc-post" id="escPost"><i id="escPostI"></i></div></div>
     <div class="esc-joy" id="escJoy"><i></i></div>
     <div class="esc-bts">
-      <button class="esc-b esq" data-b="esq" title="Esquiva (Espaço)">Esquiva</button>
-      <button class="esc-b hab" data-b="hab" title="Habilidade (K)"><span id="escHabN"></span><i class="cd" id="escHabCd"></i></button>
-      <button class="esc-b esp" data-b="esp" title="Especial (U)"><span>Especial</span><i class="en" id="escEspEn"></i></button>
-      <button class="esc-b atk" data-b="atk" title="Atacar (J)">Atacar</button>
+      <button class="esc-b esq" data-b="esq" title="Esquiva (Espaço)"><img class="esc-bi" id="escIcEsq" alt=""><span>Esquiva</span></button>
+      <button class="esc-b hab" data-b="hab" title="Habilidade (K)"><img class="esc-bi" id="escIcHab" alt=""><i class="cd" id="escHabCd"></i><span id="escHabN"></span></button>
+      <button class="esc-b esp" data-b="esp" title="Especial (U)"><div class="esc-bi" id="escIcEsp"></div><i class="en" id="escEspEn"></i><span>Especial</span></button>
+      <button class="esc-b atk" data-b="atk" title="Atacar (J)"><img class="esc-bi" id="escIcAtk" alt=""><span>Atacar</span></button>
     </div>
     <div class="esc-aviso" id="escAviso"></div>
     <div class="esc-siga" id="escSiga">SIGA ›</div>
@@ -819,6 +819,20 @@ function escCriar(templo, equipe, modo){
     $('escTime').innerHTML = herois.map((H, i) => `<button class="esc-ret ${i === ativo ? 'ativo' : ''} ${H.vivo ? '' : 'caiu'}" style="--ec:${H.kit.cor}" onclick="ESCJ&&ESCJ.trocar(${i})" title="${C(H.cid).n} (${i + 1})">
       <div class="esc-ret-f">${SP2D.rostoHTML(C(H.cid).art)}</div><div class="esc-ret-b"><b>${C(H.cid).n}</b><div class="hp"><i style="width:${H.hp / H.max * 100}%"></i></div><div class="en"><i style="width:${H.energia}%"></i></div></div></button>`).join('');
     const H = heroi(); $('escHabN').textContent = H.kit.hab.n; $('escHabN').classList.toggle('longo', H.kit.hab.n.length > 13);
+    escIcones(H);
+  }
+  /* v0.16.1 (PDF §03/§07): botões com arte pintada — Atacar = ataque básico da classe, Habilidade = a do herói
+     (os 3 deuses têm a sua), Especial = rosto do herói no halo do elemento, Esquiva = vulto. O texto continua. */
+  function escIcones(H){
+    const c = C(H.cid), arte = (id, nome) => { const im = $(id), src = typeof habArte === 'function' ? habArte(nome) : null;
+      if (src){ if (im.getAttribute('src') !== src) im.src = src; } else im.removeAttribute('src'); };
+    arte('escIcAtk', 'basico-' + c.cls); arte('escIcEsq', 'esquiva');
+    arte('escIcHab', ESC_KITS[H.cid] ? 'hab-' + H.cid : 'ativa-' + c.cls);
+    const esp = $('escIcEsp'), rosto = typeof habRosto === 'function' && habRosto(H.cid);
+    esp.className = 'esc-bi' + (rosto ? ' sp2d-rosto r-' + c.art : ''); esp.parentNode.style.setProperty('--ec', H.kit.cor);
+    if (!rosto){ const src = typeof habArte === 'function' && habArte('especial'); esp.style.backgroundImage = src ? `url(${src})` : ''; esp.style.backgroundSize = 'cover'; }
+    else esp.style.backgroundImage = esp.style.backgroundSize = '';
+    scr.querySelectorAll('.esc-b').forEach(b => b.classList.toggle('ic', !!(b.querySelector('img[src]') || b.querySelector('.sp2d-rosto') || (b.querySelector('div.esc-bi') || {style:{}}).style.backgroundImage)));
   }
   function hudProg(){
     if (modo){ modo.hud(ctx); return; }

@@ -45,6 +45,21 @@
 .hab-req{text-align:right;font-size:11px;color:var(--txt-dim);min-width:74px}.hab-req b{font-size:14px;color:#e8c77a}
 .hab-req .ok{color:#8fd8a0;font-weight:700;letter-spacing:.04em}
 .hab.off{opacity:.62}.hab.off .hab-ic{color:#5a5462;border-color:rgba(255,255,255,.12);box-shadow:none}
+/* v0.16.1 (PDF §03/§07): ícones PINTADOS. Ataque e ativa redondos; passivas (classe, elemento, Despertar) em
+   medalhão quadrado; o Especial é o rosto do herói num halo do elemento. Bloqueadas: cinza e escuras. */
+.hab-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}
+.hab-ic,.bh{overflow:hidden}
+.hab-ic:has(.hab-img,.hab-esp),.bh:has(.hab-img,.hab-esp){padding:0;background:#0b0810}
+.hab-passiva .hab-ic,.hab-elemento .hab-ic,.hab-despertar .hab-ic{border-radius:11px}
+.bh-passiva,.bh-elemento,.bh-despertar{border-radius:5px}
+.hab-esp{position:relative;display:block;border-radius:50%;overflow:hidden;flex:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--ec) 60%,#000) 0 40%,#05040a 72%)}
+.hab-esp .sp2d-rosto{position:absolute;inset:8%;width:84%;height:84%;border-radius:50%;background-color:transparent}
+.hab-esp::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ec),inset 0 0 8px color-mix(in srgb,var(--ec) 70%,transparent)}
+.hab-ic .hab-esp{width:100%!important;height:100%!important}
+.hab-especial .hab-ic{border-color:var(--ec);box-shadow:0 0 14px color-mix(in srgb,var(--ec) 55%,transparent)}
+.hab-ativa .hab-ic:has(.hab-img){box-shadow:inset 0 0 0 1px rgba(158,231,255,.5),0 0 10px rgba(158,231,255,.3)}
+.hab.off .hab-img,.hab.off .hab-esp{filter:grayscale(1) brightness(.55)}
 /* herói sem ilustração de especial: a figura pintada em close sobre a faixa do elemento */
 .ci-splash.ci-ret{background-image:var(--ci),linear-gradient(100deg,#05060c 8%,color-mix(in srgb,var(--ec,#c51f36) 38%,#05060c) 55%,#05060c 96%);
   background-size:auto 235%,cover;background-position:80% 7%,center;background-repeat:no-repeat;box-shadow:0 0 60px color-mix(in srgb,var(--ec,#c51f36) 45%,transparent)}

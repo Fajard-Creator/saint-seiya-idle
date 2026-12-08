@@ -74,6 +74,9 @@ foreach ($b in (Get-ChildItem (Join-Path $root 'assets\gerados\oraculo') -Filter
   $webp += @{ k = 'oraculo/' + ($b.BaseName -replace '-bruto$', ''); src = "assets\gerados\oraculo\$($b.Name)"; q = 0.7; w = 960 } }
 foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\icones') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
   $webp += @{ k = 'icones/' + $i.BaseName; src = "assets\gerados\icones\$($i.Name)"; q = 0.9; w = 128 } }   # 128: nitido no celular (tela 2x)
+# v0.16.1: icones pintados das habilidades (basico/ativa/passiva por classe, elementos, especial, esquiva...)
+foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\habs') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
+  $webp += @{ k = 'habs/' + $i.BaseName; src = "assets\gerados\habs\$($i.Name)"; q = 0.86; w = 96 } }   # 96: botao de 104 px no celular
 foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria') {
   $dir = Join-Path $root "assets\gerados\$pasta"; if (-not (Test-Path $dir)) { continue }
   Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {

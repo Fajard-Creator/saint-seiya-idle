@@ -1,4 +1,4 @@
-# KLEOS — Reformulação v0.15–v0.16 (acompanhamento do Prompt Mestre de 07/12/2026)
+# KLEOS — Reformulação v0.15–v0.16.1 (acompanhamento do Prompt Mestre de 07/12/2026)
 
 Cada item do documento do criador tem um estado:
 - **implementado**: o código existe e roda;
@@ -9,7 +9,7 @@ Cada item do documento do criador tem um estado:
 
 Os valores de balanceamento, preços e recompensas continuam **provisórios**, aguardando aprovação.
 
-Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 134/134 testes (v0.16).
+Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 136/136 testes (v0.16.1).
 
 ## P0 — críticos
 
@@ -24,7 +24,7 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 134/134 t
 | Item | Estado | Notas |
 |---|---|---|
 | §08 Central de Atividades | testado | Mapa vertical agrupado por finalidade: Cartas, Equipamentos, Armadura exclusiva, Evolução e Desafios especiais. Cada modo mostra descrição, recursos, tentativas, progresso, reinício e requisito de desbloqueio. Tocar abre o detalhe e "‹" volta ao mapa. Em tela larga, o mapa fica em coluna e o detalhe ao lado. Regras, limites e recompensas foram preservados. |
-| §03 Sistema visual | pendente | |
+| §03 Sistema visual | parcial | v0.16.1: 36 ícones PINTADOS de habilidade (`assets/gerados/habs/`, Astra, revisados um a um): ataque básico, ativa e passiva de cada uma das 6 classes, os 8 elementos, Despertar, Esquiva e as habilidades próprias de Hades, Zeus e Poseidon. Formas por tipo: ataque/ativa redondos, passivas em medalhão quadrado, Especial = rosto do herói num halo do elemento. Na aba Habilidades, nas cartas do combate e nos botões da Escadaria/Conquista (o texto continua embaixo). Falta: revisar o restante do sistema visual (tipografia, cores e componentes) tela a tela. |
 | §04 Inventário | testado | Coleção com abas (Todos, Baús, Fragmentos, Cartas, Kits, Consumíveis, Materiais), busca sem acento, ordenação (raridade, quantidade, nome), ícone pintado para cada item e ficha com uso, ação e "Onde conseguir" (atalho direto para o modo, com o motivo do bloqueio). Poção e elixir dizem com honestidade que ainda não têm uso no combate. Nada duplicado: os fragmentos aparecem uma vez só. |
 | §05 Cartas (arte por carta, 6 raridades, Lendária animada, Primeva) | testado | 18 ilustrações pintadas, uma por nome (a Lira de Orfeu é uma lira). Moldura própria para cada uma das 6 raridades. A Lendária respira, tem brilho que varre e partículas. A Primeva tem moldura giratória iridescente, acima da Lendária. Os 5 espaços foram mantidos. Configuração → Desempenho → "Efeitos visuais: Reduzidos" desliga as animações (também respeita o "reduzir movimento" do sistema). |
 | §06 Tela do personagem e armadura exclusiva de todos | testado | Os 19 heróis têm armadura exclusiva com nome, descrição e cor próprios, as mesmas 6 peças e os mesmos materiais universais. A aba mostra o retrato aprovado no centro com as 6 peças em volta, que acendem na cor da armadura quando forjadas, e uma prévia quando ainda está bloqueada. Ícones pintados novos para ombreiras, manoplas e cinturão. Abas em dois grupos, "o que veste" (Equipamentos, Cartas, Armadura) e "o que é" (Habilidades, Estrelas, Biografia), presas no topo ao rolar no celular. Nova aba Biografia: origem, em batalha, vínculos e a armadura, em PT e EN (textos provisórios). O nome da armadura do Hades foi unificado como "Regalia do Eclipse Eterno", igual ao do modelo 3D. |
@@ -37,7 +37,7 @@ Base: v0.14 enviada ao GitHub (commit 63bbc2f), 122/122 testes. Agora: 134/134 t
 | §10 Modo História em mapa | testado | Cada capítulo é um lugar com mapa pintado próprio (Planícies de Micenas, Cidade Alta, Margens do Estige; do 4º em diante os lugares se repetem com inimigos mais fortes, como antes). O mapa tem três regiões com nome, caminho que acende conforme o avanço, marcadores diferentes para fases bloqueadas, disponível (com o líder da equipe em cima) e conquistadas (com as estrelas), e chefes com retrato. Cada região termina num chefe próprio, com um marco narrativo: Ciclope, Górgona, Minotauro, Quimera e Hidra. Eles lutam com a mesma força do Ciclope de antes, então a dificuldade não mudou. Tocar numa fase abre a ficha: inimigos e chefe, dificuldade estimada pelo poder da equipe, objetivos (as mesmas três estrelas), recompensas (as mesmas) e o botão Batalhar/Repetir. No celular em pé a ficha fica presa embaixo; deitado, ao lado do mapa. Animação de entrada, fases surgindo em sequência e destaque da fase recém-conquistada. 30 fases por capítulo, chefe nas 10/20/30 e critérios das estrelas preservados. |
 | §09 Escadaria: andares variados | testado | Cada um dos 12 templos tem um guardião próprio (nome, espécie e golpes-assinatura): esmagar, olhar petrificante (deixa lento), investida em linha, brasas em três pontos e mordidas em sequência; os de cima combinam dois ou três golpes. A força continua a da região, como antes. A última onda traz um subchefe de elite (maior, com aura). Os inimigos andam com passada animada na malha 2D (serpentes e harpias ondulam em vez de andar). |
 | §15 Eventos com "Ir ao local" | testado | Três eventos reais: Festival Panatenaico (pontos na História e na Central), Destaque do Oráculo (segue o banner sazonal) e Forja do Tártaro (Ruínas; bloqueado até liberar as Ruínas, com o motivo e como liberar). Cada um tem estado, duração (edição de 14 dias, a mesma dos banners), progresso, marcos com resgate único e "Ir ao local", que leva direto ao conteúdo. O que foi alcançado e não resgatado numa edição vai para o Correio. Pontos e recompensas são provisórios. |
-| §07 Animações e proporções | parcial | Feito: passada (pernas) e ondulação na malha 2D para heróis e monstros em movimento. Falta: animação própria por herói e ícones de ataque. |
+| §07 Animações e proporções | parcial | Feito: passada (pernas) e ondulação na malha 2D para heróis e monstros em movimento. v0.16.1: ícones de ataque básico, especial e habilidades diferenciados (ver §03), testado. Falta: animação própria por herói. |
 
 ## P3
 

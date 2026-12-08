@@ -101,8 +101,25 @@ const HAB_GLIFO = {
   despertar:'M12 2l2.4 6.6L21 9l-5.2 4.3L17.5 20 12 16.3 6.5 20l1.7-6.7L3 9l6.6-.4z',
   ativa:'M13 2L4 14h7l-1 8 9-12h-7z',
 };
+/* v0.16.1 (PDF §03/§07): ícones PINTADOS. Ataque básico, ativa e passiva têm arte por classe; a passiva do
+   elemento, pelo elemento; o Especial mostra o rosto do herói num halo do elemento (é o golpe dele).
+   Formas diferentes por tipo: ataque/ativa redondos, passivas em medalhão quadrado. Sem arte → traço SVG. */
+const habArte = nome => typeof ASSETS_IMG === 'object' && ASSETS_IMG['habs/' + nome] || null;
+function habArteDe(h, c){
+  return h.id === 'basico' ? 'basico-' + c.cls : h.id === 'ativa' ? 'ativa-' + c.cls : h.id === 'passiva' ? 'passiva-' + c.cls
+    : h.id === 'elemento' ? 'el-' + c.el : h.id === 'despertar' ? 'despertar' : 'especial';
+}
+/* rosto pintado do herói (para o Especial); null se ele não tem arte com rosto marcado */
+function habRosto(cid){
+  const c = C(cid), k = c && c.art;
+  return k && typeof SPRITES_2D === 'object' && SPRITES_2D[k] && SPRITES_2D[k].rosto && typeof sprite2dDisponivel === 'function' && sprite2dDisponivel(k) ? SP2D.rostoHTML(k) : null;
+}
 function habIcone(h, cid, tam = 22){
-  const c = C(cid), g = h.id === 'elemento' ? null : h.id === 'despertar' ? HAB_GLIFO.despertar : h.id === 'ativa' ? HAB_GLIFO.ativa : HAB_GLIFO[c.cls];
+  const c = C(cid);
+  if (h.id === 'especial'){ const r = habRosto(cid); if (r) return `<span class="hab-esp" style="--ec:${ELEM[c.el].c};width:${tam}px;height:${tam}px">${r}</span>`; }
+  const src = habArte(habArteDe(h, c));
+  if (src) return `<img class="hab-img" src="${src}" alt="" width="${tam}" height="${tam}" draggable="false">`;
+  const g = h.id === 'elemento' ? null : h.id === 'despertar' ? HAB_GLIFO.despertar : h.id === 'ativa' ? HAB_GLIFO.ativa : HAB_GLIFO[c.cls];
   if (!g && typeof emblemIcon === 'function') return emblemIcon(c.el, tam);
   return `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${g}"/></svg>`;
 }
