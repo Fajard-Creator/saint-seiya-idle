@@ -926,3 +926,22 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - jogáveis na Ascensão 3D (precisa de modelo 3D: Tripo grátis com a chave do usuário, ou Hunyuan3D/TripoSG local);
   - retratos vivos (Wan 2.2 local).
 - **Teste novo:** "Heróis v0.19" confere arte nas 5 poses, rosto, armadura, som, biografia, fora dos banners e prévia na Escadaria (148/148).
+
+## 30. v0.19.1: modos de lado com mais capricho (Escadaria 2D e Conquista)
+
+- **Chão em perspectiva:**
+  - **Antes:** uma faixa chapada de pedra vista de cima, espelhada a cada ladrilho (a costura em "borboleta" aparecia).
+  - **Agora:** a textura fica num plano inclinado em 3D (CSS `perspective` + `rotateX`, `ESC_CHAO_P`). As pedras encolhem rumo ao horizonte na mesma proporção em que os personagens encolhem ao fundo (`escDe`), e a linha do meio da faixa dos pés anda exatamente com a câmera.
+  - **Plano mais largo que a tela:** o fundo do plano encolhe, então ele precisa sobrar dos lados para não mostrar o cenário nos cantos.
+  - **Textura sem costura:** as texturas `chao` e `chao2` foram emendadas nos dois sentidos (degradê das bordas) e são repetidas sem espelho. As originais ficaram em `assets/gerados/escadaria/originais/`.
+- **Luz de cena nos personagens pintados** (`SP2D.montar(cv, chave, {luz})`, `ESC_LUZ`):
+  - **O que faz:** o shader dos sprites 2D ganhou um contorno claro no lado de onde vem a luz (testa o alfa do vizinho na direção da luz), um banho leve da cor da luz no alto do corpo e um tom ambiente.
+  - **Cor por cenário:**
+    - entardecer dourado;
+    - dia claro;
+    - luz divina nos portões do Olimpo;
+    - pôr do sol na Conquista do Vale.
+  - **Sem luz definida** (batalha normal), o sprite sai igual ao de antes.
+- **Primeiro plano:** a silhueta escura do cipreste também some quando há inimigo na tela (antes passava por cima da luta na Conquista).
+- **Só aparência:** posições, alcance e colisões não mudam; os números são provisórios.
+- **Teste novo:** "Modos de lado v0.19" confere o plano em perspectiva nas 3 regiões, a falta de espelho, a largura do plano, a luz certa em cada região e na Conquista, e que o shader muda mesmo os pixels (149/149).
