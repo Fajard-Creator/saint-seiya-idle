@@ -162,7 +162,7 @@ function htmlInvFragmentos(semItens){
 }
 const listaFrag = r => r.map(x => `${x.n} fragmentos de <b>${C(x.cid).n}</b>`).join('<br>');
 function abrirFragUI(){ const r = abrirFragAleatorio(); if (r) modal(`<h3>Fragmentos</h3><p>${listaFrag(r)}</p><button class="btn gold" onclick="closeModal();render_inventario()">Ok</button>`); }
-function abrirBauFragUI(){ const r = abrirBauFragmentos(); if (r) modal(`<h3>Baú de fragmentos</h3><p>${listaFrag(r)}</p><button class="btn gold" onclick="closeModal();render_inventario()">Ok</button>`); }
+function abrirBauFragUI(){ abrirBauUI('bauFrag'); }   /* v0.23.1: mesmo caminho do inventário (com Abrir todos) */
 function seletorUI(){ modal(`<h3>Seletor de fragmentos</h3><div class="loja-esc">${personagensElegiveisLoja().map(c => `<button class="loja-op" onclick="const r=usarSeletorFragmentos('${c}');closeModal();if(r)toast('+${ECO.fragmentos.seletorQtd} fragmentos de ${C(c).n}');render_inventario()"><div class="or-port sm">${heroSVG(C(c), {head:true})}</div><b>${C(c).n}</b>${rbadge(C(c).r)}</button>`).join('')}</div><button class="btn" onclick="closeModal()">Cancelar</button>`); }
 
 /* ----- Provação de Equipe ----- */

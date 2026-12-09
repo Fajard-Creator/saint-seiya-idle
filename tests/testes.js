@@ -191,6 +191,23 @@
       const outra = FORMATIONS.find(fm => fm.id !== S.formation); B.querySelector(`.forms .fcard[onclick*="'${outra.id}'"]`).click();
       eq(S.formation, outra.id, 'não trocou a formação'); ok(B.querySelector('.form-atual') && !B.querySelector('.forms'), 'a lista não fechou');
     } finally { formAberta = false; closeScreens(); fresh(); } });
+  test('Baús v0.23.1: "Abrir todos" de um tipo ou de todos os baús, com um resumo somado (conteúdo igual ao de antes)', () => {
+    fresh(); try {
+      S.inv.bau_eq = 4; S.inv.bau_rec = 3; S.inv.bauMat = 2; S.inv.bauFrag = 0; const n0 = S.storage.length, g0 = S.gold, d0 = S.gems, m0 = S.inv.minerio;
+      abrirBauUI('bau_eq', true); eq(S.inv.bau_eq, 0, 'sobrou baú de equipamentos'); eq(S.storage.length, n0 + 12, 'peças'); ok($('mbox').textContent.includes('12 peças'), 'sem a contagem das peças'); closeModal();
+      abrirBauUI('bau_rec'); eq(S.inv.bau_rec, 2, 'abrir um abriu mais de um');
+      ok([...$('mbox').querySelectorAll('button')].some(b => b.textContent.includes('Abrir todos (2)')), 'sem "Abrir todos" no resultado'); closeModal();
+      abrirBauUI('*', true); eq(S.inv.bau_rec + S.inv.bauMat, 0, 'sobrou baú'); eq(S.gold, g0 + 3 * 5000, 'dracmas'); eq(S.gems - d0, 3 * 50, 'diamantes'); ok(S.inv.minerio >= m0 + 45, 'minério');
+      ok($('mbox').textContent.includes('baús abertos'), 'sem o resumo'); closeModal();
+      /* a ficha do baú oferece "Abrir todos" com 2+ */
+      if (personagensElegiveisLoja().length){ S.inv.bauFrag = 1; S.inv.bauMat = 1; abrirBauUI('*', true); ok($('mbox').textContent.includes('2 baús abertos'), 'o baú de fragmentos ficou fora da conta'); closeModal(); }
+      S.inv.bauMat = 3; fichaItem('bauMat'); ok([...$('mbox').querySelectorAll('button')].some(b => b.textContent.includes('Abrir todos (3)')), 'ficha sem "Abrir todos"');
+    } finally { closeModal(); fresh(); } });
+  test('Som v0.23.1: subir de nível não toca mais o gongo alto ("nivel")', () => {
+    fresh(); const orig = SOM.tocar, tocados = [];
+    try { SOM.tocar = (n, o) => { tocados.push(n); }; S.pxp = 0; gainXp(S.plevel * 70 + 5);
+      ok(!tocados.includes('nivel'), 'ainda toca o gongo de nível'); }
+    finally { SOM.tocar = orig; fresh(); } });
   test('Oráculo épico v0.22: banner com partículas, runas e faixa; o presságio sobe só até a maior raridade; sons da cena gravados', async () => {
     await SOM.efeitos.carregar(['heroi:hades']);
     ORV_SONS.forEach(k => ok(typeof SONS_GRAV === 'object' && SONS_GRAV[k] && SONS_GRAV[k].length >= 2, 'falta o som ' + k));

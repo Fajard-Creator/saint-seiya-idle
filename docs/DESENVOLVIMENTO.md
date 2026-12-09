@@ -1369,3 +1369,21 @@ No celular em pé, as 5 formações ocupavam meia tela e empurravam o time para 
 **barra compacta** (desenho das linhas, nome, tipo, bônus e o botão **Trocar ▾**); a lista das 5 só abre ao tocar e fecha
 sozinha ao escolher (ou em **Fechar ▴**). O time inteiro e o começo de "Seus heróis" ficam visíveis sem rolar.
 Código: ``formAberta``/``fcInfo`` em ``js/ui/equipe.js``; estilo no fim de ``css/99h-respiro.css``. Teste: "Equipe v0.23.1".
+
+## 47. Baús: "Abrir todos" (v0.23.1, pedido do usuário)
+
+- A abertura virou lógica + tela: ``abrirUmBau(k, T)`` tira um baú do inventário e **soma** o conteúdo; ``abrirBaus(ks, todos)``
+  abre um, todos de um tipo, ou todos os baús; ``abrirBauUI`` mostra **um resumo** (dracmas/diamantes/materiais somados, peças
+  contadas por raridade com as melhores pelo nome, fragmentos por herói). O conteúdo de cada baú é o mesmo de antes.
+- Onde aparece: na **ficha** do baú (com 2+), no **resultado** de abrir um ("Abrir todos (N)" / "Abrir o último") e no topo do
+  inventário (abas Todos e Baús): **"Abrir todos os baús"** (equipamentos, recompensas, materiais e fragmentos; o kit de evento fica de fora).
+- Código: ``js/ui/inventario.js`` (``sorteioBauMat`` em ``js/core/atividades.js``). Teste: "Baús v0.23.1".
+
+## 48. Som: fim do "gongo" alto nos menus (v0.23.1, pedido do usuário)
+
+O usuário ouvia "às vezes" um som grave de gongo, mais alto que os outros, nos menus. Medição na saída do jogo (pico | média, dBFS):
+sons de menu entre -30 e -67 dB (clique -48,8; abrir -39,8; diamante -35,4; confirmar -29,7), mas **nivel -13,7** e **raro -13,0**.
+
+- **nivel** (subida de nível da conta: tambor + acorde de metais) foi **retirado**; a subida de nível fica com o sino suave do diamante.
+- **Baú das Ruínas** tocava **raro**; agora toca **confirmar** (sino suave, no nível dos menus).
+- O "raro" continua só onde é clímax (invocação sem a cena). Roteiro de medição: ``scratchpad\medir-sons.ps1`` (analisador na saída do áudio).

@@ -705,12 +705,16 @@ function usarSeloArcano(uid){
   if (k.lvl >= tetoNivelCarta(k)) return erro('Nível máximo da carta');
   S.inv.selo--; k.lvl++; save(); return {ok:true};
 }
+/* os sorteios de UM baú de materiais (sem aplicar): usado ao abrir um e ao abrir todos (v0.23.1) */
+function sorteioBauMat(){
+  const B = BAU_MATERIAIS, m = {};
+  for (let i = 0; i < B.sorteios; i++){ const t = B.tabela[pickRarity(B.tabela.map((_, j) => j), B.tabela.map(x => x[2]))]; m[t[0]] = (m[t[0]] || 0) + t[1]; }
+  return m;
+}
 function abrirBauMateriais(){
   if (!(S.inv.bauMat > 0)) return erro('Sem baús');
   S.inv.bauMat--;
-  const B = BAU_MATERIAIS, rw = {mats:{}};
-  for (let i = 0; i < B.sorteios; i++){ const t = B.tabela[pickRarity(B.tabela.map((_, j) => j), B.tabela.map(x => x[2]))]; rw.mats[t[0]] = (rw.mats[t[0]] || 0) + t[1]; }
-  const out = darRecompensas(rw, 'Baú de materiais'); save(); return {ok:true, rw:out};
+  const out = darRecompensas({mats:sorteioBauMat()}, 'Baú de materiais'); save(); return {ok:true, rw:out};
 }
 /* custo genérico em materiais/dracmas */
 const custoOk = c => Object.keys(c).every(k => (k === 'gold' ? S.gold : (S.inv[k] || 0)) >= c[k]);

@@ -352,7 +352,7 @@ function escolherMissaoUI(mi){
 }
 function explorarRuinaUI(ri){
   const r = ruinasDoCiclo()[ri], k = proxNoRuina(r);
-  if (ATIV.ruinas.nos[k] === 'bau'){ const x = MODOS.ruinas.abrirBau({r:ri, no:k}); if (x.ok){ save(); som('raro'); } mostrarRw('Baú da ruína', x); return; }
+  if (ATIV.ruinas.nos[k] === 'bau'){ const x = MODOS.ruinas.abrirBau({r:ri, no:k}); if (x.ok){ save(); som('confirmar'); }   /* v0.23.1: sino suave (o 'raro' era um gongo alto demais para menu) */ mostrarRw('Baú da ruína', x); return; }
   iniciarLutaAtiv('ruinas', {r:ri, no:k});
 }
 function iniciarFendaUI(d){ const r = iniciarFenda(d); if (!r.ok){ toast(r.msg); return; } save(); som('magia'); render_atividades(); }

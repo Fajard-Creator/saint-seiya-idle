@@ -148,3 +148,11 @@
 .fa-trocar i,.fs-topo .btn i{font-style:normal;font-size:11px}
 .fs-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
 .fs-topo b{font-size:15px;color:var(--gold-2)}
+
+/* v0.23.1: "Abrir todos os baús" e o resumo somado */
+.bau-todos{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:8px 10px;border-radius:12px;
+  border:1px solid rgba(230,184,79,.35);background:linear-gradient(90deg,rgba(230,184,79,.12),rgba(0,0,0,.2))}
+.bau-todos span{font-size:13px}
+.bau-cont{font-size:13px;margin:6px 0}
+.bau-tipos{display:block;margin:-4px 0 8px;opacity:.8;font-size:12px}
+.bau-pecas span small{font-size:11px;opacity:.75;margin-left:3px}

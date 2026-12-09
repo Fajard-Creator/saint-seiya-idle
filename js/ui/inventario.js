@@ -17,12 +17,12 @@ const INV_ITENS = {
   bau_rec:{cat:'baus', r:'epico', ic:'🧧', n:'Baú de recompensas', d:'Cofre lacrado com moedas, diamantes e minério.',
     uso:'Abra para receber 5.000 dracmas, 50 diamantes e 15 minérios de bronze.', acao:['Abrir', "openChest('bau_rec')"],
     fontes:[{ativ:'titas'}, {ativ:'guardioes'}, {evento:'tartaro'}, {t:'Missões principais'}]},
-  bauMat:{cat:'baus', r:'raro', mat:true, acao:['Abrir', "const r=abrirBauMateriais();mostrarRw('Baú de materiais',r,'render_inventario();')"]},
+  bauMat:{cat:'baus', r:'raro', mat:true, acao:['Abrir', "abrirBauUI('bauMat')"]},
   fragAleat:{cat:'frag', r:'incomum', ic:'🧩', n:'Fragmento aleatório', d:'Lasca de um selo de invocação.',
     uso:() => `Rende ${ECO.fragmentos.aleatorioQtd} fragmentos de um personagem elegível (sorteado).`, acao:['Usar', 'abrirFragUI()'],
     fontes:[{ativ:'fendas'}, {ativ:'titas'}, {tela:'loja'}]},
   bauFrag:{cat:'frag', r:'raro', ic:'🧩', n:'Baú de fragmentos', d:'Baú com vários fragmentos de personagens.',
-    uso:() => `${ECO.fragmentos.bauQtd[0]} sorteios de ${ECO.fragmentos.bauQtd[1]} fragmentos de personagens elegíveis.`, acao:['Abrir', 'abrirBauFragUI()'],
+    uso:() => `${ECO.fragmentos.bauQtd[0]} sorteios de ${ECO.fragmentos.bauQtd[1]} fragmentos de personagens elegíveis.`, acao:['Abrir', "abrirBauUI('bauFrag')"],
     fontes:[{tela:'loja'}]},
   seletorFrag:{cat:'frag', r:'epico', ic:'🧩', n:'Seletor de fragmentos', d:'Selo que se molda ao herói escolhido.',
     uso:() => `${ECO.fragmentos.seletorQtd} fragmentos do personagem que você escolher (entre os elegíveis).`, acao:['Usar', 'seletorUI()'],
@@ -70,7 +70,7 @@ function fichaItem(k){
   const x = infoItem(k);
   modal(`<div class="ond inv2-ficha r-${x.r}"><div class="ond-ic inv2-ficha-ic" style="--rc:${RAR[x.r].hex}">${x.ic}</div><div><h3>${x.n}</h3>${rbadge(x.r)}<small>Você tem <b>${fmt(x.qtd)}</b></small></div></div>
     ${x.d ? `<p class="inv2-desc">${x.d}</p>` : ''}<p><b>Uso:</b> ${x.uso}</p>
-    ${x.acao ? `<div class="row" style="margin:6px 0 10px"><button class="btn gold" ${x.qtd > 0 || /Ir/.test(x.acao[0]) ? '' : 'disabled'} onclick="${x.acao[1].replace(/"/g, '&quot;')}">${x.acao[0]}</button></div>` : ''}
+    ${x.acao ? `<div class="row" style="margin:6px 0 10px"><button class="btn gold" ${x.qtd > 0 || /Ir/.test(x.acao[0]) ? '' : 'disabled'} onclick="${x.acao[1].replace(/"/g, '&quot;')}">${x.acao[0]}</button>${BAU_NOMES[k] && x.qtd > 1 ? `<button class="btn" onclick="abrirBauUI('${k}', true)">Abrir todos (${fmt(x.qtd)})</button>` : ''}</div>` : ''}
     <b class="serif">Onde conseguir</b><ul class="fontes-d">${x.fontes.map(fonteHTML).join('') || '<li><b>Sem fonte no momento</b><span></span></li>'}</ul>
     <button class="btn" onclick="closeModal()">Fechar</button>`);
 }
@@ -99,7 +99,10 @@ function render_inventario(){
   if (invTab === 'cartas') corpo = htmlInvCartas();
   else if (invTab === 'frag') corpo = `<div class="inv2-grade">${listaInventario('frag').map(tileItem).join('')}</div>` + htmlInvFragmentos(true);
   else corpo = `<div class="inv2-grade" id="invLista"></div>`;
-  B.innerHTML = cats + ferr + corpo + `<div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, na tela de cada personagem.</div>
+  /* v0.23.1: com 2+ baús, um atalho para abrir todos de uma vez (resumo único) */
+  const nb = ['todos', 'baus'].includes(invTab) ? totalBaus() : 0;
+  const todosBaus = nb > 1 ? `<div class="bau-todos"><span>🧰 Você tem <b>${fmt(nb)} baús</b></span><button class="btn gold" onclick="abrirBauUI('*', true)">Abrir todos os baús</button></div>` : '';
+  B.innerHTML = cats + ferr + todosBaus + corpo + `<div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, na tela de cada personagem.</div>
    <button class="btn" onclick="detailReturn='inventario';openDetail(S.team.find(Boolean))">Ir ao armazenamento (${S.storage.filter(i => !equippedBy(i.id)).length} peças)</button>`;
   if ($('invLista')) render_inventario_lista();
 }
@@ -110,11 +113,51 @@ function render_inventario_lista(){
 }
 /* chances de raridade de CADA uma das 3 peças do Baú de equipamentos (o Mercado mostra as mesmas) */
 const PESOS_BAU_EQ = [25, 30, 25, 13, 6, 1];
-function openChest(k){
-  if (!S.inv[k]) return; S.inv[k]--;
-  let got = [];
-  if (k === 'bau_eq'){ for (let i = 0; i < 3; i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, PESOS_BAU_EQ)); S.storage.push(it); got.push(`<b style="color:${RAR[it.r].hex}">${it.name}</b> (${RAR[it.r].n})`); if (['epico','lendario','primevo'].includes(it.r)) S.side.epicGot = 1; } }
-  else if (k === 'bau_rec'){ S.gold += 5000; S.gems += 50; S.inv.minerio += 15; got = ['5.000 dracmas', '50 diamantes', '15 minério de bronze']; }
-  else { S.gems += 150; S.inv.pergaminho += 2; const it = newItem('amuleto', 'epico'); S.storage.push(it); S.side.epicGot = 1; got = ['150 diamantes', '2 pergaminhos de XP', `<b style="color:${RAR.epico.hex}">${it.name}</b>`]; }
-  save(); modal(`<h3>Conteúdo</h3><p>${got.join('<br>')}</p><button class="btn gold" onclick="closeModal();render_inventario()">Ok</button>`); renderHud();
+/* =========================================================
+   v0.23.1: "Abrir todos". Abrir um baú virou lógica (abrirUmBau: tira do inventário e SOMA o conteúdo em T) + tela
+   (abrirBauUI), para abrir um, todos de um tipo, ou todos os baús de uma vez com UM resumo somado.
+   O conteúdo de cada baú é o mesmo de antes (nada de valor mudou).
+   ========================================================= */
+const BAU_NOMES = {bau_eq:'Baú de equipamentos', bau_rec:'Baú de recompensas', bauMat:'Baú de materiais', bauFrag:'Baú de fragmentos', kit_evento:'Kit do Festival'};
+const BAUS_TODOS = ['bau_eq', 'bau_rec', 'bauMat', 'bauFrag'];   /* "Abrir todos os baús" (o kit de evento fica de fora: é presente) */
+const RAR_ALTA = ['epico', 'lendario', 'primevo'];
+function abrirUmBau(k, T){
+  if (!(S.inv[k] > 0)) return false;
+  if (k === 'bauFrag'){ const r = abrirBauFragmentos(); if (!r) return false; r.forEach(x => { T.frag[x.cid] = (T.frag[x.cid] || 0) + x.n; }); T.n++; T.tipos[k] = (T.tipos[k] || 0) + 1; return true; }
+  S.inv[k]--;
+  if (k === 'bauMat') T.rw = somarRw(T.rw, {mats:sorteioBauMat()});
+  else if (k === 'bau_eq'){ for (let i = 0; i < 3; i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, PESOS_BAU_EQ)); S.storage.push(it); T.itens.push(it); if (RAR_ALTA.includes(it.r)) S.side.epicGot = 1; } }
+  else if (k === 'bau_rec') T.rw = somarRw(T.rw, {gold:5000, gems:50, mats:{minerio:15}});
+  else { T.rw = somarRw(T.rw, {gems:150, mats:{pergaminho:2}}); const it = newItem('amuleto', 'epico'); S.storage.push(it); S.side.epicGot = 1; T.itens.push(it); }
+  T.n++; T.tipos[k] = (T.tipos[k] || 0) + 1; return true;
 }
+/* abre 1 (ou todos, se todos) dos tipos em ks; devolve o resumo ou null se nada abriu */
+function abrirBaus(ks, todos){
+  const T = {n:0, rw:{}, itens:[], frag:{}, tipos:{}};
+  for (const k of ks){ let i = 0; while (i < (todos ? 999 : 1) && abrirUmBau(k, T)) i++; if (!todos && T.n) break; }
+  if (!T.n) return null;
+  T.linhas = darRecompensas(T.rw, T.n > 1 ? 'Baús' : BAU_NOMES[ks[0]]); save(); return T;
+}
+const totalBaus = () => BAUS_TODOS.reduce((a, k) => a + (S.inv[k] || 0), 0);
+function abrirBauUI(k, todos){
+  const ks = k === '*' ? BAUS_TODOS : [k], T = abrirBaus(ks, todos);
+  if (!T){ toast(k === 'bauFrag' ? 'Nenhum personagem elegível para fragmentos.' : 'Sem baús.'); return; }
+  som(T.itens.some(it => RAR_ALTA.includes(it.r)) ? 'confirmar' : 'moeda'); renderHud();
+  const ordR = r => EQ_RAR.indexOf(r), porR = {};
+  T.itens.forEach(it => { porR[it.r] = (porR[it.r] || 0) + 1; });
+  /* peças: até 6 aparecem uma a uma; mais que isso, a contagem por raridade e só as melhores pelo nome */
+  const peca = it => `<span><b style="color:${RAR[it.r].hex}">${it.name}</b> <small>${RAR[it.r].n}</small></span>`;
+  const melhores = T.itens.filter(it => RAR_ALTA.includes(it.r)).sort((a, b) => ordR(b.r) - ordR(a.r)).slice(0, 8);
+  const pecas = !T.itens.length ? '' : T.itens.length <= 6 ? `<div class="rw bau-pecas">${T.itens.map(peca).join('')}</div>`
+    : `<p class="bau-cont"><b>${T.itens.length} peças de equipamento:</b> ${EQ_RAR.filter(r => porR[r]).map(r => `<span style="color:${RAR[r].hex}">${porR[r]} ${RAR[r].n}</span>`).join(' · ')}</p>${melhores.length ? `<div class="rw bau-pecas">${melhores.map(peca).join('')}</div>` : ''}`;
+  const frags = Object.keys(T.frag).sort((a, b) => T.frag[b] - T.frag[a]).map(cid => `<span>🧩 ${T.frag[cid]} de <b>${C(cid).n}</b></span>`).join('');
+  const tit = T.n === 1 ? BAU_NOMES[Object.keys(T.tipos)[0]] : `${T.n} baús abertos`;
+  const sub = T.n > 1 && Object.keys(T.tipos).length > 1 ? `<small class="bau-tipos">${Object.keys(T.tipos).map(x => `${T.tipos[x]}× ${BAU_NOMES[x]}`).join(' · ')}</small>` : '';
+  const resta = k === '*' ? totalBaus() : S.inv[k] || 0, novo = k === '*' ? "'*'" : `'${k}'`;
+  const mais = resta > 1 ? `<button class="btn" onclick="abrirBauUI(${novo}, true)">Abrir todos (${resta})</button>` : resta === 1 ? `<button class="btn" onclick="abrirBauUI(${novo})">Abrir o último</button>` : '';
+  modal(`<h3>${tit}</h3>${sub}${T.linhas.length ? `<div class="rw">${T.linhas.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${pecas}${frags ? `<div class="rw">${frags}</div>` : ''}
+    ${T.itens.length ? '<small class="note">As peças vão para o armazenamento de equipamentos.</small>' : ''}
+    <div class="row" style="justify-content:center;margin-top:8px">${mais}<button class="btn gold" onclick="closeModal();render_inventario()">Ok</button></div>`);
+  if ($('b-inventario') && $('b-inventario').innerHTML) render_inventario();
+}
+function openChest(k){ abrirBauUI(k); }

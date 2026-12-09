@@ -103,7 +103,7 @@ const SOM = (() => {
     vivos.push(fimRamo); soltarDepois([d, e], fimRamo);
   }
   const LIMITE_SONS = 12;
-  const ESSENCIAL = new Set(['clique', 'abrir', 'moeda', 'diamante', 'nivel', 'vitoria', 'derrota', 'raro', 'invocar', 'especial', 'confirmar', 'erro', 'tecla', 'purifica']);
+  const ESSENCIAL = new Set(['clique', 'abrir', 'moeda', 'diamante', 'vitoria', 'derrota', 'raro', 'invocar', 'especial', 'confirmar', 'erro', 'tecla', 'purifica']);
   /* ---------- blocos de síntese (tempo absoluto t, destino d) ---------- */
   const agora = () => G.ac.currentTime;
   function env(g, t, v, ataque, dur, curva){
@@ -264,7 +264,8 @@ const SOM = (() => {
     /* moedas de verdade: 2–3 tilintares curtos com parciais inarmônicos agudos */
     moeda:    (t, d, e) => { [0, .045 + Math.random() * .03, .11 + Math.random() * .05].forEach((x, i) => metalEm(t + x, i ? e : d, 2900 + Math.random() * 900, .14 + Math.random() * .08, [1, 1.52, 2.27, 3.1], .02 / (1 + i * .5))); },
     diamante: (t, d, e) => { metalEm(t, e, 1320, 1.1, [1, 2.76, 5.4, 8.9], .03); estalos(t, d, 3, .08, {f:6000, ms:3, vol:.04}); ruidoEm(t, e, .7, {filtro:'highpass', f:6500, vol:.02, ataque:.08}); },
-    nivel:    (t, d, e) => { taiko(t, d, 62, .5); metais(t + .02, e, [146.8, 220, 293.7], 1.1, .1); coro(t + .05, e, [146.8, 220, 293.7], 1.6, 'a', .05); },
+    /* v0.23.1: o som de subir de nível (tambor + acorde de metais, ~-14 dB, 16 a 35 dB acima dos sons de menu) foi retirado
+       a pedido do usuário: soava como um gongo alto e estranho; a subida de nível fica com o sino suave do diamante */
     /* golpe no ar: deslocamento de ar em duas faixas (sobe e morre), sem o "tum" eletrônico */
     golpe:    (t, d) => { ruidoEm(t, d, .22, {f:420, fim:1600, q:2.2, vol:.15, ataque:.12}); ruidoEm(t + .02, d, .17, {f:900, fim:3000, q:3, vol:.05, ataque:.1}); },
     /* lâmina que acerta: corte + baque abafado com saturação + brilho metálico curto */
@@ -310,7 +311,7 @@ const SOM = (() => {
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
-  const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2, nivel:1.4};
+  const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2};
 
   /* ---------- v0.11.1: SOM PRÓPRIO DE CADA PERSONAGEM ----------
      arma (como o golpe corta o ar e acerta), elemento, timbre (tom), nota (tônica do especial),
