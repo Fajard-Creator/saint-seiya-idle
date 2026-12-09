@@ -1502,3 +1502,12 @@ esconde o vulto junto com o resto. No modo de efeitos reduzidos, ele aparece sem
 Código: ``.inv-vulto`` em ``js/ui/oraculo-vivo.js`` (``cinematicaInvocacao``) e em ``css/99n-oraculo-epico.css``.
 Teste: o Lendário mostra a silhueta do herói certo só depois do presságio chegar ao topo e antes das cartas; o Épico não
 tem vulto.
+## 58. Ascensão: poeira das pisadas e do arranque da esquiva (v0.24)
+
+Correndo, cada pé que apoia levanta um sopro baixo de poeira clara sob o pé, alternando os lados (vale para o líder e os
+aliados; nos aliados, um pouco mais fraco). O momento da pisada vem da fase da corrida do esqueleto: o corpo fica mais baixo
+quando ela cruza um múltiplo de π. O arranque da esquiva também levanta poeira atrás do herói. A poeira é clara porque a
+escura sumia no mármore.
+Valores de ajuste visual em ``A3D_PISADA`` (``js/ascensao/modo3d.js``). O ``a3dPoeira`` ganhou as opções de tamanho,
+opacidade e duração.
+Teste: em 2 s de corrida saem de 4 a 12 pisadas, fracas e dos dois lados; parado não levanta poeira; a esquiva levanta.

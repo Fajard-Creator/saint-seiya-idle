@@ -1821,6 +1821,25 @@
     R3.ang.forEach((a, i) => a.forEach(x => ok(isFinite(x) && Math.abs(x) < 5, nomes[i] + ': ângulo ruim ' + x)));
     R3.ossos.forEach(b => ok(isFinite(b.quaternion.w), b.name + ': rotação inválida'));
   });
+  test('Ascensão v0.24: correndo, cada pisada levanta uma poeira baixa (alternando os pés); o arranque da esquiva também', async () => {
+    fresh(); S.settings.a3Auto = false; const orig = a3dPoeira, chamadas = [];
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.h.malha.userData.rig, '3D não montou (ou Hades sem esqueleto)'); cancelAnimationFrame(J.raf);
+      a3dPoeira = (...a) => { chamadas.push(a); return orig(...a); };
+      for (let i = 0; i < 60; i++){ J.tecla = {KeyW:true}; a3dPasso(J, 1 / 30); }
+      J.tecla = {};
+      const pis = chamadas.filter(c => c[5] && c[5].tam === A3D_PISADA.tam);
+      ok(pis.length >= 4 && pis.length <= 12, 'pisadas em 2 s de corrida: ' + pis.length);
+      ok(pis.every(c => c[3] === A3D_PISADA.n && c[5].op <= .75 && c[4] <= .3), 'poeira da pisada forte demais');
+      const lados = pis.map(c => Math.sign(c[1] - J.h.x)).filter(s => s);   /* correndo reto para a frente (+z), o lado é o x */
+      ok(lados.some(s => s > 0) && lados.some(s => s < 0), 'as pisadas não alternam os pés');
+      chamadas.length = 0; for (let i = 0; i < 20; i++) a3dPasso(J, 1 / 30);
+      ok(!chamadas.some(c => c[5] && c[5].tam === A3D_PISADA.tam), 'parado não devia levantar poeira de pisada');
+      J.h.cdEsq = 0; J.apertos.esq = true; a3dPasso(J, 1 / 30); J.apertos = {};
+      ok(J.h.estado === 'esq' && chamadas.some(c => c[3] === A3D_PISADA.esq), 'a esquiva não levantou poeira');
+    } finally { a3dPoeira = orig; sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.24: tremor da câmera contínuo, com giro leve e igual em qualquer taxa de quadros (sem chiado a 120 fps)', () => {
     const J = {}; let ant = a3dTremorCam(J, 0, .6), soma = 0, soma2 = 0, giro = 0, maxAmp = 0; const n = 480;
     for (let i = 0; i < n; i++){ const p = a3dTremorCam(J, 1 / 120, .6); soma += Math.hypot(p.x - ant.x, p.y - ant.y); soma2 += p.x * p.x + p.y * p.y;

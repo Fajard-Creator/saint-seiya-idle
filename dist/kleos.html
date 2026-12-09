@@ -17906,10 +17906,10 @@ function a3dPoeira(J, x, z, n, forca, o = {}){
     J.texPoeira = new THREE.CanvasTexture(c); }
   const y = a3dChao(J, z);
   for (let i = 0; i < n; i++){
-    const a = i / n * Math.PI * 2 + Math.random() * .5, v = (2.2 + Math.random() * 1.6) * forca;
+    const a = i / n * Math.PI * 2 + Math.random() * .5, v = (2.2 + Math.random() * 1.6) * forca, ta = o.tam || 1;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:o.cor != null ? o.cor : 0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
-    const tam = 1.1 + Math.random() * .7; sp.position.set(x + Math.sin(a) * .5, y + .4 + Math.random() * .25, z + Math.cos(a) * .5); sp.scale.set(tam, tam, 1); J.cena.add(sp);
-    J.efeitos.push({o:sp, t:0, dur:.7 + Math.random() * .3, cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, (.5 + Math.random() * .6) * (o.sobe || 1), Math.cos(a) * v), poeira:true});
+    const tam = (1.1 + Math.random() * .7) * ta; sp.position.set(x + Math.sin(a) * .5 * ta, y + (.4 + Math.random() * .25) * ta, z + Math.cos(a) * .5 * ta); sp.scale.set(tam, tam, 1); J.cena.add(sp);
+    J.efeitos.push({o:sp, t:0, dur:(.7 + Math.random() * .3) * (o.dur || 1), cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, (.5 + Math.random() * .6) * (o.sobe || 1), Math.cos(a) * v), poeira:true, op:o.op || 1});
   }
 }
 /* v0.22.1: faíscas do golpe final — brasas pequenas e muito claras que saltam do corpo, caem com gravidade e se
@@ -18035,6 +18035,9 @@ function a3dHeroi(J, dt){
 }
 /* v0.24: rapidez (1/s) com que o corpo alcança a direção e a inclinação pedidas (ajuste visual) */
 const A3D_CORPO = {giro:16, incl:12};
+/* v0.24: poeira das pisadas e do arranque da esquiva (ajuste visual): velocidade mínima (m/s), sopros por pisada, força,
+   tamanho, opacidade, subida, duração, afastamento lateral e para trás do pé (m), sopros da esquiva e cor da poeira */
+const A3D_PISADA = {velMin:3, n:3, forca:.2, tam:.5, op:.7, sobe:.35, dur:.75, lado:.2, atras:.1, esq:6, cor:0xeee2c8};   /* poeira clara: a escura sumia no mármore */
 /* um herói (líder ou aliado) num quadro: estado (golpe, esquiva, habilidade, especial, livre), movimento, limites e pose */
 function a3dAtor(J, H, ent, dt){
   H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
@@ -18056,7 +18059,8 @@ function a3dAtor(J, H, ent, dt){
     if (H.t > A.fim) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
-      H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = .7; H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva', {vol:lider ? 1 : .5}); a3dFantasma(J, H); if (lider) a3dEsquivaPerfeita(J); }
+      H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = .7; H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva', {vol:lider ? 1 : .5}); a3dFantasma(J, H); if (lider) a3dEsquivaPerfeita(J);
+      a3dPoeira(J, H.x - dx * .3, H.z - dz * .3, A3D_PISADA.esq, .55, {tam:.6, op:.6, sobe:.5, dur:.8, cor:A3D_PISADA.cor}); }   /* v0.24: o arranque da esquiva levanta poeira */
     else if (ent.esp && H.energia >= 100) K.esp.iniciar(J, H);
     else if (ent.hab && H.cdHab <= 0) K.hab.iniciar(J, H);
     else if (ent.atk){ H.combo = H.comboT > 0 ? (H.combo + 1) % 3 : 0; const a = a3dMaisPerto(J, K.tiro ? K.alcance || 9 : 4.5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); }
@@ -18099,6 +18103,12 @@ function a3dAtor(J, H, ent, dt){
     if (H.estado === 'esq') incl = .35;
     H.malha.scale.set(.82, .82 * (1 + Math.sin(J.tempo * 2) * .006), .82);
   }
+  /* v0.24: pisadas — correndo, cada pé que apoia (a fase do passo cruza um múltiplo de π, onde o corpo está mais baixo)
+     levanta um sopro baixo de poeira sob o pé, alternando os lados */
+  if (rig){ const p = Math.floor(rig.fase / Math.PI);
+    if (H.pisada != null && p !== H.pisada && andando && velH > A3D_PISADA.velMin){ const lado = p % 2 ? 1 : -1, P = A3D_PISADA;
+      a3dPoeira(J, H.x + Math.cos(H.rot) * P.lado * lado - Math.sin(H.rot) * P.atras, H.z - Math.sin(H.rot) * P.lado * lado - Math.cos(H.rot) * P.atras, P.n, P.forca, {tam:P.tam, op:lider ? P.op : P.op * .7, sobe:P.sobe, dur:P.dur, cor:P.cor}); }
+    H.pisada = p; }
   if (H.caido) salto = -.1;
   H.inclV = (H.inclV || 0) + (incl - (H.inclV || 0)) * (1 - Math.exp(-A3D_CORPO.incl * dt));   /* v0.24: inclinação sem pulo */
   g.position.set(H.x, H.y + salto, H.z); g.rotation.set(H.inclV, giro, 0); g.scale.setScalar(s2);
@@ -18384,7 +18394,7 @@ function a3dEfeitos(J, dt){
       const s = .75 * (1 - .45 * q) * (1 + .15 * Math.sin(f.t * 30)); f.o.scale.set(s, s, 1); f.o.material.opacity = q < .85 ? 1 : (1 - q) / .15;
       if (q >= 1 && J.h.aura) J.h.auraBrilho = 1; }
     else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
-      f.o.material.opacity = (f.poeira ? .7 : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
+      f.o.material.opacity = (f.poeira ? .7 * (f.op || 1) : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
       if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
     if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
