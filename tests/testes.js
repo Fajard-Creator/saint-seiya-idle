@@ -1821,6 +1821,22 @@
     R3.ang.forEach((a, i) => a.forEach(x => ok(isFinite(x) && Math.abs(x) < 5, nomes[i] + ': ângulo ruim ' + x)));
     R3.ossos.forEach(b => ok(isFinite(b.quaternion.w), b.name + ': rotação inválida'));
   });
+  test('Ascensão v0.24: o último abate de uma arena comum tem câmera lenta curta, aproximação e onda (os outros não)', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      const s = J.seg.find(x => x.t === 'arena' && !x.onda.chefe && !x.onda.sub); ok(s, 'sem arena comum no templo 1');
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dPasso(J, 1 / 30);
+      J.h.x = 0; J.h.z = s.z0 + 3; a3dRoteiro(J); ok(J.arenaFechada === s, 'a arena não fechou');
+      const L = J.inimigos.filter(x => x.vivo); L.forEach(x => { x.entra = 0; }); ok(L.length >= 2, 'arena sem monstros');
+      J.finalLento = 0; J.camZoom = 0; J.ultimoAbate = 0;
+      L.slice(0, -1).forEach(x => { a3dFerir(J, x, 1e6); x.hp = 0; x.vivo = false; });
+      ok(!(J.finalLento > 0) && !J.ultimoAbate, 'câmera lenta antes do último');
+      a3dFerir(J, L[L.length - 1], 1e6);
+      ok(!L[L.length - 1].vivo && J.finalLento >= A3D_ULTIMO.lento - 1e-9 && J.camZoom >= A3D_ULTIMO.zoom - 1e-9 && J.ultimoAbate === 1, 'o último abate não marcou');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.24: correndo, cada pisada levanta uma poeira baixa (alternando os pés); o arranque da esquiva também', async () => {
     fresh(); S.settings.a3Auto = false; const orig = a3dPoeira, chamadas = [];
     try {

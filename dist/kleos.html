@@ -17827,6 +17827,8 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
   if (e.sp.material.map !== t){ e.sp.material.map = t; e.sp.material.needsUpdate = true; const im = base.image; if (im){ e.asp = im.width / im.height; } } }
 
 /* ---------- dano ---------- */
+/* v0.24: batida do último abate de uma arena comum (s reais de câmera lenta, aproximação 0–1, raio da onda em m, tremor) */
+const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
   /* v0.21: o.de = quem bateu (padrão: o líder); a sequência de golpes e o contra-ataque são só do líder */
@@ -17846,6 +17848,9 @@ function a3dFerir(J, e, mult, o = {}){
   if (e.hp <= 0){ e.hp = 0; e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
     if (e.elite) J.elites = (J.elites || 0) + 1;
     if (e.chefe || e.sub){ J.finalLento = 1.1; J.camZoom = Math.max(J.camZoom || 0, 1); a3dTremor(J, .6); a3dOnda(J, e.x, e.z, 0xffd27a, 8, .9); }   /* golpe final em câmera lenta */
+    /* v0.24: o último da arena também marca o fim da luta — câmera lenta curta, aproximação e onda dourada no chão */
+    else if (J.arenaFechada && !J.inimigos.some(x => x.vivo)){ const U = A3D_ULTIMO; J.finalLento = Math.max(J.finalLento || 0, U.lento); J.camZoom = Math.max(J.camZoom || 0, U.zoom);
+      a3dOnda(J, e.x, e.z, 0xffd27a, U.onda, .7); a3dTremor(J, U.tremor); J.ultimoAbate = (J.ultimoAbate || 0) + 1; }
     if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), 'morte');
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
     /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários

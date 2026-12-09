@@ -1511,3 +1511,13 @@ escura sumia no mármore.
 Valores de ajuste visual em ``A3D_PISADA`` (``js/ascensao/modo3d.js``). O ``a3dPoeira`` ganhou as opções de tamanho,
 opacidade e duração.
 Teste: em 2 s de corrida saem de 4 a 12 pisadas, fracas e dos dois lados; parado não levanta poeira; a esquiva levanta.
+## 59. Ascensão: a batida do último abate da arena (v0.24)
+
+Até aqui só o chefe e o subchefe tinham câmera lenta no golpe final. Numa arena comum, a luta acabava só com o aviso "Caminho
+livre". Agora o último monstro da arena também marca o fim:
+- câmera lenta curta (0,55 s reais);
+- a câmera se aproxima;
+- uma onda dourada corre no chão e a tela treme de leve.
+
+Vale para o golpe de qualquer herói do grupo. Valores de ajuste em ``A3D_ULTIMO`` (``js/ascensao/modo3d.js``).
+Teste: abater os outros monstros da arena não dispara a batida; abater o último dispara.
