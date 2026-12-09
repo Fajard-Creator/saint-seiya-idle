@@ -1323,13 +1323,21 @@ Antes, o fim da cena era só a grade de cartas sobre um fundo preto, com metade 
 
 ## 43. Templo purificado (v0.23.1)
 
-Ao vencer a Quimera dentro do templo, o lugar "se purifica" antes do resultado:
+Ao vencer a Quimera dentro do templo, o lugar "se purifica" antes do resultado.
+
+**Morte do chefe** (`a3dMorteChefe`, `A3D_MORTE_CHEFE`): em vez de tombar e sumir como um inimigo comum (1 s), a Quimera
+agoniza por 0,75 s (treme e acende por dentro como brasa), então o corpo explode em faíscas e brasas de ouro, duas ondas
+douradas correm pelo piso e ela tomba e escurece até sumir (2,2 s no total, esticados pela câmera lenta do golpe final).
+A purificação começa nessa explosão — só se a arena estiver limpa; se ainda houver lobos invocados, começa no fim da luta.
+O objetivo no topo passa a "Templo purificado" (ou "A subida parou aqui" na derrota).
+
+**Purificação**:
 
 - **Runas** do disco mudam de brasa para ouro claro (`0xfff1c8`) em 1,6 s, com um clarão inicial; os dois anéis giram em sentidos opostos e pulsam (um abre, o outro fecha).
 - **Emblema** de bronze do fundo acende (emissivo quente).
 - **Selo** da porta (cortina de runas) se desfaz.
 - **Fachos de sol** ficam até 3,2× mais fortes; a **poeira dourada** sobe mais rápido.
-- **Som** `purifica`: gongo grave de bronze + acorde claro que se abre (sintetizado, sem arquivo), 0,42 s depois do som de vitória.
-- O resultado espera 2,9 s (antes 2,4 s) quando há templo, para dar tempo de ver.
+- **Som** `purifica`: gongo grave de bronze + acorde claro que se abre (sintetizado, sem arquivo), no instante da explosão.
+- O resultado espera 3,3 s (antes 2,4 s) quando há templo, para dar tempo de ver.
 
-Código: `a3dTemploPurifica` em `js/ascensao/templo3d.js`, disparado em `a3dFim` (`J.templo.vence = 0`). Teste: dentro de "Ascensão 3D v0.23". Valores provisórios.
+Código: `a3dTemploPurifica` em `js/ascensao/templo3d.js`, disparado por `a3dTemploPurificar` (explosão do chefe ou `a3dFim`). Teste: dentro de "Ascensão 3D v0.23". Valores provisórios.

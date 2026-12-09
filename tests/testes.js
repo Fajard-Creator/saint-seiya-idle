@@ -1481,6 +1481,16 @@
       ok(Math.abs(cr.r - ouro.r) + Math.abs(cr.g - ouro.g) + Math.abs(cr.b - ouro.b) < .05, 'runas não ficaram douradas');
       ok(M.emblema.material.emissive.r > .1, 'emblema não acendeu'); ok(M.selo.material.color.r + M.selo.material.color.g < .01, 'selo não se desfez');
       ok(M.fachoMat.opacity > fA * 2 && M.fachoMat.opacity < 1, 'fachos sem reforço (ou estourados)');
+      /* morte do chefe: agoniza acendendo como brasa, explode (e só purifica com a arena limpa) */
+      M.vence = null; const ch = a3dCriarInimigo(J, 'quimera', 0, s.z1 - 4, {chefe:true}); ch.entra = 0; ch.hp = 1;
+      const lobo = a3dCriarInimigo(J, 'lobo', 2, s.z0 + 6); lobo.entra = 0;
+      a3dFerir(J, ch, 50, {forte:true}); ok(!ch.vivo && ch.estado === 'morto', 'o chefe não morreu');
+      for (let i = 0; i < 18; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      const cc = ch.sp.material.color; ok(cc.r > 1.3 && cc.b < cc.r * .7 && !ch.explodiu, `agonia sem brasa (${cc.r.toFixed(2)}, ${cc.b.toFixed(2)})`);
+      for (let i = 0; i < 12; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      ok(ch.explodiu, 'o chefe não explodiu'); eq(M.vence, null, 'purificou com um inimigo ainda vivo');
+      lobo.vivo = false; lobo.estado = 'morto'; ch.explodiu = false; ch.t = .7; for (let i = 0; i < 3; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      ok(M.vence === 0, 'a explosão do chefe não purificou o templo');
       J.r.compile(J.cena, J.cam);
       sairAscensao3D(true); eq(SOM.fatorAmbiente, 1, 'a acústica não voltou ao sair');
     } finally { sairAscensao3D(true); fresh(); }
