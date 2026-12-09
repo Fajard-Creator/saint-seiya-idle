@@ -1387,3 +1387,16 @@ sons de menu entre -30 e -67 dB (clique -48,8; abrir -39,8; diamante -35,4; conf
 - **nivel** (subida de nível da conta: tambor + acorde de metais) foi **retirado**; a subida de nível fica com o sino suave do diamante.
 - **Baú das Ruínas** tocava **raro**; agora toca **confirmar** (sino suave, no nível dos menus).
 - O "raro" continua só onde é clímax (invocação sem a cena). Roteiro de medição: ``scratchpad\medir-sons.ps1`` (analisador na saída do áudio).
+
+## 49. 120 fps (v0.23.1, pedido do usuário)
+
+O usuário não via 120 fps. O notebook dele: tela de **120 Hz, 2880×1800**, Iris Xe + **RTX 4070**; navegador padrão **Opera**, que
+rodava na Iris Xe (os jogos dele estavam em "Alto desempenho"; o Opera não). Com autorização, o Opera foi marcado como
+**Alto desempenho** (preferência de GPU do Windows por aplicativo; reversível em Configurações → Sistema → Tela → Gráficos).
+
+No jogo:
+- **Medição da tela**: era feita UMA vez, contando quadros durante o carregamento (jogo ocupado → 120 Hz lido como 60 ou menos,
+  e o alvo caía junto). Agora usa o intervalo típico entre quadros (quartil baixo de 40), mede de novo aos 3 s e 10 s e ao
+  mudar o tamanho da janela, e fica com a maior taxa; só uma medida "limpa" pode baixar a taxa (troca de monitor).
+  ``taxaDosIntervalos`` / ``medirTaxaTela`` / ``vigiarTaxaTela`` em ``js/core/desempenho.js``.
+- **Ascensão 3D**: a resolução dinâmica mirava no máximo 60 fps; agora mira **até 120** (piso de resolução 0,75, igual).

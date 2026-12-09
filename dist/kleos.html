@@ -5868,14 +5868,28 @@ function definirAlvoFps(){
   DESEMPENHO.alvoFps = s === 'auto' ? Math.max(30, Math.min(240, DESEMPENHO.hz)) : Math.min(+s || 60, Math.max(30, DESEMPENHO.hz));
   return DESEMPENHO.alvoFps;
 }
-function medirTaxaTela(){
-  let n = 0, t0 = 0;
-  const f = t => { if (!t0) t0 = t; n++;
-    if (t - t0 < 600) { requestAnimationFrame(f); return; }
-    const hz = n * 1000 / (t - t0); if (document.hidden || !(hz > 20)) return;
-    DESEMPENHO.hz = TAXAS_HZ.reduce((a, b) => Math.abs(b - hz) < Math.abs(a - hz) ? b : a, 60);
-    definirAlvoFps(); };
+/* v0.23.1 (o usuário não via 120 fps numa tela de 120 Hz): antes, a taxa era medida UMA vez, contando quadros durante o
+   carregamento — com o jogo ocupado, a tela de 120 Hz podia ser lida como 60 ou menos, e o alvo caía junto.
+   Agora: o intervalo típico entre quadros (quartil baixo de 40 intervalos: os quadros longos do carregamento não contam),
+   medido de novo aos 3 s e aos 10 s e ao mudar o tamanho da janela (outro monitor); fica a maior taxa medida. */
+function taxaDosIntervalos(ds){
+  const o = ds.filter(x => x > 2 && x < 100).sort((a, b) => a - b); if (o.length < 10) return null;
+  const q1 = o[Math.floor(o.length * .25)], q2 = o[Math.floor(o.length * .5)], hz = 1000 / q1;
+  /* limpa = quadros regulares (a mediana perto do quartil): só uma medida limpa pode BAIXAR a taxa (troca de monitor) */
+  return {hz:TAXAS_HZ.reduce((a, b) => Math.abs(b - hz) < Math.abs(a - hz) ? b : a, 60), limpa:q2 < q1 * 1.12};
+}
+function medirTaxaTela(nova){
+  const ds = []; let ult = 0;
+  const f = t => { if (ult) ds.push(t - ult); ult = t;
+    if (ds.length < 40){ requestAnimationFrame(f); return; }
+    if (document.hidden) return;
+    const m = taxaDosIntervalos(ds), hz = m && m.hz; if (!(hz > 20)) return;
+    if ((nova && m.limpa) || hz > DESEMPENHO.hz || !DESEMPENHO.hzMedida){ DESEMPENHO.hz = hz; DESEMPENHO.hzMedida = true; definirAlvoFps(); } };
   requestAnimationFrame(f);
+}
+function vigiarTaxaTela(){
+  medirTaxaTela(); [3000, 10000].forEach(ms => setTimeout(() => medirTaxaTela(), ms));
+  let tm = 0; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => medirTaxaTela(true), 800); });
 }
 /* devolve true quando este quadro deve ser pulado (limite abaixo da taxa da tela); st = estado do laço */
 function pularQuadro(st, agora){
@@ -17256,10 +17270,10 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
-  /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador. Mira no máximo 60 fps e não desce
-     abaixo de 0,75 pixel por ponto da tela (abaixo disso a imagem embaça demais) */
+  /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador; não desce abaixo de 0,75 pixel por ponto
+     da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
   const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
-  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:60, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
+  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:120, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
   J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(prBase, J.dyn ? J.dyn.pr : prBase) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
@@ -20694,7 +20708,7 @@ function renderAll(){ renderHeroes(); renderHud(); }
 document.body.insertAdjacentHTML('afterbegin', buildDefs());
 applyThemeTokens();
 load(); decorateScene(); renderAll(); aplicarIdioma();   /* v0.12: English traduz a tela toda */
-definirAlvoFps(); medirTaxaTela(); if (S.settings.mostrarFps) alternarMedidorFps(true);   /* v0.10: até 120 fps (segue a tela) */
+definirAlvoFps(); vigiarTaxaTela(); if (S.settings.mostrarFps) alternarMedidorFps(true);   /* v0.10: até 120 fps (segue a tela) */
 { const dataIssues = validateData(); if (dataIssues.length) console.warn('Dados inconsistentes:', dataIssues); }
 function showHadesIntro(){
   const c = C('hades');

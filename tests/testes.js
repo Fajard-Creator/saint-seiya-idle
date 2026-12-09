@@ -768,6 +768,12 @@
     try { DESEMPENHO.hz = 120; S.settings.fps = 'auto'; eq(definirAlvoFps(), 120); S.settings.fps = '60'; eq(definirAlvoFps(), 60);
       const st = {}; let n = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st, t)) n++; ok(n >= 58 && n <= 62, 'limite de 60 em tela de 120: ' + n);
       S.settings.fps = 'auto'; definirAlvoFps(); const st2 = {}; let m = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st2, t)) m++; ok(m >= 119, 'automático pulou quadros');
+      /* v0.23.1: a medida da tela usa o intervalo típico — quadros longos (carregamento) não fazem uma tela de 120 Hz virar 60 */
+      const rep = (v, n) => Array(n).fill(v);
+      let r = taxaDosIntervalos([...rep(8.33, 30), ...rep(45, 10)]); ok(r.hz === 120 && r.limpa, 'tela de 120 Hz com quadros longos: ' + JSON.stringify(r));
+      r = taxaDosIntervalos([...rep(8.33, 14), ...rep(20, 26)]); ok(r.hz === 120 && !r.limpa, 'jogo ocupado numa tela de 120 Hz: ' + JSON.stringify(r));
+      r = taxaDosIntervalos(rep(16.7, 40)); ok(r.hz === 60 && r.limpa, 'tela de 60 Hz: ' + JSON.stringify(r));
+      ok(taxaDosIntervalos([8, 8]) === null, 'poucos intervalos deveriam ser ignorados');
     } finally { DESEMPENHO.hz = hz; S.settings.fps = fps; definirAlvoFps(); } });
   /* ---------- v0.11: uma jogabilidade por modo da Central ---------- */
   test('Central 0.11: cada modo tem jogabilidade própria (8 minijogos + turnos clássicos + expedição com bênçãos)', () => {
@@ -1574,7 +1580,7 @@
       ok($('bResult').querySelector('.res-box.lose .res-poder'), 'derrota sem comparação de poder');
     } finally { $('bResult').classList.remove('on'); raiz.classList.toggle('fx-reduz', tinha); fresh(); }
   });
-  test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 60 fps, piso 0,75)', async () => {
+  test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 120 fps, piso 0,75)', async () => {
     fresh(); S.settings.a3Auto = false;
     try {
       await iniciarAscensao3D(1);
@@ -1590,15 +1596,17 @@
       ok(J.longe.length >= J.braseiros3d.length + J.colunas3d.length, 'peças registradas no corte: ' + J.longe.length);
       J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
       /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
-      const d = J.dyn; ok(d && d.alvoMax === 60, 'sem resolução dinâmica no 3D');
+      const d = J.dyn; ok(d && d.alvoMax === 120, 'sem resolução dinâmica no 3D (ou alvo abaixo de 120)');
       const pr0 = d.pr; ok(pr0 <= 2 && d.prMax === pr0 && d.prMin <= pr0 && d.prMin >= Math.min(pr0, .75), 'limites: ' + d.prMin + '..' + d.prMax);
       for (let i = 0; i < 400; i++) if (d.amostra(1 / 15)) J.tam();
       ok(Math.abs(d.pr - d.prMin) < .001, 'não desceu ao piso: ' + d.pr);
       ok(Math.abs(J.r.getPixelRatio() - d.prMin) < .001, 'o desenho não seguiu a resolução: ' + J.r.getPixelRatio());
-      /* 100 fps numa tela de 144 Hz: acima do alvo de 60, não baixa */
-      const hz = DESEMPENHO.alvoFps; DESEMPENHO.alvoFps = 144; d.pr = pr0;
-      for (let i = 0; i < 400; i++) d.amostra(1 / 100); DESEMPENHO.alvoFps = hz;
-      eq(d.pr, pr0, 'baixou a resolução acima de 60 fps');
+      /* v0.23.1: o alvo vai até 120 — 130 fps numa tela de 144 Hz não baixa; 100 fps numa tela de 120 Hz baixa (busca 120) */
+      const hz = DESEMPENHO.alvoFps; DESEMPENHO.alvoFps = 144; d.pr = pr0; d.acc = d.n = d.t = 0; d.travaAte = 0; d.sondando = false;
+      for (let i = 0; i < 400; i++) d.amostra(1 / 130);
+      eq(d.pr, pr0, 'baixou a resolução acima de 120 fps');
+      DESEMPENHO.alvoFps = 120; for (let i = 0; i < 400; i++) d.amostra(1 / 100); DESEMPENHO.alvoFps = hz;
+      ok(pr0 <= d.prMin + .001 || d.pr < pr0, 'a 100 fps numa tela de 120 Hz não baixou a resolução');
       /* carregamento progressivo: os efeitos tingidos ficam prontos no ocioso, antes de abrir a Ascensão */
       ok(typeof a3dVfxOcioso === 'function' && A3D_VFX.every(([k, cor]) => !ASSETS_IMG[k] || vfxSrc(k, cor)), 'efeitos tingidos não preparados');
     } finally { sairAscensao3D(true); fresh(); }
