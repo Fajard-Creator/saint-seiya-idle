@@ -238,3 +238,22 @@
 .a3 .a3-bts,.a3 .a3-joy,.a3 .a3-grupo{transition:opacity .35s}
 .a3.cinema .a3-bts,.a3.cinema .a3-joy,.a3.cinema .a3-grupo{opacity:.3}
 @media (max-height:500px){.a3-barras::before,.a3-barras::after{height:12vh}}
+/* v0.25: na entrada do chefe, o nome e a barra descem para baixo da faixa de cima (antes o nome ficava cortado) */
+.a3 .a3-chefe{transition:top .5s cubic-bezier(.3,.8,.3,1)}
+.a3.cinema .a3-chefe{top:max(calc(10vh + 10px), calc(max(10px, env(safe-area-inset-top)) + 52px))}
+@media (max-height:500px){.a3.cinema .a3-chefe{top:max(calc(12vh + 8px), calc(max(10px, env(safe-area-inset-top)) + 52px))}}
+/* ===== v0.25: travessia para o chefe da Ascensão (js/ascensao/travessia3d.js) ===== */
+.a3-trav{position:absolute;inset:0;z-index:60;opacity:0;pointer-events:none;background:#030205;overflow:hidden}
+.a3-trav.on{pointer-events:auto}
+.a3-trav-arte{position:absolute;inset:-2%;background:center 40%/cover no-repeat;animation:a3TravZoom 5.5s cubic-bezier(.2,.5,.3,1) both}
+@keyframes a3TravZoom{0%{scale:1.02;filter:brightness(.55)}35%{filter:brightness(1)}100%{scale:1.12;filter:brightness(1.02)}}
+.a3-trav-arte.sem{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 60% 55% at 50% 52%,#3a160a,#0a0406 70%)}
+.a3-trav-arte.sem img{height:72%;filter:drop-shadow(0 0 30px rgba(255,120,40,.5)) brightness(.9)}
+.a3-trav-veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,2,5,.55),transparent 22%,transparent 52%,rgba(3,2,5,.92) 86%),radial-gradient(ellipse 90% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.a3-trav-txt{position:absolute;left:50%;bottom:max(7%,calc(env(safe-area-inset-bottom) + 24px));translate:-50% 0;width:min(92vw,620px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.a3-trav-txt small{font-family:var(--serif);font-size:clamp(11px,2.6vw,14px);letter-spacing:.24em;text-transform:uppercase;color:#f0c890;text-shadow:0 2px 6px #000}
+.a3-trav-txt b{font-size:clamp(30px,7vw,64px);font-weight:900;letter-spacing:.06em;line-height:1.05;background:linear-gradient(#fff3e0,#ffa060 52%,#8a2a14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px #000)}
+.a3-trav-txt p{margin:2px 0 8px;font-style:italic;font-size:clamp(12px,2.8vw,15px);color:#eadcc6;text-shadow:0 2px 6px #000;max-width:46ch}
+.a3-trav-barra{width:min(70vw,360px);height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:0 0 0 1px rgba(255,200,140,.18)}
+.a3-trav-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8562a,#ffcf7a);box-shadow:0 0 10px #ffb050}
+.fx-reduz .a3-trav-arte{animation:none}

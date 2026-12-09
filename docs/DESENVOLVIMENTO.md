@@ -1545,6 +1545,9 @@ As regras, a vida, o dano e as recompensas são os mesmos de antes (``ATIV.titas
 - Vídeos feitos no computador com o Wan 2.2 (ComfyUI local), a partir da própria pintura:
   - ``<cena>-idle.webm``: laço de vai e volta; o titã respira e a cena se move;
   - ``<cena>-golpe.webm``: o titã golpeia o platô.
+- Prontos: Tifão (respira e golpe; impacto no quadro 21), Hipérion (respira e golpe; o punho de luz bate no quadro 13),
+  Cronos (respira e golpe; a foice crava no quadro 18). O Hecatonquiro ainda está sendo gerado.
+  Cada golpe é cortado antes de a explosão cobrir a cena.
 - Os arquivos ficam ao lado do HTML; o ``tools/build.ps1`` copia ``assets/titas``.
 - Sem vídeo (arquivo ausente ou "efeitos reduzidos"), fica a pintura parada, que respira e investe em CSS.
 
@@ -1572,3 +1575,47 @@ Teste: "Titãs v0.25" cobre a proporção, o rosto visível, o golpe com impacto
 - O titã de hoje vale a caçada (recompensa, recorde e tentativas, como antes).
 - Os outros são **treino livre**: não gastam caçada, não dão recompensa e não mexem no recorde. A tabela de faixas some.
 - Sem caçadas restantes, o titã de hoje também fica disponível em treino.
+
+## 62. Ascensão: sem porta antes do chefe — a travessia (v0.25, pedido do usuário)
+
+"Na hora de ir pro boss pode mudar o cenário, não precisa ter a porta; uma troca de lugar, com uma tela de carregamento
+com a imagem do boss."
+- Vencida a última arena antes do templo, aparece "Arena vencida". Depois de 1,2 s a tela escurece.
+- A tela de carregamento mostra a pintura da Quimera no santuário (Astra, ``assets/ascensao/carga-quimera.webp``),
+  o lugar, o nome do chefe, uma frase e uma barra que enche. A pintura se aproxima devagar.
+- Por trás dela, o grupo é levado para dentro do salão do templo, olhando para o altar. A escadaria final, a fachada
+  e a porta não aparecem. Enquanto a tela cobre tudo, nada se move (``J.parado``).
+- A tela clareia já no salão e o chefe desperta com a abertura de sempre.
+- A pintura é pré-carregada no início da subida. Sem ela, a tela mostra a figura pintada do chefe sobre o escuro.
+- Tempos em ``A3D_TRAVESSIA`` (``js/ascensao/travessia3d.js``). O relógio é o do jogo, então o menu de opções pausa.
+
+Teste: "Ascensão v0.25" (a travessia só na última arena, o grupo dentro do templo, ninguém anda com a tela escura,
+o chefe desperta depois e a fachada não aparece). A subida inteira no AUTO passa pela travessia.
+
+## 63. Ascensão: tamanho real e chefe imenso (v0.25, pedido do usuário)
+
+Pedido: "as criaturas serem dos tamanhos reais que seriam na vida real e maiores por serem em si esses boss final de
+percurso".
+
+- Os heróis medem ~1,85 m no jogo. Os humanoides ficam nessa faixa (esqueleto 1,8; hoplita 1,9; sacerdote 1,85).
+- Criaturas grandes crescem: autômato de bronze 2,6 m; górgona 2,5 m (corpo de serpente erguido); ciclope 4,4 m.
+- Chefes maiores que o natural: Minotauro 4,2 m; Quimera 6 m (mais de 3 alturas de herói). Todos os valores são
+  provisórios (``A3D`` em ``js/ascensao/modo3d.js``).
+- O raio do corpo acompanha a altura (``a3dRaioCorpo``). Antes era 1,1 fixo para chefe e subchefe. Ele vale para o
+  acerto corpo a corpo, áreas, projéteis e a distância a que a IA dos heróis encosta. Os pequenos ficam como antes.
+- Corpos grandes não se atravessam: herói que entra no corpo do chefe, subchefe ou ciclope é empurrado para a borda.
+- Os golpes do chefe crescem junto: alcance 4,4; salto com marca de 3,8 m e arco mais alto; anéis de fogo de 7,4 m.
+  A investida e o círculo do Minotauro também. Na simulação, o tempo da luta não mudou (7,7 s contra 7,3 s).
+
+**Pedra fotográfica no templo (HD)**
+- Paredes, colunas, vigas e fachada usam a textura "Marble Rock 02" do Poly Haven: mármore bege gasto, com veios e
+  lascas, 2 m × 2 m reais. Licença CC0 (domínio público), grátis, sem atribuição obrigatória. Créditos: Poly Haven.
+- Arquivos: ``assets/ascensao/pedra-cor.webp`` (cor com a oclusão embutida) e ``pedra-relevo.webp`` (normais). São
+  1024 px e somam ~250 KB.
+- Projeção triplanar no espaço do mundo, sem UV, com relevo (mistura "whiteout") e luz por pixel (Phong). O tom de
+  cada bloco continua: a foto entra como detalhe dividido pela própria média.
+- As imagens carregam em paralelo com o resto. Se não carregarem (página aberta do disco, rede lenta: 6 s), fica a
+  pedra lisa de antes.
+
+Teste: "Ascensão v0.25: tamanho real" (proporções contra a altura medida do herói, raio do chefe, ninguém atravessa
+o corpo, golpe encostado acerta, pedra fotográfica carregada e desenhada sem erro do WebGL).

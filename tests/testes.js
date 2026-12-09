@@ -1876,6 +1876,60 @@
       ok(!L[L.length - 1].vivo && J.finalLento >= A3D_ULTIMO.lento - 1e-9 && J.camZoom >= A3D_ULTIMO.zoom - 1e-9 && J.ultimoAbate === 1, 'o último abate não marcou');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão v0.25: sem porta antes do chefe — a tela de carregamento leva o grupo para dentro do templo', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades', 'zeus']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      const ar = J.seg.filter(x => x.t === 'arena'), chefe = ar[ar.length - 1], antes = ar[ar.length - 2], primeira = ar[0];
+      ok(chefe.onda.chefe && !antes.onda.chefe, 'ordem das arenas');
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dPasso(J, 1 / 30);
+      /* uma arena comum vencida segue com "Caminho livre" (sem travessia) */
+      J.h.x = 0; J.h.z = primeira.z0 + 3; a3dRoteiro(J); ok(J.arenaFechada === primeira, 'a 1ª arena não fechou');
+      J.inimigos.forEach(x => { x.vivo = false; }); a3dRoteiro(J); ok(primeira.feita && !J.travessia, 'travessia fora de hora');
+      /* a última antes do chefe: a travessia começa */
+      ar.slice(0, -1).forEach(x => x.feita = true); antes.feita = false;
+      J.h.z = antes.z0 + 3; J.arenaFechada = antes; a3dRoteiro(J); ok(antes.feita && J.travessia && J.travessia.alvo === chefe, 'a travessia não começou');
+      const el = $('a3Trav'); ok(el && el.querySelector('.a3-trav-txt b').textContent === A3D.chefe.nome, 'tela sem o nome do chefe');
+      ok(el.querySelector('.a3-trav-arte'), 'tela sem a arte');
+      /* tela escura: o grupo é levado para dentro do salão; ninguém se move enquanto ela cobre a tela */
+      const P = A3D_TRAVESSIA; let t = 0; while (t < P.espera + P.entra + .2){ a3dPasso(J, 1 / 30); t += 1 / 30; }
+      ok(+el.style.opacity > .95, 'a tela não cobriu');
+      ok(J.h.z > chefe.z0 + 1 && J.h.z < chefe.z1, `o grupo não entrou no templo (z ${J.h.z.toFixed(1)})`);
+      ok((J.aliados || []).every(A => A.z > chefe.z0 && A.z < chefe.z1), 'aliado ficou fora do templo');
+      const z0 = J.h.z; for (let i = 0; i < 20; i++) a3dPasso(J, 1 / 30); ok(Math.abs(J.h.z - z0) < 1e-6, 'o herói andou com a tela escura');
+      ok(!J.chefeAtual, 'o chefe despertou atrás da tela');
+      /* a tela clareia já no salão e o chefe desperta */
+      for (let i = 0; i < 30 * (P.segura + P.sai + 1); i++) a3dPasso(J, 1 / 30);
+      ok(!J.travessia && !$('a3Trav'), 'a tela não saiu'); ok(J.arenaFechada === chefe && J.chefeAtual && J.chefeAtual.chefe, 'o chefe não despertou');
+      ok(J.templo && J.templo.fach < .05, 'a fachada (porta) apareceu');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão v0.25: tamanho real — a Quimera passa de 3 alturas de herói, os corpos grandes não se atravessam e o templo é de pedra fotográfica', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades', 'zeus']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      const bx = new THREE.Box3().setFromObject(J.h.malha), hH = bx.max.y - bx.min.y;
+      ok(hH > 1.5 && hH < 2.2, `herói fora da altura humana (${hH.toFixed(2)} m)`);
+      ok(A3D.chefe.alt >= 3 * hH, `Quimera baixa (${A3D.chefe.alt} m contra herói de ${hH.toFixed(2)} m)`);
+      ok(A3D.subchefe.alt >= 2 * hH && A3D.mobs.ciclope.alt >= 2.2 * hH, 'Minotauro ou Ciclope pequenos');
+      ok(Math.abs(A3D.mobs.esqueleto.alt / hH - 1) < .15, 'o esqueleto (um homem) saiu do tamanho humano');
+      /* o raio do corpo acompanha a altura; os pequenos continuam como antes */
+      const ch = a3dCriarInimigo(J, null, 0, J.h.z + 2, {chefe:true}); ch.entra = 0;
+      ok(a3dRaioCorpo(ch, 0) > 1.6, 'o raio do chefe não cresceu');
+      ok(a3dRaioCorpo({b:A3D.mobs.lobo}, .3) === .3, 'o raio do lobo mudou');
+      /* herói dentro do corpo é empurrado para a borda */
+      J.h.x = ch.x + .2; J.h.z = ch.z; a3dGrupoPasso(J, 1 / 30);
+      ok(Math.hypot(J.h.x - ch.x, J.h.z - ch.z) >= a3dRaioCorpo(ch, 0) * .8 - 1e-6, 'o herói atravessou o chefe');
+      /* a área de um golpe à volta do herói, encostado no corpo, pega o chefe */
+      ok(a3dEmVolta(J, J.h.x, J.h.z, 1).includes(ch), 'golpe encostado no chefe não acerta');
+      /* o templo usa a pedra fotográfica (projeção triplanar com relevo) */
+      ok(J.pedraHD && J.pedraHD.cor.naturalWidth >= 1024, 'a textura da pedra não carregou');
+      ok(J.templo3d && J.templo3d.slice(0, 3).every(m => m.material.type === 'MeshPhongMaterial'), 'o templo continua de pedra lisa');
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); ok(gl.getError() === gl.NO_ERROR, 'erro do WebGL ao desenhar a pedra');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.24: correndo, cada pisada levanta uma poeira baixa (alternando os pés); o arranque da esquiva também', async () => {
     fresh(); S.settings.a3Auto = false; const orig = a3dPoeira, chamadas = [];
     try {

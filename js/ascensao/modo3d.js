@@ -20,18 +20,18 @@ const A3D = {
   mobs:{
     /* v0.14: cada um com o seu golpe (ia, ver inimigos3d.js); distancia = fica longe e recua se o Hades chegar perto;
        pesado = só o 3º golpe do combo e as habilidades interrompem; escudo = bloqueia os golpes comuns */
-    esqueleto:{img:'inimigos2d/espartoi', alt:1.75, hp:900, atk:85, vel:2.6, alc:1.8, prep:.55, cd:1.8, ia:'corte'},
+    esqueleto:{img:'inimigos2d/espartoi', alt:1.8, hp:900, atk:85, vel:2.6, alc:1.8, prep:.55, cd:1.8, ia:'corte'},
     hoplita:{img:'inimigos2d/hoplita', alt:1.9, hp:1300, atk:80, vel:2.1, alc:3.2, prep:.65, cd:2.1, ia:'lanca', escudo:true},
     lobo:{img:'inimigos2d/lobo', alt:1.5, hp:800, atk:95, vel:3.6, alc:4, prep:.45, cd:1.6, ia:'bote'},
     satiro:{img:'inimigos2d/satiro', alt:1.75, hp:1000, atk:90, vel:2.8, alc:4, prep:.55, cd:1.9, ia:'pulo'},
-    automato:{img:'inimigos2d/automato', alt:2.0, hp:1600, atk:95, vel:1.9, alc:2.4, prep:.75, cd:2.2, ia:'pisao', pesado:true},
+    automato:{img:'inimigos2d/automato', alt:2.6, hp:1600, atk:95, vel:1.9, alc:2.7, prep:.75, cd:2.2, ia:'pisao', pesado:true},
     harpia:{img:'inimigos2d/harpia', alt:1.7, hp:700, atk:80, vel:3.4, alc:6, prep:.6, cd:2.2, ia:'mergulho'},
-    gorgona:{img:'inimigos2d/gorgona', alt:2.0, hp:1200, atk:75, vel:2.0, alc:6.5, prep:.9, cd:3.2, ia:'olhar', distancia:4.5},
+    gorgona:{img:'inimigos2d/gorgona', alt:2.5, hp:1200, atk:75, vel:2.0, alc:6.5, prep:.9, cd:3.2, ia:'olhar', distancia:4.5},
     sacerdote:{img:'inimigos2d/sacerdote', alt:1.85, hp:900, atk:85, vel:2.2, alc:9.5, prep:.7, cd:2.8, ia:'orbe', distancia:7},
-    ciclope:{img:'inimigos2d/ciclope', alt:2.7, hp:3400, atk:120, vel:1.6, alc:9, prep:1.15, cd:2.8, ia:'pedra', pesado:true},
+    ciclope:{img:'inimigos2d/ciclope', alt:4.4, hp:3400, atk:120, vel:1.6, alc:9, prep:1.15, cd:2.8, ia:'pedra', pesado:true},
   },
-  subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:3.2, hp:14000, atk:170, vel:2.4, alc:3, prep:.9, cd:2.2},
-  chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:3.6, hp:32000, atk:190, vel:2.6, alc:3.4, prep:.95, cd:2},
+  subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:4.2, hp:14000, atk:170, vel:2.4, alc:3.6, prep:.9, cd:2.2},
+  chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:6, hp:32000, atk:190, vel:2.6, alc:4.4, prep:.95, cd:2},
 };
 let A3 = null;
 function a3dEstado(){ if (!S.a3d || typeof S.a3d !== 'object') S.a3d = {max:0, estrelas:{}}; return S.a3d; }
@@ -87,7 +87,10 @@ async function iniciarAscensao3D(nivel, grupo){
   try {
     await loadThree();
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
+    if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */
+    const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
     const imgs = await a3dCarregarImagens();
+    if (pedraHD) await pedraHD;
     if (!J.vivo) return;
     a3dMontar(J, imgs);
     await a3dAquecer(J);
@@ -329,6 +332,8 @@ function a3dTexBarreira(T, J){
 function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 
 /* ---------- inimigos ---------- */
+/* v0.25: tamanho real — o raio do corpo cresce com a altura (chefe de 6 m ≈ 1,9 m de raio); os pequenos ficam como antes (provisório) */
+function a3dRaioCorpo(e, base){ const A = e.b.alt; return e.chefe || e.sub ? A * .31 : base + Math.max(0, (A - 2.2) * .3); }
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
   let b = o.chefe ? A3D.chefe : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
   /* v0.14: elite — maior, com aura dourada, mais vida e golpe, e só o 3º golpe/habilidades o interrompem (provisório) */
@@ -487,7 +492,7 @@ function a3dGolpe(J, H = J.h){
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
     a3dPoeira(J, px, pz, 11, 1); }
   let acertou = 0;
-  for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - (e.chefe || e.sub ? 1.1 : .3);
+  for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - a3dRaioCorpo(e, .3);
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > G.ang) continue;
     a3dFerir(J, e, mult, {empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit:G.crit && Math.random() < G.crit}); acertou++;
     a3dFx(J, 'vfx/hades-impacto', K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
@@ -574,6 +579,7 @@ function a3dQuadro(J, agora){
 }
 /* um passo da lógica (sem desenhar): separado para poder simular a subida em tempo acelerado nos testes */
 function a3dPasso(J, real){
+  if (J.travessia && typeof a3dTravessiaPasso === 'function') a3dTravessiaPasso(J, real);   /* v0.25: tela de carregamento do chefe */
   let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
   if (J.finalLento > 0){ J.finalLento -= real; dt *= .3; real *= .45; }
   /* J.cine (especial): só o Hades se move; inimigos e roteiro esperam a batida */
@@ -623,7 +629,7 @@ function a3dAuto(J, ent, H = J.h){
     if (e.estado === 'prep' && e.vaiEsquivar && H.cdEsq <= 0 && a3dNaArea(e, H.x, H.z, .8)){ ent.esq = true; const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; ent.mx = dx / d; ent.mz = dz / d; return; } }
   if (!vivos.length){ ent.mz = 1; return; }
   const alvo = vivos.sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z))[0];
-  const dx = alvo.x - H.x, dz = alvo.z - H.z, d = Math.hypot(dx, dz), alc = K.tiro ? (K.alcance || 9) * .75 : (alvo.chefe || alvo.sub ? 2.9 : 2.1) + ((K.alc || 2.1) - 2.1);
+  const dx = alvo.x - H.x, dz = alvo.z - H.z, d = Math.hypot(dx, dz), alc = K.tiro ? (K.alcance || 9) * .75 : 2.1 + a3dRaioCorpo(alvo, 0) * (alvo.chefe || alvo.sub ? .73 : 1) + ((K.alc || 2.1) - 2.1);
   if (d > alc){ ent.mx = dx / d; ent.mz = dz / d; } else { H.rot = Math.atan2(dx, dz); ent.atk = true; }
   if (H.cdHab <= 0 && (vivos.filter(e => Math.hypot(e.x - H.x, e.z - H.z) < 6).length >= 2 || (alvo.chefe || alvo.sub) && d < 6)) ent.hab = true;
   if (H.energia >= 100 && (vivos.length >= 3 || alvo.chefe || alvo.sub)) ent.esp = true;
@@ -927,14 +933,14 @@ function a3dPreparar(J, e, fx, fz, encadeia){
     const k = op[Math.floor(Math.random() * op.length)];
     if (k === 'garras') g = {tipo:'cone', x:e.x, z:e.z, fx, fz, r:b.alc + .8, ang:1.6, mult:1.2, prep:b.prep};
     if (k === 'cone') g = {tipo:'cone', x:e.x, z:e.z, fx, fz, r:b.alc + 3.5, ang:.9, mult:1.6, prep:b.prep * 1.2, forte:true, cor:'#ff7a2a'};
-    if (k === 'salto') g = {tipo:'circulo', x:H.x, z:H.z, r:3.2, mult:2, prep:b.prep * 1.4, forte:true, salto:true};
-    if (k === 'aneis') g = {tipo:'circulo', x:e.x, z:e.z, r:6.5, mult:1.5, prep:b.prep * 1.3, forte:true, cor:'#ff5a2a'};
+    if (k === 'salto') g = {tipo:'circulo', x:H.x, z:H.z, r:3.8, mult:2, prep:b.prep * 1.4, forte:true, salto:true, altSalto:4.6};
+    if (k === 'aneis') g = {tipo:'circulo', x:e.x, z:e.z, r:7.4, mult:1.5, prep:b.prep * 1.3, forte:true, cor:'#ff5a2a'};
     if (k === 'brasas') g = {tipo:'chuva', x:e.x, z:e.z, fx, fz, n:e.fase >= 3 ? 7 : 5, mult:1.1, prep:b.prep * .8};   /* cospe brasas para o alto: cada uma cai na sua marca */
   } else if (e.sub && encadeia){   /* investida encadeada: mais curta de preparar, sai na direção nova do Hades */
-    g = {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9, larg:1.2, mult:1.4, prep:b.prep * .62, forte:true, encadeada:true};
+    g = {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9.5, larg:1.5, mult:1.4, prep:b.prep * .62, forte:true, encadeada:true};
   } else if (e.sub){
-    g = Math.random() < .5 ? {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9, larg:1.2, mult:1.6, prep:b.prep * 1.2, forte:true}
-      : {tipo:'circulo', x:e.x + fx * 1.8, z:e.z + fz * 1.8, r:2.8, mult:1.5, prep:b.prep, forte:true};
+    g = Math.random() < .5 ? {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9.5, larg:1.5, mult:1.6, prep:b.prep * 1.2, forte:true}
+      : {tipo:'circulo', x:e.x + fx * 2.3, z:e.z + fz * 2.3, r:3.1, mult:1.5, prep:b.prep, forte:true};
   } else g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
   e.golpe = g;
   const cor = g.corDecal || 0xff3d39;
@@ -979,7 +985,10 @@ function a3dRoteiro(J){
     const s = J.arenaFechada; s.feita = true; J.arenaFechada = null; J.barreiraAlvo = 0; $('a3Chefe').hidden = true; J.chefeAtual = null;
     if (s.onda.chefe){ a3dFim(J, true); return; }
     if (typeof a3dGrupoLevantar === 'function') a3dGrupoLevantar(J);   /* v0.21: os caídos se levantam com 35% */
-    a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
+    /* v0.25: depois da última arena, a travessia (tela de carregamento) leva o grupo para dentro do templo do chefe */
+    const sc = typeof a3dArenaChefeDepois === 'function' && a3dArenaChefeDepois(J, s);
+    if (sc){ a3dAviso('Arena vencida', 1100, 'ok'); a3dTravessia(J, sc); }
+    else a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
   }
 }
 function a3dEfeitos(J, dt){

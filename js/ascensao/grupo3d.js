@@ -73,7 +73,7 @@ function a3dGEsp(J, H){
 
 /* ---------- ajudantes ---------- */
 const a3dV = (x, y, z) => new THREE.Vector3(x, y, z);
-function a3dEmVolta(J, x, z, r){ return J.inimigos.filter(e => e.vivo && e.entra <= 0 && Math.hypot(e.x - x, e.z - z) < r + (e.chefe || e.sub ? 1.1 : 0)); }
+function a3dEmVolta(J, x, z, r){ return J.inimigos.filter(e => e.vivo && e.entra <= 0 && Math.hypot(e.x - x, e.z - z) < r + a3dRaioCorpo(e, 0)); }
 function a3dDepois(J, t, f){ (J.agenda = J.agenda || []).push({t, f}); }
 function a3dAgenda(J, dt){
   const A = J.agenda; if (!A || !A.length) return;
@@ -160,7 +160,7 @@ function a3dTiros(J, dt){
     for (const e of J.inimigos){
       if (fim) break;
       if (!e.vivo || e.entra > 0 || p.acertados.has(e)) continue;
-      if (Math.hypot(e.x - p.x, e.z - p.z) > p.raio + (e.chefe || e.sub ? 1.1 : .45)) continue;
+      if (Math.hypot(e.x - p.x, e.z - p.z) > p.raio + a3dRaioCorpo(e, .45)) continue;
       if (p.area){ fim = true; break; }
       p.acertados.add(e);
       a3dFerir(J, e, p.mult, {de:p.de, forte:p.forte, empurra:p.forte ? 2 : .7, stun:p.forte ? .45 : .16, crit:p.crit});
@@ -218,7 +218,7 @@ function a3dPassoCrepusculo(J, H){
   const L = Math.hypot(Bx - A.x, Bz - A.z) || 1, ux = (Bx - A.x) / L, uz = (Bz - A.z) / L;
   for (const e of J.inimigos){ if (!e.vivo || e.entra > 0) continue;
     const dx = e.x - A.x, dz = e.z - A.z, f = Math.max(0, Math.min(L, dx * ux + dz * uz)), d = Math.hypot(dx - ux * f, dz - uz * f);
-    if (d > 1.4 + (e.chefe || e.sub ? 1.1 : 0)) continue;
+    if (d > 1.4 + a3dRaioCorpo(e, 0)) continue;
     a3dFerir(J, e, 2.6, {de:H, crit:true, stun:.6, forte:true, empurra:1.2}); a3dFx(J, 'vfx/hades-corte', '#b48cff', a3dV(e.x, e.y + e.b.alt * .5, e.z), 2.6, .3, {prop:.32, rot:Math.random() * 3}); }
   a3dFantasma(J, H); if (typeof som === 'function') som('golpe', {vol:.7});
 }
@@ -325,6 +325,10 @@ function a3dGrupoPasso(J, dt){
   if (J.provoca){ J.provoca.t -= dt; if (J.provoca.t <= 0 || J.provoca.H.caido) J.provoca = null; }
   J.trocaCd = Math.max(0, (J.trocaCd || 0) - dt);
   a3dTiros(J, dt); a3dAgenda(J, dt); a3dGrupoFx(J, dt);
+  /* v0.25: corpos grandes (chefe, subchefe, ciclope) não se atravessam: quem entra é empurrado para a borda do corpo */
+  for (const e of J.inimigos){ if (!e.vivo || e.voa || e.salto || e.entra > 0) continue; const R = a3dRaioCorpo(e, 0) * .8; if (R < .4) continue;
+    for (const A of a3dHerois(J)){ const dx = A.x - e.x, dz = A.z - e.z, d = Math.hypot(dx, dz); if (d >= R) continue;
+      if (d < 1e-3){ A.z = e.z - R; continue; } A.x = e.x + dx / d * R; A.z = e.z + dz / d * R; } }
   if (!J.aliados || !J.aliados.length) return;
   const L = a3dHerois(J);
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++){

@@ -17,6 +17,46 @@
 const A3D_TEMPLO = {colX:11.7, nCol:6, parede:15.2, fundo:2.6, alt:12.4, nicho:3.2, corPedra:0xd8ccb2, corFriso:0xa89a80, corEscura:0x7e7466,
   argamassa:0x6a5f50, runas:0xffa04a, runasFuria:0xff3a1e, furia:[0, 0, .55, 1], fachos:.12, poeira:180, mosaico:7.2,
   eco:2.3, ecoFora:.65};   /* v0.23.1: acústica (SOM.ambiente) — dentro do templo os golpes ecoam na pedra; na escadaria, ar livre */
+/* ---------- v0.25: PEDRA FOTOGRÁFICA (HD) ----------
+   Textura "Marble Rock 02" do Poly Haven (CC0, domínio público; 2 m × 2 m reais): mármore bege gasto, com veios e lascas.
+   Vai por PROJEÇÃO TRIPLANAR no espaço do mundo (sem UV): blocos, colunas, vigas e fachada recebem a mesma pedra na
+   escala certa, com RELEVO (mapa de normais, mistura "whiteout") e luz por pixel (Phong). O tom de cada bloco (cor por
+   vértice, pé escurecido) continua: a foto entra como detalhe, dividida pela própria média (linear).
+   Sem as imagens (página aberta do disco sem permissão, rede lenta), fica a pedra lisa de antes. Valores visuais. */
+const A3D_PEDRA_HD = {cor:'assets/ascensao/pedra-cor.webp', relevo:'assets/ascensao/pedra-relevo.webp', metros:2.2, forca:.9, relevoK:1.15,
+  media:[.566, .453, .330], brilho:14, espera:6000};
+function a3dPedraHDCarregar(J){
+  const P = A3D_PEDRA_HD;
+  const um = url => new Promise(ok => { const im = new Image();
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1); ok(im); } catch (e){ ok(null); } };   /* imagem "suja" (file://) não pode virar textura */
+    im.onerror = () => ok(null); im.src = url; });
+  const tudo = Promise.all([um(P.cor), um(P.relevo)]).then(([cor, relevo]) => { J.pedraHD = cor && relevo ? {cor, relevo} : null; });
+  return Promise.race([tudo, new Promise(ok => setTimeout(ok, P.espera))]);
+}
+function a3dMatPedraHD(J, T){
+  const P = A3D_PEDRA_HD, H = J.pedraHD; if (!H || !J.r) return null;
+  if (!H.tex){ const tx = im => { const t = new T.Texture(im); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(8, J.r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
+    H.tex = {cor:tx(H.cor), relevo:tx(H.relevo)}; }
+  const m = new T.MeshPhongMaterial({vertexColors:true, shininess:P.brilho, specular:0x2a2620});
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, {pCor:{value:H.tex.cor}, pRel:{value:H.tex.relevo}, pEsc:{value:1 / P.metros}, pForca:{value:P.forca}, pRelK:{value:P.relevoK}, pMedia:{value:new T.Vector3(...P.media)}});
+    sh.vertexShader = 'varying vec3 pPos;\nvarying vec3 pNor;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\npPos = (modelMatrix * vec4(transformed, 1.0)).xyz; pNor = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform sampler2D pCor;\nuniform sampler2D pRel;\nuniform float pEsc;\nuniform float pForca;\nuniform float pRelK;\nuniform vec3 pMedia;\nvarying vec3 pPos;\nvarying vec3 pNor;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `vec3 pN = normalize(pNor); vec3 pB = pow(abs(pN), vec3(4.0)); pB /= (pB.x + pB.y + pB.z);
+        vec3 pS = vec3(pN.x < 0.0 ? -1.0 : 1.0, pN.y < 0.0 ? -1.0 : 1.0, pN.z < 0.0 ? -1.0 : 1.0);
+        vec2 pUx = pPos.zy * pEsc; vec2 pUy = pPos.xz * pEsc; vec2 pUz = pPos.xy * pEsc; pUx.x *= pS.x; pUy.x *= pS.y; pUz.x *= -pS.z;
+        vec3 pC = texture2D(pCor, pUx).rgb * pB.x + texture2D(pCor, pUy).rgb * pB.y + texture2D(pCor, pUz).rgb * pB.z;
+        diffuseColor.rgb *= mix(vec3(1.0), pow(pC, vec3(2.2)) / pMedia, pForca);`)
+      .replace('#include <normal_fragment_maps>', `{ vec3 tx = texture2D(pRel, pUx).xyz * 2.0 - 1.0; vec3 ty = texture2D(pRel, pUy).xyz * 2.0 - 1.0; vec3 tz = texture2D(pRel, pUz).xyz * 2.0 - 1.0;
+        tx.xy *= pRelK; ty.xy *= pRelK; tz.xy *= pRelK; tx.x *= pS.x; ty.x *= pS.y; tz.x *= -pS.z;
+        tx = vec3(tx.xy + pN.zy, abs(tx.z) * pN.x); ty = vec3(ty.xy + pN.xz, abs(ty.z) * pN.y); tz = vec3(tz.xy + pN.xy, abs(tz.z) * pN.z);
+        vec3 pW = normalize(tx.zyx * pB.x + ty.xzy * pB.y + tz.xyz * pB.z);
+        normal = normalize((viewMatrix * vec4(pW, 0.0)).xyz); }`);
+  };
+  m.customProgramCacheKey = () => 'pedraHD';
+  return m;
+}
 /* braseiros do templo (além dos 4 da arena): dois no altar e um em cada nave lateral */
 function a3dTemploBraseiros(s){
   const P = A3D_TEMPLO, zc = (s.z0 + s.z1) / 2;
@@ -113,9 +153,10 @@ function a3dTemplo(J, T, s){
   peca(fach, tri, 0, y + 12.05, zCol - .05, P.corFriso, {sx:larg - 2.2, sy:2.6, sz:1.4});
   peca(fach, cil, 0, y + 13.05, zCol - .92, 0xc49a4a, {rx:Math.PI / 2, sx:.85, sy:.1, sz:.85});   /* medalhão */
   /* ---------- malhas ---------- */
-  const mPedra = new T.Mesh(a3dJuntar(T, pedra), new T.MeshLambertMaterial({vertexColors:true})); mPedra.castShadow = true; mPedra.receiveShadow = true; J.cena.add(mPedra);
-  const mTeto = new T.Mesh(a3dJuntar(T, teto), new T.MeshLambertMaterial({vertexColors:true})); mTeto.castShadow = true; J.cena.add(mTeto);
-  const mFach = new T.Mesh(a3dJuntar(T, fach), new T.MeshLambertMaterial({vertexColors:true})); mFach.castShadow = true; mFach.receiveShadow = true; J.cena.add(mFach);
+  const matP = () => a3dMatPedraHD(J, T) || new T.MeshLambertMaterial({vertexColors:true});   /* v0.25: pedra fotográfica; sem ela, a lisa */
+  const mPedra = new T.Mesh(a3dJuntar(T, pedra), matP()); mPedra.castShadow = true; mPedra.receiveShadow = true; J.cena.add(mPedra);
+  const mTeto = new T.Mesh(a3dJuntar(T, teto), matP()); mTeto.castShadow = true; J.cena.add(mTeto);
+  const mFach = new T.Mesh(a3dJuntar(T, fach), matP()); mFach.castShadow = true; mFach.receiveShadow = true; J.cena.add(mFach);
   [caixa, cil, equino, tri, fuste].forEach(g => g.dispose());
   /* pisos de mármore das naves e do fundo */
   const pisos = [];
