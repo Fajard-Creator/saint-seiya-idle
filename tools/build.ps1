@@ -31,6 +31,9 @@ $file = Join-Path $dist 'kleos.html'
 # v0.12.6: retratos vivos (vídeos) ficam AO LADO do HTML, no mesmo caminho relativo que no projeto (assets/vivos)
 $vivos = Join-Path $root 'assets/vivos'
 if (Test-Path $vivos){ $dv = Join-Path $dist 'assets/vivos'; New-Item -ItemType Directory -Force $dv | Out-Null; Copy-Item (Join-Path $vivos '*.webm') $dv -Force -ErrorAction SilentlyContinue }
+# v0.25: titãs de verdade (pintura + vídeos da Caçada) também ficam ao lado do HTML (assets/titas)
+$titas = Join-Path $root 'assets/titas'
+if (Test-Path $titas){ $dtt = Join-Path $dist 'assets/titas'; New-Item -ItemType Directory -Force $dtt | Out-Null; Copy-Item (Join-Path $titas '*') $dtt -Include *.webp, *.webm -Force -ErrorAction SilentlyContinue }
 # v0.21.1: trilhas gravadas (MP3) também ficam ao lado do HTML (assets/audio/trilhas)
 $trilhas = Join-Path $root 'assets/audio/trilhas'
 if (Test-Path $trilhas){ $dt = Join-Path $dist 'assets/audio/trilhas'; New-Item -ItemType Directory -Force $dt | Out-Null; Copy-Item (Join-Path $trilhas '*.mp3') $dt -Force -ErrorAction SilentlyContinue }

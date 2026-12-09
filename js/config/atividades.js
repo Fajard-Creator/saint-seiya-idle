@@ -312,10 +312,12 @@ const ATIV = {
   titas:{
     tentativas:4, turnosChefe:12,
     chefes:[
-      {id:'colosso', key:'ciclope', n:'Colosso de Pedra', mec:'regen', d:'Muito resistente e regenera 3% por turno: exige dano contínuo (queimadura, veneno, ataques em área).'},
-      {id:'furia', key:'minotauro', n:'Fúria do Labirinto', mec:'furia', d:'Ataques devastadores e fúria abaixo de 50%: exige tanques e curandeiros.'},
-      {id:'serpentes', key:'gorgona', n:'Rainha das Serpentes', mec:'invocar', d:'Invoca crias a cada 3 turnos: exige dano em área.'},
-      {id:'mares', key:'hidra', n:'Hidra das Marés', mec:'alternar', d:'Muda de elemento resistido a cada turno: exige uma equipe variada.'},
+      /* v0.25: titãs de verdade (Hipérion, Cronos, Tifão, Hecatonquiro) — os ids antigos ficam (recordes salvos continuam valendo);
+         cena = pintura + vídeos em assets/titas (js/batalha/tita.js). Regras e números iguais aos de antes. */
+      {id:'colosso', key:'ciclope', n:'Hipérion', t:'O Senhor da Luz', cena:'hiperion', mec:'regen', d:'A luz eterna o reacende e ele regenera 3% por turno: exige dano contínuo (queimadura, veneno, ataques em área).'},
+      {id:'furia', key:'minotauro', n:'Cronos', t:'O Devorador das Eras', cena:'cronos', mec:'furia', d:'Golpes devastadores com a foice e fúria abaixo de 50%: exige tanques e curandeiros.'},
+      {id:'serpentes', key:'gorgona', n:'Tifão', t:'O Pai dos Monstros', cena:'tifao', mec:'invocar', d:'Cem cabeças de serpente; invoca crias a cada 3 turnos: exige dano em área.'},
+      {id:'mares', key:'hidra', n:'Hecatonquiro', t:'O de Cem Braços', cena:'hecatonquiro', mec:'alternar', d:'Cem braços e cinquenta cabeças; muda de elemento resistido a cada turno: exige uma equipe variada.'},
     ],
     hpMult:28,
     faixas:[ /* fração da vida do titã em dano */

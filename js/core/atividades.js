@@ -604,16 +604,21 @@ MODOS.guardioes = {
 
 /* ----- 10. Caçada aos Titãs (chefe rotativo, pontuação) ----- */
 const titaDoDia = () => ATIV.titas.chefes[((numDia(diaChave()) % ATIV.titas.chefes.length) + ATIV.titas.chefes.length) % ATIV.titas.chefes.length];
+/* v0.25: treino livre (pedido do usuário: lutar contra o titã que quiser, até para ver como ficou) — qualquer titã,
+   sem gastar caçada, sem recompensa e sem mexer no recorde */
+const titaPorId = id => ATIV.titas.chefes.find(c => c.id === id) || null;
 function faixaTita(f){ let r = ATIV.titas.faixas[0]; ATIV.titas.faixas.forEach(x => { if (f >= x.f) r = x; }); return r; }
 MODOS.titas = {
-  preparar(){
-    if (tentativasRestantes('titas') <= 0) return erro('As 4 caçadas de hoje já foram feitas');
+  preparar(p){
+    const treino = !!(p && p.treino);
+    if (!treino && tentativasRestantes('titas') <= 0) return erro('As 4 caçadas de hoje já foram feitas');
     if (!equipeOk()) return erro('Monte uma equipe primeiro');
-    const T = titaDoDia(), L = Math.round(nivelMedioEquipe() + 8);
+    const T = treino && titaPorId(p.tita) || titaDoDia(), L = Math.round(nivelMedioEquipe() + 8);
     const ini = gerarInimigos({nivel:L, n:1, pool:['esqueleto'], chefe:T.key, chefeMult:ATIV.titas.hpMult / ENEMIES[T.key].hp, mec:T.mec, nomeChefe:T.n, seed:7});
-    return {ok:true, cfg:{titulo:`Caçada aos Titãs · ${T.n}`, inimigos:ini, limite:ATIV.titas.turnosChefe}, tita:T};
+    return {ok:true, cfg:{titulo:`${treino ? 'Treino' : 'Caçada aos Titãs'} · ${T.n}`, inimigos:ini, limite:ATIV.titas.turnosChefe, colosso:T.cena ? {cena:T.cena, epiteto:T.t} : null}, tita:T};
   },
   concluir(p, res, tok){
+    if (p && p.treino) return {rw:[], treino:true, pontos:Math.round(res.danoChefe || 0), faixa:faixaTita(Math.min(1, res.fracChefe || 0))};
     if (!consumirTentativa('titas', '_', 'luta:' + tok)) return {rw:[], msg:'Sem caçadas restantes hoje.'};
     const T = titaDoDia(), f = Math.min(1, res.fracChefe || 0), pts = Math.round((res.danoChefe || 0) * (res.win ? 1.5 : 1)), h = estadoModo('titas').hist;
     h.rec = h.rec || {}; const r = h.rec[T.id] || {f:0, pts:0}, novo = pts > r.pts;
@@ -652,7 +657,7 @@ function resolverLuta(tok, res){
 function opcoesBatalha(id, cfg){
   const M = ATIV.modos[id];
   return {mode:'atividade', ativ:id, title:cfg.titulo, inimigos:cfg.inimigos, mods:cfg.mods, ondas:cfg.ondas, limite:cfg.limite,
-    equipe:cfg.equipe, stats:cfg.stats ? (c => cfg.stats[c]) : null, hp:cfg.hp, excluir:cfg.excluir, fundo:M.arte, chapter:1, stage:1};
+    equipe:cfg.equipe, stats:cfg.stats ? (c => cfg.stats[c]) : null, hp:cfg.hp, excluir:cfg.excluir, fundo:M.arte, chapter:1, stage:1, colosso:cfg.colosso};
 }
 /* luta rápida (sem animação): usada pelos testes e pela antiga Provação */
 async function lutarAtividadeRapido(id, p){

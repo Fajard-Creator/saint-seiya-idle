@@ -67,3 +67,63 @@
 #bIntro.tita.on{animation:introChefe 2.6s forwards}
 #bIntro.tita .bi-k{font-family:var(--serif);font-size:clamp(11px,2.6vw,15px);letter-spacing:.24em;text-transform:uppercase;color:#ffc9a0;text-shadow:0 2px 6px #000;margin-bottom:2px}
 #bIntro.tita b{font-size:clamp(32px,7.5vw,76px);letter-spacing:.06em;text-align:center;background:linear-gradient(#fff3e0,#ffa060 52%,#8a2a14);-webkit-background-clip:text;background-clip:text}
+
+/* ===== v0.25: TITÃS DE VERDADE — arena colossal (js/batalha/tita.js: colossoPreparar/colossoLayout) ===== */
+.battle.colosso .bf-bg{display:none}
+.tc-cena{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+  background:linear-gradient(#040306,#0c090d var(--c-ceu,30%),#120c0a);transition:scale .9s cubic-bezier(.3,.6,.25,1),filter .9s}
+.tc-quadro,.tc-lado{position:absolute;-webkit-mask-image:linear-gradient(transparent,#000 6%);mask-image:linear-gradient(transparent,#000 6%)}
+.tc-quadro img,.tc-quadro video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.tc-vid{opacity:0;transition:opacity .3s}
+.tc-cena.vivo .tc-vid.idle{opacity:1}
+.tc-cena.golpe .tc-vid.golpe{opacity:1;transition-duration:.12s}
+/* tela mais larga que a pintura: as laterais são a própria pintura espelhada, escura e desfocada */
+.tc-lado{background:center/100% 100% no-repeat;scale:-1 1;filter:brightness(.52) saturate(.8) blur(2px)}
+.tc-quadro::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,3,6,.4),transparent 16%,transparent 84%,rgba(4,3,6,.4))}
+.tc-veu{position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 50% 42%,transparent 50%,rgba(0,0,0,.6)),linear-gradient(transparent 72%,rgba(0,0,0,.4))}
+.tc-clarao{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 90% 60% at 50% 85%,#fff1d0,#ffae5a 35%,transparent 72%);mix-blend-mode:screen}
+/* sem vídeo: a pintura respira (a linha do platô fica parada, os heróis não escorregam) */
+.tc-cena:not(.vivo) .tc-quadro{transform-origin:50% 88%;animation:tcRespira 5.5s ease-in-out infinite}
+@keyframes tcRespira{50%{scale:1.01 1.016}}
+/* abertura: o titã desperta (escuro → aceso) */
+.tc-cena.desperta .tc-quadro,.tc-cena.desperta .tc-lado{animation:tcDesperta 2.6s ease-out}
+@keyframes tcDesperta{0%{filter:brightness(.1) saturate(.3)}40%{filter:brightness(.45) saturate(.7)}68%{filter:brightness(1.3) saturate(1.1)}100%{filter:none}}
+.tc-cena.desperta .tc-lado{animation-name:tcDespertaL}
+@keyframes tcDespertaL{0%{filter:brightness(.05) blur(1.5px)}100%{filter:brightness(.52) saturate(.8) blur(2px)}}
+/* ataque do titã: a câmera se aproxima um pouco (sem vídeo: a pintura investe) */
+.battle.tc-ataca .tc-cena.vivo .tc-quadro{transform-origin:50% 88%;animation:tcAproxima 1.7s ease-in-out}
+@keyframes tcAproxima{55%{scale:1.035}}
+.battle.tc-ataca .tc-cena:not(.vivo) .tc-quadro{transform-origin:50% 88%;animation:tcInveste .75s cubic-bezier(.5,0,.8,.5)}
+@keyframes tcInveste{0%{scale:1}70%{scale:1.08;filter:brightness(1.15)}100%{scale:1.02}}
+/* especial do titã: a arena escurece e a câmera chega perto do rosto */
+.battle.tc-especial .tc-cena{scale:1.12;transform-origin:var(--tc-o,50% 20%);filter:brightness(.85) saturate(1.1)}
+.battle.colosso .field{transition:scale .9s cubic-bezier(.3,.6,.25,1),filter .9s}
+.battle.tc-especial .field{scale:1.12;transform-origin:var(--tc-of,50% 0);filter:brightness(.8)}
+#bIntro.tc-esp{background:radial-gradient(ellipse 95% 30% at 50% 62%,#1a0604d0,transparent 76%)}
+#bIntro.tc-esp b{font-size:clamp(26px,6vw,58px)}
+/* o titã cai */
+.tc-cena.caiu .tc-quadro,.tc-cena.caiu .tc-lado{transition:filter 1.8s,translate 2.4s cubic-bezier(.5,0,.8,.4);filter:brightness(.32) saturate(.4);translate:0 5%}
+/* o titã na luta: só a área invisível do tronco (alvo); os ícones de estado ficam embaixo dela */
+.battle.colosso .unit.colosso{width:var(--tw,200px);height:var(--th,200px);min-width:0}
+.unit.colosso .u-body{position:absolute;inset:0;animation:none}
+.unit.colosso .u-bars{position:absolute;left:0;right:0;bottom:4%;width:auto}
+/* heróis e crias minúsculos diante do titã (largura = fração da altura da pintura na tela) */
+.battle.colosso .unit.side-hero,.battle.colosso .unit.side-hero.u2d{width:calc(var(--cs) * .075 * var(--pz,1));min-width:26px}
+.battle.colosso .unit:not(.colosso) .u-hp{height:4px}.battle.colosso .unit:not(.colosso) .u-en{height:2px}
+.battle.colosso .unit.side-enemy:not(.colosso){--ini-base:calc(var(--cs) * .075 * var(--pz,1));min-width:0}
+.battle.colosso .unit:not(.colosso) .u-name{display:none}
+.battle.colosso .unit:not(.colosso) .u-bars{width:max(100%,30px);margin-bottom:calc(var(--cs) * -.045)}
+.battle.colosso .unit:not(.colosso) .u-plat{opacity:.75}
+/* painel: deitado, sobe para o canto de cima (embaixo ficam os heróis) */
+.battle.colosso:not(.retrato) .tita-hud{top:calc(max(6px,env(safe-area-inset-top)) + 46px);bottom:auto;right:10px;width:min(36vw,360px)}
+.battle.colosso:not(.retrato) .tt-aviso{top:100%;bottom:auto;translate:-50% 6px}
+/* golpe do titã no chão: poeira e onda de choque achatada (perspectiva do platô) */
+.fx-i.tc-poeira{width:calc(var(--cs) * .42);height:calc(var(--cs) * .2);translate:-50% -74%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 78%,rgba(255,196,120,.85),rgba(120,84,56,.92) 26%,rgba(66,48,36,.78) 48%,rgba(40,30,24,.35) 64%,transparent 72%);filter:blur(1.5px)}
+.fx-i.tc-onda{width:calc(var(--cs) * .9);height:calc(var(--cs) * .15);translate:-50% -50%;border-radius:50%;
+  border:3px solid rgba(255,236,196,.95);box-shadow:0 0 18px 4px rgba(255,160,70,.75),inset 0 0 16px rgba(255,200,140,.65)}
+.fx-i.tc-fenda{width:calc(var(--cs) * .3);height:calc(var(--cs) * .07);translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(ellipse,#fff6dc,#ffb04a 30%,rgba(255,90,20,.55) 58%,transparent 72%)}
+.fx-i.tc-pedra{width:calc(var(--cs) * .014);height:calc(var(--cs) * .011);border-radius:30% 50% 40% 60%;background:#3a2c22;box-shadow:inset 1px 1px 0 rgba(255,200,140,.5)}
+#bIntro .bi-ep{display:block;margin-top:2px;font-size:clamp(13px,3vw,20px);letter-spacing:.14em;color:#f3d2a6;text-shadow:0 2px 6px #000}
+.fx-reduz .tc-cena,.fx-reduz .tc-quadro,.fx-reduz .battle.colosso .field{animation:none!important;transition:none!important}

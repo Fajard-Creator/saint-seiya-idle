@@ -101,6 +101,7 @@ const RETRATO_ZIG = {frente:-4, meio:5, tras:-4};
 const pzRetrato = y => (.8 + .26 * y / 100).toFixed(3);
 const RETRATO_X = {1:[50], 2:[31, 69], 3:[16, 50, 84]};
 function posTela(u, retrato){
+  if (u.cpos) return u.cpos;   /* v0.25: arena colossal dos titãs (js/batalha/tita.js) */
   if (!retrato) return {x:u.side === 'hero' ? u.px : 100 - u.px, y:u.py};
   const n = u.pn || 1, k = Math.min(u.pk || 0, n - 1), x = RETRATO_X[n][k] + (n === 2 ? RETRATO_ZIG[u.row] || 0 : 0);
   return {x:u.side === 'enemy' ? 100 - x : x, y:RETRATO_Y[u.side][u.row] + (n === 3 && k === 1 ? 2 : 0)};
@@ -332,8 +333,8 @@ async function specialCore(b, u){
   const ec = ELEM[u.elem].c;
   if (u.side === 'enemy'){
     if (u.boss){
-      if (!b.fast){ fxQuake(b); fxWave(b, 'hero', ec); }
-      await sleep(b, 350);
+      if (u.colosso) await titaEspecial(b, u, foes, skill);   /* v0.25: o golpe do titã em câmera lenta; dano igual */
+      else { if (!b.fast){ fxQuake(b); fxWave(b, 'hero', ec); } await sleep(b, 350); }
       foes.forEach(t => hit(b, u, t, 1.15, .6));
     } else if (u.kind === 'ranged'){
       await volley(b, u, foes, 'orb', t => hit(b, u, t, .85, .35));

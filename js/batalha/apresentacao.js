@@ -4,7 +4,7 @@
 function openBattle(o){
   if (BT) BT.cancel = true;
   const b = newBattle(o);
-  BT = b;
+  BT = b; b.colosso = o.colosso || null;   /* v0.25: Caçada com titã de verdade (js/batalha/tita.js) */
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   const scr = $('s-batalha'); scr.classList.add('on');
   scr.classList.toggle('afk', o.mode === 'afk'); scr.classList.toggle('retrato', telaRetrato());
@@ -24,6 +24,7 @@ function openBattle(o){
   $('bResult').classList.remove('on');
   $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
   $('bSpeed').textContent = b.speed + 'x';
+  if (typeof colossoPreparar === 'function') colossoPreparar(b);   /* antes do campo: as posições dependem da pintura */
   buildField(b); buildCards(b); renderTurnbar(b);
   if (typeof titaMontar === 'function') titaMontar(b);   /* v0.24: painel do titã (só na Caçada; fora dela remove o anterior) */
   SOM.prepararVozes(b.heroes.map(h => h.cid));
@@ -67,19 +68,23 @@ function arrumarCampo(){
   const scr = $('s-batalha'), r = telaRetrato();
   scr.classList.toggle('retrato', r);
   if (!BT) return;
-  [...BT.heroes, ...BT.enemies].forEach(u => { if (!u.dom) return; const p = posTela(u, r); u.dom.style.left = p.x + '%'; u.dom.style.top = p.y + '%'; u.dom.style.zIndex = zOf(u); u.dom.style.setProperty('--pz', r ? pzRetrato(p.y) : 1); });
+  if (BT.colosso && typeof colossoLayout === 'function') colossoLayout(BT);
+  [...BT.heroes, ...BT.enemies].forEach(u => { if (!u.dom) return; const p = posTela(u, r); u.dom.style.left = p.x + '%'; u.dom.style.top = p.y + '%'; u.dom.style.zIndex = zOf(u); u.dom.style.setProperty('--pz', p.pz || (r ? pzRetrato(p.y) : 1)); });
 }
 addEventListener('resize', () => { if ($('s-batalha') && $('s-batalha').classList.contains('on')) arrumarCampo(); });
 function unitHTML(u){
+  if (u.colosso) return `<div class="u-body"></div><div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;   /* v0.25: o titã é a pintura; aqui só a área do alvo */
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   return `<div class="u-plat"></div><div class="u-body">${sp ? `<canvas class="sp2d" data-sp="${sp}"></canvas>` : unitSVG(u)}</div>
     <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
 }
 function placeUnit(b, u){
+  if (b.colosso && !u.cpos && typeof colossoLayout === 'function') colossoLayout(b);   /* crias que surgem no meio da Caçada */
   const p = posTela(u, telaRetrato());
   const d = document.createElement('div');
-  d.className = `unit side-${u.side}${u.boss ? ' boss' : ''}`;
-  d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.zIndex = zOf(u); d.style.setProperty('--pz', telaRetrato() ? pzRetrato(p.y) : 1);
+  d.className = `unit side-${u.side}${u.boss ? ' boss' : ''}${u.colosso ? ' colosso' : ''}`;
+  d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.zIndex = zOf(u); d.style.setProperty('--pz', p.pz || (telaRetrato() ? pzRetrato(p.y) : 1));
+  if (u.ctam){ d.style.setProperty('--tw', u.ctam[0].toFixed(0) + 'px'); d.style.setProperty('--th', u.ctam[1].toFixed(0) + 'px'); }
   d.style.setProperty('--ec', ELEM[u.elem].c);
   d.innerHTML = unitHTML(u);
   u.dom = d; u.bd = d.querySelector('.u-body');
@@ -164,6 +169,7 @@ function renderTurnbar(b){
 /* ---------- efeitos ---------- */
 function anim(b, el, kf, ms, easing = 'ease', extra = {}){ return el.animate(kf, Object.assign({duration:ms / b.speed, easing, fill:'forwards'}, extra)); }
 function center(b, u){
+  if (u.fxPonto) return u.fxPonto;   /* v0.25: golpe num ponto do corpo do titã */
   const r = u.bd.getBoundingClientRect(), f = $('field').getBoundingClientRect();
   return {x:r.left - f.left + r.width / 2, y:r.top - f.top + r.height * .5, w:r.width, h:r.height};
 }
@@ -186,9 +192,12 @@ function fxTremor(b, v){
   if (b.fast) return; const f = $('field');
   anim(b, f, [0, 1, 2, 3].map(i => ({transform:`translate(${(i % 2 ? 1 : -1) * v}px,${(i % 3 ? 1 : -1) * v * .5}px)`})).concat([{transform:'none'}]), 180).finished.then(a => a.cancel && a.cancel());
 }async function lunge(b, u, t, onHit, big, blink){
+  if (u.colosso) return titaGolpe(b, u, t, onHit, big);   /* v0.25: o titã golpeia o chão (vídeo + impacto) */
   if (b.fast){ onHit(); return; }
-  const a = center(b, u), z = center(b, t), dir = u.side === 'hero' ? 1 : -1;
-  const dx = z.x - a.x - dir * z.w * .55, dy = z.y - a.y;
+  const alvo = t.colosso && typeof colossoAlvo === 'function' ? colossoAlvo(b, u, t) : null;   /* herói salta até o corpo do titã */
+  const a = center(b, u), z = alvo || center(b, t), dir = u.side === 'hero' ? 1 : -1;
+  const dx = alvo ? z.x - a.x : z.x - a.x - dir * z.w * .55, dy = z.y - a.y;
+  if (alvo) t.fxPonto = alvo;
   u.dom.style.zIndex = 500;
   const sp = u.sp;
   let a1;
@@ -211,6 +220,7 @@ function fxTremor(b, v){
   onHit();
   if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
   if (big) fxTremor(b, 7); else if (sp) fxTremor(b, 3);
+  t.fxPonto = null;
   await sleep(b, big ? 320 : 200);
   if (sp) sp.acao('idle');
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
@@ -218,7 +228,9 @@ function fxTremor(b, v){
   u.dom.style.zIndex = zOf(u);
 }
 async function shoot(b, u, t, type, onHit){
+  if (u.colosso) return titaGolpe(b, u, t, onHit);
   if (b.fast){ onHit(); return; }
+  if (t.colosso && typeof colossoAlvo === 'function') t.fxPonto = colossoAlvo(b, u, t);
   const a = center(b, u), z = center(b, t);
   if (u.sp) u.sp.acao(type === 'arrow' ? 'impacto' : 'habilidade');   /* arqueiro: pose de disparo; mago/curandeiro: pose de conjurar */
   if (u.side === 'hero' && type !== 'heal') fxImpactoMagico(b, {x:a.x + a.w * .28, y:a.y - a.h * .12}, ELEM[u.elem].c, 46);   /* brilho na mão ao lançar */
@@ -227,6 +239,7 @@ async function shoot(b, u, t, type, onHit){
   onHit();
   if (type !== 'heal') somUnidade(u, 'acerto', {intervalo:60});
   if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
+  t.fxPonto = null;
   await sleep(b, 160); rec.cancel();
   if (u.sp) u.sp.acao('idle');
 }
@@ -260,6 +273,7 @@ function fxNum(b, u, txt, cls, color){
   anim(b, d, [{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-22px) scale(1.15)', opacity:1, offset:.18}, {transform:'translate(-50%,-60px) scale(1)', opacity:0}], cls.startsWith('crit') ? 1200 : 1000, 'ease-out').finished.then(() => d.remove());
 }
 function fxFlash(b, u){
+  if (u.colosso){ som('dano', {intervalo:90}); if (typeof colossoFerido === 'function') colossoFerido(b, u); return; }
   if (u.sp) u.sp.acao('dano');
   som('dano', {intervalo:90});   /* o acerto característico vem do atacante; aqui só o baque no alvo */
   anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translateX(0)'}, {transform:`translateX(${u.side === 'hero' ? -7 : 7}px)`, offset:.3}, {filter:'none', transform:'translateX(0)'}], 260).finished.then(a => a.cancel && a.cancel());
@@ -375,6 +389,7 @@ function fxHeal(b, u){
   }
 }
 function fxDeath(b, u){
+  if (u.colosso && typeof colossoQueda === 'function') colossoQueda(b);
   if (u.side === 'enemy') somUnidade(u, 'morte'); else som('morte');
   u.dom.classList.add('dead'); if (u.sp) u.sp.acao('derrota');   /* v0.17.1: o corpo desaba (perfil de cada um) */
   fxBurst(b, center(b, u), '#222', 120);
@@ -387,7 +402,7 @@ function fxWave(b, side, color){
 }
 function fxQuake(b){ som('pesado');anim(b, $('field'), [0,1,2,3,4,5,6].map(i => ({transform:`translate(${i % 2 ? 8 : -8}px,${i % 3 ? 4 : -4}px)`})).concat([{transform:'none'}]), 500).finished.then(a => a.cancel && a.cancel()); }
 async function cutIn(b, u, skill){
-  if (b.fast) return;
+  if (b.fast || u.colosso) return;   /* o titã anuncia o especial na própria cena (titaEspecial) */
   const el = $('cutin');
   el.className = 'cutin ci-' + u.side;
   el.style.setProperty('--ec', ELEM[u.elem].c);

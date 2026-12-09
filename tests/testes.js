@@ -766,6 +766,45 @@
     b.cancel = true; closeBattle(); b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
     ok(!$('bTita') && !$('s-batalha').classList.contains('tita-on') && !$('s-batalha').classList.contains('tita-intro'), 'painel fora da Caçada'); ok(!$('bIntro').classList.contains('tita'));
   } finally { if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
+  test('Titãs v0.25: titãs de verdade — cena colossal, heróis minúsculos, rosto visível, golpe com impacto e treino livre', async () => { freshA(); forte(); let b; try {
+    const nomes = ATIV.titas.chefes.map(c => c.n); ['Hipérion', 'Cronos', 'Tifão', 'Hecatonquiro'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
+    ATIV.titas.chefes.forEach(c => { ok(c.cena && TITA_CENAS[c.cena], 'sem cena: ' + c.n); ok(c.t, 'sem epíteto: ' + c.n); });
+    const carrega = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = src; });
+    for (const c of ATIV.titas.chefes){ ok(await carrega(`assets/titas/${c.cena}.webp`) >= 1000, 'pintura ' + c.cena); ok(await carrega(`assets/titas/${c.cena}-mini.webp`) > 0, 'miniatura ' + c.cena); }
+    const pr = MODOS.titas.preparar(); ok(pr.ok, pr.msg); ok(pr.cfg.colosso && pr.cfg.colosso.cena, 'sem a cena do titã');
+    b = openBattle(opcoesBatalha('titas', pr.cfg)); b.paused = true;
+    const scr = $('s-batalha'), T = titaDe(b), cena = $('bColosso');
+    ok(scr.classList.contains('colosso') && cena, 'sem a cena colossal'); ok(T.colosso && T.dom.classList.contains('colosso'), 'titã sem a área do alvo');
+    ok(!T.dom.querySelector('canvas') && !T.sp, 'o titã não deveria ter figura');
+    ok($('bIntro').textContent.includes(pr.cfg.colosso.epiteto), 'abertura sem o epíteto');
+    /* diferença absurda de tamanho: o titã (≈70% da pintura) mede pelo menos 6 heróis */
+    const q = cena.querySelector('.tc-quadro').getBoundingClientRect(), alto = q.height * .7, hs = b.heroes.map(u => u.dom.getBoundingClientRect()), t = T.dom.getBoundingClientRect();
+    hs.forEach(r => ok(alto / r.height >= 6, `herói grande demais: ${Math.round(r.height)} px diante de ${Math.round(alto)} px`));
+    hs.forEach(r => ok(r.bottom > t.bottom, 'herói acima do tronco do titã')); ok(hs.every(r => r.left >= -1 && r.right <= innerWidth + 1), 'herói fora da tela');
+    const ro = TITA_CENAS[pr.cfg.colosso.cena].rosto; ok(q.top + ro[1] * q.height > scr.querySelector('.turnbar').getBoundingClientRect().bottom, 'rosto atrás da fila de turnos');
+    /* golpe do titã: acerta e deixa onda de choque e poeira no chão */
+    let n = 0; await lunge(b, T, b.heroes[0], () => n++, false); eq(n, 1, 'golpe do titã');
+    ok($('fxl').querySelector('.tc-onda') || $('fxl').querySelector('.tc-poeira'), 'golpe sem impacto no chão');
+    /* herói salta até o corpo do titã: o golpe acerta um ponto do tronco */
+    let pt = null; await lunge(b, b.heroes[1], T, () => { pt = center(b, T); }, false); const f = $('field').getBoundingClientRect();
+    ok(pt && pt.y + f.top >= t.top - 2 && pt.y + f.top <= t.bottom + 2 && pt.x + f.left >= t.left - 2 && pt.x + f.left <= t.right + 2, 'golpe fora do tronco'); ok(!T.fxPonto, 'ponto do golpe ficou preso');
+    /* especial do titã: anuncia na própria cena e volta ao normal */
+    await titaEspecial(b, T, b.heroes.filter(h => h.alive), 'Teste'); ok(!scr.classList.contains('tc-especial') && !scr.classList.contains('tc-ataca'), 'especial preso');
+    /* fora da Caçada a cena some */
+    b.cancel = true; closeBattle(); b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
+    ok(!$('bColosso') && !$('s-batalha').classList.contains('colosso'), 'cena colossal fora da Caçada'); ok(b.heroes.every(u => !u.cpos), 'posições colossais fora da Caçada');
+    b.cancel = true; closeBattle(); b = null;
+    /* treino livre: qualquer titã, sem gastar caçada, sem recompensa e sem recorde */
+    const n0 = tentativasRestantes('titas'), tr = MODOS.titas.preparar({treino:1, tita:'mares'}); ok(tr.ok, tr.msg); ok(tr.cfg.titulo.includes('Hecatonquiro'), tr.cfg.titulo); eq(tr.cfg.colosso.cena, 'hecatonquiro');
+    const g0 = S.gems, out = resolverLuta(abrirLuta('titas', {treino:1, tita:'mares'}), resV({win:false, danoChefe:5000, fracChefe:.6}));
+    ok(out.treino); eq(out.rw.length, 0); eq(S.gems, g0); eq(tentativasRestantes('titas'), n0, 'treino gastou caçada'); ok(!(estadoModo('titas').hist.rec || {}).mares, 'treino mexeu no recorde');
+    for (let i = 0; i < n0; i++) resolverLuta(abrirLuta('titas', {}), resV({win:false, danoChefe:10, fracChefe:.01}));
+    ok(!MODOS.titas.preparar().ok, 'caçou além do limite'); ok(MODOS.titas.preparar({treino:1, tita:'furia'}).ok, 'sem caçadas o treino deveria continuar');
+    /* Central: escolher outro titã troca a ação para treinar */
+    atEsc.titas.sel = ATIV.titas.chefes.find(c => c.id !== titaDoDia().id).id; const ac = UI_ATIV.titas.acoes();
+    eq(ac.length, 1); ok(ac[0].f.includes('treino'), 'ação do titã escolhido'); ok(UI_ATIV.titas.corpo().includes('at-tita-sel'), 'sem a escolha dos titãs');
+    atEsc.titas.sel = titaDoDia().id; ok(UI_ATIV.titas.acoes().some(a => a.f.includes('treino')), 'sem caçadas: o titã de hoje vira treino');
+  } finally { atEsc.titas.sel = null; if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
   test('Atividades: Torre com progresso permanente, só o próximo andar e exploração automática', () => { freshA(); try {
     ok(!MODOS.torre.preparar({andar:2}).ok, 'pulou andar'); resolverLuta(abrirLuta('torre', {andar:1}), resV()); eq(torreMax(), 1);
     window.__tempoSim = DIA0 + 30 * 86400e3; eq(torreMax(), 1, 'torre reiniciou');

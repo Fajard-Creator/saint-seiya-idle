@@ -1521,3 +1521,54 @@ livre". Agora o último monstro da arena também marca o fim:
 
 Vale para o golpe de qualquer herói do grupo. Valores de ajuste em ``A3D_ULTIMO`` (``js/ascensao/modo3d.js``).
 Teste: abater os outros monstros da arena não dispara a batida; abater o último dispara.
+
+## 60. Caçada aos Titãs: titãs de verdade, imensos (v0.25, pedido do usuário)
+
+O usuário pediu que a Caçada tivesse titãs de verdade como chefes, imensos e com nome. Ele quer que o jogador
+sinta que está diante de um titã, pelo tamanho e pelo impacto dos golpes, no notebook e no celular, deitado ou em pé.
+A Gaia saiu a pedido dele.
+
+Os quatro titãs (os ids antigos continuam, então os recordes salvos valem):
+
+| id | Titã | Epíteto | Mecânica |
+|---|---|---|---|
+| colosso | Hipérion | O Senhor da Luz | regenera |
+| furia | Cronos | O Devorador das Eras | fúria |
+| serpentes | Tifão | O Pai dos Monstros | invoca crias |
+| mares | Hecatonquiro | O de Cem Braços | alterna a resistência |
+
+As regras, a vida, o dano e as recompensas são os mesmos de antes (``ATIV.titas``). A mudança é só de apresentação
+(``js/batalha/tita.js``, ``css/99p-titas.css``).
+
+**Arte e vídeos (tudo grátis)**
+- Pinturas do Astra (``assets/titas/<cena>.webp``, 1536×1024): o titã ocupa o quadro e a faixa de baixo é um platô vazio.
+- Vídeos feitos no computador com o Wan 2.2 (ComfyUI local), a partir da própria pintura:
+  - ``<cena>-idle.webm``: laço de vai e volta; o titã respira e a cena se move;
+  - ``<cena>-golpe.webm``: o titã golpeia o platô.
+- Os arquivos ficam ao lado do HTML; o ``tools/build.ps1`` copia ``assets/titas``.
+- Sem vídeo (arquivo ausente ou "efeitos reduzidos"), fica a pintura parada, que respira e investe em CSS.
+
+**Escala**
+- Tudo sai da altura da pintura na tela (``--cs``). O herói mede 7,5% dela (``TITA_COLOSSO.heroi``).
+- O titã fica de 6 a 10 vezes mais alto que um herói em qualquer tela.
+- Os heróis ficam em V sobre o platô: a frente no meio, mais perto do titã. Ficam sem plaquinha de nome e com barras finas.
+- O rosto do titã fica sempre abaixo da fila de turnos (deitado) ou do painel (em pé). No celular deitado, a pintura diminui um pouco para isso.
+- Quando a tela é mais larga que a pintura, as laterais mostram a própria pintura espelhada, escura e desfocada.
+
+**Combate**
+- O titã é uma área invisível sobre o tronco. Os heróis saltam até um ponto do corpo, e números e cortes saem ali.
+- Golpe do titã: o vídeo do golpe toca, e o impacto sai no quadro em que o golpe acerta o chão (``golpeMs`` por cena).
+  O vídeo é pré-carregado e o tempo conta do início real dele.
+- No impacto, a tela treme forte e há clarão. Nos pés de quem apanha aparecem poeira, onda de choque, fenda em brasa e pedras, e o herói recua.
+- Especial do titã: a arena escurece, a câmera chega perto do rosto, o nome do golpe aparece e o golpe sai em câmera lenta.
+- A abertura mostra o nome com o epíteto, e o titã "desperta" (do escuro ao aceso).
+
+Teste: "Titãs v0.25" cobre a proporção, o rosto visível, o golpe com impacto, o ponto do golpe no tronco, o especial e a cena fora da Caçada.
+
+## 61. Caçada aos Titãs: treino livre contra qualquer titã (v0.25, pedido do usuário)
+
+"Deixa disponível pra eu lutar contra o boss que eu quiser, até pra ver o design."
+- O cartão da Caçada mostra os 4 titãs para escolher; o de hoje tem a marca "Hoje".
+- O titã de hoje vale a caçada (recompensa, recorde e tentativas, como antes).
+- Os outros são **treino livre**: não gastam caçada, não dão recompensa e não mexem no recorde. A tabela de faixas some.
+- Sem caçadas restantes, o titã de hoje também fica disponível em treino.
