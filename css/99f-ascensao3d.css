@@ -229,3 +229,12 @@
   .a3-res-box .rw span:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;min-width:50%}
   .a3-res-box .a3-feitos{margin:4px 0 8px}
 }
+/* v0.22.1: entrada do chefe — faixas de cinema (descem/sobem por transform) e controles esmaecidos durante a cena */
+.a3-barras{position:absolute;inset:0;z-index:5;pointer-events:none}
+.a3-barras::before,.a3-barras::after{content:'';position:absolute;left:0;right:0;height:10vh;background:#000;transform:scaleY(0);transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.a3-barras::before{top:0;transform-origin:50% 0;box-shadow:0 0 24px 6px #000}
+.a3-barras::after{bottom:0;transform-origin:50% 100%;box-shadow:0 0 24px 6px #000}
+.a3.cinema .a3-barras::before,.a3.cinema .a3-barras::after{transform:scaleY(1)}
+.a3 .a3-bts,.a3 .a3-joy,.a3 .a3-grupo{transition:opacity .35s}
+.a3.cinema .a3-bts,.a3.cinema .a3-joy,.a3.cinema .a3-grupo{opacity:.3}
+@media (max-height:500px){.a3-barras::before,.a3-barras::after{height:12vh}}

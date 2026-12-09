@@ -1166,3 +1166,7 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - recompensas aparecendo em sequência.
 
   Em tela baixa (celular deitado), as recompensas ficam em duas colunas. Antes, com 3 heróis, a caixa passava da altura e cortava os botões.
+- **Entrada do chefe e do subchefe como cena de cinema** (`a3dIntroChefe`):
+  - faixas pretas em cima e embaixo, e controles esmaecidos;
+  - a câmera vai até o chefe enquanto ele sobe do chão e depois volta para o herói (2,4 s para o chefe, 1,9 s para o subchefe);
+  - durante a cena ninguém ataca (a recarga dos golpes é adiada), mas o herói continua livre.

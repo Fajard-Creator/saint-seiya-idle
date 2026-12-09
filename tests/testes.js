@@ -1408,6 +1408,11 @@
       const vy = fs.map(f => f.vel.y); a3dEfeitos(J, .1); ok(fs.every((f, i) => f.vel.y < vy[i]), 'faíscas sem gravidade');
       e2.hp = 1; a3dFerir(J, e2, 1, {de:J.h}); const mt = $('a3Flut').querySelector('.a3-num.multi');
       ok(mt && /duplo/i.test(mt.textContent), 'sem "Abate duplo"');
+      /* entrada do chefe: faixas de cinema, ninguém ataca durante a cena e tudo volta ao normal no fim */
+      const ch = a3dCriarInimigo(J, 'minotauro', 0, J.h.z + 8, {sub:true}); a3dIntroChefe(J, ch, 1.9);
+      ok(J.ov.classList.contains('cinema') && J.intro, 'sem cena de entrada'); ok(ch.cd >= 2.19, 'golpes não adiados na cena: ' + ch.cd);
+      for (let i = 0; i < 130; i++) a3dCamera(J, 1 / 60);
+      ok(!J.intro && !J.ov.classList.contains('cinema'), 'a cena de entrada não termina');
       /* vida baixa do líder: rastro do dano na barra (fica e depois escoa) e bordas vermelhas abaixo de 30% */
       J.h.hp = J.h.max; a3dHud(J, .016); J.h.hp = J.h.max * .2; a3dHud(J, .016);
       ok(J.ov.classList.contains('ferido'), 'sem aviso de vida baixa'); ok(parseFloat($('a3HpRec').style.width) > 90, 'sem rastro do dano');
