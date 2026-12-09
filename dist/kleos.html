@@ -18154,6 +18154,21 @@ function a3dInimigos(J, dt){
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
+/* v0.24 (pedido: movimento menos "duro"): inclinação e esticamento dos monstros passam por uma MOLA — o tranco de preparar,
+   golpear e levar golpe balança e volta (passa um pouco do ponto), em vez de trocar de pose num quadro. w = rapidez (1/s),
+   ze = amortecimento (menor = balança mais). Valores de ajuste visual. */
+const A3D_MOLA_MOB = {w:26, ze:.5, passos:240};
+function a3dMolaMob(e, dt, rot, sx, sy){
+  const m = e.mm || (e.mm = {r:rot, vr:0, x:sx, vx:0, y:sy, vy:0});
+  if (!(dt > 0)) return m;
+  const w = A3D_MOLA_MOB.w, k = w * w, c = 2 * A3D_MOLA_MOB.ze * w, n = Math.max(1, Math.ceil(dt * A3D_MOLA_MOB.passos)), h = Math.min(dt, .1) / n;
+  for (let i = 0; i < n; i++){
+    m.vr += (k * (rot - m.r) - c * m.vr) * h; m.r += m.vr * h;
+    m.vx += (k * (sx - m.x) - c * m.vx) * h; m.x += m.vx * h;
+    m.vy += (k * (sy - m.y) - c * m.vy) * h; m.y += m.vy * h;
+  }
+  return m;
+}
 function a3dVisualInimigo(J, e, dt){
   const H = J.h, Al = e.alvo && !e.alvo.caido ? e.alvo : H, peso = e.chefe || e.sub ? .45 : 1, A = e.b.alt;
   /* vira para o alvo (com folga, para não ficar trocando de lado) */
@@ -18161,9 +18176,9 @@ function a3dVisualInimigo(J, e, dt){
   if (e.estado !== 'morto' && Math.abs(Al.x - e.x) > .35){ const r = lado < 0 ? -1 : 1; if (r !== e.rosto){ e.rosto = r; a3dPose(e, e.poseAtk); } }
   const rosto = e.rosto || 1;
   const vel = dt > 0 ? Math.hypot(e.x - (e.px != null ? e.px : e.x), e.z - (e.pz != null ? e.pz : e.z)) / dt : 0; e.px = e.x; e.pz = e.z;
-  let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0;
+  let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0, tremor = 0;   /* tremor: fica fora da mola (aviso nítido) */
   if (e.estado === 'andar' && vel > .4 && vel < 12){ e.passo = (e.passo || 0) + dt * (7 + vel * 1.2); alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso; }
-  if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) rot += Math.sin(e.t * 60) * .02; }
+  if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
   if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * 5); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
   else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
@@ -18173,7 +18188,7 @@ function a3dVisualInimigo(J, e, dt){
   let brasaM = 0;
   if (e.estado === 'morto' && e.chefe){   /* v0.23.1: o chefe agoniza (treme e acende por dentro), explode em brasas de ouro e o templo se purifica */
     const ag = Math.min(1, e.t / A3D_MORTE_CHEFE.agonia), q = Math.min(1, Math.max(0, (e.t - A3D_MORTE_CHEFE.agonia) / .6));
-    rot = (e.t < A3D_MORTE_CHEFE.agonia ? Math.sin(e.t * 41) * .06 * (1 - ag * .4) : 0) + rosto * 1.25 * q * q; sx *= 1 + .05 * ag * (1 - q); sy *= 1 - .07 * ag - .05 * q;
+    tremor = e.t < A3D_MORTE_CHEFE.agonia ? Math.sin(e.t * 41) * .06 * (1 - ag * .4) : 0; rot = rosto * 1.25 * q * q; sx *= 1 + .05 * ag * (1 - q); sy *= 1 - .07 * ag - .05 * q;
     cor = q > 0 ? .28 + 1.62 * (1 - q) * (1 - q) : 1 + .9 * ag; brasaM = q > 0 ? 1 - q : ag;
     op = e.t < 1.4 ? 1 : Math.max(0, 1 - (e.t - 1.4) / .8);
     if (!e.explodiu && e.t >= A3D_MORTE_CHEFE.agonia) a3dMorteChefe(J, e);
@@ -18187,6 +18202,7 @@ function a3dVisualInimigo(J, e, dt){
     if (!e.surgiu && q < 1){ e.surgiu = true; if (!e.voa) a3dPoeira(J, e.x, e.z, e.chefe || e.sub ? 12 : 6, e.chefe || e.sub ? .9 : .45, {cor:0x2b2326, sobe:1.3}); } }
   if (e.voa && e.estado === 'prep' && e.golpe && e.golpe.sobe) voo += Math.min(1, e.t / e.golpe.prep) * .9;
   if (e.quebra > 0){ sy *= .9; rot += Math.sin(J.tempo * 7) * .06; }
+  const mm = a3dMolaMob(e, dt, rot, sx, sy); rot = mm.r + tremor; sx = mm.x; sy = mm.y;   /* v0.24: o corpo balança em vez de pular de pose */
   e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
   const sh = 1 / (1 + e.altSalto * .25); e.sombra.scale.set(sh, sh, 1);
   /* v0.14: quem fica entre a câmera e o Hades (e perto dele na tela) fica semitransparente, para o Hades não sumir no meio do bando */

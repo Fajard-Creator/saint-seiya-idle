@@ -1445,3 +1445,10 @@ Só aparência (``js/ui/oraculo-fx.js``, ``js/ui/gacha.js``, fim de ``css/99n-or
 - **Câmera viva** (``ofxCamera``, ``OFX_CAM``): no celular (sem mouse) as camadas andam devagar sozinhas — cenário para um lado,
   herói um pouco para o outro, névoa e partículas na frente andando mais —; se o aparelho informa a inclinação, ela manda. Com
   mouse, o ponteiro manda e a câmera volta 2,5 s depois que ele para. ~30 atualizações por segundo; o CSS suaviza.
+## 53. Ascensão: monstros com mola (v0.24, continuação do "movimento fluido")
+
+Os monstros trocavam de pose num quadro (preparar → golpear → levar golpe → cair). Agora a inclinação e o esticamento deles
+passam por uma mola de 2ª ordem (``a3dMolaMob``, ``A3D_MOLA_MOB`` em ``js/ascensao/modo3d.js``; vale para os pintados e os 3D):
+o tranco balança, passa um pouco do ponto (~16%) e volta. O tremor de aviso antes do golpe e o tremor de agonia do chefe ficam
+FORA da mola, para continuarem nítidos. Parado (hit-stop), a mola congela junto. Teste: passa do ponto entre 5% e 40%, assenta
+em 1 s e não explode com quadros lentos.

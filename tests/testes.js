@@ -1758,6 +1758,15 @@
     R3.ang.forEach((a, i) => a.forEach(x => ok(isFinite(x) && Math.abs(x) < 5, nomes[i] + ': ângulo ruim ' + x)));
     R3.ossos.forEach(b => ok(isFinite(b.quaternion.w), b.name + ': rotação inválida'));
   });
+  test('Ascensão v0.24: monstros balançam numa mola (o tranco do golpe passa do ponto e volta) sem explodir com quadro lento', () => {
+    const e = {}; a3dMolaMob(e, 1 / 60, 0, 1, 1);
+    let pico = 0; for (let i = 0; i < 60; i++){ const m = a3dMolaMob(e, 1 / 60, .3, 1.1, .9); pico = Math.max(pico, m.r / .3); }
+    ok(pico > 1.05 && pico < 1.4, 'o tranco deveria passar um pouco do ponto (' + pico.toFixed(3) + ')');
+    ok(Math.abs(e.mm.r - .3) < .003 && Math.abs(e.mm.x - 1.1) < .003 && Math.abs(e.mm.y - .9) < .003, 'não assentou em 1 s');
+    const r0 = e.mm.r; a3dMolaMob(e, 0, 1, 1, 1); eq(e.mm.r, r0, 'parado (hit-stop) não deveria mexer');
+    const e2 = {}; for (let i = 0; i < 40; i++) a3dMolaMob(e2, .25, i % 2 ? 1.4 : -1.4, i % 3 ? 1.2 : .8, 1);
+    ok([e2.mm.r, e2.mm.x, e2.mm.y, e2.mm.vr].every(x => isFinite(x) && Math.abs(x) < 500), 'a mola explodiu com quadro lento');
+  });
   test('Retratos vivos: clipe existe e decodifica, troca de herói solta o vídeo e a opção desligada não cria nenhum', async () => {
     for (const [cid, src] of Object.entries(RETRATOS_VIVOS)){
       const meta = await new Promise(res => {
