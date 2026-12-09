@@ -92,8 +92,10 @@ function htmlInvocar(){
     : `<div class="or-pool"><small>Personagens disponíveis (${poolBanner(b).length}):</small> ${poolBanner(b).map(id => `<span style="color:${RAR[C(id).r].hex}">${C(id).n}</span>`).join(', ')}</div>`;
   /* v0.12.3: o altar e os botões vêm primeiro; lista de personagens, taxas e garantias ficam recolhidas em "Detalhes" */
   const prox = P.lendario ? `Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b>` : `Múltipla ×10: 1 <b>${RAR[P.multiplaMinimo].n}</b>+ garantido`;
+  /* v0.22.1: o selo da garantia vira uma barrinha (filete embaixo) e pulsa quando falta pouco */
+  const pp = P.lendario ? Math.min(1, Math.max(0, st.lend / P.lendario)) : 0;
   return `<div class="or-wrap"><div class="or-lista">${lista}</div><div class="or-det ${b.tipo === 'carta' ? 'carta' : 'pers'}" style="--tc:${temaBanner(b).cor}">
-    <div class="or-topo"><h3 class="serif">${b.n}</h3><span class="or-prox">${prox}</span></div>
+    <div class="or-topo"><h3 class="serif">${b.n}</h3><span class="or-prox${pp >= .8 ? ' quase' : ''}" style="--pp:${pp.toFixed(3)}">${prox}</span></div>
     ${palcoBanner(b)}
     ${pend ? `<div class="note or-pend">🔒 <b>Em breve.</b> Este banner abre quando o catálogo puder cumprir as garantias: ${pend}.</div>` : ''}
     <div class="row or-bts">

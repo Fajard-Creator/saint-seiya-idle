@@ -490,8 +490,10 @@
       /* o shader muda mesmo os pixels (contorno do lado da luz) e sem luz o sprite sai igual ao de antes */
       const mk = luz => { const cv = document.createElement('canvas'); cv.width = 200; cv.height = 280; cv.style.cssText = 'position:fixed;left:-999px;top:0;width:200px;height:280px'; document.body.appendChild(cv); return [cv, SP2D.montar(cv, 'perseu', {luz})]; };
       const [a, sa] = mk(null), [c, sc] = mk({cor:[1, 0, 0], forca:1, dir:[-1, -1], amb:[1, 1, 1]});
-      await new Promise(r => setTimeout(r, 700));
       const soma = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let r = 0, g = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 10){ r += d[i]; g += d[i + 1]; } return r / Math.max(1, g); };
+      /* espera os dois desenhos existirem (antes eram 700 ms fixos: com a máquina ocupada nada tinha sido desenhado → 0 → 0) */
+      await new Promise(r => setTimeout(r, 700));
+      for (let i = 0; i < 33 && !(soma(a) > 0 && soma(c) > 0); i++) await new Promise(r => setTimeout(r, 100));
       if (SP2D.usaGL()) ok(soma(c) > soma(a) * 1.03, 'luz de cena não aparece: ' + soma(a).toFixed(3) + ' → ' + soma(c).toFixed(3));
       sa.destruir(); sc.destruir(); a.remove(); c.remove();
     } finally { if (ESCJ) escFechar(true); closeScreens(); } });

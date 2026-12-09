@@ -1147,3 +1147,12 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - faíscas com gravidade e pausa de impacto no abate;
   - "Abate duplo" só no segundo abate;
   - regras do HUD em pé com grupo.
+- **Oráculo:**
+  - **banner de cartas vivo:** antes o leque ficava parado. Agora:
+    - as cartas flutuam em onda, cada uma fora de fase;
+    - um brilho holográfico atravessa o leque da esquerda para a direita, recortado pela borda da carta;
+    - a carta central tem uma aura dourada que pulsa por trás.
+
+    Tudo em CSS barato (translate, background-position, opacidade) e desligado com "Efeitos visuais: Reduzidos".
+  - **selo da garantia com barrinha:** "Lendário garantido em N" ganhou um filete de progresso na cor do banner e brilha quando passa de 80%.
+- **Teste instável corrigido:** "Modos de lado v0.19" esperava 700 ms fixos pelos desenhos dos personagens. Com a máquina ocupada nada tinha sido desenhado (0 → 0). Agora espera até os dois existirem (até 4 s).
