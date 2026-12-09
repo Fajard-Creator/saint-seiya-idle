@@ -687,6 +687,28 @@
     Object.values(S.owned).forEach(o => o.lvl = 40); const r = await lutarAtividadeRapido('titas', {}); ok(r.ok, r.msg);
     ok(r.res.tempo || r.res.win || r.res.mortos.length === 6, 'caçada sem fim'); ok(r.res.danoChefe > 0); eq(tentativasRestantes('titas'), 3); ok(r.faixa, 'sem faixa');
     const r2 = await lutarAtividadeRapido('equipe', {dif:0}); ok(r2.ok && r2.cartas.length === ATIV.equipe.cartas[0], 'Provação sem pacote'); } finally { fim(); } });
+  test('Titãs v0.24: painel do titã (vida com as faixas, pontos, turnos), abertura própria; a barrinha sobre a cabeça some', async () => { freshA(); forte(); let b; try {
+    const pr = MODOS.titas.preparar(); ok(pr.ok, pr.msg);
+    b = openBattle(opcoesBatalha('titas', pr.cfg)); const T = titaDe(b), P = $('bTita');
+    ok(T && P, 'sem o painel do titã'); ok(T.dom.classList.contains('tita'), 'o titã sem a classe');
+    eq(getComputedStyle(T.dom.querySelector('.u-hp')).display, 'none', 'a barrinha sobre a cabeça continua');
+    eq(P.querySelectorAll('.tt-m').length, ATIV.titas.faixas.filter(x => x.f > 0).length, 'marcas das faixas');
+    ok($('bIntro').classList.contains('tita') && $('bIntro').textContent.includes(T.name), 'abertura própria'); ok($('s-batalha').classList.contains('tita-intro'), 'o painel aparece durante a abertura');
+    eq(P.querySelector('.tt-turnos b').textContent, String(ATIV.titas.turnosChefe));
+    ok(P.querySelector('.tt-mec').textContent.length > 0, 'sem a mecânica');
+    /* 16% da vida em dano: Bronze e Prata acesas, aviso de faixa, pontos ao vivo */
+    b.stats.danoChefe = Math.ceil(T.maxHp * .16); T.hp = T.maxHp - b.stats.danoChefe; titaAtualizar(b);
+    eq(P.querySelectorAll('.tt-m.feita').length, 2, 'faixas acesas'); ok(P.querySelector('.tt-faixa').textContent.includes('Prata'), 'faixa atual');
+    ok(P.querySelector('.tt-faixa').textContent.includes('Ouro'), 'próxima faixa'); ok(P.querySelector('.tt-aviso') && P.querySelector('.tt-aviso').textContent.includes('Prata'), 'sem o aviso');
+    eq(P.querySelector('.tt-pts b').textContent, fmt(b.stats.danoChefe));
+    ok(Math.abs(parseFloat(P.querySelector('.tt-hp').style.width) - 84) < .5, 'vida no painel');
+    /* a vez do titã conta os turnos; nos 3 últimos o contador fica vermelho */
+    b.chefeTurnos = b.limite - 2; titaVez(b); eq(P.querySelector('.tt-turnos b').textContent, '2'); ok(P.querySelector('.tt-turnos').classList.contains('fim'), 'sem o alerta dos últimos turnos');
+    ok($('s-batalha').classList.contains('tita-vez'), 'a vez do titã sem efeito');
+    /* fora da Caçada nada disso aparece */
+    b.cancel = true; closeBattle(); b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
+    ok(!$('bTita') && !$('s-batalha').classList.contains('tita-on') && !$('s-batalha').classList.contains('tita-intro'), 'painel fora da Caçada'); ok(!$('bIntro').classList.contains('tita'));
+  } finally { if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
   test('Atividades: Torre com progresso permanente, só o próximo andar e exploração automática', () => { freshA(); try {
     ok(!MODOS.torre.preparar({andar:2}).ok, 'pulou andar'); resolverLuta(abrirLuta('torre', {andar:1}), resV()); eq(torreMax(), 1);
     window.__tempoSim = DIA0 + 30 * 86400e3; eq(torreMax(), 1, 'torre reiniciou');

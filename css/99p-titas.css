@@ -1,0 +1,69 @@
+/* ===== v0.24: CAÇADA AOS TITÃS (js/batalha/tita.js) ===== */
+/* painel do titã: no celular em pé fica no topo (abaixo da fila de turnos); deitado, embaixo à direita (entre os pés do titã e as cartas) */
+.tita-hud{position:absolute;z-index:22;left:50%;translate:-50% 0;top:calc(max(4px,env(safe-area-inset-top)) + 118px);width:min(94vw,460px);
+  padding:6px 10px 6px;border-radius:12px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(26,8,6,.86),rgba(10,6,8,.8));border:1px solid rgba(214,150,90,.38);
+  box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,170,.08);transition:opacity .6s ease-out}
+.battle.tita-intro .tita-hud{opacity:0}   /* durante a abertura o painel some; surge quando a luta começa */
+.battle:not(.retrato) .tita-hud{left:auto;right:12px;translate:none;top:auto;bottom:78px;width:min(44vw,400px)}
+.tt-topo{display:flex;align-items:center;gap:8px;min-width:0}
+.tt-id{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.tt-n{font-size:15px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(#fff0d8,#f0a868 55%,#a8482a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #000)}
+.tt-mec{font-size:11px;color:#e8c9a8;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tita-hud.furia .tt-mec{color:#ff9a80;opacity:1}
+.tt-turnos{display:flex;align-items:baseline;gap:4px;margin-left:auto;padding:1px 8px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1)}
+.tt-turnos small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#cdb89a}
+.tt-turnos b{font-family:var(--serif);font-size:16px;color:#ffe2a8;min-width:1.2em;text-align:center}
+.tt-turnos.tic b{animation:ttTic .5s ease-out}
+.tt-turnos.fim{border-color:rgba(255,80,60,.6);animation:ttFim 1.1s ease-in-out infinite}
+.tt-turnos.fim b{color:#ff9a80}
+@keyframes ttTic{0%{scale:1.6;filter:brightness(2)}100%{scale:1;filter:none}}
+@keyframes ttFim{50%{box-shadow:0 0 12px rgba(255,70,40,.65)}}
+/* vida grande com as marcas das faixas de recompensa (a marca acende quando o dano alcança a faixa) */
+.tt-vida{position:relative;height:12px;margin:5px 0 3px;border-radius:6px;background:#1a0c0c;border:1px solid rgba(0,0,0,.8);box-shadow:inset 0 1px 3px #000}
+.tt-hp,.tt-rec{position:absolute;left:0;top:0;bottom:0;border-radius:5px;width:100%}
+.tt-rec{background:linear-gradient(#ffe9b0,#f0a050);opacity:.75;transition:width .7s cubic-bezier(.3,.6,.2,1)}
+.tt-hp{background:linear-gradient(#ff7a5a,#c82a1e 55%,#7a120e);box-shadow:inset 0 1px 0 rgba(255,220,200,.4);transition:width .18s ease-out}
+.tt-hp::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%) 0 0/300% 100%;animation:ttBrilho 3.2s linear infinite}
+@keyframes ttBrilho{to{background-position:-300% 0}}
+.tt-m{position:absolute;top:-3px;bottom:-3px;left:calc((1 - var(--f)) * 100%);width:2px;translate:-1px 0;background:rgba(0,0,0,.75);font-style:normal}
+.tt-m::after{content:'';position:absolute;left:50%;top:-4px;width:6px;height:6px;translate:-50% 0;rotate:45deg;background:#5a4a3a;border:1px solid #000}
+.tt-m.feita::after{background:#ffd27a;box-shadow:0 0 6px #ffb040}
+.tita-hud.furia{border-color:rgba(255,90,50,.7);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,60,30,.45)}
+.tt-ener{position:relative;height:3px;border-radius:2px;background:rgba(0,0,0,.5);overflow:hidden}
+.tt-ener i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffb040,#ffe08a);transition:width .3s}
+.tt-ener.cheia i{box-shadow:0 0 6px #ffcf60;animation:ttCheia .8s ease-in-out infinite}
+@keyframes ttCheia{50%{filter:brightness(1.7)}}
+.tt-base{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:3px;font-size:11px;color:#d8c6aa;white-space:nowrap}
+.tt-pts b{font-family:var(--serif);font-size:13px;color:#ffe2a8}
+.tt-faixa{overflow:hidden;text-overflow:ellipsis}.tt-faixa b{color:#ffd27a}
+/* faixa alcançada: aviso dourado curto sobre o painel */
+.tt-aviso{position:absolute;left:50%;top:100%;translate:-50% 6px;display:flex;flex-direction:column;align-items:center;padding:4px 16px 5px;border-radius:10px;
+  background:radial-gradient(ellipse at 50% 0,rgba(255,210,120,.35),rgba(20,10,4,.92) 70%);border:1px solid rgba(255,210,120,.65);box-shadow:0 0 18px rgba(255,180,60,.45);
+  animation:ttAviso 2.2s ease-out forwards}
+.battle:not(.retrato) .tt-aviso{top:auto;bottom:100%;translate:-50% -6px}
+.tt-aviso small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f0d8a8}
+.tt-aviso b{font-size:18px;letter-spacing:.08em;background:linear-gradient(#fff6d0,#e6b84f 50%,#8a5a20);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes ttAviso{0%{opacity:0;scale:.7}12%{opacity:1;scale:1.06}20%{scale:1}82%{opacity:1}100%{opacity:0}}
+/* o titã: a barrinha sobre a cabeça some (o painel mostra a vida); os efeitos de estado continuam */
+.unit.tita .u-name,.unit.tita .u-hp,.unit.tita .u-en{display:none}
+/* celular em pé: o titã fica maior (a largura da figura pintada é calculada pela altura de paisagem) */
+.battle.retrato .unit.tita{--tita-k:1.3}
+.unit.tita .sp2d{transform-origin:50% 92%;animation:ttRespira 3.6s ease-in-out infinite}
+@keyframes ttRespira{50%{scale:1.012 1.022}}
+.unit.tita.desperta .sp2d{animation:ttDesperta 2.4s ease-out}
+@keyframes ttDesperta{0%{filter:brightness(.15) saturate(.4)}35%{filter:brightness(.35)}55%{filter:brightness(1.8) drop-shadow(0 0 18px #ff7a3a)}100%{filter:none}}
+.unit.tita .u-plat{scale:1.5 1.2}
+/* poeira aos pés quando o titã desperta */
+.unit.tita.desperta .u-plat::after{content:'';position:absolute;left:-40%;right:-40%;bottom:-30%;height:180%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 70%,rgba(200,170,130,.55),rgba(140,110,80,.25) 45%,transparent 70%);animation:ttPoeira 1.6s .45s ease-out both}
+@keyframes ttPoeira{0%{opacity:0;scale:.4}25%{opacity:1}100%{opacity:0;scale:1.6 1.25}}
+/* vez do titã: a arena escurece um pouco nas bordas */
+.battle.tita-vez .bf-vig{animation:ttVez 1.1s ease-out}
+@keyframes ttVez{30%{background-color:rgba(40,0,0,.28)}}
+/* abertura da Caçada */
+#bIntro.tita{background:radial-gradient(ellipse 95% 34% at 50% 50%,#2a0a04e8,transparent 76%)}
+#bIntro.tita.on{animation:introChefe 2.6s forwards}
+#bIntro.tita .bi-k{font-family:var(--serif);font-size:clamp(11px,2.6vw,15px);letter-spacing:.24em;text-transform:uppercase;color:#ffc9a0;text-shadow:0 2px 6px #000;margin-bottom:2px}
+#bIntro.tita b{font-size:clamp(32px,7.5vw,76px);letter-spacing:.06em;text-align:center;background:linear-gradient(#fff3e0,#ffa060 52%,#8a2a14);-webkit-background-clip:text;background-clip:text}

@@ -265,7 +265,7 @@ async function takeTurn(b, u){
   }
   u.status.forEach(s => s.n--); u.status = u.status.filter(s => s.n > 0);
   if (u.regen && u.alive) healUnit(b, u, u.maxHp * u.regen);
-  if (u.side === 'enemy' && u.boss){ b.chefeTurnos = (b.chefeTurnos || 0) + 1; if (u.mec && u.alive) mecanicaChefe(b, u); }
+  if (u.side === 'enemy' && u.boss){ b.chefeTurnos = (b.chefeTurnos || 0) + 1; if (u.mec && u.alive) mecanicaChefe(b, u); if (u.tita) titaVez(b); }   /* v0.24: painel e vez do titã */
   refresh(b, u);
   try {
     if (!u.alive){ await sleep(b, 300); return; }

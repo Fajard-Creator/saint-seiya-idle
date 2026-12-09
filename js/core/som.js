@@ -510,6 +510,8 @@ const SOM = (() => {
       if (!proprio) el(t + .1, .9);
       if (P.ass) ass(t + .15, proprio ? .6 : 1.2);
     }
+    /* v0.24: o titã desperta (abertura da Caçada): tambor grave e o grito do próprio monstro, mais grave e abaixo do especial */
+    else if (acao === 'desperta' && monstro){ taiko(t, d, 44, .32); grita(t + .12, 1.1, .85); }
     else if (acao === 'morte' && monstro){ grita(t, 1, .8); gravado(t + .2, d, 'morte-queda', .45, {tom:kg}) || ruidoEm(t + .2, d, .3, {filtro:'lowpass', f:600, fim:120, vol:.18, ataque:.004}); }
   }
 

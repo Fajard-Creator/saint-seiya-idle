@@ -1400,3 +1400,19 @@ No jogo:
   mudar o tamanho da janela, e fica com a maior taxa; só uma medida "limpa" pode baixar a taxa (troca de monitor).
   ``taxaDosIntervalos`` / ``medirTaxaTela`` / ``vigiarTaxaTela`` em ``js/core/desempenho.js``.
 - **Ascensão 3D**: a resolução dinâmica mirava no máximo 60 fps; agora mira **até 120** (piso de resolução 0,75, igual).
+
+## 50. Caçada aos Titãs caprichada (v0.24, pedido do usuário: "é o modo que eu mais gostei")
+
+Só apresentação; vida, dano, turnos e recompensas continuam em ``ATIV.titas``. Arquivos: ``js/batalha/tita.js`` e ``css/99p-titas.css``.
+- **Painel do titã** (``#bTita``): nome; o que a mecânica faz **agora** ("Invoca crias em 2 turnos", "Resiste a Fogo",
+  "Em fúria: golpes mais fortes"), sem números, que ficam só na lógica; vida grande com as **marcas das faixas** de recompensa
+  (Bronze 5% … Titânica 100%, acendem quando o dano chega nelas); rastro claro do dano; energia do especial; **pontos ao vivo**;
+  faixa atual e quanto falta para a próxima; **turnos que restam** (pulsam em vermelho nos 3 últimos). Celular em pé: no topo,
+  abaixo da fila de turnos; deitado: embaixo à direita, entre os pés do titã e as cartas. A barrinha sobre a cabeça do titã some.
+- **Faixa alcançada**: aviso dourado sobre o painel com o sino suave ("estrela").
+- **Abertura própria**: "Caçada aos Titãs", nome e mecânica; o titã desperta (escuro → aceso), o campo treme, poeira aos pés e o
+  rugido do próprio monstro (ação de som ``desperta``: tambor grave + grito, abaixo do especial). O painel aparece depois dela.
+- **Vez do titã**: as bordas da arena escurecem um instante. Titã maior no celular em pé (``--tita-k`` 1,3) e respirando devagar.
+- **Abertura de toda luta**: a 1ª luta trava a página ao montar as figuras; a animação de abertura corria durante a trava e já
+  tinha acabado quando a tela voltava. Agora ``quadroLivre()`` (``apresentacao.js``) espera dois quadros seguidos rápidos
+  (no máximo 2,5 s contados do 1º quadro desenhado) antes de começar a abertura.

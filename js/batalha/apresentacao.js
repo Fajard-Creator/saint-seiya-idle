@@ -25,6 +25,7 @@ function openBattle(o){
   $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
   $('bSpeed').textContent = b.speed + 'x';
   buildField(b); buildCards(b); renderTurnbar(b);
+  if (typeof titaMontar === 'function') titaMontar(b);   /* v0.24: painel do titã (só na Caçada; fora dela remove o anterior) */
   SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
   intro(b, o.abertura).then(() => battleLoop(b));
@@ -32,13 +33,26 @@ function openBattle(o){
 }
 /* v0.23.1: na história, a abertura diz onde a luta acontece; na fase de chefe, anuncia o chefe com o marco da
    região (fica mais tempo na tela). Os outros modos seguem com o "Batalha!" de sempre. */
+/* v0.24: espera a tela ficar fluida (dois quadros seguidos rápidos). A 1ª luta monta figuras e sons e prepara o
+   desenho no 1º quadro, travando a página; a animação da abertura corria "durante" a trava e, quando a tela
+   voltava, já tinha acabado (o jogador não via a abertura). Aba escondida (sem quadros): segue sem esperar. */
+const QUADRO_LIVRE = {ms:150, max:2500};
+const quadroLivre = () => new Promise(res => {
+  let t0 = 0, ant = 0, bons = 0, feito = false; const r = () => { feito = true; res(); };
+  const f = t => { if (feito) return; t0 = t0 || t;   /* a espera máxima conta a partir do 1º quadro desenhado */
+    bons = ant && t - ant < QUADRO_LIVRE.ms ? bons + 1 : 0; ant = t; if (bons >= 2 || t - t0 > QUADRO_LIVRE.max) r(); else requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+  const esc = () => { if (feito) return; if (document.hidden) r(); else setTimeout(esc, 400); }; setTimeout(esc, 400);
+});
 async function intro(b, ab){
+  if (b.mode !== 'afk' && typeof titaIntro === 'function' && titaDe(b)) return titaIntro(b);   /* v0.24: Caçada aos Titãs */
   const el = $('bIntro'), chefe = ab && ab.marco && b.enemies.find(e => e.boss);
   el.className = ab ? 'hist' + (chefe ? ' chefe' : '') : '';
   el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>'
     : chefe ? `<small class="bi-k">Chefe da região · ${ab.k.split(' · ').pop()}</small><b>${chefe.name}</b><p class="bi-marco">${ab.marco}</p>`
     : ab ? `<small class="bi-k">${ab.k}</small><b>${ab.t}</b><i class="bi-orn"></i>`
     : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
+  await quadroLivre(); if (b.cancel || BT !== b) return;
   void el.offsetWidth; el.classList.add('on');
   try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
 }
@@ -77,7 +91,7 @@ function placeUnit(b, u){
     d.classList.add('u2d');
     if (u.side === 'enemy'){   /* inimigo pintado: tamanho pela altura da figura (herói ≈ 300) e caixa própria */
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0], H = sprite2dAltura(def), alt = (def.alt || 280) * (u.boss ? (b.limite ? 1.25 : .85) : 1);   /* titã (Caçada) fica colossal */
-      d.classList.add('u2d-ini'); d.style.width = `calc(var(--ini-base) * ${(1.185 * alt / 300 * W / H).toFixed(3)})`;
+      d.classList.add('u2d-ini'); d.style.width = `calc(var(--ini-base) * ${(1.185 * alt / 300 * W / H).toFixed(3)} * var(--tita-k, 1))`;   /* v0.24: --tita-k = titã maior no celular em pé */
       cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / W * 100).toFixed(2)}%`;
     } else {   /* herói pintado: a largura da unidade vale 600 px de textura; caixa mais larga transborda centrada (a capa não é cortada) */
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0];
@@ -131,6 +145,7 @@ function refresh(b, u){
   u.dom.classList.toggle('shielded', u.shield > 0);
   u.dom.classList.toggle('taunt', has(u,'provocar'));
   u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}</span>`).join('');
+  if (u.tita) titaAtualizar(b);
   if (u.card){
     u.card.querySelector('.bc-hp i').style.width = pct + '%';
     u.card.querySelector('.bc-en i').style.width = u.energy + '%';

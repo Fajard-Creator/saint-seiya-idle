@@ -624,4 +624,8 @@ const I18N_EN = {
 "A juba dourada do leão que nenhuma lâmina feria, presa por um cinto de bronze com a cabeça da fera.":"The golden mane of the lion no blade could wound, held by a bronze belt bearing the beast's head.",
 "Vestes do Remédio Universal":"Robes of the Universal Remedy",
 "Linho claro bordado com ervas de cura e fios de ouro; a bolsa de couro guarda raízes de todos os cantos do mundo.":"Pale linen embroidered with healing herbs and gold thread; the leather pouch holds roots from every corner of the world.",
+/* v0.24: painel do titã (Caçada aos Titãs) */
+"Turnos":"Turns","Faixa alcançada":"Tier reached","Regenera a cada turno":"Regenerates every turn","Em fúria: golpes mais fortes":"Enraged: stronger blows",
+"Entra em fúria abaixo da metade":"Enrages below half health","Invoca crias no próximo turno":"Summons spawn next turn","Invoca crias em {n} turnos":"Summons spawn in {n} turns",
+"Muda a resistência a cada turno":"Changes resistance every turn","{n} turnos":"{n} turns",
 };

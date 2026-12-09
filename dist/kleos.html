@@ -3256,6 +3256,75 @@ small{font-size:max(var(--fs-xs), .85em)}
   .res-box.hist-res .bstats span{flex-direction:column;align-items:center;padding:3px 4px}
   .res-box.hist-res .row{margin-top:8px!important}
 }
+/* ===== v0.24: CAÇADA AOS TITÃS (js/batalha/tita.js) ===== */
+/* painel do titã: no celular em pé fica no topo (abaixo da fila de turnos); deitado, embaixo à direita (entre os pés do titã e as cartas) */
+.tita-hud{position:absolute;z-index:22;left:50%;translate:-50% 0;top:calc(max(4px,env(safe-area-inset-top)) + 118px);width:min(94vw,460px);
+  padding:6px 10px 6px;border-radius:12px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(26,8,6,.86),rgba(10,6,8,.8));border:1px solid rgba(214,150,90,.38);
+  box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,170,.08);transition:opacity .6s ease-out}
+.battle.tita-intro .tita-hud{opacity:0}   /* durante a abertura o painel some; surge quando a luta começa */
+.battle:not(.retrato) .tita-hud{left:auto;right:12px;translate:none;top:auto;bottom:78px;width:min(44vw,400px)}
+.tt-topo{display:flex;align-items:center;gap:8px;min-width:0}
+.tt-id{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.tt-n{font-size:15px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(#fff0d8,#f0a868 55%,#a8482a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #000)}
+.tt-mec{font-size:11px;color:#e8c9a8;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tita-hud.furia .tt-mec{color:#ff9a80;opacity:1}
+.tt-turnos{display:flex;align-items:baseline;gap:4px;margin-left:auto;padding:1px 8px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1)}
+.tt-turnos small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#cdb89a}
+.tt-turnos b{font-family:var(--serif);font-size:16px;color:#ffe2a8;min-width:1.2em;text-align:center}
+.tt-turnos.tic b{animation:ttTic .5s ease-out}
+.tt-turnos.fim{border-color:rgba(255,80,60,.6);animation:ttFim 1.1s ease-in-out infinite}
+.tt-turnos.fim b{color:#ff9a80}
+@keyframes ttTic{0%{scale:1.6;filter:brightness(2)}100%{scale:1;filter:none}}
+@keyframes ttFim{50%{box-shadow:0 0 12px rgba(255,70,40,.65)}}
+/* vida grande com as marcas das faixas de recompensa (a marca acende quando o dano alcança a faixa) */
+.tt-vida{position:relative;height:12px;margin:5px 0 3px;border-radius:6px;background:#1a0c0c;border:1px solid rgba(0,0,0,.8);box-shadow:inset 0 1px 3px #000}
+.tt-hp,.tt-rec{position:absolute;left:0;top:0;bottom:0;border-radius:5px;width:100%}
+.tt-rec{background:linear-gradient(#ffe9b0,#f0a050);opacity:.75;transition:width .7s cubic-bezier(.3,.6,.2,1)}
+.tt-hp{background:linear-gradient(#ff7a5a,#c82a1e 55%,#7a120e);box-shadow:inset 0 1px 0 rgba(255,220,200,.4);transition:width .18s ease-out}
+.tt-hp::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%) 0 0/300% 100%;animation:ttBrilho 3.2s linear infinite}
+@keyframes ttBrilho{to{background-position:-300% 0}}
+.tt-m{position:absolute;top:-3px;bottom:-3px;left:calc((1 - var(--f)) * 100%);width:2px;translate:-1px 0;background:rgba(0,0,0,.75);font-style:normal}
+.tt-m::after{content:'';position:absolute;left:50%;top:-4px;width:6px;height:6px;translate:-50% 0;rotate:45deg;background:#5a4a3a;border:1px solid #000}
+.tt-m.feita::after{background:#ffd27a;box-shadow:0 0 6px #ffb040}
+.tita-hud.furia{border-color:rgba(255,90,50,.7);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,60,30,.45)}
+.tt-ener{position:relative;height:3px;border-radius:2px;background:rgba(0,0,0,.5);overflow:hidden}
+.tt-ener i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffb040,#ffe08a);transition:width .3s}
+.tt-ener.cheia i{box-shadow:0 0 6px #ffcf60;animation:ttCheia .8s ease-in-out infinite}
+@keyframes ttCheia{50%{filter:brightness(1.7)}}
+.tt-base{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:3px;font-size:11px;color:#d8c6aa;white-space:nowrap}
+.tt-pts b{font-family:var(--serif);font-size:13px;color:#ffe2a8}
+.tt-faixa{overflow:hidden;text-overflow:ellipsis}.tt-faixa b{color:#ffd27a}
+/* faixa alcançada: aviso dourado curto sobre o painel */
+.tt-aviso{position:absolute;left:50%;top:100%;translate:-50% 6px;display:flex;flex-direction:column;align-items:center;padding:4px 16px 5px;border-radius:10px;
+  background:radial-gradient(ellipse at 50% 0,rgba(255,210,120,.35),rgba(20,10,4,.92) 70%);border:1px solid rgba(255,210,120,.65);box-shadow:0 0 18px rgba(255,180,60,.45);
+  animation:ttAviso 2.2s ease-out forwards}
+.battle:not(.retrato) .tt-aviso{top:auto;bottom:100%;translate:-50% -6px}
+.tt-aviso small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f0d8a8}
+.tt-aviso b{font-size:18px;letter-spacing:.08em;background:linear-gradient(#fff6d0,#e6b84f 50%,#8a5a20);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes ttAviso{0%{opacity:0;scale:.7}12%{opacity:1;scale:1.06}20%{scale:1}82%{opacity:1}100%{opacity:0}}
+/* o titã: a barrinha sobre a cabeça some (o painel mostra a vida); os efeitos de estado continuam */
+.unit.tita .u-name,.unit.tita .u-hp,.unit.tita .u-en{display:none}
+/* celular em pé: o titã fica maior (a largura da figura pintada é calculada pela altura de paisagem) */
+.battle.retrato .unit.tita{--tita-k:1.3}
+.unit.tita .sp2d{transform-origin:50% 92%;animation:ttRespira 3.6s ease-in-out infinite}
+@keyframes ttRespira{50%{scale:1.012 1.022}}
+.unit.tita.desperta .sp2d{animation:ttDesperta 2.4s ease-out}
+@keyframes ttDesperta{0%{filter:brightness(.15) saturate(.4)}35%{filter:brightness(.35)}55%{filter:brightness(1.8) drop-shadow(0 0 18px #ff7a3a)}100%{filter:none}}
+.unit.tita .u-plat{scale:1.5 1.2}
+/* poeira aos pés quando o titã desperta */
+.unit.tita.desperta .u-plat::after{content:'';position:absolute;left:-40%;right:-40%;bottom:-30%;height:180%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 70%,rgba(200,170,130,.55),rgba(140,110,80,.25) 45%,transparent 70%);animation:ttPoeira 1.6s .45s ease-out both}
+@keyframes ttPoeira{0%{opacity:0;scale:.4}25%{opacity:1}100%{opacity:0;scale:1.6 1.25}}
+/* vez do titã: a arena escurece um pouco nas bordas */
+.battle.tita-vez .bf-vig{animation:ttVez 1.1s ease-out}
+@keyframes ttVez{30%{background-color:rgba(40,0,0,.28)}}
+/* abertura da Caçada */
+#bIntro.tita{background:radial-gradient(ellipse 95% 34% at 50% 50%,#2a0a04e8,transparent 76%)}
+#bIntro.tita.on{animation:introChefe 2.6s forwards}
+#bIntro.tita .bi-k{font-family:var(--serif);font-size:clamp(11px,2.6vw,15px);letter-spacing:.24em;text-transform:uppercase;color:#ffc9a0;text-shadow:0 2px 6px #000;margin-bottom:2px}
+#bIntro.tita b{font-size:clamp(32px,7.5vw,76px);letter-spacing:.06em;text-align:center;background:linear-gradient(#fff3e0,#ffa060 52%,#8a2a14);-webkit-background-clip:text;background-clip:text}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -5740,6 +5809,10 @@ const I18N_EN = {
 "A juba dourada do leão que nenhuma lâmina feria, presa por um cinto de bronze com a cabeça da fera.":"The golden mane of the lion no blade could wound, held by a bronze belt bearing the beast's head.",
 "Vestes do Remédio Universal":"Robes of the Universal Remedy",
 "Linho claro bordado com ervas de cura e fios de ouro; a bolsa de couro guarda raízes de todos os cantos do mundo.":"Pale linen embroidered with healing herbs and gold thread; the leather pouch holds roots from every corner of the world.",
+/* v0.24: painel do titã (Caçada aos Titãs) */
+"Turnos":"Turns","Faixa alcançada":"Tier reached","Regenera a cada turno":"Regenerates every turn","Em fúria: golpes mais fortes":"Enraged: stronger blows",
+"Entra em fúria abaixo da metade":"Enrages below half health","Invoca crias no próximo turno":"Summons spawn next turn","Invoca crias em {n} turnos":"Summons spawn in {n} turns",
+"Muda a resistência a cada turno":"Changes resistance every turn","{n} turnos":"{n} turns",
 };
 </script>
 <script>/* js/core/idioma.js */
@@ -6835,6 +6908,8 @@ const SOM = (() => {
       if (!proprio) el(t + .1, .9);
       if (P.ass) ass(t + .15, proprio ? .6 : 1.2);
     }
+    /* v0.24: o titã desperta (abertura da Caçada): tambor grave e o grito do próprio monstro, mais grave e abaixo do especial */
+    else if (acao === 'desperta' && monstro){ taiko(t, d, 44, .32); grita(t + .12, 1.1, .85); }
     else if (acao === 'morte' && monstro){ grita(t, 1, .8); gravado(t + .2, d, 'morte-queda', .45, {tom:kg}) || ruidoEm(t + .2, d, .3, {filtro:'lowpass', f:600, fim:120, vol:.18, ataque:.004}); }
   }
 
@@ -9756,7 +9831,7 @@ async function takeTurn(b, u){
   }
   u.status.forEach(s => s.n--); u.status = u.status.filter(s => s.n > 0);
   if (u.regen && u.alive) healUnit(b, u, u.maxHp * u.regen);
-  if (u.side === 'enemy' && u.boss){ b.chefeTurnos = (b.chefeTurnos || 0) + 1; if (u.mec && u.alive) mecanicaChefe(b, u); }
+  if (u.side === 'enemy' && u.boss){ b.chefeTurnos = (b.chefeTurnos || 0) + 1; if (u.mec && u.alive) mecanicaChefe(b, u); if (u.tita) titaVez(b); }   /* v0.24: painel e vez do titã */
   refresh(b, u);
   try {
     if (!u.alive){ await sleep(b, 300); return; }
@@ -9998,6 +10073,7 @@ function openBattle(o){
   $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
   $('bSpeed').textContent = b.speed + 'x';
   buildField(b); buildCards(b); renderTurnbar(b);
+  if (typeof titaMontar === 'function') titaMontar(b);   /* v0.24: painel do titã (só na Caçada; fora dela remove o anterior) */
   SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
   intro(b, o.abertura).then(() => battleLoop(b));
@@ -10005,13 +10081,26 @@ function openBattle(o){
 }
 /* v0.23.1: na história, a abertura diz onde a luta acontece; na fase de chefe, anuncia o chefe com o marco da
    região (fica mais tempo na tela). Os outros modos seguem com o "Batalha!" de sempre. */
+/* v0.24: espera a tela ficar fluida (dois quadros seguidos rápidos). A 1ª luta monta figuras e sons e prepara o
+   desenho no 1º quadro, travando a página; a animação da abertura corria "durante" a trava e, quando a tela
+   voltava, já tinha acabado (o jogador não via a abertura). Aba escondida (sem quadros): segue sem esperar. */
+const QUADRO_LIVRE = {ms:150, max:2500};
+const quadroLivre = () => new Promise(res => {
+  let t0 = 0, ant = 0, bons = 0, feito = false; const r = () => { feito = true; res(); };
+  const f = t => { if (feito) return; t0 = t0 || t;   /* a espera máxima conta a partir do 1º quadro desenhado */
+    bons = ant && t - ant < QUADRO_LIVRE.ms ? bons + 1 : 0; ant = t; if (bons >= 2 || t - t0 > QUADRO_LIVRE.max) r(); else requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+  const esc = () => { if (feito) return; if (document.hidden) r(); else setTimeout(esc, 400); }; setTimeout(esc, 400);
+});
 async function intro(b, ab){
+  if (b.mode !== 'afk' && typeof titaIntro === 'function' && titaDe(b)) return titaIntro(b);   /* v0.24: Caçada aos Titãs */
   const el = $('bIntro'), chefe = ab && ab.marco && b.enemies.find(e => e.boss);
   el.className = ab ? 'hist' + (chefe ? ' chefe' : '') : '';
   el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>'
     : chefe ? `<small class="bi-k">Chefe da região · ${ab.k.split(' · ').pop()}</small><b>${chefe.name}</b><p class="bi-marco">${ab.marco}</p>`
     : ab ? `<small class="bi-k">${ab.k}</small><b>${ab.t}</b><i class="bi-orn"></i>`
     : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
+  await quadroLivre(); if (b.cancel || BT !== b) return;
   void el.offsetWidth; el.classList.add('on');
   try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
 }
@@ -10050,7 +10139,7 @@ function placeUnit(b, u){
     d.classList.add('u2d');
     if (u.side === 'enemy'){   /* inimigo pintado: tamanho pela altura da figura (herói ≈ 300) e caixa própria */
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0], H = sprite2dAltura(def), alt = (def.alt || 280) * (u.boss ? (b.limite ? 1.25 : .85) : 1);   /* titã (Caçada) fica colossal */
-      d.classList.add('u2d-ini'); d.style.width = `calc(var(--ini-base) * ${(1.185 * alt / 300 * W / H).toFixed(3)})`;
+      d.classList.add('u2d-ini'); d.style.width = `calc(var(--ini-base) * ${(1.185 * alt / 300 * W / H).toFixed(3)} * var(--tita-k, 1))`;   /* v0.24: --tita-k = titã maior no celular em pé */
       cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / W * 100).toFixed(2)}%`;
     } else {   /* herói pintado: a largura da unidade vale 600 px de textura; caixa mais larga transborda centrada (a capa não é cortada) */
       const cx = sprite2dCaixa(def), W = cx[2] - cx[0];
@@ -10104,6 +10193,7 @@ function refresh(b, u){
   u.dom.classList.toggle('shielded', u.shield > 0);
   u.dom.classList.toggle('taunt', has(u,'provocar'));
   u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}</span>`).join('');
+  if (u.tita) titaAtualizar(b);
   if (u.card){
     u.card.querySelector('.bc-hp i').style.width = pct + '%';
     u.card.querySelector('.bc-en i').style.width = u.energy + '%';
@@ -10388,6 +10478,93 @@ function modsTexto(m){
   if (m.resistFis) t.push('Pele de pedra'); if (m.resistMag) t.push('Véu arcano'); if (m.cura) t.push('Ferida aberta'); if (m.atkInimigo) t.push('Fúria do abismo');
   if (m.elemental) t.push(`Maré: ${ELEM[m.elemental].n}`); if (m.classe) t.push(`Bênção: ${CLASSES[m.classe]}`); if (m.atkHerois) t.push(`Altar +${Math.round((m.atkHerois - 1) * 100)}% ataque`);
   return t.map(x => `<span class="bon mod">✶ ${x}</span>`).join('');
+}
+</script>
+<script>/* js/batalha/tita.js */
+/* =========================================================
+   v0.24: CAÇADA AOS TITÃS — apresentação caprichada (pedido do usuário: é o modo de que ele mais gosta).
+   Só apresentação: regras, vida, dano e recompensas continuam os de ATIV.titas.
+   - Painel do titã: nome, o que a mecânica está fazendo agora, vida grande com as marcas das faixas de
+     recompensa (Bronze … Titânica), energia do especial, pontos ao vivo, faixa atual/próxima e os turnos que restam.
+   - A barrinha sobre a cabeça do titã some (o painel mostra tudo; ela ficava atrás da fila de turnos).
+   - Faixa alcançada: aviso dourado + sino suave. Últimos turnos: o contador pulsa em vermelho.
+   - Abertura própria ("o titã desperta"): tremor do campo, poeira aos pés e um rugido moderado.
+   - Vez do titã: as bordas da arena escurecem um instante. Celular em pé: o titã fica maior (CSS --tita-k).
+   ========================================================= */
+const TITA_VISUAL = {ultimos:3, rastroMs:450, avisoMs:2200, introMs:2400};
+const titaDe = b => b && b.limite ? b.enemies.find(e => e.boss) : null;
+const titaFaixas = () => typeof ATIV === 'object' && ATIV.titas ? ATIV.titas.faixas : [];
+/* o que a mecânica do titã está fazendo agora (sem números: os valores ficam só na lógica) */
+function titaMecTexto(T){
+  if (T.mec === 'regen') return 'Regenera a cada turno';
+  if (T.mec === 'furia') return T.furia ? 'Em fúria: golpes mais fortes' : 'Entra em fúria abaixo da metade';
+  if (T.mec === 'invocar'){ const n = 3 - ((T.mecN || 0) % 3); return n === 1 ? 'Invoca crias no próximo turno' : `Invoca crias em ${n} turnos`; }
+  if (T.mec === 'alternar') return T.resistEl && ELEM[T.resistEl] ? 'Resiste a ' + ELEM[T.resistEl].n : 'Muda a resistência a cada turno';
+  return '';
+}
+function titaMontar(b){
+  const scr = $('s-batalha'), velho = $('bTita'); if (velho) velho.remove();
+  scr.classList.remove('tita-vez', 'tita-intro');
+  const T = titaDe(b); scr.classList.toggle('tita-on', !!T); if (!T) return;
+  T.tita = true; if (T.dom) T.dom.classList.add('tita');
+  const marcas = titaFaixas().filter(x => x.f > 0).map(x => `<i class="tt-m" data-f="${x.f}" style="--f:${x.f}" title="${x.n}"></i>`).join('');
+  const el = document.createElement('div'); el.id = 'bTita'; el.className = 'tita-hud';
+  el.innerHTML = `<div class="tt-topo"><span class="tt-id"><b class="serif tt-n">${T.name}</b><small class="tt-mec"></small></span>
+      <span class="tt-turnos"><small>Turnos</small><b>${b.limite}</b></span></div>
+    <div class="tt-vida"><i class="tt-rec"></i><i class="tt-hp"></i>${marcas}</div><div class="tt-ener"><i></i></div>
+    <div class="tt-base"><span class="tt-pts">⚔ <b>0</b> pts</span><span class="tt-faixa"></span></div>`;
+  scr.appendChild(el); b.titaFaixa = 0; titaAtualizar(b);
+}
+function titaAtualizar(b){
+  const el = $('bTita'), T = titaDe(b); if (!el || !T || b.fast) return;
+  const pc = x => (Math.max(0, Math.min(1, x)) * 100).toFixed(2) + '%';
+  const hp = T.hp / T.maxHp, dano = b.stats && b.stats.danoChefe || 0, f = dano / T.maxHp;
+  el.querySelector('.tt-hp').style.width = pc(hp);
+  /* rastro do dano: a faixa clara fica um instante onde a vida estava e depois alcança */
+  const rec = el.querySelector('.tt-rec'), antes = parseFloat(rec.style.width || '100') / 100;
+  if (hp >= antes) rec.style.width = pc(hp);
+  else { clearTimeout(b.titaRecT); b.titaRecT = setTimeout(() => { rec.style.width = pc(T.hp / T.maxHp); }, TITA_VISUAL.rastroMs); }
+  const en = el.querySelector('.tt-ener'); en.firstChild.style.width = pc(T.energy / 100); en.classList.toggle('cheia', T.energy >= 100);
+  el.querySelector('.tt-mec').textContent = titaMecTexto(T);
+  el.classList.toggle('furia', !!T.furia);
+  el.querySelector('.tt-pts b').textContent = fmt(Math.round(dano));
+  const fx = titaFaixas(); let i = 0; fx.forEach((x, k) => { if (f >= x.f) i = k; });
+  el.querySelectorAll('.tt-m').forEach(m => m.classList.toggle('feita', f >= +m.dataset.f));
+  const prox = fx[i + 1];
+  el.querySelector('.tt-faixa').innerHTML = (fx[i] ? `<b>${fx[i].n}</b>` : '') + (prox ? ` · ${prox.n} em ${fmt(Math.max(0, Math.ceil(prox.f * T.maxHp - dano)))}` : '');
+  const resta = Math.max(0, b.limite - (b.chefeTurnos || 0)), tt = el.querySelector('.tt-turnos'), tb = tt.querySelector('b');
+  if (tb.textContent !== String(resta)){ tb.textContent = resta; tt.classList.toggle('fim', resta <= TITA_VISUAL.ultimos); tt.classList.remove('tic'); void tt.offsetWidth; tt.classList.add('tic'); }
+  if (i > (b.titaFaixa || 0)){ b.titaFaixa = i; titaFaixaAviso(fx[i]); }
+}
+function titaFaixaAviso(x){
+  const el = $('bTita'); if (!el || !x) return;
+  el.querySelectorAll('.tt-aviso').forEach(a => a.remove());
+  const a = document.createElement('div'); a.className = 'tt-aviso'; a.innerHTML = `<small>Faixa alcançada</small><b class="serif">${x.n}</b>`;
+  el.appendChild(a); setTimeout(() => a.remove(), TITA_VISUAL.avisoMs);
+  if (typeof som === 'function') som('estrela', {intervalo:0});
+}
+/* começo da vez do titã (logica.js, depois de contar o turno) */
+function titaVez(b){
+  if (b.fast || !titaDe(b)) return;
+  titaAtualizar(b);
+  const scr = $('s-batalha'); scr.classList.remove('tita-vez'); void scr.offsetWidth; scr.classList.add('tita-vez');
+}
+/* abertura da Caçada: o titã desperta */
+async function titaIntro(b){
+  const T = titaDe(b), el = $('bIntro');
+  el.className = 'tita';
+  el.innerHTML = `<small class="bi-k">Caçada aos Titãs</small><b>${T ? T.name : ''}</b><p class="bi-marco">${T && titaMecTexto(T) ? titaMecTexto(T) + ' · ' : ''}${b.limite} turnos</p>`;
+  const scr = $('s-batalha'); scr.classList.add('tita-intro');   /* o painel espera a abertura acabar */
+  await quadroLivre(); if (b.cancel || BT !== b){ scr.classList.remove('tita-intro'); return; }   /* a abertura só começa com a tela livre (apresentacao.js) */
+  void el.offsetWidth; el.classList.add('on');
+  const campo = $('field');
+  if (campo && campo.animate) campo.animate([{translate:'0 0'}, {translate:'-6px 3px'}, {translate:'5px -3px'}, {translate:'-3px 2px'}, {translate:'0 0'}], {duration:620, delay:420, easing:'ease-out'});
+  if (T && T.dom){
+    T.dom.classList.add('desperta'); setTimeout(() => T.dom && T.dom.classList.remove('desperta'), TITA_VISUAL.introMs + 200);
+    if (typeof somUnidade === 'function') setTimeout(() => { if (!b.cancel) somUnidade(T, 'desperta', {intervalo:0}); }, 420);
+  }
+  try { await sleep(b, TITA_VISUAL.introMs); } catch (e){}
+  scr.classList.remove('tita-intro');
 }
 </script>
 <script>/* js/ui/base.js */
