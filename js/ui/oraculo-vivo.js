@@ -7,7 +7,7 @@
    ========================================================= */
 const ORV = {
   vitrine:{ciclo:7.5, pose:2.6},          /* s: a cada ciclo o herói em destaque faz uma pose pintada e volta à parada */
-  cena:{abrir:1250, passo:640, cartas:700, voar:820, virar:220, fim:450, corte:2700},   /* ms da cena de invocação (provisório): chamado, cada passo do presságio, cartas, voo, virada */
+  cena:{abrir:1250, passo:640, cartas:700, voar:820, virar:220, fim:450, corte:2700, vulto:650},   /* ms da cena de invocação (provisório): chamado, cada passo do presságio, cartas, voo, virada; vulto = espera a mais com a silhueta (Lendário+) */
   ordem:['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico', 'primevo'],
 };
 const orvRaro = r => ORV.ordem.indexOf(r) >= ORV.ordem.indexOf('lendario');
@@ -182,7 +182,7 @@ function cinematicaInvocacao(res, b){
   el.className = `inv-cena r-${topo} n${res.length > 1 ? 'm' : '1'}`;
   el.style.setProperty('--rc', RAR[topo].hex); el.style.setProperty('--tc', tc); el.style.setProperty('--oc', ORV_PRESSAGIO[0].cor);
   el.innerHTML = `<div class="inv-fundo" style="${fundo}"></div><div class="inv-vinheta"></div>
-    <div class="inv-chao">${typeof ofxRunasSVG === 'function' ? ofxRunasSVG() : ''}</div><div class="inv-feixe"><i></i></div><div class="inv-flash"></div>
+    <div class="inv-chao">${typeof ofxRunasSVG === 'function' ? ofxRunasSVG() : ''}</div><div class="inv-feixe"><i></i></div><div class="inv-vulto"></div><div class="inv-flash"></div>
     <div class="inv-cartas">${res.map(orvCarta).join('')}</div><div class="inv-topo"></div><canvas class="inv-fx" aria-hidden="true"></canvas><div class="inv-corte"></div>
     <div class="inv-rodape"><button class="btn gold inv-denovo" hidden></button><button class="btn inv-pular">Pular ›</button></div>`;
   document.body.appendChild(el);
@@ -214,7 +214,14 @@ function cinematicaInvocacao(res, b){
       ofxFaiscas(M, x, y, p.cor, (ofxCel() ? .6 : 1) * (p.arco ? 110 : forte ? 70 : 45), {vel:p.arco ? 760 : forte ? 600 : 480, achata:.55, g:300});
       if (p.arco){ ofxAnel(M, x, y, '#ffd36a', M.w * .8, {lw:5, vida:1.5}); ofxAnel(M, x, y, '#6ae4ff', M.w * .7, {lw:3, vida:1.7}); } });
   }));
-  t += (passos.length - 1) * ORV.cena.passo + ORV.cena.cartas;
+  /* v0.24: vulto — no último passo do presságio de um Lendário ou acima, a silhueta escura do melhor herói aparece de pé
+     dentro do feixe, contornada pela luz, e some quando as cartas saem (suspense: quem será?). Cartas não têm vulto. */
+  const melhor = orvMelhor(res), arteV = orvRaro(topo) && melhor && !(typeof CARTA === 'function' && CARTA(melhor.id)) && orvArte(melhor.id);
+  if (arteV){
+    el.querySelector('.inv-vulto').innerHTML = `<img src="${arteV}" alt="">`;
+    T(t + (passos.length - 1) * ORV.cena.passo + Math.round(ORV.cena.passo * .2), () => el.classList.add('vulto'));
+  }
+  t += (passos.length - 1) * ORV.cena.passo + ORV.cena.cartas + (arteV ? ORV.cena.vulto : 0);
   /* 4. as cartas saem voando do feixe para os lugares */
   T(t, () => {
     const box = el.getBoundingClientRect(), grade = el.querySelector('.inv-cartas'), g = grade.getBoundingClientRect();

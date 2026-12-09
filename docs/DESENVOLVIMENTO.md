@@ -1492,3 +1492,13 @@ vê; no tamanho real, não aparece. A distância e a grade são valores de ajust
 
 Teste: para todos os tipos, a forma de longe fica entre 8% e 50% dos triângulos (no total, < 45%), mantém a altura (±10%) e não
 tem normal inválida nem triângulo degenerado. Ela usa o mesmo material; longe aparece a simplificada e, perto, a cheia.
+## 57. Invocação: o vulto no feixe (v0.24, prioridade do usuário: suspense antes da revelação)
+
+Quando a invocação traz um Lendário ou acima, no último passo do presságio a silhueta escura do melhor herói aparece de pé
+dentro do feixe, sobre o círculo de runas, contornada pela luz do presságio (ouro, arco-íris do Mítico ou carmesim do Primevo).
+Ela respira de leve e some quando as cartas saem voando, então a pessoa vê a forma antes de saber quem é. A cena espera
+0,65 s a mais nesse caso (``ORV.cena.vulto``, provisório). Cartas não têm vulto, e Épico para baixo também não. O Pular
+esconde o vulto junto com o resto. No modo de efeitos reduzidos, ele aparece sem animação.
+Código: ``.inv-vulto`` em ``js/ui/oraculo-vivo.js`` (``cinematicaInvocacao``) e em ``css/99n-oraculo-epico.css``.
+Teste: o Lendário mostra a silhueta do herói certo só depois do presságio chegar ao topo e antes das cartas; o Épico não
+tem vulto.

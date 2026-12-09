@@ -91,6 +91,15 @@
 @keyframes invFeixePulso{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(1) scaleX(.82);opacity:.8}}
 .inv-cena.cartas .inv-feixe{animation:invFeixeSai .75s ease-in forwards}
 @keyframes invFeixeSai{from{transform:scaleY(1);opacity:1}to{transform:scaleY(1) scaleX(3.2);opacity:0}}
+/* v0.24: vulto do herói raro dentro do feixe (silhueta escura contornada pela luz do presságio) */
+.inv-vulto{position:absolute;left:50%;bottom:43%;height:min(44%,60vmin);translate:-50% 0;pointer-events:none;opacity:0}
+.inv-vulto img{display:block;height:100%;width:auto;filter:brightness(0) drop-shadow(0 0 2px color-mix(in srgb,var(--oc) 80%,#fff)) drop-shadow(0 0 14px var(--oc))}
+.inv-cena.vulto .inv-vulto{animation:invVulto .7s cubic-bezier(.2,.8,.2,1) forwards,invVultoPulso 1.2s ease-in-out .7s infinite}
+@keyframes invVulto{from{opacity:0;transform:translateY(6%) scale(.92)}to{opacity:.95;transform:none}}
+@keyframes invVultoPulso{0%,100%{opacity:.95}50%{opacity:.8}}
+.inv-cena.cartas .inv-vulto{animation:invVultoSai .35s ease-in forwards}
+@keyframes invVultoSai{from{opacity:.95}to{opacity:0;transform:scale(1.08)}}
+.fx-reduz .inv-cena.vulto .inv-vulto{animation:none;opacity:.95}.fx-reduz .inv-cena.cartas .inv-vulto{opacity:0}
 .inv-cena.om-mitico .inv-feixe::before{background:linear-gradient(90deg,#0000,#ff6ad5aa 20%,#ffd36a 36%,#fff 50%,#6ae4ff 64%,#b08affaa 80%,#0000)}
 .inv-cena.om-mitico .inv-feixe{filter:hue-rotate(0deg)}
 .inv-cena.om-mitico:not(.cartas) .inv-feixe{animation:invFeixe .34s forwards,invArco 1.6s linear infinite}

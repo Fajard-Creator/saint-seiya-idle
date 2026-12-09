@@ -273,6 +273,23 @@
       ok(!el.querySelector('.inv-corte-arte.viva') && el.querySelector('img.inv-corte-arte:not(.eco)'), 'efeitos reduzidos: devia ficar a arte parada');
     } finally { Object.assign(ORV_CORTE_VIVO, salvoV); S.settings.fxReduz = salvoR; orvFechar(); document.querySelectorAll('.inv-cena').forEach(e => e.remove()); bannerSel = salvoB; closeScreens(); }
   });
+  test('Oráculo v0.24: vulto do herói Lendário+ dentro do feixe antes das cartas (não aparece para Épico nem para cartas)', async () => {
+    const salvoT = {...ORV.cena}, salvoB = bannerSel, espera = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      closeScreens(); openScreen('gacha'); oraculoAba = 'invocar'; bannerSel = bannersAtivos()[0].id; render_gacha();
+      Object.keys(ORV.cena).forEach(k => ORV.cena[k] = Math.round(ORV.cena[k] * .1));
+      const b = bannerPorId(bannerSel), res = topo => Array.from({length:10}, (_, i) => ({id:i === 9 ? 'hades' : 'zeus', r:i === 9 ? topo : 'incomum', entrega:'copia'}));
+      const ate = topo => ORV.cena.abrir + (ORV_PRESSAGIO.filter(p => ORV.ordem.indexOf(p.r) <= ORV.ordem.indexOf(topo) && (p.r !== 'mitico' || topo === 'mitico')).length - 1) * ORV.cena.passo;
+      cinematicaInvocacao(res('lendario'), b); let el = orvCena.el;
+      const img = el.querySelector('.inv-vulto img'); ok(img && img.getAttribute('src') === orvArte('hades'), 'Lendário: sem a silhueta do herói certo');
+      ok(!el.classList.contains('vulto'), 'o vulto apareceu antes do presságio chegar ao topo');
+      await espera(ate('lendario') + 60); ok(el.classList.contains('vulto') && !el.classList.contains('cartas'), 'o vulto não apareceu antes das cartas');
+      await espera(ORV.cena.cartas + ORV.cena.vulto + 60); ok(el.classList.contains('cartas'), 'as cartas não saíram depois do vulto');
+      orvFechar(); cinematicaInvocacao(res('epico'), b); el = orvCena.el;
+      await espera(ate('epico') + 80); ok(!el.querySelector('.inv-vulto img') && !el.classList.contains('vulto'), 'Épico não devia ter vulto');
+      orvFechar();
+    } finally { Object.assign(ORV.cena, salvoT); orvFechar(); document.querySelectorAll('.inv-cena').forEach(e => e.remove()); bannerSel = salvoB; closeScreens(); }
+  });
   test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
     const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
   test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);
@@ -426,7 +443,7 @@
       oraculoAba = 'historico'; render_gacha(); await new Promise(r => setTimeout(r, 1000));
       ok(!summoning, 'ficou travado'); oraculoAba = 'invocar'; render_gacha(); const n0 = S.historicoInv.length; summon(1); eq(S.historicoInv.length, n0 + 1, 'nova invocação');
       await new Promise(r => setTimeout(r, 1000)); }
-    finally { delete window.__tempoSim; closeScreens(); } });
+    finally { delete window.__tempoSim; if (typeof orvFechar === 'function') orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); closeScreens(); } });
 
   /* ---------- perfil do jogador (v0.8) ---------- */
   test('Save: migração v2 → v3 cria o perfil', () => { const m = migrateSave({v:2, nick:'x', team:['kallias'], owned:{kallias:{}}}); eq(m.v, SAVE_VERSION); ok(m.perfil); eq(m.perfil.avatar, 'kallias'); });
