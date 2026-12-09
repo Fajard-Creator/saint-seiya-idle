@@ -1,6 +1,9 @@
 /* ---------------- EQUIPE ---------------- */
 let benchFilter = 'todos';
 const rowClasses = r => Object.keys(CLASS_ROW).filter(k => CLASS_ROW[k] === r).map(k => CLASSES[k]).join(' e ');
+/* v0.23.1: a formação escolhida fica numa barra compacta; a lista das 5 só abre ao tocar (antes ocupava meia tela no celular em pé) */
+let formAberta = false;
+const fcInfo = (fm, lock) => `<b class="serif">${fm.n}</b><span class="ftype t-${fm.tipo === 'Ofensiva' ? 'of' : fm.tipo === 'Defensiva' ? 'de' : 'eq'}">${fm.tipo} · ${fm.rows.tras}-${fm.rows.meio}-${fm.rows.frente}</span><small>${lock ? `🔒 Libera no nível de conta ${fm.lvl}` : fm.desc}</small>`;
 function formMini(f){ return `<div class="fmini">${ROW_ORDER.map(r => `<div>${'<i></i>'.repeat(f.rows[r])}</div>`).join('')}</div>`; }
 function render_equipe(){
   const B = $('b-equipe'), f = curForm(), slots = formSlots(f);
@@ -13,9 +16,11 @@ function render_equipe(){
   const col = r => `<div class="fcol"><h4>${ROW_NAME[r].toUpperCase()}</h4><div class="fcls">${rowClasses(r)}</div>${slots.map((x, i) => x === r ? slotHTML(i) : '').join('')}</div>`;
   const owned = Object.keys(S.owned).filter(id => benchFilter === 'todos' || CLASS_ROW[C(id).cls] === benchFilter).sort((a, b) => charPower(b) - charPower(a));
   B.innerHTML = `
+   ${formAberta ? `<div class="form-sel aberta"><div class="fs-topo"><b class="serif">Escolha a formação</b><button class="btn" onclick="formAberta=false;render_equipe()"><span>Fechar</span> <i>▴</i></button></div>
    <div class="forms">${FORMATIONS.map(fm => { const lock = S.plevel < fm.lvl;
      return `<button class="fcard ${fm.id === f.id ? 'on' : ''} ${lock ? 'lock' : ''}" onclick="setFormation('${fm.id}')">
-       ${formMini(fm)}<div class="fc-info"><b class="serif">${fm.n}</b><span class="ftype t-${fm.tipo === 'Ofensiva' ? 'of' : fm.tipo === 'Defensiva' ? 'de' : 'eq'}">${fm.tipo} · ${fm.rows.tras}-${fm.rows.meio}-${fm.rows.frente}</span><small>${lock ? `🔒 Libera no nível de conta ${fm.lvl}` : fm.desc}</small></div></button>`; }).join('')}</div>
+       ${formMini(fm)}<div class="fc-info">${fcInfo(fm, lock)}</div></button>`; }).join('')}</div></div>`
+   : `<div class="form-sel"><button class="fcard on form-atual" onclick="formAberta=true;render_equipe()">${formMini(f)}<div class="fc-info"><small class="fa-k">Formação</small>${fcInfo(f, false)}</div><span class="fa-trocar"><span>Trocar</span> <i>▾</i></span></button></div>`}
    <div class="team-head">
      <div class="bonus">${bonusText(teamBonus(S.team)) || '<span class="bon">Sem bônus elemental: junte 2+ do mesmo elemento</span>'}</div>
      <div class="row"><span class="tpow-inline">⚔ <b>${fmt(power)}</b></span><button class="btn gold" onclick="autoTeam()">⚡ Montagem automática</button><button class="btn" onclick="clearTeam()">Limpar</button></div>
@@ -30,7 +35,8 @@ function render_equipe(){
 function setFormation(id){
   const fm = formById(id);
   if (S.plevel < fm.lvl){ toast(`🔒 ${fm.n} libera no nível de conta ${fm.lvl}.`); return; }
-  if (fm.id === S.formation) return;
+  if (fm.id === S.formation){ formAberta = false; render_equipe(); return; }
+  formAberta = false;
   const members = S.team.filter(Boolean).sort((a, b) => charPower(b) - charPower(a));
   S.formation = fm.id; S.team = arrangeTeam(members);
   const out = members.filter(id => !S.team.includes(id));

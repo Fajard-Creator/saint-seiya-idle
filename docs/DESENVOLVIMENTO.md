@@ -1353,3 +1353,19 @@ Os três botões soltos (×1, ×10 e +10 bilhetes) viraram **dois selos grandes*
 - **Comprar +10** (texto discreto à direita) também pede confirmação; antes comprava direto ao tocar.
 
 Código: ``htmlSelosInvocar``, ``confirmarBilhetes``, ``comprarEInvocar`` em ``js/ui/gacha.js``; estilo no fim de ``css/99n-oraculo-epico.css``. Teste: "Oráculo v0.23.1: selos de invocar".
+
+## 45. O templo sente a fúria da Quimera (v0.23.1)
+
+As viradas de fase do chefe ("Fúria desperta!" a 70% e "Último fôlego!" a 35%) já mudavam o sol, a névoa e o entorno; agora o templo também reage:
+
+- **Runas do disco** giram mais rápido e esquentam de brasa (``runas``) para vermelho (``runasFuria``), na proporção ``A3D_TEMPLO.furia`` = 0 / 0,55 / 1 por fase, com transição suave.
+- **Emblema do altar** pulsa em brasa vermelha na fase 3.
+- **Clarão** (``M.clarao``) a cada virada: as runas brilham e giram rápido por um instante.
+- Na vitória, a purificação assume (runas de ouro). Valores provisórios.
+
+## 46. Equipe: formação recolhida (v0.23.1)
+
+No celular em pé, as 5 formações ocupavam meia tela e empurravam o time para baixo. Agora a formação escolhida fica numa
+**barra compacta** (desenho das linhas, nome, tipo, bônus e o botão **Trocar ▾**); a lista das 5 só abre ao tocar e fecha
+sozinha ao escolher (ou em **Fechar ▴**). O time inteiro e o começo de "Seus heróis" ficam visíveis sem rolar.
+Código: ``formAberta``/``fcInfo`` em ``js/ui/equipe.js``; estilo no fim de ``css/99h-respiro.css``. Teste: "Equipe v0.23.1".

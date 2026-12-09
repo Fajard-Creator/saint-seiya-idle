@@ -184,6 +184,13 @@
       ok([...$('mbox').querySelectorAll('button.gold')].every(x => x.disabled), 'confirmar ativo sem diamantes');
     } finally { summoning = false; orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); closeModal(); closeScreens(); bannerSel = salvo; }
   }));
+  test('Equipe v0.23.1: formação numa barra compacta; "Trocar" abre a lista e escolher aplica e fecha', () => {
+    fresh(); try { S.plevel = 99; formAberta = false; openScreen('equipe'); const B = $('b-equipe');
+      ok(B.querySelector('.form-atual') && !B.querySelector('.forms'), 'a lista de formações começa aberta');
+      B.querySelector('.form-atual').click(); eq(B.querySelectorAll('.forms .fcard').length, FORMATIONS.length, 'a lista não abriu');
+      const outra = FORMATIONS.find(fm => fm.id !== S.formation); B.querySelector(`.forms .fcard[onclick*="'${outra.id}'"]`).click();
+      eq(S.formation, outra.id, 'não trocou a formação'); ok(B.querySelector('.form-atual') && !B.querySelector('.forms'), 'a lista não fechou');
+    } finally { formAberta = false; closeScreens(); fresh(); } });
   test('Oráculo épico v0.22: banner com partículas, runas e faixa; o presságio sobe só até a maior raridade; sons da cena gravados', async () => {
     await SOM.efeitos.carregar(['heroi:hades']);
     ORV_SONS.forEach(k => ok(typeof SONS_GRAV === 'object' && SONS_GRAV[k] && SONS_GRAV[k].length >= 2, 'falta o som ' + k));
@@ -1493,6 +1500,10 @@
       /* braseiros do altar e das naves; a poeira dourada se move */
       eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
       const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
+      /* v0.23.1: fúria da Quimera — na fase 3 as runas ficam vermelhas e o emblema arde; passada a luta, voltam */
+      J.chefeAtual = {chefe:true, vivo:true, fase:3}; M.clarao = 1; for (let i = 0; i < 90; i++) a3dTemploPasso(J, 1 / 30);
+      const rf = M.runa.material.color; ok(rf.r > .95 && rf.g < .35, `runas sem fúria (${rf.g.toFixed(2)})`); ok(M.emblema.material.emissive.r > 0, 'emblema sem brasa');
+      J.chefeAtual = null; for (let i = 0; i < 150; i++) a3dTemploPasso(J, 1 / 30); ok(M.runa.material.color.g > .55 && M.emblema.material.emissive.r < .01, 'a fúria não passou');
       /* v0.23.1: vitória = templo purificado (runas de ouro, emblema aceso, selo desfeito, fachos mais fortes) */
       J.h.z = s.z0 + 4; const fA = M.fachoMat.opacity; M.vence = 0; for (let i = 0; i < 60; i++) a3dTemploPasso(J, 1 / 30);
       const cr = M.runa.material.color, ouro = new THREE.Color(0xfff1c8);

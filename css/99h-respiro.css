@@ -136,3 +136,15 @@
   .evt2{padding:12px}.evt2 .evt-pint{inset:0;opacity:.35}
   .evt2 .evt-art{width:min(46%,200px);opacity:.55}
 }
+
+/* v0.23.1: formação escolhida numa barra compacta; "Trocar" abre a lista das 5 */
+.form-sel{margin-bottom:8px}
+.form-sel .fcard.form-atual{flex:none;width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;cursor:pointer}
+.form-atual .fc-info{flex:1;min-width:0}
+.form-atual .fc-info small:last-child{display:block;opacity:.85}
+.fa-k{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);opacity:.75;line-height:1.2}
+.fa-trocar{flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  color:var(--gold-2);border:1px solid rgba(230,184,79,.45);background:rgba(0,0,0,.35);white-space:nowrap}
+.fa-trocar i,.fs-topo .btn i{font-style:normal;font-size:11px}
+.fs-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.fs-topo b{font-size:15px;color:var(--gold-2)}

@@ -15,7 +15,7 @@
    Pedra numa malha só, teto em outra, fachada numa terceira (é a que some). Valores visuais, não de jogo.
    ========================================================= */
 const A3D_TEMPLO = {colX:11.7, nCol:6, parede:15.2, fundo:2.6, alt:12.4, nicho:3.2, corPedra:0xd8ccb2, corFriso:0xa89a80, corEscura:0x7e7466,
-  argamassa:0x6a5f50, runas:0xffa04a, fachos:.12, poeira:180, mosaico:7.2,
+  argamassa:0x6a5f50, runas:0xffa04a, runasFuria:0xff3a1e, furia:[0, 0, .55, 1], fachos:.12, poeira:180, mosaico:7.2,
   eco:2.3, ecoFora:.65};   /* v0.23.1: acústica (SOM.ambiente) — dentro do templo os golpes ecoam na pedra; na escadaria, ar livre */
 /* braseiros do templo (além dos 4 da arena): dois no altar e um em cada nave lateral */
 function a3dTemploBraseiros(s){
@@ -186,9 +186,18 @@ function a3dTemploPasso(J, dt){
   const p = M.poeira.geometry.attributes.position, a = p.array, topo = s.y + 10.6, sobe = M.vence != null ? 1 + 2.5 * Math.min(1, M.vence / 1.6) : 1;
   for (let i = 0; i < p.count; i++){ a[i * 3 + 1] += M.pv[i] * dt * sobe; a[i * 3] += Math.sin(M.t * .5 + i) * dt * .05; if (a[i * 3 + 1] > topo) a[i * 3 + 1] = s.y + .3; }
   p.needsUpdate = true;
-  const brasa = J.chefeAtual && J.chefeAtual.vivo && J.chefeAtual.chefe ? 1 : 0;   /* com a Quimera viva, o selo arde mais */
-  M.runa.rotation.z += dt * .25; M.runa2.rotation.z -= dt * .45;
-  const pulso = .5 + .2 * Math.sin(M.t * 2.1) + .25 * brasa; M.runa.material.opacity = pulso; M.runa2.material.opacity = pulso * .85; M.halo.material.opacity = .35 + .3 * pulso;
+  const ch = J.chefeAtual && J.chefeAtual.vivo && J.chefeAtual.chefe ? J.chefeAtual : null, brasa = ch ? 1 : 0;   /* com a Quimera viva, o selo arde mais */
+  /* v0.23.1: o templo sente a fúria da Quimera — na fase 2 as runas giram mais rápido e esquentam para o vermelho; no
+     "Último fôlego" (fase 3) também o emblema do altar pulsa em brasa. Cada virada de fase dá um clarão (M.clarao). */
+  const fAlvo = ch ? A3D_TEMPLO.furia[Math.min(3, ch.fase || 1)] : 0; M.furia = (M.furia || 0) + (fAlvo - (M.furia || 0)) * Math.min(1, dt * 1.5);
+  const fu = M.furia, cl = M.clarao = Math.max(0, (M.clarao || 0) - dt * 1.4);
+  M.runa.rotation.z += dt * (.25 + .9 * fu + 2 * cl); M.runa2.rotation.z -= dt * (.45 + 1.2 * fu + 2 * cl);
+  const pulso = Math.min(1, .5 + .2 * Math.sin(M.t * (2.1 + 4 * fu)) + .25 * brasa + .6 * cl); M.runa.material.opacity = pulso; M.runa2.material.opacity = pulso * .85; M.halo.material.opacity = .35 + .3 * pulso;
+  if (M.vence == null){
+    const c0 = M.cR0 || (M.cR0 = new THREE.Color(A3D_TEMPLO.runas)), cF = M.cRF || (M.cRF = new THREE.Color(A3D_TEMPLO.runasFuria));
+    for (const r of [M.runa, M.runa2]) r.material.color.copy(c0).lerp(cF, Math.min(1, fu));
+    if (M.emblema){ const k = Math.max(0, fu - .6) / .4 * (.55 + .45 * Math.sin(M.t * 5)) + cl * .8; M.emblema.material.emissive.setRGB(.55, .1, .04).multiplyScalar(Math.max(0, k)); }
+  }
   M.seloTex.offset.x = (M.t * .04) % 1;
   /* selo da porta: com a câmera ainda do lado de fora (herói na metade da frente), ele fica entre ela e a luta —
      quase apagado; com a câmera dentro do templo, aceso */
