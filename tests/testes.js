@@ -1228,7 +1228,10 @@
       J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dPasso(J, 1 / 30);
       J.lento = 0; J.h.contra = 0; J.h.max = J.h.hp = J.h.max * 50; J.h.atk *= 4;
       for (let i = 0; i < 30 * 400 && !J.acabou; i++) a3dPasso(J, 1 / 30);
-      ok(J.acabou && J.h.hp > 0, `AUTO não venceu (z=${J.h.z.toFixed(1)} de ${J.fimZ.toFixed(0)})`); ok(J.abates >= 20, 'abates: ' + J.abates);
+      ok(J.acabou && J.h.hp > 0, `AUTO não venceu (z=${J.h.z.toFixed(1)} de ${J.fimZ.toFixed(0)})`);
+      /* todos os das ondas + subchefes + chefe (os lobos que a Quimera invoca são extras: dependem do tempo da luta) */
+      const base = J.seg.filter(s => s.onda).reduce((n, s) => n + (s.onda.chefe ? 1 : s.onda.mobs.length + (s.onda.sub ? 1 : 0)), 0);
+      ok(base >= 15 && J.abates >= base, `abates: ${J.abates} de ${base}`);
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Ascensão 3D v0.14: chuva de brasas da Quimera, investida dupla do Minotauro, marcas no relógio dos inimigos e sequência de golpes', async () => {
@@ -1472,6 +1475,12 @@
       /* braseiros do altar e das naves; a poeira dourada se move */
       eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
       const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
+      /* v0.23.1: vitória = templo purificado (runas de ouro, emblema aceso, selo desfeito, fachos mais fortes) */
+      J.h.z = s.z0 + 4; const fA = M.fachoMat.opacity; M.vence = 0; for (let i = 0; i < 60; i++) a3dTemploPasso(J, 1 / 30);
+      const cr = M.runa.material.color, ouro = new THREE.Color(0xfff1c8);
+      ok(Math.abs(cr.r - ouro.r) + Math.abs(cr.g - ouro.g) + Math.abs(cr.b - ouro.b) < .05, 'runas não ficaram douradas');
+      ok(M.emblema.material.emissive.r > .1, 'emblema não acendeu'); ok(M.selo.material.color.r + M.selo.material.color.g < .01, 'selo não se desfez');
+      ok(M.fachoMat.opacity > fA * 2 && M.fachoMat.opacity < 1, 'fachos sem reforço (ou estourados)');
       J.r.compile(J.cena, J.cam);
       sairAscensao3D(true); eq(SOM.fatorAmbiente, 1, 'a acústica não voltou ao sair');
     } finally { sairAscensao3D(true); fresh(); }

@@ -1019,6 +1019,8 @@ function a3dFim(J, venceu){
     for (const A of todos){ const o = S.owned[A.k]; if (!o) continue; const xp = 120 + 40 * n; o.xp = (o.xp || 0) + xp; const antes = o.lvl; while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; } linhas.push(`${a3dNome(A)} +${xp} XP${o.lvl > antes ? ` · Nv ${antes} → ${o.lvl}` : ''}`); }
     E.max = Math.max(E.max, n); E.estrelas[n] = Math.max(E.estrelas[n] || 0, est);
     if (typeof som === 'function') som('vitoria');
+    /* v0.23.1: o templo se purifica (runas de ouro, emblema aceso, selo desfeito, sol pelos vãos) com um gongo */
+    if (J.templo && J.templo.vence == null){ J.templo.vence = 0; setTimeout(() => { if (A3 === J && typeof som === 'function') som('purifica', {intervalo:0}); }, 420); }
   } else if (typeof som === 'function') som('derrota');
   save(); renderHud();
   /* v0.14: uma linha discreta com o desempenho da subida */
@@ -1037,7 +1039,7 @@ function a3dFim(J, venceu){
     R.classList.add('on');
     /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
-  }, venceu ? 2400 : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades */
+  }, venceu ? (J.templo ? 2900 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado */
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }

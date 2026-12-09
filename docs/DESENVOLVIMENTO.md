@@ -1320,3 +1320,16 @@ Antes, o fim da cena era só a grade de cartas sobre um fundo preto, com metade 
   - Os triângulos passam da meta de 200 mil por causa dos três heróis 3D: 82 mil só deles. O templo inteiro soma ~35 mil.
   - O tempo de quadro continua dentro da meta (p95 ≤ 16,7 ms).
   - Se faltar fôlego num celular de verdade, o próximo passo é um LOD dos heróis e dos monstros longe da câmera (pendência do §13).
+
+## 43. Templo purificado (v0.23.1)
+
+Ao vencer a Quimera dentro do templo, o lugar "se purifica" antes do resultado:
+
+- **Runas** do disco mudam de brasa para ouro claro (`0xfff1c8`) em 1,6 s, com um clarão inicial; os dois anéis giram em sentidos opostos e pulsam (um abre, o outro fecha).
+- **Emblema** de bronze do fundo acende (emissivo quente).
+- **Selo** da porta (cortina de runas) se desfaz.
+- **Fachos de sol** ficam até 3,2× mais fortes; a **poeira dourada** sobe mais rápido.
+- **Som** `purifica`: gongo grave de bronze + acorde claro que se abre (sintetizado, sem arquivo), 0,42 s depois do som de vitória.
+- O resultado espera 2,9 s (antes 2,4 s) quando há templo, para dar tempo de ver.
+
+Código: `a3dTemploPurifica` em `js/ascensao/templo3d.js`, disparado em `a3dFim` (`J.templo.vence = 0`). Teste: dentro de "Ascensão 3D v0.23". Valores provisórios.

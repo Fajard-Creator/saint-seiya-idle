@@ -170,7 +170,7 @@ function a3dTemplo(J, T, s){
   const selo = new T.Mesh(new T.PlaneGeometry(5.4, 7.2), new T.MeshBasicMaterial({color:P.runas, map:tS, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
   selo.position.set(0, y + 3.6, z0 + .05); J.cena.add(selo);
   s.barreira = {material:selo.material, rotation:{y:0}};   /* o roteiro e os efeitos só mexem na opacidade (e giram o cilindro) */
-  J.templo = {s, t:0, fach:1, fachada:mFach, fachoMat:fMat, poeira, pv, runa, runa2, halo, selo, seloTex:tS, seloK:.55, cz:zc + 1, sombraLarga:false};
+  J.templo = {s, t:0, fach:1, fachada:mFach, fachoMat:fMat, poeira, pv, runa, runa2, halo, selo, seloTex:tS, seloK:.55, cz:zc + 1, sombraLarga:false, emblema, vence:null};
   J.templo3d = [mPedra, mTeto, mFach, ...pisos, ...fr, mos, disco, emblema, halo, runa, runa2, fachos, selo];
 }
 /* a cada quadro: fachada some/volta, fachos respiram na cor do sol, poeira sobe, runas giram e a sombra cobre o templo */
@@ -183,8 +183,8 @@ function a3dTemploPasso(J, dt){
   if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; }
   if (J.sol){ const c = J.sol.color; M.fachoMat.color.setRGB(c.r * .95, c.g * .82, c.b * .66); }
   M.fachoMat.opacity = A3D_TEMPLO.fachos * (.82 + .18 * Math.sin(M.t * .7));
-  const p = M.poeira.geometry.attributes.position, a = p.array, topo = s.y + 10.6;
-  for (let i = 0; i < p.count; i++){ a[i * 3 + 1] += M.pv[i] * dt; a[i * 3] += Math.sin(M.t * .5 + i) * dt * .05; if (a[i * 3 + 1] > topo) a[i * 3 + 1] = s.y + .3; }
+  const p = M.poeira.geometry.attributes.position, a = p.array, topo = s.y + 10.6, sobe = M.vence != null ? 1 + 2.5 * Math.min(1, M.vence / 1.6) : 1;
+  for (let i = 0; i < p.count; i++){ a[i * 3 + 1] += M.pv[i] * dt * sobe; a[i * 3] += Math.sin(M.t * .5 + i) * dt * .05; if (a[i * 3 + 1] > topo) a[i * 3 + 1] = s.y + .3; }
   p.needsUpdate = true;
   const brasa = J.chefeAtual && J.chefeAtual.vivo && J.chefeAtual.chefe ? 1 : 0;   /* com a Quimera viva, o selo arde mais */
   M.runa.rotation.z += dt * .25; M.runa2.rotation.z -= dt * .45;
@@ -193,6 +193,7 @@ function a3dTemploPasso(J, dt){
   /* selo da porta: com a câmera ainda do lado de fora (herói na metade da frente), ele fica entre ela e a luta —
      quase apagado; com a câmera dentro do templo, aceso */
   const kS = J.cam && J.cam.position.z < s.z0 + .3 ? .05 : .55; M.seloK += (kS - M.seloK) * Math.min(1, dt * 4); M.selo.material.color.setHex(A3D_TEMPLO.runas).multiplyScalar(M.seloK);
+  if (M.vence != null) a3dTemploPurifica(J, M, dt);
   /* sombra: perto do templo, o sol enquadra o templo inteiro (antes: só 16 m em volta do herói) */
   const dentro = H.z > s.z0 - 6;
   if (J.sol && dentro !== M.sombraLarga){ M.sombraLarga = dentro; const c = J.sol.shadow.camera, L = dentro ? 19 : 8;
@@ -201,6 +202,21 @@ function a3dTemploPasso(J, dt){
   /* v0.23.1: acústica — ao cruzar a porta, o eco cresce (cauda longa de salão de pedra); fora, a escadaria é ar livre */
   const amb = H.z >= s.z0 + .2 && H.z <= s.z1 + A3D_TEMPLO.fundo + 1 ? A3D_TEMPLO.eco : A3D_TEMPLO.ecoFora;
   if (M.amb !== amb){ M.amb = amb; if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(amb, amb > 1 ? 1.2 : .8); }
+}
+/* v0.23.1: TEMPLO PURIFICADO — com a Quimera vencida (a3dFim), nos 2,4 s antes do resultado:
+   - os anéis de runas dão um pulso e passam de brasa a ouro claro;
+   - o emblema de bronze acende;
+   - o selo da porta se desfaz;
+   - o sol entra com força pelos vãos e a poeira dourada sobe mais depressa. */
+function a3dTemploPurifica(J, M, dt){
+  M.vence += dt; const k = Math.min(1, M.vence / 1.6), sm = k * k * (3 - 2 * k), fl = Math.max(0, 1 - M.vence / .5);
+  const c0 = M.cR0 || (M.cR0 = new THREE.Color(A3D_TEMPLO.runas)), c1 = M.cR1 || (M.cR1 = new THREE.Color(0xfff1c8));
+  for (const r of [M.runa, M.runa2]){ r.material.color.copy(c0).lerp(c1, sm); r.material.opacity = Math.min(1, .75 + .25 * sm + fl); r.rotation.z += dt * 2.4 * fl * (r === M.runa ? 1 : -1); }
+  const pulso = 1 + .2 * Math.sin(Math.min(1, M.vence / .8) * Math.PI); M.runa.scale.setScalar(pulso); M.runa2.scale.setScalar(1 - (pulso - 1) * .6);   /* um abre, o outro fecha */
+  M.halo.material.opacity = Math.min(1, .65 + .35 * sm + .4 * fl);
+  if (M.emblema) M.emblema.material.emissive.setRGB(.6, .45, .2).multiplyScalar(.55 * sm + .35 * fl);
+  M.fachoMat.opacity *= 1 + 2.2 * sm;
+  M.selo.material.color.multiplyScalar(1 - sm);
 }
 /* ---------- texturas desenhadas por código ---------- */
 /* meandro (grega) em faixa: fundo vinho, traço dourado contínuo */

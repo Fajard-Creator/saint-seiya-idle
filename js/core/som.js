@@ -103,7 +103,7 @@ const SOM = (() => {
     vivos.push(fimRamo); soltarDepois([d, e], fimRamo);
   }
   const LIMITE_SONS = 12;
-  const ESSENCIAL = new Set(['clique', 'abrir', 'moeda', 'diamante', 'nivel', 'vitoria', 'derrota', 'raro', 'invocar', 'especial', 'confirmar', 'erro', 'tecla']);
+  const ESSENCIAL = new Set(['clique', 'abrir', 'moeda', 'diamante', 'nivel', 'vitoria', 'derrota', 'raro', 'invocar', 'especial', 'confirmar', 'erro', 'tecla', 'purifica']);
   /* ---------- blocos de síntese (tempo absoluto t, destino d) ---------- */
   const agora = () => G.ac.currentTime;
   function env(g, t, v, ataque, dur, curva){
@@ -305,6 +305,8 @@ const SOM = (() => {
     confirmar:(t, d, e) => { metalEm(t, e, 784, 1.4, [1, 2, 2.76, 4.07], .035); metalEm(t + .09, e, 1175, 1.2, [1, 2, 3.01], .022); coro(t, e, [293.7, 440], 1.2, 'o', .025); },
     /* v0.22.1: cada estrela que entra no resultado da Ascensão (sino agudo + toque grave curto) */
     estrela:  (t, d, e) => { metalEm(t, e, 1568, 1.3, [1, 2, 3.01, 4.07], .026); metalEm(t + .02, e, 2093, .9, [1, 2, 3], .012); taiko(t, d, 80, .14); },
+    /* v0.23.1: templo purificado (Ascensão): gongo grave de bronze e um acorde claro que se abre depois */
+    purifica: (t, d, e) => { taiko(t, d, 46, .24); metalEm(t, e, 196, 3.4, [1, 2.01, 2.76, 4.09], .034); metalEm(t + .42, e, 587, 2.6, [1, 2, 3.01], .015); metalEm(t + .62, e, 880, 2.3, [1, 2, 3], .013); metalEm(t + .82, e, 1175, 2, [1, 2.01], .01); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
