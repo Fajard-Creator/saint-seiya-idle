@@ -69,8 +69,9 @@ function palcoBanner(b){
   const up = b.sazonal && ECO.banners.destaqueChance ? '<span class="or-up">Chance aumentada</span>' : '';
   const placa = b.sazonal && d ? `<div class="or-placa">${up}<small>Em destaque${est ? ' · Estreia' : ''}</small><b class="serif">${C(d).n}</b>${bio ? `<i>${bio.t}</i>` : ''}<span>${rbadge(C(d).r)}${ids[1] ? ` <em>com ${C(ids[1]).n}</em>` : ''}</span></div>`
     : `<div class="or-placa"><b class="serif">${b.n}</b><i>${t.lema}</i></div>`;
-  return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.sazonal ? 'saz' : ''}" id="altar" style="--tc:${t.cor}">
-    <div class="or-fundo" style="${fundoBanner(b)}"></div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div>
+  const ar = typeof OFX_AR === 'object' && OFX_AR[t.fundo] || '';   /* v0.24: o "ar" do banner (partículas próprias) */
+  return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.sazonal ? 'saz' : ''}" id="altar" style="--tc:${t.cor}" data-ar="${ar}">
+    <div class="or-fundo" style="${fundoBanner(b)}"></div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div><div class="or-entrada"></div>
     ${!carta && typeof ofxRunasSVG === 'function' ? `<div class="or-chao">${ofxRunasSVG()}</div>` : ''}${vitrineBanner(b)}
     <div class="or-nevoa"></div><canvas class="or-fx" aria-hidden="true"></canvas>
     <div class="or-faixa"><small>${kicker}</small>${b.sazonal ? `<span class="or-tempo">⏳ ${tempoRestante(b.fim)}</span>` : ''}</div>${placa}<div class="or-moldura"></div></div>`;
@@ -84,7 +85,7 @@ function htmlInvocar(){
   const b = bs.find(x => x.id === bannerSel), P = pityCfg(b), st = estadoPity(b.familia), rs = taxasBanner(b), tot = rs.reduce((a, x) => a + x.w, 0);
   const sup = ofereceSuperior(b), c1 = custoInvocacao(b, 1), c10 = custoInvocacao(b, 10), tk = S.inv[bilheteDe(b)] || 0, tkIco = b.tipo === 'carta' ? '🃏' : '🎟';
   const pend = bannerPendencia(b), trava = pend || summoning ? 'disabled' : '';
-  const lista = bs.map(x => { const px = bannerPendencia(x); return `<button class="or-ban ${x.tipo === 'carta' ? 'carta' : 'pers'} ${x.id === bannerSel ? 'on' : ''} ${x.sazonal ? 'saz' : ''} ${px ? 'breve' : ''}" style="--tc:${temaBanner(x).cor};${fundoBanner(x, '#05070ff2')}" onclick="bannerSel='${x.id}';render_gacha()">
+  const lista = bs.map(x => { const px = bannerPendencia(x); return `<button class="or-ban ${x.tipo === 'carta' ? 'carta' : 'pers'} ${x.id === bannerSel ? 'on' : ''} ${x.sazonal ? 'saz' : ''} ${px ? 'breve' : ''}" style="--tc:${temaBanner(x).cor};${fundoBanner(x, '#05070ff2')}" onclick="escolherBanner('${x.id}')">
     <span class="or-mini">${miniBanner(x)}</span><span class="or-bt"><b>${x.n}</b>
     <small>${x.tipo === 'carta' ? 'Cartas · permanente' : x.sazonal ? 'Sazonal · termina em ' + tempoRestante(x.fim) : 'Permanente' + (x.elemento ? ' · ' + ELEM[x.elemento].n : '')}</small>
     ${px ? '<span class="or-free or-breve">Em breve</span>' : !estadoDiaBanner(x.id).gratis ? '<span class="or-free">Grátis hoje</span>' : ''}</span></button>`; }).join('');
@@ -111,6 +112,11 @@ function htmlInvocar(){
         <small>Contadores da família "${b.familia}"${b.sazonal ? ' — preservados entre banners sazonais' : ''}.</small></div>
       <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC, provisório) e não acumulam.</small>
     </details></div></div>`;
+}
+/* v0.24: trocar de banner tem entrada (cenário chega com um clarão, o herói sobe da névoa, a placa se revela) */
+function escolherBanner(id){
+  const mudou = bannerSel !== id; bannerSel = id; render_gacha();
+  if (mudou && typeof ofxEntradaBanner === 'function') ofxEntradaBanner($('altar'));
 }
 /* a revelação fica guardada com o banner de origem: trocar de aba/banner durante a animação
    não perde o resultado nem trava as próximas invocações (antes o summoning ficava preso) */

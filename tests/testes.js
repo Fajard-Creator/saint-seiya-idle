@@ -184,6 +184,23 @@
       ok([...$('mbox').querySelectorAll('button.gold')].every(x => x.disabled), 'confirmar ativo sem diamantes');
     } finally { summoning = false; orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); closeModal(); closeScreens(); bannerSel = salvo; }
   }));
+  test('Oráculo v0.24: trocar de banner faz a entrada; cada banner com o seu ar (partículas próprias); câmera viva', async () => {
+    fresh(); const salvo = bannerSel; try {
+      oraculoAba = 'invocar'; openScreen('gacha'); const bs = bannersAtivos(), a = bs[0].id, b = bs.find(x => x.id !== a).id;
+      escolherBanner(a); escolherBanner(a); ok(!$('altar').classList.contains('entra'), 'entrada sem trocar de banner');
+      escolherBanner(b); ok($('altar').classList.contains('entra') && $('altar').querySelector('.or-entrada'), 'trocar de banner sem entrada');
+      eq(bannerSel, b);
+      /* o ar de cada tema: partículas com números válidos e o tipo marcado no palco */
+      bs.forEach(x => { bannerSel = x.id; render_gacha(); eq($('altar').dataset.ar, OFX_AR[temaBanner(x).fundo] || '', x.id + ': ar do banner'); });
+      const M = {w:300, h:200};
+      Object.keys(OFX_AR_DENS).forEach(t => { for (let i = 0; i < 20; i++){ const p = ofxParticulaAr(M, t, '#66d6c2', i % 2 ? 50 : null);
+        ok(p && ['x', 'y', 'vx', 'vy', 'tam', 'vida', 'a'].every(k => isFinite(p[k])) && p.vida > 0 && p.tam > 0 && /^#[0-9a-f]{6}$/.test(p.cor), t + ': partícula inválida'); } });
+      ok(Object.values(OFX_AR).every(t => OFX_AR_DENS[t]), 'tema sem densidade');
+      /* câmera viva: as camadas andam sozinhas (sem mouse) */
+      const d = document.createElement('div'); document.body.appendChild(d); ofxCamera(d);
+      await new Promise(r => setTimeout(r, 2500)); const px = parseFloat(d.style.getPropertyValue('--px'));
+      ok(isFinite(px) && px !== 0, 'a câmera não se mexeu'); d.remove();
+    } finally { bannerSel = salvo; closeScreens(); fresh(); } });
   test('Equipe v0.23.1: formação numa barra compacta; "Trocar" abre a lista e escolher aplica e fecha', () => {
     fresh(); try { S.plevel = 99; formAberta = false; openScreen('equipe'); const B = $('b-equipe');
       ok(B.querySelector('.form-atual') && !B.querySelector('.forms'), 'a lista de formações começa aberta');

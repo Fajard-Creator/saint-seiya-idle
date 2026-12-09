@@ -1433,3 +1433,15 @@ e o corpo inteiro virava para a nova direção num quadro só. Agora (``js/perso
 - Capa, cabelo, saia e asas seguem com as molas de inércia da v0.18 por cima. Valores de ajuste visual.
 - Teste: resposta a um degrau (passa do ponto entre 3% e 25%, assenta em 1 s), antebraço atrasado em relação ao braço,
   em pé sem balanço sobrando e números válidos a 20 fps com trocas bruscas de estado.
+## 52. Banners do Oráculo com mais capricho (v0.24, prioridade do usuário: "efeitos que façam a pessoa querer invocar")
+
+Só aparência (``js/ui/oraculo-fx.js``, ``js/ui/gacha.js``, fim de ``css/99n-oraculo-epico.css``); taxas e garantias não mudam.
+- **Entrada ao trocar de banner** (``escolherBanner`` → ``ofxEntradaBanner``): o cenário chega de perto com um clarão da cor do
+  banner, o herói (ou o leque de cartas) sobe da névoa acendendo, a placa se revela da esquerda para a direita, a moldura brilha
+  e, quando o herói chega, saem faíscas e uma onda corre no chão. ~1,2 s; desligada no modo de efeitos reduzidos.
+- **O ar de cada banner** (``OFX_AR``): poeira dourada que cintila (Templo, Aurora), brasas rápidas com rastro (Chama), almas
+  lentas e largas (Submundo, Noite), bolhas (Marés) e estrelas com uma cadente de vez em quando (Arcanos). Densidade por tipo em
+  ``OFX_AR_DENS``; o motor ganhou a largura do balanço por partícula (``amp``).
+- **Câmera viva** (``ofxCamera``, ``OFX_CAM``): no celular (sem mouse) as camadas andam devagar sozinhas — cenário para um lado,
+  herói um pouco para o outro, névoa e partículas na frente andando mais —; se o aparelho informa a inclinação, ela manda. Com
+  mouse, o ponteiro manda e a câmera volta 2,5 s depois que ele para. ~30 atualizações por segundo; o CSS suaviza.

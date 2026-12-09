@@ -284,3 +284,25 @@
 .or-comprar{min-height:40px;padding:8px 4px;background:none;border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:#d8c69a;
   text-decoration:underline dotted #d8c69a88;text-underline-offset:3px}
 .or-comprar small{font-size:11px;opacity:.85;margin-left:3px}
+/* ---------- v0.24: banners com mais capricho ---------- */
+/* câmera viva (js/ui/oraculo-fx.js ofxCamera): a névoa e as partículas ficam NA FRENTE e andam mais que o herói */
+.or-fundo,.or-herois,.or-leque{will-change:translate}
+.or-fx{translate:calc(var(--px) * 12px) calc(var(--py) * 5px);transition:translate .7s ease-out}
+.or-nevoa{transform:translateX(calc(var(--px) * 16px))}
+/* entrada ao trocar de banner: o cenário chega de perto com um clarão, o herói sobe da névoa acendendo e a placa se revela */
+.or-entrada{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 34% 62% at 50% 72%,#fff 0,color-mix(in srgb,var(--tc) 70%,#fff0) 34%,#0000 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--tc) 40%,#fff0),#0000 45%)}
+.or-palco.saz .or-entrada{background-position:8% 0,0 0}
+.or-palco.entra .or-entrada{animation:orEntraLuz .95s ease-out}
+@keyframes orEntraLuz{0%{opacity:0}14%{opacity:.9}100%{opacity:0}}
+.or-palco.entra .or-fundo{animation:orEntraFundo 1.2s cubic-bezier(.2,.7,.2,1) both,orZoom 24s ease-in-out 1.2s infinite alternate}
+@keyframes orEntraFundo{from{scale:1.16;filter:brightness(1.9) saturate(.6) blur(2px)}to{scale:1;filter:none}}
+.or-palco.entra .or-herois,.or-palco.entra .or-leque{animation:orEntraHeroi 1.05s .12s cubic-bezier(.15,.8,.25,1) both}
+@keyframes orEntraHeroi{from{opacity:0;transform:translateY(9%) scale(.94);filter:brightness(3) blur(4px)}55%{opacity:1;filter:brightness(1.35) blur(0)}to{opacity:1;transform:none;filter:none}}
+.or-palco.entra .or-placa{animation:orEntraPlaca .8s .42s ease-out both}
+@keyframes orEntraPlaca{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.or-palco.entra .or-moldura{animation:orMoldura 6s linear infinite,orEntraMoldura 1.2s ease-out}
+@keyframes orEntraMoldura{20%{filter:brightness(2.4) drop-shadow(0 0 8px var(--tc))}}
+.fx-reduz .or-palco.entra .or-fundo,.fx-reduz .or-palco.entra .or-entrada,.fx-reduz .or-palco.entra .or-herois,.fx-reduz .or-palco.entra .or-leque,.fx-reduz .or-palco.entra .or-placa{animation:none}
+@media (prefers-reduced-motion:reduce){.or-palco.entra .or-entrada,.or-palco.entra .or-herois,.or-palco.entra .or-leque,.or-palco.entra .or-placa,.or-palco.entra .or-fundo{animation:none}}

@@ -71,7 +71,7 @@ function ofxMotor(cv){
         if (p.r < 6){ P.splice(i, 1); continue; }
       } else {
         p.vx *= Math.pow(p.arr, dt * 60); p.vy = p.vy * Math.pow(p.arr, dt * 60) + p.g * dt;
-        p.x += p.vx * dt + (p.balanco ? Math.sin(p.t * p.balanco + p.fase) * 12 * dt : 0); p.y += p.vy * dt;
+        p.x += p.vx * dt + (p.balanco ? Math.sin(p.t * p.balanco + p.fase) * (p.amp || 12) * dt : 0); p.y += p.vy * dt;   /* amp: largura do balanço (v0.24) */
       }
       const vis = p.a * (p.pisca ? .55 + .45 * Math.sin(p.t * p.pisca + p.fase) : 1) * (k < .12 ? k / .12 : 1 - Math.max(0, (k - .55) / .45));
       if (vis <= .004) continue;
@@ -92,15 +92,67 @@ function ofxMotor(cv){
 }
 
 /* ---------- efeitos prontos ---------- */
-/* brasas/almas subindo devagar, em camadas (as pequenas parecem longe) */
-function ofxAmbiente(M, cor, n){
-  const c = ofxHex(cor); let acum = 0;
-  const criar = (y0) => { const z = Math.random();
+/* v0.24: cada banner com o seu AR (pedido: banners com muito mais capricho) — poeira dourada que cintila no templo e na
+   aurora, brasas rápidas na chama, almas lentas e largas no submundo e na noite, bolhas nas marés e estrelas (com uma
+   cadente de vez em quando) nos arcanos. dens = quantas, relativas ao padrão. Valores de ajuste visual. */
+const OFX_AR = {templo:'poeira', aurora:'poeira', chama:'brasas', submundo:'almas', noite:'almas', mares:'bolhas', arcanos:'estrelas'};
+const OFX_AR_DENS = {poeira:1.3, brasas:1.15, almas:.55, bolhas:.8, estrelas:1.2};
+function ofxParticulaAr(M, tipo, c, y0){
+  const R = Math.random, z = R(), claro = R() < .2, baixo = y0 != null ? y0 : M.h + 8;
+  switch (tipo){
+    case 'poeira': return {x:R() * M.w, y:y0 != null ? y0 : M.h * (.25 + .75 * R()), vy:-(2 + 8 * z), vx:(R() - .5) * 10, tam:.6 + 1.6 * z, cor:claro || R() < .3 ? '#fff4d8' : c,
+      vida:7 + 6 * R(), a:.3 + .55 * z, pisca:3 + 7 * R(), fase:R() * 6, balanco:.3 + .5 * R(), amp:18, arr:1};
+    case 'brasas': return {x:R() * M.w, y:baixo, vy:-(45 + 70 * z), vx:(R() - .5) * 26, tam:.7 + 1.5 * z, cor:R() < .25 ? '#fff2c0' : R() < .5 ? '#ffb347' : c,
+      vida:1.8 + 2.4 * R(), a:.5 + .45 * z, pisca:9 + 8 * R(), fase:R() * 6, balanco:2 + 2 * R(), amp:22, arr:1, risco:3 + 6 * z};
+    case 'almas': return {x:R() * M.w, y:baixo, vy:-(7 + 14 * z), vx:(R() - .5) * 4, tam:2.4 + 3.6 * z, cor:claro ? '#e8fff8' : c,
+      vida:6 + 5 * R(), a:.16 + .26 * z, pisca:1 + 1.5 * R(), fase:R() * 6, balanco:.7 + .8 * R(), amp:46, arr:1};
+    case 'bolhas': return {x:R() * M.w, y:baixo, vy:-(16 + 30 * z), vx:0, tam:.8 + 2 * z, cor:claro ? '#ffffff' : c,
+      vida:3.5 + 3 * R(), a:.3 + .4 * z, balanco:2.5 + 2 * R(), amp:16, fase:R() * 6, arr:1};
+    case 'estrelas': return {x:R() * M.w, y:y0 != null ? y0 : M.h * .85 * R(), vy:-(1 + 4 * z), vx:(R() - .5) * 3, tam:.6 + 1.8 * z, cor:claro || R() < .35 ? '#ffffff' : c,
+      vida:4 + 5 * R(), a:.45 + .5 * z, pisca:2 + 4 * R(), fase:R() * 6, arr:1};
+  }
+  return null;
+}
+/* brasas/almas subindo devagar, em camadas (as pequenas parecem longe); com "tipo" (v0.24), o ar próprio do banner */
+function ofxAmbiente(M, cor, n, tipo){
+  const c = ofxHex(cor); let acum = 0, cadente = 2 + 3 * Math.random();
+  if (tipo && OFX_AR_DENS[tipo]) n = Math.round(n * OFX_AR_DENS[tipo]); else tipo = null;
+  const criar = (y0) => { if (tipo){ M.add(ofxParticulaAr(M, tipo, c, y0)); return; } const z = Math.random();
     M.add({x:Math.random() * M.w, y:y0 != null ? y0 : M.h + 8, vy:-(10 + 26 * z), vx:(Math.random() - .5) * 6, tam:1 + 3.2 * z, cor:Math.random() < .18 ? '#fff4d8' : c,
       vida:5 + 5 * Math.random(), a:.35 + .5 * z, pisca:2 + 4 * Math.random(), fase:Math.random() * 6, balanco:.6 + Math.random(), arr:1}); };
   M.medir(); for (let i = 0; i < n * .6; i++) criar(Math.random() * M.h);   /* já começa com algumas no ar */
-  M.amb = dt => { acum += dt * n / 7; while (acum >= 1){ acum--; criar(); } };
+  M.amb = dt => { acum += dt * n / 7; while (acum >= 1){ acum--; criar(); }
+    if (tipo === 'estrelas' && (cadente -= dt) <= 0){ cadente = 3 + 4 * Math.random();   /* estrela cadente atravessando o alto */
+      M.add({x:M.w * .6 * Math.random(), y:M.h * .3 * Math.random(), vx:260 + 200 * Math.random(), vy:90 + 60 * Math.random(), tam:1.4, cor:'#ffffff', vida:.9, a:.9, risco:46, arr:1}); } };
   M.ligar();
+}
+/* v0.24: CÂMERA VIVA — no celular (sem mouse) as camadas do banner andam devagar, como uma câmera respirando; se o aparelho
+   informa a inclinação, ela manda. Com mouse, o ponteiro manda (ofxBanner) e a câmera volta 2,5 s depois que ele para. */
+const OFX_CAM = {periodoX:17, periodoY:23, ampX:.55, ampY:.35, incX:22, incY:25, suave:3};
+function ofxCamera(palco){
+  if (!palco || palco._cam) return; palco._cam = 1;
+  let ult = 0, x = 0, y = 0, inc = null, mouseAte = 0;
+  const ori = e => { if (e.gamma == null || e.beta == null) return;
+    inc = {x:Math.max(-1, Math.min(1, e.gamma / OFX_CAM.incX)), y:Math.max(-1, Math.min(1, (e.beta - 40) / OFX_CAM.incY))}; };
+  addEventListener('deviceorientation', ori, {passive:true});
+  palco.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouseAte = performance.now() + 2500; }, {passive:true});
+  const f = t => {
+    if (!palco.isConnected){ removeEventListener('deviceorientation', ori); return; }
+    requestAnimationFrame(f);
+    if (t - ult < 33 || document.hidden) return;   /* ~30 vezes por segundo bastam (o CSS suaviza) */
+    const dt = Math.min(.1, (t - (ult || t)) / 1000); ult = t;
+    if (performance.now() < mouseAte) return;
+    const s = t / 1000, tx = inc ? inc.x : OFX_CAM.ampX * Math.sin(s * 2 * Math.PI / OFX_CAM.periodoX), ty = inc ? inc.y : OFX_CAM.ampY * Math.sin(s * 2 * Math.PI / OFX_CAM.periodoY + 1);
+    const k = Math.min(1, dt * OFX_CAM.suave); x += (tx - x) * k; y += (ty - y) * k;
+    palco.style.setProperty('--px', x.toFixed(3)); palco.style.setProperty('--py', y.toFixed(3));
+  };
+  requestAnimationFrame(f);
+}
+/* v0.24: entrada ao trocar de banner (CSS .entra em 99n) e o pulso de faíscas quando o herói chega */
+function ofxEntradaBanner(palco){
+  if (!palco) return; palco.classList.add('entra');
+  if (typeof orvAnimar === 'function' && !orvAnimar()) return;
+  setTimeout(() => { if (palco.isConnected) ofxPulsoBanner(palco); }, 480);
 }
 /* explosão de faíscas a partir de um ponto */
 function ofxFaiscas(M, x, y, cor, n = 40, o = {}){
@@ -152,7 +204,8 @@ function ofxBanner(palco){
   const M = ofxMotor(cv);
   if (typeof orvAnimar === 'function' && !orvAnimar()) return M;
   const tc = getComputedStyle(palco).getPropertyValue('--tc').trim();
-  M.w = 0; requestAnimationFrame(() => { if (M.medir()) ofxAmbiente(M, tc, ofxCel() ? OFX.ambiente.cel : OFX.ambiente.desk); });
+  M.w = 0; requestAnimationFrame(() => { if (M.medir()) ofxAmbiente(M, tc, ofxCel() ? OFX.ambiente.cel : OFX.ambiente.desk, palco.dataset.ar); });
+  ofxCamera(palco);   /* v0.24: câmera viva (celular) */
   /* paralaxe: o cenário corre ao contrário do ponteiro e os heróis um pouco a favor (só com mouse) */
   if (!palco._par && matchMedia('(pointer:fine)').matches){
     palco._par = 1;
