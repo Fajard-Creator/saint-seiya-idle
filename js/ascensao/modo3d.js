@@ -71,8 +71,8 @@ async function iniciarAscensao3D(nivel, grupo){
   if (A3 && A3.vivo) return;
   grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
-  ov.innerHTML = `<canvas></canvas>
-    <div class="a3-topo"><div class="a3-heroi"><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
+  ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div>
+    <div class="a3-topo"><div class="a3-heroi"><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
       <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="sairAscensao3D()">✕</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
@@ -955,9 +955,16 @@ function a3dCamera(J, dt){
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
 }
-function a3dHud(J){
+function a3dHud(J, dt = 1 / 60){
   const H = J.h; if (!H) return;
-  const hp = $('a3Hp'); if (hp) hp.style.width = Math.max(0, H.hp / H.max * 100) + '%';
+  const f = Math.max(0, H.hp / H.max), hp = $('a3Hp'); if (hp) hp.style.width = f * 100 + '%';
+  /* v0.22.1: rastro do dano na barra do líder (o pedaço perdido fica claro por .45 s e escoa) e pulso vermelho nas
+     bordas da tela com menos de 30% de vida */
+  if (J.hpDe !== H || f >= (J.hpRec || 0)){ J.hpDe = H; J.hpRec = f; J.hpRecT = 0; }
+  else { if (f < J.hpUlt - 1e-6) J.hpRecT = 0; if ((J.hpRecT += dt) > .45) J.hpRec = Math.max(f, J.hpRec - .6 * dt); }
+  J.hpUlt = f;
+  const rw = (J.hpRec * 100).toFixed(1); if (J.hpRecW !== rw){ J.hpRecW = rw; const rec = $('a3HpRec'); if (rec) rec.style.width = rw + '%'; }
+  const fer = !J.acabou && f > 0 && f < .3; if (J.ferido !== fer){ J.ferido = fer; J.ov.classList.toggle('ferido', fer); }
   const en = $('a3En'); if (en) en.style.width = H.energia + '%';
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
   const ee = $('a3EspEn'); if (ee) ee.style.setProperty('--p', H.energia / 100);
@@ -1005,11 +1012,14 @@ function a3dFim(J, venceu){
   const gq = '[' + (J.grupoIds || ['hades']).map(k => `'${k}'`).join(',') + ']';   /* repetir/próximo com o mesmo grupo */
   setTimeout(() => { const R = $('a3Res'); if (!R) return;
     R.innerHTML = `<div class="a3-res-box ${venceu ? 'win' : 'lose'}"><small class="kicker">Ascensão · Templo ${n}</small><h2>${venceu ? 'Templo conquistado' : grupo ? 'O grupo caiu' : (Hf.k === 'hades' ? 'O ' : '') + a3dNome(Hf) + ' caiu'}</h2>
-      ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map(l => `<span>${l}</span>`).join('')}</div>`
+      ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
         : `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}
       <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
       <div class="row">${venceu && n < 12 ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
-    R.classList.add('on'); }, venceu ? 2400 : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades */
+    R.classList.add('on');
+    /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
+    if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
+  }, venceu ? 2400 : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades */
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }

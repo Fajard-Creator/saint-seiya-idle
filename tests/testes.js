@@ -1408,6 +1408,12 @@
       const vy = fs.map(f => f.vel.y); a3dEfeitos(J, .1); ok(fs.every((f, i) => f.vel.y < vy[i]), 'faíscas sem gravidade');
       e2.hp = 1; a3dFerir(J, e2, 1, {de:J.h}); const mt = $('a3Flut').querySelector('.a3-num.multi');
       ok(mt && /duplo/i.test(mt.textContent), 'sem "Abate duplo"');
+      /* vida baixa do líder: rastro do dano na barra (fica e depois escoa) e bordas vermelhas abaixo de 30% */
+      J.h.hp = J.h.max; a3dHud(J, .016); J.h.hp = J.h.max * .2; a3dHud(J, .016);
+      ok(J.ov.classList.contains('ferido'), 'sem aviso de vida baixa'); ok(parseFloat($('a3HpRec').style.width) > 90, 'sem rastro do dano');
+      for (let i = 0; i < 120; i++) a3dHud(J, 1 / 60);
+      ok(Math.abs(parseFloat($('a3HpRec').style.width) - 20) < 1, 'o rastro não escoou: ' + $('a3HpRec').style.width);
+      J.h.hp = J.h.max; a3dHud(J, .016); ok(!J.ov.classList.contains('ferido'), 'o aviso de vida baixa não sai');
       /* em pé com grupo, a barra do chefe e a dica descem para baixo dos retratos (antes os retratos cobriam o nome) */
       ok(J.ov.classList.contains('com-grupo'), 'sem a marca de grupo no HUD');
       const regras = []; for (const sh of document.styleSheets){ try { for (const r of sh.cssRules) if (r.selectorText) regras.push(r.selectorText); } catch (_){ } }

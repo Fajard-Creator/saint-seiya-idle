@@ -20,6 +20,7 @@
 .a3-hp i,.a3-en i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .18s ease-out}
 .a3-hp i{background:linear-gradient(#d24a3c,#8e1f1a)}
 .a3-en i{background:linear-gradient(#8ff3e2,#2d9c8a);box-shadow:0 0 6px #66d6c2}
+.a3-hp s{position:absolute;inset:0 auto 0 0;width:100%;background:#f1dcb0;opacity:.75;text-decoration:none}   /* v0.22.1: rastro do dano (escoa) */
 .a3-meio{flex:1;text-align:center;padding-top:2px}
 .a3-meio small{display:block;font-size:var(--fs-xs);letter-spacing:.22em;text-transform:uppercase;color:#a99b80}
 .a3-meio b{font-family:var(--serif);font-size:14px;font-weight:600;color:#f3e7c8;text-shadow:0 1px 4px #000}
@@ -64,6 +65,13 @@
 .a3::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;
   background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(40,170,150,.28) 82%,rgba(10,60,60,.55) 100%)}
 .a3.lento::before{opacity:1;transition:opacity .08s}
+/* v0.22.1: vida baixa do líder (< 30%) — bordas vermelhas pulsando como batida de coração */
+.a3-ferido{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(150,10,10,.3) 80%,rgba(70,0,0,.6) 100%)}
+.a3.ferido .a3-ferido{animation:a3Ferido 1.15s ease-in-out infinite}
+@keyframes a3Ferido{0%,100%{opacity:.45}18%{opacity:1}34%{opacity:.6}48%{opacity:.9}}
+.fx-reduz .a3.ferido .a3-ferido{animation:none;opacity:.6}
+@media (prefers-reduced-motion:reduce){.a3.ferido .a3-ferido{animation:none;opacity:.6}}
 
 /* números de dano e barras dos inimigos comuns */
 .a3-flut{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -114,6 +122,27 @@
 .a3-res-box .rw{display:flex;flex-direction:column;gap:6px;margin:12px 0 16px;font-size:14px}
 .a3-res-box .rw span{display:flex;align-items:center;justify-content:center;gap:6px}
 .a3-res-box .row{justify-content:center;flex-wrap:wrap;gap:8px}
+/* v0.22.1: vitória com cerimônia — raios dourados girando atrás, título com brilho que passa, estrelas entrando uma a
+   uma (com sino) e as recompensas aparecendo em sequência. A derrota continua sóbria. */
+.a3-res-box{position:relative;overflow:hidden}
+.a3-res-box>*{position:relative;z-index:1}
+.a3-res-box.win::before{content:'';position:absolute;left:50%;top:-55%;width:170%;aspect-ratio:1;translate:-50% 0;z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(242,201,76,.11) 0 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,#000 25%,transparent 72%);mask:radial-gradient(closest-side,#000 25%,transparent 72%);animation:a3ResRaios 30s linear infinite}
+@keyframes a3ResRaios{to{rotate:360deg}}
+.a3-res-box.win h2{background:linear-gradient(100deg,#d8b064 25%,#fff4d6 45%,#d8b064 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:a3ResBrilho 3.6s ease-in-out .5s infinite}
+@keyframes a3ResBrilho{0%{background-position:100% 0}45%,100%{background-position:-60% 0}}
+.a3-res-box .stars span{display:inline-block}
+.a3-res-box .stars .on{animation:a3Estrela .55s cubic-bezier(.2,1.5,.4,1) backwards}
+.a3-res-box .stars .on:nth-child(1){animation-delay:.35s}
+.a3-res-box .stars .on:nth-child(2){animation-delay:.7s}
+.a3-res-box .stars .on:nth-child(3){animation-delay:1.05s}
+@keyframes a3Estrela{0%{opacity:0;transform:scale(2.6) rotate(-50deg);color:#fff;text-shadow:0 0 26px #ffe9a8}70%{opacity:1}100%{transform:none}}
+.a3-res-box.win .rw span{animation:a3ResLinha .45s ease-out backwards;animation-delay:calc(1.25s + var(--n, 0) * .14s)}
+@keyframes a3ResLinha{from{opacity:0;translate:0 10px}}
+.fx-reduz .a3-res-box.win::before,.fx-reduz .a3-res-box.win h2,.fx-reduz .a3-res-box .stars .on,.fx-reduz .a3-res-box.win .rw span{animation:none}
+@media (prefers-reduced-motion:reduce){.a3-res-box.win::before,.a3-res-box.win h2,.a3-res-box .stars .on,.a3-res-box.win .rw span{animation:none}}
 .a3-feitos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 14px;font-size:12px;color:#a8977a}
 .a3-feitos i{font-style:normal;white-space:nowrap}
 .a3-feitos b{color:#e8d6a8;font-weight:700}
@@ -189,3 +218,14 @@
 .a3.retrato .a3-cadeia{top:36%;right:12px}
 .a3.retrato .a3-cadeia b{font-size:28px}
 @media (max-height:500px){.a3-cadeia{top:27%}.a3-cadeia b{font-size:28px}}
+/* v0.22.1: resultado em tela baixa (celular deitado): com 3 heróis a caixa passava da altura e cortava os botões.
+   Recompensas em duas colunas, estrelas e espaços menores, e rolagem como último recurso. */
+@media (max-height:500px){
+  .a3-res-box{padding:12px 16px;width:min(92vw,560px);max-height:calc(100dvh - 12px);overflow-y:auto}
+  .a3-res-box h2{font-size:21px;margin:2px 0 4px}
+  .a3-res-box .stars{font-size:24px}
+  .a3-res-box .rw{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0 10px}
+  .a3-res-box .rw span{padding:4px 8px}
+  .a3-res-box .rw span:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;min-width:50%}
+  .a3-res-box .a3-feitos{margin:4px 0 8px}
+}

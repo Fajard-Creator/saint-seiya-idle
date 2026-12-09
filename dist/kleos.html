@@ -1931,6 +1931,7 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3-hp i,.a3-en i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .18s ease-out}
 .a3-hp i{background:linear-gradient(#d24a3c,#8e1f1a)}
 .a3-en i{background:linear-gradient(#8ff3e2,#2d9c8a);box-shadow:0 0 6px #66d6c2}
+.a3-hp s{position:absolute;inset:0 auto 0 0;width:100%;background:#f1dcb0;opacity:.75;text-decoration:none}   /* v0.22.1: rastro do dano (escoa) */
 .a3-meio{flex:1;text-align:center;padding-top:2px}
 .a3-meio small{display:block;font-size:var(--fs-xs);letter-spacing:.22em;text-transform:uppercase;color:#a99b80}
 .a3-meio b{font-family:var(--serif);font-size:14px;font-weight:600;color:#f3e7c8;text-shadow:0 1px 4px #000}
@@ -1975,6 +1976,13 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;
   background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(40,170,150,.28) 82%,rgba(10,60,60,.55) 100%)}
 .a3.lento::before{opacity:1;transition:opacity .08s}
+/* v0.22.1: vida baixa do líder (< 30%) — bordas vermelhas pulsando como batida de coração */
+.a3-ferido{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(150,10,10,.3) 80%,rgba(70,0,0,.6) 100%)}
+.a3.ferido .a3-ferido{animation:a3Ferido 1.15s ease-in-out infinite}
+@keyframes a3Ferido{0%,100%{opacity:.45}18%{opacity:1}34%{opacity:.6}48%{opacity:.9}}
+.fx-reduz .a3.ferido .a3-ferido{animation:none;opacity:.6}
+@media (prefers-reduced-motion:reduce){.a3.ferido .a3-ferido{animation:none;opacity:.6}}
 
 /* números de dano e barras dos inimigos comuns */
 .a3-flut{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -2025,6 +2033,27 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3-res-box .rw{display:flex;flex-direction:column;gap:6px;margin:12px 0 16px;font-size:14px}
 .a3-res-box .rw span{display:flex;align-items:center;justify-content:center;gap:6px}
 .a3-res-box .row{justify-content:center;flex-wrap:wrap;gap:8px}
+/* v0.22.1: vitória com cerimônia — raios dourados girando atrás, título com brilho que passa, estrelas entrando uma a
+   uma (com sino) e as recompensas aparecendo em sequência. A derrota continua sóbria. */
+.a3-res-box{position:relative;overflow:hidden}
+.a3-res-box>*{position:relative;z-index:1}
+.a3-res-box.win::before{content:'';position:absolute;left:50%;top:-55%;width:170%;aspect-ratio:1;translate:-50% 0;z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(242,201,76,.11) 0 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,#000 25%,transparent 72%);mask:radial-gradient(closest-side,#000 25%,transparent 72%);animation:a3ResRaios 30s linear infinite}
+@keyframes a3ResRaios{to{rotate:360deg}}
+.a3-res-box.win h2{background:linear-gradient(100deg,#d8b064 25%,#fff4d6 45%,#d8b064 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:a3ResBrilho 3.6s ease-in-out .5s infinite}
+@keyframes a3ResBrilho{0%{background-position:100% 0}45%,100%{background-position:-60% 0}}
+.a3-res-box .stars span{display:inline-block}
+.a3-res-box .stars .on{animation:a3Estrela .55s cubic-bezier(.2,1.5,.4,1) backwards}
+.a3-res-box .stars .on:nth-child(1){animation-delay:.35s}
+.a3-res-box .stars .on:nth-child(2){animation-delay:.7s}
+.a3-res-box .stars .on:nth-child(3){animation-delay:1.05s}
+@keyframes a3Estrela{0%{opacity:0;transform:scale(2.6) rotate(-50deg);color:#fff;text-shadow:0 0 26px #ffe9a8}70%{opacity:1}100%{transform:none}}
+.a3-res-box.win .rw span{animation:a3ResLinha .45s ease-out backwards;animation-delay:calc(1.25s + var(--n, 0) * .14s)}
+@keyframes a3ResLinha{from{opacity:0;translate:0 10px}}
+.fx-reduz .a3-res-box.win::before,.fx-reduz .a3-res-box.win h2,.fx-reduz .a3-res-box .stars .on,.fx-reduz .a3-res-box.win .rw span{animation:none}
+@media (prefers-reduced-motion:reduce){.a3-res-box.win::before,.a3-res-box.win h2,.a3-res-box .stars .on,.a3-res-box.win .rw span{animation:none}}
 .a3-feitos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 14px;font-size:12px;color:#a8977a}
 .a3-feitos i{font-style:normal;white-space:nowrap}
 .a3-feitos b{color:#e8d6a8;font-weight:700}
@@ -2100,6 +2129,17 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3.retrato .a3-cadeia{top:36%;right:12px}
 .a3.retrato .a3-cadeia b{font-size:28px}
 @media (max-height:500px){.a3-cadeia{top:27%}.a3-cadeia b{font-size:28px}}
+/* v0.22.1: resultado em tela baixa (celular deitado): com 3 heróis a caixa passava da altura e cortava os botões.
+   Recompensas em duas colunas, estrelas e espaços menores, e rolagem como último recurso. */
+@media (max-height:500px){
+  .a3-res-box{padding:12px 16px;width:min(92vw,560px);max-height:calc(100dvh - 12px);overflow-y:auto}
+  .a3-res-box h2{font-size:21px;margin:2px 0 4px}
+  .a3-res-box .stars{font-size:24px}
+  .a3-res-box .rw{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0 10px}
+  .a3-res-box .rw span{padding:4px 8px}
+  .a3-res-box .rw span:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;min-width:50%}
+  .a3-res-box .a3-feitos{margin:4px 0 8px}
+}
 /* ===== v0.12: capricho no CELULAR EM PÉ =====
    Lobby: topo em duas linhas fixas (perfil + ícones / dracmas + diamantes + eventos), nada escondido atrás
    da coluna da direita; barra de baixo com os cinco nomes legíveis; heróis mais espaçados e um pouco maiores.
@@ -6368,6 +6408,8 @@ const SOM = (() => {
     /* v0.11.3: abertura (digitar, confirmar, erro) */
     tecla:    (t, d) => { const f = 1900 + Math.random() * 500; ruidoEm(t, d, .018, {f, q:3, vol:.05, ataque:.001}); metalEm(t, d, 520 + Math.random() * 80, .04, [1, 2.4], .012); },
     confirmar:(t, d, e) => { metalEm(t, e, 784, 1.4, [1, 2, 2.76, 4.07], .035); metalEm(t + .09, e, 1175, 1.2, [1, 2, 3.01], .022); coro(t, e, [293.7, 440], 1.2, 'o', .025); },
+    /* v0.22.1: cada estrela que entra no resultado da Ascensão (sino agudo + toque grave curto) */
+    estrela:  (t, d, e) => { metalEm(t, e, 1568, 1.3, [1, 2, 3.01, 4.07], .026); metalEm(t + .02, e, 2093, .9, [1, 2, 3], .012); taiko(t, d, 80, .14); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
@@ -16716,8 +16758,8 @@ async function iniciarAscensao3D(nivel, grupo){
   if (A3 && A3.vivo) return;
   grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
-  ov.innerHTML = `<canvas></canvas>
-    <div class="a3-topo"><div class="a3-heroi"><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
+  ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div>
+    <div class="a3-topo"><div class="a3-heroi"><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
       <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="sairAscensao3D()">✕</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
@@ -17600,9 +17642,16 @@ function a3dCamera(J, dt){
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
 }
-function a3dHud(J){
+function a3dHud(J, dt = 1 / 60){
   const H = J.h; if (!H) return;
-  const hp = $('a3Hp'); if (hp) hp.style.width = Math.max(0, H.hp / H.max * 100) + '%';
+  const f = Math.max(0, H.hp / H.max), hp = $('a3Hp'); if (hp) hp.style.width = f * 100 + '%';
+  /* v0.22.1: rastro do dano na barra do líder (o pedaço perdido fica claro por .45 s e escoa) e pulso vermelho nas
+     bordas da tela com menos de 30% de vida */
+  if (J.hpDe !== H || f >= (J.hpRec || 0)){ J.hpDe = H; J.hpRec = f; J.hpRecT = 0; }
+  else { if (f < J.hpUlt - 1e-6) J.hpRecT = 0; if ((J.hpRecT += dt) > .45) J.hpRec = Math.max(f, J.hpRec - .6 * dt); }
+  J.hpUlt = f;
+  const rw = (J.hpRec * 100).toFixed(1); if (J.hpRecW !== rw){ J.hpRecW = rw; const rec = $('a3HpRec'); if (rec) rec.style.width = rw + '%'; }
+  const fer = !J.acabou && f > 0 && f < .3; if (J.ferido !== fer){ J.ferido = fer; J.ov.classList.toggle('ferido', fer); }
   const en = $('a3En'); if (en) en.style.width = H.energia + '%';
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
   const ee = $('a3EspEn'); if (ee) ee.style.setProperty('--p', H.energia / 100);
@@ -17650,11 +17699,14 @@ function a3dFim(J, venceu){
   const gq = '[' + (J.grupoIds || ['hades']).map(k => `'${k}'`).join(',') + ']';   /* repetir/próximo com o mesmo grupo */
   setTimeout(() => { const R = $('a3Res'); if (!R) return;
     R.innerHTML = `<div class="a3-res-box ${venceu ? 'win' : 'lose'}"><small class="kicker">Ascensão · Templo ${n}</small><h2>${venceu ? 'Templo conquistado' : grupo ? 'O grupo caiu' : (Hf.k === 'hades' ? 'O ' : '') + a3dNome(Hf) + ' caiu'}</h2>
-      ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map(l => `<span>${l}</span>`).join('')}</div>`
+      ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
         : `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}
       <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
       <div class="row">${venceu && n < 12 ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
-    R.classList.add('on'); }, venceu ? 2400 : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades */
+    R.classList.add('on');
+    /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
+    if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
+  }, venceu ? 2400 : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades */
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }

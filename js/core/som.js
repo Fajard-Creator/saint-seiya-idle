@@ -302,6 +302,8 @@ const SOM = (() => {
     /* v0.11.3: abertura (digitar, confirmar, erro) */
     tecla:    (t, d) => { const f = 1900 + Math.random() * 500; ruidoEm(t, d, .018, {f, q:3, vol:.05, ataque:.001}); metalEm(t, d, 520 + Math.random() * 80, .04, [1, 2.4], .012); },
     confirmar:(t, d, e) => { metalEm(t, e, 784, 1.4, [1, 2, 2.76, 4.07], .035); metalEm(t + .09, e, 1175, 1.2, [1, 2, 3.01], .022); coro(t, e, [293.7, 440], 1.2, 'o', .025); },
+    /* v0.22.1: cada estrela que entra no resultado da Ascensão (sino agudo + toque grave curto) */
+    estrela:  (t, d, e) => { metalEm(t, e, 1568, 1.3, [1, 2, 3.01, 4.07], .026); metalEm(t + .02, e, 2093, .9, [1, 2, 3], .012); taiko(t, d, 80, .14); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };

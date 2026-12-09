@@ -1156,3 +1156,13 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
     Tudo em CSS barato (translate, background-position, opacidade) e desligado com "Efeitos visuais: Reduzidos".
   - **selo da garantia com barrinha:** "Lendário garantido em N" ganhou um filete de progresso na cor do banner e brilha quando passa de 80%.
 - **Teste instável corrigido:** "Modos de lado v0.19" esperava 700 ms fixos pelos desenhos dos personagens. Com a máquina ocupada nada tinha sido desenhado (0 → 0). Agora espera até os dois existirem (até 4 s).
+- **Vida baixa do líder:**
+  - a barra de vida ganhou o rastro do dano: o pedaço perdido fica claro por .45 s e escoa;
+  - abaixo de 30% de vida, as bordas da tela pulsam em vermelho, como uma batida de coração (`.a3.ferido`).
+- **Vitória com cerimônia:**
+  - raios dourados girando atrás da caixa;
+  - brilho passando no título;
+  - estrelas entrando uma a uma, cada uma com um sino (som novo `estrela`, sintetizado);
+  - recompensas aparecendo em sequência.
+
+  Em tela baixa (celular deitado), as recompensas ficam em duas colunas. Antes, com 3 heróis, a caixa passava da altura e cortava os botões.
