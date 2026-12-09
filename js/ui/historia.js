@@ -20,17 +20,25 @@ function render_historia(){
   const estrelas = Array.from({length:30}, (_, k) => S.stars[ch + '-' + (k + 1)] || 0).reduce((a, b) => a + b, 0);
   const lider = (S.team || []).find(c => c && S.owned[c]);
   const nos = pts.map((p, k) => { const n = k + 1, e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;
+    /* o líder espera ao lado da fase, do lado de onde o caminho chega (em cima, ele cobria o chefe logo acima);
+       no chefe continua em cima, porque o nome da região fica à direita */
+    const ant = pts[k - 1], lado = boss ? '' : ant && Math.abs(ant.x - p.x) > 8 ? (ant.x < p.x ? 'esq' : 'dir') : p.x < 50 ? 'esq' : 'dir';
     const ini = boss ? `<span class="hm-rosto">${unitSVG({side:'enemy', key:chefeHistoria(ch, n)}, true)}</span>` : `<b>${n}</b>`;
     return `<button class="hm-no ${e} ${boss ? 'chefe' : ''} ${n === histSel ? 'sel' : ''} ${n === recem ? 'recem' : ''}" data-n="${n}" style="left:${p.x}%;top:${p.y}%;--d:${k * .02}s"
       onclick="selecionarFase(${n})" aria-label="Fase ${n}">${ini}${e === 'feita' ? `<i class="hm-est">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i>` : ''}
-      ${e === 'prox' && lider ? `<span class="hm-grupo">${heroSVG(C(lider), {head:true})}</span>` : ''}</button>`; }).join('');
-  const regs = cap.reg.map((r, i) => { const y = 100 - i * 100 / 3 - 100 / 3 * .79;   /* à esquerda, entre a última fileira e o chefe: ali o caminho não passa */
-    return `<div class="hm-reg" style="top:${y}%"><small>Região ${i + 1}</small><b>${r.n}</b></div>`; }).join('');
+      ${e === 'prox' && lider ? `<span class="hm-grupo ${lado}">${heroSVG(C(lider), {head:true})}</span>` : ''}</button>`; }).join('');
+  /* v0.23.1: o nome da região fica ao lado do seu chefe (à direita: o caminho chega por baixo e sai pela esquerda),
+     com o numeral num medalhão; antes ficava à esquerda e as fases da última fileira o cobriam */
+  const regs = cap.reg.map((r, i) => { const pb = pts[i * 10 + 9], est = S.stage >= i * 10 + 10 ? 'feita' : S.stage >= i * 10 ? 'atual' : 'futura';
+    return `<div class="hm-reg ${est}" style="top:${pb.y}%;left:calc(${pb.x}% + 30px)"><i>${['I', 'II', 'III'][i]}</i><span><small>Região ${i + 1}${est === 'feita' ? ' · liberta' : ''}</small><b>${r.n}</b></span></div>`; }).join('');
   const feitoAte = S.stage > 0 ? caminhoMapa(pts.slice(0, Math.min(30, S.stage + 1))) : '';
+  /* névoa sobre o que ainda não foi explorado (acima da próxima fase), com a borda esfumada */
+  const nevoa = S.stage < 29 ? `<div class="hm-nevoa" style="height:${Math.max(0, pts[next - 1].y - 4).toFixed(1)}%"></div>` : '';
   B.innerHTML = `<div class="hist2" style="--cc:${cap.cor}">
     <div class="hist2-cab"><div><small class="kicker">Capítulo ${ch} · ${cap.local}</small><h3 class="serif">${cap.n}</h3>
         <p class="hist2-sin">${cap.d}</p>
-        <div class="hist2-prog"><span><b>${S.stage}</b>/30 fases</span><span>★ <b>${estrelas}</b>/90</span>${ch > HIST_CAPS.length ? `<span>Ciclo ${Math.ceil(ch / HIST_CAPS.length)}: inimigos mais fortes</span>` : ''}</div></div>
+        <div class="hist2-prog"><span><b>${S.stage}</b>/30 fases</span><span>★ <b>${estrelas}</b>/90</span>${ch > HIST_CAPS.length ? `<span>Ciclo ${Math.ceil(ch / HIST_CAPS.length)}: inimigos mais fortes</span>` : ''}</div>
+        <div class="hist2-barra" aria-hidden="true">${cap.reg.map((r, i) => `<i style="--p:${Math.max(0, Math.min(1, (S.stage - i * 10) / 10))}" title="${r.n}"></i>`).join('')}</div></div>
       <details class="hist2-atalhos"><summary>Desafios e atalhos</summary><div class="row hist-atalhos">
         <button class="btn sm" onclick="dailyChallenge()">☀ Desafio diário ${S.daily.p.challenge ? '✓' : ''}</button><button class="btn sm" onclick="elemChallenge()">✦ Desafio elemental</button>
         <button class="btn sm" onclick="abrirAtividade('equipe')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
@@ -40,8 +48,8 @@ function render_historia(){
       <div class="hist2-mapa-wrap" id="histMapaWrap"><div class="hist2-mapa ${arte ? '' : 'sem-arte'}" ${arte ? `style="background-image:url(${arte})"` : ''}>
         <svg class="hm-trilha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="hm-t-todo" d="${caminhoMapa(pts)}" vector-effect="non-scaling-stroke"/>
-          ${feitoAte ? `<path class="hm-t-feito" d="${feitoAte}" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-        ${regs}${nos}</div></div>
+          ${feitoAte ? `<path class="hm-t-feito" d="${feitoAte}" vector-effect="non-scaling-stroke"/><path class="hm-t-luz" d="${feitoAte}" vector-effect="non-scaling-stroke"/>` : ''}</svg>
+        ${nevoa}${regs}${nos}</div></div>
       <aside class="hist2-ficha" id="histFicha">${fichaFase(histSel)}</aside>
     </div></div>`;
   requestAnimationFrame(() => centralizarFase());
@@ -83,9 +91,12 @@ function startStoryBattle(n, kind = 'story'){
   const opt = kind === 'daily' ? {level:6 + S.stage * .75 + (S.chapter - 1) * 18, mult:1.1, noBoss:true, seed:777}
             : kind === 'elem' ? {elem:pick(Object.keys(ELEM).filter(e => Object.values(ENEMIES).some(x => x.el === e && !x.boss))), noBoss:true, seed:S.side.elemental * 31 + 5} : {};
   const title = kind === 'daily' ? 'Desafio Diário' : kind === 'elem' ? 'Desafio Elemental' : `Capítulo ${S.chapter} · Fase ${n}`;
+  /* v0.23.1: abertura da luta com o nome da região; na fase de chefe, o chefe é anunciado com o marco da região */
+  const reg = capHistoria(S.chapter).reg[regiaoFase(n)];
+  const abertura = kind === 'story' ? {k:`Capítulo ${S.chapter} · ${reg.n}`, t:`Fase ${n}`, marco:n % 10 === 0 ? reg.marco : ''} : null;
   /* a recompensa é registrada NO FIM da luta; só a tela de resultado espera 0,7 s.
      (antes, sair nesse intervalo descartava a vitória, e o callback podia cair em outra luta) */
-  openBattle({mode:'story', chapter:S.chapter, stage:n, title, opt, onEnd:res => {
+  openBattle({mode:'story', chapter:S.chapter, stage:n, title, opt, abertura, onEnd:res => {
     const luta = BT, out = aplicarResultadoHistoria(n, res, kind);
     setTimeout(() => { if (BT && BT === luta) storyResult(n, res, kind, out); }, 700); }});
 }
@@ -94,8 +105,14 @@ function elemChallenge(){ startStoryBattle(Math.max(1, S.stage), 'elem'); }
 function aplicarResultadoHistoria(n, res, kind){
   addDaily('battle');
   let rw = [], extra = '';
+  const ch = S.chapter, marcos = [];   /* o capítulo pode avançar aqui: a tela de resultado usa o da luta */
   if (res.win && kind === 'daily' && S.daily.p.challenge){   /* o diário só paga uma vez por dia */
-    save(); renderHud(); return {rw, extra:'<div class="note">Desafio diário já concluído hoje: sem nova recompensa.</div>'};
+    save(); renderHud(); return {rw, extra:'<div class="note">Desafio diário já concluído hoje: sem nova recompensa.</div>', ch, marcos};
+  }
+  if (res.win && kind === 'story'){
+    if (n === S.stage + 1 && n % 10 === 0) marcos.push(n === 30 ? 'Capítulo concluído' : 'Chefe da região derrotado');
+    else if (n === S.stage + 1) marcos.push('Fase conquistada');
+    if (res.stars >= 3 && (S.stars[ch + '-' + n] || 0) < 3) marcos.push('3 estrelas pela 1ª vez');
   }
   if (res.win){
     if (typeof pontuarEvento === 'function') pontuarEvento('historia');   /* v0.15: eventos */
@@ -112,19 +129,27 @@ function aplicarResultadoHistoria(n, res, kind){
     if (kind === 'elem'){ S.side.elemental++; S.inv.essencia += 1; rw.push('✨ 1 essência'); }
   }
   save(); renderHud();
-  return {rw, extra};
+  return {rw, extra, ch, marcos};
 }
 function storyResult(n, res, kind, out){
-  const {rw, extra} = out;
+  const {rw, extra} = out, ch = out.ch || S.chapter, marcos = out.marcos || [], story = kind === 'story';
   const condTxt = COND_ESTRELAS;
-  const nextBtn = res.win && kind === 'story' && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
+  const nextBtn = res.win && story && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
   const R = $('bResult');
   som(res.win ? 'vitoria' : 'derrota');
-  R.innerHTML = `<div class="res-box ${res.win ? 'win' : 'lose'}">
+  /* v0.23.1: cerimônia como na Ascensão — região no alto, raios girando, estrelas uma a uma (com sino), recompensas em
+     sequência e o marco conquistado. Na derrota, a comparação de poder diz o que falta. */
+  const reg = story ? capHistoria(ch).reg[regiaoFase(n)] : null;
+  const kick = story ? `Capítulo ${ch} · Fase ${n} · ${reg.n}` : kind === 'daily' ? 'Desafio diário' : 'Desafio elemental';
+  const dif = !res.win && story && typeof dificuldadeFase === 'function' ? dificuldadeFase(ch, n) : null;
+  R.innerHTML = `<div class="res-box hist-res ${res.win ? 'win' : 'lose'}">
+    <small class="kicker">${kick}</small>
     <h2>${res.win ? 'Vitória' : 'Derrota'}</h2>
-    ${kind === 'story' ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
+    ${res.win && marcos.length ? `<div class="res-marcos">${marcos.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
+    ${story ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
     <ul class="conds">${condTxt.map((t,i) => `<li class="${res.conds[i] ? 'ok' : ''}">${res.conds[i] ? '✔' : '✖'} ${t}</li>`).join('')}</ul>` : ''}
-    ${res.win ? `<div class="rw">${rw.map(r => `<span>${r}</span>`).join('')}</div>` : `<p>A equipe recuou. Evolua heróis, melhore equipamentos ou ajuste a formação.</p>`}
+    ${res.win ? `<div class="rw">${rw.map((r, i) => `<span style="--n:${i}">${r}</span>`).join('')}</div>`
+      : `<p>A equipe recuou. Evolua heróis, melhore equipamentos ou ajuste a formação.</p>${dif ? `<div class="res-poder ${dif.k}"><span>Sua equipe <b>${fmt(dif.equipe)}</b></span><i></i><span>Inimigos <b>${fmt(dif.inimigo)}</b></span></div>` : ''}`}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Especiais <b>${res.stats.specials}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
     ${extra}
     <div class="row" style="justify-content:center;margin-top:12px">
@@ -133,4 +158,7 @@ function storyResult(n, res, kind, out){
       <button class="btn" onclick="closeBattle();${extra ? 'closeScreens()' : "openScreen('historia')"}">Voltar</button>
     </div></div>`;
   R.classList.add('on');
+  /* um sino por estrela, quando ela pousa (a animação dura .5 s a partir do atraso de cada uma) */
+  const caixa = R.firstElementChild;
+  if (res.win && story) res.conds.forEach((c, i) => c && setTimeout(() => { if (R.firstElementChild === caixa && R.classList.contains('on')) som('estrela', {intervalo:0}); }, 620 + i * 250));
 }

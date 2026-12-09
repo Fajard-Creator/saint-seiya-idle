@@ -2599,9 +2599,6 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .hm-trilha{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .hm-t-todo{fill:none;stroke:#f3e6c4;stroke-opacity:.45;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
 .hm-t-feito{fill:none;stroke:var(--cc);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--cc))}
-.hm-reg{position:absolute;left:3%;z-index:2;max-width:46%;padding:3px 10px 4px;border-radius:8px;background:linear-gradient(90deg,#000c,#0006);border-left:2px solid var(--cc);pointer-events:none}
-.hm-reg small{display:block;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
-.hm-reg b{font-family:var(--serif,inherit);font-size:13px;color:#fff3d6;text-shadow:0 1px 3px #000}
 .hm-no{position:absolute;z-index:3;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;display:grid;place-items:center;cursor:pointer;
   border-radius:10px 10px 50% 50%;border:2px solid #6b5a3c;background:linear-gradient(#3a3226,#1a160f);color:#cfc3a8;font-weight:800;font-size:13px;
   box-shadow:0 4px 8px #000b;animation:hmPop .35s backwards;animation-delay:var(--d)}
@@ -2678,8 +2675,6 @@ button,.btn{-webkit-user-select:none;user-select:none}
   .hf-base .hf-bt{padding:10px 12px;font-size:15px}
 }
 .hf-i.boss{width:auto;min-width:56px}
-.hm-reg{transform:translateY(-50%);max-width:38%}
-.hm-reg{padding:2px 8px 3px}.hm-reg small{font-size:var(--fs-xs)}.hm-reg b{font-size:11.5px;line-height:1.15;display:block}
 
 /* ===== v0.15 (§09): Escadaria — subchefe de elite e herói petrificado ===== */
 .esc-u.elite .esc-cv{filter:drop-shadow(0 0 10px #ffb03a) drop-shadow(0 0 3px #ffd27a)}
@@ -3060,6 +3055,97 @@ small{font-size:max(var(--fs-xs), .85em)}
 .a3-gchip small{font-size:11px;line-height:1.2;color:#a99b80}
 .a3-gchip em{position:absolute;top:4px;right:4px;font:700 11px/1 var(--sans, system-ui);font-style:normal;color:#160f05;background:#e9c879;border-radius:3px;padding:2px 4px}
 .a3-glider{position:absolute;top:2px;right:2px;min-height:24px;padding:0 6px;border:1px dashed rgba(201,162,92,.55);border-radius:3px;background:transparent;color:#c9b48a;font:600 11px/1 var(--sans, system-ui)}
+/* ===== v0.23.1: capricho no modo história — mapa, abertura da luta e cerimônia do resultado ===== */
+
+/* região: medalhão com o numeral e o nome, ao lado do chefe (o caminho chega por baixo e sai pela esquerda) */
+.hm-reg{position:absolute;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:7px;max-width:calc(50% - 34px);
+  padding:3px 10px 3px 3px;border-radius:999px 10px 10px 999px;pointer-events:none;
+  background:linear-gradient(90deg,#0a0d16eb,#0a0d16b0);border:1px solid color-mix(in srgb,var(--cc) 50%,transparent);box-shadow:0 4px 12px #0009}
+.hm-reg i{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-family:var(--serif);font-size:11px;font-weight:900;
+  color:#1a120a;background:radial-gradient(circle at 35% 30%,#fff3d6,var(--cc) 62%,color-mix(in srgb,var(--cc) 40%,#000));box-shadow:0 0 0 1px #0008,0 0 10px color-mix(in srgb,var(--cc) 55%,transparent)}
+.hm-reg span{min-width:0}
+.hm-reg small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-reg b{display:block;font-family:var(--serif,inherit);font-size:11.5px;line-height:1.15;color:#fff3d6;text-shadow:0 1px 3px #000}
+.hm-reg.futura{opacity:.8}
+.hm-reg.futura i{background:radial-gradient(circle at 35% 30%,#6b6250,#2a251c);color:#cfc3a8;box-shadow:0 0 0 1px #0008}
+.hm-reg.feita small{color:#ffd76a}
+
+/* névoa sobre o trecho ainda não explorado; as fases e os nomes ficam por cima */
+.hm-nevoa{position:absolute;left:0;right:0;top:0;z-index:1;pointer-events:none;overflow:hidden;
+  background:linear-gradient(to top,transparent,#0a0e1a80 90px,#0a0e1aa6);
+  -webkit-mask-image:linear-gradient(to top,transparent,#000 110px);mask-image:linear-gradient(to top,transparent,#000 110px)}
+.hm-nevoa::before{content:'';position:absolute;inset:0 -30%;opacity:.7;
+  background:radial-gradient(28% 70px at 18% 30%,#d6deea30,transparent 70%),radial-gradient(24% 60px at 62% 12%,#d6deea2a,transparent 70%),
+    radial-gradient(30% 80px at 80% 58%,#d6deea26,transparent 70%),radial-gradient(26% 64px at 34% 84%,#d6deea2a,transparent 70%);
+  background-size:100% 340px;animation:hmNevoa 26s ease-in-out infinite alternate}
+@keyframes hmNevoa{to{translate:18% 0}}
+
+/* luz correndo pelo caminho já feito, da primeira fase até a atual */
+.hm-t-luz{fill:none;stroke:#fff8e0;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:3 27;opacity:.85;filter:drop-shadow(0 0 3px #fff);animation:hmLuz 2.4s linear infinite}
+@keyframes hmLuz{to{stroke-dashoffset:-60}}
+
+/* o líder espera ao lado da próxima fase (do lado de onde o caminho chega) */
+.hm-grupo.esq,.hm-grupo.dir{bottom:auto;top:50%;margin:0;transform:translateY(-50%);animation-name:hmPulaLado}
+.hm-grupo.esq{left:auto;right:calc(100% + 6px)}
+.hm-grupo.dir{left:calc(100% + 6px)}
+@keyframes hmPulaLado{50%{transform:translateY(calc(-50% - 4px))}}
+
+/* chefe à espera: anel tracejado girando em volta do retrato */
+.hm-no.chefe.prox::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px dashed #f7dd8ab0;pointer-events:none;animation:hmGira 12s linear infinite}
+@keyframes hmGira{to{rotate:360deg}}
+
+/* barra do capítulo: uma faixa por região */
+.hist2-barra{display:flex;gap:4px;margin-top:8px;max-width:320px}
+.hist2-barra i{flex:1;height:4px;border-radius:2px;background:#ffffff14;overflow:hidden;position:relative}
+.hist2-barra i::before{content:'';position:absolute;inset:0 auto 0 0;width:calc(var(--p) * 100%);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 60%,#000),var(--cc));box-shadow:0 0 6px var(--cc)}
+
+/* abertura da luta na história: onde ela acontece; na fase de chefe, o chefe e o marco da região */
+#bIntro.hist{background:radial-gradient(ellipse 85% 24% at 50% 50%,#000b,transparent 75%)}
+#bIntro.hist .bi-k{font-family:var(--serif);font-size:clamp(11px,2.6vw,15px);letter-spacing:.22em;text-transform:uppercase;color:#e9d9b0;text-shadow:0 2px 6px #000;margin-bottom:2px;text-align:center;padding:0 12px}
+#bIntro.hist b{font-size:clamp(34px,7vw,72px)}
+#bIntro .bi-orn{display:block;position:relative;width:min(60vw,320px);height:10px;margin-top:4px;background:linear-gradient(90deg,transparent,#e6b84f 30%,#fff3d6 50%,#e6b84f 70%,transparent) center/100% 1px no-repeat}
+#bIntro .bi-orn::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;translate:-50% -50%;rotate:45deg;background:#e6b84f;box-shadow:0 0 8px #e6b84f}
+#bIntro.chefe{background:radial-gradient(ellipse 95% 32% at 50% 50%,#2a0606e0,transparent 75%)}
+#bIntro.chefe.on{animation:introChefe 2.6s forwards}
+#bIntro.chefe b{background:linear-gradient(#fff0e0,#ff9a6a 50%,#8a2018);-webkit-background-clip:text;background-clip:text;letter-spacing:.06em;text-align:center}
+#bIntro.chefe .bi-k{color:#ffb0a0}
+#bIntro .bi-marco{max-width:min(86vw,520px);margin:6px 0 0;padding:0 14px;font-style:italic;font-size:clamp(12px,2.8vw,15px);line-height:1.35;text-align:center;color:#f0e2c8;text-shadow:0 2px 4px #000}
+@keyframes introChefe{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}84%{opacity:1}100%{opacity:0}}
+
+/* resultado da história: cerimônia na vitória, derrota sóbria com a comparação de poder */
+.res-box.hist-res{position:relative;overflow-x:hidden}
+.res-box.hist-res>*{position:relative;z-index:1}
+.res-box.hist-res .kicker{display:block;font-size:var(--fs-xs);letter-spacing:.16em;text-transform:uppercase;color:#cdb98a;margin-bottom:2px}
+.res-box.hist-res.win::before{content:'';position:absolute;left:50%;top:-60%;width:170%;aspect-ratio:1;translate:-50% 0;z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(242,201,76,.1) 0 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,#000 25%,transparent 72%);mask:radial-gradient(closest-side,#000 25%,transparent 72%);animation:hrRaios 32s linear infinite}
+@keyframes hrRaios{to{rotate:360deg}}
+.res-box.hist-res.win h2{background:linear-gradient(100deg,#e6b84f 25%,#fff6d6 45%,#e6b84f 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hrBrilho 3.6s ease-in-out .5s infinite}
+@keyframes hrBrilho{0%{background-position:100% 0}45%,100%{background-position:-60% 0}}
+.res-marcos{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.res-marcos span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:999px;color:#1a120a;background:linear-gradient(#f7dd8a,#c8963a);box-shadow:0 0 14px #e6b84f66;animation:hrMarco .5s cubic-bezier(.2,1.4,.4,1) 1.15s backwards}
+@keyframes hrMarco{from{opacity:0;transform:scale(.6)}}
+.res-box.hist-res.win .rw span{animation:hrLinha .45s ease-out backwards;animation-delay:calc(1.25s + var(--n, 0) * .12s)}
+@keyframes hrLinha{from{opacity:0;translate:0 10px}}
+.res-poder{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px;font-size:12.5px;color:#cfc3a8}
+.res-poder b{color:#fff3d6}
+.res-poder i{width:34px;height:2px;border-radius:1px;background:linear-gradient(90deg,#9be39b,#ffd76a)}
+.res-poder.dificil i{background:linear-gradient(90deg,#ffd76a,#f0a060)}.res-poder.extrema i{background:linear-gradient(90deg,#f0a060,#ff6a6a)}
+.res-poder.dificil span:last-child b{color:#f0a060}.res-poder.extrema span:last-child b{color:#ff6a6a}
+.fx-reduz .hm-nevoa::before,.fx-reduz .hm-t-luz,.fx-reduz .hm-no.chefe.prox::after,.fx-reduz .res-box.hist-res.win::before,.fx-reduz .res-box.hist-res.win h2,.fx-reduz .res-marcos span,.fx-reduz .res-box.hist-res.win .rw span{animation:none}
+@media (prefers-reduced-motion:reduce){.hm-nevoa::before,.hm-t-luz,.hm-no.chefe.prox::after,.res-box.hist-res.win::before,.res-box.hist-res.win h2,.res-marcos span,.res-box.hist-res.win .rw span{animation:none}}
+
+/* celular deitado: o resultado cabe sem rolar (título e estrelas menores, critérios numa linha) */
+@media (orientation:landscape) and (max-height:500px){
+  .res-box.hist-res{padding:10px 16px;width:min(600px,100%)}
+  .res-box.hist-res h2{font-size:28px}
+  .res-box.hist-res .stars{margin:0 0 2px}.res-box.hist-res .stars span{font-size:30px}
+  .res-box.hist-res .conds{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:0 0 4px;font-size:11.5px}
+  .res-box.hist-res .rw{margin:4px 0}.res-box.hist-res .rw span{padding:3px 8px;font-size:12px}
+  .res-box.hist-res .bstats{grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;margin-top:4px}
+  .res-box.hist-res .bstats span{flex-direction:column;align-items:center;padding:3px 4px}
+  .res-box.hist-res .row{margin-top:8px!important}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -9778,14 +9864,20 @@ function openBattle(o){
   buildField(b); buildCards(b); renderTurnbar(b);
   SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
-  intro(b).then(() => battleLoop(b));
+  intro(b, o.abertura).then(() => battleLoop(b));
   return b;
 }
-async function intro(b){
-  const el = $('bIntro');
-  el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>' : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  try { await sleep(b, 1100); } catch(e){}
+/* v0.23.1: na história, a abertura diz onde a luta acontece; na fase de chefe, anuncia o chefe com o marco da
+   região (fica mais tempo na tela). Os outros modos seguem com o "Batalha!" de sempre. */
+async function intro(b, ab){
+  const el = $('bIntro'), chefe = ab && ab.marco && b.enemies.find(e => e.boss);
+  el.className = ab ? 'hist' + (chefe ? ' chefe' : '') : '';
+  el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>'
+    : chefe ? `<small class="bi-k">Chefe da região · ${ab.k.split(' · ').pop()}</small><b>${chefe.name}</b><p class="bi-marco">${ab.marco}</p>`
+    : ab ? `<small class="bi-k">${ab.k}</small><b>${ab.t}</b><i class="bi-orn"></i>`
+    : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
+  void el.offsetWidth; el.classList.add('on');
+  try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
 }
 function closeBattle(){
   if (BT){ BT.cancel = true; BT = null; }
@@ -10656,17 +10748,25 @@ function render_historia(){
   const estrelas = Array.from({length:30}, (_, k) => S.stars[ch + '-' + (k + 1)] || 0).reduce((a, b) => a + b, 0);
   const lider = (S.team || []).find(c => c && S.owned[c]);
   const nos = pts.map((p, k) => { const n = k + 1, e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;
+    /* o líder espera ao lado da fase, do lado de onde o caminho chega (em cima, ele cobria o chefe logo acima);
+       no chefe continua em cima, porque o nome da região fica à direita */
+    const ant = pts[k - 1], lado = boss ? '' : ant && Math.abs(ant.x - p.x) > 8 ? (ant.x < p.x ? 'esq' : 'dir') : p.x < 50 ? 'esq' : 'dir';
     const ini = boss ? `<span class="hm-rosto">${unitSVG({side:'enemy', key:chefeHistoria(ch, n)}, true)}</span>` : `<b>${n}</b>`;
     return `<button class="hm-no ${e} ${boss ? 'chefe' : ''} ${n === histSel ? 'sel' : ''} ${n === recem ? 'recem' : ''}" data-n="${n}" style="left:${p.x}%;top:${p.y}%;--d:${k * .02}s"
       onclick="selecionarFase(${n})" aria-label="Fase ${n}">${ini}${e === 'feita' ? `<i class="hm-est">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i>` : ''}
-      ${e === 'prox' && lider ? `<span class="hm-grupo">${heroSVG(C(lider), {head:true})}</span>` : ''}</button>`; }).join('');
-  const regs = cap.reg.map((r, i) => { const y = 100 - i * 100 / 3 - 100 / 3 * .79;   /* à esquerda, entre a última fileira e o chefe: ali o caminho não passa */
-    return `<div class="hm-reg" style="top:${y}%"><small>Região ${i + 1}</small><b>${r.n}</b></div>`; }).join('');
+      ${e === 'prox' && lider ? `<span class="hm-grupo ${lado}">${heroSVG(C(lider), {head:true})}</span>` : ''}</button>`; }).join('');
+  /* v0.23.1: o nome da região fica ao lado do seu chefe (à direita: o caminho chega por baixo e sai pela esquerda),
+     com o numeral num medalhão; antes ficava à esquerda e as fases da última fileira o cobriam */
+  const regs = cap.reg.map((r, i) => { const pb = pts[i * 10 + 9], est = S.stage >= i * 10 + 10 ? 'feita' : S.stage >= i * 10 ? 'atual' : 'futura';
+    return `<div class="hm-reg ${est}" style="top:${pb.y}%;left:calc(${pb.x}% + 30px)"><i>${['I', 'II', 'III'][i]}</i><span><small>Região ${i + 1}${est === 'feita' ? ' · liberta' : ''}</small><b>${r.n}</b></span></div>`; }).join('');
   const feitoAte = S.stage > 0 ? caminhoMapa(pts.slice(0, Math.min(30, S.stage + 1))) : '';
+  /* névoa sobre o que ainda não foi explorado (acima da próxima fase), com a borda esfumada */
+  const nevoa = S.stage < 29 ? `<div class="hm-nevoa" style="height:${Math.max(0, pts[next - 1].y - 4).toFixed(1)}%"></div>` : '';
   B.innerHTML = `<div class="hist2" style="--cc:${cap.cor}">
     <div class="hist2-cab"><div><small class="kicker">Capítulo ${ch} · ${cap.local}</small><h3 class="serif">${cap.n}</h3>
         <p class="hist2-sin">${cap.d}</p>
-        <div class="hist2-prog"><span><b>${S.stage}</b>/30 fases</span><span>★ <b>${estrelas}</b>/90</span>${ch > HIST_CAPS.length ? `<span>Ciclo ${Math.ceil(ch / HIST_CAPS.length)}: inimigos mais fortes</span>` : ''}</div></div>
+        <div class="hist2-prog"><span><b>${S.stage}</b>/30 fases</span><span>★ <b>${estrelas}</b>/90</span>${ch > HIST_CAPS.length ? `<span>Ciclo ${Math.ceil(ch / HIST_CAPS.length)}: inimigos mais fortes</span>` : ''}</div>
+        <div class="hist2-barra" aria-hidden="true">${cap.reg.map((r, i) => `<i style="--p:${Math.max(0, Math.min(1, (S.stage - i * 10) / 10))}" title="${r.n}"></i>`).join('')}</div></div>
       <details class="hist2-atalhos"><summary>Desafios e atalhos</summary><div class="row hist-atalhos">
         <button class="btn sm" onclick="dailyChallenge()">☀ Desafio diário ${S.daily.p.challenge ? '✓' : ''}</button><button class="btn sm" onclick="elemChallenge()">✦ Desafio elemental</button>
         <button class="btn sm" onclick="abrirAtividade('equipe')">🃏 Provação de Equipe (${ECO.provacao.desafiosPorDia - estadoProvacao().feitos.length}/${ECO.provacao.desafiosPorDia})</button>
@@ -10676,8 +10776,8 @@ function render_historia(){
       <div class="hist2-mapa-wrap" id="histMapaWrap"><div class="hist2-mapa ${arte ? '' : 'sem-arte'}" ${arte ? `style="background-image:url(${arte})"` : ''}>
         <svg class="hm-trilha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="hm-t-todo" d="${caminhoMapa(pts)}" vector-effect="non-scaling-stroke"/>
-          ${feitoAte ? `<path class="hm-t-feito" d="${feitoAte}" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-        ${regs}${nos}</div></div>
+          ${feitoAte ? `<path class="hm-t-feito" d="${feitoAte}" vector-effect="non-scaling-stroke"/><path class="hm-t-luz" d="${feitoAte}" vector-effect="non-scaling-stroke"/>` : ''}</svg>
+        ${nevoa}${regs}${nos}</div></div>
       <aside class="hist2-ficha" id="histFicha">${fichaFase(histSel)}</aside>
     </div></div>`;
   requestAnimationFrame(() => centralizarFase());
@@ -10719,9 +10819,12 @@ function startStoryBattle(n, kind = 'story'){
   const opt = kind === 'daily' ? {level:6 + S.stage * .75 + (S.chapter - 1) * 18, mult:1.1, noBoss:true, seed:777}
             : kind === 'elem' ? {elem:pick(Object.keys(ELEM).filter(e => Object.values(ENEMIES).some(x => x.el === e && !x.boss))), noBoss:true, seed:S.side.elemental * 31 + 5} : {};
   const title = kind === 'daily' ? 'Desafio Diário' : kind === 'elem' ? 'Desafio Elemental' : `Capítulo ${S.chapter} · Fase ${n}`;
+  /* v0.23.1: abertura da luta com o nome da região; na fase de chefe, o chefe é anunciado com o marco da região */
+  const reg = capHistoria(S.chapter).reg[regiaoFase(n)];
+  const abertura = kind === 'story' ? {k:`Capítulo ${S.chapter} · ${reg.n}`, t:`Fase ${n}`, marco:n % 10 === 0 ? reg.marco : ''} : null;
   /* a recompensa é registrada NO FIM da luta; só a tela de resultado espera 0,7 s.
      (antes, sair nesse intervalo descartava a vitória, e o callback podia cair em outra luta) */
-  openBattle({mode:'story', chapter:S.chapter, stage:n, title, opt, onEnd:res => {
+  openBattle({mode:'story', chapter:S.chapter, stage:n, title, opt, abertura, onEnd:res => {
     const luta = BT, out = aplicarResultadoHistoria(n, res, kind);
     setTimeout(() => { if (BT && BT === luta) storyResult(n, res, kind, out); }, 700); }});
 }
@@ -10730,8 +10833,14 @@ function elemChallenge(){ startStoryBattle(Math.max(1, S.stage), 'elem'); }
 function aplicarResultadoHistoria(n, res, kind){
   addDaily('battle');
   let rw = [], extra = '';
+  const ch = S.chapter, marcos = [];   /* o capítulo pode avançar aqui: a tela de resultado usa o da luta */
   if (res.win && kind === 'daily' && S.daily.p.challenge){   /* o diário só paga uma vez por dia */
-    save(); renderHud(); return {rw, extra:'<div class="note">Desafio diário já concluído hoje: sem nova recompensa.</div>'};
+    save(); renderHud(); return {rw, extra:'<div class="note">Desafio diário já concluído hoje: sem nova recompensa.</div>', ch, marcos};
+  }
+  if (res.win && kind === 'story'){
+    if (n === S.stage + 1 && n % 10 === 0) marcos.push(n === 30 ? 'Capítulo concluído' : 'Chefe da região derrotado');
+    else if (n === S.stage + 1) marcos.push('Fase conquistada');
+    if (res.stars >= 3 && (S.stars[ch + '-' + n] || 0) < 3) marcos.push('3 estrelas pela 1ª vez');
   }
   if (res.win){
     if (typeof pontuarEvento === 'function') pontuarEvento('historia');   /* v0.15: eventos */
@@ -10748,19 +10857,27 @@ function aplicarResultadoHistoria(n, res, kind){
     if (kind === 'elem'){ S.side.elemental++; S.inv.essencia += 1; rw.push('✨ 1 essência'); }
   }
   save(); renderHud();
-  return {rw, extra};
+  return {rw, extra, ch, marcos};
 }
 function storyResult(n, res, kind, out){
-  const {rw, extra} = out;
+  const {rw, extra} = out, ch = out.ch || S.chapter, marcos = out.marcos || [], story = kind === 'story';
   const condTxt = COND_ESTRELAS;
-  const nextBtn = res.win && kind === 'story' && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
+  const nextBtn = res.win && story && S.stage + 1 <= 30 ? `<button class="btn gold" onclick="startStoryBattle(${S.stage + 1})">Próxima fase ›</button>` : '';
   const R = $('bResult');
   som(res.win ? 'vitoria' : 'derrota');
-  R.innerHTML = `<div class="res-box ${res.win ? 'win' : 'lose'}">
+  /* v0.23.1: cerimônia como na Ascensão — região no alto, raios girando, estrelas uma a uma (com sino), recompensas em
+     sequência e o marco conquistado. Na derrota, a comparação de poder diz o que falta. */
+  const reg = story ? capHistoria(ch).reg[regiaoFase(n)] : null;
+  const kick = story ? `Capítulo ${ch} · Fase ${n} · ${reg.n}` : kind === 'daily' ? 'Desafio diário' : 'Desafio elemental';
+  const dif = !res.win && story && typeof dificuldadeFase === 'function' ? dificuldadeFase(ch, n) : null;
+  R.innerHTML = `<div class="res-box hist-res ${res.win ? 'win' : 'lose'}">
+    <small class="kicker">${kick}</small>
     <h2>${res.win ? 'Vitória' : 'Derrota'}</h2>
-    ${kind === 'story' ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
+    ${res.win && marcos.length ? `<div class="res-marcos">${marcos.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
+    ${story ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
     <ul class="conds">${condTxt.map((t,i) => `<li class="${res.conds[i] ? 'ok' : ''}">${res.conds[i] ? '✔' : '✖'} ${t}</li>`).join('')}</ul>` : ''}
-    ${res.win ? `<div class="rw">${rw.map(r => `<span>${r}</span>`).join('')}</div>` : `<p>A equipe recuou. Evolua heróis, melhore equipamentos ou ajuste a formação.</p>`}
+    ${res.win ? `<div class="rw">${rw.map((r, i) => `<span style="--n:${i}">${r}</span>`).join('')}</div>`
+      : `<p>A equipe recuou. Evolua heróis, melhore equipamentos ou ajuste a formação.</p>${dif ? `<div class="res-poder ${dif.k}"><span>Sua equipe <b>${fmt(dif.equipe)}</b></span><i></i><span>Inimigos <b>${fmt(dif.inimigo)}</b></span></div>` : ''}`}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Especiais <b>${res.stats.specials}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
     ${extra}
     <div class="row" style="justify-content:center;margin-top:12px">
@@ -10769,6 +10886,9 @@ function storyResult(n, res, kind, out){
       <button class="btn" onclick="closeBattle();${extra ? 'closeScreens()' : "openScreen('historia')"}">Voltar</button>
     </div></div>`;
   R.classList.add('on');
+  /* um sino por estrela, quando ela pousa (a animação dura .5 s a partir do atraso de cada uma) */
+  const caixa = R.firstElementChild;
+  if (res.win && story) res.conds.forEach((c, i) => c && setTimeout(() => { if (R.firstElementChild === caixa && R.classList.contains('on')) som('estrela', {intervalo:0}); }, 620 + i * 250));
 }
 </script>
 <script>/* js/ui/inventario.js */

@@ -1452,6 +1452,39 @@
       J.r.compile(J.cena, J.cam);
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('História v0.23.1: região ao lado do chefe sem cobrir fases, névoa adiante, líder ao lado, abertura do chefe e cerimônia do resultado', async () => {
+    fresh(); const raiz = document.documentElement, tinha = raiz.classList.contains('fx-reduz'); raiz.classList.add('fx-reduz');   /* sem animação: medidas finais */
+    try {
+      S.chapter = 1; S.stage = 7; histSel = null; openScreen('historia');
+      const regs = [...document.querySelectorAll('#b-historia .hm-reg')], nos = [...document.querySelectorAll('#b-historia .hm-no')], R = el => el.getBoundingClientRect();
+      eq(regs.length, 3, 'três regiões'); ok(regs[0].classList.contains('atual') && regs[1].classList.contains('futura') && regs[2].classList.contains('futura'), 'estado das regiões');
+      const longe = (a, b) => a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1;
+      regs.forEach((rg, i) => { const a = R(rg); ok(a.width > 40 && a.height > 12, 'região sem tamanho');
+        nos.forEach(n => ok(longe(a, R(n)), `a região ${i + 1} cobre a fase ${n.dataset.n}`)); });
+      /* o líder espera ao lado da fase 8 (antes ficava em cima e cobria o chefe da fase 10) */
+      const g = document.querySelector('#b-historia .hm-grupo'); ok(g && g.classList.contains('esq'), 'líder fora do lugar');
+      ok(longe(R(g), R(document.querySelector('.hm-no[data-n="10"]'))), 'o líder cobre o chefe');
+      const nv = document.querySelector('#b-historia .hm-nevoa'); ok(nv && parseFloat(nv.style.height) > 40, 'sem névoa adiante');
+      ok(document.querySelector('#b-historia .hm-t-luz') && document.querySelectorAll('.hist2-barra i').length === 3, 'sem luz no caminho / barra das regiões');
+      S.stage = 30 - 1; render_historia(); ok(!document.querySelector('#b-historia .hm-nevoa') && document.querySelector('.hm-reg.feita'), 'névoa no fim / região liberta');
+      closeScreens();
+      /* abertura: fase comum diz onde é; fase de chefe anuncia o chefe com o marco; outros modos seguem com "Batalha!" */
+      const fb = ch => ({mode:'story', title:'t', fast:true, cancel:false, speed:1, enemies:[{boss:ch, name:'Ciclope Ancião'}]}), bi = $('bIntro');
+      await intro(fb(false), {k:'Capítulo 1 · Muralhas de Micenas', t:'Fase 8', marco:''}); ok(bi.className.includes('hist') && !bi.className.includes('chefe') && bi.innerHTML.includes('Fase 8'), 'abertura da fase');
+      const marco = HIST_CAPS[0].reg[0].marco;
+      await intro(fb(true), {k:'Capítulo 1 · Muralhas de Micenas', t:'Fase 10', marco}); ok(bi.className.includes('chefe') && bi.innerHTML.includes('Ciclope Ancião') && bi.innerHTML.includes(marco), 'abertura do chefe');
+      await intro(fb(false)); ok(!bi.className.includes('hist') && bi.innerHTML.includes('Batalha!'), 'abertura dos outros modos');
+      /* resultado: marcos da 1ª vitória no chefe e das 3 estrelas; recompensas em sequência; derrota com o poder */
+      fresh(); S.stage = 9; S.stars = {}; const res = {win:true, stars:3, conds:[true, true, true], stats:{dealt:1, taken:1, specials:0}, hp:.9};
+      const out = aplicarResultadoHistoria(10, res, 'story'); eq(out.ch, 1); ok(out.marcos.includes('Chefe da região derrotado') && out.marcos.includes('3 estrelas pela 1ª vez'), 'marcos: ' + out.marcos);
+      storyResult(10, res, 'story', out); const box = $('bResult').querySelector('.res-box');
+      ok(box.classList.contains('hist-res') && box.classList.contains('win') && box.querySelectorAll('.res-marcos span').length === 2, 'vitória sem marcos');
+      ok(box.querySelector('.kicker').textContent.includes(HIST_CAPS[0].reg[0].n) && [...box.querySelectorAll('.rw > span')].every((s, i) => s.style.getPropertyValue('--n') === String(i)), 'região/sequência');
+      eq(aplicarResultadoHistoria(10, res, 'story').marcos.length, 0, 'marco repetido');
+      storyResult(10, {win:false, stars:0, conds:[false, false, false], stats:{dealt:1, taken:1, specials:0}, hp:0}, 'story', {rw:[], extra:'', ch:1});
+      ok($('bResult').querySelector('.res-box.lose .res-poder'), 'derrota sem comparação de poder');
+    } finally { $('bResult').classList.remove('on'); raiz.classList.toggle('fx-reduz', tinha); fresh(); }
+  });
   test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 60 fps, piso 0,75)', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

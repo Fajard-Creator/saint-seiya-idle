@@ -27,14 +27,20 @@ function openBattle(o){
   buildField(b); buildCards(b); renderTurnbar(b);
   SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
-  intro(b).then(() => battleLoop(b));
+  intro(b, o.abertura).then(() => battleLoop(b));
   return b;
 }
-async function intro(b){
-  const el = $('bIntro');
-  el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>' : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  try { await sleep(b, 1100); } catch(e){}
+/* v0.23.1: na história, a abertura diz onde a luta acontece; na fase de chefe, anuncia o chefe com o marco da
+   região (fica mais tempo na tela). Os outros modos seguem com o "Batalha!" de sempre. */
+async function intro(b, ab){
+  const el = $('bIntro'), chefe = ab && ab.marco && b.enemies.find(e => e.boss);
+  el.className = ab ? 'hist' + (chefe ? ' chefe' : '') : '';
+  el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>'
+    : chefe ? `<small class="bi-k">Chefe da região · ${ab.k.split(' · ').pop()}</small><b>${chefe.name}</b><p class="bi-marco">${ab.marco}</p>`
+    : ab ? `<small class="bi-k">${ab.k}</small><b>${ab.t}</b><i class="bi-orn"></i>`
+    : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
+  void el.offsetWidth; el.classList.add('on');
+  try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
 }
 function closeBattle(){
   if (BT){ BT.cancel = true; BT = null; }

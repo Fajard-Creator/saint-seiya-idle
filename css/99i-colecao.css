@@ -264,9 +264,6 @@
 .hm-trilha{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .hm-t-todo{fill:none;stroke:#f3e6c4;stroke-opacity:.45;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
 .hm-t-feito{fill:none;stroke:var(--cc);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--cc))}
-.hm-reg{position:absolute;left:3%;z-index:2;max-width:46%;padding:3px 10px 4px;border-radius:8px;background:linear-gradient(90deg,#000c,#0006);border-left:2px solid var(--cc);pointer-events:none}
-.hm-reg small{display:block;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
-.hm-reg b{font-family:var(--serif,inherit);font-size:13px;color:#fff3d6;text-shadow:0 1px 3px #000}
 .hm-no{position:absolute;z-index:3;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;display:grid;place-items:center;cursor:pointer;
   border-radius:10px 10px 50% 50%;border:2px solid #6b5a3c;background:linear-gradient(#3a3226,#1a160f);color:#cfc3a8;font-weight:800;font-size:13px;
   box-shadow:0 4px 8px #000b;animation:hmPop .35s backwards;animation-delay:var(--d)}
@@ -343,8 +340,6 @@
   .hf-base .hf-bt{padding:10px 12px;font-size:15px}
 }
 .hf-i.boss{width:auto;min-width:56px}
-.hm-reg{transform:translateY(-50%);max-width:38%}
-.hm-reg{padding:2px 8px 3px}.hm-reg small{font-size:var(--fs-xs)}.hm-reg b{font-size:11.5px;line-height:1.15;display:block}
 
 /* ===== v0.15 (§09): Escadaria — subchefe de elite e herói petrificado ===== */
 .esc-u.elite .esc-cv{filter:drop-shadow(0 0 10px #ffb03a) drop-shadow(0 0 3px #ffd27a)}

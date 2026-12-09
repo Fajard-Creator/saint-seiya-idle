@@ -1204,3 +1204,38 @@ Pedido do jogador: "quero a batalha contra o boss dentro do templo grego". Antes
   - a poeira se move.
 
   O teste dos braseiros (v0.18.1) passou a contar os 4 do templo.
+
+## 38. v0.23.1 — Capricho no modo história (mapa, abertura da luta e resultado)
+
+Pedido: "quero que de um capricho nos aspectos e interfaces do modo historia".
+
+- **Nomes das regiões:** saíram da esquerda, onde a última fileira de fases os cobria ("Petrificados" cortado, "Labirinto" sob a fase 27). Agora ficam ao lado direito do chefe de cada região:
+  - medalhão com o numeral (I, II, III) e o nome;
+  - o estado muda: região atual acesa, futura apagada, concluída marcada como "liberta";
+  - o caminho chega ao chefe por baixo e sai pela esquerda, então esse espaço fica livre.
+- **Líder no mapa:** a cabeça do líder espera ao lado da próxima fase, do lado de onde o caminho chega. Em cima, ela cobria o chefe logo acima (fases 8, 18 e 28). No chefe, continua em cima.
+- **Névoa:** cobre o trecho ainda não explorado (acima da próxima fase), com borda esfumada e nuvens que derivam devagar. As fases e os nomes ficam por cima. Some na reta final.
+- **Caminho feito:** uma luz corre pelo caminho já percorrido, da fase 1 até a atual.
+- **Chefe à espera:** quando o chefe é a próxima fase, ganha um anel tracejado girando.
+- **Cabeçalho:** barra do capítulo com uma faixa por região.
+- **Abertura da luta:**
+  - fase comum: "Capítulo 1 · Muralhas de Micenas" e "Fase 8", com um ornamento;
+  - fase de chefe: "Chefe da região", o nome do chefe e o marco da região, em vermelho, por 2,3 s (escala com a velocidade);
+  - outros modos continuam com "Batalha!".
+- **Resultado:**
+  - região no alto;
+  - na vitória, raios dourados girando, brilho passando no título, estrelas com um sino cada (o som `estrela` da Ascensão) e recompensas entrando em sequência;
+  - marcos da vitória: "Chefe da região derrotado", "Capítulo concluído", "Fase conquistada" e "3 estrelas pela 1ª vez" (só na primeira vez);
+  - na derrota, a comparação "Sua equipe × Inimigos" (estimativa de poder, provisória);
+  - celular deitado: o resultado cabe sem rolar (critérios numa linha, estatísticas em 4 colunas).
+- **Sem mudança de regras:** recompensas, critérios das estrelas e posição das fases são os mesmos.
+- **CSS novo:** `css/99o-historia.css`. As regras antigas de `.hm-reg` saíram de `99i-colecao.css`.
+- **Teste novo:** "História v0.23.1" confere:
+  - nenhum nome de região cobre fase;
+  - o líder não cobre o chefe;
+  - névoa, luz e barra existem;
+  - as três aberturas;
+  - os marcos (e que não se repetem);
+  - a sequência das recompensas;
+  - a comparação na derrota.
+- **Captura no navegador de teste:** o relógio das animações CSS só anda quando a página desenha um quadro. Para fotografar a abertura, a animação é pausada num instante fixo.
