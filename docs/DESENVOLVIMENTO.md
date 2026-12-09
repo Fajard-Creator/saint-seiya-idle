@@ -1296,3 +1296,27 @@ Antes, o fim da cena era só a grade de cartas sobre um fundo preto, com metade 
   - o tamanho na tela tem teto (2% da meia altura);
   - a cor é mais dourada.
 - **Teste:** "Ascensão 3D v0.23" confere o emblema com mapa de relevo e o limite da poeira.
+
+## 42. v0.23.1 — Verso das cartas da invocação e desempenho dentro do templo
+
+- **Verso das cartas:** antes era um fundo roxo liso com um círculo. Agora tem:
+  - treliça dourada fina e moldura interna dupla;
+  - no centro, o selo do Oráculo (desenho original): um olho num anel de doze raios;
+  - um brilho que passa pelas cartas viradas para baixo, uma depois da outra;
+  - quando a carta "pressente" raridade, o selo acende na cor dela.
+  - O teste "Oráculo v0.23.1" confere o selo nas 10 cartas.
+- **Desempenho no templo** (medido na placa real, Intel Iris Xe, 844×390, grupo de 3 heróis, luta no AUTO; script de conferência `perf-templo.ps1`):
+
+  | Medida | Resultado |
+  |---|---|
+  | FPS | 115 |
+  | p50 | 8,4 ms |
+  | p95 | 13,2 ms |
+  | p99 | 26 ms |
+  | Chamadas de desenho | 94 |
+  | Triângulos | 237 mil |
+  | Memória JS | 104 MB |
+
+  - Os triângulos passam da meta de 200 mil por causa dos três heróis 3D: 82 mil só deles. O templo inteiro soma ~35 mil.
+  - O tempo de quadro continua dentro da meta (p95 ≤ 16,7 ms).
+  - Se faltar fôlego num celular de verdade, o próximo passo é um LOD dos heróis e dos monstros longe da câmera (pendência do §13).

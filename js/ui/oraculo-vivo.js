@@ -72,11 +72,17 @@ function orvArte(id){
   for (const p of ['vitoria', 'idle']) if (def.poses[p] && ASSETS_IMG[def.poses[p].k]) return ASSETS_IMG[def.poses[p].k];
   return '';
 }
+/* v0.23.1: selo do verso das cartas (desenho original): o olho do Oráculo num anel de doze raios */
+const ORV_SELO = `<svg class="inv-selo" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">
+  <circle r="31" stroke-width="1.6"/><circle r="27" stroke-width=".7" opacity=".6"/>
+  ${Array.from({length:12}, (_, k) => { const a = k * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(c * 34).toFixed(1)}" y1="${(s * 34).toFixed(1)}" x2="${(c * (k % 3 ? 38 : 42)).toFixed(1)}" y2="${(s * (k % 3 ? 38 : 42)).toFixed(1)}" stroke-width="1.6"/>`; }).join('')}
+  <path d="M-21 0 Q0 -17 21 0 Q0 17 -21 0 Z" stroke-width="1.8"/><circle r="7.5" stroke-width="1.4"/></g>
+  <path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4 Z" fill="currentColor"/></svg>`;
 function orvCarta(x, i){
   const carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n;
   const pose = !carta && orvArte(x.id), ec = carta ? RAR[x.r].hex : ELEM[C(x.id).el].c;   /* v0.22: o herói pintado na frente da carta */
   return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
-    <div class="inv-c-verso"><i></i></div>
+    <div class="inv-c-verso"><i></i>${ORV_SELO}</div>
     <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
       <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : ''}</div>
   </div></div>`;

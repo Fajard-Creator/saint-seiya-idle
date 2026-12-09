@@ -150,7 +150,7 @@
     fresh9(); const b = bannerPorId('perm-geral'), salvo = bannerSel;
     const res = Array.from({length:10}, (_, i) => ({id:'hades', r:i === 9 ? 'mitico' : i === 8 ? 'lendario' : 'incomum', entrega:i === 9 ? 'novo' : 'copia'}));
     try {
-      cinematicaInvocacao(res, b); const el = orvCena.el; el.querySelector('.inv-pular').click();
+      cinematicaInvocacao(res, b); const el = orvCena.el; eq(el.querySelectorAll('.inv-c-verso .inv-selo').length, 10, 'verso sem o selo do Oráculo'); el.querySelector('.inv-pular').click();
       const tp = el.querySelector('.inv-topo'); ok(tp.classList.contains('on') && tp.classList.contains('r-mitico'), 'sem o melhor em destaque');
       ok(tp.querySelector('.inv-dest-txt b').textContent === C('hades').n && tp.querySelector('.inv-dest-txt small').textContent.includes('Novo herói'), 'destaque errado');
       eq([...tp.querySelectorAll('.inv-resumo span')].map(s => s.textContent).join('|'), `1 ${RAR.mitico.n}|1 ${RAR.lendario.n}|8 ${RAR.incomum.n}|1 novo`, 'resumo');

@@ -3045,6 +3045,24 @@ small{font-size:max(var(--fs-xs), .85em)}
 @keyframes invDeNovo{50%{box-shadow:0 0 18px rgba(255,206,110,.55)}}
 .fx-reduz .inv-dest,.fx-reduz .inv-dest-raios,.fx-reduz .inv-resumo,.fx-reduz .inv-denovo{animation:none}
 @media (prefers-reduced-motion:reduce){.inv-dest,.inv-dest-raios,.inv-resumo,.inv-denovo{animation:none}}
+
+/* v0.23.1: verso das cartas da invocação — antes era um fundo roxo liso com um círculo.
+   - Treliça dourada fina e moldura interna dupla.
+   - O selo do Oráculo (olho num anel de doze raios) no centro, com o anel de marcas girando em volta quando a
+     carta "pressente" raridade.
+   - Um brilho passa pelas cartas viradas para baixo, uma depois da outra. */
+.inv-c-verso{background:repeating-linear-gradient(45deg,rgba(230,195,120,.07) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(230,195,120,.07) 0 1px,transparent 1px 9px),
+  radial-gradient(circle at 50% 42%,#33284d,#0b0918 72%);box-shadow:0 6px 18px #000a,inset 0 0 0 3px #0b0918,inset 0 0 0 4px rgba(230,195,120,.55),inset 0 0 22px #000c}
+.inv-c-verso i{position:absolute;width:74%;opacity:.55}
+.inv-selo{position:relative;width:62%;height:auto;color:#e6c378;filter:drop-shadow(0 0 4px rgba(230,195,120,.55))}
+.inv-c.pressente .inv-selo{color:var(--rc);filter:drop-shadow(0 0 6px var(--rc)) drop-shadow(0 0 2px #fff)}
+.inv-c.pressente .inv-c-verso i{opacity:1}
+.inv-c-verso::after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,240,205,.26) 50%,transparent 58%) no-repeat;background-size:260% 100%;background-position:120% 0;
+  animation:invVersoBrilho 3.2s ease-in-out infinite;animation-delay:calc(var(--i, 0) * .11s + .6s)}
+@keyframes invVersoBrilho{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+.fx-reduz .inv-c-verso::after{animation:none}
+@media (prefers-reduced-motion:reduce){.inv-c-verso::after{animation:none}}
 /* =========================================================
    ASCENSÃO EM GRUPO (v0.21) — retratos dos aliados (tocar troca o líder), números do grupo e escolha no menu.
    Celular primeiro; discreto: o líder continua sendo o foco da tela.
@@ -11495,11 +11513,17 @@ function orvArte(id){
   for (const p of ['vitoria', 'idle']) if (def.poses[p] && ASSETS_IMG[def.poses[p].k]) return ASSETS_IMG[def.poses[p].k];
   return '';
 }
+/* v0.23.1: selo do verso das cartas (desenho original): o olho do Oráculo num anel de doze raios */
+const ORV_SELO = `<svg class="inv-selo" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">
+  <circle r="31" stroke-width="1.6"/><circle r="27" stroke-width=".7" opacity=".6"/>
+  ${Array.from({length:12}, (_, k) => { const a = k * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(c * 34).toFixed(1)}" y1="${(s * 34).toFixed(1)}" x2="${(c * (k % 3 ? 38 : 42)).toFixed(1)}" y2="${(s * (k % 3 ? 38 : 42)).toFixed(1)}" stroke-width="1.6"/>`; }).join('')}
+  <path d="M-21 0 Q0 -17 21 0 Q0 17 -21 0 Z" stroke-width="1.8"/><circle r="7.5" stroke-width="1.4"/></g>
+  <path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4 Z" fill="currentColor"/></svg>`;
 function orvCarta(x, i){
   const carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n;
   const pose = !carta && orvArte(x.id), ec = carta ? RAR[x.r].hex : ELEM[C(x.id).el].c;   /* v0.22: o herói pintado na frente da carta */
   return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
-    <div class="inv-c-verso"><i></i></div>
+    <div class="inv-c-verso"><i></i>${ORV_SELO}</div>
     <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
       <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : ''}</div>
   </div></div>`;

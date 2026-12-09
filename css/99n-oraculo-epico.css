@@ -231,3 +231,21 @@
 @keyframes invDeNovo{50%{box-shadow:0 0 18px rgba(255,206,110,.55)}}
 .fx-reduz .inv-dest,.fx-reduz .inv-dest-raios,.fx-reduz .inv-resumo,.fx-reduz .inv-denovo{animation:none}
 @media (prefers-reduced-motion:reduce){.inv-dest,.inv-dest-raios,.inv-resumo,.inv-denovo{animation:none}}
+
+/* v0.23.1: verso das cartas da invocação — antes era um fundo roxo liso com um círculo.
+   - Treliça dourada fina e moldura interna dupla.
+   - O selo do Oráculo (olho num anel de doze raios) no centro, com o anel de marcas girando em volta quando a
+     carta "pressente" raridade.
+   - Um brilho passa pelas cartas viradas para baixo, uma depois da outra. */
+.inv-c-verso{background:repeating-linear-gradient(45deg,rgba(230,195,120,.07) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(230,195,120,.07) 0 1px,transparent 1px 9px),
+  radial-gradient(circle at 50% 42%,#33284d,#0b0918 72%);box-shadow:0 6px 18px #000a,inset 0 0 0 3px #0b0918,inset 0 0 0 4px rgba(230,195,120,.55),inset 0 0 22px #000c}
+.inv-c-verso i{position:absolute;width:74%;opacity:.55}
+.inv-selo{position:relative;width:62%;height:auto;color:#e6c378;filter:drop-shadow(0 0 4px rgba(230,195,120,.55))}
+.inv-c.pressente .inv-selo{color:var(--rc);filter:drop-shadow(0 0 6px var(--rc)) drop-shadow(0 0 2px #fff)}
+.inv-c.pressente .inv-c-verso i{opacity:1}
+.inv-c-verso::after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,240,205,.26) 50%,transparent 58%) no-repeat;background-size:260% 100%;background-position:120% 0;
+  animation:invVersoBrilho 3.2s ease-in-out infinite;animation-delay:calc(var(--i, 0) * .11s + .6s)}
+@keyframes invVersoBrilho{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+.fx-reduz .inv-c-verso::after{animation:none}
+@media (prefers-reduced-motion:reduce){.inv-c-verso::after{animation:none}}
