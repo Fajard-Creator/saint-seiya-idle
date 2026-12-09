@@ -1129,3 +1129,21 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - fica com opacidade alvo .9;
   - some suavemente entre 7,5 m e 3 m da câmera (`onBeforeCompile` com a profundidade no fragmento), para nunca tampar a visão quando a câmera encosta nela.
 - **Conferência:** passeio acelerado pela Ascensão (`a3-tour.ps1`) deitado e em pé (412×915), sem erros.
+- **Portas de bronze trabalhado:** antes pareciam madeira lisa. Agora todas as folhas usam um material só (`a3dMatBronze`):
+  - metal martelado (manchas finas, sem direção) e pátina verde, mais forte embaixo, feitos no shader pela posição da peça;
+  - reflexo de um ambiente pintado em canvas (luz quente no alto, horizonte escuro, chão mais escuro). De frente a folha fica escura, e chanfros, molduras e cravos brilham;
+  - a pátina é fosca;
+  - força do reflexo em `A3D_PORTAO.reflexo` (provisório: .55).
+- **Golpe final com mais peso:**
+  - faíscas que saltam do corpo e caem com gravidade (`a3dFaiscas`): 14 normais, 20 douradas na elite, 30 no chefe;
+  - onda dourada no chão ao derrubar uma elite;
+  - pausa de impacto de .09 s e um tremor leve no abate feito pelo líder;
+  - "Abate duplo / triplo / N abates" quando os inimigos caem com menos de 0,8 s entre um e outro.
+- **HUD em pé com grupo:** os retratos dos aliados cobriam o começo do nome do chefe e a dica. Agora:
+  - o nome do chefe fica numa linha só (13 px);
+  - a barra do chefe e a dica descem para baixo dos retratos (classe `com-grupo`).
+- **Teste novo:** "Ascensão 3D v0.22.1" confere:
+  - um só material de bronze, com reflexo e shader;
+  - faíscas com gravidade e pausa de impacto no abate;
+  - "Abate duplo" só no segundo abate;
+  - regras do HUD em pé com grupo.

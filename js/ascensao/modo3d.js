@@ -440,6 +440,14 @@ function a3dFerir(J, e, mult, o = {}){
     if (e.chefe || e.sub){ J.finalLento = 1.1; J.camZoom = Math.max(J.camZoom || 0, 1); a3dTremor(J, .6); a3dOnda(J, e.x, e.z, 0xffd27a, 8, .9); }   /* golpe final em câmera lenta */
     if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), 'morte');
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
+    /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários
+       caem em sequência (menos de 0,8 s entre um e outro), aparece "Abate duplo / triplo" */
+    const grande = e.chefe || e.sub;
+    a3dFaiscas(J, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), grande ? 30 : e.elite ? 20 : 14, e.elite || grande ? 0xffe09a : 0xffc070, grande ? 1.5 : 1);
+    if (e.elite) a3dOnda(J, e.x, e.z, 0xffd27a, 3.2, .45);
+    if (lider && !grande){ J.parado = Math.max(J.parado, .09); a3dTremor(J, .16); }
+    const M = J.multi || (J.multi = {n:0, t:-9}); M.n = J.tempo - M.t < .8 ? M.n + 1 : 1; M.t = J.tempo;
+    if (M.n >= 2) a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .7, e.z), M.n === 2 ? 'Abate duplo' : M.n === 3 ? 'Abate triplo' : M.n + ' abates', 'multi');
     a3dAlma(J, new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z)); }
   if (e.sp) a3dVisualInimigo(J, e, 0);   /* a reação já aparece no quadro congelado do impacto */
   return v;
@@ -494,6 +502,19 @@ function a3dPoeira(J, x, z, n, forca, o = {}){
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:o.cor != null ? o.cor : 0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
     const tam = 1.1 + Math.random() * .7; sp.position.set(x + Math.sin(a) * .5, y + .4 + Math.random() * .25, z + Math.cos(a) * .5); sp.scale.set(tam, tam, 1); J.cena.add(sp);
     J.efeitos.push({o:sp, t:0, dur:.7 + Math.random() * .3, cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, (.5 + Math.random() * .6) * (o.sobe || 1), Math.cos(a) * v), poeira:true});
+  }
+}
+/* v0.22.1: faíscas do golpe final — brasas pequenas e muito claras que saltam do corpo, caem com gravidade e se
+   apagam encolhendo. Textura macia feita por código, uma só para todas. */
+function a3dFaiscas(J, pos, n, cor = 0xffc070, forca = 1){
+  if (!J.texFaisca){ const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.38, 'rgba(255,255,255,.92)'); gr.addColorStop(.7, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32); J.texFaisca = new THREE.CanvasTexture(c); }
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = (2.5 + Math.random() * 4.5) * forca, tam = .32 + Math.random() * .32;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texFaisca, color:cor, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+    sp.position.copy(pos); sp.scale.set(tam, tam, 1); J.cena.add(sp);
+    J.efeitos.push({o:sp, t:0, dur:.45 + Math.random() * .45, cresce:.3, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.cos(a) * v, (3.5 + Math.random() * 4.5) * forca, Math.sin(a) * v), amort:.4, grav:11});
   }
 }
 /* Correntes do Estige: o círculo avisa na hora; o puxão e o dano saem quando os braços abrem no giro (H.t ≈ .16) */
@@ -900,7 +921,7 @@ function a3dEfeitos(J, dt){
       if (q >= 1 && J.h.aura) J.h.auraBrilho = 1; }
     else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
       f.o.material.opacity = (f.poeira ? .7 : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
-      if (f.vel){ f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
+      if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
     if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
       if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }

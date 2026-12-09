@@ -1983,6 +1983,7 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3-num.heroi{color:#ff6a5a;font-size:17px}
 .a3-num.bloq{font-size:14px;color:#d8c8a0;letter-spacing:.04em}
 .a3-num.petra{font-size:14px;color:#c8d8a0;letter-spacing:.12em;text-transform:uppercase}
+.a3-num.multi{font-size:15px;color:#ffe2a0;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 12px rgba(255,170,60,.85),0 0 3px #000,0 2px 2px #000}   /* v0.22.1: abate duplo/triplo */
 .a3-hpb{position:absolute;left:0;top:0;will-change:transform;width:46px;height:5px;transform:translate(-50%,-100%);background:rgba(0,0,0,.75);border:1px solid rgba(0,0,0,.9)}
 .a3-hpb i{display:block;height:100%;background:linear-gradient(#e0533e,#8f1d15)}
 .a3-hpb.elite{width:58px;height:6px;border-color:#c9a04a;box-shadow:0 0 6px rgba(255,200,96,.55)}
@@ -2950,6 +2951,12 @@ small{font-size:max(var(--fs-xs), .85em)}
 .a3-al.caido::after{content:'';position:absolute;left:7px;right:7px;top:19px;height:2px;background:#e08a7a;transform:rotate(-35deg);box-shadow:0 0 4px #000}
 .a3-al:active .a3-al-av{transform:scale(.94)}
 .a3.retrato .a3-grupo{top:calc(max(10px, env(safe-area-inset-top)) + 54px)}
+/* v0.22.1: em pé com grupo, os retratos cobriam o começo do nome do chefe e a dica. O nome fica numa linha
+   só, e a barra do chefe e a dica descem para baixo dos retratos */
+.a3.retrato .a3-chefe b{font-size:13px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3.retrato.com-grupo .a3-chefe{top:calc(max(10px, env(safe-area-inset-top)) + 114px)}
+.a3.retrato.com-grupo .a3-dica{top:calc(max(10px, env(safe-area-inset-top)) + 116px)}
+.a3.retrato.com-grupo.com-chefe .a3-dica{top:calc(max(10px, env(safe-area-inset-top)) + 172px)}
 @media (max-height:500px){
   .a3-grupo{top:calc(max(6px, env(safe-area-inset-top)) + 46px)}
   .a3-al{width:40px;height:46px}
@@ -17048,6 +17055,14 @@ function a3dFerir(J, e, mult, o = {}){
     if (e.chefe || e.sub){ J.finalLento = 1.1; J.camZoom = Math.max(J.camZoom || 0, 1); a3dTremor(J, .6); a3dOnda(J, e.x, e.z, 0xffd27a, 8, .9); }   /* golpe final em câmera lenta */
     if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), 'morte');
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
+    /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários
+       caem em sequência (menos de 0,8 s entre um e outro), aparece "Abate duplo / triplo" */
+    const grande = e.chefe || e.sub;
+    a3dFaiscas(J, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), grande ? 30 : e.elite ? 20 : 14, e.elite || grande ? 0xffe09a : 0xffc070, grande ? 1.5 : 1);
+    if (e.elite) a3dOnda(J, e.x, e.z, 0xffd27a, 3.2, .45);
+    if (lider && !grande){ J.parado = Math.max(J.parado, .09); a3dTremor(J, .16); }
+    const M = J.multi || (J.multi = {n:0, t:-9}); M.n = J.tempo - M.t < .8 ? M.n + 1 : 1; M.t = J.tempo;
+    if (M.n >= 2) a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .7, e.z), M.n === 2 ? 'Abate duplo' : M.n === 3 ? 'Abate triplo' : M.n + ' abates', 'multi');
     a3dAlma(J, new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z)); }
   if (e.sp) a3dVisualInimigo(J, e, 0);   /* a reação já aparece no quadro congelado do impacto */
   return v;
@@ -17102,6 +17117,19 @@ function a3dPoeira(J, x, z, n, forca, o = {}){
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:o.cor != null ? o.cor : 0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
     const tam = 1.1 + Math.random() * .7; sp.position.set(x + Math.sin(a) * .5, y + .4 + Math.random() * .25, z + Math.cos(a) * .5); sp.scale.set(tam, tam, 1); J.cena.add(sp);
     J.efeitos.push({o:sp, t:0, dur:.7 + Math.random() * .3, cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, (.5 + Math.random() * .6) * (o.sobe || 1), Math.cos(a) * v), poeira:true});
+  }
+}
+/* v0.22.1: faíscas do golpe final — brasas pequenas e muito claras que saltam do corpo, caem com gravidade e se
+   apagam encolhendo. Textura macia feita por código, uma só para todas. */
+function a3dFaiscas(J, pos, n, cor = 0xffc070, forca = 1){
+  if (!J.texFaisca){ const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.38, 'rgba(255,255,255,.92)'); gr.addColorStop(.7, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32); J.texFaisca = new THREE.CanvasTexture(c); }
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = (2.5 + Math.random() * 4.5) * forca, tam = .32 + Math.random() * .32;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texFaisca, color:cor, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+    sp.position.copy(pos); sp.scale.set(tam, tam, 1); J.cena.add(sp);
+    J.efeitos.push({o:sp, t:0, dur:.45 + Math.random() * .45, cresce:.3, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.cos(a) * v, (3.5 + Math.random() * 4.5) * forca, Math.sin(a) * v), amort:.4, grav:11});
   }
 }
 /* Correntes do Estige: o círculo avisa na hora; o puxão e o dano saem quando os braços abrem no giro (H.t ≈ .16) */
@@ -17508,7 +17536,7 @@ function a3dEfeitos(J, dt){
       if (q >= 1 && J.h.aura) J.h.auraBrilho = 1; }
     else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
       f.o.material.opacity = (f.poeira ? .7 : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
-      if (f.vel){ f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
+      if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
     if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
       if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }
@@ -17989,7 +18017,7 @@ function a3dHudLider(J){
   const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
   const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
-  J.grupoEls = {};
+  J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }
   el.innerHTML = J.aliados.map(A => { const c = typeof C === 'function' && C(A.k);
     return `<button class="a3-al" data-k="${A.k}" aria-label="Trocar para ${a3dNome(A)}"><span class="a3-al-av">${c && typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><span class="a3-al-hp"><i></i></span></button>`; }).join('');
@@ -18542,7 +18570,8 @@ function a3dEntorno(J, T, imgs){
    Pedra numa malha só (uma chamada de desenho para todos os portões); cada folha de bronze é uma malha que gira.
    ========================================================= */
 const A3D_PORTAO = {vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2,
-  argamassa:0x7a6e5c, fiadas:5, junta:.05};   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
+  argamassa:0x7a6e5c, fiadas:5, junta:.05,   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
+  reflexo:.55};   /* v0.22.1: quanto o bronze das folhas reflete o ambiente pintado */
 /* ruído fixo em [0, 1) — mesmo resultado a cada partida (sem Math.random) */
 const a3dHash2 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function a3dPortoes(J, T){
@@ -18603,9 +18632,10 @@ function a3dPortoes(J, T){
       for (const k of [-1, 1]) for (const j of [-1, 1]) peca(fp, disco, cx + k * (L / 2 - .5), y + j * (h / 2 - .35), 0, P.ouro, {rx:Math.PI / 2, sx:.07, sy:.34, sz:.07});
     });
     for (const zf of [-.2, .2]) peca(fp, argola, -dir * (L - .42), 3.4, zf, P.ouro);                              /* argolas (dos dois lados) */
-    const g = a3dJuntar(T, fp), m = new T.Mesh(g, new T.MeshPhongMaterial({vertexColors:true, shininess:40, specular:0x7a5a2c}));
+    const g = a3dJuntar(T, fp), m = new T.Mesh(g, matBronze);
     m.castShadow = true; m.receiveShadow = true; return m;
   };
+  const matBronze = a3dMatBronze(T, J);
   const selo = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 64, 0);
     gr.addColorStop(0, 'rgba(102,214,194,0)'); gr.addColorStop(.5, 'rgba(190,255,240,1)'); gr.addColorStop(1, 'rgba(102,214,194,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 256);
     const t = new T.CanvasTexture(c); return t; })();
@@ -18656,6 +18686,43 @@ function a3dPortoes(J, T){
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
   if (estandartes.length) a3dEstandartes(J, T, estandartes);
   [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
+}
+/* v0.22.1: BRONZE TRABALHADO nas folhas (antes pareciam madeira lisa). Sem textura nem luz extra:
+   - metal martelado (manchas finas, sem direção) e pátina verde, mais forte embaixo, feitos no shader pela posição
+     da peça (gira junto com a folha ao abrir);
+   - reflexo de um ambiente pintado em canvas (luz quente no alto, horizonte escuro, chão mais escuro ainda): de frente
+     a folha fica escura, e os chanfros das almofadas, as molduras e os cravos pegam brilhos diferentes, como metal;
+   - a pátina é fosca (menos brilho e reflexo).
+   Um material só para todas as folhas. */
+function a3dMatBronze(T, J){
+  if (J.matBronze) return J.matBronze;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const v = g.createLinearGradient(0, 0, 0, 128);
+  v.addColorStop(0, '#ffe6b8'); v.addColorStop(.22, '#d89a5c'); v.addColorStop(.4, '#6a4528'); v.addColorStop(.5, '#3a2616');
+  v.addColorStop(.62, '#1c130c'); v.addColorStop(1, '#070504');
+  g.fillStyle = v; g.fillRect(0, 0, 256, 128);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++){ const x = (i * 97 + 31) % 256, y = 58 + (i * 13) % 12, r = 6 + (i * 7) % 10, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,214,150,.55)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const env = new T.CanvasTexture(c); env.mapping = T.EquirectangularReflectionMapping; env.encoding = T.sRGBEncoding;
+  const m = J.matBronze = new T.MeshPhongMaterial({vertexColors:true, shininess:80, specular:0xc09050, envMap:env, combine:T.AddOperation, reflectivity:A3D_PORTAO.reflexo});
+  m.onBeforeCompile = sh => { m.userData.injetado = true;
+    sh.vertexShader = `varying vec3 vBz;
+${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vBz = position;`)}`;
+    sh.fragmentShader = `varying vec3 vBz;
+float bzH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float bzN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(bzH(i), bzH(i + vec2(1., 0.)), f.x), mix(bzH(i + vec2(0., 1.)), bzH(i + vec2(1., 1.)), f.x), f.y); }
+${sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  float bzE = bzN(vBz.xy * 9. + vBz.zz * 9.) * .5 + bzN(vBz.xy * 23. + vBz.zz * 23.) * .5;   /* martelado, sem direção */
+  float bzM = bzN(vBz.xy * 1.4 + vec2(7.3, 2.1)) * .65 + bzN(vBz.xy * 4.3) * .35;
+  float bzPat = smoothstep(.5, .78, bzM) * (1. - smoothstep(.6, 3.4, vBz.y) * .7);
+  diffuseColor.rgb *= .84 + .26 * bzE;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.07, .16, .13) * (.75 + .4 * bzE), bzPat * .8);`).replace('#include <specularmap_fragment>', `#include <specularmap_fragment>
+  specularStrength *= (1. - bzPat * .85) * (.65 + .55 * bzE);`)}`;
+  };
+  return m;
 }
 /* ---------- ESTANDARTES (v0.18.2) — desenho original: pano vinho com grega dourada e o bidente do Submundo num
    medalhão, ponta em rabo de andorinha. Todos numa malha só (uma chamada de desenho); o vento é feito no shader:

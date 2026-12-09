@@ -10,7 +10,8 @@
    Pedra numa malha só (uma chamada de desenho para todos os portões); cada folha de bronze é uma malha que gira.
    ========================================================= */
 const A3D_PORTAO = {vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2,
-  argamassa:0x7a6e5c, fiadas:5, junta:.05};   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
+  argamassa:0x7a6e5c, fiadas:5, junta:.05,   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
+  reflexo:.55};   /* v0.22.1: quanto o bronze das folhas reflete o ambiente pintado */
 /* ruído fixo em [0, 1) — mesmo resultado a cada partida (sem Math.random) */
 const a3dHash2 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function a3dPortoes(J, T){
@@ -71,9 +72,10 @@ function a3dPortoes(J, T){
       for (const k of [-1, 1]) for (const j of [-1, 1]) peca(fp, disco, cx + k * (L / 2 - .5), y + j * (h / 2 - .35), 0, P.ouro, {rx:Math.PI / 2, sx:.07, sy:.34, sz:.07});
     });
     for (const zf of [-.2, .2]) peca(fp, argola, -dir * (L - .42), 3.4, zf, P.ouro);                              /* argolas (dos dois lados) */
-    const g = a3dJuntar(T, fp), m = new T.Mesh(g, new T.MeshPhongMaterial({vertexColors:true, shininess:40, specular:0x7a5a2c}));
+    const g = a3dJuntar(T, fp), m = new T.Mesh(g, matBronze);
     m.castShadow = true; m.receiveShadow = true; return m;
   };
+  const matBronze = a3dMatBronze(T, J);
   const selo = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 64, 0);
     gr.addColorStop(0, 'rgba(102,214,194,0)'); gr.addColorStop(.5, 'rgba(190,255,240,1)'); gr.addColorStop(1, 'rgba(102,214,194,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 256);
     const t = new T.CanvasTexture(c); return t; })();
@@ -124,6 +126,43 @@ function a3dPortoes(J, T){
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
   if (estandartes.length) a3dEstandartes(J, T, estandartes);
   [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
+}
+/* v0.22.1: BRONZE TRABALHADO nas folhas (antes pareciam madeira lisa). Sem textura nem luz extra:
+   - metal martelado (manchas finas, sem direção) e pátina verde, mais forte embaixo, feitos no shader pela posição
+     da peça (gira junto com a folha ao abrir);
+   - reflexo de um ambiente pintado em canvas (luz quente no alto, horizonte escuro, chão mais escuro ainda): de frente
+     a folha fica escura, e os chanfros das almofadas, as molduras e os cravos pegam brilhos diferentes, como metal;
+   - a pátina é fosca (menos brilho e reflexo).
+   Um material só para todas as folhas. */
+function a3dMatBronze(T, J){
+  if (J.matBronze) return J.matBronze;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const v = g.createLinearGradient(0, 0, 0, 128);
+  v.addColorStop(0, '#ffe6b8'); v.addColorStop(.22, '#d89a5c'); v.addColorStop(.4, '#6a4528'); v.addColorStop(.5, '#3a2616');
+  v.addColorStop(.62, '#1c130c'); v.addColorStop(1, '#070504');
+  g.fillStyle = v; g.fillRect(0, 0, 256, 128);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++){ const x = (i * 97 + 31) % 256, y = 58 + (i * 13) % 12, r = 6 + (i * 7) % 10, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,214,150,.55)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const env = new T.CanvasTexture(c); env.mapping = T.EquirectangularReflectionMapping; env.encoding = T.sRGBEncoding;
+  const m = J.matBronze = new T.MeshPhongMaterial({vertexColors:true, shininess:80, specular:0xc09050, envMap:env, combine:T.AddOperation, reflectivity:A3D_PORTAO.reflexo});
+  m.onBeforeCompile = sh => { m.userData.injetado = true;
+    sh.vertexShader = `varying vec3 vBz;
+${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vBz = position;`)}`;
+    sh.fragmentShader = `varying vec3 vBz;
+float bzH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float bzN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(bzH(i), bzH(i + vec2(1., 0.)), f.x), mix(bzH(i + vec2(0., 1.)), bzH(i + vec2(1., 1.)), f.x), f.y); }
+${sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  float bzE = bzN(vBz.xy * 9. + vBz.zz * 9.) * .5 + bzN(vBz.xy * 23. + vBz.zz * 23.) * .5;   /* martelado, sem direção */
+  float bzM = bzN(vBz.xy * 1.4 + vec2(7.3, 2.1)) * .65 + bzN(vBz.xy * 4.3) * .35;
+  float bzPat = smoothstep(.5, .78, bzM) * (1. - smoothstep(.6, 3.4, vBz.y) * .7);
+  diffuseColor.rgb *= .84 + .26 * bzE;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.07, .16, .13) * (.75 + .4 * bzE), bzPat * .8);`).replace('#include <specularmap_fragment>', `#include <specularmap_fragment>
+  specularStrength *= (1. - bzPat * .85) * (.65 + .55 * bzE);`)}`;
+  };
+  return m;
 }
 /* ---------- ESTANDARTES (v0.18.2) — desenho original: pano vinho com grega dourada e o bidente do Submundo num
    medalhão, ponta em rabo de andorinha. Todos numa malha só (uma chamada de desenho); o vento é feito no shader:

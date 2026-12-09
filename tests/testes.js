@@ -1386,6 +1386,32 @@
       } else ok(J.tita && J.tita.isMesh, 'sem titã');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão 3D v0.22.1: bronze trabalhado nos portões, faíscas e "Abate duplo" no golpe final, HUD do chefe abaixo dos retratos', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades', 'hercules', 'panaceia']);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf); J.auto = false;
+      /* bronze: um material só para todas as folhas, com o reflexo pintado e o shader do martelado e da pátina */
+      const folhas = J.portoes.flatMap(p => [p.fE, p.fD]); ok(folhas.length >= 2, 'sem folhas de portão');
+      ok(folhas.every(f => f.material === J.matBronze), 'cada folha com um material (deveria ser um só)');
+      const M = J.matBronze; ok(M.envMap && M.envMap.mapping === THREE.EquirectangularReflectionMapping && M.reflectivity === A3D_PORTAO.reflexo, 'bronze sem o reflexo pintado');
+      J.r.compile(J.cena, J.cam); ok(M.userData.injetado, 'o shader do martelado e da pátina não entrou');
+      /* golpe final: faíscas com gravidade e pausa de impacto maior; dois abates seguidos mostram "Abate duplo" */
+      const e1 = a3dCriarInimigo(J, 'esqueleto', 0, J.h.z + 2), e2 = a3dCriarInimigo(J, 'esqueleto', 1, J.h.z + 2); e1.entra = e2.entra = 0;
+      a3dCamera(J, .016); J.r.render(J.cena, J.cam);   /* o texto flutuante projeta pela câmera do último quadro */
+      const n0 = J.efeitos.length; J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
+      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0); ok(fs.length >= 12, 'faíscas no abate: ' + fs.length);
+      ok(J.parado >= .09 - 1e-9, 'pausa de impacto do abate: ' + J.parado);
+      ok(!$('a3Flut').querySelector('.a3-num.multi'), 'um abate só não é "duplo"');
+      const vy = fs.map(f => f.vel.y); a3dEfeitos(J, .1); ok(fs.every((f, i) => f.vel.y < vy[i]), 'faíscas sem gravidade');
+      e2.hp = 1; a3dFerir(J, e2, 1, {de:J.h}); const mt = $('a3Flut').querySelector('.a3-num.multi');
+      ok(mt && /duplo/i.test(mt.textContent), 'sem "Abate duplo"');
+      /* em pé com grupo, a barra do chefe e a dica descem para baixo dos retratos (antes os retratos cobriam o nome) */
+      ok(J.ov.classList.contains('com-grupo'), 'sem a marca de grupo no HUD');
+      const regras = []; for (const sh of document.styleSheets){ try { for (const r of sh.cssRules) if (r.selectorText) regras.push(r.selectorText); } catch (_){ } }
+      ok(regras.includes('.a3.retrato.com-grupo .a3-chefe') && regras.includes('.a3.retrato.com-grupo.com-chefe .a3-dica'), 'regras do HUD em pé com grupo');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 60 fps, piso 0,75)', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

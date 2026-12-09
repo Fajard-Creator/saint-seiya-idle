@@ -72,6 +72,7 @@
 .a3-num.heroi{color:#ff6a5a;font-size:17px}
 .a3-num.bloq{font-size:14px;color:#d8c8a0;letter-spacing:.04em}
 .a3-num.petra{font-size:14px;color:#c8d8a0;letter-spacing:.12em;text-transform:uppercase}
+.a3-num.multi{font-size:15px;color:#ffe2a0;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 12px rgba(255,170,60,.85),0 0 3px #000,0 2px 2px #000}   /* v0.22.1: abate duplo/triplo */
 .a3-hpb{position:absolute;left:0;top:0;will-change:transform;width:46px;height:5px;transform:translate(-50%,-100%);background:rgba(0,0,0,.75);border:1px solid rgba(0,0,0,.9)}
 .a3-hpb i{display:block;height:100%;background:linear-gradient(#e0533e,#8f1d15)}
 .a3-hpb.elite{width:58px;height:6px;border-color:#c9a04a;box-shadow:0 0 6px rgba(255,200,96,.55)}

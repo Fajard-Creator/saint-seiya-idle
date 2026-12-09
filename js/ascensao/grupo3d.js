@@ -378,7 +378,7 @@ function a3dHudLider(J){
   const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
   const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
-  J.grupoEls = {};
+  J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }
   el.innerHTML = J.aliados.map(A => { const c = typeof C === 'function' && C(A.k);
     return `<button class="a3-al" data-k="${A.k}" aria-label="Trocar para ${a3dNome(A)}"><span class="a3-al-av">${c && typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><span class="a3-al-hp"><i></i></span></button>`; }).join('');

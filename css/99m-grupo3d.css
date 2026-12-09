@@ -14,6 +14,12 @@
 .a3-al.caido::after{content:'';position:absolute;left:7px;right:7px;top:19px;height:2px;background:#e08a7a;transform:rotate(-35deg);box-shadow:0 0 4px #000}
 .a3-al:active .a3-al-av{transform:scale(.94)}
 .a3.retrato .a3-grupo{top:calc(max(10px, env(safe-area-inset-top)) + 54px)}
+/* v0.22.1: em pé com grupo, os retratos cobriam o começo do nome do chefe e a dica. O nome fica numa linha
+   só, e a barra do chefe e a dica descem para baixo dos retratos */
+.a3.retrato .a3-chefe b{font-size:13px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3.retrato.com-grupo .a3-chefe{top:calc(max(10px, env(safe-area-inset-top)) + 114px)}
+.a3.retrato.com-grupo .a3-dica{top:calc(max(10px, env(safe-area-inset-top)) + 116px)}
+.a3.retrato.com-grupo.com-chefe .a3-dica{top:calc(max(10px, env(safe-area-inset-top)) + 172px)}
 @media (max-height:500px){
   .a3-grupo{top:calc(max(6px, env(safe-area-inset-top)) + 46px)}
   .a3-al{width:40px;height:46px}
