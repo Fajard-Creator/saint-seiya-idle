@@ -1649,7 +1649,7 @@ Pedido: banners com "arte se mexendo" e efeitos que façam querer invocar.
 - Sem o arquivo, com "efeitos reduzidos" ou com movimento reduzido no sistema, fica a pintura parada.
 - Lista dos fundos prontos em ``OR_FUNDO_VIVO.lista`` (``js/ui/gacha.js``). O ``tools/build.ps1`` copia
   ``assets/oraculo``.
-- Prontos: templo (Altar Eterno: braseiros, fumaça das oferendas, raios de luz).
+- Prontos: templo (Altar Eterno: braseiros, fumaça das oferendas, raios de luz), submundo (chamas verdes nos braseiros, névoa no rio).
 
 Teste: "Oráculo v0.25: banner com fundo vivo" (o vídeo certo, mudo e em laço, toca e aparece, só um por vez, a
 pintura continua por baixo com o mesmo enquadramento, sem vídeo com efeitos reduzidos).

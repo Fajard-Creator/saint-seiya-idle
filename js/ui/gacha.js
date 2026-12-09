@@ -50,7 +50,7 @@ const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 
    fogo, névoa, luz e partículas se mexem; a câmera fica parada. Mudo, só no banner aberto, um pouco mais lento que o
    original. Aparece por cima da pintura quando começa a tocar. Sem o arquivo, com "efeitos reduzidos" ou com
    movimento reduzido no sistema, fica a pintura parada. */
-const OR_FUNDO_VIVO = {lista:['templo'], taxa:.85};
+const OR_FUNDO_VIVO = {lista:['templo', 'submundo'], taxa:.85};
 function fundoVivo(f){
   if (!OR_FUNDO_VIVO.lista.includes(f) || S.settings && S.settings.fxReduz) return '';
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
