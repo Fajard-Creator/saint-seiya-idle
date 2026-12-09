@@ -1416,3 +1416,20 @@ Só apresentação; vida, dano, turnos e recompensas continuam em ``ATIV.titas``
 - **Abertura de toda luta**: a 1ª luta trava a página ao montar as figuras; a animação de abertura corria durante a trava e já
   tinha acabado quando a tela voltava. Agora ``quadroLivre()`` (``apresentacao.js``) espera dois quadros seguidos rápidos
   (no máximo 2,5 s contados do 1º quadro desenhado) antes de começar a abertura.
+## 51. Ascensão: movimento fluido (v0.24, pedido do usuário: "os movsets tão bem travados, queria algo mais fluido")
+
+O que deixava os heróis 3D com cara de boneco: todos os ossos iam à pose juntos e na mesma velocidade, sem passar do ponto,
+e o corpo inteiro virava para a nova direção num quadro só. Agora (``js/personagens/hades-anim.js`` e ``js/ascensao/modo3d.js``):
+- **Cada osso é uma mola de 2ª ordem** (ângulo + velocidade, sub-passos a 240/s, estável de 20 a 144 fps): acelera, passa um
+  tico do alvo e assenta — o golpe ganha peso e "follow-through". ``HA_AMORT`` por estado (golpe 0,58 = ~10% além do ponto;
+  em pé 0,9 = quase nada).
+- **Atraso em cadeia** (``HA_ELO``): quem fica longe do tronco chega depois — quadril → coluna → peito → braço → antebraço →
+  mão; pescoço → cabeça; a arma vem por último, como um chicote.
+- **Peso no golpe** (todas as armas; arco e cajados menos, ``HA_PESO_ARMA``): antes do impacto o corpo recolhe e torce para
+  trás; no impacto o quadril entra primeiro e o peito depois; a cabeça segura o olhar.
+- **Corrida**: o quadril balança de lado a cada passo, o peito gira ao contrário e a cabeça fica firme olhando à frente.
+- **Giro e inclinação suaves** (``A3D_CORPO``): o corpo alcança a nova direção em ~0,15 s (antes, num quadro). Só o visual:
+  a direção do golpe continua ``H.rot``.
+- Capa, cabelo, saia e asas seguem com as molas de inércia da v0.18 por cima. Valores de ajuste visual.
+- Teste: resposta a um degrau (passa do ponto entre 3% e 25%, assenta em 1 s), antebraço atrasado em relação ao braço,
+  em pé sem balanço sobrando e números válidos a 20 fps com trocas bruscas de estado.

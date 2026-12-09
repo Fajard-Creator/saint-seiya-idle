@@ -629,6 +629,8 @@ function a3dHeroi(J, dt){
   if (J.aliados && J.aliados.length && typeof a3dIAGrupo === 'function') for (const A of J.aliados) a3dAtor(J, A, A.caido ? null : a3dIAGrupo(J, A), dt);
   if (typeof a3dGrupoPasso === 'function') a3dGrupoPasso(J, dt);   /* flechas/orbes dos heróis, provocação, formação */
 }
+/* v0.24: rapidez (1/s) com que o corpo alcança a direção e a inclinação pedidas (ajuste visual) */
+const A3D_CORPO = {giro:16, incl:12};
 /* um herói (líder ou aliado) num quadro: estado (golpe, esquiva, habilidade, especial, livre), movimento, limites e pose */
 function a3dAtor(J, H, ent, dt){
   H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
@@ -672,6 +674,11 @@ function a3dAtor(J, H, ent, dt){
   if (H.estado === 'golpe' && G.salto) salto = Math.sin(Math.min(1, kG * 1.4) * Math.PI) * G.salto;
   if (H.estado === 'hab' && K.hab.gira){ giro += Math.min(1, H.t / K.hab.gira) * Math.PI * 2; }
   if (H.estado === 'esp' && K.esp.salto){ salto = Math.sin(Math.min(1, H.t / .9) * Math.PI) * K.esp.salto; s2 = 1 + Math.sin(Math.min(1, H.t / .9) * Math.PI) * .06; }
+  /* v0.24 (pedido: movimento menos "duro"): o corpo VIRA com suavidade — antes girava num quadro só ao mudar de direção.
+     Só o visual: a direção do golpe continua sendo H.rot. */
+  if (H.giroV == null) H.giroV = giro;
+  else { let dg = giro - H.giroV; dg = Math.atan2(Math.sin(dg), Math.cos(dg)); H.giroV += dg * (1 - Math.exp(-A3D_CORPO.giro * dt)); }
+  giro = H.giroV;
   if (H.caido) H.estado = 'derrota';
   if (rig){
     /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
@@ -689,7 +696,8 @@ function a3dAtor(J, H, ent, dt){
     H.malha.scale.set(.82, .82 * (1 + Math.sin(J.tempo * 2) * .006), .82);
   }
   if (H.caido) salto = -.1;
-  g.position.set(H.x, H.y + salto, H.z); g.rotation.set(incl, giro, 0); g.scale.setScalar(s2);
+  H.inclV = (H.inclV || 0) + (incl - (H.inclV || 0)) * (1 - Math.exp(-A3D_CORPO.incl * dt));   /* v0.24: inclinação sem pulo */
+  g.position.set(H.x, H.y + salto, H.z); g.rotation.set(H.inclV, giro, 0); g.scale.setScalar(s2);
   /* rastro da arma só na parte do golpe em que ela corta (não na preparação nem na volta) */
   if (H.rastro){
     let ativo = false, tipo = 'golpe';

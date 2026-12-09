@@ -106,6 +106,7 @@ function molasHades(R, s, P, dt){
 
 /* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt,
                         guarda (0–1: parado com inimigos perto), dano (0–1: acabou de levar um golpe)} */
+const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
 const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
@@ -136,6 +137,8 @@ function poseHadesAlvo(R, s){
     add('canelaE', (.2 + .75 * Math.max(0, Math.cos(f))) * v); add('canelaD', (.2 + .75 * Math.max(0, Math.cos(f + Math.PI))) * v);
     add('peE', -.2 * sE * v); add('peD', -.2 * sD * v);
     add('raiz', 0, .12 * sE * v); add('coluna', .2 * v, -.1 * sE * v); add('cabeca', -.08 * v);
+    /* v0.24: o quadril balança de lado a cada passo, o peito gira ao contrário dele e a cabeça fica firme olhando à frente */
+    add('raiz', 0, 0, .06 * sE * v); add('peito', .03 * v, -.12 * sE * v, -.04 * sE * v); add('cabeca', 0, .1 * sE * v, -.02 * sE * v);
     add('bracoE', .45 * sE * v, 0, .08 * v); add('antebracoE', -.5 * v);
     add('bracoD', (.3 + .12 * sD) * v, 0, -.22 * v); add('antebracoD', -.3 * v);
     add('asaE1', 0, .35 * v, .08 * v); add('asaD1', 0, -.35 * v, -.08 * v);
@@ -176,6 +179,16 @@ function poseHadesAlvo(R, s){
       add('asaE1', 0, 0, -.15 * corte * on); add('asaD1', 0, 0, .15 * corte * on);
       add('capaE1', .25 * corte * on, 0, -.15 * d * corte * on); add('capaD1', .25 * corte * on, 0, -.15 * d * corte * on);
     }
+  }
+  /* v0.24: peso no golpe (todas as armas): antes do impacto o corpo recolhe e torce para trás (antecipação); no impacto
+     o quadril entra primeiro, o peito vem depois e a cabeça segura o olhar no alvo. As molas fazem o resto (passa do
+     ponto e volta). O arco e os cajados torcem menos (mirar pede o corpo quieto). */
+  if (s.estado === 'golpe'){
+    const k = s.k || 0, rec = HA_SUAVE(0, .26, k) * (1 - HA_SUAVE(.26, .42, k)), ent = HA_SUAVE(.28, .48, k) * (1 - HA_SUAVE(.62, 1, k));
+    const d = s.combo === 1 ? -1 : 1, q = HA_PESO_ARMA[s.arma] != null ? HA_PESO_ARMA[s.arma] : 1;
+    add('raiz', 0, (-.12 * rec + .16 * ent) * d * q, .05 * d * ent * q); add('peito', (-.06 * rec + .08 * ent) * q, (.1 * rec - .06 * ent) * d * q);
+    add('cabeca', (.05 * rec - .04 * ent) * q, (-.08 * rec + .05 * ent) * d * q);
+    add('coxaE', (-.04 * rec - .12 * ent) * q); add('canelaE', (.12 * rec + .18 * ent) * q); add('canelaD', (.12 * rec + .1 * ent) * q);
   }
   if (s.estado === 'esq'){
     const k = Math.min(1, (s.t || 0) / .32), on = Math.sin(k * Math.PI);
@@ -282,22 +295,35 @@ function criarRastroEspada(T, cena, rig, ossoN = 'espada', lamina = HA_LAMINA){
     limpar(){ am.length = 0; m.visible = false; },
   };
 }
-/* aplica a pose: cada osso vai ao alvo com rapidez "ritmo" (golpes mais rápidos que a respiração);
-   v0.18: com s.corpo = {x, y, z, giro}, capa, cabelo, saia e asas ganham as molas por cima */
+/* v0.24 (pedido do usuário: "os movesets tão travados, queria algo mais fluido"): cada osso deixa de "deslizar" até a
+   pose e vira uma MOLA de 2ª ordem — acelera, passa um tico do alvo e assenta (o peso do golpe) — e quem fica mais
+   longe do tronco chega depois: quadril → coluna → peito → braço → antebraço → mão; pescoço → cabeça. É esse atraso
+   em cadeia que tira a cara de boneco. HA_ELO = rapidez relativa de cada osso; HA_AMORT = amortecimento por estado
+   (menor = passa mais do ponto). Valores de ajuste visual. */
+const HA_ELO = {raiz:1.12, coluna:1, peito:.94, pescoco:.84, cabeca:.74, ombroE:.92, ombroD:.92, bracoE:.86, bracoD:.86, antebracoE:.68, antebracoD:.68,
+  maoE:.55, maoD:.55, coxaE:1.05, coxaD:1.05, canelaE:.92, canelaD:.92, peE:.82, peD:.82, espada:.62, arma:.62, arma2:.62, escudo:.7};
+const HA_AMORT = {golpe:.58, esp:.66, hab:.7, esq:.8, livre:.9, vitoria:.72, derrota:.85};
+const HA_MOLA = {ganho:1.25, passos:240};   /* ω = rapidez do estado × ganho; sub-passos por segundo (estável a 30–144 fps) */
+/* aplica a pose (v0.18: com s.corpo = {x, y, z, giro}, capa, cabelo, saia e asas ganham as molas de inércia por cima) */
 function poseHades(R, s){
   if (!R) return;
   const dt = Math.min(.05, s.dt || .016);
   R.fase += dt * (s.vel || 0) * 11;   /* passos acompanham a velocidade */
   const P = poseHadesAlvo(R, s);
   const M = molasHades(R, s, P, dt);
-  const rapido = s.estado === 'golpe' || s.estado === 'esp' || (s.dano || 0) > .5 ? 28 : s.estado === 'vitoria' || s.estado === 'derrota' ? 9 : s.estado === 'esq' || s.estado === 'hab' ? 20 : 11;
-  const a = 1 - Math.exp(-rapido * dt);
+  const forte = (s.dano || 0) > .5;
+  const rapido = s.estado === 'golpe' || s.estado === 'esp' || forte ? 28 : s.estado === 'vitoria' || s.estado === 'derrota' ? 9 : s.estado === 'esq' || s.estado === 'hab' ? 20 : 11;
+  const w0 = rapido * HA_MOLA.ganho, ze = forte ? .55 : HA_AMORT[s.estado] || .85;
+  const n = Math.max(1, Math.ceil(dt * HA_MOLA.passos)), h = dt / n;
+  if (!R.ang) R.ang = R.ossos.map(() => new Float32Array(6));   /* ângulos (x, y, z) e velocidades de cada osso */
   R.ossos.forEach((b, i) => {
-    const v = P[b.name], q = R.base[i];
-    if (v) R.eu.set(v[0], v[1], v[2]); else R.eu.set(0, 0, 0);
-    R.alvo.setFromEuler(R.eu);
-    q.slerp(R.alvo, a);
-    b.quaternion.copy(q);
+    const v = P[b.name], A = R.ang[i], w = w0 * (HA_ELO[b.name] || .8), k = w * w, c = 2 * ze * w;
+    for (let e = 0; e < 3; e++){
+      const alvo = v ? v[e] : 0; let x = A[e], vel = A[e + 3];
+      for (let j = 0; j < n; j++){ vel += (k * (alvo - x) - c * vel) * h; x += vel * h; }
+      A[e] = x; A[e + 3] = vel;
+    }
+    R.eu.set(A[0], A[1], A[2]); b.quaternion.setFromEuler(R.eu);
     const m = M && M[b.name];
     if (m){ R.em.set(m.x, 0, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
   });

@@ -1717,6 +1717,30 @@
       Object.keys(P).forEach(b => { ok(nomes.has(b), s.estado + ': osso desconhecido ' + b); P[b].forEach(x => ok(isFinite(x) && Math.abs(x) < 4, s.estado + ': ângulo ruim em ' + b)); });
     });
   });
+  test('Ascensão v0.24: movimento fluido — cada osso é uma mola (passa do ponto e assenta), o antebraço chega depois do braço e quadro lento não explode', async () => {
+    await loadThree();
+    const nomes = ['raiz', 'coluna', 'peito', 'cabeca', 'bracoD', 'antebracoD', 'bracoE', 'antebracoE'];
+    const rig = () => { const ossos = nomes.map(n => { const b = new THREE.Bone(); b.name = n; return b; }), por = {}; ossos.forEach(b => { por[b.name] = b; });
+      return {ossos, por, alvo:new THREE.Quaternion(), eu:new THREE.Euler(), fase:0, base:ossos.map(() => new THREE.Quaternion()), qm:new THREE.Quaternion(), em:new THREE.Euler(), mola:{}, ant:null}; };
+    /* golpe de cima congelado num instante (k fixo, tempo fixo): resposta a um degrau */
+    const s = {estado:'golpe', combo:2, k:.45, tempo:1, dt:1 / 120}, R = rig(), alvo = poseHadesAlvo(rig(), s), iB = nomes.indexOf('bracoD'), iA = nomes.indexOf('antebracoD');
+    const aB = alvo.bracoD[0], aA = alvo.antebracoD[0]; ok(Math.abs(aB) > .5 && Math.abs(aA) > .1, 'pose de teste sem braço');
+    let pico = 0, atrasou = false;
+    for (let i = 0; i < 120; i++){ poseHades(R, s); const pb = R.ang[iB][0] / aB, pa = R.ang[iA][0] / aA; pico = Math.max(pico, pb); if (i === 4 && pa < pb - .03) atrasou = true; }
+    ok(atrasou, 'o antebraço não ficou para trás do braço no começo');
+    ok(pico > 1.03 && pico < 1.25, 'o golpe deveria passar um pouco do ponto (pico ' + pico.toFixed(3) + ')');
+    ok(Math.abs(R.ang[iB][0] / aB - 1) < .01, 'não assentou na pose em 1 s');
+    /* parado (respirando): sem passar do ponto visível */
+    const R2 = rig(), s2 = {estado:'livre', vel:0, tempo:2, dt:1 / 60}, a2 = poseHadesAlvo(rig(), Object.assign({}, s2, {estado:'golpe', combo:2, k:.45}));
+    let p2 = 0; R2.ang = nomes.map(n => { const v = new Float32Array(6), a = a2[n]; if (a){ v[0] = a[0]; v[1] = a[1]; v[2] = a[2]; } return v; });   /* sai da pose do golpe para a de pé */
+    const alvo2 = poseHadesAlvo(rig(), s2), d0 = R2.ang[iB][0] - (alvo2.bracoD ? alvo2.bracoD[0] : 0);
+    for (let i = 0; i < 90; i++){ poseHades(R2, s2); const d = R2.ang[iB][0] - (alvo2.bracoD ? alvo2.bracoD[0] : 0); p2 = Math.max(p2, -d / d0); }
+    ok(p2 < .03, 'em pé não deveria sobrar balanço (' + p2.toFixed(3) + ')');
+    /* quadro lento (20 fps) e trocas bruscas de estado: números válidos e dentro dos limites */
+    const R3 = rig(); ['golpe', 'esq', 'hab', 'esp', 'livre', 'golpe'].forEach((e, j) => { for (let i = 0; i < 12; i++) poseHades(R3, {estado:e, combo:j % 3, k:i / 12, t:i / 12, tempo:i / 20, dt:.05, dano:e === 'esq' ? 1 : 0}); });
+    R3.ang.forEach((a, i) => a.forEach(x => ok(isFinite(x) && Math.abs(x) < 5, nomes[i] + ': ângulo ruim ' + x)));
+    R3.ossos.forEach(b => ok(isFinite(b.quaternion.w), b.name + ': rotação inválida'));
+  });
   test('Retratos vivos: clipe existe e decodifica, troca de herói solta o vídeo e a opção desligada não cria nenhum', async () => {
     for (const [cid, src] of Object.entries(RETRATOS_VIVOS)){
       const meta = await new Promise(res => {
