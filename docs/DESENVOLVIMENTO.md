@@ -1474,3 +1474,21 @@ qualquer taxa de quadros (``a3dTremorCam``, ``A3D_TREMOR`` em ``js/ascensao/modo
 tremor continua no congelamento do golpe e fica lento na câmera lenta do golpe final.
 Teste: a amplitude e o giro ficam dentro dos limites; de um quadro para o outro muda pouco (passo médio < 0,7 × amplitude
 média; o sorteio dava ~1,15); sem tremor, fica parado; o mesmo instante dá o mesmo tremor a 60 e a 120 fps.
+## 56. Ascensão: LOD dos monstros 3D (v0.24, pendência do §13)
+
+Longe da câmera, cada monstro 3D troca para uma forma simplificada (``m3Simplificar``, ``m3GeometriaLonge`` e ``A3D_LOD`` em
+``js/ascensao/monstros3d.js``):
+- **Como simplifica**: os vértices são agrupados numa grade de 16 células na maior medida da forma. Cada célula vira um vértice
+  na média deles; triângulos que somem ou se repetem saem.
+- **Quanto poupa**: no total, a forma de longe fica com 17% dos triângulos (a pior, a do hoplita atacando, com 36%). Cada forma
+  leva no máximo ~3 ms para gerar, uma vez por tipo, no aquecimento antes da luta.
+- **Material**: a forma de longe usa o MESMO material da de perto. A pintura projetada, a respiração, o pano, o passo e a
+  sombra continuam iguais.
+- **Quando troca**: a mais de 24 m da câmera vai para a forma de longe e volta a menos de 21 m. A folga evita que a forma
+  pisque na divisa.
+
+Na cena de teste, com 4 monstros longe, o quadro caiu de 265 mil para 246 mil triângulos. Ampliada 3×, a diferença quase não se
+vê; no tamanho real, não aparece. A distância e a grade são valores de ajuste.
+
+Teste: para todos os tipos, a forma de longe fica entre 8% e 50% dos triângulos (no total, < 45%), mantém a altura (±10%) e não
+tem normal inválida nem triângulo degenerado. Ela usa o mesmo material; longe aparece a simplificada e, perto, a cheia.

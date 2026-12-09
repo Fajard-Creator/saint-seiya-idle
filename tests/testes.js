@@ -1642,6 +1642,29 @@
       ok($('bResult').querySelector('.res-box.lose .res-poder'), 'derrota sem comparação de poder');
     } finally { $('bResult').classList.remove('on'); raiz.classList.toggle('fx-reduz', tinha); fresh(); }
   });
+  test('Ascensão v0.24 (§13): LOD dos monstros 3D — longe da câmera a forma simplificada (mesmo material), perto a forma cheia', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
+      let soma = 0, somaL = 0;
+      Object.keys(MODELOS_MONSTROS).filter(n => n !== 'tita').forEach(n => {
+        const g = m3Geometria(J, n), gL = m3GeometriaLonge(J, n), t = g.index.count / 3, tL = gL.index.count / 3; soma += t; somaL += tL;
+        ok(tL >= t * .08 && tL <= t * .5, n + ': forma de longe com ' + tL + ' de ' + t + ' triângulos');
+        const b = g.boundingBox, bL = gL.boundingBox, alt = b.max.y - b.min.y;
+        ok(Math.abs(bL.max.y - b.max.y) < alt * .1 && Math.abs(bL.min.y - b.min.y) < alt * .1, n + ': a forma de longe encolheu');
+        ok(gL.attributes.normal.array.every(Number.isFinite), n + ': normal inválida na forma de longe');
+        const I = gL.index.array; for (let i = 0; i < I.length; i += 3) if (I[i] === I[i + 1] || I[i + 1] === I[i + 2] || I[i] === I[i + 2]){ ok(false, n + ': triângulo degenerado'); break; }
+      });
+      ok(somaL < soma * .45, 'a forma de longe economiza pouco: ' + somaL + ' de ' + soma);
+      const e = a3dCriarInimigo(J, 'esqueleto', 0, J.h.z + 40); e.entra = 0;
+      ok(e.m3 && e.m3.l1 && e.m3.l1.material === e.m3.m1.material, 'sem forma de longe, ou com material próprio');
+      a3dPasso(J, 1 / 30);
+      ok(e.m3.longe && e.m3.l1.visible && !e.m3.m1.visible, 'longe: devia usar a forma simplificada');
+      e.x = 0; e.z = J.h.z + 2; a3dPasso(J, 1 / 30);
+      ok(!e.m3.longe && e.m3.m1.visible && !e.m3.l1.visible, 'perto: devia voltar à forma cheia');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 120 fps, piso 0,75)', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

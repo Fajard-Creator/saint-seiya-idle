@@ -20588,6 +20588,42 @@ function m3Geometria(J, nome){
     J.geo3d[nome] = g; }
   return J.geo3d[nome];
 }
+/* v0.24: LOD — longe da câmera o monstro troca para uma forma simplificada com o MESMO material (mesma pintura
+   projetada e os mesmos movimentos do shader). A simplificação agrupa os vértices numa grade (cada célula vira um
+   vértice na média deles; triângulos que somem ou se repetem saem): rápida, feita uma vez por tipo no aquecimento,
+   e a essa distância a diferença não aparece. Valores de ajuste visual/desempenho. */
+const A3D_LOD = {div:16, entra:24, sai:21};   /* células na maior medida da forma; metros da câmera (folga para não piscar) */
+function m3Simplificar(T, g, div){
+  const P = g.attributes.position.array, I = g.index.array, nV = P.length / 3;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const bb = g.boundingBox, mn = bb.min, inv = div / Math.max(bb.max.x - mn.x, bb.max.y - mn.y, bb.max.z - mn.z, 1e-6);
+  const cel = new Map(), novo = new Int32Array(nV), soma = [];
+  for (let v = 0; v < nV; v++){
+    const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
+    const k = (Math.floor((x - mn.x) * inv) * 512 + Math.floor((y - mn.y) * inv)) * 512 + Math.floor((z - mn.z) * inv);
+    let n = cel.get(k); if (n === undefined){ n = soma.length / 4; cel.set(k, n); soma.push(0, 0, 0, 0); }
+    soma[n * 4] += x; soma[n * 4 + 1] += y; soma[n * 4 + 2] += z; soma[n * 4 + 3]++; novo[v] = n;
+  }
+  const nN = soma.length / 4, pos = new Float32Array(nN * 3);
+  for (let n = 0; n < nN; n++){ const c = soma[n * 4 + 3]; pos[n * 3] = soma[n * 4] / c; pos[n * 3 + 1] = soma[n * 4 + 1] / c; pos[n * 3 + 2] = soma[n * 4 + 2] / c; }
+  const idx = [], vistos = new Set();
+  for (let i = 0; i < I.length; i += 3){
+    const a = novo[I[i]], b = novo[I[i + 1]], c = novo[I[i + 2]];
+    if (a === b || b === c || a === c) continue;
+    const o = [a, b, c].sort((p, q) => p - q), chave = o[0] + ',' + o[1] + ',' + o[2];
+    if (vistos.has(chave)) continue; vistos.add(chave); idx.push(a, b, c);
+  }
+  const gl = new T.BufferGeometry();
+  gl.setAttribute('position', new T.BufferAttribute(pos, 3));
+  gl.setIndex(new T.BufferAttribute(nN > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1));
+  gl.computeVertexNormals(); gl.computeBoundingBox(); gl.userData.caixa = g.userData.caixa;
+  return gl;
+}
+function m3GeometriaLonge(J, nome){
+  J.geo3dL = J.geo3dL || {};
+  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, A3D_LOD.div) : null; }
+  return J.geo3dL[nome];
+}
 function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img); if (!c){ c = caixaDaVista(img); J.cx3d.set(img, c); } return c; }
 /* material: Phong (luz por pixel, mais leve que o Standard) com a cor vinda da arte projetada de frente.
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
@@ -20637,9 +20673,13 @@ function a3dCorpo3D(J, e){
   const m1 = corpo(g1, e.t1, im1);
   const g2 = m3Geometria(J, nome + '-ataque'), im2 = J.imgs[e.b.img + '-ataque'];
   const m2 = g2 && im2 && e.t2 ? corpo(g2, e.t2, im2) : null; if (m2) m2.visible = false;
+  /* v0.24: as formas de longe dividem o material (e a sombra) com as de perto */
+  const lod = (m, n) => { const gL = m && m3GeometriaLonge(J, n); if (!gL) return null;
+    const l = new THREE.Mesh(gL, m.material); l.castShadow = true; l.position.copy(m.position); l.visible = false; grp.add(l); return l; };
+  const l1 = lod(m1, nome), l2 = m2 ? lod(m2, nome + '-ataque') : null;
   J.cena.add(grp);
   e.sp.visible = false;
-  return {grp, m1, m2, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null, pano:A3D_M3.pano[nome] || 0};
+  return {grp, m1, m2, l1, l2, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null, pano:A3D_M3.pano[nome] || 0};
 }
 /* aplica no corpo 3D o que a3dVisualInimigo calculou para o cartão (posição, inclinação, escala, opacidade e cor) */
 function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
@@ -20652,7 +20692,11 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   M.grp.rotation.set(0, M.giro, rot);
   const vx = Math.abs(M.vira) < .12 ? .12 * Math.sign(M.vira || 1) : M.vira;   /* nunca achata de todo */
   M.grp.scale.set(k * sx * vx, k * sy, k * sx);
-  const atk = !!(e.poseAtk && M.m2); M.m1.visible = !atk; if (M.m2) M.m2.visible = atk;
+  const atk = !!(e.poseAtk && M.m2);
+  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > A3D_LOD.sai : dc > A3D_LOD.entra; }
+  const L = !!M.longe;
+  M.m1.visible = !atk && !L; if (M.l1) M.l1.visible = !atk && L;
+  if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
   /* passo nas pernas: só andando no chão (a harpia voa) */
   const anda = !e.voa && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
   M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
@@ -20693,6 +20737,7 @@ function a3dAquecer3D(J){
   let mat = null;
   Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]).forEach(b => {
     const n = m3NomeDe(b.img), g = m3Geometria(J, n); m3Geometria(J, n + '-ataque');
+    m3GeometriaLonge(J, n); m3GeometriaLonge(J, n + '-ataque');   /* v0.24: as formas de longe também ficam prontas antes da luta */
     const img = J.imgs[b.img], t = img && a3dTexDe(J, img);
     if (!mat && g && t) mat = materialMonstro(THREE, t, m3Caixa(J, img), g.userData.caixa);
   });
