@@ -134,6 +134,11 @@ function a3dTemplo(J, T, s){
   /* disco de bronze no nicho, anéis de runas e o brilho */
   const disco = new T.Mesh(a3dJuntar(T, [{g:new T.CylinderGeometry(2.3, 2.3, .22, 48), m:new T.Matrix4(), cor:new T.Color(0x5e4226)}]), typeof a3dMatBronze === 'function' ? a3dMatBronze(T, J) : new T.MeshPhongMaterial({color:0x6a4826}));
   disco.rotation.x = Math.PI / 2; disco.position.set(0, y + 4.4, zN - .56); disco.castShadow = false; J.cena.add(disco);
+  /* v0.23.1: a face do disco ganha o emblema em relevo (o aro do cilindro continua visível em volta) */
+  const em = a3dTexEmblema(T), mEm = J.matBronze;
+  const emblema = new T.Mesh(new T.CircleGeometry(2.24, 72), new T.MeshPhongMaterial({map:em.mapa, bumpMap:em.relevo, bumpScale:.025, shininess:55, specular:0x6a5030,
+    envMap:mEm && mEm.envMap || null, combine:T.AddOperation, reflectivity:.12}));
+  emblema.rotation.y = Math.PI; emblema.position.set(0, y + 4.4, zN - .68); J.cena.add(emblema);
   const anel = (r0, r1) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 64), new T.MeshBasicMaterial({color:P.runas, transparent:true, opacity:.7, depthWrite:false, blending:T.AdditiveBlending, side:T.DoubleSide}));
     m.position.set(0, y + 4.4, zN - .69); J.cena.add(m); return m; };
   const runa = anel(1.85, 2.08), runa2 = anel(1.05, 1.16);
@@ -151,7 +156,13 @@ function a3dTemplo(J, T, s){
   const nP = P.poeira, pp = new Float32Array(nP * 3), pv = new Float32Array(nP);
   for (let i = 0; i < nP; i++){ pp[i * 3] = (Math.random() - .5) * 18; pp[i * 3 + 1] = y + .3 + Math.random() * 10; pp[i * 3 + 2] = z0 + 1 + Math.random() * (len - 1); pv[i] = .06 + Math.random() * .16; }
   const gP = new T.BufferGeometry(); gP.setAttribute('position', new T.BufferAttribute(pp, 3));
-  const poeira = new T.Points(gP, new T.PointsMaterial({map:a3dTexBrilho(T, [[0, 'rgba(255,255,255,1)'], [.35, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]), color:0xffd9a0, size:.11, transparent:true, opacity:.65, depthWrite:false, blending:T.AdditiveBlending}));
+  const poeira = new T.Points(gP, new T.PointsMaterial({map:a3dTexBrilho(T, [[0, 'rgba(255,255,255,1)'], [.35, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]), color:0xffc878, size:.11, transparent:true, opacity:.6, depthWrite:false, blending:T.AdditiveBlending}));
+  /* v0.23.1: grão perto da câmera virava uma bola branca enorme no celular em pé — agora some antes de 3,5 m e o
+     tamanho na tela tem teto (2% da meia altura da tela) */
+  poeira.material.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying float vPerto;\n' + sh.vertexShader.replace('#include <logdepthbuf_vertex>', 'vPerto = smoothstep(1.4, 3.5, -mvPosition.z); gl_PointSize = min(gl_PointSize, scale * .02);\n#include <logdepthbuf_vertex>');
+    sh.fragmentShader = 'varying float vPerto;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a *= vPerto;\n#include <alphatest_fragment>');
+  };
   poeira.frustumCulled = false; J.cena.add(poeira);
   /* porta selada: cortina de runas entre as colunas do pórtico (substitui o cilindro de luz desta arena) */
   if (s.barreira && s.barreira.isMesh){ J.cena.remove(s.barreira); s.barreira.geometry.dispose(); s.barreira.material.dispose(); }
@@ -160,7 +171,7 @@ function a3dTemplo(J, T, s){
   selo.position.set(0, y + 3.6, z0 + .05); J.cena.add(selo);
   s.barreira = {material:selo.material, rotation:{y:0}};   /* o roteiro e os efeitos só mexem na opacidade (e giram o cilindro) */
   J.templo = {s, t:0, fach:1, fachada:mFach, fachoMat:fMat, poeira, pv, runa, runa2, halo, selo, seloTex:tS, seloK:.55, cz:zc + 1, sombraLarga:false};
-  J.templo3d = [mPedra, mTeto, mFach, ...pisos, ...fr, mos, disco, halo, runa, runa2, fachos, selo];
+  J.templo3d = [mPedra, mTeto, mFach, ...pisos, ...fr, mos, disco, emblema, halo, runa, runa2, fachos, selo];
 }
 /* a cada quadro: fachada some/volta, fachos respiram na cor do sol, poeira sobe, runas giram e a sombra cobre o templo */
 function a3dTemploPasso(J, dt){
@@ -239,4 +250,69 @@ function a3dTexFacho(T){
     im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = Math.round(255 * h * v); }
   g.putImageData(im, 0, 0);
   const t = new T.CanvasTexture(c); return t;
+}
+/* v0.23.1: emblema em relevo para o disco de bronze do altar (antes era um disco liso que ocupava meia tela no
+   celular em pé). Desenho original:
+   - borda com letras gregas;
+   - 24 gomos abaulados, como num escudo de bronze;
+   - chama de três línguas no medalhão central (é o templo da Quimera).
+   Primeiro se desenha a ALTURA em cinza e se suaviza à mão (o filtro de canvas não existe em todo navegador).
+   Depois a luz é calculada pixel a pixel, vinda de cima e da esquerda, com pátina verde nos fundos e brilho nas quinas.
+   A altura também serve de mapa de relevo, para a luz dos braseiros. */
+let A3D_EMBLEMA = null;   /* os dois canvas ficam guardados: só a 1ª subida da sessão paga o desenho */
+function a3dTexEmblema(T){
+  if (!A3D_EMBLEMA) A3D_EMBLEMA = a3dDesenharEmblema();
+  const mapa = new T.CanvasTexture(A3D_EMBLEMA.cor); mapa.encoding = T.sRGBEncoding; mapa.anisotropy = 4;
+  return {mapa, relevo:new T.CanvasTexture(A3D_EMBLEMA.alt)};
+}
+function a3dDesenharEmblema(){
+  /* desenhado em coordenadas de 512 e rasterizado em 320 (o disco ocupa ~150 px no celular) */
+  const N = 320, R = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true}); g.scale(N / 512, N / 512);   /* leitura na CPU: sem esperar a GPU */
+  const cinza = v => { const k = Math.round(v * 255); return `rgb(${k},${k},${k})`; };
+  const disco = (r, v) => { g.beginPath(); g.arc(R, R, r, 0, Math.PI * 2); g.fillStyle = cinza(v); g.fill(); };
+  g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
+  disco(256, .62); disco(250, .9); disco(240, .55); disco(236, .38);   /* aro com chanfro e faixa das letras */
+  g.fillStyle = cinza(.86); g.font = '700 25px Cinzel, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const txt = 'ΠΥΡ · ΧΙΜΑΙΡΑ · ΚΛΕΟΣ · ΑΘΑΝΑΤΟΣ · ', nL = 44;
+  for (let i = 0; i < nL; i++){ g.save(); g.translate(R, R); g.rotate(i / nL * Math.PI * 2); g.translate(0, -216); g.fillText(txt[i % txt.length], 0, 0); g.restore(); }
+  disco(198, .92); disco(191, .42);
+  /* gomos: cada um com o perfil abaulado (escuro nas bordas, claro no meio), do anel interno até perto da borda */
+  for (let i = 0; i < 24; i++){
+    g.save(); g.translate(R, R); g.rotate(i / 24 * Math.PI * 2);
+    const r0 = 84, r1 = 186, w = Math.PI * 2 * r1 / 24 * .44;
+    const gr = g.createLinearGradient(0, -w, 0, w); gr.addColorStop(0, cinza(.36)); gr.addColorStop(.5, cinza(.88)); gr.addColorStop(1, cinza(.36));
+    g.beginPath(); g.moveTo(r0, 0); g.quadraticCurveTo(r0 + 10, -w * .55, (r0 + r1) / 2, -w * .85); g.quadraticCurveTo(r1 - 4, -w, r1, 0);
+    g.quadraticCurveTo(r1 - 4, w, (r0 + r1) / 2, w * .85); g.quadraticCurveTo(r0 + 10, w * .55, r0, 0); g.fillStyle = gr; g.fill(); g.restore();
+  }
+  disco(84, .9); disco(77, .5);
+  /* chama de três línguas, em relevo alto */
+  const chama = (dx, esc, inc) => { g.save(); g.translate(R + dx, R + 40); g.scale(esc, esc); g.rotate(inc);
+    const gr = g.createLinearGradient(-26, 0, 26, 0); gr.addColorStop(0, cinza(.6)); gr.addColorStop(.45, cinza(.97)); gr.addColorStop(1, cinza(.62));
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-30, -6, -26, -40, -8, -62); g.bezierCurveTo(-12, -40, 4, -36, 2, -96);
+    g.bezierCurveTo(26, -66, 30, -30, 22, -14); g.bezierCurveTo(18, -4, 10, 0, 0, 0); g.fillStyle = gr; g.fill(); g.restore(); };
+  chama(-22, .62, -.38); chama(22, .62, .38); chama(0, .86, 0);
+  /* suaviza a altura (dois borrões de caixa separáveis): vira chanfro */
+  const im = g.getImageData(0, 0, N, N), h = new Float32Array(N * N), tmp = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) h[i] = im.data[i * 4] / 255;
+  for (let p = 0; p < 2; p++){
+    for (let y = 0; y < N; y++) for (let x = 1; x < N - 1; x++){ const i = y * N + x; tmp[i] = (h[i - 1] + h[i] + h[i + 1]) / 3; }
+    for (let y = 1; y < N - 1; y++) for (let x = 0; x < N; x++){ const i = y * N + x; h[i] = (tmp[i - N] + tmp[i] + tmp[i + N]) / 3; }
+  }
+  /* luz: normal pelo gradiente da altura; luz de cima/esquerda; pátina nos fundos; martelado de leve */
+  const L = [-.42, -.62, .66], lL = Math.hypot(...L); L.forEach((v, i) => { L[i] = v / lL; });
+  const cor = g.createImageData(N, N), alt = g.createImageData(N, N), F = 7 * N / 512, M = N / 2;   /* mesma inclinação do desenho em 512 */
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++){
+    const i = y * N + x, o = i * 4, dx = (x - M) / M, dy = (y - M) / M;
+    if (dx * dx + dy * dy > 1.02){ cor.data[o + 3] = 0; alt.data[o + 3] = 255; continue; }
+    const gx = (h[i + 1] - h[i - 1]) * F, gy = (h[i + N] - h[i - N]) * F, nl = Math.sqrt(gx * gx + gy * gy + 1);
+    const d = Math.max(0, (-gx * L[0] - gy * L[1] + L[2]) / nl), mart = (((x * 73856093) ^ (y * 19349663)) >>> 0) % 1024 / 1024 * .08 - .04;
+    const pat = Math.min(.75, Math.max(0, (.56 - h[i]) * 2.4)) * (.85 + .3 * Math.sin(x * .07 + Math.sin(y * .05) * 2));
+    const lu = .3 + .95 * d + mart, br = Math.pow(d, 14) * .7 * (1 - pat);
+    const base = [176 + (58 - 176) * pat, 116 + (100 - 116) * pat, 60 + (84 - 60) * pat];
+    cor.data[o] = Math.min(255, base[0] * lu + 255 * br); cor.data[o + 1] = Math.min(255, base[1] * lu + 226 * br); cor.data[o + 2] = Math.min(255, base[2] * lu + 170 * br); cor.data[o + 3] = 255;
+    const k = Math.round(h[i] * 255); alt.data[o] = alt.data[o + 1] = alt.data[o + 2] = k; alt.data[o + 3] = 255;
+  }
+  g.putImageData(cor, 0, 0);
+  const c2 = document.createElement('canvas'); c2.width = c2.height = N; c2.getContext('2d').putImageData(alt, 0, 0);
+  return {cor:c, alt:c2};
 }

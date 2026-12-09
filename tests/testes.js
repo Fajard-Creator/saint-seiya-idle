@@ -1453,6 +1453,8 @@
       const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
       const s = J.seg.find(x => x.onda && x.onda.chefe), M = J.templo; ok(M && M.s === s, 'sem templo no trecho do chefe');
       ok(J.templo3d.length >= 10 && J.templo3d.every(o => o.parent === J.cena), 'peças do templo fora da cena');
+      const emb = J.templo3d.find(o => o.material && o.material.bumpMap); ok(emb && emb.material.map && emb.material.map.image.width >= 256, 'disco sem o emblema em relevo');   /* v0.23.1 */
+      ok(typeof M.poeira.material.onBeforeCompile === 'function', 'poeira sem o limite perto da câmera');
       /* o templo envolve o piso de luta: colunas e paredes fora dele (ninguém esbarra) e teto acima da câmera */
       const bx = new THREE.Box3().setFromObject(J.templo3d[0]);
       ok(bx.min.x < -A3D_TEMPLO.parede && bx.max.x > A3D_TEMPLO.parede && bx.max.y > s.y + A3D_TEMPLO.alt - .1, 'templo menor que o esperado');

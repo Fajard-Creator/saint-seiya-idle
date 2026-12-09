@@ -361,8 +361,9 @@ const A3D_VFX_OCIOSO = {espera:2500, intervalo:250};
 function a3dVfxOcioso(){
   if (typeof vfxSrc !== 'function') return;
   const fila = A3D_VFX.slice(), ocioso = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout:3000}) : setTimeout(f, 60);
-  const passo = () => { if (!fila.length) return; const [k, c] = fila.shift(); try { vfxSrc(k, c); } catch (e){}
-    if (fila.length) setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.intervalo); };
+  const passo = () => { if (!fila.length){ try { if (typeof a3dDesenharEmblema === 'function' && !A3D_EMBLEMA) A3D_EMBLEMA = a3dDesenharEmblema(); } catch (e){} return; }   /* v0.23.1: e o emblema do templo */
+    const [k, c] = fila.shift(); try { vfxSrc(k, c); } catch (e){}
+    setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.intervalo); };
   setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.espera);
 }
 if (document.readyState === 'complete') a3dVfxOcioso(); else addEventListener('load', a3dVfxOcioso, {once:true});

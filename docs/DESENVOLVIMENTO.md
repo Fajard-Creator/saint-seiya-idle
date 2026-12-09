@@ -1274,3 +1274,25 @@ Antes, o fim da cena era só a grade de cartas sobre um fundo preto, com metade 
   - ao sair do modo, volta a 1.
   - Os valores são de ambiência, não de jogo.
 - **Teste:** "Ascensão 3D v0.23" passou a conferir o fator dentro do templo, na escadaria e ao sair.
+
+## 41. v0.23.1 — Emblema em relevo no disco do altar e poeira sem "bolas brancas"
+
+- **Emblema:** no celular em pé, o disco de bronze do altar ocupa meia tela e era liso. Agora a face tem um emblema original em relevo:
+  - aro chanfrado com letras gregas (ΠΥΡ · ΧΙΜΑΙΡΑ · ΚΛΕΟΣ · ΑΘΑΝΑΤΟΣ);
+  - 24 gomos abaulados, como num escudo;
+  - chama de três línguas no medalhão (templo da Quimera).
+- **Como é feito** (`a3dDesenharEmblema`):
+  - a altura é desenhada em cinza e suavizada à mão;
+  - a luz é calculada por pixel, de cima e da esquerda;
+  - os fundos ganham pátina verde, as quinas brilho e a superfície um martelado leve;
+  - a altura também vira mapa de relevo, para a luz dos braseiros;
+  - os anéis de runas continuam acesos por cima.
+- **Custo:**
+  - o desenho é feito em 320 px com leitura na CPU (`willReadFrequently`): 22–49 ms no PC;
+  - fica guardado (`A3D_EMBLEMA`) e é preparado no tempo ocioso, junto com os efeitos tingidos;
+  - abrir o templo não paga nada.
+- **Poeira dourada:** perto da câmera, um grão virava uma bola branca enorme no celular em pé. Agora:
+  - o grão some antes de 3,5 m da câmera;
+  - o tamanho na tela tem teto (2% da meia altura);
+  - a cor é mais dourada.
+- **Teste:** "Ascensão 3D v0.23" confere o emblema com mapa de relevo e o limite da poeira.
