@@ -53,13 +53,13 @@
 .or-placa .or-up{color:#1c1303;margin-top:0;font-size:11px}
 .or-up::before{content:'▲ ';vertical-align:1px}
 /* botões de invocar: respiram e um brilho atravessa (fica dentro do botão: não mexe na área de toque) */
-.or-bts .btn.gold:not([disabled]){position:relative;animation:orBtPulso 2.8s ease-in-out infinite}
-.or-bts .btn.gold:not([disabled])::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+.or-selo.vivo:not([disabled]){animation:orBtPulso 2.8s ease-in-out infinite}
+.or-selo.vivo:not([disabled])::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(100deg,#fff0 35%,#fffc 48%,#fff0 60%) no-repeat;background-size:250% 100%;background-position:180% 0;animation:orBtBrilho 3.6s ease-in-out infinite;mix-blend-mode:overlay}
 @keyframes orBtPulso{50%{box-shadow:0 0 0 1px #0006,0 0 22px color-mix(in srgb,var(--tc,#e6b84f) 70%,#0000)}}
 @keyframes orBtBrilho{0%,50%{background-position:180% 0}85%,100%{background-position:-80% 0}}
-.fx-reduz .or-raios i,.fx-reduz .ofx-runas g,.fx-reduz .or-nevoa,.fx-reduz .or-moldura,.fx-reduz .or-up,.fx-reduz .or-bts .btn.gold,.fx-reduz .or-bts .btn.gold::after{animation:none}
-@media (prefers-reduced-motion:reduce){.or-raios i,.ofx-runas g,.or-nevoa,.or-moldura,.or-up,.or-bts .btn.gold,.or-bts .btn.gold::after{animation:none}}
+.fx-reduz .or-raios i,.fx-reduz .ofx-runas g,.fx-reduz .or-nevoa,.fx-reduz .or-moldura,.fx-reduz .or-up,.fx-reduz .or-selo,.fx-reduz .or-selo::after,.fx-reduz .or-sl-olho{animation:none}
+@media (prefers-reduced-motion:reduce){.or-raios i,.ofx-runas g,.or-nevoa,.or-moldura,.or-up,.or-selo,.or-selo::after,.or-sl-olho{animation:none}}
 
 /* ---------- cena da invocação ---------- */
 .inv-cena{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff7e0;background:#03040a;
@@ -249,3 +249,38 @@
 @keyframes invVersoBrilho{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
 .fx-reduz .inv-c-verso::after{animation:none}
 @media (prefers-reduced-motion:reduce){.inv-c-verso::after{animation:none}}
+
+/* v0.23.1: selos de invocar (×1 e ×10). O que vale a pena tocar agora fica dourado e respira ("vivo"): o ×1 grátis
+   ou o ×10 quando há bilhetes. Sem bilhetes, o selo diz quantos faltam e abre a compra (com confirmação). */
+.or-selos{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:12px 0 2px}
+.or-selo{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-height:66px;padding:9px 10px 10px;border-radius:14px;cursor:pointer;font:inherit;color:#f7e9c6;
+  border:1px solid color-mix(in srgb,var(--tc,#e6b84f) 50%,#6b4d1c);
+  background:radial-gradient(120% 95% at 50% 0%,color-mix(in srgb,var(--tc,#e6b84f) 26%,#0000),#0000 70%),linear-gradient(#2b2317,#110c07);
+  box-shadow:inset 0 0 0 1px #0009,inset 0 1px 0 #ffffff1f,0 4px 14px #000b;transition:transform .12s,filter .12s}
+.or-selo::before{content:'';position:absolute;inset:4px;border-radius:10px;border:1px solid #f3d38a30;pointer-events:none;z-index:-1}
+.or-selo:active:not([disabled]){transform:scale(.97)}
+.or-selo[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.or-sl-t{font-family:var(--serif);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.1;white-space:nowrap}
+.or-sl-t b{font-size:19px;letter-spacing:.02em;margin-left:2px}
+.or-sl-c{font-size:12px;font-weight:800;line-height:1.3;padding:2px 10px;border-radius:999px;background:#000a;border:1px solid #f3d38a40;color:#ffe2a0;white-space:nowrap}
+.or-sl-c s{opacity:.55;font-weight:600;margin-right:1px}
+.or-sl-c small{font-size:11px;font-weight:700;color:#9be7b2;margin-left:3px}
+.or-sl-c.falta{color:#ffb7a2;border-color:#ff8a6a66}
+.or-sl-g{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1.2;color:#f3cf7e;text-shadow:0 1px 2px #000c}
+.or-sl-olho{position:absolute;left:-14px;top:50%;width:62px;translate:0 -50%;opacity:.22;z-index:-1;animation:orOlho 14s linear infinite;pointer-events:none}
+.or-sl-olho .inv-selo{width:100%;filter:none}
+@keyframes orOlho{to{rotate:360deg}}
+.or-selo.vivo{color:#2a1804;border-color:#fff0bf;text-shadow:0 1px 0 #fff7;
+  background:radial-gradient(90% 70% at 50% 0%,#fff6d0cc,#0000 70%),linear-gradient(180deg,#ffe39a 0%,#e0ad4c 48%,#9c6a1c 100%)}
+.or-selo.vivo .or-sl-c{background:#2a1804d9;border-color:#2a180466}
+.or-selo.vivo .or-sl-g{color:#5a3608;text-shadow:0 1px 0 #fff6}
+.or-selo.vivo .or-sl-olho{opacity:.28;color:#5a3608}
+.or-selo.vivo::before{border-color:#5a360855}
+.or-det.carta .or-selo.vivo{color:#fff;text-shadow:0 1px 2px #0009;border-color:#e2d8ff;
+  background:radial-gradient(90% 70% at 50% 0%,#efe8ffcc,#0000 70%),linear-gradient(180deg,#c6b2ff 0%,#8f6dff 48%,#4b2c9e 100%)}
+.or-det.carta .or-selo.vivo .or-sl-g,.or-det.carta .or-selo.vivo .or-sl-olho{color:#fff}
+.or-compra{display:flex;justify-content:flex-end;margin:0 0 4px}
+.or-comprar{min-height:40px;padding:8px 4px;background:none;border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:#d8c69a;
+  text-decoration:underline dotted #d8c69a88;text-underline-offset:3px}
+.or-comprar small{font-size:11px;opacity:.85;margin-left:3px}

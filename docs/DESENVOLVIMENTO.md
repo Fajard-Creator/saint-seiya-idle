@@ -1341,3 +1341,15 @@ O objetivo no topo passa a "Templo purificado" (ou "A subida parou aqui" na derr
 - O resultado espera 3,3 s (antes 2,4 s) quando há templo, para dar tempo de ver.
 
 Código: `a3dTemploPurifica` em `js/ascensao/templo3d.js`, disparado por `a3dTemploPurificar` (explosão do chefe ou `a3dFim`). Teste: dentro de "Ascensão 3D v0.23". Valores provisórios.
+
+## 44. Selos de invocar no Oráculo (v0.23.1)
+
+Os três botões soltos (×1, ×10 e +10 bilhetes) viraram **dois selos grandes** lado a lado, e a compra virou ação secundária:
+
+- **Invocar ×1** e **Invocar ×10** (o ×10 é mais largo, com o olho do Oráculo girando ao fundo e a garantia "Épico+ garantido" / "Raro+ garantido" no topo).
+- O custo fica num selo próprio: "Grátis hoje", "1 🎟" ou, no desconto do dia, **10 riscado → 9 · 1ª do dia**.
+- O selo que vale a pena tocar agora fica **dourado e respira** (``vivo``): o ×1 quando é grátis; senão o ×10 quando há bilhetes. No banner de cartas, roxo.
+- **Sem bilhetes suficientes** o selo não fica morto: mostra "Faltam N 🎟" e abre a confirmação de compra (preço, diamantes antes → depois) com **Comprar e invocar**. Nada é gasto sem confirmar.
+- **Comprar +10** (texto discreto à direita) também pede confirmação; antes comprava direto ao tocar.
+
+Código: ``htmlSelosInvocar``, ``confirmarBilhetes``, ``comprarEInvocar`` em ``js/ui/gacha.js``; estilo no fim de ``css/99n-oraculo-epico.css``. Teste: "Oráculo v0.23.1: selos de invocar".

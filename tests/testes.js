@@ -166,6 +166,24 @@
       orvFechar(); cinematicaInvocacao(res.slice(9), b); orvCena.el.querySelector('.inv-pular').click(); ok(!orvCena.el.querySelector('.inv-topo').classList.contains('on'), 'destaque na invocação simples');
     } finally { summoning = false; orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); bannerSel = salvo; }
   }));
+  test('Oráculo v0.23.1: selos de invocar ×1/×10, quantos bilhetes faltam e "Comprar e invocar" só com confirmação', () => noDia(1, () => {
+    fresh9(); const salvo = bannerSel, b = bannerPorId('perm-geral');
+    try {
+      openScreen('gacha'); oraculoAba = 'invocar'; bannerSel = 'perm-geral'; render_gacha();
+      const s1 = () => document.querySelector('.or-selo.um'), s10 = () => document.querySelector('.or-selo.dez');
+      ok(s1() && s10(), 'sem os selos'); ok(s10().textContent.includes(RAR[pityCfg(b).multiplaMinimo].n + '+ garantido'), 'sem a garantia no ×10');
+      ok(s1().getBoundingClientRect().height >= 40 && s10().getBoundingClientRect().height >= 40, 'selo menor que a área de toque');
+      /* sem bilhetes suficientes: o ×10 diz quantos faltam e abre a compra (nada é gasto sem confirmar) */
+      const c10 = custoInvocacao(b, 10).bilhetes; S.inv.bilhetePers = 2; S.gems = 1e6; render_gacha();
+      ok(s10().querySelector('.or-sl-c.falta').textContent.includes(String(c10 - 2)), 'não diz quantos faltam'); ok(!s10().disabled, 'selo morto sem bilhetes');
+      const g0 = S.gems, h0 = S.historicoInv.length; s10().click(); eq(S.gems, g0, 'comprou sem confirmar');
+      const conf = [...$('mbox').querySelectorAll('button')].find(x => x.textContent.includes('Comprar e invocar')); ok(conf && $('modal').classList.contains('on'), 'sem a confirmação');
+      conf.click(); eq(S.gems, g0 - ECO.invocacao.bilheteEmDiamantes.personagem * (c10 - 2), 'preço'); eq(S.historicoInv.length, h0 + 10, 'não invocou'); eq(S.inv.bilhetePers, 0, 'bilhetes');
+      /* a compra avulsa de +10 também confirma; sem diamantes, o botão de confirmar fica desativado */
+      summoning = false; orvFechar(); render_gacha(); S.gems = 10; document.querySelector('.or-comprar').click(); eq(S.gems, 10, 'comprou +10 sem confirmar');
+      ok([...$('mbox').querySelectorAll('button.gold')].every(x => x.disabled), 'confirmar ativo sem diamantes');
+    } finally { summoning = false; orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); closeModal(); closeScreens(); bannerSel = salvo; }
+  }));
   test('Oráculo épico v0.22: banner com partículas, runas e faixa; o presságio sobe só até a maior raridade; sons da cena gravados', async () => {
     await SOM.efeitos.carregar(['heroi:hades']);
     ORV_SONS.forEach(k => ok(typeof SONS_GRAV === 'object' && SONS_GRAV[k] && SONS_GRAV[k].length >= 2, 'falta o som ' + k));

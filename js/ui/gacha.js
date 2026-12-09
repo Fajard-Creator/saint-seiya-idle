@@ -98,10 +98,7 @@ function htmlInvocar(){
     <div class="or-topo"><h3 class="serif">${b.n}</h3><span class="or-prox${pp >= .8 ? ' quase' : ''}" style="--pp:${pp.toFixed(3)}">${prox}</span></div>
     ${palcoBanner(b)}
     ${pend ? `<div class="note or-pend">🔒 <b>Em breve.</b> Este banner abre quando o catálogo puder cumprir as garantias: ${pend}.</div>` : ''}
-    <div class="row or-bts">
-      <button class="btn gold" onclick="summon(1)" ${c1.bilhetes > tk || trava ? 'disabled' : ''}>${c1.gratis ? 'Grátis ×1' : `×1 · ${c1.bilhetes} ${tkIco}`}</button>
-      <button class="btn gold" onclick="summon(10)" ${c10.bilhetes > tk || trava ? 'disabled' : ''}>×10 · ${c10.bilhetes} ${tkIco}${c10.desconto ? ' <small>(1ª do dia)</small>' : ''}</button>
-      <button class="btn" onclick="comprarBilhetesUI('${b.tipo === 'carta' ? 'carta' : 'personagem'}', 10)">+10 ${tkIco} · ${fmt(ECO.invocacao.bilheteEmDiamantes[b.tipo === 'carta' ? 'carta' : 'personagem'] * 10)} 💎</button></div>
+    ${htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava)}
     <div class="or-chances" title="Chances por resultado (provisórias)">${rs.filter(x => x.w).map(x => `<span style="--rc:${RAR[x.r].hex}">${RAR[x.r].n} <b>${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</b></span>`).join('')}</div>
     <div class="results" id="gres"></div>
     <details class="or-info"><summary>Detalhes, taxas e garantias</summary>
@@ -141,7 +138,33 @@ function htmlRevelacao(res){
         <div class="portrait">${carta ? cartaSVG(x.id) : heroSVG(C(x.id))}</div><div class="nm">${nm}</div><div class="meta">${rbadge(x.r)}</div>
         <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
 }
-function comprarBilhetesUI(tipo, q){ const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} bilhetes` : r.msg); renderHud(); render_gacha(); }
+function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} bilhetes` : r.msg); renderHud(); render_gacha(); return r.ok; }
+/* v0.23.1: os botões de invocar viram dois selos grandes (×1 e ×10). O custo fica num selo próprio, a múltipla mostra a
+   garantia e o desconto do dia, e quem não tem bilhetes suficientes vê quantos faltam e pode comprá-los (com confirmação)
+   em vez de tocar num botão morto. A compra avulsa de +10 fica como ação secundária, também com confirmação. */
+function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
+  const tipo = b.tipo === 'carta' ? 'carta' : 'personagem', f1 = Math.max(0, c1.bilhetes - tk), f10 = Math.max(0, c10.bilhetes - tk);
+  const acao = (n, f) => f ? `confirmarBilhetes('${tipo}', ${f}, ${n})` : `summon(${n})`;
+  const custo = (c, f, cheio) => f ? `<span class="or-sl-c falta">Faltam ${f} ${tkIco}</span>`
+    : c.gratis ? '<span class="or-sl-c">Grátis hoje</span>'
+    : `<span class="or-sl-c">${c.desconto ? `<s>${cheio}</s> ` : ''}${c.bilhetes} ${tkIco}${c.desconto ? ' <small>1ª do dia</small>' : ''}</span>`;
+  const olho = typeof ORV_SELO === 'string' ? `<span class="or-sl-olho">${ORV_SELO}</span>` : '';
+  const destaque = c1.gratis ? 'um' : f10 ? '' : 'dez';
+  return `<div class="or-bts or-selos">
+      <button class="or-selo um${c1.gratis ? ' gratis' : ''}${destaque === 'um' ? ' vivo' : ''}${f1 ? ' sem' : ''}" onclick="${acao(1, f1)}" ${trava}><span class="or-sl-t">Invocar <b>×1</b></span>${custo(c1, f1)}</button>
+      <button class="or-selo dez${destaque === 'dez' ? ' vivo' : ''}${f10 ? ' sem' : ''}" onclick="${acao(10, f10)}" ${trava}>${olho}<span class="or-sl-g">${RAR[P.multiplaMinimo].n}+ garantido</span><span class="or-sl-t">Invocar <b>×10</b></span>${custo(c10, f10, ECO.invocacao.custoMultipla)}</button>
+    </div>
+    <div class="or-compra"><button class="or-comprar" onclick="confirmarBilhetes('${tipo}', 10)">Comprar +10 ${tkIco} <small>${fmt(ECO.invocacao.bilheteEmDiamantes[tipo] * 10)} 💎</small></button></div>`;
+}
+/* compra de bilhetes com confirmação (preço e saldo antes e depois); com n, invoca logo em seguida */
+function confirmarBilhetes(tipo, q, n){
+  const preco = ECO.invocacao.bilheteEmDiamantes[tipo] * q, ok = S.gems >= preco, ico = tipo === 'carta' ? '🃏' : '🎟';
+  modal(`<h3>${n ? `Faltam ${q} ${ico}` : 'Comprar bilhetes'}</h3>
+    <p>${n ? `Para <b>Invocar ×${n}</b> faltam ${q} bilhete(s). ` : ''}Trocar <b>${fmt(preco)} 💎</b> por <b>${q} ${ico}</b>?</p>
+    <p class="note">Diamantes: 💎 ${fmt(S.gems)} → <b>💎 ${fmt(Math.max(0, S.gems - preco))}</b>.${ok ? '' : ` Faltam 💎 ${fmt(preco - S.gems)}.`}</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" ${ok ? '' : 'disabled'} onclick="${n ? `comprarEInvocar('${tipo}', ${q}, ${n})` : `comprarBilhetesUI('${tipo}', ${q})`}">${n ? 'Comprar e invocar' : 'Confirmar'}</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function comprarEInvocar(tipo, q, n){ if (comprarBilhetesUI(tipo, q)) summon(n); }
 /* v0.15 (§14): toda compra com pontos pede confirmação, mostrando o preço e o saldo antes e depois */
 function confirmarLoja(tipo, a, b, c){
   S.pontos = S.pontos || {personagem:0, carta:0};

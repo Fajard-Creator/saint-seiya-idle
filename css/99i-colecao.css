@@ -185,7 +185,6 @@
 .or-palco.pers:not(.saz) .or-placa b,.or-palco.carta .or-placa b{font-size:clamp(17px,3.4vw,24px)}
 /* identidade das cartas: outra paleta e outros botões */
 .or-palco.carta{border-radius:16px 16px 40px 40px}
-.or-det.carta .or-bts .btn.gold{background:linear-gradient(#8f6dff,#4b2c9e);border-color:#c4b2ff;color:#fff;text-shadow:0 1px 2px #0008}
 .or-det.carta .or-topo h3{color:#d9ccff}
 .or-det.pers .or-topo h3{color:color-mix(in srgb,var(--tc) 55%,#fff3d6)}
 /* lista de banners com o cenário e a miniatura */
