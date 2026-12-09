@@ -250,6 +250,29 @@
       const a0 = JSON.parse(antes); eq(Object.keys(S).filter(k => k !== 'relogio' && JSON.stringify(S[k]) !== JSON.stringify(a0[k])).join(','), '', 'a cena mudou estas partes do estado do jogo');   /* o relógio anda sozinho com a espera */
     } finally { Object.assign(ORV.cena, salvoT); orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); bannerSel = salvoB; closeScreens(); }
   });
+  test('Oráculo v0.24: na entrada especial o herói aparece vivo, golpeia com clarão e fecha na vitória (sem motor: arte parada)', async () => {
+    const salvoV = {...ORV_CORTE_VIVO}, salvoB = bannerSel, salvoR = S.settings.fxReduz;
+    const espera = ms => new Promise(r => setTimeout(r, ms)), x = {id:'hades', r:'lendario', entrega:'copia'};
+    const abrir = () => { ok(cinematicaInvocacao([x], bannerPorId(bannerSel)) === true, 'cena não abriu');
+      orvCena.timers.forEach(clearTimeout); orvCena.timers = []; orvCorte(x); return orvCena.el.querySelector('.inv-corte'); };
+    try {
+      closeScreens(); openScreen('gacha'); oraculoAba = 'invocar'; bannerSel = bannersAtivos()[0].id; render_gacha();
+      ORV_CORTE_VIVO.golpe = 60; ORV_CORTE_VIVO.vitoria = 160;
+      let el = abrir(); ok(el.classList.contains('on'), 'a entrada não ligou');
+      if (orvPodeVivo(C('hades'))){
+        const caixa = el.querySelector('.inv-corte-arte.viva'), cv = caixa && caixa.querySelector('canvas');
+        ok(cv && cv._sp, 'o herói vivo não montou'); ok(!el.querySelector('img.inv-corte-arte:not(.eco)'), 'arte parada junto com o herói vivo');
+        const cx = sprite2dCaixa(SPRITES_2D.hades), r = caixa.getBoundingClientRect();
+        ok(Math.abs(r.width / r.height - (cx[2] - cx[0]) / (cx[3] - cx[1])) < .03, 'caixa do herói fora de proporção (o motor escala pela largura): ' + (r.width / r.height).toFixed(3));
+        eq(cv._sp.pose, 'preparo', 'não entrou em guarda');
+        await espera(110); eq(cv._sp.pose, 'habilidade', 'não soltou o golpe'); ok(orvCena.el.classList.contains('treme'), 'o golpe não tremeu a cena');
+        await espera(130); ok(cv._sp.estado.vitoria, 'não fechou na vitória');
+      } else ok(el.querySelector('img.inv-corte-arte:not(.eco)'), 'sem motor: faltou a arte parada');
+      orvFechar();
+      S.settings.fxReduz = true; el = abrir();
+      ok(!el.querySelector('.inv-corte-arte.viva') && el.querySelector('img.inv-corte-arte:not(.eco)'), 'efeitos reduzidos: devia ficar a arte parada');
+    } finally { Object.assign(ORV_CORTE_VIVO, salvoV); S.settings.fxReduz = salvoR; orvFechar(); document.querySelectorAll('.inv-cena').forEach(e => e.remove()); bannerSel = salvoB; closeScreens(); }
+  });
   test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
     const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
   test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);
@@ -1757,6 +1780,18 @@
     const R3 = rig(); ['golpe', 'esq', 'hab', 'esp', 'livre', 'golpe'].forEach((e, j) => { for (let i = 0; i < 12; i++) poseHades(R3, {estado:e, combo:j % 3, k:i / 12, t:i / 12, tempo:i / 20, dt:.05, dano:e === 'esq' ? 1 : 0}); });
     R3.ang.forEach((a, i) => a.forEach(x => ok(isFinite(x) && Math.abs(x) < 5, nomes[i] + ': ângulo ruim ' + x)));
     R3.ossos.forEach(b => ok(isFinite(b.quaternion.w), b.name + ': rotação inválida'));
+  });
+  test('Ascensão v0.24: tremor da câmera contínuo, com giro leve e igual em qualquer taxa de quadros (sem chiado a 120 fps)', () => {
+    const J = {}; let ant = a3dTremorCam(J, 0, .6), soma = 0, soma2 = 0, giro = 0, maxAmp = 0; const n = 480;
+    for (let i = 0; i < n; i++){ const p = a3dTremorCam(J, 1 / 120, .6); soma += Math.hypot(p.x - ant.x, p.y - ant.y); soma2 += p.x * p.x + p.y * p.y;
+      maxAmp = Math.max(maxAmp, Math.abs(p.x), Math.abs(p.y)); giro = Math.max(giro, Math.abs(p.giro)); ant = p; }
+    const rms = Math.sqrt(soma2 / n), passo = soma / n;
+    ok(maxAmp > .15 && maxAmp <= .6 * A3D_TREMOR.amp + 1e-9, 'amplitude fora do esperado: ' + maxAmp.toFixed(3));
+    ok(passo / rms < .7, 'muda demais de um quadro para o outro (chiado): ' + (passo / rms).toFixed(2));   /* o sorteio antigo dava ~1,15 */
+    ok(giro > .005 && giro <= .6 * A3D_TREMOR.giro + 1e-9, 'giro da câmera fora: ' + giro.toFixed(4));
+    eq(JSON.stringify(a3dTremorCam({}, 1 / 60, 0)), JSON.stringify({x:0, y:0, giro:0}), 'sem tremor a câmera devia ficar parada');
+    const A = {}, B = {}; for (let i = 0; i < 12; i++) a3dTremorCam(A, 1 / 120, .5); for (let i = 0; i < 6; i++) a3dTremorCam(B, 1 / 60, .5);
+    const a = a3dTremorCam(A, 0, .5), b = a3dTremorCam(B, 0, .5); ok(Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.giro - b.giro) < 1e-9, 'o tremor depende da taxa de quadros');
   });
   test('Ascensão v0.24: monstros balançam numa mola (o tranco do golpe passa do ponto e volta) sem explodir com quadro lento', () => {
     const e = {}; a3dMolaMob(e, 1 / 60, 0, 1, 1);

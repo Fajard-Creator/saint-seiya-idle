@@ -142,6 +142,9 @@
   animation:invArte 2.6s cubic-bezier(.15,.9,.25,1) both}
 .inv-corte-arte.eco{filter:blur(3px) brightness(1.8) drop-shadow(0 0 20px var(--rc));mix-blend-mode:screen;animation:invArteEco .9s cubic-bezier(.2,.8,.2,1) both}
 .inv-corte-arte.svg svg{height:100%;width:auto}
+/* v0.24: herói vivo na entrada; a largura sai da proporção da caixa do sprite (o motor escala pela largura) */
+.inv-corte-arte.viva{width:auto;max-width:none;bottom:-4%}
+.inv-corte-arte.viva canvas{display:block;width:100%;height:100%}
 @keyframes invArte{0%{transform:translateX(40%) scale(1.15);opacity:0}18%{opacity:1}100%{transform:translateX(0) scale(1)}}
 @keyframes invArteEco{0%{transform:translateX(70%) scale(1.2);opacity:0}25%{opacity:.55}100%{transform:translateX(-6%) scale(1.03);opacity:0}}
 .inv-corte-txt{position:absolute;left:6%;top:38%;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 6px #000;z-index:1}
@@ -162,6 +165,7 @@
   .inv-cartas{grid-template-columns:repeat(5,clamp(54px,17vw,96px))}
   .inv-chao{width:118vw}
   .inv-corte-arte{right:-8%;height:78%;bottom:0;max-width:100%}
+  .inv-corte-arte.viva{right:auto;left:50%;translate:-50% 0;height:72%;max-width:none;bottom:-3%}
   .inv-corte-txt{left:6%;top:14%}
   .or-chao{width:94%;top:92%}
 }

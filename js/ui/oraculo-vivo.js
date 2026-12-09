@@ -88,17 +88,49 @@ function orvCarta(x, i){
   </div></div>`;
 }
 const orvSom = (k, o) => typeof SOM === 'object' && SOM.efeito ? SOM.efeito(k, o) : (o && o.reserva && som(o.reserva, {intervalo:0}), false);
-/* entrada especial de um Lendário/Mítico: a arte pintada entra grande (com rastro), o nome bate na tela,
+/* v0.24: na entrada especial o herói aparece VIVO (o mesmo motor de malha das batalhas): entra em guarda, solta o
+   golpe com clarão, anel de luz e tremor, e fecha na pose de vitória. Sem o motor, ou com efeitos reduzidos, fica a
+   arte pintada parada de antes. ms provisórios, medidos a partir da entrada. */
+const ORV_CORTE_VIVO = {golpe:360, vitoria:1500, clarao:.9, luz:.9, banho:.22};
+const orvPodeVivo = c => !!(c && SPRITES_2D[c.art] && orvAnimar() && typeof SP2D === 'object' && SP2D.usaGL() && sprite2dDisponivel(c.art));
+function orvCorteVivo(el, x, cor){
+  const cv = el.querySelector('.inv-corte-arte.viva canvas'); if (!cv || !orvCena) return null;
+  const sp = SP2D.montar(cv, C(x.id).art, {luz:{cor:orvRgb(cor), forca:ORV_CORTE_VIVO.luz, dir:[-.35, -1], amb:[1.02, 1.01, 1], banho:ORV_CORTE_VIVO.banho}});
+  if (!sp) return null;
+  cv._sp = sp; sp.acao('preparo');
+  const C0 = orvCena, T = (ms, f) => C0.timers.push(setTimeout(() => { if (orvCena === C0 && cv.isConnected) f(); }, ms));
+  T(ORV_CORTE_VIVO.golpe, () => {
+    sp.acao('habilidade'); sp.clarao(ORV_CORTE_VIVO.clarao);
+    C0.el.classList.remove('treme'); void C0.el.offsetWidth; C0.el.classList.add('treme');
+    const M = C0.M; if (M && M.medir()){
+      const r = cv.getBoundingClientRect(), b0 = C0.el.getBoundingClientRect(), x0 = r.left - b0.left + r.width / 2, y0 = r.top - b0.top + r.height * .45;
+      ofxAnel(M, x0, y0, cor, Math.max(M.w, M.h) * .5, {lw:6, vida:.9}); ofxFaiscas(M, x0, y0, cor, ofxCel() ? 30 : 56, {vel:620, g:240});
+    }
+    if (typeof SOM === 'object' && SOM.ataque){ SOM.ataque('heroi:' + x.id, 'especial', {intervalo:0}); if (SOM.falar) setTimeout(() => SOM.falar(x.id), 380); }
+    else som('especial', {intervalo:0});
+  });
+  T(ORV_CORTE_VIVO.vitoria, () => sp.acao('vitoria'));
+  return sp;
+}
+/* entrada especial de um Lendário/Mítico: o herói entra grande (com rastro), o nome bate na tela,
    linhas de velocidade cruzam e soam o especial gravado do herói e a voz */
 function orvCorte(x){
   const el = orvCena && orvCena.el.querySelector('.inv-corte'); if (!el) return;
-  const c = C(x.id), bio = typeof bioDe === 'function' && bioDe(x.id), arte = orvArte(x.id);
+  const c = C(x.id), bio = typeof bioDe === 'function' && bioDe(x.id), arte = orvArte(x.id), cor = x.r === 'mitico' ? '#ffd36a' : RAR[x.r].hex;
   el.style.setProperty('--rc', RAR[x.r].hex); el.style.setProperty('--ec', ELEM[c.el].c);
+  let fig = arte ? `<img class="inv-corte-arte" src="${arte}" alt="">` : `<div class="inv-corte-arte svg">${heroSVG(c)}</div>`;
+  const vivo = orvPodeVivo(c);
+  if (vivo){
+    const cx = sprite2dCaixa(SPRITES_2D[c.art]), W = cx[2] - cx[0], H = cx[3] - cx[1];
+    /* a caixa tem espaço abaixo dos pés: o canvas desce esse tanto para os pés pousarem na base */
+    fig = `<div class="inv-corte-arte viva" style="aspect-ratio:${W} / ${H}"><canvas style="transform:translateY(${(cx[3] / H * 100).toFixed(2)}%)"></canvas></div>`;
+  }
   el.innerHTML = `<div class="inv-corte-faixa"></div><div class="inv-corte-faixa b"></div>
-    ${arte ? `<img class="inv-corte-arte eco" src="${arte}" alt=""><img class="inv-corte-arte" src="${arte}" alt="">` : `<div class="inv-corte-arte svg">${heroSVG(c)}</div>`}
+    ${arte ? `<img class="inv-corte-arte eco" src="${arte}" alt="">` : ''}${fig}
     <div class="inv-corte-txt"><small>${RAR[x.r].n}${x.entrega === 'novo' ? ' · Novo herói' : ''}</small><b class="serif">${c.n}</b>${bio ? `<i>${bio.t}</i>` : ''}</div>`;
   el.className = 'inv-corte on r-' + x.r;
-  const M = orvCena.M; if (M){ M.medir(); ofxVelocidade(M, x.r === 'mitico' ? '#ffd36a' : RAR[x.r].hex, ofxCel() ? 18 : 32); }
+  const M = orvCena.M; if (M){ M.medir(); ofxVelocidade(M, cor, ofxCel() ? 18 : 32); }
+  if (vivo && orvCorteVivo(el, x, cor)) return;   /* o som do especial sai junto com o golpe */
   if (typeof SOM === 'object' && SOM.ataque){ SOM.ataque('heroi:' + x.id, 'especial', {intervalo:0}); if (SOM.falar) setTimeout(() => SOM.falar(x.id), 380); }
   else som('especial', {intervalo:0});
 }

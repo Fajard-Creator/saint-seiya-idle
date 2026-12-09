@@ -1452,3 +1452,25 @@ passam por uma mola de 2ª ordem (``a3dMolaMob``, ``A3D_MOLA_MOB`` em ``js/ascen
 o tranco balança, passa um pouco do ponto (~16%) e volta. O tremor de aviso antes do golpe e o tremor de agonia do chefe ficam
 FORA da mola, para continuarem nítidos. Parado (hit-stop), a mola congela junto. Teste: passa do ponto entre 5% e 40%, assenta
 em 1 s e não explode com quadros lentos.
+## 54. Invocação: o herói raro entra VIVO (v0.24, prioridade do usuário: "arte se mexendo")
+
+Na entrada especial de um Lendário ou Mítico (``orvCorte`` em ``js/ui/oraculo-vivo.js``), a arte parada deu lugar ao herói
+vivo, no mesmo motor de malha das batalhas (``orvCorteVivo``, ``ORV_CORTE_VIVO``):
+- entra em guarda;
+- aos 0,36 s solta o golpe (pose de habilidade), com clarão no corpo, anel de luz, faíscas da cor da raridade e tremor da cena. O
+  especial gravado e a voz saem nesse instante, não mais na entrada;
+- aos 1,5 s fecha na pose de vitória.
+
+A luz de cena do herói tem a cor da raridade (ouro no Mítico). A caixa do canvas segue a proporção do sprite, porque o motor
+escala pela largura; em pé (celular), o herói fica centrado. Sem o motor (sem WebGL) ou com efeitos reduzidos, fica a arte
+pintada parada de antes. Os tempos são provisórios.
+Teste: monta o herói vivo, sem arte parada junto, com a proporção certa; guarda → golpe (com tremor) → vitória. Com efeitos
+reduzidos, mostra a arte parada.
+## 55. Ascensão: tremor de câmera contínuo (v0.24)
+
+O tremor sorteava um deslocamento novo a cada quadro. A 120 fps isso virava um chiado. Agora ele soma três senos com
+frequências que não se repetem (8,7, 14,3 e 23,1 Hz), com um giro leve da câmera (até ~2°). O resultado sacode do mesmo jeito em
+qualquer taxa de quadros (``a3dTremorCam``, ``A3D_TREMOR`` em ``js/ascensao/modo3d.js``). A força média é a mesma de antes. O
+tremor continua no congelamento do golpe e fica lento na câmera lenta do golpe final.
+Teste: a amplitude e o giro ficam dentro dos limites; de um quadro para o outro muda pouco (passo médio < 0,7 × amplitude
+média; o sorteio dava ~1,15); sem tremor, fica parado; o mesmo instante dá o mesmo tremor a 60 e a 120 fps.

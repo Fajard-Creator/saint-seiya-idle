@@ -994,6 +994,18 @@ function a3dEfeitos(J, dt){
     perto.forEach(p => { if (!J.fogos.some(l => l.position.equals(p))){ const livre = J.fogos.find(l => l.position.y < -400); if (livre) livre.position.copy(p); } }); }
   J.fogos.forEach((l, i) => { l.intensity = l.position.y < -400 ? 0 : 1 + Math.sin(J.tempo * 7 + i * 1.7) * .25 + Math.random() * .1; });
 }
+/* v0.24: tremor contínuo. Antes era um sorteio novo a cada quadro: a 120 fps virava um chiado. Agora é uma soma de
+   senos com frequências que não se repetem (sacode de verdade, igual em qualquer taxa de quadros), com um leve giro
+   da câmera. Continua andando no congelamento do golpe (recebe o tempo real) e fica lento na câmera lenta. */
+const A3D_TREMOR = {hz:[8.7, 14.3, 23.1], peso:[.55, .3, .15], amp:.55, giro:.045};
+function a3dRuidoTremor(t, fase){ const F = A3D_TREMOR.hz, P = A3D_TREMOR.peso; let s = 0;
+  for (let i = 0; i < F.length; i++) s += P[i] * Math.sin(t * F[i] * 6.2832 + fase * (i + 1)); return s; }
+function a3dTremorCam(J, dt, tr){
+  J.tremT = (J.tremT || 0) + (dt || 0);
+  if (!(tr > .001)) return {x:0, y:0, giro:0};
+  const t = J.tremT;
+  return {x:a3dRuidoTremor(t, 0) * tr * A3D_TREMOR.amp, y:a3dRuidoTremor(t, 1.9) * tr * A3D_TREMOR.amp, giro:a3dRuidoTremor(t, 3.7) * tr * A3D_TREMOR.giro};
+}
 function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
   /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
@@ -1013,8 +1025,10 @@ function a3dCamera(J, dt){
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
-  c.position.set(J.camAlvo.x + (Math.random() - .5) * tr + ch.x, J.camAlvo.y + alt * J.afasta + (Math.random() - .5) * tr + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
+  const tm = a3dTremorCam(J, dt, tr);
+  c.position.set(J.camAlvo.x + tm.x + ch.x, J.camAlvo.y + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
   c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + (ret ? .6 : .5) + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
+  if (tm.giro) c.rotateZ(tm.giro);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
