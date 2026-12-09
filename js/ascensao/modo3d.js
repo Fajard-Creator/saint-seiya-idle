@@ -184,12 +184,15 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
     else {
       const cs = [[-s.meia + .6, s.z0 + .8], [s.meia - .6, s.z0 + .8], [-s.meia + .6, s.z1 - .8], [s.meia - .6, s.z1 - .8]];
       cs.forEach(([x, zz]) => { const b = ad3 ? bras3.push({x, y:s.y, z:zz, s:i}) : cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b) J.posFogos.push(new T.Vector3(x, s.y + 1.7, zz)); });
-      if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
+      /* v0.23: o chefe luta DENTRO do templo 3D (templo3d.js): braseiros do altar e das naves; sem ele, o templo pintado ao fundo */
+      if (s.onda && s.onda.chefe && typeof a3dTemploBraseiros === 'function') a3dTemploBraseiros(s).forEach(b => { if (ad3) bras3.push({...b, s:i}); J.posFogos.push(new T.Vector3(b.x, b.y + 1.7, b.z)); });
+      else if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
     }
   });
   if (ad3){ a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
   /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
   if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
+  if (typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
   /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
   if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* v0.21: o GRUPO — o 1º é o líder (você controla); os outros lutam sozinhos (js/ascensao/grupo3d.js) */
@@ -573,7 +576,7 @@ function a3dPasso(J, real){
   J.dtInim = J.acabou ? real : 0;   /* relógio dos inimigos: as marcas no chão andam com ele (param no especial, ficam lentas na esquiva perfeita) */
   if (J.cadeiaT > 0 && dt > 0){ J.cadeiaT -= dt; if (J.cadeiaT <= 0) a3dCadeiaFim(J); }
   if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { J.dtInim = dtI; a3dInimigos(J, dtI); a3dProjeteis(J, dtI); a3dPerigos(J, dtI); a3dRoteiro(J); } }
-  a3dEfeitos(J, real); if (typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dHud(J, real); a3dDicas(J, real);
+  a3dEfeitos(J, real); if (typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno) J.entorno.atualizar(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }

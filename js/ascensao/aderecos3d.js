@@ -198,7 +198,7 @@ function a3dLonge(J){
     J.longe = [];
     const reg = o => { if (!o) return; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) J.longe.push({o, z0:b.min.z, z1:b.max.z}); };
     (J.colunas3d || []).forEach(reg); (J.braseiros3d || []).forEach(reg); (J.brasas3d || []).forEach(reg);
-    (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp));
+    (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg);
   }
   for (const L of J.longe){
     const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + A3D_LONGE.frente;

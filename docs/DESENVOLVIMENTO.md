@@ -1170,3 +1170,37 @@ Três heróis míticos novos, pedidos pelo usuário (a curandeira mítica escolh
   - faixas pretas em cima e embaixo, e controles esmaecidos;
   - a câmera vai até o chefe enquanto ele sobe do chão e depois volta para o herói (2,4 s para o chefe, 1,9 s para o subchefe);
   - durante a cena ninguém ataca (a recarga dos golpes é adiada), mas o herói continua livre.
+
+## 37. v0.23: a luta contra o chefe dentro do templo grego
+
+Pedido do jogador: "quero a batalha contra o boss dentro do templo grego". Antes, a Quimera lutava num patamar aberto, com um cilindro de luz em volta e um templo pintado ao fundo. Agora o patamar final fica dentro de um templo 3D (`js/ascensao/templo3d.js`, desenho original):
+
+- **Pódio:** três degraus (crepidoma) e um alicerce que desce para o abismo. O terreno em volta começa fora das paredes.
+- **Fachada:** quatro colunas, arquitrave com tríglifos, frontão com medalhão e paredes de cantaria dos lados da porta (a porta é o pórtico de pedra que já existia).
+  - Aparece na subida.
+  - Some quando o herói entra: a câmera fica 11 m atrás dele, ainda do lado de fora, e a fachada taparia a luta.
+- **Nave:** duas colunatas dóricas (6 colunas por lado) logo fora do piso de luta, com arquitrave, tríglifos voltados para dentro e cornija. Ninguém esbarra nelas.
+- **Paredes:** naves laterais com piso de mármore e paredes de cantaria (fiadas desencontradas, tons variados), com um friso de meandro.
+- **Fundo:** um nicho com altar em degraus, dois braseiros de bronze e um disco de bronze com dois anéis de runas cor de brasa. Eles ardem mais com a Quimera viva.
+- **Teto:**
+  - vigas cruzadas, com as naves laterais cobertas;
+  - a nave central fica aberta em caixotões, e o céu e o titã aparecem entre as vigas;
+  - cinco fachos de luz descem pelos vãos na direção do sol, na cor do sol (avermelham nas fases da Quimera);
+  - 180 grãos de poeira dourada flutuam.
+- **Mosaico** no centro do piso, desenhado em canvas: meandro, anel de letras gregas e estrela de 16 raios, com tesselas. É opaco com recorte, para não cobrir as marcas vermelhas de ataque.
+- **Porta selada** por uma cortina de runas, no lugar do cilindro. Com a câmera ainda do lado de fora ela fica quase apagada, para não tapar os heróis.
+- **Sombras:** perto do templo, o sol enquadra o templo inteiro (±19 m em vez de ±8 m em volta do herói). Vigas, colunas e paredes projetam sombra de verdade no piso. Fora do templo, volta ao normal.
+- **Custo:**
+  - pedra, teto e fachada são uma malha cada;
+  - pisos, frisos, mosaico, disco, anéis, fachos, poeira e selo somam pouco;
+  - o corte por distância (`a3dLonge`) também cobre o templo;
+  - medido no PC: cerca de 60 chamadas de desenho dentro do templo.
+- **Teste novo:** "Ascensão 3D v0.23" confere:
+  - o templo envolve o piso de luta;
+  - não há cilindro e a porta tem selo;
+  - a fachada aparece e some;
+  - a sombra amplia e volta;
+  - os 4 braseiros a mais existem;
+  - a poeira se move.
+
+  O teste dos braseiros (v0.18.1) passou a contar os 4 do templo.

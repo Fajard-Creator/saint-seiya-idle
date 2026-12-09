@@ -1367,7 +1367,8 @@
       ok(J.colunas3d && J.colunas3d.length >= 1 && J.colunas3d.length <= escadas.length, 'colunas 3D: ' + (J.colunas3d || []).length + ' malhas');
       J.colunas3d.forEach(m => { const p = m.geometry.attributes.position; ok(p.count > 100 && p.count % 3 === 0, 'malha de colunas vazia');
         m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; ok(isFinite(b.min.y) && b.max.y - b.min.y > 4, 'colunas sem altura'); });
-      eq(J.chamas.length, arenas.length * 4, 'chamas (4 braseiros por arena)'); eq(J.posFogos.length, arenas.length * 4, 'luzes dos braseiros');
+      const nTpl = typeof a3dTemploBraseiros === 'function' ? a3dTemploBraseiros(arenas[arenas.length - 1]).length : 0;   /* v0.23: altar e naves do templo */
+      eq(J.chamas.length, arenas.length * 4 + nTpl, 'chamas (4 braseiros por arena + templo)'); eq(J.posFogos.length, arenas.length * 4 + nTpl, 'luzes dos braseiros');
       /* nenhum cartão de coluna ou braseiro sobrou na cena */
       const cartoes = []; J.cena.traverse(o => { if (o.isSprite && o.material.map && [J.imgs['escadaria/coluna'], J.imgs['escadaria/braseiro']].includes(o.material.map.image)) cartoes.push(o); });
       eq(cartoes.length, 0, 'cartões de coluna/braseiro na cena');
@@ -1423,6 +1424,32 @@
       ok(J.ov.classList.contains('com-grupo'), 'sem a marca de grupo no HUD');
       const regras = []; for (const sh of document.styleSheets){ try { for (const r of sh.cssRules) if (r.selectorText) regras.push(r.selectorText); } catch (_){ } }
       ok(regras.includes('.a3.retrato.com-grupo .a3-chefe') && regras.includes('.a3.retrato.com-grupo.com-chefe .a3-dica'), 'regras do HUD em pé com grupo');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão 3D v0.23: a luta contra o chefe é DENTRO do templo grego (colunatas, paredes, teto, altar, fachada que some e porta selada)', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1);
+      const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
+      const s = J.seg.find(x => x.onda && x.onda.chefe), M = J.templo; ok(M && M.s === s, 'sem templo no trecho do chefe');
+      ok(J.templo3d.length >= 10 && J.templo3d.every(o => o.parent === J.cena), 'peças do templo fora da cena');
+      /* o templo envolve o piso de luta: colunas e paredes fora dele (ninguém esbarra) e teto acima da câmera */
+      const bx = new THREE.Box3().setFromObject(J.templo3d[0]);
+      ok(bx.min.x < -A3D_TEMPLO.parede && bx.max.x > A3D_TEMPLO.parede && bx.max.y > s.y + A3D_TEMPLO.alt - .1, 'templo menor que o esperado');
+      ok(A3D_TEMPLO.colX - .8 > s.meia - .6, 'colunas dentro do piso de luta');
+      /* sem o cilindro de luz: a porta é selada por uma cortina de runas */
+      ok(!s.barreira.isMesh && s.barreira.material === M.selo.material, 'barreira da arena do chefe');
+      let cil = 0; J.cena.traverse(o => { if (o.isMesh && o.geometry.type === 'CylinderGeometry' && o.material.map === J.texBarreira && Math.abs(o.position.z - (s.z0 + s.z1) / 2) < 1) cil++; });
+      eq(cil, 0, 'cilindro de luz no templo');
+      /* fachada: aparece com o herói do lado de fora e some quando ele entra */
+      J.h.z = s.z0 - 3; for (let i = 0; i < 30; i++) a3dTemploPasso(J, 1 / 30); ok(M.fachada.visible && M.fach > .95, 'a fachada não aparece na chegada');
+      J.h.z = s.z0 + 4; for (let i = 0; i < 30; i++) a3dTemploPasso(J, 1 / 30); ok(!M.fachada.visible, 'a fachada não some com o herói dentro');
+      /* sombra: dentro do templo o sol enquadra o templo inteiro; fora, volta ao normal */
+      ok(J.sol.shadow.camera.right >= 18, 'sombra curta dentro do templo'); J.h.z = 5; a3dTemploPasso(J, .016); eq(J.sol.shadow.camera.right, 8, 'a sombra não voltou ao normal');
+      /* braseiros do altar e das naves; a poeira dourada se move */
+      eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
+      const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
+      J.r.compile(J.cena, J.cam);
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 60 fps, piso 0,75)', async () => {
