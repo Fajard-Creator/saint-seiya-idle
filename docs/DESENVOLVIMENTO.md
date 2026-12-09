@@ -1546,7 +1546,7 @@ As regras, a vida, o dano e as recompensas são os mesmos de antes (``ATIV.titas
   - ``<cena>-idle.webm``: laço de vai e volta; o titã respira e a cena se move;
   - ``<cena>-golpe.webm``: o titã golpeia o platô.
 - Prontos: Tifão (respira e golpe; impacto no quadro 21), Hipérion (respira e golpe; o punho de luz bate no quadro 13),
-  Cronos (respira e golpe; a foice crava no quadro 18). O Hecatonquiro ainda está sendo gerado.
+  Cronos (respira e golpe; a foice crava no quadro 18), Hecatonquiro (respira e golpe; as correntes batem no quadro 21).
   Cada golpe é cortado antes de a explosão cobrir a cena.
 - Os arquivos ficam ao lado do HTML; o ``tools/build.ps1`` copia ``assets/titas``.
 - Sem vídeo (arquivo ausente ou "efeitos reduzidos"), fica a pintura parada, que respira e investe em CSS.
@@ -1616,6 +1616,40 @@ percurso".
   cada bloco continua: a foto entra como detalhe dividido pela própria média.
 - As imagens carregam em paralelo com o resto. Se não carregarem (página aberta do disco, rede lenta: 6 s), fica a
   pedra lisa de antes.
+- A mesma pedra vale para a subida inteira: pórticos, muros dos portões e colunas da escadaria (cada pórtico tem o
+  próprio material, porque some sozinho perto da câmera).
+
+**Pisada de gigante**
+- Criaturas de 3,2 m ou mais (chefe, subchefe, ciclope) andam com passada mais lenta: o ritmo cai com a raiz da
+  altura. A Quimera dá ~55% dos passos de um lobo.
+- Cada pata que pousa levanta poeira, dá um baque grave (som sintetizado "pisada", volume baixo) e treme a câmera
+  conforme a distância do líder: perto treme mais; a 16 m ou mais, só a poeira. Valores em ``A3D_PISADA_GIG``.
+- ``SOM.tocar`` aceita ``vol`` (a pisada longe soa mais baixa).
+
+**Lascas do piso**
+- Na queda do salto do chefe (12 lascas) e nos golpes fortes dos gigantes (8), pedaços de mármore saltam do chão,
+  giram, quicam e somem encolhendo. Usam a mesma forma da pedra do ciclope e um material só (``A3D_LASCAS``).
+  Com "efeitos reduzidos", metade.
+- O corpo sólido do chefe é um círculo do raio do corpo: o modelo 3D vira para a câmera e é quase tão fundo quanto
+  largo (Quimera: 0,77 e 0,81 da altura), então não precisa de elipse.
 
 Teste: "Ascensão v0.25: tamanho real" (proporções contra a altura medida do herói, raio do chefe, ninguém atravessa
-o corpo, golpe encostado acerta, pedra fotográfica carregada e desenhada sem erro do WebGL).
+o corpo, golpe encostado acerta, pedra fotográfica carregada e desenhada sem erro do WebGL). "Ascensão v0.25: a Quimera anda pesado" (pisadas, passada mais lenta que a do lobo, tremor e som). "Ascensão v0.25: lascas do piso" (saltam, não atravessam o chão, somem sem apagar a forma compartilhada; a queda do salto solta lascas).
+
+## 64. Oráculo: fundo vivo nos banners (v0.25, prioridade do usuário)
+
+Pedido: banners com "arte se mexendo" e efeitos que façam querer invocar.
+
+- O fundo de cada banner ganhou um vídeo em laço feito no computador com o Wan 2.2 (ComfyUI local, grátis), a
+  partir da própria pintura do fundo (``assets/gerados/oraculo/<fundo>-bruto.png``). A câmera fica parada. Só fogo,
+  fumaça, névoa, luz, água e partículas se mexem; o pedido proíbe personagens novos e estátuas que se movem.
+- Arquivo: ``assets/oraculo/<fundo>-vivo.webm`` (1024 px, vai e volta de 4 s, ~300–600 KB). Toca mudo, em laço,
+  15% mais lento, só no banner aberto. Entra suave por cima da pintura quando começa a tocar; o degradê de baixo passa
+  para uma camada por cima do vídeo. Os heróis, os raios, as runas e as partículas continuam por cima, como antes.
+- Sem o arquivo, com "efeitos reduzidos" ou com movimento reduzido no sistema, fica a pintura parada.
+- Lista dos fundos prontos em ``OR_FUNDO_VIVO.lista`` (``js/ui/gacha.js``). O ``tools/build.ps1`` copia
+  ``assets/oraculo``.
+- Prontos: templo (Altar Eterno: braseiros, fumaça das oferendas, raios de luz).
+
+Teste: "Oráculo v0.25: banner com fundo vivo" (o vídeo certo, mudo e em laço, toca e aparece, só um por vez, a
+pintura continua por baixo com o mesmo enquadramento, sem vídeo com efeitos reduzidos).

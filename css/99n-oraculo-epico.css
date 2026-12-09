@@ -319,3 +319,9 @@
 @keyframes orEntraMoldura{20%{filter:brightness(2.4) drop-shadow(0 0 8px var(--tc))}}
 .fx-reduz .or-palco.entra .or-fundo,.fx-reduz .or-palco.entra .or-entrada,.fx-reduz .or-palco.entra .or-herois,.fx-reduz .or-palco.entra .or-leque,.fx-reduz .or-palco.entra .or-placa{animation:none}
 @media (prefers-reduced-motion:reduce){.or-palco.entra .or-entrada,.or-palco.entra .or-herois,.or-palco.entra .or-leque,.or-palco.entra .or-placa,.or-palco.entra .or-fundo{animation:none}}
+/* v0.25: fundo vivo (vídeo do Wan 2.2) por cima da pintura; entra suave quando começa a tocar. O degradê de baixo,
+   que na pintura vem junto da imagem, passa para uma camada por cima do vídeo */
+.or-vivo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.or-fundo.vivo .or-vivo{opacity:1}
+.or-fundo.vivo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#05070fd9 100%);pointer-events:none}
+.fx-reduz .or-vivo{display:none}

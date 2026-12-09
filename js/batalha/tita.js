@@ -104,7 +104,7 @@ const TITA_CENAS = {
   tifao:{tronco:[.37, .24, .63, .58], rosto:[.5, .1], golpeMs:870},
   hiperion:{tronco:[.36, .3, .66, .62], rosto:[.52, .13], golpeMs:540},   /* o punho bate no chão no quadro 13 */
   cronos:{tronco:[.35, .32, .65, .7], rosto:[.5, .27], golpeMs:750},   /* a foice crava no quadro 18 */
-  hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:1400},
+  hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:875},   /* as correntes batem no chão no quadro 21 */
 };
 const TITA_COLOSSO = {
   pe:.88,          /* fração da pintura onde ficam os pés dos heróis (no platô) */

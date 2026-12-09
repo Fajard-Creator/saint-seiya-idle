@@ -46,6 +46,16 @@ const TEMA_BANNER = {
 const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#a88bff', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
 const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 'object' && ASSETS_IMG['oraculo/' + temaBanner(b).fundo];
   return u ? `background-image:linear-gradient(180deg,#0000 30%,${esc} 100%),url(${u})` : ''; };
+/* v0.25: FUNDO VIVO — vídeo em laço feito no computador com o Wan 2.2 (grátis) a partir da própria pintura do fundo:
+   fogo, névoa, luz e partículas se mexem; a câmera fica parada. Mudo, só no banner aberto, um pouco mais lento que o
+   original. Aparece por cima da pintura quando começa a tocar. Sem o arquivo, com "efeitos reduzidos" ou com
+   movimento reduzido no sistema, fica a pintura parada. */
+const OR_FUNDO_VIVO = {lista:['templo'], taxa:.85};
+function fundoVivo(f){
+  if (!OR_FUNDO_VIVO.lista.includes(f) || S.settings && S.settings.fxReduz) return '';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
+  return `<video class="or-vivo" muted loop playsinline autoplay preload="auto" src="assets/oraculo/${f}-vivo.webm" onloadeddata="this.playbackRate=OR_FUNDO_VIVO.taxa" onplaying="this.parentNode.classList.add('vivo')" onerror="this.remove()"></video>`;
+}
 const ORD_RAR_TODAS = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico', 'primevo'];
 const porRaridade = (ids, r) => [...ids].sort((a, b) => ORD_RAR_TODAS.indexOf(r(b)) - ORD_RAR_TODAS.indexOf(r(a)));
 function heroisVitrine(b){ return b.sazonal ? b.destaque.slice(0, 2) : porRaridade(poolBanner(b), id => C(id).r).slice(0, 3); }
@@ -71,7 +81,7 @@ function palcoBanner(b){
     : `<div class="or-placa"><b class="serif">${b.n}</b><i>${t.lema}</i></div>`;
   const ar = typeof OFX_AR === 'object' && OFX_AR[t.fundo] || '';   /* v0.24: o "ar" do banner (partículas próprias) */
   return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.sazonal ? 'saz' : ''}" id="altar" style="--tc:${t.cor}" data-ar="${ar}">
-    <div class="or-fundo" style="${fundoBanner(b)}"></div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div><div class="or-entrada"></div>
+    <div class="or-fundo" style="${fundoBanner(b)}">${fundoVivo(t.fundo)}</div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div><div class="or-entrada"></div>
     ${!carta && typeof ofxRunasSVG === 'function' ? `<div class="or-chao">${ofxRunasSVG()}</div>` : ''}${vitrineBanner(b)}
     <div class="or-nevoa"></div><canvas class="or-fx" aria-hidden="true"></canvas>
     <div class="or-faixa"><small>${kicker}</small>${b.sazonal ? `<span class="or-tempo">⏳ ${tempoRestante(b.fim)}</span>` : ''}</div>${placa}<div class="or-moldura"></div></div>`;

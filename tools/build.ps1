@@ -37,6 +37,9 @@ if (Test-Path $titas){ $dtt = Join-Path $dist 'assets/titas'; New-Item -ItemType
 # v0.25: tela de carregamento do chefe da Ascensão (assets/ascensao)
 $asc = Join-Path $root 'assets/ascensao'
 if (Test-Path $asc){ $da = Join-Path $dist 'assets/ascensao'; New-Item -ItemType Directory -Force $da | Out-Null; Copy-Item (Join-Path $asc '*.webp') $da -Force -ErrorAction SilentlyContinue }
+# v0.25: fundos vivos dos banners do Oráculo (vídeos do Wan 2.2, assets/oraculo)
+$orv = Join-Path $root 'assets/oraculo'
+if (Test-Path $orv){ $dov = Join-Path $dist 'assets/oraculo'; New-Item -ItemType Directory -Force $dov | Out-Null; Copy-Item (Join-Path $orv '*.webm') $dov -Force -ErrorAction SilentlyContinue }
 # v0.21.1: trilhas gravadas (MP3) também ficam ao lado do HTML (assets/audio/trilhas)
 $trilhas = Join-Path $root 'assets/audio/trilhas'
 if (Test-Path $trilhas){ $dt = Join-Path $dist 'assets/audio/trilhas'; New-Item -ItemType Directory -Force $dt | Out-Null; Copy-Item (Join-Path $trilhas '*.mp3') $dt -Force -ErrorAction SilentlyContinue }

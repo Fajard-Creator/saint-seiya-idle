@@ -3183,6 +3183,12 @@ small{font-size:max(var(--fs-xs), .85em)}
 @keyframes orEntraMoldura{20%{filter:brightness(2.4) drop-shadow(0 0 8px var(--tc))}}
 .fx-reduz .or-palco.entra .or-fundo,.fx-reduz .or-palco.entra .or-entrada,.fx-reduz .or-palco.entra .or-herois,.fx-reduz .or-palco.entra .or-leque,.fx-reduz .or-palco.entra .or-placa{animation:none}
 @media (prefers-reduced-motion:reduce){.or-palco.entra .or-entrada,.or-palco.entra .or-herois,.or-palco.entra .or-leque,.or-palco.entra .or-placa,.or-palco.entra .or-fundo{animation:none}}
+/* v0.25: fundo vivo (vídeo do Wan 2.2) por cima da pintura; entra suave quando começa a tocar. O degradê de baixo,
+   que na pintura vem junto da imagem, passa para uma camada por cima do vídeo */
+.or-vivo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.or-fundo.vivo .or-vivo{opacity:1}
+.or-fundo.vivo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#05070fd9 100%);pointer-events:none}
+.fx-reduz .or-vivo{display:none}
 /* =========================================================
    ASCENSÃO EM GRUPO (v0.21) — retratos dos aliados (tocar troca o líder), números do grupo e escolha no menu.
    Celular primeiro; discreto: o líder continua sendo o foco da tela.
@@ -6835,6 +6841,8 @@ const SOM = (() => {
     /* v0.23.1: templo purificado (Ascensão): gongo grave de bronze e um acorde claro que se abre depois */
     purifica: (t, d, e) => { taiko(t, d, 46, .24); metalEm(t, e, 196, 3.4, [1, 2.01, 2.76, 4.09], .034); metalEm(t + .42, e, 587, 2.6, [1, 2, 3.01], .015); metalEm(t + .62, e, 880, 2.3, [1, 2, 3], .013); metalEm(t + .82, e, 1175, 2, [1, 2.01], .01); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
+    /* v0.25: pisada de gigante (Ascensão): baque grave e curto com um pouco de pedra; volume baixo (o tremor faz o resto) */
+    pisada:   (t, d) => { taiko(t, d, 42, .2); ruidoEm(t + .01, d, .22, {filtro:'lowpass', f:300, fim:70, vol:.12, ataque:.008}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
   const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2};
@@ -7244,7 +7252,7 @@ const SOM = (() => {
       if (!ess && n >= LIMITE_SONS) return;                  /* luta cheia: o golpe comum excedente não entra */
       const k = ess ? 1 : densidade(ms); if (k <= 0) return;
       enxuto = Math.min(1, 6 / Math.max(1, n));
-      try { ramo(k * variar(), (t, d, e) => SONS[nome](t, d, e)); } catch (e){}
+      try { ramo(k * variar() * (o.vol != null ? o.vol : 1), (t, d, e) => SONS[nome](t, d, e)); } catch (e){}   /* v0.25: o.vol (ex.: pisada longe) */
     },
     /* som próprio de cada personagem: id 'heroi:<cid>' ou 'monstro:<chave>'; acao: golpe, acerto, forte, disparo, ativa, especial, morte */
     ataque(id, acao, o = {}){
@@ -10736,7 +10744,7 @@ const TITA_CENAS = {
   tifao:{tronco:[.37, .24, .63, .58], rosto:[.5, .1], golpeMs:870},
   hiperion:{tronco:[.36, .3, .66, .62], rosto:[.52, .13], golpeMs:540},   /* o punho bate no chão no quadro 13 */
   cronos:{tronco:[.35, .32, .65, .7], rosto:[.5, .27], golpeMs:750},   /* a foice crava no quadro 18 */
-  hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:1400},
+  hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:875},   /* as correntes batem no chão no quadro 21 */
 };
 const TITA_COLOSSO = {
   pe:.88,          /* fração da pintura onde ficam os pés dos heróis (no platô) */
@@ -11758,6 +11766,16 @@ const TEMA_BANNER = {
 const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#a88bff', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
 const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 'object' && ASSETS_IMG['oraculo/' + temaBanner(b).fundo];
   return u ? `background-image:linear-gradient(180deg,#0000 30%,${esc} 100%),url(${u})` : ''; };
+/* v0.25: FUNDO VIVO — vídeo em laço feito no computador com o Wan 2.2 (grátis) a partir da própria pintura do fundo:
+   fogo, névoa, luz e partículas se mexem; a câmera fica parada. Mudo, só no banner aberto, um pouco mais lento que o
+   original. Aparece por cima da pintura quando começa a tocar. Sem o arquivo, com "efeitos reduzidos" ou com
+   movimento reduzido no sistema, fica a pintura parada. */
+const OR_FUNDO_VIVO = {lista:['templo'], taxa:.85};
+function fundoVivo(f){
+  if (!OR_FUNDO_VIVO.lista.includes(f) || S.settings && S.settings.fxReduz) return '';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
+  return `<video class="or-vivo" muted loop playsinline autoplay preload="auto" src="assets/oraculo/${f}-vivo.webm" onloadeddata="this.playbackRate=OR_FUNDO_VIVO.taxa" onplaying="this.parentNode.classList.add('vivo')" onerror="this.remove()"></video>`;
+}
 const ORD_RAR_TODAS = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico', 'primevo'];
 const porRaridade = (ids, r) => [...ids].sort((a, b) => ORD_RAR_TODAS.indexOf(r(b)) - ORD_RAR_TODAS.indexOf(r(a)));
 function heroisVitrine(b){ return b.sazonal ? b.destaque.slice(0, 2) : porRaridade(poolBanner(b), id => C(id).r).slice(0, 3); }
@@ -11783,7 +11801,7 @@ function palcoBanner(b){
     : `<div class="or-placa"><b class="serif">${b.n}</b><i>${t.lema}</i></div>`;
   const ar = typeof OFX_AR === 'object' && OFX_AR[t.fundo] || '';   /* v0.24: o "ar" do banner (partículas próprias) */
   return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.sazonal ? 'saz' : ''}" id="altar" style="--tc:${t.cor}" data-ar="${ar}">
-    <div class="or-fundo" style="${fundoBanner(b)}"></div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div><div class="or-entrada"></div>
+    <div class="or-fundo" style="${fundoBanner(b)}">${fundoVivo(t.fundo)}</div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div><div class="or-entrada"></div>
     ${!carta && typeof ofxRunasSVG === 'function' ? `<div class="or-chao">${ofxRunasSVG()}</div>` : ''}${vitrineBanner(b)}
     <div class="or-nevoa"></div><canvas class="or-fx" aria-hidden="true"></canvas>
     <div class="or-faixa"><small>${kicker}</small>${b.sazonal ? `<span class="or-tempo">⏳ ${tempoRestante(b.fim)}</span>` : ''}</div>${placa}<div class="or-moldura"></div></div>`;
@@ -18509,7 +18527,7 @@ function a3dInimigos(J, dt){
           e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * (S2.alt || 3.2); }
         a3dPrepIA(J, e);
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
-          if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); }
+          if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
           a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
@@ -18517,7 +18535,8 @@ function a3dInimigos(J, dt){
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
           if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
           if (g.petrifica) a3dFx(J, 'vfx/neutro-explosao', '#b8e05a', new THREE.Vector3(e.x + g.fx * 1.2, e.y + e.b.alt * .85, e.z + g.fz * 1.2), 1.6, .4);
-          if (g.forte){ a3dTremor(J, .5); a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
+          if (g.forte){ a3dTremor(J, .5); if (e.b.alt >= A3D_PISADA_GIG.desde) a3dLascas(J, g.x, g.z, A3D_LASCAS.n, .85);   /* v0.25 */
+            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
       } else if (e.estado === 'atq'){ if (e.t > .4){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
@@ -18549,6 +18568,18 @@ function a3dMolaMob(e, dt, rot, sx, sy){
   }
   return m;
 }
+/* v0.25: PISADA DE GIGANTE (chefe, subchefe, ciclope: 3,2 m ou mais) — a passada fica mais lenta (raiz da altura) e
+   cada pata que pousa levanta poeira, dá um baque grave e treme a câmera conforme a distância do líder (perto treme
+   mais; longe, só a poeira). Valores visuais. */
+const A3D_PISADA_GIG = {desde:3.2, ref:1.8, tremor:.16, raio:16, poeira:7, forca:.35, som:.35};
+function a3dPisadaGigante(J, e, pe){
+  const P = A3D_PISADA_GIG, A = e.b.alt, rosto = e.rosto || 1, d = Math.hypot(J.h.x - e.x, J.h.z - e.z);
+  const k = Math.max(0, 1 - d / P.raio) * Math.min(1, A / 6);
+  const px = e.x + rosto * (pe ? .22 : -.22) * A * (e.asp || .8);   /* a pata da frente ou a de trás (para onde ele olha) */
+  a3dPoeira(J, px, e.z + (pe ? .2 : -.2), P.poeira, P.forca, {tam:.45 + .13 * A, op:.85, sobe:.45, dur:1.2, cor:0x806c58});
+  e.pisou = (e.pisou || 0) + 1;
+  if (k > .03){ a3dTremor(J, P.tremor * k); if (typeof som === 'function') som('pisada', {intervalo:110, vol:P.som + (1 - P.som) * k}); }
+}
 function a3dVisualInimigo(J, e, dt){
   const H = J.h, Al = e.alvo && !e.alvo.caido ? e.alvo : H, peso = e.chefe || e.sub ? .45 : 1, A = e.b.alt;
   /* vira para o alvo (com folga, para não ficar trocando de lado) */
@@ -18557,7 +18588,11 @@ function a3dVisualInimigo(J, e, dt){
   const rosto = e.rosto || 1;
   const vel = dt > 0 ? Math.hypot(e.x - (e.px != null ? e.px : e.x), e.z - (e.pz != null ? e.pz : e.z)) / dt : 0; e.px = e.x; e.pz = e.z;
   let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0, tremor = 0;   /* tremor: fica fora da mola (aviso nítido) */
-  if (e.estado === 'andar' && vel > .4 && vel < 12){ e.passo = (e.passo || 0) + dt * (7 + vel * 1.2); alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso; }
+  if (e.estado === 'andar' && vel > .4 && vel < 12){
+    const G = A3D_PISADA_GIG, gig = A >= G.desde && !e.voa, p0 = e.passo || 0;
+    e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
+    alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso;
+    if (gig && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
   if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
   if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * 5); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
@@ -18702,10 +18737,30 @@ function a3dRoteiro(J){
     else a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
   }
 }
+/* v0.25: LASCAS do piso nos impactos pesados (queda do salto do chefe, golpes fortes dos gigantes): pedaços de mármore
+   saltam, giram, quicam no chão e somem encolhendo. Uma forma e um material para todas; com "efeitos reduzidos", metade.
+   Valores visuais. */
+const A3D_LASCAS = {n:8, vel:5.5, sobe:6.5, tam:[.09, .24], dur:1.5, cor:0xcdbfa6, grav:16, quica:.35};
+function a3dLascas(J, x, z, n = A3D_LASCAS.n, forca = 1){
+  const P = A3D_LASCAS, g = a3dGeoPedra(J), m = J.matLasca || (J.matLasca = new THREE.MeshLambertMaterial({color:P.cor, flatShading:true})), ch = a3dChao(J, z);
+  if (S.settings && S.settings.fxReduz) n = Math.ceil(n / 2);
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = P.vel * forca * (.45 + Math.random() * .7), r = P.tam[0] + Math.random() * (P.tam[1] - P.tam[0]);
+    const o = new THREE.Mesh(g, m); o.position.set(x + Math.cos(a) * .6, ch + r, z + Math.sin(a) * .6); o.scale.setScalar(r / .62); o.rotation.set(Math.random() * 6, Math.random() * 6, 0); J.cena.add(o);
+    J.efeitos.push({o, t:0, dur:P.dur * (.8 + Math.random() * .4), lasca:true, comp:true, r, chao:ch,
+      vel:new THREE.Vector3(Math.cos(a) * v, P.sobe * forca * (.6 + Math.random() * .6), Math.sin(a) * v), giro:new THREE.Vector3((Math.random() - .5) * 14, 0, (Math.random() - .5) * 14)});
+  }
+}
+function a3dLascaPasso(f, dt, k){
+  const P = A3D_LASCAS, o = f.o; f.vel.y -= P.grav * dt; o.position.addScaledVector(f.vel, dt); o.rotation.x += f.giro.x * dt; o.rotation.z += f.giro.z * dt;
+  if (o.position.y < f.chao + f.r){ o.position.y = f.chao + f.r; if (f.vel.y < 0){ f.vel.y *= -P.quica; f.vel.x *= .6; f.vel.z *= .6; f.giro.multiplyScalar(.6); } }
+  o.scale.setScalar(Math.max(.001, f.r / .62 * (k < .75 ? 1 : 1 - (k - .75) / .25)));   /* opaca: some encolhendo */
+}
 function a3dEfeitos(J, dt){
   for (let i = J.efeitos.length - 1; i >= 0; i--){
     const f = J.efeitos[i]; f.t += f.enche || f.carga ? (J.dtInim || 0) : dt; const k = f.t / f.dur;
-    if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
+    if (f.lasca) a3dLascaPasso(f, dt, k);
+    else if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
     else if (f.carga){ const q = Math.min(1, k), s = f.base * (.3 + .9 * q) * (1 + .08 * Math.sin(f.t * 40)); f.o.scale.set(s, s, 1); f.o.material.opacity = .3 + .7 * q; }
@@ -18718,7 +18773,8 @@ function a3dEfeitos(J, dt){
       f.o.material.opacity = (f.poeira ? .7 * (f.op || 1) : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
       if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
-    if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
+    if (k >= 1){ J.cena.remove(f.o); if (f.comp){ J.efeitos.splice(i, 1); continue; }   /* v0.25: lascas dividem forma e material */
+      if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
       if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }
   }
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });
@@ -19173,14 +19229,17 @@ function a3dIAGrupo(J, A){
   if (A.cls === 'curandeiro'){ ent.hab = false; ent.esp = false; }   /* a cura é decidida acima */
   return ent;
 }
+const A3D_CORPO_BORDA = 1;   /* v0.25: a borda sólida = raio do corpo × isto (ajuste visual) */
 /* a cada quadro: relógios, projéteis, efeitos, separação e quem ficou para trás */
 function a3dGrupoPasso(J, dt){
   J.dtUlt = dt;
   if (J.provoca){ J.provoca.t -= dt; if (J.provoca.t <= 0 || J.provoca.H.caido) J.provoca = null; }
   J.trocaCd = Math.max(0, (J.trocaCd || 0) - dt);
   a3dTiros(J, dt); a3dAgenda(J, dt); a3dGrupoFx(J, dt);
-  /* v0.25: corpos grandes (chefe, subchefe, ciclope) não se atravessam: quem entra é empurrado para a borda do corpo */
-  for (const e of J.inimigos){ if (!e.vivo || e.voa || e.salto || e.entra > 0) continue; const R = a3dRaioCorpo(e, 0) * .8; if (R < .4) continue;
+  /* v0.25: corpos grandes (chefe, subchefe, ciclope) não se atravessam: quem entra é empurrado para a borda do corpo.
+     O corpo 3D vira para a câmera e é quase tão fundo quanto largo (Quimera: 0,77 e 0,81 da altura), então a borda é um
+     círculo do raio do corpo */
+  for (const e of J.inimigos){ if (!e.vivo || e.voa || e.salto || e.entra > 0) continue; const R = a3dRaioCorpo(e, 0) * A3D_CORPO_BORDA; if (R < .4) continue;
     for (const A of a3dHerois(J)){ const dx = A.x - e.x, dz = A.z - e.z, d = Math.hypot(dx, dz); if (d >= R) continue;
       if (d < 1e-3){ A.z = e.z - R; continue; } A.x = e.x + dx / d * R; A.z = e.z + dz / d * R; } }
   if (!J.aliados || !J.aliados.length) return;
@@ -19831,7 +19890,7 @@ function a3dPortoes(J, T){
     peca(pecas, tri, 0, y + P.altViga + 1.5, z, P.corPedra, {sx:larg + .3, sy:1.3, sz:1.2});                    /* frontão */
     peca(pecas, tri, 0, y + P.altViga + 1.62, z - .1, P.corFriso, {sx:larg - .9, sy:.98, sz:1.1});             /* tímpano (recuado) */
     peca(pecas, disco, 0, y + P.altViga + 2.0, z - .69, P.ouro, {rx:Math.PI / 2, sx:.34, sy:.08, sz:.34});    /* medalhão */
-    const m = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));
+    const m = new T.Mesh(a3dJuntar(T, pecas), (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));   /* v0.25: pedra fotográfica */
     m.position.y = y0; m.castShadow = true; m.receiveShadow = true; J.cena.add(m);
     J.porticos.push({m, y:y0, z});
   };
@@ -19904,7 +19963,7 @@ function a3dPortoes(J, T){
     const pt = {s, grp, fE, fD, brilho, runa, k:0, abrindo:false};
     s.portao = pt; J.portoes.push(pt);
   }
-  const malha = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));   /* muros */
+  const malha = new T.Mesh(a3dJuntar(T, pecas), (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));   /* muros (v0.25: pedra fotográfica) */
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
   if (estandartes.length) a3dEstandartes(J, T, estandartes);
   [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
@@ -20558,7 +20617,7 @@ function a3dColunas(J, T, lista){
         peca(folha, Math.cos(a) * r, y, Math.sin(a) * r, new T.Color(i % 3 ? A.hera : A.heraClara),
           {ry:Math.PI / 2 - a, rx:(R.aleat() - .5) * .8, rz:(R.aleat() - .5) * .8, sx:.11 + R.aleat() * .05, sy:.09 + R.aleat() * .04, sz:.03, plano:true}); } }
   }
-  const mat = new T.MeshLambertMaterial({vertexColors:true});
+  const mat = (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true});   /* v0.25: pedra fotográfica */
   J.colunas3d = [];
   porTrecho.forEach(pecas => { const m = new T.Mesh(a3dJuntar(T, pecas), mat); m.castShadow = true; J.cena.add(m); J.colunas3d.push(m); });
   soltas.concat([caixa, cil, toro, folha, equino]).forEach(g => g.dispose());

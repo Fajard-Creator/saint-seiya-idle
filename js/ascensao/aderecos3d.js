@@ -53,7 +53,7 @@ function a3dColunas(J, T, lista){
         peca(folha, Math.cos(a) * r, y, Math.sin(a) * r, new T.Color(i % 3 ? A.hera : A.heraClara),
           {ry:Math.PI / 2 - a, rx:(R.aleat() - .5) * .8, rz:(R.aleat() - .5) * .8, sx:.11 + R.aleat() * .05, sy:.09 + R.aleat() * .04, sz:.03, plano:true}); } }
   }
-  const mat = new T.MeshLambertMaterial({vertexColors:true});
+  const mat = (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true});   /* v0.25: pedra fotográfica */
   J.colunas3d = [];
   porTrecho.forEach(pecas => { const m = new T.Mesh(a3dJuntar(T, pecas), mat); m.castShadow = true; J.cena.add(m); J.colunas3d.push(m); });
   soltas.concat([caixa, cil, toro, folha, equino]).forEach(g => g.dispose());

@@ -319,14 +319,17 @@ function a3dIAGrupo(J, A){
   if (A.cls === 'curandeiro'){ ent.hab = false; ent.esp = false; }   /* a cura é decidida acima */
   return ent;
 }
+const A3D_CORPO_BORDA = 1;   /* v0.25: a borda sólida = raio do corpo × isto (ajuste visual) */
 /* a cada quadro: relógios, projéteis, efeitos, separação e quem ficou para trás */
 function a3dGrupoPasso(J, dt){
   J.dtUlt = dt;
   if (J.provoca){ J.provoca.t -= dt; if (J.provoca.t <= 0 || J.provoca.H.caido) J.provoca = null; }
   J.trocaCd = Math.max(0, (J.trocaCd || 0) - dt);
   a3dTiros(J, dt); a3dAgenda(J, dt); a3dGrupoFx(J, dt);
-  /* v0.25: corpos grandes (chefe, subchefe, ciclope) não se atravessam: quem entra é empurrado para a borda do corpo */
-  for (const e of J.inimigos){ if (!e.vivo || e.voa || e.salto || e.entra > 0) continue; const R = a3dRaioCorpo(e, 0) * .8; if (R < .4) continue;
+  /* v0.25: corpos grandes (chefe, subchefe, ciclope) não se atravessam: quem entra é empurrado para a borda do corpo.
+     O corpo 3D vira para a câmera e é quase tão fundo quanto largo (Quimera: 0,77 e 0,81 da altura), então a borda é um
+     círculo do raio do corpo */
+  for (const e of J.inimigos){ if (!e.vivo || e.voa || e.salto || e.entra > 0) continue; const R = a3dRaioCorpo(e, 0) * A3D_CORPO_BORDA; if (R < .4) continue;
     for (const A of a3dHerois(J)){ const dx = A.x - e.x, dz = A.z - e.z, d = Math.hypot(dx, dz); if (d >= R) continue;
       if (d < 1e-3){ A.z = e.z - R; continue; } A.x = e.x + dx / d * R; A.z = e.z + dz / d * R; } }
   if (!J.aliados || !J.aliados.length) return;

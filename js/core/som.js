@@ -309,6 +309,8 @@ const SOM = (() => {
     /* v0.23.1: templo purificado (Ascensão): gongo grave de bronze e um acorde claro que se abre depois */
     purifica: (t, d, e) => { taiko(t, d, 46, .24); metalEm(t, e, 196, 3.4, [1, 2.01, 2.76, 4.09], .034); metalEm(t + .42, e, 587, 2.6, [1, 2, 3.01], .015); metalEm(t + .62, e, 880, 2.3, [1, 2, 3], .013); metalEm(t + .82, e, 1175, 2, [1, 2.01], .01); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
+    /* v0.25: pisada de gigante (Ascensão): baque grave e curto com um pouco de pedra; volume baixo (o tremor faz o resto) */
+    pisada:   (t, d) => { taiko(t, d, 42, .2); ruidoEm(t + .01, d, .22, {filtro:'lowpass', f:300, fim:70, vol:.12, ataque:.008}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
   };
   const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2};
@@ -718,7 +720,7 @@ const SOM = (() => {
       if (!ess && n >= LIMITE_SONS) return;                  /* luta cheia: o golpe comum excedente não entra */
       const k = ess ? 1 : densidade(ms); if (k <= 0) return;
       enxuto = Math.min(1, 6 / Math.max(1, n));
-      try { ramo(k * variar(), (t, d, e) => SONS[nome](t, d, e)); } catch (e){}
+      try { ramo(k * variar() * (o.vol != null ? o.vol : 1), (t, d, e) => SONS[nome](t, d, e)); } catch (e){}   /* v0.25: o.vol (ex.: pisada longe) */
     },
     /* som próprio de cada personagem: id 'heroi:<cid>' ou 'monstro:<chave>'; acao: golpe, acerto, forte, disparo, ativa, especial, morte */
     ataque(id, acao, o = {}){

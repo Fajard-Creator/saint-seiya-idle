@@ -290,6 +290,29 @@
       orvFechar();
     } finally { Object.assign(ORV.cena, salvoT); orvFechar(); document.querySelectorAll('.inv-cena').forEach(e => e.remove()); bannerSel = salvoB; closeScreens(); }
   });
+  test('Oráculo v0.25: banner com fundo vivo — o vídeo da própria pintura toca em laço por cima dela; sem ele, a pintura', async () => {
+    fresh(); const espera = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      ok(OR_FUNDO_VIVO.lista.length >= 1, 'nenhum fundo vivo');
+      const b = bannersAtivos().find(x => OR_FUNDO_VIVO.lista.includes(temaBanner(x).fundo)); ok(b, 'nenhum banner ativo com fundo vivo');
+      openScreen('gacha'); oraculoAba = 'invocar'; bannerSel = b.id; render_gacha();
+      const v = document.querySelector('#altar .or-fundo .or-vivo');
+      ok(v && v.getAttribute('src') === `assets/oraculo/${temaBanner(b).fundo}-vivo.webm`, 'o banner não tem o vídeo do fundo');
+      ok(v.muted && v.loop && v.hasAttribute('playsinline'), 'vídeo com som, sem laço ou fora de linha no celular');
+      let t = 0; while (!v.parentNode.classList.contains('vivo') && t < 8000){ await espera(100); t += 100; }
+      ok(v.parentNode.classList.contains('vivo'), 'o fundo vivo não começou a tocar');
+      ok(Math.abs(v.playbackRate - OR_FUNDO_VIVO.taxa) < .01, 'velocidade do fundo');
+      ok(document.querySelectorAll('.or-vivo').length === 1, 'mais de um vídeo de fundo ao mesmo tempo');
+      /* a pintura continua por baixo, com o mesmo enquadramento (cover nos dois) */
+      ok(v.parentNode.style.backgroundImage.includes('url('), 'a pintura saiu de baixo do vídeo');
+      ok(getComputedStyle(v).objectFit === 'cover', 'o vídeo não cobre o fundo como a pintura');
+      /* efeitos reduzidos: só a pintura */
+      S.settings.fxReduz = true; render_gacha(); ok(!document.querySelector('.or-vivo'), 'vídeo com efeitos reduzidos');
+      S.settings.fxReduz = false;
+      /* um fundo sem vídeo pronto não pede arquivo nenhum */
+      ok(fundoVivo('fundo-inexistente') === '', 'pediu vídeo de um fundo sem arquivo');
+    } finally { closeScreens(); fresh(); }
+  });
   test('Oráculo: sem bilhetes não invoca nem altera nada', () => noDia(1, () => { fresh9(); S.inv.bilhetePers = 0; invocar('perm-geral', 1);
     const p = JSON.stringify(S.pity), pts = S.pontos.personagem; const r = invocar('perm-geral', 1); ok(!r.ok); eq(JSON.stringify(S.pity), p); eq(S.pontos.personagem, pts); }));
   test('Oráculo: duplicata vira cópia idêntica (para estrelas), não fragmento', () => noDia(1, () => { fresh9(); const f0 = JSON.stringify(S.inv.frag);
@@ -1921,13 +1944,51 @@
       ok(a3dRaioCorpo({b:A3D.mobs.lobo}, .3) === .3, 'o raio do lobo mudou');
       /* herói dentro do corpo é empurrado para a borda */
       J.h.x = ch.x + .2; J.h.z = ch.z; a3dGrupoPasso(J, 1 / 30);
-      ok(Math.hypot(J.h.x - ch.x, J.h.z - ch.z) >= a3dRaioCorpo(ch, 0) * .8 - 1e-6, 'o herói atravessou o chefe');
+      ok(Math.hypot(J.h.x - ch.x, J.h.z - ch.z) >= a3dRaioCorpo(ch, 0) * A3D_CORPO_BORDA - 1e-6, 'o herói atravessou o chefe');
       /* a área de um golpe à volta do herói, encostado no corpo, pega o chefe */
       ok(a3dEmVolta(J, J.h.x, J.h.z, 1).includes(ch), 'golpe encostado no chefe não acerta');
       /* o templo usa a pedra fotográfica (projeção triplanar com relevo) */
       ok(J.pedraHD && J.pedraHD.cor.naturalWidth >= 1024, 'a textura da pedra não carregou');
       ok(J.templo3d && J.templo3d.slice(0, 3).every(m => m.material.type === 'MeshPhongMaterial'), 'o templo continua de pedra lisa');
       J.r.render(J.cena, J.cam); const gl = J.r.getContext(); ok(gl.getError() === gl.NO_ERROR, 'erro do WebGL ao desenhar a pedra');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão v0.25: a Quimera anda pesado — passada mais lenta, poeira, baque e tremor a cada pisada', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      const ch = a3dCriarInimigo(J, null, -4, J.h.z + 8, {chefe:true}), lobo = a3dCriarInimigo(J, 'lobo', 4, J.h.z + 8);
+      for (const e of [ch, lobo]){ e.entra = 0; e.estado = 'andar'; }
+      const sons = [], orig = SOM.tocar; SOM.tocar = (n, o) => { sons.push(n); };
+      let tremeu = 0;
+      try {
+        for (let i = 0; i < 75; i++){ J.tremor = 0; for (const e of [ch, lobo]){ e.x += .1; a3dVisualInimigo(J, e, 1 / 30); } tremeu = Math.max(tremeu, J.tremor); }
+      } finally { SOM.tocar = orig; }
+      ok(ch.pisou >= 2, `a Quimera não pisou (${ch.pisou || 0})`); ok(!lobo.pisou, 'o lobo pisou como gigante');
+      ok(ch.passo < lobo.passo * .8, 'a passada da Quimera não ficou mais lenta');
+      ok(tremeu > 0 && tremeu < .3, `tremor da pisada fora da faixa (${tremeu.toFixed(3)})`);
+      ok(sons.includes('pisada'), 'a pisada não fez som');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      a3dLascas(J, 0, J.h.z + 3, 8, 1);
+      const ls = J.efeitos.filter(f => f.lasca); ok(ls.length === 8, `lascas: ${ls.length}`);
+      let apagou = false; J.geoPedra.addEventListener('dispose', () => { apagou = true; }); J.matLasca.addEventListener('dispose', () => { apagou = true; });
+      let subiu = 0, abaixo = false;
+      for (let i = 0; i < 66; i++){ a3dEfeitos(J, 1 / 30); for (const f of ls){ subiu = Math.max(subiu, f.o.position.y - f.chao); if (f.o.position.y < f.chao + f.r - 1e-6) abaixo = true; } }
+      ok(subiu > 1, 'as lascas não saltaram'); ok(!abaixo, 'uma lasca atravessou o piso');
+      ok(!J.efeitos.some(f => f.lasca), 'as lascas não sumiram'); ok(!apagou, 'a forma ou o material compartilhado foi apagado');
+      /* a queda do salto do chefe solta lascas */
+      const ch = a3dCriarInimigo(J, null, 0, J.h.z + 4, {chefe:true}); ch.entra = 0; ch.fase = 2;
+      a3dPreparar(J, ch, 0, -1); ch.golpe = Object.assign(ch.golpe, {tipo:'circulo', salto:true, x:J.h.x, z:J.h.z, r:3.8, forte:true}); ch.salto = {x0:ch.x, z0:ch.z, x1:J.h.x, z1:J.h.z - .01, alt:4.6};
+      ch.t = ch.golpe.prep; a3dInimigos(J, 1 / 30);
+      ok(J.efeitos.filter(f => f.lasca).length >= A3D_LASCAS.n, 'a queda do salto não soltou lascas');
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Ascensão v0.24: correndo, cada pisada levanta uma poeira baixa (alternando os pés); o arranque da esquiva também', async () => {

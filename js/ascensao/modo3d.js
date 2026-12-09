@@ -798,7 +798,7 @@ function a3dInimigos(J, dt){
           e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * (S2.alt || 3.2); }
         a3dPrepIA(J, e);
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
-          if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); }
+          if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
           a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
@@ -806,7 +806,8 @@ function a3dInimigos(J, dt){
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
           if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
           if (g.petrifica) a3dFx(J, 'vfx/neutro-explosao', '#b8e05a', new THREE.Vector3(e.x + g.fx * 1.2, e.y + e.b.alt * .85, e.z + g.fz * 1.2), 1.6, .4);
-          if (g.forte){ a3dTremor(J, .5); a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
+          if (g.forte){ a3dTremor(J, .5); if (e.b.alt >= A3D_PISADA_GIG.desde) a3dLascas(J, g.x, g.z, A3D_LASCAS.n, .85);   /* v0.25 */
+            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
       } else if (e.estado === 'atq'){ if (e.t > .4){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
@@ -838,6 +839,18 @@ function a3dMolaMob(e, dt, rot, sx, sy){
   }
   return m;
 }
+/* v0.25: PISADA DE GIGANTE (chefe, subchefe, ciclope: 3,2 m ou mais) — a passada fica mais lenta (raiz da altura) e
+   cada pata que pousa levanta poeira, dá um baque grave e treme a câmera conforme a distância do líder (perto treme
+   mais; longe, só a poeira). Valores visuais. */
+const A3D_PISADA_GIG = {desde:3.2, ref:1.8, tremor:.16, raio:16, poeira:7, forca:.35, som:.35};
+function a3dPisadaGigante(J, e, pe){
+  const P = A3D_PISADA_GIG, A = e.b.alt, rosto = e.rosto || 1, d = Math.hypot(J.h.x - e.x, J.h.z - e.z);
+  const k = Math.max(0, 1 - d / P.raio) * Math.min(1, A / 6);
+  const px = e.x + rosto * (pe ? .22 : -.22) * A * (e.asp || .8);   /* a pata da frente ou a de trás (para onde ele olha) */
+  a3dPoeira(J, px, e.z + (pe ? .2 : -.2), P.poeira, P.forca, {tam:.45 + .13 * A, op:.85, sobe:.45, dur:1.2, cor:0x806c58});
+  e.pisou = (e.pisou || 0) + 1;
+  if (k > .03){ a3dTremor(J, P.tremor * k); if (typeof som === 'function') som('pisada', {intervalo:110, vol:P.som + (1 - P.som) * k}); }
+}
 function a3dVisualInimigo(J, e, dt){
   const H = J.h, Al = e.alvo && !e.alvo.caido ? e.alvo : H, peso = e.chefe || e.sub ? .45 : 1, A = e.b.alt;
   /* vira para o alvo (com folga, para não ficar trocando de lado) */
@@ -846,7 +859,11 @@ function a3dVisualInimigo(J, e, dt){
   const rosto = e.rosto || 1;
   const vel = dt > 0 ? Math.hypot(e.x - (e.px != null ? e.px : e.x), e.z - (e.pz != null ? e.pz : e.z)) / dt : 0; e.px = e.x; e.pz = e.z;
   let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0, tremor = 0;   /* tremor: fica fora da mola (aviso nítido) */
-  if (e.estado === 'andar' && vel > .4 && vel < 12){ e.passo = (e.passo || 0) + dt * (7 + vel * 1.2); alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso; }
+  if (e.estado === 'andar' && vel > .4 && vel < 12){
+    const G = A3D_PISADA_GIG, gig = A >= G.desde && !e.voa, p0 = e.passo || 0;
+    e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
+    alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso;
+    if (gig && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
   if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
   if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * 5); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
@@ -991,10 +1008,30 @@ function a3dRoteiro(J){
     else a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
   }
 }
+/* v0.25: LASCAS do piso nos impactos pesados (queda do salto do chefe, golpes fortes dos gigantes): pedaços de mármore
+   saltam, giram, quicam no chão e somem encolhendo. Uma forma e um material para todas; com "efeitos reduzidos", metade.
+   Valores visuais. */
+const A3D_LASCAS = {n:8, vel:5.5, sobe:6.5, tam:[.09, .24], dur:1.5, cor:0xcdbfa6, grav:16, quica:.35};
+function a3dLascas(J, x, z, n = A3D_LASCAS.n, forca = 1){
+  const P = A3D_LASCAS, g = a3dGeoPedra(J), m = J.matLasca || (J.matLasca = new THREE.MeshLambertMaterial({color:P.cor, flatShading:true})), ch = a3dChao(J, z);
+  if (S.settings && S.settings.fxReduz) n = Math.ceil(n / 2);
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = P.vel * forca * (.45 + Math.random() * .7), r = P.tam[0] + Math.random() * (P.tam[1] - P.tam[0]);
+    const o = new THREE.Mesh(g, m); o.position.set(x + Math.cos(a) * .6, ch + r, z + Math.sin(a) * .6); o.scale.setScalar(r / .62); o.rotation.set(Math.random() * 6, Math.random() * 6, 0); J.cena.add(o);
+    J.efeitos.push({o, t:0, dur:P.dur * (.8 + Math.random() * .4), lasca:true, comp:true, r, chao:ch,
+      vel:new THREE.Vector3(Math.cos(a) * v, P.sobe * forca * (.6 + Math.random() * .6), Math.sin(a) * v), giro:new THREE.Vector3((Math.random() - .5) * 14, 0, (Math.random() - .5) * 14)});
+  }
+}
+function a3dLascaPasso(f, dt, k){
+  const P = A3D_LASCAS, o = f.o; f.vel.y -= P.grav * dt; o.position.addScaledVector(f.vel, dt); o.rotation.x += f.giro.x * dt; o.rotation.z += f.giro.z * dt;
+  if (o.position.y < f.chao + f.r){ o.position.y = f.chao + f.r; if (f.vel.y < 0){ f.vel.y *= -P.quica; f.vel.x *= .6; f.vel.z *= .6; f.giro.multiplyScalar(.6); } }
+  o.scale.setScalar(Math.max(.001, f.r / .62 * (k < .75 ? 1 : 1 - (k - .75) / .25)));   /* opaca: some encolhendo */
+}
 function a3dEfeitos(J, dt){
   for (let i = J.efeitos.length - 1; i >= 0; i--){
     const f = J.efeitos[i]; f.t += f.enche || f.carga ? (J.dtInim || 0) : dt; const k = f.t / f.dur;
-    if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
+    if (f.lasca) a3dLascaPasso(f, dt, k);
+    else if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
     else if (f.carga){ const q = Math.min(1, k), s = f.base * (.3 + .9 * q) * (1 + .08 * Math.sin(f.t * 40)); f.o.scale.set(s, s, 1); f.o.material.opacity = .3 + .7 * q; }
@@ -1007,7 +1044,8 @@ function a3dEfeitos(J, dt){
       f.o.material.opacity = (f.poeira ? .7 * (f.op || 1) : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
       if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
-    if (k >= 1){ J.cena.remove(f.o); if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
+    if (k >= 1){ J.cena.remove(f.o); if (f.comp){ J.efeitos.splice(i, 1); continue; }   /* v0.25: lascas dividem forma e material */
+      if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
       if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }
   }
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });

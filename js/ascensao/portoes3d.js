@@ -49,7 +49,7 @@ function a3dPortoes(J, T){
     peca(pecas, tri, 0, y + P.altViga + 1.5, z, P.corPedra, {sx:larg + .3, sy:1.3, sz:1.2});                    /* frontão */
     peca(pecas, tri, 0, y + P.altViga + 1.62, z - .1, P.corFriso, {sx:larg - .9, sy:.98, sz:1.1});             /* tímpano (recuado) */
     peca(pecas, disco, 0, y + P.altViga + 2.0, z - .69, P.ouro, {rx:Math.PI / 2, sx:.34, sy:.08, sz:.34});    /* medalhão */
-    const m = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));
+    const m = new T.Mesh(a3dJuntar(T, pecas), (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));   /* v0.25: pedra fotográfica */
     m.position.y = y0; m.castShadow = true; m.receiveShadow = true; J.cena.add(m);
     J.porticos.push({m, y:y0, z});
   };
@@ -122,7 +122,7 @@ function a3dPortoes(J, T){
     const pt = {s, grp, fE, fD, brilho, runa, k:0, abrindo:false};
     s.portao = pt; J.portoes.push(pt);
   }
-  const malha = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));   /* muros */
+  const malha = new T.Mesh(a3dJuntar(T, pecas), (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));   /* muros (v0.25: pedra fotográfica) */
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
   if (estandartes.length) a3dEstandartes(J, T, estandartes);
   [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
