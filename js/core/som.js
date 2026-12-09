@@ -12,6 +12,7 @@
    ========================================================= */
 const SOM = (() => {
   let G = null;                       /* grafo de áudio atual: {ac, sfx, eco, mus, rev, ruido} */
+  let ambF = 1;                       /* v0.23.1: quanto dos efeitos vai ao eco do salão (ar livre < 1 < templo) */
   const ultimo = {};
 
   const cfg = (k, pad) => (typeof S === 'object' && S && S.settings && S.settings[k] != null) ? S.settings[k] : pad;
@@ -49,7 +50,7 @@ const SOM = (() => {
     }
     const rev = ac.createConvolver(); rev.buffer = ir;
     const revOut = ac.createGain(); revOut.gain.value = .9; rev.connect(revOut); revOut.connect(comp);
-    const eco = ac.createGain(); eco.gain.value = volume() * .32; const ecoLp = bq('lowpass', 4200, null, .5); eco.connect(ecoLp); ecoLp.connect(rev);   /* envio dos efeitos (sem chiado no eco) */
+    const eco = ac.createGain(); eco.gain.value = volume() * .32 * ambF; const ecoLp = bq('lowpass', 4200, null, .5); eco.connect(ecoLp); ecoLp.connect(rev);   /* envio dos efeitos (sem chiado no eco) */
     const musEco = ac.createGain(); musEco.gain.value = .55; mus.connect(musEco); musEco.connect(rev);   /* envio da música */
     /* ruído marrom (grave, "rugido"): fogo, terremoto, explosões, maré */
     const m = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), md = m.getChannelData(0); let b = 0;
@@ -782,7 +783,11 @@ const SOM = (() => {
         [['golpe', 0], ['forte', 380], ['especial', 1100]].forEach(([a, ms]) => setTimeout(() => SOM.ataque(id, a, {intervalo:0}), ms));
       }
     },
-    volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32; } },
+    volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32 * ambF; } },
+    /* v0.23.1: acústica do lugar — 1 = salão de sempre; menos = ar livre (mais seco); mais = templo de pedra (cauda longa).
+       Muda só o envio dos efeitos ao eco, com transição suave (seg). */
+    ambiente(f = 1, seg = .8){ ambF = Math.max(0, f); if (G){ const g = G.eco.gain, alvo = volume() * .32 * ambF; const t0 = G.ac.currentTime; g.cancelScheduledValues(t0); g.setValueAtTime(g.value, t0); g.setTargetAtTime(alvo, t0, seg / 3); } },
+    get fatorAmbiente(){ return ambF; },
     destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); try { gravDestravar(); } catch (e){} },
     nomes: () => Object.keys(SONS),
     musica: {

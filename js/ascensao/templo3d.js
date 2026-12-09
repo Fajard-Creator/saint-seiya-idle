@@ -15,7 +15,8 @@
    Pedra numa malha só, teto em outra, fachada numa terceira (é a que some). Valores visuais, não de jogo.
    ========================================================= */
 const A3D_TEMPLO = {colX:11.7, nCol:6, parede:15.2, fundo:2.6, alt:12.4, nicho:3.2, corPedra:0xd8ccb2, corFriso:0xa89a80, corEscura:0x7e7466,
-  argamassa:0x6a5f50, runas:0xffa04a, fachos:.12, poeira:180, mosaico:7.2};
+  argamassa:0x6a5f50, runas:0xffa04a, fachos:.12, poeira:180, mosaico:7.2,
+  eco:2.3, ecoFora:.65};   /* v0.23.1: acústica (SOM.ambiente) — dentro do templo os golpes ecoam na pedra; na escadaria, ar livre */
 /* braseiros do templo (além dos 4 da arena): dois no altar e um em cada nave lateral */
 function a3dTemploBraseiros(s){
   const P = A3D_TEMPLO, zc = (s.z0 + s.z1) / 2;
@@ -186,6 +187,9 @@ function a3dTemploPasso(J, dt){
   if (J.sol && dentro !== M.sombraLarga){ M.sombraLarga = dentro; const c = J.sol.shadow.camera, L = dentro ? 19 : 8;
     Object.assign(c, {left:-L, right:L, top:L, bottom:-L, far:dentro ? 75 : 40}); c.updateProjectionMatrix(); }
   if (J.sol && dentro){ J.sol.position.set(12, s.y + 24, M.cz - 8); J.sol.target.position.set(0, s.y, M.cz); }
+  /* v0.23.1: acústica — ao cruzar a porta, o eco cresce (cauda longa de salão de pedra); fora, a escadaria é ar livre */
+  const amb = H.z >= s.z0 + .2 && H.z <= s.z1 + A3D_TEMPLO.fundo + 1 ? A3D_TEMPLO.eco : A3D_TEMPLO.ecoFora;
+  if (M.amb !== amb){ M.amb = amb; if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(amb, amb > 1 ? 1.2 : .8); }
 }
 /* ---------- texturas desenhadas por código ---------- */
 /* meandro (grega) em faixa: fundo vinho, traço dourado contínuo */

@@ -3007,6 +3007,44 @@ small{font-size:max(var(--fs-xs), .85em)}
 @keyframes orProxQuase{50%{box-shadow:0 0 12px rgba(255,190,80,.5)}}
 .fx-reduz .or-prox.quase{animation:none}
 @media (prefers-reduced-motion:reduce){.or-prox.quase{animation:none}}
+
+/* =========================================================
+   v0.23.1: FIM DA INVOCAÇÃO — antes era só a grade de cartas sobre o preto.
+   - O melhor resultado fica em destaque no espaço livre acima da grade: arte pintada recortada no busto, raios
+     girando na cor da raridade e o nome. Com pouco espaço (celular deitado), fica só o resumo.
+   - Resumo por raridade e quantos são novos.
+   - "Invocar de novo" (dourado) ao lado de "Concluir".
+   - O fundo do banner volta a aparecer um pouco.
+   ========================================================= */
+.inv-cena.fim .inv-fundo{filter:blur(4px) brightness(.42) saturate(1.1)}
+.inv-cena.fim .inv-chao{opacity:.7}
+.inv-topo{position:absolute;left:0;right:0;top:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.inv-topo.on{display:flex}
+.inv-dest{position:relative;flex:1 1 auto;min-height:0;width:min(100%,520px);display:flex;align-items:flex-end;justify-content:center;animation:invDest .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes invDest{from{opacity:0;translate:0 18px;scale:.94}}
+.inv-dest-raios{position:absolute;left:50%;top:55%;width:150%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 30%,transparent) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(closest-side,#000 18%,transparent 70%);mask:radial-gradient(closest-side,#000 18%,transparent 70%);animation:invDestRaios 26s linear infinite}
+.inv-topo:not(.brilha) .inv-dest-raios{opacity:.45}
+@keyframes invDestRaios{to{rotate:360deg}}
+.inv-dest img{position:relative;height:100%;width:100%;object-fit:cover;object-position:50% 8%;
+  -webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);filter:drop-shadow(0 0 18px color-mix(in srgb,var(--rc) 70%,transparent))}
+.inv-dest-carta{position:relative;height:92%;aspect-ratio:3 / 4.3;filter:drop-shadow(0 0 18px var(--rc))}
+.inv-dest-carta > *{width:100%;height:100%}
+.inv-dest-txt{position:absolute;left:4%;bottom:10%;display:flex;flex-direction:column;text-shadow:0 2px 6px #000,0 0 14px #000}
+.inv-dest-txt small{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--rc)}
+.inv-dest-txt b{font-size:clamp(26px,7vw,44px);line-height:1;color:#fff7e0;text-shadow:0 0 22px var(--rc),0 3px 6px #000}
+.inv-topo.r-mitico .inv-dest-txt small{background:linear-gradient(90deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.inv-resumo{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;animation:invDest .6s .25s cubic-bezier(.2,.8,.2,1) both}
+.inv-resumo span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:var(--rc);background:#000a;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.inv-resumo span.novo{color:#0b1a0b;background:#8ef08e;border-color:#8ef08e}
+.inv-topo.baixo .inv-dest{display:none}
+.inv-rodape{gap:10px;flex-wrap:wrap;padding:0 12px}
+.inv-denovo{min-width:150px}
+.inv-denovo:not([disabled]){animation:invDeNovo 2.4s ease-in-out infinite}
+@keyframes invDeNovo{50%{box-shadow:0 0 18px rgba(255,206,110,.55)}}
+.fx-reduz .inv-dest,.fx-reduz .inv-dest-raios,.fx-reduz .inv-resumo,.fx-reduz .inv-denovo{animation:none}
+@media (prefers-reduced-motion:reduce){.inv-dest,.inv-dest-raios,.inv-resumo,.inv-denovo{animation:none}}
 /* =========================================================
    ASCENSÃO EM GRUPO (v0.21) — retratos dos aliados (tocar troca o líder), números do grupo e escolha no menu.
    Celular primeiro; discreto: o líder continua sendo o foco da tela.
@@ -6213,6 +6251,7 @@ function trilhaPasse(){
    ========================================================= */
 const SOM = (() => {
   let G = null;                       /* grafo de áudio atual: {ac, sfx, eco, mus, rev, ruido} */
+  let ambF = 1;                       /* v0.23.1: quanto dos efeitos vai ao eco do salão (ar livre < 1 < templo) */
   const ultimo = {};
 
   const cfg = (k, pad) => (typeof S === 'object' && S && S.settings && S.settings[k] != null) ? S.settings[k] : pad;
@@ -6250,7 +6289,7 @@ const SOM = (() => {
     }
     const rev = ac.createConvolver(); rev.buffer = ir;
     const revOut = ac.createGain(); revOut.gain.value = .9; rev.connect(revOut); revOut.connect(comp);
-    const eco = ac.createGain(); eco.gain.value = volume() * .32; const ecoLp = bq('lowpass', 4200, null, .5); eco.connect(ecoLp); ecoLp.connect(rev);   /* envio dos efeitos (sem chiado no eco) */
+    const eco = ac.createGain(); eco.gain.value = volume() * .32 * ambF; const ecoLp = bq('lowpass', 4200, null, .5); eco.connect(ecoLp); ecoLp.connect(rev);   /* envio dos efeitos (sem chiado no eco) */
     const musEco = ac.createGain(); musEco.gain.value = .55; mus.connect(musEco); musEco.connect(rev);   /* envio da música */
     /* ruído marrom (grave, "rugido"): fogo, terremoto, explosões, maré */
     const m = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), md = m.getChannelData(0); let b = 0;
@@ -6983,7 +7022,11 @@ const SOM = (() => {
         [['golpe', 0], ['forte', 380], ['especial', 1100]].forEach(([a, ms]) => setTimeout(() => SOM.ataque(id, a, {intervalo:0}), ms));
       }
     },
-    volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32; } },
+    volume(v){ if (G){ G.sfx.gain.value = v; G.voz.gain.value = v; G.eco.gain.value = v * .32 * ambF; } },
+    /* v0.23.1: acústica do lugar — 1 = salão de sempre; menos = ar livre (mais seco); mais = templo de pedra (cauda longa).
+       Muda só o envio dos efeitos ao eco, com transição suave (seg). */
+    ambiente(f = 1, seg = .8){ ambF = Math.max(0, f); if (G){ const g = G.eco.gain, alvo = volume() * .32 * ambF; const t0 = G.ac.currentTime; g.cancelScheduledValues(t0); g.setValueAtTime(g.value, t0); g.setTargetAtTime(alvo, t0, seg / 3); } },
+    get fatorAmbiente(){ return ambF; },
     destravar(){ if (iniciar() && G.ac.state === 'suspended') G.ac.resume().catch(() => {}); try { gravDestravar(); } catch (e){} },
     nomes: () => Object.keys(SONS),
     musica: {
@@ -11476,6 +11519,43 @@ function orvCorte(x){
   if (typeof SOM === 'object' && SOM.ataque){ SOM.ataque('heroi:' + x.id, 'especial', {intervalo:0}); if (SOM.falar) setTimeout(() => SOM.falar(x.id), 380); }
   else som('especial', {intervalo:0});
 }
+/* v0.23.1: o fim da cena deixou de ser só a grade sobre o preto.
+   - Na múltipla, o melhor resultado fica em destaque no alto (arte pintada com raios atrás), com o resumo por raridade.
+   - O botão "Invocar de novo" repete a mesma invocação, pelo mesmo caminho e com o mesmo custo dos botões do banner.
+   - Sem bilhetes, o botão aparece desativado. Não há atalho de compra aqui. */
+function orvMelhor(res){
+  const ord = r => ORV.ordem.indexOf(r);
+  return res.reduce((m, x) => !m || ord(x.r) > ord(m.r) || ord(x.r) === ord(m.r) && x.entrega === 'novo' && m.entrega !== 'novo' ? x : m, null);
+}
+function orvFim(el, res, b){
+  const topo = el.querySelector('.inv-topo'), grade = el.querySelector('.inv-cartas');
+  if (topo && grade && res.length > 1){
+    const x = orvMelhor(res), carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, arte = !carta && orvArte(x.id);
+    const ord = r => ORV.ordem.indexOf(r), cont = {};
+    res.forEach(y => { cont[y.r] = (cont[y.r] || 0) + 1; });
+    const novos = res.filter(y => y.entrega === 'novo').length;
+    const resumo = Object.keys(cont).sort((a, z) => ord(z) - ord(a)).map(r => `<span style="--rc:${RAR[r].hex}">${cont[r]} ${RAR[r].n}</span>`).join('')
+      + (novos ? `<span class="novo">${novos} ${novos > 1 ? 'novos' : 'novo'}</span>` : '');
+    const visual = carta ? `<div class="inv-dest-carta">${cartaSVG(x.id)}</div>` : arte ? `<img src="${arte}" alt="">` : `<div class="inv-dest-carta">${heroSVG(C(x.id))}</div>`;
+    topo.style.setProperty('--rc', RAR[x.r].hex); topo.style.setProperty('--ec', carta ? RAR[x.r].hex : ELEM[C(x.id).el].c);
+    topo.className = 'inv-topo on r-' + x.r + (ord(x.r) >= ord('epico') ? ' brilha' : '');
+    topo.innerHTML = `<div class="inv-dest"><div class="inv-dest-raios"></div>${visual}
+        <div class="inv-dest-txt"><small>${RAR[x.r].n}${x.entrega === 'novo' ? (carta ? ' · Nova carta' : ' · Novo herói') : ''}</small><b class="serif">${nm}</b></div></div>
+      <div class="inv-resumo">${resumo}</div>`;
+    /* o destaque ocupa o espaço livre acima da grade; se for pouco (celular deitado), fica só o resumo */
+    const g = grade.getBoundingClientRect(), b0 = el.getBoundingClientRect(), alt = g.top - b0.top - 10;
+    topo.style.height = Math.max(0, alt) + 'px'; topo.classList.toggle('baixo', alt < 150);
+  }
+  const bt = el.querySelector('.inv-denovo'), fecha = el.querySelector('.inv-pular');
+  const ban = b && typeof bannerPorId === 'function' && bannerPorId(b.id);
+  if (!bt || !ban || typeof custoInvocacao !== 'function'){ fecha.classList.add('gold'); return; }
+  const n = res.length, c = custoInvocacao(ban, n), tk = S.inv[bilheteDe(ban)] || 0, ico = ban.tipo === 'carta' ? '🃏' : '🎟';
+  const pode = c.bilhetes <= tk && !(typeof bannerPendencia === 'function' && bannerPendencia(ban));
+  bt.hidden = false; bt.disabled = !pode;
+  bt.innerHTML = c.gratis ? 'De novo · Grátis' : `Invocar ×${n} de novo · ${c.bilhetes} ${ico}`;
+  bt.title = pode ? '' : 'Bilhetes insuficientes';
+  bt.onclick = () => { if (!pode) return; orvFechar(); bannerSel = ban.id; summon(n); };
+}
 function cinematicaInvocacao(res, b){
   if (S.settings && S.settings.cineInvocacao === false) return false;
   orvFechar();
@@ -11488,8 +11568,8 @@ function cinematicaInvocacao(res, b){
   el.style.setProperty('--rc', RAR[topo].hex); el.style.setProperty('--tc', tc); el.style.setProperty('--oc', ORV_PRESSAGIO[0].cor);
   el.innerHTML = `<div class="inv-fundo" style="${fundo}"></div><div class="inv-vinheta"></div>
     <div class="inv-chao">${typeof ofxRunasSVG === 'function' ? ofxRunasSVG() : ''}</div><div class="inv-feixe"><i></i></div><div class="inv-flash"></div>
-    <div class="inv-cartas">${res.map(orvCarta).join('')}</div><canvas class="inv-fx" aria-hidden="true"></canvas><div class="inv-corte"></div>
-    <div class="inv-rodape"><button class="btn inv-pular">Pular ›</button></div>`;
+    <div class="inv-cartas">${res.map(orvCarta).join('')}</div><div class="inv-topo"></div><canvas class="inv-fx" aria-hidden="true"></canvas><div class="inv-corte"></div>
+    <div class="inv-rodape"><button class="btn gold inv-denovo" hidden></button><button class="btn inv-pular">Pular ›</button></div>`;
   document.body.appendChild(el);
   const M = orvAnimar() && typeof ofxMotor === 'function' ? ofxMotor(el.querySelector('.inv-fx')) : null;
   const C0 = orvCena = {el, timers:[], parado:false, M};
@@ -11531,7 +11611,8 @@ function cinematicaInvocacao(res, b){
   });
   let k = 0;
   const concluir = () => {
-    const bt = el.querySelector('.inv-pular'); bt.textContent = 'Concluir'; bt.classList.add('gold'); el.classList.add('fim'); C0.parado = true;
+    const bt = el.querySelector('.inv-pular'); bt.textContent = 'Concluir'; el.classList.add('fim'); C0.parado = true;
+    orvFim(el, res, b);
     if (topo === 'mitico' || topo === 'primevo') fx(M => ofxChuva(M, topo === 'mitico' ? ORV_ARCO : ['#ff3b4f', '#ffb199', '#ffffff'], ofxCel() ? 40 : 80));
   };
   const virarProxima = () => {
@@ -17857,6 +17938,7 @@ function a3dFim(J, venceu){
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
   J.vivo = false; cancelAnimationFrame(J.raf);
+  if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(1, .3);   /* v0.23.1: o resto do jogo volta à acústica de sempre */
   removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
   try { if (J.r){ J.r.dispose(); J.r.forceContextLoss(); } } catch (e){}
@@ -19076,7 +19158,8 @@ function a3dColidirPortoes(J, H){
    Pedra numa malha só, teto em outra, fachada numa terceira (é a que some). Valores visuais, não de jogo.
    ========================================================= */
 const A3D_TEMPLO = {colX:11.7, nCol:6, parede:15.2, fundo:2.6, alt:12.4, nicho:3.2, corPedra:0xd8ccb2, corFriso:0xa89a80, corEscura:0x7e7466,
-  argamassa:0x6a5f50, runas:0xffa04a, fachos:.12, poeira:180, mosaico:7.2};
+  argamassa:0x6a5f50, runas:0xffa04a, fachos:.12, poeira:180, mosaico:7.2,
+  eco:2.3, ecoFora:.65};   /* v0.23.1: acústica (SOM.ambiente) — dentro do templo os golpes ecoam na pedra; na escadaria, ar livre */
 /* braseiros do templo (além dos 4 da arena): dois no altar e um em cada nave lateral */
 function a3dTemploBraseiros(s){
   const P = A3D_TEMPLO, zc = (s.z0 + s.z1) / 2;
@@ -19247,6 +19330,9 @@ function a3dTemploPasso(J, dt){
   if (J.sol && dentro !== M.sombraLarga){ M.sombraLarga = dentro; const c = J.sol.shadow.camera, L = dentro ? 19 : 8;
     Object.assign(c, {left:-L, right:L, top:L, bottom:-L, far:dentro ? 75 : 40}); c.updateProjectionMatrix(); }
   if (J.sol && dentro){ J.sol.position.set(12, s.y + 24, M.cz - 8); J.sol.target.position.set(0, s.y, M.cz); }
+  /* v0.23.1: acústica — ao cruzar a porta, o eco cresce (cauda longa de salão de pedra); fora, a escadaria é ar livre */
+  const amb = H.z >= s.z0 + .2 && H.z <= s.z1 + A3D_TEMPLO.fundo + 1 ? A3D_TEMPLO.eco : A3D_TEMPLO.ecoFora;
+  if (M.amb !== amb){ M.amb = amb; if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(amb, amb > 1 ? 1.2 : .8); }
 }
 /* ---------- texturas desenhadas por código ---------- */
 /* meandro (grega) em faixa: fundo vinho, traço dourado contínuo */

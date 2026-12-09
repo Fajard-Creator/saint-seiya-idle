@@ -193,3 +193,41 @@
 @keyframes orProxQuase{50%{box-shadow:0 0 12px rgba(255,190,80,.5)}}
 .fx-reduz .or-prox.quase{animation:none}
 @media (prefers-reduced-motion:reduce){.or-prox.quase{animation:none}}
+
+/* =========================================================
+   v0.23.1: FIM DA INVOCAÇÃO — antes era só a grade de cartas sobre o preto.
+   - O melhor resultado fica em destaque no espaço livre acima da grade: arte pintada recortada no busto, raios
+     girando na cor da raridade e o nome. Com pouco espaço (celular deitado), fica só o resumo.
+   - Resumo por raridade e quantos são novos.
+   - "Invocar de novo" (dourado) ao lado de "Concluir".
+   - O fundo do banner volta a aparecer um pouco.
+   ========================================================= */
+.inv-cena.fim .inv-fundo{filter:blur(4px) brightness(.42) saturate(1.1)}
+.inv-cena.fim .inv-chao{opacity:.7}
+.inv-topo{position:absolute;left:0;right:0;top:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.inv-topo.on{display:flex}
+.inv-dest{position:relative;flex:1 1 auto;min-height:0;width:min(100%,520px);display:flex;align-items:flex-end;justify-content:center;animation:invDest .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes invDest{from{opacity:0;translate:0 18px;scale:.94}}
+.inv-dest-raios{position:absolute;left:50%;top:55%;width:150%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 30%,transparent) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(closest-side,#000 18%,transparent 70%);mask:radial-gradient(closest-side,#000 18%,transparent 70%);animation:invDestRaios 26s linear infinite}
+.inv-topo:not(.brilha) .inv-dest-raios{opacity:.45}
+@keyframes invDestRaios{to{rotate:360deg}}
+.inv-dest img{position:relative;height:100%;width:100%;object-fit:cover;object-position:50% 8%;
+  -webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);filter:drop-shadow(0 0 18px color-mix(in srgb,var(--rc) 70%,transparent))}
+.inv-dest-carta{position:relative;height:92%;aspect-ratio:3 / 4.3;filter:drop-shadow(0 0 18px var(--rc))}
+.inv-dest-carta > *{width:100%;height:100%}
+.inv-dest-txt{position:absolute;left:4%;bottom:10%;display:flex;flex-direction:column;text-shadow:0 2px 6px #000,0 0 14px #000}
+.inv-dest-txt small{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--rc)}
+.inv-dest-txt b{font-size:clamp(26px,7vw,44px);line-height:1;color:#fff7e0;text-shadow:0 0 22px var(--rc),0 3px 6px #000}
+.inv-topo.r-mitico .inv-dest-txt small{background:linear-gradient(90deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.inv-resumo{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;animation:invDest .6s .25s cubic-bezier(.2,.8,.2,1) both}
+.inv-resumo span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:var(--rc);background:#000a;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.inv-resumo span.novo{color:#0b1a0b;background:#8ef08e;border-color:#8ef08e}
+.inv-topo.baixo .inv-dest{display:none}
+.inv-rodape{gap:10px;flex-wrap:wrap;padding:0 12px}
+.inv-denovo{min-width:150px}
+.inv-denovo:not([disabled]){animation:invDeNovo 2.4s ease-in-out infinite}
+@keyframes invDeNovo{50%{box-shadow:0 0 18px rgba(255,206,110,.55)}}
+.fx-reduz .inv-dest,.fx-reduz .inv-dest-raios,.fx-reduz .inv-resumo,.fx-reduz .inv-denovo{animation:none}
+@media (prefers-reduced-motion:reduce){.inv-dest,.inv-dest-raios,.inv-resumo,.inv-denovo{animation:none}}

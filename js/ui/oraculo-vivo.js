@@ -96,6 +96,43 @@ function orvCorte(x){
   if (typeof SOM === 'object' && SOM.ataque){ SOM.ataque('heroi:' + x.id, 'especial', {intervalo:0}); if (SOM.falar) setTimeout(() => SOM.falar(x.id), 380); }
   else som('especial', {intervalo:0});
 }
+/* v0.23.1: o fim da cena deixou de ser só a grade sobre o preto.
+   - Na múltipla, o melhor resultado fica em destaque no alto (arte pintada com raios atrás), com o resumo por raridade.
+   - O botão "Invocar de novo" repete a mesma invocação, pelo mesmo caminho e com o mesmo custo dos botões do banner.
+   - Sem bilhetes, o botão aparece desativado. Não há atalho de compra aqui. */
+function orvMelhor(res){
+  const ord = r => ORV.ordem.indexOf(r);
+  return res.reduce((m, x) => !m || ord(x.r) > ord(m.r) || ord(x.r) === ord(m.r) && x.entrega === 'novo' && m.entrega !== 'novo' ? x : m, null);
+}
+function orvFim(el, res, b){
+  const topo = el.querySelector('.inv-topo'), grade = el.querySelector('.inv-cartas');
+  if (topo && grade && res.length > 1){
+    const x = orvMelhor(res), carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, arte = !carta && orvArte(x.id);
+    const ord = r => ORV.ordem.indexOf(r), cont = {};
+    res.forEach(y => { cont[y.r] = (cont[y.r] || 0) + 1; });
+    const novos = res.filter(y => y.entrega === 'novo').length;
+    const resumo = Object.keys(cont).sort((a, z) => ord(z) - ord(a)).map(r => `<span style="--rc:${RAR[r].hex}">${cont[r]} ${RAR[r].n}</span>`).join('')
+      + (novos ? `<span class="novo">${novos} ${novos > 1 ? 'novos' : 'novo'}</span>` : '');
+    const visual = carta ? `<div class="inv-dest-carta">${cartaSVG(x.id)}</div>` : arte ? `<img src="${arte}" alt="">` : `<div class="inv-dest-carta">${heroSVG(C(x.id))}</div>`;
+    topo.style.setProperty('--rc', RAR[x.r].hex); topo.style.setProperty('--ec', carta ? RAR[x.r].hex : ELEM[C(x.id).el].c);
+    topo.className = 'inv-topo on r-' + x.r + (ord(x.r) >= ord('epico') ? ' brilha' : '');
+    topo.innerHTML = `<div class="inv-dest"><div class="inv-dest-raios"></div>${visual}
+        <div class="inv-dest-txt"><small>${RAR[x.r].n}${x.entrega === 'novo' ? (carta ? ' · Nova carta' : ' · Novo herói') : ''}</small><b class="serif">${nm}</b></div></div>
+      <div class="inv-resumo">${resumo}</div>`;
+    /* o destaque ocupa o espaço livre acima da grade; se for pouco (celular deitado), fica só o resumo */
+    const g = grade.getBoundingClientRect(), b0 = el.getBoundingClientRect(), alt = g.top - b0.top - 10;
+    topo.style.height = Math.max(0, alt) + 'px'; topo.classList.toggle('baixo', alt < 150);
+  }
+  const bt = el.querySelector('.inv-denovo'), fecha = el.querySelector('.inv-pular');
+  const ban = b && typeof bannerPorId === 'function' && bannerPorId(b.id);
+  if (!bt || !ban || typeof custoInvocacao !== 'function'){ fecha.classList.add('gold'); return; }
+  const n = res.length, c = custoInvocacao(ban, n), tk = S.inv[bilheteDe(ban)] || 0, ico = ban.tipo === 'carta' ? '🃏' : '🎟';
+  const pode = c.bilhetes <= tk && !(typeof bannerPendencia === 'function' && bannerPendencia(ban));
+  bt.hidden = false; bt.disabled = !pode;
+  bt.innerHTML = c.gratis ? 'De novo · Grátis' : `Invocar ×${n} de novo · ${c.bilhetes} ${ico}`;
+  bt.title = pode ? '' : 'Bilhetes insuficientes';
+  bt.onclick = () => { if (!pode) return; orvFechar(); bannerSel = ban.id; summon(n); };
+}
 function cinematicaInvocacao(res, b){
   if (S.settings && S.settings.cineInvocacao === false) return false;
   orvFechar();
@@ -108,8 +145,8 @@ function cinematicaInvocacao(res, b){
   el.style.setProperty('--rc', RAR[topo].hex); el.style.setProperty('--tc', tc); el.style.setProperty('--oc', ORV_PRESSAGIO[0].cor);
   el.innerHTML = `<div class="inv-fundo" style="${fundo}"></div><div class="inv-vinheta"></div>
     <div class="inv-chao">${typeof ofxRunasSVG === 'function' ? ofxRunasSVG() : ''}</div><div class="inv-feixe"><i></i></div><div class="inv-flash"></div>
-    <div class="inv-cartas">${res.map(orvCarta).join('')}</div><canvas class="inv-fx" aria-hidden="true"></canvas><div class="inv-corte"></div>
-    <div class="inv-rodape"><button class="btn inv-pular">Pular ›</button></div>`;
+    <div class="inv-cartas">${res.map(orvCarta).join('')}</div><div class="inv-topo"></div><canvas class="inv-fx" aria-hidden="true"></canvas><div class="inv-corte"></div>
+    <div class="inv-rodape"><button class="btn gold inv-denovo" hidden></button><button class="btn inv-pular">Pular ›</button></div>`;
   document.body.appendChild(el);
   const M = orvAnimar() && typeof ofxMotor === 'function' ? ofxMotor(el.querySelector('.inv-fx')) : null;
   const C0 = orvCena = {el, timers:[], parado:false, M};
@@ -151,7 +188,8 @@ function cinematicaInvocacao(res, b){
   });
   let k = 0;
   const concluir = () => {
-    const bt = el.querySelector('.inv-pular'); bt.textContent = 'Concluir'; bt.classList.add('gold'); el.classList.add('fim'); C0.parado = true;
+    const bt = el.querySelector('.inv-pular'); bt.textContent = 'Concluir'; el.classList.add('fim'); C0.parado = true;
+    orvFim(el, res, b);
     if (topo === 'mitico' || topo === 'primevo') fx(M => ofxChuva(M, topo === 'mitico' ? ORV_ARCO : ['#ff3b4f', '#ffb199', '#ffffff'], ofxCel() ? 40 : 80));
   };
   const virarProxima = () => {

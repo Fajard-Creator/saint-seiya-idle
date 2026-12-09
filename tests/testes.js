@@ -146,6 +146,26 @@
       render_config(); ok($('b-config').innerHTML.includes('Animação da invocação'), 'opção ausente nas Configurações');
     } finally { orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); delete S.settings.cineInvocacao; }
   }));
+  test('Oráculo v0.23.1: fim da invocação com o melhor em destaque, resumo por raridade e "Invocar de novo" pelo mesmo caminho', () => noDia(1, () => {
+    fresh9(); const b = bannerPorId('perm-geral'), salvo = bannerSel;
+    const res = Array.from({length:10}, (_, i) => ({id:'hades', r:i === 9 ? 'mitico' : i === 8 ? 'lendario' : 'incomum', entrega:i === 9 ? 'novo' : 'copia'}));
+    try {
+      cinematicaInvocacao(res, b); const el = orvCena.el; el.querySelector('.inv-pular').click();
+      const tp = el.querySelector('.inv-topo'); ok(tp.classList.contains('on') && tp.classList.contains('r-mitico'), 'sem o melhor em destaque');
+      ok(tp.querySelector('.inv-dest-txt b').textContent === C('hades').n && tp.querySelector('.inv-dest-txt small').textContent.includes('Novo herói'), 'destaque errado');
+      eq([...tp.querySelectorAll('.inv-resumo span')].map(s => s.textContent).join('|'), `1 ${RAR.mitico.n}|1 ${RAR.lendario.n}|8 ${RAR.incomum.n}|1 novo`, 'resumo');
+      const bt = el.querySelector('.inv-denovo'); ok(!bt.hidden && !bt.disabled && bt.textContent.includes('×10'), 'sem "Invocar de novo"');
+      /* repete pelo caminho normal (summon): mesmo banner, mesmo custo, nova cena */
+      const tk = S.inv.bilhetePers, custo = custoInvocacao(b, 10).bilhetes; bannerSel = 'cartas-geral';
+      bt.click(); eq(bannerSel, 'perm-geral', 'repetiu em outro banner'); eq(S.inv.bilhetePers, tk - custo, 'custo da repetição');
+      ok(orvCena && orvCena.el !== el && el.classList.contains('saindo'), 'a repetição não abriu outra cena');
+      /* sem bilhetes: o botão aparece desativado e não invoca */
+      summoning = false; orvFechar(); S.inv.bilhetePers = 0; cinematicaInvocacao(res, b); const el2 = orvCena.el; el2.querySelector('.inv-pular').click();
+      const b2 = el2.querySelector('.inv-denovo'), inv0 = JSON.stringify(S.inv); ok(b2.disabled, 'sem bilhetes e o botão ativo'); b2.click(); eq(JSON.stringify(S.inv), inv0, 'invocou sem bilhetes');
+      /* invocação simples: sem destaque (a própria carta já está no centro) */
+      orvFechar(); cinematicaInvocacao(res.slice(9), b); orvCena.el.querySelector('.inv-pular').click(); ok(!orvCena.el.querySelector('.inv-topo').classList.contains('on'), 'destaque na invocação simples');
+    } finally { summoning = false; orvFechar(); document.querySelectorAll('.inv-cena').forEach(x => x.remove()); bannerSel = salvo; }
+  }));
   test('Oráculo épico v0.22: banner com partículas, runas e faixa; o presságio sobe só até a maior raridade; sons da cena gravados', async () => {
     await SOM.efeitos.carregar(['heroi:hades']);
     ORV_SONS.forEach(k => ok(typeof SONS_GRAV === 'object' && SONS_GRAV[k] && SONS_GRAV[k].length >= 2, 'falta o som ' + k));
@@ -1444,12 +1464,14 @@
       /* fachada: aparece com o herói do lado de fora e some quando ele entra */
       J.h.z = s.z0 - 3; for (let i = 0; i < 30; i++) a3dTemploPasso(J, 1 / 30); ok(M.fachada.visible && M.fach > .95, 'a fachada não aparece na chegada');
       J.h.z = s.z0 + 4; for (let i = 0; i < 30; i++) a3dTemploPasso(J, 1 / 30); ok(!M.fachada.visible, 'a fachada não some com o herói dentro');
+      eq(SOM.fatorAmbiente, A3D_TEMPLO.eco, 'sem eco de pedra dentro do templo');   /* v0.23.1: acústica */
       /* sombra: dentro do templo o sol enquadra o templo inteiro; fora, volta ao normal */
-      ok(J.sol.shadow.camera.right >= 18, 'sombra curta dentro do templo'); J.h.z = 5; a3dTemploPasso(J, .016); eq(J.sol.shadow.camera.right, 8, 'a sombra não voltou ao normal');
+      ok(J.sol.shadow.camera.right >= 18, 'sombra curta dentro do templo'); J.h.z = 5; a3dTemploPasso(J, .016); eq(J.sol.shadow.camera.right, 8, 'a sombra não voltou ao normal'); eq(SOM.fatorAmbiente, A3D_TEMPLO.ecoFora, 'a escadaria não ficou ao ar livre');
       /* braseiros do altar e das naves; a poeira dourada se move */
       eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
       const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
       J.r.compile(J.cena, J.cam);
+      sairAscensao3D(true); eq(SOM.fatorAmbiente, 1, 'a acústica não voltou ao sair');
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('História v0.23.1: região ao lado do chefe sem cobrir fases, névoa adiante, líder ao lado, abertura do chefe e cerimônia do resultado', async () => {

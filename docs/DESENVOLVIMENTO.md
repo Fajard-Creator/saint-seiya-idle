@@ -1239,3 +1239,38 @@ Pedido: "quero que de um capricho nos aspectos e interfaces do modo historia".
   - a sequência das recompensas;
   - a comparação na derrota.
 - **Captura no navegador de teste:** o relógio das animações CSS só anda quando a página desenha um quadro. Para fotografar a abertura, a animação é pausada num instante fixo.
+
+## 39. v0.23.1 — Fim da invocação com destaque e "Invocar de novo"
+
+Antes, o fim da cena era só a grade de cartas sobre um fundo preto, com metade da tela vazia no celular em pé.
+
+- **Melhor resultado em destaque** (só na múltipla) no espaço livre acima da grade:
+  - a arte pintada recortada no busto, com raios girando na cor da raridade;
+  - a raridade, "Novo herói" ou "Nova carta" e o nome;
+  - nos banners de cartas, a própria carta;
+  - com pouco espaço (celular deitado) aparece só o resumo;
+  - em empate de raridade, ganha o que for novo.
+- **Resumo:** um selo por raridade tirada (da maior para a menor) e quantos são novos.
+- **"Invocar ×N de novo"** (dourado) ao lado de "Concluir":
+  - repete a mesma invocação, no mesmo banner, chamando `summon(n)`, o mesmo caminho e custo dos botões do banner;
+  - mostra o custo atual (ou "Grátis");
+  - sem bilhetes, fica desativado;
+  - não há atalho de compra dentro da cena.
+- **Fundo:** o fundo do banner volta a aparecer um pouco no fim.
+- **Teste novo:** "Oráculo v0.23.1" confere:
+  - o destaque e o resumo;
+  - que a repetição usa o mesmo banner e cobra o mesmo custo;
+  - que, sem bilhetes, nada acontece;
+  - que a invocação simples não ganha destaque.
+
+## 40. v0.23.1 — Acústica da Ascensão: ar livre na escadaria, eco de pedra no templo
+
+- **Motor de som:** ganhou `SOM.ambiente(fator, seg)`. Ele muda só o quanto dos efeitos (e das vozes) vai para o eco de salão que já existia, com transição suave.
+  - 1 é a acústica de sempre.
+  - `SOM.fatorAmbiente` informa o fator atual.
+- **Na Ascensão:**
+  - na escadaria, ao ar livre, os golpes ficam mais secos (`A3D_TEMPLO.ecoFora` = 0,65);
+  - ao cruzar a porta do templo, o eco cresce em ~1,2 s (`A3D_TEMPLO.eco` = 2,3), com cauda longa de pedra;
+  - ao sair do modo, volta a 1.
+  - Os valores são de ambiência, não de jogo.
+- **Teste:** "Ascensão 3D v0.23" passou a conferir o fator dentro do templo, na escadaria e ao sair.
