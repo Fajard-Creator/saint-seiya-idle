@@ -1672,7 +1672,17 @@ Agora são 7 titãs, um por dia da semana (``titaDoDia = chefes[dia % 7]``):
 - Pinturas do Astra com o rosto virado para baixo, para o meio do platô onde a equipe está. As 3 novas já entraram.
   As 4 antigas (Hipérion, Cronos, Tifão, Hecatonquiro) entram junto com os vídeos novos, para a pintura parada
   e o vídeo não ficarem diferentes.
-- Os 3 novos ainda não têm vídeo: ficam com a pintura parada e o tremor do golpe (``golpeMs`` provisório).
+- Vídeos com movimento mais natural (pedido: "movimentos mais naturais e fluidos, sem parecer tanto que foi feito por
+  I.A"), feitos com o Wan 2.2 no computador, grátis:
+  - laço sem vai e volta: os últimos quadros se fundem com os primeiros (o movimento nunca anda para trás);
+  - o que quase não se mexe (o platô) fica firme, e o que se move devagar ganha uma média leve no tempo, que tira o
+    "fervilhar" típico da IA (cerca de 11% menos tremida, medida); impacto, raios e água rápida ficam intactos;
+  - golpe em três tempos (preparo, impacto e volta à pose); o clipe é cortado antes de a explosão engolir o titã e os
+    últimos quadros voltam à pose parada, para a troca com o laço não dar salto;
+  - clipes mais longos (65 quadros no laço, 57 no golpe), 25 passos, pedidos de movimento lento e com peso;
+  - clipes acima de 49 quadros são decodificados em blocos, para caber nos 8 GB da placa.
+  Processo: ``fila2.ps1`` + ``tita_webm2.py`` (rascunho da sessão). ``golpeMs`` = quadro do impacto / 24 s.
+- Prontos com o processo novo: Kraken (impacto no quadro 35, 1458 ms).
 
 Teste: "Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe".
 
@@ -1694,3 +1704,18 @@ mitologicas, mais simbolismo, alguns simbolos de cada mitologia"; "nao to gostan
   púrpura de Delfos (Oráculo), oliva (Mercado).
 - Faixa de meandro grego embaixo do cabeçalho de todas as telas.
 - Conferido no celular em pé e deitado.
+
+## 67. Oráculo: o Mítico em destaque garantido em 80 invocações (v0.26, pedido do usuário)
+
+Pedido: "garante o hades dps de 80 sumons no banner dele", "no caso, os banners dos personagens miticos".
+
+- Em cada banner com um Mítico em destaque (Senhor do Submundo = Hades, Aurora Dourada = Aurélios, Noite Sem Fim =
+  Nyxara), o próprio destaque vem até a 80ª invocação naquele banner (``ECO.pityPersonagem.destaqueMitico``).
+- O contador é por banner (``S.pityDestaque[id]``) e zera quando o destaque vem, por garantia ou por sorte.
+- A garantia do destaque vem antes das outras. Se cair junto com a do Lendário, o Lendário vem na invocação seguinte,
+  sem se perder. O Mítico do destaque também zera o contador de Mítico (120).
+- O selo do banner passa a mostrar "Hades garantido em N", com a barrinha. Os detalhes listam as três garantias.
+- Invocação recusada (sem bilhetes ou sem conteúdo) não mexe no contador.
+
+Teste: "Garantia v0.26: o Mítico em destaque (Hades) vem até a 80ª no banner dele e o contador zera". O teste antigo
+dos 120 desliga a garantia do destaque para continuar testando a regra geral.

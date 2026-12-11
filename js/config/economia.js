@@ -72,6 +72,8 @@ const ECO = {
     reiniciarAoObterAntes:true,   /* proposta: obter a raridade antes do limite reinicia o contador correspondente */
     superiorReiniciaLendario:false, /* [v0.9] contadores independentes: Lendário não reinicia o superior (e vice-versa, provisório) */
     coincidencia:'superiorPrimeiro', /* proposta: se as duas vencem juntas, entrega o superior agora e a do Lendário na invocação seguinte */
+    destaqueMitico:80,            /* v0.26 (pedido do usuário: "garante o hades dps de 80 sumons no banner dele", "os banners dos personagens miticos"):
+                                     no banner com um Mítico em destaque, o próprio destaque vem até a 80ª invocação; contador por banner, zera quando ele sai */
   },
   /* Gacha de cartas: números próprios (não copiados do de personagens) — provisórios */
   taxasCarta:{comum:42, incomum:30, raro:17, epico:8, lendario:2.7, primevo:.3},

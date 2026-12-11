@@ -68,6 +68,9 @@ function bannerPendencia(b, t){
   return null;
 }
 const ofereceSuperior = (b, t) => { const P = pityCfg(b); return !!P.superior && poolBanner(b, t).some(id => raridadeDe(b, id) === P.raridadeSuperior); };
+/* v0.26: o Mítico em destaque do banner (Hades no Senhor do Submundo...) e o contador da garantia dele, por banner */
+const miticoDestaque = (b, t) => { const P = pityCfg(b); if (!b || !b.sazonal || !P.destaqueMitico || !b.destaque) return null; const pool = poolBanner(b, t); return b.destaque.find(id => C(id).r === P.raridadeSuperior && pool.includes(id)) || null; };
+const contDestaque = b => ((S.pityDestaque || {})[b.id] || 0);
 function estadoPity(fam){ S.pity = S.pity || {}; return S.pity[fam] = S.pity[fam] || {lend:0, sup:0}; }
 function estadoDiaBanner(id){ S.bannerDia = S.bannerDia || {}; const d = diaChave(); let e = S.bannerDia[id]; if (!e || e.dia !== d) e = S.bannerDia[id] = {dia:d, gratis:false, multi:false}; return e; }
 /* [v0.9] custo: 1ª individual do dia grátis; individual 1; 1ª múltipla do dia 9; múltiplas seguintes 10 (por banner, sem acumular) */
@@ -86,17 +89,21 @@ function escolherDaRaridade(b, r, t){
 /* sorteia um resultado aplicando as garantias. forcarMin = raridade mínima (última da múltipla sem Épico+) */
 function sortearUm(b, forcarMin, t){
   const P = pityCfg(b), st = estadoPity(b.familia), sup = ofereceSuperior(b, t), rs = taxasBanner(b, t);
-  st.lend++; if (sup) st.sup++;
+  const dm = miticoDestaque(b, t), pd = S.pityDestaque = S.pityDestaque || {};
+  st.lend++; if (sup) st.sup++; if (dm) pd[b.id] = (pd[b.id] || 0) + 1;
+  const destVence = !!dm && pd[b.id] >= P.destaqueMitico;
   const supVence = sup && st.sup >= P.superior, lendVence = P.lendario && st.lend >= P.lendario;
   let forc = null;
-  if (supVence && (P.coincidencia === 'superiorPrimeiro' || !lendVence)) forc = P.raridadeSuperior; /* coincidência: o Lendário fica para a próxima, sem se perder */
+  if (destVence) forc = P.raridadeSuperior;   /* v0.26: a garantia do destaque vem antes das outras (as outras não se perdem) */
+  else if (supVence && (P.coincidencia === 'superiorPrimeiro' || !lendVence)) forc = P.raridadeSuperior; /* coincidência: o Lendário fica para a próxima, sem se perder */
   else if (lendVence) forc = 'lendario';
   let r = forc;
   if (!r){ const elig = forcarMin ? rs.filter(x => ordemRar(b, x.r) >= ordemRar(b, forcarMin)) : rs; r = pickRarity(elig.map(x => x.r), elig.map(x => x.w)); }
-  const id = escolherDaRaridade(b, r, t); if (!id) return null;
+  const id = destVence ? dm : escolherDaRaridade(b, r, t); if (!id) return null;
+  if (dm && id === dm) pd[b.id] = 0;
   if (r === P.raridadeSuperior){ if (forc === r || P.reiniciarAoObterAntes) st.sup = 0; if (P.superiorReiniciaLendario) st.lend = 0; }
   if (r === 'lendario' && (forc === 'lendario' || P.reiniciarAoObterAntes)) st.lend = 0;
-  return {id, r, garantia:forc};
+  return {id, r, garantia:destVence ? 'destaque' : forc};
 }
 /* invocação completa (n = 1 ou 10). Atômica: valida bilhetes antes; entrega, pontos, pity e histórico juntos */
 function invocar(bannerId, n, txId){
@@ -106,11 +113,11 @@ function invocar(bannerId, n, txId){
     const pend = bannerPendencia(b, t); if (pend) return {ok:false, msg:'Em breve: ' + pend};
     const custo = custoInvocacao(b, n), tk = bilheteDe(b);
     if ((S.inv[tk] || 0) < custo.bilhetes) return {ok:false, msg:'Bilhetes insuficientes'};
-    const P = pityCfg(b), res = [], pityAntes = JSON.stringify(estadoPity(b.familia));
+    const P = pityCfg(b), res = [], pityAntes = JSON.stringify(estadoPity(b.familia)), destAntes = contDestaque(b);
     for (let i = 0; i < n; i++){
       const precisaMin = n === 10 && i === 9 && !res.some(x => ordemRar(b, x.r) >= ordemRar(b, P.multiplaMinimo));
       const x = sortearUm(b, precisaMin ? P.multiplaMinimo : null, t);
-      if (!x){ S.pity[b.familia] = JSON.parse(pityAntes); return {ok:false, msg:'Banner sem conteúdo'}; } /* nada é aplicado pela metade */
+      if (!x){ S.pity[b.familia] = JSON.parse(pityAntes); if (S.pityDestaque) S.pityDestaque[b.id] = destAntes; return {ok:false, msg:'Banner sem conteúdo'}; } /* nada é aplicado pela metade */
       res.push(x);
     }
     S.inv[tk] -= custo.bilhetes;

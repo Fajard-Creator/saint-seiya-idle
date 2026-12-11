@@ -115,7 +115,7 @@ const TITA_CENAS = {
   cronos:{tronco:[.35, .32, .65, .7], rosto:[.5, .27], golpeMs:750},   /* a foice crava no quadro 18 */
   hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:875},   /* as correntes batem no chão no quadro 21 */
   /* v0.26 */
-  kraken:{tronco:[.34, .2, .68, .6], rosto:[.52, .3], golpeMs:800},
+  kraken:{tronco:[.34, .2, .68, .6], rosto:[.52, .3], golpeMs:1458},   /* os tentáculos sobem (0-7), batem no mar (14) e o estouro chega ao platô no quadro 35 */
   equidna:{tronco:[.34, .3, .66, .68], rosto:[.5, .16], golpeMs:800},
   encelado:{tronco:[.34, .22, .67, .56], rosto:[.505, .155], golpeMs:800},
 };

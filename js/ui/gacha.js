@@ -102,9 +102,10 @@ function htmlInvocar(){
   const pool = b.tipo === 'carta' ? `<div class="or-pool">${ECO.cartas.raridades.map(r => `<span style="color:${RAR[r].hex}">${RAR[r].n}: ${CARTAS.filter(c => c.r === r).length}</span>`).join(' · ')}</div>`
     : `<div class="or-pool"><small>Personagens disponíveis (${poolBanner(b).length}):</small> ${poolBanner(b).map(id => `<span style="color:${RAR[C(id).r].hex}">${C(id).n}</span>`).join(', ')}</div>`;
   /* v0.12.3: o altar e os botões vêm primeiro; lista de personagens, taxas e garantias ficam recolhidas em "Detalhes" */
-  const prox = P.lendario ? `Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b>` : `Múltipla ×10: 1 <b>${RAR[P.multiplaMinimo].n}</b>+ garantido`;
+  const dm = miticoDestaque(b), fd = dm ? Math.max(0, P.destaqueMitico - contDestaque(b)) : 0;   /* v0.26: Mítico em destaque garantido */
+  const prox = dm ? `${C(dm).n} garantido em <b>${fd}</b>` : P.lendario ? `Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b>` : `Múltipla ×10: 1 <b>${RAR[P.multiplaMinimo].n}</b>+ garantido`;
   /* v0.22.1: o selo da garantia vira uma barrinha (filete embaixo) e pulsa quando falta pouco */
-  const pp = P.lendario ? Math.min(1, Math.max(0, st.lend / P.lendario)) : 0;
+  const pp = dm ? Math.min(1, contDestaque(b) / P.destaqueMitico) : P.lendario ? Math.min(1, Math.max(0, st.lend / P.lendario)) : 0;
   return `<div class="or-wrap"><div class="or-lista">${lista}</div><div class="or-det ${b.tipo === 'carta' ? 'carta' : 'pers'}" style="--tc:${temaBanner(b).cor}">
     <div class="or-topo"><h3 class="serif">${b.n}</h3><span class="or-prox${pp >= .8 ? ' quase' : ''}" style="--pp:${pp.toFixed(3)}">${prox}</span></div>
     ${palcoBanner(b)}
@@ -118,6 +119,7 @@ function htmlInvocar(){
       <div class="or-taxas"><b>Taxas (provisórias):</b> ${rs.filter(x => x.w).map(x => `<span style="color:${RAR[x.r].hex}">${RAR[x.r].n} ${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</span>`).join(' · ')}</div>
       <div class="or-gar"><div>Múltipla ×10: ao menos 1 ${b.tipo === 'carta' ? 'carta' : 'personagem completo'} <b>${RAR[P.multiplaMinimo].n}</b> ou superior</div>
         ${P.lendario ? `<div>Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b> invocação(ões) <small>(${st.lend}/${P.lendario})</small></div>` : ''}
+        ${dm ? `<div><b>${C(dm).n}</b> (${RAR[P.raridadeSuperior].n} em destaque) garantido em <b>${fd}</b> invocação(ões) neste banner <small>(${contDestaque(b)}/${P.destaqueMitico}; zera quando ${C(dm).n} vem)</small></div>` : ''}
         ${sup ? `<div>${RAR[P.raridadeSuperior].n} garantido em <b>${Math.max(0, P.superior - st.sup)}</b> <small>(${st.sup}/${P.superior}, contador independente)</small></div>` : ''}
         <small>Contadores da família "${b.familia}"${b.sazonal ? ' — preservados entre banners sazonais' : ''}.</small></div>
       <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC, provisório) e não acumulam.</small>

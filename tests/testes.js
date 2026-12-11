@@ -321,10 +321,22 @@
     const r = withRandom(.0001, () => invocar('perm-geral', 10)); ok(r.ok); eq(r.res.length, 10);
     ok(r.res.some(x => CHAR_RAR.indexOf(x.r) >= CHAR_RAR.indexOf('epico')), 'sem Épico+'); ok(r.res.every(x => C(x.id)), 'resultado não é personagem completo'); }));
   test('Garantia: Lendário na 40ª e superior na 120ª; contadores independentes; coincidência não perde garantia', () => noDia(1, () => {
-    fresh9(); const rs = [];
-    withRandom(.0001, () => { for (let i = 0; i < 121; i++) rs.push(invocar('saz-submundo', 1).res[0]); });
+    fresh9(); const rs = [], dmA = ECO.pityPersonagem.destaqueMitico; ECO.pityPersonagem.destaqueMitico = 0;   /* a garantia do destaque (v0.26) tem teste próprio */
+    try { withRandom(.0001, () => { for (let i = 0; i < 121; i++) rs.push(invocar('saz-submundo', 1).res[0]); }); } finally { ECO.pityPersonagem.destaqueMitico = dmA; }
     eq(rs[39].r, 'lendario', '40ª'); eq(rs[79].r, 'lendario', '80ª'); ok(!rs.slice(0, 119).some(x => x.r === 'mitico'), 'superior antes da 120ª');
     eq(rs[119].r, 'mitico', '120ª'); eq(rs[120].r, 'lendario', 'Lendário adiado para a 121ª (não eliminado)'); }));
+  test('Garantia v0.26: o Mítico em destaque (Hades) vem até a 80ª no banner dele e o contador zera', () => noDia(1, () => {
+    fresh9(); const rs = [], b = bannersAtivos().find(x => x.id === 'saz-submundo');
+    eq(ECO.pityPersonagem.destaqueMitico, 80); eq(miticoDestaque(b), 'hades', 'destaque do Senhor do Submundo');
+    eq(miticoDestaque(bannersAtivos().find(x => x.id === 'perm-geral')), null, 'permanente sem destaque');
+    bannerSel = 'saz-submundo'; render_gacha(); ok(/Hades garantido em\s*80/.test(document.querySelector('.or-prox').textContent), 'selo: ' + document.querySelector('.or-prox').textContent);
+    withRandom(.0001, () => { for (let i = 0; i < 81; i++) rs.push(invocar('saz-submundo', 1).res[0]); });
+    ok(!rs.slice(0, 79).some(x => x.id === 'hades'), 'Hades antes da 80ª com sorte mínima');
+    eq(rs[79].id, 'hades', '80ª'); eq(rs[79].garantia, 'destaque'); eq(rs[80].r, 'lendario', 'o Lendário da 80ª não se perde: vem na 81ª');
+    eq(contDestaque(b), 1, 'zerou ao vir e contou a 81ª'); eq(S.pity.sazonal.sup, 1, 'o Mítico do destaque também zera a garantia de Mítico');
+    render_gacha(); ok(/Hades garantido em\s*79/.test(document.querySelector('.or-prox').textContent));
+    S.pityDestaque['saz-submundo'] = 40; withRandom(.9999, () => { for (let i = 0; i < 30 && contDestaque(b); i++) invocar('saz-submundo', 1); });
+    ok(contDestaque(b) === 0 || S.historicoInv.slice(-30).every(x => x.id !== 'hades'), 'Hades que vem por sorte zera o contador'); }));
   test('Garantia: progresso preservado entre banners sazonais da mesma família', () => {
     fresh9(); noDia(1, () => { for (let i = 0; i < 25; i++) withRandom(.0001, () => invocar('saz-submundo', 1)); });
     const lend = S.pity.sazonal.lend, b2 = noDia(15, () => bannersAtivos().find(b => b.sazonal)); ok(b2.id !== 'saz-submundo', 'não rotacionou');
