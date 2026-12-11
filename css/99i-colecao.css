@@ -3,11 +3,11 @@
    dentro escala com a largura (unidades cqw). */
 @property --c2ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .carta2{position:relative;display:inline-block;width:60px;aspect-ratio:5/7;border-radius:9%/6.4%;overflow:hidden;vertical-align:middle;flex:0 0 auto;
-  container-type:inline-size;background:#0b0e16;isolation:isolate;
+  container-type:inline-size;background:#160e0b;isolation:isolate;
   --bw:4cqw;--frame:linear-gradient(160deg,#9aa0a6,#4a4f55 40%,#b8bec4 60%,#3a3e44);--gem:var(--rc);box-shadow:0 2px 6px rgba(0,0,0,.55)}
 .card .portrait .carta2{height:100%;width:auto}
 .c2-arte{position:absolute;inset:0;background:center 30%/cover no-repeat;display:grid;place-items:center;
-  background-color:#10131d;background-image:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 45%,transparent),transparent 62%)}
+  background-color:#1d1310;background-image:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 45%,transparent),transparent 62%)}
 .c2-arte b{font-size:34cqw;color:var(--rc);text-shadow:0 0 6cqw var(--rc);font-weight:400}
 /* moldura: borda em gradiente (só a faixa da borda aparece) + filete interno e sombra embaixo para o nome */
 .c2-mold{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3}
@@ -17,7 +17,7 @@
 /* gema da raridade no topo */
 .c2-gema{position:absolute;left:50%;top:calc(var(--bw) * .2);width:13cqw;height:13cqw;transform:translateX(-50%) rotate(45deg);z-index:4;border-radius:2cqw;
   background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--gem) 38%,color-mix(in srgb,var(--gem) 45%,#000) 100%);
-  box-shadow:0 0 0 max(1px,1cqw) #0b0e16,0 0 0 max(1.5px,1.8cqw) color-mix(in srgb,var(--gem) 70%,#fff)}
+  box-shadow:0 0 0 max(1px,1cqw) #160e0b,0 0 0 max(1.5px,1.8cqw) color-mix(in srgb,var(--gem) 70%,#fff)}
 /* ---- acabamentos por raridade ---- */
 .carta2.r-comum{--bw:3.5cqw}
 .carta2.r-comum .c2-gema{border-radius:50%;transform:translateX(-50%)}
@@ -61,13 +61,13 @@
 .inv2-cats button{padding:7px 12px;border-radius:18px;border:1px solid #ffffff22;background:#ffffff0d;color:#e8dcc0;font-size:13px;cursor:pointer;min-height:36px}
 .inv2-cats button.on{background:linear-gradient(#e6b84f,#b0832a);color:#1a1208;border-color:#f7dd8a;font-weight:700}
 .inv2-ferr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.inv2-ferr input{flex:1 1 180px;min-width:0;height:38px;border-radius:10px;border:1px solid #ffffff26;background:#0b0e16cc;color:#f4ecd8;padding:0 12px;font-size:14px}
+.inv2-ferr input{flex:1 1 180px;min-width:0;height:38px;border-radius:10px;border:1px solid #ffffff26;background:#160e0bcc;color:#f4ecd8;padding:0 12px;font-size:14px}
 .inv2-ferr label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#cfc3a8}
-.inv2-ferr select{height:38px;border-radius:10px;border:1px solid #ffffff26;background:#0b0e16;color:#f4ecd8;padding:0 8px;font-size:13px}
+.inv2-ferr select{height:38px;border-radius:10px;border:1px solid #ffffff26;background:#160e0b;color:#f4ecd8;padding:0 8px;font-size:13px}
 .inv2-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-bottom:12px}
 .inv2-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 8px;border-radius:12px;cursor:pointer;color:#f4ecd8;text-align:center;
   border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);
-  background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--rc) 26%,transparent),transparent 62%),linear-gradient(#18203a,#0c1224);
+  background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--rc) 26%,transparent),transparent 62%),linear-gradient(#3a2018,#24120c);
   box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--rc) 70%,transparent);transition:transform .12s,box-shadow .15s}
 .inv2-it:hover,.inv2-it:focus-visible{outline:none;box-shadow:inset 0 -3px 0 var(--rc),0 0 14px -4px var(--rc)}
 .inv2-it:active{transform:scale(.97)}
@@ -86,12 +86,12 @@
 /* ===== v0.15: vitrine da armadura exclusiva ===== */
 .arm-vit{display:grid;grid-template-columns:1fr minmax(120px,190px) 1fr;grid-template-areas:"e h d" "id id id";gap:8px 10px;align-items:center;margin-bottom:10px;
   padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);
-  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 65%),linear-gradient(#141a30,#0a0f1e)}
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 65%),linear-gradient(#301a14,#1e0f0a)}
 .arm-vit > .arm-lado:first-child{grid-area:e}.arm-vit > .arm-heroi{grid-area:h}.arm-vit > .arm-lado:nth-of-type(2){grid-area:d}.arm-vit > .arm-id{grid-area:id}
 .arm-lado{display:flex;flex-direction:column;gap:8px}
 .arm-slot{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px;
   border:1px solid #ffffff1c;background:#00000059;color:#cfc3a8;cursor:pointer;min-height:48px}
-.arm-slot i{grid-row:1 / span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:#0b0e16;filter:grayscale(.85) brightness(.6)}
+.arm-slot i{grid-row:1 / span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:#160e0b;filter:grayscale(.85) brightness(.6)}
 .arm-slot i img{width:34px;height:34px;object-fit:contain}.arm-slot i span{font-size:20px}
 .arm-slot b{font-size:12.5px;color:#e8dcc0}.arm-slot small{font-size:var(--fs-xs);color:#9a8f78}
 .arm-slot.ok{border-color:color-mix(in srgb,var(--ac) 70%,transparent);box-shadow:0 0 12px -5px var(--ac)}
@@ -126,7 +126,7 @@
 .det-abas button.on i{opacity:1;filter:drop-shadow(0 0 4px var(--gold))}
 @media (max-width:900px){
   .det-abas{position:sticky;top:0;z-index:6;padding:8px 6px;margin:0 -6px;border-radius:0 0 12px 12px;
-    background:linear-gradient(#0d1428f2,#0b1122e6);backdrop-filter:blur(6px);box-shadow:0 6px 12px -8px #000}
+    background:linear-gradient(#28140df2,#22110be6);backdrop-filter:blur(6px);box-shadow:0 6px 12px -8px #000}
   .det-grupo + .det-grupo{padding-left:0;border-left:0}
   .det-grupo{width:100%}
   .det-grupo button{flex:1 1 0;justify-content:center;padding:7px 6px;font-size:12px;min-width:0}
@@ -148,7 +148,7 @@
 
 /* ===== v0.15 (§14): Oráculo — identidade própria por banner ===== */
 .or-palco{position:relative;width:100%;aspect-ratio:16 / 10;max-height:min(46vh,420px);margin:6px auto 10px;border-radius:16px;overflow:hidden;isolation:isolate;
-  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--tc) 30%,transparent),transparent 65%),linear-gradient(#141a30,#070a14);
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--tc) 30%,transparent),transparent 65%),linear-gradient(#301a14,#140a07);
   background-size:cover;background-position:center;border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);
   box-shadow:0 0 0 1px #0008,0 10px 30px -12px color-mix(in srgb,var(--tc) 70%,transparent),inset 0 0 60px #000a}
 .or-palco::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--tc) 35%,transparent),transparent 55%)}
@@ -257,7 +257,7 @@
 .hist2-corpo{position:relative}
 .hist2-mapa-wrap{border-radius:16px;border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 10px 30px -14px #000;overflow:hidden}
 .hist2-mapa{position:relative;width:100%;aspect-ratio:941 / 1672;background-size:cover;background-position:center;animation:hmEntra .6s ease-out}
-.hist2-mapa.sem-arte{background:linear-gradient(#2a2418,#14202a 50%,#0d1420)}
+.hist2-mapa.sem-arte{background:linear-gradient(#2a2418,#2a2014 50%,#20140d)}
 .hist2-mapa::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#000a 100%)}
 @keyframes hmEntra{from{opacity:0;transform:scale(1.03)}}
 .hm-trilha{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
@@ -284,7 +284,7 @@
 .hm-no.recem{animation:hmConquista 1.2s ease-out}
 @keyframes hmConquista{0%{transform:translate(-50%,-50%) scale(1.6);box-shadow:0 0 40px var(--cc)}100%{transform:translate(-50%,-50%) scale(1)}}
 /* ficha da fase */
-.hist2-ficha{padding:12px;border-radius:14px;background:linear-gradient(#141a30f5,#0a0f1ef5);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 -8px 24px -10px #000}
+.hist2-ficha{padding:12px;border-radius:14px;background:linear-gradient(#301a14f5,#1e0f0af5);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 -8px 24px -10px #000}
 .hf-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .hf-topo small{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--cc)}
 .hf-topo h4{margin:0;font-size:19px;color:#fff3d6}

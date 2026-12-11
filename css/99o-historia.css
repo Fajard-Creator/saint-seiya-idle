@@ -3,7 +3,7 @@
 /* região: medalhão com o numeral e o nome, ao lado do chefe (o caminho chega por baixo e sai pela esquerda) */
 .hm-reg{position:absolute;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:7px;max-width:calc(50% - 34px);
   padding:3px 10px 3px 3px;border-radius:999px 10px 10px 999px;pointer-events:none;
-  background:linear-gradient(90deg,#0a0d16eb,#0a0d16b0);border:1px solid color-mix(in srgb,var(--cc) 50%,transparent);box-shadow:0 4px 12px #0009}
+  background:linear-gradient(90deg,#160d0aeb,#160d0ab0);border:1px solid color-mix(in srgb,var(--cc) 50%,transparent);box-shadow:0 4px 12px #0009}
 .hm-reg i{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-family:var(--serif);font-size:11px;font-weight:900;
   color:#1a120a;background:radial-gradient(circle at 35% 30%,#fff3d6,var(--cc) 62%,color-mix(in srgb,var(--cc) 40%,#000));box-shadow:0 0 0 1px #0008,0 0 10px color-mix(in srgb,var(--cc) 55%,transparent)}
 .hm-reg span{min-width:0}
@@ -15,7 +15,7 @@
 
 /* névoa sobre o trecho ainda não explorado; as fases e os nomes ficam por cima */
 .hm-nevoa{position:absolute;left:0;right:0;top:0;z-index:1;pointer-events:none;overflow:hidden;
-  background:linear-gradient(to top,transparent,#0a0e1a80 90px,#0a0e1aa6);
+  background:linear-gradient(to top,transparent,#1a0e0a80 90px,#1a0e0aa6);
   -webkit-mask-image:linear-gradient(to top,transparent,#000 110px);mask-image:linear-gradient(to top,transparent,#000 110px)}
 .hm-nevoa::before{content:'';position:absolute;inset:0 -30%;opacity:.7;
   background:radial-gradient(28% 70px at 18% 30%,#d6deea30,transparent 70%),radial-gradient(24% 60px at 62% 12%,#d6deea2a,transparent 70%),

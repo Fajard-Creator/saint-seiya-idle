@@ -1,6 +1,6 @@
 /* ================= EQUIPE: FORMAÇÕES E BANCO ================= */
 .forms{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scroll-snap-type:x mandatory}
-.fcard{flex:0 0 240px;scroll-snap-align:start;display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:12px;background:linear-gradient(#1b2d52,#0d1a33);border:1px solid rgba(230,184,79,.25);min-width:0}
+.fcard{flex:0 0 240px;scroll-snap-align:start;display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:12px;background:linear-gradient(#522d1b,#331a0d);border:1px solid rgba(230,184,79,.25);min-width:0}
 .fcard.on{border-color:var(--gold-2);box-shadow:0 0 14px rgba(247,221,138,.4),inset 0 0 0 1px rgba(247,221,138,.4)}
 .fcard.lock{opacity:.5}
 .fmini{display:flex;gap:5px;flex:none;padding:7px;border-radius:9px;background:rgba(0,0,0,.4)}
@@ -24,10 +24,10 @@
 .bench-head small{color:var(--txt-dim)}
 .bench-head .tabs{margin:6px 0 0}
 .bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
-.bcardh{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;border:2px solid var(--rc);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--ec) 30%,transparent),transparent 70%),linear-gradient(#1b2d52,#0a1428);transition:transform .12s}
+.bcardh{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;border:2px solid var(--rc);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--ec) 30%,transparent),transparent 70%),linear-gradient(#522d1b,#28140a);transition:transform .12s}
 .bcardh:hover{transform:translateY(-2px)}
 .bcardh.in{opacity:.55}
-.bh-face{width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid var(--ec);background:radial-gradient(#2c4a7a,#0d1a33)}
+.bh-face{width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid var(--ec);background:radial-gradient(#2c4a7a,#331a0d)}
 .bh-face svg{width:100%;height:100%}
 .bcardh b{font-family:var(--serif);font-size:12px}
 .bcardh small{font-size:var(--fs-xs);color:var(--txt-dim)}

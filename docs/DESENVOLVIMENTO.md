@@ -1675,3 +1675,22 @@ Agora são 7 titãs, um por dia da semana (``titaDoDia = chefes[dia % 7]``):
 - Os 3 novos ainda não têm vídeo: ficam com a pintura parada e o tremor do golpe (``golpeMs`` provisório).
 
 Teste: "Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe".
+
+## 66. Telas com cores e símbolos mitológicos no lugar do azul (v0.26, pedido do usuário)
+
+Pedido: "mais capricho na interface da historia, personagens, equipe, oraculo e o mercado [...] cores mais
+mitologicas, mais simbolismo, alguns simbolos de cada mitologia"; "nao to gostando muito desse azul".
+
+- Paleta grega no lugar do azul-marinho: bronze, terracota, vinho e mármore. As variáveis ``--aegean*``, ``--panel*`` e
+  ``--ink`` mudaram de valor (``css/99q-mitologia.css``, carregado por último). Os azuis escuros escritos direto nos
+  estilos antigos viraram o mesmo tom em bronze escuro (troca do canal azul com o vermelho, mesmo brilho).
+  Ficaram como estavam: as cores de raridade e de elemento, os roxos do Oráculo e o céu do saguão.
+- Um símbolo por tela, ao lado do título e, bem apagado, grande no fundo. Todos são desenhos próprios em SVG,
+  gerados por ``gerar-css.py`` (no rascunho da sessão):
+  História = ânfora (os mitos pintados nos vasos); Personagens = coroa de louros (o kleos, a glória dos heróis);
+  Equipe = escudo de hoplita com lanças (a falange); Oráculo = trípode de Delfos com a fumaça da profecia;
+  Mercado = coruja da dracma de Atena.
+- Cada tela tem uma luz própria no alto: terracota (História), ouro (Personagens), carmim (Equipe),
+  púrpura de Delfos (Oráculo), oliva (Mercado).
+- Faixa de meandro grego embaixo do cabeçalho de todas as telas.
+- Conferido no celular em pé e deitado.
