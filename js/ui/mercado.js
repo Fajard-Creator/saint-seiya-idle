@@ -48,7 +48,8 @@ function render_mercado(){
   $('b-mercado').innerHTML = `<div class="mk">
     <nav class="mk-abas">${MERCADO.secoes.map(s => `<button class="mk-aba ${s.id === sec.id ? 'on' : ''}" onclick="mkAbrir('${s.id}')"><i>${s.ic}</i><span>${s.n}</span>${s.id === 'gratis' && temGratis ? '<em class="mk-dot"></em>' : ''}</button>`).join('')}</nav>
     <p class="mk-desc">${sec.d}</p>
-    ${sec.id === 'diamantes' || sec.id === 'passe' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nenhum pagamento é feito e nada é creditado. Pagamento real só depois de um servidor seguro e da aprovação do dono do jogo.</span></div>` : ''}
+    ${sec.id === 'diamantes' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nenhum pagamento é feito: os diamantes simulados entram direto na sua conta. Pagamento real só depois de um servidor seguro e da aprovação do dono do jogo.</span></div>` : ''}
+    ${sec.id === 'passe' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nenhum pagamento é feito e nada é creditado. Pagamento real só depois de um servidor seguro e da aprovação do dono do jogo.</span></div>` : ''}
     <div class="mk-grade">${MERCADO.produtos.filter(p => p.sec === sec.id).map(mkCard).join('')}</div>
     <details class="mk-nota"><summary>Como funciona o Mercado</summary><ul>
       <li>Preços, quantidades, limites e durações são provisórios, em aprovação.</li>
@@ -68,7 +69,7 @@ function mkFicha(id){
   const p = mercadoProduto(id); if (!p) return;
   const ch = mercadoChances(p), real = mercadoReal(p);
   const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(1)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
-  modal(`<div class="mk-ficha">${real ? '<div class="mk-sim-faixa">Compra simulada · nada é cobrado · nada é creditado</div>' : ''}
+  modal(`<div class="mk-ficha">${real ? `<div class="mk-sim-faixa">${mkFaixaSim(p)}</div>` : ''}
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
     <dl class="mk-dl"><dt>Para que serve</dt><dd>${mkParaTxt(p)}</dd><dt>Preço</dt><dd>${mkPrecoHTML(p)} · <span>${mkMoedaNome(p)}</span></dd><dt>Disponibilidade</dt><dd>${mkDispTxt(p)}</dd>
       ${real ? '<dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd>' : ''}</dl>
@@ -102,9 +103,10 @@ function mkUsarMoldura(id){
   closeModal(); toast(`Moldura em uso: ${MOLDURAS_LOJA[p.moldura].n}`); render_mercado();
 }
 /* fluxo com dinheiro real: revisar → simular → recibo. Nenhum dado de pagamento é pedido. */
+const mkFaixaSim = p => mercadoCreditaSimulado(p) ? 'Compra simulada · nada é cobrado · os diamantes entram na sua conta' : 'Compra simulada · nada é cobrado · nada é creditado';
 function mkSimular(id){
   const p = mercadoProduto(id);
-  modal(`<div class="mk-ficha"><div class="mk-sim-faixa">Compra simulada · nada é cobrado · nada é creditado</div>
+  modal(`<div class="mk-ficha"><div class="mk-sim-faixa">${mkFaixaSim(p)}</div>
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
     <dl class="mk-dl"><dt>Preço</dt><dd>${fmtBRL(p.preco.brl)} (provisório)</dd><dt>Limite</dt><dd>${mkDispTxt(p).replace('Limite: ', '')}</dd>
       <dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd></dl>
@@ -112,8 +114,9 @@ function mkSimular(id){
 }
 function mkSimularOk(id){
   const p = mercadoProduto(id), r = simularCompraMercado(id); if (!r.ok){ toast(r.msg); return; }
+  if (r.gems){ som('diamante'); renderHud(); }
   modal(`<div class="mk-ficha"><div class="mk-sim-faixa">Recibo simulado</div><h3>Simulação concluída</h3>
-    <dl class="mk-dl"><dt>Recibo</dt><dd class="notranslate">${r.recibo}</dd><dt>Produto</dt><dd>${p.n}</dd><dt>Valor</dt><dd>${fmtBRL(r.preco)}</dd></dl>
-    <p class="note"><b>Nada foi cobrado e nada foi creditado.</b> Pagamento real exige servidor seguro, validação do recibo, proteção contra compra duplicada, política de reembolso e aprovação do dono do jogo.</p>
+    <dl class="mk-dl"><dt>Recibo</dt><dd class="notranslate">${r.recibo}</dd><dt>Produto</dt><dd>${p.n}</dd><dt>Valor</dt><dd>${fmtBRL(r.preco)}</dd>${r.gems ? `<dt>Creditado</dt><dd>${iconeItem('gems', '💎', 'preco-ic')} ${fmt(r.gems)} diamantes · saldo ${fmt(S.gems)}</dd>` : ''}</dl>
+    <p class="note"><b>Nada foi cobrado${r.gems ? '; os diamantes já estão na sua conta' : ' e nada foi creditado'}.</b> Pagamento real exige servidor seguro, validação do recibo, proteção contra compra duplicada, política de reembolso e aprovação do dono do jogo.</p>
     <div class="mk-f-acoes"><button class="btn gold" onclick="closeModal()">Fechar</button></div></div>`);
 }

@@ -55,10 +55,15 @@ function comprarMercado(id){
   return {ok:true, linhas, moeda:m, preco};
 }
 /* compra com dinheiro REAL: só simulação. Não muda moedas, inventário nem limites. */
+/* v0.26 (pedido do usuário: "quando eu simular compra de diamantes é pra creditar eles na minha conta"): o pacote de
+   diamantes simulado entra no saldo. Nada é cobrado e nenhum dado de pagamento é pedido; os outros itens pagos (passe,
+   assinatura, pacotes) continuam só simulação. */
+const mercadoCreditaSimulado = p => !!(p && p.gems && p.sec === 'diamantes');
 function simularCompraMercado(id){
   const p = mercadoProduto(id); if (!p || !mercadoReal(p)) return {ok:false, msg:'Produto sem preço em dinheiro real'};
-  mkM().sim++; save();
-  return {ok:true, recibo:'SIM-' + diaChave().replace(/-/g, '') + '-' + String(mkM().sim).padStart(4, '0'), preco:p.preco.brl};
+  const cred = mercadoCreditaSimulado(p) ? p.gems : 0;
+  mkM().sim++; if (cred) S.gems += cred; save();
+  return {ok:true, recibo:'SIM-' + diaChave().replace(/-/g, '') + '-' + String(mkM().sim).padStart(4, '0'), preco:p.preco.brl, gems:cred};
 }
 /* molduras compradas: o perfil as trata como liberadas */
 const molduraComprada = id => !!(S && S.mercado && MERCADO.produtos.some(p => p.moldura === id && mkM().cos.includes(p.id)));

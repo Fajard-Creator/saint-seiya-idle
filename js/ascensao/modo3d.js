@@ -413,6 +413,7 @@ async function a3dAquecer(J){
     if (!J.r.initTexture) texs.forEach(t => mats.push(new THREE.SpriteMaterial({map:t, transparent:true, alphaTest:.2})));
     const m3 = typeof a3dAquecer3D === 'function' ? a3dAquecer3D(J) : null; if (m3) mats.push(m3);   /* v0.18: shader dos monstros 3D (e a sombra deles) */
     mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); if (m === m3) o.castShadow = true; grupo.add(o); });
+    if (J.qmAquecer){ J.qmAquecer.position.copy(fr); grupo.add(J.qmAquecer); mats.push(J.qmAquecer.material); }   /* v0.26: Quimera com esqueleto */
     J.cena.add(grupo);
     /* e um quadro do cenário inteiro sem descarte por câmera: sobe toda malha e textura (antes, a 1ª vista de cada
        trecho da subida travava ~1-2 s no navegador de teste) */

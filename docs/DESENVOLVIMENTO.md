@@ -1682,7 +1682,10 @@ Agora são 7 titãs, um por dia da semana (``titaDoDia = chefes[dia % 7]``):
   - clipes mais longos (65 quadros no laço, 57 no golpe), 25 passos, pedidos de movimento lento e com peso;
   - clipes acima de 49 quadros são decodificados em blocos, para caber nos 8 GB da placa.
   Processo: ``fila2.ps1`` + ``tita_webm2.py`` (rascunho da sessão). ``golpeMs`` = quadro do impacto / 24 s.
-- Prontos com o processo novo: Kraken (impacto no quadro 35, 1458 ms).
+- Prontos com o processo novo: Kraken (laço e golpe; impacto no quadro 35, 1458 ms), Equidna e Encélado (laço).
+  O primeiro golpe da Equidna saiu com a névoa verde cobrindo a tela inteira a partir do quadro 10 e foi refeito
+  com outro pedido ("a explosão fica baixa, perto do chão, e o rosto continua visível"); os golpes que faltam
+  receberam o mesmo cuidado. O laço da Equidna usa suavização mais leve, para mexer tanto quanto o do Cronos.
 - Cada titã tem a cor e o som do próprio elemento no impacto (antes, todos usavam a poeira e o clarão do Tifão).
   ``#s-batalha[data-tita]`` recebe a cena do titã em ``colossoPreparar``, e ``css/99p-titas.css`` pinta poeira, onda,
   fenda, pedras e clarão: Kraken = água do mar, Equidna = veneno verde, Encélado = lava, Hipérion = ouro,
@@ -1724,3 +1727,46 @@ Pedido: "garante o hades dps de 80 sumons no banner dele", "no caso, os banners 
 
 Teste: "Garantia v0.26: o Mítico em destaque (Hades) vem até a 80ª no banner dele e o contador zera". O teste antigo
 dos 120 desliga a garantia do destaque para continuar testando a regra geral.
+
+## 68. Ascensão: a Quimera com esqueleto (v0.26, pedido do usuário)
+
+Pedido: "nao esquece das coisas que eu tbm pedi sobre o modo 3d" (o chefe 3D bem melhor e com movimento realista).
+
+- A API da Tripo é paga por uso (não tem plano grátis na documentação), então ficou de fora. O caminho foi local e grátis:
+  a mesma forma da Quimera (Hunyuan3D a partir da pintura) ganhou um esqueleto de 30 ossos.
+- ``tools/rigar-quimera.py`` (o mesmo método do rig do Hades): tronco, 4 patas (3 ou 4 ossos cada), cauda-serpente em
+  5 ossos, cabeça de cabra (pescoço e cabeça) e as duas asas (2 ossos cada). A forma está em três-quartos, então o
+  esqueleto é escrito no referencial do próprio corpo (focinho para a frente) e convertido. Os pesos de pele saem de
+  sementes por região + pesos harmônicos na malha + limite por distância + 4 passadas de suavização (sem elas, a
+  junção da juba com as patas virava "espinhos" quando a pata dobrava). A juba fica com o peito. Saída:
+  ``js/data/rig-quimera.js`` (47 KB).
+- ``js/ascensao/quimera3d.js`` anima tudo por código, sem animação pronta de terceiros (valores em ``A3D_QM``,
+  provisórios):
+  - andar de quadrúpede em sequência lateral (trás-esquerda, frente-esquerda, trás-direita, frente-direita); a pata que
+    avança sobe e a que apoia fica plana; quadril e peito balançam e a cabeça compensa. As pisadas pesadas (§63)
+    caem quando as patas da frente pousam;
+  - parada: respiração, a cabeça do leão olha em volta, a de cabra vira sozinha, a serpente ondula e dá um bote curto a
+    cada ~4 s, as asas respiram;
+  - preparo: agacha a frente, recolhe a cabeça, abre as asas e ergue a cabra e a serpente; no fim, treme;
+  - bote (~0,4 s): a cabeça e a pata da frente avançam, as asas batem para baixo, a cabra e a serpente atacam juntas;
+  - salto: agacha e voa com as patas da frente esticadas para a frente e as de trás para trás, asas abertas;
+  - rugido (troca de fase): empina, abre as asas, todas as cabeças sobem; atordoado: cabeças caídas, balançando;
+  - morte: agonia (cabeça para trás, asas em espasmo) e queda (patas dobram, cabeças caem) antes de virar brasa.
+  As camadas entram e saem suaves (cada uma tem seu ritmo), então não há salto de pose.
+- Com esqueleto, a Quimera não troca mais para a forma de ataque nem para a forma de longe, e o passo/respiração do
+  shader ficam desligados para ela (o esqueleto faz isso). Os outros monstros continuam como antes.
+- O shader com pele é outro programa: ele é compilado no pré-aquecimento da luta, junto com os outros.
+
+Teste: "Ascensão v0.26: a Quimera com esqueleto — anda alternando as patas, prepara, dá o bote e ruge osso a osso".
+
+## 69. Mercado: diamantes da compra simulada entram na conta (v0.26, pedido do usuário)
+
+Pedido: "quando eu simular compra de diamantes é pra creditar eles na minha conta".
+
+- "Simular pagamento" de um pacote de diamantes soma os diamantes do pacote ao saldo (``mercadoCreditaSimulado``,
+  ``js/core/mercado.js``). Continua sem cobrança e sem pedir dado de pagamento; o recibo segue "SIM-…" e mostra
+  "Creditado" com o saldo novo.
+- Passe da Glória, Bênção de Héstia e pacotes continuam só simulação (nada é creditado), como antes.
+- Os avisos dizem o que acontece em cada caso ("os diamantes entram na sua conta" / "nada é creditado").
+
+Teste: "Mercado v0.17/v0.26: dinheiro real é SÓ simulação — nada cobrado, diamantes simulados creditados, o resto não".

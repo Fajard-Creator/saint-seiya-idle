@@ -1155,17 +1155,22 @@
       $('mbox').querySelector('.btn.gold').click(); eq(S.gems, g1 - 90);
     } finally { closeModal(); closeScreens(); mkSec = 'gratis'; }
   });
-  test('Mercado v0.17: dinheiro real é SÓ simulação — nada cobrado nem creditado, fluxo identificado, recibo SIM e nenhum pagamento no front-end', () => {
-    fresh(); const foto = () => JSON.stringify({g:S.gold, d:S.gems, inv:S.inv, c:S.mercado.c}), antes = foto(), reais = MERCADO.produtos.filter(mercadoReal);
+  test('Mercado v0.17/v0.26: dinheiro real é SÓ simulação — nada cobrado, diamantes simulados creditados, o resto não, recibo SIM e nenhum pagamento no front-end', () => {
+    fresh(); const foto = () => JSON.stringify({g:S.gold, inv:S.inv, c:S.mercado.c}), antes = foto(), reais = MERCADO.produtos.filter(mercadoReal);
     ok(reais.length >= 8, 'catálogo premium incompleto');
-    reais.forEach(p => { ok(!comprarMercado(p.id).ok, 'creditou de verdade: ' + p.id); const r = simularCompraMercado(p.id); ok(r.ok && /^SIM-\d{8}-\d{4}$/.test(r.recibo), 'recibo ' + p.id); });
-    eq(foto(), antes, 'a simulação mexeu em saldo, inventário ou limites'); eq(S.mercado.sim, reais.length);
+    let d0 = S.gems, somaGems = 0;
+    reais.forEach(p => { ok(!comprarMercado(p.id).ok, 'creditou de verdade: ' + p.id); const g = S.gems, r = simularCompraMercado(p.id); ok(r.ok && /^SIM-\d{8}-\d{4}$/.test(r.recibo), 'recibo ' + p.id);
+      eq(S.gems - g, p.sec === 'diamantes' ? p.gems : 0, 'crédito da simulação: ' + p.id); if (p.sec === 'diamantes') somaGems += p.gems; });
+    ok(somaGems > 0, 'nenhum pacote de diamantes'); eq(S.gems, d0 + somaGems);
+    eq(foto(), antes, 'a simulação mexeu em ouro, inventário ou limites'); eq(S.mercado.sim, reais.length);
+    save(); load(); eq(S.gems, d0 + somaGems, 'os diamantes simulados não ficaram salvos');
     ok(!simularCompraMercado('r-bau-eq').ok, 'simulou item de moeda do jogo');
     openScreen('mercado'); mkAbrir('diamantes');
-    try { mkComprar('d-320'); let t = $('mbox').textContent; ok(/nada é cobrado/i.test(t) && /nada é creditado/i.test(t) && t.includes('R$ 24,90'), 'aviso de simulação ausente');
+    try { d0 = S.gems; mkComprar('d-320'); let t = $('mbox').textContent; ok(/nada é cobrado/i.test(t) && /entram na sua conta/i.test(t) && t.includes('R$ 24,90'), 'aviso de simulação ausente');
       ok(!$('mbox').querySelector('input'), 'pediu dado de pagamento');
-      $('mbox').querySelector('.btn.gold').click(); t = $('mbox').textContent; ok(t.includes('Recibo simulado') && t.includes('Nada foi cobrado'), 'recibo');
-      eq(foto(), antes);
+      $('mbox').querySelector('.btn.gold').click(); t = $('mbox').textContent; ok(t.includes('Recibo simulado') && t.includes('Nada foi cobrado') && t.includes('Creditado'), 'recibo');
+      eq(S.gems, d0 + 320, 'o pacote simulado não creditou'); eq(foto(), antes);
+      closeModal(); mkAbrir('passe'); mkComprar('p-passe'); t = $('mbox').textContent; ok(/nada é creditado/i.test(t), 'o passe simulado deveria continuar sem crédito');
     } finally { closeModal(); closeScreens(); mkSec = 'gratis'; }
     ok(!/(api[_-]?key|secret|token|stripe|paypal|pagseguro|mercadopago)/i.test(comprarMercado.toString() + simularCompraMercado.toString() + mkSimularOk.toString() + mkSimular.toString()), 'integração de pagamento no front-end');
   });
@@ -2012,6 +2017,39 @@
       ok(ch.passo < lobo.passo * .8, 'a passada da Quimera não ficou mais lenta');
       ok(tremeu > 0 && tremeu < .3, `tremor da pisada fora da faixa (${tremeu.toFixed(3)})`);
       ok(sons.includes('pisada'), 'a pisada não fez som');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão v0.26: a Quimera com esqueleto — anda alternando as patas, prepara, dá o bote e ruge osso a osso', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      const ch = a3dCriarInimigo(J, null, 0, J.h.z + 9, {chefe:true}); ch.entra = 0; ch.estado = 'andar';
+      a3dVisualInimigo(J, ch, 1 / 30);
+      const M = ch.m3; ok(M && M.rig, 'a Quimera ficou sem esqueleto'); ok(M.m1.isSkinnedMesh && M.m1.material.skinning, 'malha sem pele');
+      ok(!M.m2 && !M.l1, 'com esqueleto não deveria trocar de forma nem ter forma de longe');
+      eq(M.rig.ossos.length, 30); eq(M.m1.geometry.attributes.skinIndex.count, M.m1.geometry.attributes.position.count);
+      const R = M.rig.por, giro = n => 2 * Math.acos(Math.min(1, Math.abs(R[n].quaternion.w)));
+      /* andando: as patas da frente balançam em fase oposta e a pata que avança sobe (o antebraço dobra) */
+      let opostas = false, dobrou = 0;
+      for (let i = 0; i < 40; i++){ ch.x += .09; a3dVisualInimigo(J, ch, 1 / 30);
+        const d = M.rig.ang.bracoD[0], e = M.rig.ang.bracoE[0]; if (d * e < -.01) opostas = true; dobrou = Math.max(dobrou, -M.rig.ang.antebD[0], -M.rig.ang.antebE[0]); }
+      ok(opostas, 'as patas da frente não alternaram'); ok(dobrou > .2, 'a pata não subiu ao avançar (' + dobrou.toFixed(2) + ')');
+      /* parado: a serpente e a cabeça continuam vivas */
+      ch.estado = 'andar'; const s0 = R.cobra.quaternion.clone(); for (let i = 0; i < 20; i++){ J.tempo += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      ok(R.cobra.quaternion.angleTo(s0) > .01, 'a serpente ficou parada');
+      /* preparo: as asas abrem; bote: a cabeça avança (arfagem negativa) */
+      const H = J.h; ch.cd = 0; ch.salto = null; a3dPreparar(J, ch, 0, -1); ch.salto = null;
+      for (let i = 0; i < Math.round(ch.golpe.prep * 30 * .8); i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      ok(M.rig.ang.asaE1[2] > .25 && M.rig.ang.asaD1[2] < -.25, 'as asas não abriram no preparo');
+      ch.estado = 'atq'; ch.t = 0; for (let i = 0; i < 4; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      ok(M.rig.ang.pescoco[0] < -.1, 'a cabeça não avançou no bote'); ok(M.rig.ang.bracoD[0] > .2, 'a pata não atacou');
+      /* rugido: a cabeça sobe */
+      ch.estado = 'andar'; ch.ruge = 1.3; for (let i = 0; i < 20; i++){ ch.ruge -= 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      ok(M.rig.ang.pescoco[0] > .15, 'a cabeça não subiu no rugido');
+      ok(giro('pescoco') > .1 && isFinite(giro('mFD')), 'osso sem giro');
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {

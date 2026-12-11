@@ -103,18 +103,20 @@ function a3dCorpo3D(J, e){
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
   if (!g1 || !im1 || !e.t1) return null;
   const grp = new THREE.Group(); grp.rotation.order = 'YXZ';
-  const corpo = (g, tex, img) => { const bb = g.userData.caixa, m = new THREE.Mesh(g, materialMonstro(THREE, tex, m3Caixa(J, img), bb)); m.castShadow = true;
+  /* v0.26: a Quimera (chefe) ganha esqueleto (js/ascensao/quimera3d.js): uma forma só, animada osso a osso */
+  const rig = e.chefe && nome === 'quimera' && typeof a3dQuimeraRig === 'function' ? a3dQuimeraRig(THREE, g1) : null;
+  const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, tex, m3Caixa(J, img), bb), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); grp.add(m); return m; };
-  const m1 = corpo(g1, e.t1, im1);
-  const g2 = m3Geometria(J, nome + '-ataque'), im2 = J.imgs[e.b.img + '-ataque'];
+  const m1 = corpo(g1, e.t1, im1, rig);
+  const g2 = rig ? null : m3Geometria(J, nome + '-ataque'), im2 = J.imgs[e.b.img + '-ataque'];
   const m2 = g2 && im2 && e.t2 ? corpo(g2, e.t2, im2) : null; if (m2) m2.visible = false;
   /* v0.24: as formas de longe dividem o material (e a sombra) com as de perto */
   const lod = (m, n) => { const gL = m && m3GeometriaLonge(J, n); if (!gL) return null;
     const l = new THREE.Mesh(gL, m.material); l.castShadow = true; l.position.copy(m.position); l.visible = false; grp.add(l); return l; };
-  const l1 = lod(m1, nome), l2 = m2 ? lod(m2, nome + '-ataque') : null;
+  const l1 = rig ? null : lod(m1, nome), l2 = m2 ? lod(m2, nome + '-ataque') : null;   /* com esqueleto, sem forma de longe (ela ficaria parada) */
   J.cena.add(grp);
   e.sp.visible = false;
-  return {grp, m1, m2, l1, l2, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null, pano:A3D_M3.pano[nome] || 0};
+  return {grp, m1, m2, l1, l2, rig, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null, pano:A3D_M3.pano[nome] || 0};
 }
 /* aplica no corpo 3D o que a3dVisualInimigo calculou para o cartão (posição, inclinação, escala, opacidade e cor) */
 function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
@@ -135,11 +137,12 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   /* passo nas pernas: só andando no chão (a harpia voa) */
   const anda = !e.voa && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
   M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
+  if (M.rig) a3dQuimeraPose(J, e, M, dt);   /* v0.26: patas, cabeças, cauda e asas pelo esqueleto (o passo do shader fica desligado) */
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
-    mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.anda;
+    mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + e.x * 3;
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
-    u.uResp.value = e.estado === 'morto' ? 0 : A3D_M3.resp;
+    u.uResp.value = e.estado === 'morto' || M.rig ? 0 : A3D_M3.resp;
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; } }
 }
 function a3dCorpo3DRemover(J, e){
@@ -176,5 +179,6 @@ function a3dAquecer3D(J){
     const img = J.imgs[b.img], t = img && a3dTexDe(J, img);
     if (!mat && g && t) mat = materialMonstro(THREE, t, m3Caixa(J, img), g.userData.caixa);
   });
+  if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, mat);   /* v0.26: o shader com esqueleto */
   return mat;
 }
