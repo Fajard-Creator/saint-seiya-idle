@@ -1528,7 +1528,7 @@ O usuário pediu que a Caçada tivesse titãs de verdade como chefes, imensos e 
 sinta que está diante de um titã, pelo tamanho e pelo impacto dos golpes, no notebook e no celular, deitado ou em pé.
 A Gaia saiu a pedido dele.
 
-Os quatro titãs (os ids antigos continuam, então os recordes salvos valem):
+Os quatro titãs da v0.25 (os ids antigos continuam, então os recordes salvos valem; a v0.26 somou mais três, ver §65):
 
 | id | Titã | Epíteto | Mecânica |
 |---|---|---|---|
@@ -1571,7 +1571,7 @@ Teste: "Titãs v0.25" cobre a proporção, o rosto visível, o golpe com impacto
 ## 61. Caçada aos Titãs: treino livre contra qualquer titã (v0.25, pedido do usuário)
 
 "Deixa disponível pra eu lutar contra o boss que eu quiser, até pra ver o design."
-- O cartão da Caçada mostra os 4 titãs para escolher; o de hoje tem a marca "Hoje".
+- O cartão da Caçada mostra os 7 titãs para escolher (4 por linha no celular em pé); o de hoje tem a marca "Hoje".
 - O titã de hoje vale a caçada (recompensa, recorde e tentativas, como antes).
 - Os outros são **treino livre**: não gastam caçada, não dão recompensa e não mexem no recorde. A tabela de faixas some.
 - Sem caçadas restantes, o titã de hoje também fica disponível em treino.
@@ -1653,3 +1653,25 @@ Pedido: banners com "arte se mexendo" e efeitos que façam querer invocar.
 
 Teste: "Oráculo v0.25: banner com fundo vivo" (o vídeo certo, mudo e em laço, toca e aparece, só um por vez, a
 pintura continua por baixo com o mesmo enquadramento, sem vídeo com efeitos reduzidos).
+
+## 65. Caçada aos Titãs: Kraken, Equidna e Encélado, e os titãs olham para a equipe (v0.26, pedido do usuário)
+
+Pedido: "o kraken, quero algo imenso, monstruoso e destruidor, equidna mae dos monstros e [...] encelado, [...] todos
+eles imensos e imponentes". Depois: "fazer os 7 boses la olhando pra onde esta a nossa equipe".
+
+Agora são 7 titãs, um por dia da semana (``titaDoDia = chefes[dia % 7]``):
+
+| id | Titã | Epíteto | Mecânica (valores provisórios em ``TITA_MEC``, ``js/batalha/logica.js``) |
+|---|---|---|---|
+| kraken | Kraken | O Destruidor dos Abismos | a cada 3 turnos agarra os 2 heróis de mais ataque, que perdem a vez (status "Agarrado") |
+| equidna | Equidna | A Mãe dos Monstros | choca 2 crias no 1º turno e a cada 4; enquanto houver cria viva, recebe metade do dano |
+| encelado | Encélado | O Gigante do Etna | a cada 2 turnos uma chuva de lava queima a equipe toda (15% do ataque por turno, 2 turnos) |
+
+- O Tifão também usa ``chocarCrias`` (a mesma função das crias da Equidna).
+- O texto embaixo da barra de vida conta os turnos até a próxima mecânica (``titaMecTexto``).
+- Pinturas do Astra com o rosto virado para baixo, para o meio do platô onde a equipe está. As 3 novas já entraram.
+  As 4 antigas (Hipérion, Cronos, Tifão, Hecatonquiro) entram junto com os vídeos novos, para a pintura parada
+  e o vídeo não ficarem diferentes.
+- Os 3 novos ainda não têm vídeo: ficam com a pintura parada e o tremor do golpe (``golpeMs`` provisório).
+
+Teste: "Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe".

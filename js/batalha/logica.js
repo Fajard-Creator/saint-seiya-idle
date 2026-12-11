@@ -22,6 +22,7 @@ const STATUS = {
   encharcado:{n:'Encharcado',el:'agua'}, fratura:{n:'Fratura',el:'metal'},
   ofuscado:{n:'Ofuscado',el:'luz'}, maldicao:{n:'Maldição',el:'sombra'},
   provocar:{n:'Provocação',el:'terra',buff:true},
+  agarrado:{n:'Agarrado',el:'agua',ctrl:true},   /* v0.26: tentáculos do Kraken (só a mecânica do titã aplica) */
 };
 const EL_STATUS = {fogo:'queimadura',natureza:'veneno',gelo:'congelado',terra:'petrificado',agua:'encharcado',metal:'fratura',luz:'ofuscado',sombra:'maldicao'};
 const ELEM_BONUS = {
@@ -210,6 +211,7 @@ function calcDmg(src, tgt, mult, forceCrit, b){
     else if (m.atkInimigo) d *= m.atkInimigo;
   }
   if (tgt.resistEl) d *= src.elem === tgt.resistEl ? .3 : 1.15;   /* titã que alterna resistência */
+  if (tgt.mec === 'ninhada' && b && ninhadaViva(b)) d *= TITA_MEC.ninhada.reduz;   /* v0.26: Equidna protegida pelas crias */
   return {d:Math.max(1, Math.round(d)), crit};
 }
 function damage(b, tgt, amount, o = {}){
@@ -385,18 +387,43 @@ async function specialCore(b, u){
 
 /* ---------- mecânicas de chefe (Caçada aos Titãs; reaproveitáveis) ---------- */
 const CICLO_RESIST = ['fogo', 'agua', 'terra', 'sombra', 'luz', 'gelo', 'natureza', 'metal'];
+/* v0.26: mecânicas dos titãs novos (valores PROVISÓRIOS, aguardam aprovação do usuário)
+   agarrar (Kraken): a cada `cada` turnos do titã, os `n` heróis de maior ataque perdem a próxima vez.
+   ninhada (Equidna): choca `n` crias no 1º turno e a cada `cada`; com cria viva, o dano nela é × `reduz`.
+   erupcao (Encélado): a cada `cada` turnos, queimadura em toda a equipe (`queima` × ataque por turno, `turnos` turnos). */
+const TITA_MEC = {
+  agarrar:{cada:3, n:2},
+  ninhada:{cada:4, n:2, reduz:.5, pool:['lobo', 'harpia']},
+  erupcao:{cada:2, queima:.15, turnos:2},
+};
+const ninhadaViva = b => b.enemies.some(e => e.alive && e.cria);
+/* crias do titã nas posições livres (Tifão e Equidna) */
+function chocarCrias(b, u, o){
+  const livres = [0, 1, 2, 3, 5].filter(p => !b.enemies.some(e => e.alive && e.pos === p)).slice(0, o.n || 2);
+  if (!livres.length) return [];
+  const novos = buildEnemies(livres.map((pos, i) => { const g = gerarInimigos({nivel:Math.max(1, (u.nivel || 20) - 6), n:1, pool:o.pool, seed:u.mecN * 13 + i})[0]; g.pos = pos; g.name = o.nome; return g; }));
+  if (o.cria) novos.forEach(n => { n.cria = true; });
+  b.enemies = b.enemies.filter(e => e.alive).concat(novos);
+  if (!b.fast){ fxNum(b, u, o.aviso, 'st', o.cor); novos.forEach(n => { const d = placeUnit(b, n); d.animate([{opacity:0, transform:'translate(-50%,-100%) scale(.4)'}, {opacity:1, transform:'translate(-50%,-100%)'}], {duration:450, easing:'ease-out'}); }); renderTurnbar(b); }
+  return novos;
+}
 function mecanicaChefe(b, u){
   u.mecN = (u.mecN || 0) + 1;
   if (u.mec === 'regen'){ healUnit(b, u, u.maxHp * .03); }
   else if (u.mec === 'furia' && !u.furia && u.hp < u.maxHp * .5){ u.furia = true; u.atk = Math.round(u.atk * 1.35); if (!b.fast){ fxNum(b, u, 'Fúria!', 'st', '#ff5a4a'); fxWave(b, 'enemy', '#ff3a2a'); } }
-  else if (u.mec === 'invocar' && u.mecN % 3 === 0){
-    const livres = [0, 1, 2, 3, 5].filter(p => !b.enemies.some(e => e.alive && e.pos === p)).slice(0, 2);
-    if (!livres.length) return;
-    const novos = buildEnemies(livres.map((pos, i) => { const g = gerarInimigos({nivel:Math.max(1, (u.nivel || 20) - 6), n:1, pool:['harpia', 'lamina'], seed:u.mecN * 13 + i})[0]; g.pos = pos; g.name = 'Cria das Serpentes'; return g; }));
-    b.enemies = b.enemies.filter(e => e.alive).concat(novos);
-    if (!b.fast){ fxNum(b, u, 'Invocação!', 'st', '#9cf0a8'); novos.forEach(n => { const d = placeUnit(b, n); d.animate([{opacity:0, transform:'translate(-50%,-100%) scale(.4)'}, {opacity:1, transform:'translate(-50%,-100%)'}], {duration:450, easing:'ease-out'}); }); renderTurnbar(b); }
-  }
+  else if (u.mec === 'invocar' && u.mecN % 3 === 0) chocarCrias(b, u, {n:2, pool:['harpia', 'lamina'], nome:'Cria das Serpentes', aviso:'Invocação!', cor:'#9cf0a8'});
   else if (u.mec === 'alternar'){ u.resistEl = CICLO_RESIST[u.mecN % CICLO_RESIST.length]; if (!b.fast) fxNum(b, u, 'Resiste: ' + ELEM[u.resistEl].n, 'st', ELEM[u.resistEl].c); }
+  else if (u.mec === 'agarrar' && u.mecN % TITA_MEC.agarrar.cada === 0){
+    const alvos = b.heroes.filter(h => h.alive).sort((x, y) => eff(y, 'atk') - eff(x, 'atk')).slice(0, TITA_MEC.agarrar.n);
+    alvos.forEach(h => { const ex = h.status.find(s => s.t === 'agarrado'); if (ex) ex.n = 1; else h.status.push({t:'agarrado', n:1}); if (!b.fast) fxNum(b, h, 'Agarrado!', 'st', ELEM.agua.c); refresh(b, h); });
+    if (!b.fast && alvos.length){ fxNum(b, u, 'Tentáculos!', 'st', '#5fd0e0'); fxWave(b, 'hero', '#2f8fb8'); }
+  }
+  else if (u.mec === 'ninhada' && (u.mecN - 1) % TITA_MEC.ninhada.cada === 0) chocarCrias(b, u, {n:TITA_MEC.ninhada.n, pool:TITA_MEC.ninhada.pool, nome:'Cria de Equidna', aviso:'Ninhada!', cor:'#c79bff', cria:true});
+  else if (u.mec === 'erupcao' && u.mecN % TITA_MEC.erupcao.cada === 0){
+    const E = TITA_MEC.erupcao, v = eff(u, 'atk') * E.queima;
+    b.heroes.filter(h => h.alive).forEach(h => { const ex = h.status.find(s => s.t === 'queimadura'); if (ex){ ex.n = Math.max(ex.n, E.turnos); ex.v = Math.max(ex.v || 0, v); } else h.status.push({t:'queimadura', n:E.turnos, v}); if (!b.fast) fxNum(b, h, 'Queimadura', 'st', ELEM.fogo.c); refresh(b, h); });
+    if (!b.fast){ fxNum(b, u, 'Erupção!', 'st', '#ff7a2a'); fxWave(b, 'hero', '#ff5a1a'); }
+  }
 }
 
 /* ---------- laço principal ---------- */

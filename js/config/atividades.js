@@ -318,6 +318,10 @@ const ATIV = {
       {id:'furia', key:'minotauro', n:'Cronos', t:'O Devorador das Eras', cena:'cronos', mec:'furia', d:'Golpes devastadores com a foice e fúria abaixo de 50%: exige tanques e curandeiros.'},
       {id:'serpentes', key:'gorgona', n:'Tifão', t:'O Pai dos Monstros', cena:'tifao', mec:'invocar', d:'Cem cabeças de serpente; invoca crias a cada 3 turnos: exige dano em área.'},
       {id:'mares', key:'hidra', n:'Hecatonquiro', t:'O de Cem Braços', cena:'hecatonquiro', mec:'alternar', d:'Cem braços e cinquenta cabeças; muda de elemento resistido a cada turno: exige uma equipe variada.'},
+      /* v0.26 (pedido do usuário): mais três, um titã por dia da semana. Mecânicas novas em TITA_MEC (js/batalha/logica.js), valores provisórios */
+      {id:'kraken', key:'hidra', n:'Kraken', t:'O Destruidor dos Abismos', cena:'kraken', mec:'agarrar', d:'Tentáculos do tamanho de torres: a cada 3 turnos agarra os 2 heróis mais fortes, que perdem a vez. Exige dano bem distribuído na equipe.'},
+      {id:'equidna', key:'gorgona', n:'Equidna', t:'A Mãe dos Monstros', cena:'equidna', mec:'ninhada', d:'Choca uma ninhada no 1º turno e a cada 4 turnos; enquanto alguma cria viver, recebe só metade do dano. Exige dano em área.'},
+      {id:'encelado', key:'quimera', n:'Encélado', t:'O Gigante do Etna', cena:'encelado', mec:'erupcao', d:'Preso sob o vulcão pelos deuses, desperta com ele: a cada 2 turnos uma chuva de lava queima toda a equipe. Exige curandeiros e vida alta.'},
     ],
     hpMult:28,
     faixas:[ /* fração da vida do titã em dano */

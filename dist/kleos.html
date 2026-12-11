@@ -1484,7 +1484,7 @@ img.esc-bi:not([src]){display:none}
 @media (prefers-reduced-motion:reduce){.d-hero .big.entra-dir,.d-hero .big.entra-esq{animation:none}}
 @media (max-width:700px){.det-seta{width:38px;height:58px;font-size:30px}.det-pos{min-width:44px;font-size:12px}.det-seta.mini{width:32px;height:32px}}
 /* v0.25: Caçada aos Titãs — escolha do titã (o de hoje vale a caçada; os outros, treino livre) */
-.at-tita-sel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.at-tita-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px;margin-bottom:10px}   /* v0.26: 7 titãs; 4 por linha no celular em pé, todos numa linha em tela larga */
 .at-ts{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 4px 5px;border-radius:10px;cursor:pointer;
   background:rgba(10,6,8,.6);border:1px solid rgba(214,150,90,.25);color:#e8d6bc;font:inherit;min-width:0}
 .at-ts img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;filter:saturate(.7) brightness(.75);transition:filter .2s}
@@ -4094,6 +4094,10 @@ const ATIV = {
       {id:'furia', key:'minotauro', n:'Cronos', t:'O Devorador das Eras', cena:'cronos', mec:'furia', d:'Golpes devastadores com a foice e fúria abaixo de 50%: exige tanques e curandeiros.'},
       {id:'serpentes', key:'gorgona', n:'Tifão', t:'O Pai dos Monstros', cena:'tifao', mec:'invocar', d:'Cem cabeças de serpente; invoca crias a cada 3 turnos: exige dano em área.'},
       {id:'mares', key:'hidra', n:'Hecatonquiro', t:'O de Cem Braços', cena:'hecatonquiro', mec:'alternar', d:'Cem braços e cinquenta cabeças; muda de elemento resistido a cada turno: exige uma equipe variada.'},
+      /* v0.26 (pedido do usuário): mais três, um titã por dia da semana. Mecânicas novas em TITA_MEC (js/batalha/logica.js), valores provisórios */
+      {id:'kraken', key:'hidra', n:'Kraken', t:'O Destruidor dos Abismos', cena:'kraken', mec:'agarrar', d:'Tentáculos do tamanho de torres: a cada 3 turnos agarra os 2 heróis mais fortes, que perdem a vez. Exige dano bem distribuído na equipe.'},
+      {id:'equidna', key:'gorgona', n:'Equidna', t:'A Mãe dos Monstros', cena:'equidna', mec:'ninhada', d:'Choca uma ninhada no 1º turno e a cada 4 turnos; enquanto alguma cria viver, recebe só metade do dano. Exige dano em área.'},
+      {id:'encelado', key:'quimera', n:'Encélado', t:'O Gigante do Etna', cena:'encelado', mec:'erupcao', d:'Preso sob o vulcão pelos deuses, desperta com ele: a cada 2 turnos uma chuva de lava queima toda a equipe. Exige curandeiros e vida alta.'},
     ],
     hpMult:28,
     faixas:[ /* fração da vida do titã em dano */
@@ -9729,6 +9733,7 @@ const STATUS = {
   encharcado:{n:'Encharcado',el:'agua'}, fratura:{n:'Fratura',el:'metal'},
   ofuscado:{n:'Ofuscado',el:'luz'}, maldicao:{n:'Maldição',el:'sombra'},
   provocar:{n:'Provocação',el:'terra',buff:true},
+  agarrado:{n:'Agarrado',el:'agua',ctrl:true},   /* v0.26: tentáculos do Kraken (só a mecânica do titã aplica) */
 };
 const EL_STATUS = {fogo:'queimadura',natureza:'veneno',gelo:'congelado',terra:'petrificado',agua:'encharcado',metal:'fratura',luz:'ofuscado',sombra:'maldicao'};
 const ELEM_BONUS = {
@@ -9917,6 +9922,7 @@ function calcDmg(src, tgt, mult, forceCrit, b){
     else if (m.atkInimigo) d *= m.atkInimigo;
   }
   if (tgt.resistEl) d *= src.elem === tgt.resistEl ? .3 : 1.15;   /* titã que alterna resistência */
+  if (tgt.mec === 'ninhada' && b && ninhadaViva(b)) d *= TITA_MEC.ninhada.reduz;   /* v0.26: Equidna protegida pelas crias */
   return {d:Math.max(1, Math.round(d)), crit};
 }
 function damage(b, tgt, amount, o = {}){
@@ -10092,18 +10098,43 @@ async function specialCore(b, u){
 
 /* ---------- mecânicas de chefe (Caçada aos Titãs; reaproveitáveis) ---------- */
 const CICLO_RESIST = ['fogo', 'agua', 'terra', 'sombra', 'luz', 'gelo', 'natureza', 'metal'];
+/* v0.26: mecânicas dos titãs novos (valores PROVISÓRIOS, aguardam aprovação do usuário)
+   agarrar (Kraken): a cada `cada` turnos do titã, os `n` heróis de maior ataque perdem a próxima vez.
+   ninhada (Equidna): choca `n` crias no 1º turno e a cada `cada`; com cria viva, o dano nela é × `reduz`.
+   erupcao (Encélado): a cada `cada` turnos, queimadura em toda a equipe (`queima` × ataque por turno, `turnos` turnos). */
+const TITA_MEC = {
+  agarrar:{cada:3, n:2},
+  ninhada:{cada:4, n:2, reduz:.5, pool:['lobo', 'harpia']},
+  erupcao:{cada:2, queima:.15, turnos:2},
+};
+const ninhadaViva = b => b.enemies.some(e => e.alive && e.cria);
+/* crias do titã nas posições livres (Tifão e Equidna) */
+function chocarCrias(b, u, o){
+  const livres = [0, 1, 2, 3, 5].filter(p => !b.enemies.some(e => e.alive && e.pos === p)).slice(0, o.n || 2);
+  if (!livres.length) return [];
+  const novos = buildEnemies(livres.map((pos, i) => { const g = gerarInimigos({nivel:Math.max(1, (u.nivel || 20) - 6), n:1, pool:o.pool, seed:u.mecN * 13 + i})[0]; g.pos = pos; g.name = o.nome; return g; }));
+  if (o.cria) novos.forEach(n => { n.cria = true; });
+  b.enemies = b.enemies.filter(e => e.alive).concat(novos);
+  if (!b.fast){ fxNum(b, u, o.aviso, 'st', o.cor); novos.forEach(n => { const d = placeUnit(b, n); d.animate([{opacity:0, transform:'translate(-50%,-100%) scale(.4)'}, {opacity:1, transform:'translate(-50%,-100%)'}], {duration:450, easing:'ease-out'}); }); renderTurnbar(b); }
+  return novos;
+}
 function mecanicaChefe(b, u){
   u.mecN = (u.mecN || 0) + 1;
   if (u.mec === 'regen'){ healUnit(b, u, u.maxHp * .03); }
   else if (u.mec === 'furia' && !u.furia && u.hp < u.maxHp * .5){ u.furia = true; u.atk = Math.round(u.atk * 1.35); if (!b.fast){ fxNum(b, u, 'Fúria!', 'st', '#ff5a4a'); fxWave(b, 'enemy', '#ff3a2a'); } }
-  else if (u.mec === 'invocar' && u.mecN % 3 === 0){
-    const livres = [0, 1, 2, 3, 5].filter(p => !b.enemies.some(e => e.alive && e.pos === p)).slice(0, 2);
-    if (!livres.length) return;
-    const novos = buildEnemies(livres.map((pos, i) => { const g = gerarInimigos({nivel:Math.max(1, (u.nivel || 20) - 6), n:1, pool:['harpia', 'lamina'], seed:u.mecN * 13 + i})[0]; g.pos = pos; g.name = 'Cria das Serpentes'; return g; }));
-    b.enemies = b.enemies.filter(e => e.alive).concat(novos);
-    if (!b.fast){ fxNum(b, u, 'Invocação!', 'st', '#9cf0a8'); novos.forEach(n => { const d = placeUnit(b, n); d.animate([{opacity:0, transform:'translate(-50%,-100%) scale(.4)'}, {opacity:1, transform:'translate(-50%,-100%)'}], {duration:450, easing:'ease-out'}); }); renderTurnbar(b); }
-  }
+  else if (u.mec === 'invocar' && u.mecN % 3 === 0) chocarCrias(b, u, {n:2, pool:['harpia', 'lamina'], nome:'Cria das Serpentes', aviso:'Invocação!', cor:'#9cf0a8'});
   else if (u.mec === 'alternar'){ u.resistEl = CICLO_RESIST[u.mecN % CICLO_RESIST.length]; if (!b.fast) fxNum(b, u, 'Resiste: ' + ELEM[u.resistEl].n, 'st', ELEM[u.resistEl].c); }
+  else if (u.mec === 'agarrar' && u.mecN % TITA_MEC.agarrar.cada === 0){
+    const alvos = b.heroes.filter(h => h.alive).sort((x, y) => eff(y, 'atk') - eff(x, 'atk')).slice(0, TITA_MEC.agarrar.n);
+    alvos.forEach(h => { const ex = h.status.find(s => s.t === 'agarrado'); if (ex) ex.n = 1; else h.status.push({t:'agarrado', n:1}); if (!b.fast) fxNum(b, h, 'Agarrado!', 'st', ELEM.agua.c); refresh(b, h); });
+    if (!b.fast && alvos.length){ fxNum(b, u, 'Tentáculos!', 'st', '#5fd0e0'); fxWave(b, 'hero', '#2f8fb8'); }
+  }
+  else if (u.mec === 'ninhada' && (u.mecN - 1) % TITA_MEC.ninhada.cada === 0) chocarCrias(b, u, {n:TITA_MEC.ninhada.n, pool:TITA_MEC.ninhada.pool, nome:'Cria de Equidna', aviso:'Ninhada!', cor:'#c79bff', cria:true});
+  else if (u.mec === 'erupcao' && u.mecN % TITA_MEC.erupcao.cada === 0){
+    const E = TITA_MEC.erupcao, v = eff(u, 'atk') * E.queima;
+    b.heroes.filter(h => h.alive).forEach(h => { const ex = h.status.find(s => s.t === 'queimadura'); if (ex){ ex.n = Math.max(ex.n, E.turnos); ex.v = Math.max(ex.v || 0, v); } else h.status.push({t:'queimadura', n:E.turnos, v}); if (!b.fast) fxNum(b, h, 'Queimadura', 'st', ELEM.fogo.c); refresh(b, h); });
+    if (!b.fast){ fxNum(b, u, 'Erupção!', 'st', '#ff7a2a'); fxWave(b, 'hero', '#ff5a1a'); }
+  }
 }
 
 /* ---------- laço principal ---------- */
@@ -10652,11 +10683,20 @@ const TITA_VISUAL = {ultimos:3, rastroMs:450, avisoMs:2200, introMs:2400};
 const titaDe = b => b && b.limite ? b.enemies.find(e => e.boss) : null;
 const titaFaixas = () => typeof ATIV === 'object' && ATIV.titas ? ATIV.titas.faixas : [];
 /* o que a mecânica do titã está fazendo agora (sem números: os valores ficam só na lógica) */
-function titaMecTexto(T){
+function titaMecTexto(T, b){
   if (T.mec === 'regen') return 'Regenera a cada turno';
   if (T.mec === 'furia') return T.furia ? 'Em fúria: golpes mais fortes' : 'Entra em fúria abaixo da metade';
   if (T.mec === 'invocar'){ const n = 3 - ((T.mecN || 0) % 3); return n === 1 ? 'Invoca crias no próximo turno' : `Invoca crias em ${n} turnos`; }
   if (T.mec === 'alternar') return T.resistEl && ELEM[T.resistEl] ? 'Resiste a ' + ELEM[T.resistEl].n : 'Muda a resistência a cada turno';
+  /* v0.26: Kraken, Equidna e Encélado */
+  const falta = (cada, desde = 0) => cada - (((T.mecN || 0) - desde) % cada + cada) % cada;
+  if (T.mec === 'agarrar'){ const n = falta(TITA_MEC.agarrar.cada); return n === 1 ? 'Agarra 2 heróis no próximo turno' : `Agarra 2 heróis em ${n} turnos`; }
+  if (T.mec === 'ninhada'){
+    if (b && ninhadaViva(b)) return 'Protegida pela ninhada: metade do dano';
+    if (!T.mecN) return 'Choca a ninhada no 1º turno';
+    const n = falta(TITA_MEC.ninhada.cada, 1); return n === 1 ? 'Choca crias no próximo turno' : `Choca crias em ${n} turnos`;
+  }
+  if (T.mec === 'erupcao'){ const n = falta(TITA_MEC.erupcao.cada); return n === 1 ? 'Erupção no próximo turno' : `Erupção em ${n} turnos`; }
   return '';
 }
 function titaMontar(b){
@@ -10683,7 +10723,7 @@ function titaAtualizar(b){
   if (hp >= antes) rec.style.width = pc(hp);
   else { clearTimeout(b.titaRecT); b.titaRecT = setTimeout(() => { rec.style.width = pc(T.hp / T.maxHp); }, TITA_VISUAL.rastroMs); }
   const en = el.querySelector('.tt-ener'); en.firstChild.style.width = pc(T.energy / 100); en.classList.toggle('cheia', T.energy >= 100);
-  el.querySelector('.tt-mec').textContent = titaMecTexto(T);
+  el.querySelector('.tt-mec').textContent = titaMecTexto(T, b);
   el.classList.toggle('furia', !!T.furia);
   el.querySelector('.tt-pts b').textContent = fmt(Math.round(dano));
   const fx = titaFaixas(); let i = 0; fx.forEach((x, k) => { if (f >= x.f) i = k; });
@@ -10712,7 +10752,7 @@ async function titaIntro(b){
   const T = titaDe(b), el = $('bIntro');
   el.className = 'tita';
   const C = colossoDe(b), ep = C && C.epiteto ? `<i class="bi-ep serif">${C.epiteto}</i>` : '';
-  el.innerHTML = `<small class="bi-k">Caçada aos Titãs</small><b>${T ? T.name : ''}</b>${ep}<p class="bi-marco">${T && titaMecTexto(T) ? titaMecTexto(T) + ' · ' : ''}${b.limite} turnos</p>`;
+  el.innerHTML = `<small class="bi-k">Caçada aos Titãs</small><b>${T ? T.name : ''}</b>${ep}<p class="bi-marco">${T && titaMecTexto(T, b) ? titaMecTexto(T, b) + ' · ' : ''}${b.limite} turnos</p>`;
   const scr = $('s-batalha'); scr.classList.add('tita-intro');   /* o painel espera a abertura acabar */
   await quadroLivre(); if (b.cancel || BT !== b){ scr.classList.remove('tita-intro'); return; }   /* a abertura só começa com a tela livre (apresentacao.js) */
   void el.offsetWidth; el.classList.add('on');
@@ -10745,6 +10785,10 @@ const TITA_CENAS = {
   hiperion:{tronco:[.36, .3, .66, .62], rosto:[.52, .13], golpeMs:540},   /* o punho bate no chão no quadro 13 */
   cronos:{tronco:[.35, .32, .65, .7], rosto:[.5, .27], golpeMs:750},   /* a foice crava no quadro 18 */
   hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:875},   /* as correntes batem no chão no quadro 21 */
+  /* v0.26 */
+  kraken:{tronco:[.34, .2, .68, .6], rosto:[.52, .3], golpeMs:800},
+  equidna:{tronco:[.34, .3, .66, .68], rosto:[.5, .16], golpeMs:800},
+  encelado:{tronco:[.34, .22, .67, .56], rosto:[.505, .155], golpeMs:800},
 };
 const TITA_COLOSSO = {
   pe:.88,          /* fração da pintura onde ficam os pés dos heróis (no platô) */
@@ -13280,7 +13324,7 @@ const UI_ATIV = {
   titas:{
     chips(){ const T = titaDoDia(), r = (estadoModo('titas').hist.rec || {})[T.id]; return [`<span class="at-chip">🏆 Recorde <b>${r ? fmt(r.pts) : 0}</b> pts</span>`]; },
     corpo(){
-      /* v0.25: os 4 titãs para escolher; o de hoje vale a caçada (recompensa), os outros são treino livre */
+      /* v0.25/v0.26: os 7 titãs (um por dia da semana) para escolher; o de hoje vale a caçada (recompensa), os outros são treino livre */
       const H = titaDoDia(), T = titaPorId(atEsc.titas.sel) || H, hoje = T.id === H.id, r = (estadoModo('titas').hist.rec || {})[T.id], fr = hoje && r ? r.f : -1, k = !T.cena && sprite2dInimigo(T.key);
       const sel = ATIV.titas.chefes.map(c => `<button class="at-ts ${c.id === T.id ? 'on' : ''}" onclick="selTita('${c.id}')">${c.cena ? `<img src="assets/titas/${c.cena}-mini.webp" alt="" loading="lazy">` : ''}<b>${c.n}</b>${c.id === H.id ? '<em>Hoje</em>' : ''}</button>`).join('');
       const arte = T.cena ? `<div class="at-tita-arte cena" style="background-image:url(assets/titas/${T.cena}.webp)"></div>` : k ? `<div class="at-tita-arte">${sprite2dMiniHTML(k)}</div>` : '';

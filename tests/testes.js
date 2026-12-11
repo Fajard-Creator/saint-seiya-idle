@@ -828,6 +828,35 @@
     eq(ac.length, 1); ok(ac[0].f.includes('treino'), 'ação do titã escolhido'); ok(UI_ATIV.titas.corpo().includes('at-tita-sel'), 'sem a escolha dos titãs');
     atEsc.titas.sel = titaDoDia().id; ok(UI_ATIV.titas.acoes().some(a => a.f.includes('treino')), 'sem caçadas: o titã de hoje vira treino');
   } finally { atEsc.titas.sel = null; if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
+  test('Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe', async () => { freshA(); forte(); let b; const rnd = Math.random; try {
+    const ids = ATIV.titas.chefes.map(c => c.id), nomes = ATIV.titas.chefes.map(c => c.n);
+    eq(ATIV.titas.chefes.length, 7, 'um titã por dia da semana'); eq(new Set(ids).size, 7, 'id repetido');
+    ['Kraken', 'Equidna', 'Encélado'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
+    const abrir = id => { if (b){ b.cancel = true; closeBattle(); } const pr = MODOS.titas.preparar({treino:1, tita:id}); ok(pr.ok, pr.msg); b = openBattle(opcoesBatalha('titas', pr.cfg)); b.paused = true; return titaDe(b); };
+    /* Kraken: a cada 3 turnos os 2 heróis de maior ataque perdem a vez */
+    let T = abrir('kraken'); eq(T.mec, 'agarrar'); ok(titaMecTexto(T, b).includes('3 turnos'), titaMecTexto(T, b));
+    mecanicaChefe(b, T); mecanicaChefe(b, T); ok(!b.heroes.some(h => h.status.some(s => s.t === 'agarrado')), 'agarrou cedo demais'); ok(titaMecTexto(T, b).includes('próximo'), titaMecTexto(T, b));
+    mecanicaChefe(b, T);
+    const fortes = b.heroes.filter(h => h.alive).sort((x, y) => eff(y, 'atk') - eff(x, 'atk')), presos = b.heroes.filter(h => h.status.some(s => s.t === 'agarrado'));
+    eq(presos.length, 2); ok(presos.includes(fortes[0]) && presos.includes(fortes[1]), 'não agarrou os mais fortes');
+    b.fast = true; const h0 = T.hp; await takeTurn(b, fortes[0]); eq(T.hp, h0, 'herói agarrado agiu'); ok(!fortes[0].status.some(s => s.t === 'agarrado'), 'agarrado por mais de um turno');
+    /* Equidna: ninhada no 1º turno; com cria viva, metade do dano */
+    T = abrir('equidna'); eq(T.mec, 'ninhada'); ok(titaMecTexto(T, b).includes('1º turno'), titaMecTexto(T, b));
+    mecanicaChefe(b, T); const crias = b.enemies.filter(e => e.alive && e.cria); eq(crias.length, 2, 'ninhada'); ok(crias.every(c => c.name === 'Cria de Equidna'));
+    ok(titaMecTexto(T, b).includes('metade'), titaMecTexto(T, b));
+    Math.random = () => .5; const H = b.heroes[0], comCria = calcDmg(H, T, 1, false, b).d;
+    crias.forEach(c => { c.alive = false; }); const semCria = calcDmg(H, T, 1, false, b).d; Math.random = rnd;
+    ok(Math.abs(comCria / semCria - TITA_MEC.ninhada.reduz) < .02, `proteção da ninhada: ${comCria} contra ${semCria}`);
+    b.fast = true; for (let i = 0; i < 3; i++) mecanicaChefe(b, T); eq(b.enemies.filter(e => e.alive && e.cria).length, 0, 'chocou fora de hora');
+    mecanicaChefe(b, T); eq(b.enemies.filter(e => e.alive && e.cria).length, 2, 'não chocou no 5º turno');
+    /* Encélado: a cada 2 turnos, queimadura em toda a equipe */
+    T = abrir('encelado'); eq(T.mec, 'erupcao'); mecanicaChefe(b, T); ok(!b.heroes.some(h => h.status.some(s => s.t === 'queimadura')), 'queimou cedo demais');
+    ok(titaMecTexto(T, b).includes('próximo'), titaMecTexto(T, b)); mecanicaChefe(b, T);
+    const vivos = b.heroes.filter(h => h.alive); ok(vivos.length && vivos.every(h => h.status.some(s => s.t === 'queimadura' && s.v > 0 && s.n === TITA_MEC.erupcao.turnos)), 'erupção sem queimar todos');
+    /* cada titã novo tem cena, pintura e miniatura */
+    ['kraken', 'equidna', 'encelado'].forEach(c => { const C = TITA_CENAS[c]; ok(C && C.tronco.length === 4 && C.rosto.length === 2 && C.golpeMs > 0, 'cena ' + c); });
+    ok(UI_ATIV.titas.corpo().split('class="at-ts').length - 1 === 7, 'seletor sem os 7 titãs');
+  } finally { Math.random = rnd; atEsc.titas.sel = null; if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
   test('Atividades: Torre com progresso permanente, só o próximo andar e exploração automática', () => { freshA(); try {
     ok(!MODOS.torre.preparar({andar:2}).ok, 'pulou andar'); resolverLuta(abrirLuta('torre', {andar:1}), resV()); eq(torreMax(), 1);
     window.__tempoSim = DIA0 + 30 * 86400e3; eq(torreMax(), 1, 'torre reiniciou');
