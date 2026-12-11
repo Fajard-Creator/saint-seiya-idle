@@ -1682,7 +1682,7 @@ Agora são 7 titãs, um por dia da semana (``titaDoDia = chefes[dia % 7]``):
   - clipes mais longos (65 quadros no laço, 57 no golpe), 25 passos, pedidos de movimento lento e com peso;
   - clipes acima de 49 quadros são decodificados em blocos, para caber nos 8 GB da placa.
   Processo: ``fila2.ps1`` + ``tita_webm2.py`` (rascunho da sessão). ``golpeMs`` = quadro do impacto / 24 s.
-- Prontos com o processo novo: Kraken (laço e golpe; impacto no quadro 35, 1458 ms), Equidna (laço e golpe; garras no platô no quadro 27, 1125 ms) e Encélado (laço).
+- Prontos com o processo novo: Kraken (laço e golpe; impacto no quadro 35, 1458 ms), Equidna (laço e golpe; garras no platô no quadro 27, 1125 ms) e Encélado (laço e golpe; o punho vem na direção da equipe e esmaga o platô no quadro 36, 1500 ms).
   O primeiro golpe da Equidna saiu com a névoa verde cobrindo a tela inteira a partir do quadro 10 e foi refeito
   com outro pedido ("a explosão fica baixa, perto do chão, e o rosto continua visível"); os golpes que faltam
   receberam o mesmo cuidado. O laço da Equidna usa suavização mais leve, para mexer tanto quanto o do Cronos.
