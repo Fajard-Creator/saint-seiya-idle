@@ -108,6 +108,8 @@ async function titaIntro(b){
    - Golpe do titã: o vídeo do golpe toca; no quadro do impacto a tela treme forte, poeira e onda de choque onde ele bate.
    - Sem vídeo (arquivo ausente ou efeitos reduzidos): a pintura parada, com respiração e investida em CSS.
    ========================================================= */
+/* v0.26: camada de som do impacto de cada titã (sons sintetizados de js/core/som.js, volume moderado) */
+const TITA_SOM = {tifao:'trovao', hiperion:'luz', cronos:'corte', hecatonquiro:'metal', kraken:'agua', equidna:'sombra', encelado:'fogo'};
 /* por cena: tronco = caixa do alvo na pintura [x0,y0,x1,y1] (frações); golpeMs = quando o golpe do vídeo atinge o chão */
 const TITA_CENAS = {
   tifao:{tronco:[.37, .24, .63, .58], rosto:[.5, .1], golpeMs:870},
@@ -136,6 +138,7 @@ const colossoArq = (c, x) => `assets/titas/${c}${x}`;
 function colossoPreparar(b){
   const scr = $('s-batalha'), velho = $('bColosso'); if (velho){ velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
   const C = colossoDe(b); scr.classList.toggle('colosso', !!C); scr.classList.remove('tc-ataca', 'tc-especial');
+  if (C) scr.dataset.tita = C.cena; else delete scr.dataset.tita;   /* v0.26: cores do impacto de cada titã (css/99p-titas.css) */
   if (!C) return;
   b.enemies.forEach(e => { if (e.boss) e.colosso = true; });
   const el = document.createElement('div'); el.id = 'bColosso'; el.className = 'tc-cena tc-' + C.cena;
@@ -232,6 +235,7 @@ function colossoImpacto(b, alvos, forte){
   if (b.fast) return;
   colossoTremor(b, forte ? 22 : 14, forte ? 900 : 620);
   som('pesado', {intervalo:0});
+  const Cs = colossoDe(b), ex = Cs && TITA_SOM[Cs.cena]; if (ex) som(ex, {intervalo:0, vol:.6});   /* v0.26: o elemento do titã por baixo do baque */
   const cl = $('bColosso') && $('bColosso').querySelector('.tc-clarao');
   if (cl) cl.animate([{opacity:forte ? .5 : .32}, {opacity:0}], {duration:(forte ? 700 : 450) / b.speed, easing:'ease-out'});
   const f = $('field').getBoundingClientRect();

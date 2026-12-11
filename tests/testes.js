@@ -868,6 +868,7 @@
     /* cada titã novo tem cena, pintura e miniatura */
     ['kraken', 'equidna', 'encelado'].forEach(c => { const C = TITA_CENAS[c]; ok(C && C.tronco.length === 4 && C.rosto.length === 2 && C.golpeMs > 0, 'cena ' + c); });
     ok(UI_ATIV.titas.corpo().split('class="at-ts').length - 1 === 7, 'seletor sem os 7 titãs');
+    ATIV.titas.chefes.forEach(c => ok(SOM.nomes().includes(TITA_SOM[c.cena]), 'sem som de elemento: ' + c.n));   /* v0.26: cor e som do elemento de cada titã */
   } finally { Math.random = rnd; atEsc.titas.sel = null; if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
   test('Atividades: Torre com progresso permanente, só o próximo andar e exploração automática', () => { freshA(); try {
     ok(!MODOS.torre.preparar({andar:2}).ok, 'pulou andar'); resolverLuta(abrirLuta('torre', {andar:1}), resV()); eq(torreMax(), 1);

@@ -1683,6 +1683,11 @@ Agora são 7 titãs, um por dia da semana (``titaDoDia = chefes[dia % 7]``):
   - clipes acima de 49 quadros são decodificados em blocos, para caber nos 8 GB da placa.
   Processo: ``fila2.ps1`` + ``tita_webm2.py`` (rascunho da sessão). ``golpeMs`` = quadro do impacto / 24 s.
 - Prontos com o processo novo: Kraken (impacto no quadro 35, 1458 ms).
+- Cada titã tem a cor e o som do próprio elemento no impacto (antes, todos usavam a poeira e o clarão do Tifão).
+  ``#s-batalha[data-tita]`` recebe a cena do titã em ``colossoPreparar``, e ``css/99p-titas.css`` pinta poeira, onda,
+  fenda, pedras e clarão: Kraken = água do mar, Equidna = veneno verde, Encélado = lava, Hipérion = ouro,
+  Cronos = areia do tempo, Hecatonquiro = violeta; o Tifão continua com as cores de antes. Por baixo do baque,
+  ``TITA_SOM`` toca o som do elemento (trovão, luz, corte, metal, água, sombra, fogo).
 
 Teste: "Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe".
 
