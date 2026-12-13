@@ -2187,6 +2187,39 @@
       a3dPatrulhas(n,arenas); ok(arenas.every(s=>A3D.mobs[s.onda.mobs[0]]));
     }
   });
+  test('Olimpo · monstros viram sem perder volume, elos e arcos são removidos', async () => {
+    fresh(); S.settings.fxReduz = false;
+    try {
+      await iniciarAscensao3D(1); const J = A3; cancelAnimationFrame(J.raf); J.auto = false;
+      const H=J.h, e=a3dCriarInimigo(J,'esqueleto',1,H.z+3);
+      e.entra=0; ok(e.m3); ok(J.seloDom);
+      for(let i=0;i<40;i++){
+        e.x=i<20 ? -2 : 2;
+        a3dVisualInimigo(J,e,1/60);
+        const escala=e.m3.grp.scale; ok(escala.x>0); eq(escala.x,escala.z);
+      }
+      J.sutil=false; a3Elos(J,H); a3Fita(J,H,'golpe'); a3dEfeitos(J,.08);
+      ok(J.efeitos.some(f=>f.elos && f.o.count>0)); ok(J.efeitos.some(f=>f.fita));
+      J.r.render(J.cena,J.cam);
+      for(let i=0;i<45;i++) a3dEfeitos(J,1/60);
+      ok(!J.efeitos.some(f=>f.elos || f.fita));
+      J.sutil=true; a3Elos(J,H); a3Fita(J,H,'esp'); ok(!J.efeitos.some(f=>f.elos || f.fita));
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Olimpo · esquiva emenda o giro e o ataque seguinte recupera a postura normal', async () => {
+    fresh();
+    try {
+      await iniciarAscensao3D(1); const J=A3; cancelAnimationFrame(J.raf); J.auto=false;
+      J.sutil=false; J.apertos.esq=true; a3dPasso(J,1/60);
+      const sombra=J.efeitos.find(f=>f.fantasma);
+      ok(sombra && sombra.o.skeleton !== J.h.malha.skeleton);
+      J.r.render(J.cena,J.cam); J.apertos.atk=true;
+      for(let i=0;i<24;i++) a3dPasso(J,1/60);
+      eq(J.h.estado,'golpe'); ok(J.h.giroSaida); eq(J.h.combo,2);
+      for(let i=0;i<42;i++) a3dPasso(J,1/60);
+      J.apertos.atk=true; a3dPasso(J,1/60); eq(J.h.estado,'golpe'); ok(!J.h.giroSaida);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Revisão · Ascensão pausa o relógio, mantém bênção e salva o melhor tempo sem repetir diamantes', async () => {
     fresh(); a3dEscolherDom('hermes');
     try {

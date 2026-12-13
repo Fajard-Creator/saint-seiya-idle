@@ -133,9 +133,18 @@ function poseHadesAlvo(R, s){
   if (s.estado === 'livre' && v > .05){
     /* corrida: pernas, joelhos, tronco à frente, braço esquerdo balança, espada baixa para trás, capa e asas ao vento */
     const f = R.fase, sE = Math.sin(f), sD = Math.sin(f + Math.PI);
-    add('coxaE', -.55 * sE * v); add('coxaD', -.55 * sD * v);
-    add('canelaE', (.2 + .75 * Math.max(0, Math.cos(f))) * v); add('canelaD', (.2 + .75 * Math.max(0, Math.cos(f + Math.PI))) * v);
-    add('peE', -.2 * sE * v); add('peD', -.2 * sD * v);
+    /* A coxa puxa a passada, o joelho recolhe na recuperação e o tornozelo estende no impulso. */
+    const corrida = HA_SUAVE(.36, .94, v), passo = .42 + .29*corrida;
+    add('coxaE', -passo*sE*v); add('coxaD', -passo*sD*v);
+    add('coluna', .06*corrida, (s.curva || 0)*.22, 0);
+    add('cabeca', 0, (s.curva || 0)*.27, (s.curva || 0)*.11);
+    add('ombroE', .17*sE*v); add('ombroD', -.16*sE*v);
+    for(const lado of ['E','D']){
+      const fase=f+(lado==='D'?Math.PI:0), dobra=Math.max(0,Math.cos(fase+.25));
+      add('canela'+lado, (.12 + (.55+.55*corrida)*dobra*dobra)*v);
+      add('pe'+lado, (.21*Math.sin(fase-.6)-.32*dobra)*v);
+    }
+    add('peE', -.25 * sE * v); add('peD', -.25 * sD * v);
     add('raiz', 0, .12 * sE * v); add('coluna', .2 * v, -.1 * sE * v); add('cabeca', -.08 * v);
     /* v0.24: o quadril balança de lado a cada passo, o peito gira ao contrário dele e a cabeça fica firme olhando à frente */
     add('raiz', 0, 0, .06 * sE * v); add('peito', .03 * v, -.12 * sE * v, -.04 * sE * v); add('cabeca', 0, .1 * sE * v, -.02 * sE * v);
@@ -159,7 +168,20 @@ function poseHadesAlvo(R, s){
     add('bracoD', -.55 * gd, 0, -.18 * gd); add('antebracoD', -.45 * gd); add('bracoE', .15 * gd, 0, .32 * gd); add('antebracoE', -.35 * gd);
     add('asaE1', 0, .12 * gd, -.06 * gd); add('asaD1', 0, -.12 * gd, .06 * gd); add('capaE1', .1 * gd); add('capaD1', .1 * gd);
   }
-  if (s.estado === 'golpe' && PA && PA.golpe) PA.golpe(add, s);
+  if (s.estado === 'golpe' && s.giroSaida){
+    /* Depois da esquiva, o pé de apoio pivota e o braço faz uma varredura baixa.
+       O braço livre compensa o peso e a capa acompanha com atraso. */
+    const k = s.k || 0, abre = HA_SUAVE(0,.32,k), volta = 1-HA_SUAVE(.58,1,k);
+    const arco = abre*volta, apoio = Math.sin(Math.PI*k);
+    add('raiz',.1*apoio,-.37*volta,.1*apoio); add('peito',.23*apoio,.55*arco,-.2*arco);
+    add('cabeca',-.11*apoio,.45*volta,.12*arco);
+    add('bracoD',-1.12*arco,0,-1.04*arco); add('antebracoD',-.42*(1-abre)*volta);
+    add('bracoE',.35*volta,0,.85*arco); add('antebracoE',-.45*arco);
+    add('coxaD',-.37*apoio,0,-.14*apoio); add('canelaD',.74*apoio);
+    add('coxaE',.18*apoio,0,.43*arco); add('peE',-.28*arco);
+    add('asaD1',0,-.3*arco,.31*arco); add('asaE1',0,.3*arco,-.31*arco);
+    for(const l of ['E','D']) add('capa'+l+'1',.66*apoio,0,.43*apoio);
+  } else if (s.estado === 'golpe' && PA && PA.golpe) PA.golpe(add, s);
   else if (s.estado === 'golpe'){
     const k = s.k || 0, ida = HA_SUAVE(0, .3, k), corte = HA_SUAVE(.3, .55, k), volta = HA_SUAVE(.7, 1, k), on = 1 - volta;
     if (s.combo === 2){   /* golpe de cima, com salto */
@@ -192,9 +214,20 @@ function poseHadesAlvo(R, s){
   }
   if (s.estado === 'esq'){
     const k = Math.min(1, (s.t || 0) / .32), on = Math.sin(k * Math.PI);
+    add('raiz',0,-.46*on,.21*on); add('peito',.12*on,-.26*on,.16*on);
+    add('cabeca',-.22*on,.43*on,-.18*on);
     add('coluna', .5 * on); add('coxaE', -.7 * on); add('coxaD', -.5 * on); add('canelaE', 1.1 * on); add('canelaD', .9 * on); add('peE', -.3 * on); add('peD', -.3 * on);
     add('bracoE', .6 * on); add('bracoD', .5 * on); add('asaE1', 0, .5 * on); add('asaD1', 0, -.5 * on);
     ['E', 'D'].forEach(l => { add('capa' + l + '1', .8 * on); add('capa' + l + '2', .3 * on); });
+  }
+  if (s.estado === 'esp'){
+    const tempo=s.t||0, impulso=HA_SUAVE(0,.27,tempo)*(1-HA_SUAVE(.27,.52,tempo));
+    const pouso=HA_SUAVE(.82,1.03,tempo)*(1-HA_SUAVE(1.06,1.29,tempo));
+    const apoio=impulso+pouso;
+    add('coxaD',-.34*apoio); add('canelaD',.55*apoio);
+    add('coxaE',-.22*apoio); add('canelaE',.35*apoio);
+    add('raiz',0,-.27*impulso+.21*pouso); add('peito',.11*apoio,.17*impulso);
+    add('asaE2',0,.18*apoio,-.42*apoio); add('asaD2',0,-.18*apoio,.42*apoio);
   }
   if (s.estado === 'hab' && PA && PA.hab) PA.hab(add, s);
   else if (s.estado === 'hab'){   /* Correntes do Estige: braços abertos girando (o grupo gira), capa e asas abrem */
@@ -307,7 +340,7 @@ const HA_MOLA = {ganho:1.25, passos:240};   /* ω = rapidez do estado × ganho; 
 /* aplica a pose (v0.18: com s.corpo = {x, y, z, giro}, capa, cabelo, saia e asas ganham as molas de inércia por cima) */
 function poseHades(R, s){
   if (!R) return;
-  const dt = Math.min(.05, s.dt || .016);
+  const dt = Math.min(.05, s.dt ?? .016);
   R.fase += dt * (s.vel || 0) * 11;   /* passos acompanham a velocidade */
   const P = poseHadesAlvo(R, s);
   const M = molasHades(R, s, P, dt);

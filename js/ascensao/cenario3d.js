@@ -291,12 +291,21 @@ function a3dEntorno(J, T, imgs){
       const some = R.aleat() < t.ruina, h = some ? hc * (.2 + R.aleat() * .5) : hc;
       if (some) caidas++;
       peca(coluna, x, base + h / 2, z, marmore(), {sy:h, sx:1.05, sz:1.05, pai});
+      for (const a of [.14,h-.13]) peca(tambor,x,base+a,z,cor(0x956038),{sx:1.17,sz:1.17,sy:.18,pai});
       if (!some) peca(caixa, x, base + hc + .1, z, mc, {sx:.8, sy:.2, sz:.8, pai});
     });
     const inteiro = caidas < pos.length * .3;
     peca(caixa, 0, base + hc + .45, inteiro ? 0 : -L * .22, mc, {sx:W + .2, sy:.5, sz:inteiro ? L + .2 : L * .55, pai});
     if (inteiro){ /* frontão: prisma triangular deitado */
       const r = (W + .5) / Math.sqrt(3);
+      const teto = base+hc+.7;
+      peca(caixa,0,teto,0,cor(0x864529),{sx:W+.75,sy:.155,sz:L+.75,pai});
+      peca(caixa,0,teto-.29,0,cor(0x674136),{sx:W+.25,sy:.16,sz:L+.25,pai});
+      for (const d of [-1,1]){
+        peca(caixa,d*1.56,teto+.67,0,cor(0x642831),{sx:3.72,sy:.16,sz:L+.8,rz:-d*.395,pai});
+        for (let i=-5;i<=5;i++) peca(caixa,d*1.56,teto+.78,i*(L+.7)/10,cor(0xb27940),{sx:3.72,sy:.09,sz:.075,rz:-d*.395,pai});
+        peca(tambor,0,teto+.54,d*(L+.36)/2,cor(0xd28e43),{sx:1.12,sz:1.12,sy:.12,rx:Math.PI/2,pai});
+      }
       peca(new T.CylinderGeometry(r, r, L + .3, 3, 1), 0, base + hc + .7 + r * .18, 0, mc.clone().multiplyScalar(.9), {rx:-Math.PI / 2, sy:1, sz:.36, pai});
     }
     /* braseiros na frente: brilho entra na lista de fogos distantes */

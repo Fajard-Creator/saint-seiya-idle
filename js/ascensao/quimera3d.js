@@ -109,6 +109,20 @@ function a3dQuimeraPose(J, e, M, dt){
     soma('asaE1', 0, 0, -.35, f); soma('asaD1', 0, 0, .35, f); soma('asaE2', 0, 0, -.2, f); soma('asaD2', 0, 0, .2, f);
     soma('cabra', -.4, 0, 0, f); soma('cobra', -.5, 0, 0, f); soma('cauda4', -.2, 0, 0, f);
   }
+  /* A onda do bote alcança primeiro os ombros, depois as pontas e a cauda. */
+  if (!morto){
+    const acento = atraso => {
+      const t = (R.tAtq || 0) - atraso;
+      return t > 0 && t < .5 ? Math.sin(t*Math.PI*4) * (1-t*2) * w.atq : 0;
+    };
+    const r = Math.min(1,e.reage || 0);
+    const ponta = acento(.085)*.65 + r*.33;
+    soma('asaE2',.08*r,.12*r,ponta,vivo);
+    soma('asaD2',.08*r,-.12*r,-ponta,vivo);
+    soma('cabra',.22*r,-.24*r,0,vivo);
+    soma('cobra',-.13*r,.33*r,0,vivo);
+    for (let i=1;i<=4;i++) soma('cauda'+i,.21*acento(.03*i),.23*acento(.05*i),0,vivo);
+  }
   /* --- rugido (troca de fase) --- */
   if (w.ruge > .01){
     const k = e.ruge > 0 ? 1 - e.ruge / 1.3 : 1, sobe = Math.sin(Math.min(1, k * 1.5) * Math.PI / 2), tr = Math.sin(J.tempo * 38) * .03, wr = w.ruge * vivo;

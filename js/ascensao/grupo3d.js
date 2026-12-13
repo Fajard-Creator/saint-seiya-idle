@@ -379,6 +379,8 @@ function a3dTrocar(J, A, caiu){
 /* nome e botões do líder + retratos dos aliados (tocar troca o líder) */
 function a3dHudLider(J){
   const H = J.h, K = H.kit || A3D_KIT_HADES;
+  const arte = $('a3LiderArte');
+  if (arte && typeof heroSVG === 'function' && C(H.k)) arte.innerHTML = heroSVG(C(H.k),{head:true});
   const n = $('a3Nome'); if (n) n.textContent = a3dNome(H);
   const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
   /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Mirror of the Gorgon → Gorgon) */
@@ -412,11 +414,16 @@ function a3dGrupoEscolhido(){
 function a3dGrupoAlternar(k){
   const E = a3dEstado(), g = a3dGrupoEscolhido().slice(), i = g.indexOf(k);
   if (i >= 0){ if (g.length > 1) g.splice(i, 1); } else { if (g.length >= 3) g.pop(); g.push(k); }
-  E.grupo = g; save(); closeModal(); abrirAscensao3D();
+  E.grupo = g; save(); a3dAtualizarGrupo();
 }
 function a3dGrupoLider(k){
   const E = a3dEstado(), g = a3dGrupoEscolhido().filter(x => x !== k); g.unshift(k);
-  E.grupo = g.slice(0, 3); save(); closeModal(); abrirAscensao3D();
+  E.grupo = g.slice(0, 3); save(); a3dAtualizarGrupo();
+}
+function a3dAtualizarGrupo(){
+  const rolagem = $('mbox').scrollTop;
+  closeModal(); abrirAscensao3D();
+  $('mbox').scrollTop = rolagem;
 }
 function a3dMenuGrupo(n){
   const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : ['hades'];
@@ -425,7 +432,7 @@ function a3dMenuGrupo(n){
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
       ${i === 0 ? '<em>Líder</em>' : i > 0 ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; }).join('');
   const poder = g.reduce((a, k) => a + a3dStatsHeroi(k).poder, 0);
-  return `<p class="note">Grupo de até 3 — você controla o líder; os outros lutam sozinhos. Na luta, toque num retrato para trocar.</p>
+  return `<h4>Formação · ${g.length}/3</h4><p class="note">Controle o líder e toque no retrato de um aliado para trocar durante a luta.</p>
     <div class="a3-gchips">${chips}</div>
     <p class="note">Poder recomendado: <b>${fmt(rec)}</b> · Grupo: <b style="color:${poder >= rec ? 'var(--ok)' : '#f87171'}">${fmt(poder)}</b></p>`;
 }

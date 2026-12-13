@@ -1,0 +1,93 @@
+/* KLEOS · Olimpo */
+.ab-astro{display:block;width:clamp(62px,12vh,120px);margin:0 auto 12px;fill:#ffda86;stroke:#fdce79;stroke-width:.7;filter:drop-shadow(0 0 14px #ff8b2788)}
+.ab-astro circle{fill:none}
+.abertura .ab-toque{background:linear-gradient(105deg,#350f1cde,#6d2124e0,#350f1cde);border:1px solid #e9bb6c;border-radius:4px;padding:13px 24px;box-shadow:0 0 0 4px #160907aa,0 0 0 5px #d8a66269}
+@media(max-height:540px){.ab-astro{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .ab-astro{animation:orbita-olimpo 65s linear infinite}
+  @keyframes orbita-olimpo{to{transform:rotate(360deg)}}
+}
+.destaques-olimpo{top:62px;left:50%;translate:-50%;display:flex;gap:10px}
+.destaques-olimpo button{pointer-events:auto;position:relative;min-width:184px;padding:9px 13px;text-align:left;color:#fff0cd;border:1px solid #c28d56;border-radius:6px;background:#24131c center 30%/cover;box-shadow:inset 0 0 0 3px #160e1366,0 4px 14px #09050bb5;transition:filter .2s,transform .2s}
+.destaques-olimpo button:hover{filter:brightness(1.25);transform:translateY(-2px)}
+.destaques-olimpo small{display:block;letter-spacing:.19em;text-transform:uppercase;font-size:9px;color:#f0bf7f;margin-bottom:3px}
+.destaques-olimpo b{font:700 15px var(--serif);text-shadow:0 2px 4px black}
+@media(max-width:970px),(max-height:550px){.destaques-olimpo{display:none}}
+.side-right .pill-btn.orn,.missions.orn,.hud .navb .med,.ab-painel,.screen .sh{background:linear-gradient(120deg,#31151df5,#15111bf7 58%,#26161ef5);border-color:#be905c99}
+.side-right .pill-btn.orn .ib{color:#fdd38f;background:radial-gradient(ellipse at top,#834729,#38131f 70%);border:1px solid #b58447}
+.hud .navb.main .med{background:radial-gradient(ellipse at top,#943138,#39091d);box-shadow:0 0 22px #f1ab4945,inset 0 0 0 3px #280a1c}
+.btn.gold,.a3-niveis button.on{background:linear-gradient(#ffe3a1,#e5ac57 54%,#c3823e);color:#2f140d;border:1px solid #ffdb95;box-shadow:0 3px 10px #07040799,inset 0 0 0 2px #85542970}
+.tita-hud{background:linear-gradient(115deg,#210b1afa,#110f19ec 70%,#2d1d21ed);border-color:#ddab68aa;border-radius:4px 14px;box-shadow:inset 0 0 0 3px #0c091170,0 4px 16px #0009}
+.tita-hud .tt-vida{height:14px;border-radius:2px;outline:1px solid #b98453a1}
+.tita-hud .tt-tatica{padding-top:5px;border-top:1px solid #94603466;color:#f5dec4}
+.tt-tatica button:not(:disabled){background:linear-gradient(150deg,#0d6263,#12242f);color:#c4fff3;border:1px solid #80eadc}
+.tt-tatica button[aria-pressed=true]:not(:disabled){background:#8af5e0;color:#09151e}
+.at-tita-arte.cena{box-shadow:0 0 0 2px #180f19,0 0 0 3px #c29359,0 4px 18px #16080e}
+
+/* A pintura apresenta o destino, com formação e bênção visíveis ao lado. */
+#mbox:has(.a3-menu){width:min(940px,97vw);padding:0;max-height:94dvh;border:1px solid #c69b67;border-radius:12px;background:radial-gradient(ellipse at 90% 0,#361928,transparent 68%),#110f16;scrollbar-width:thin}
+#mbox:has(.a3-menu)::before{display:none}
+.a3-menu{display:grid;grid-template-columns:42% 58%;color:#f5ddba}
+.a3-rota{min-width:0;border-right:1px solid #94653e77;background:linear-gradient(160deg,#351523,#19111a)}
+.a3-pintura{height:clamp(190px,36vh,300px);display:flex;flex-direction:column;align-items:flex-start;justify-content:end;background:#281724 center 32%/cover;padding:20px}
+.a3-pintura .kicker{color:#fdd28e;text-shadow:0 1px 5px #000}
+.a3-pintura h3.serif{color:#fff1cc;font-size:clamp(27px,4vw,40px);line-height:1.04}
+.a3-pintura p{margin:0;color:#efd9c8;font-size:14px}
+.a3-menu h4{font-size:16px;letter-spacing:.035em;color:#ffda9a;display:flex;align-items:center;gap:10px}
+.a3-menu h4::after{content:"";height:1px;background:linear-gradient(90deg,#bc895974,transparent);flex:1}
+.a3-rota h4,.a3-rota .a3-niveis,.a3-rota .a3-metas{margin:12px 18px}
+.a3-menu .a3-metas{display:grid;justify-content:start;gap:5px;font-size:13px;text-align:left}
+.a3-preparo{padding:12px 22px 7px;min-width:0}
+.a3-preparo .note{margin:7px 0;padding:4px 0;background:none;border:0;font-size:13px;line-height:1.35;color:#d4c4bc}
+.a3-preparo .a3-gchips{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.a3-preparo .a3-gchip{justify-content:center;min-width:0;border-radius:6px;background:linear-gradient(#251d25,#130e16)}
+.a3-preparo .a3-gchip.on{background:linear-gradient(155deg,#573020,#27141a);border-color:#daa056}
+.a3-preparo .a3-gchip.lider{background:linear-gradient(#184541,#11212a);border-color:#96f6dc;box-shadow:inset 0 0 0 2px #052a29}
+.a3-preparo .a3-gchip.lider em{background:#9cecd7;color:#0e2323}
+.a3-preparo .a3-gchip small{color:#cebbad}
+.a3-preparo .a3-gav{width:54px;height:54px;outline:1px solid #cd9d6680}
+.a3-dons button[data-dom=ares][aria-pressed=true]{background:linear-gradient(#692029,#2d111b);border-color:#ff8b5d;color:#ffd4b8}
+.a3-dons button[data-dom=hermes][aria-pressed=true]{background:linear-gradient(#654123,#2f2215);border-color:#ffd375;color:#ffe2a4}
+.a3-menu>.row{grid-column:1/-1;bottom:0;gap:12px;background:linear-gradient(#241923,#0e0d14);padding:12px 16px}
+.a3-menu>.row .gold{min-width:45%;font-size:17px}
+@media(max-width:750px){
+  .a3-menu{display:block}
+  .a3-pintura{height:168px;padding:14px}
+  .a3-rota{border:0}
+  .a3-preparo{padding:1px 12px}
+  .a3-rota .a3-metas{display:flex;justify-content:center;flex-wrap:wrap;font-size:11px;padding-bottom:10px;margin-bottom:2px}
+  .a3-rota h4,.a3-rota .a3-niveis{margin:9px 12px}
+  .a3-preparo .a3-gchips{gap:4px}
+  .a3-preparo .a3-gav{width:42px;height:42px}
+  .a3-preparo .a3-gchip small{font-size:10px;overflow-wrap:anywhere}
+  .a3-menu>.row{padding:9px 4px}
+  .a3-menu>.row .gold{font-size:15px}
+}
+@media(max-width:375px){.a3-preparo .a3-gchips{grid-template-columns:repeat(3,1fr)}}
+
+/* Controles e leitura em combate */
+.a3-topo{background:linear-gradient(#0b0712e6,#1e0d1c70 60%,transparent);padding-bottom:18px}
+.a3-heroi{position:relative;padding-left:53px}
+#a3LiderArte{position:absolute;left:0;top:0;width:44px;height:44px;border:2px solid #ebba79;border-radius:50%;overflow:hidden;background:#150d1a;box-shadow:0 0 0 3px #251320,0 2px 8px #0009}
+#a3LiderArte svg{width:100%;height:100%}
+.a3-heroi .a3-hp{height:12px}
+.a3-heroi .a3-hp i{background:linear-gradient(#fa8763,#cb3739 46%,#831737)}
+.a3-heroi .a3-en{height:6px}
+.a3-meio small{color:#f4c78d;text-shadow:0 1px 3px black}
+.a3 .a3-b{display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0;padding:0;gap:3px;background:radial-gradient(ellipse at 48% 20%,#433339f5,#120f19f2 73%);box-shadow:0 0 0 3px #100913b0,0 4px 18px #0009,inset 0 0 0 3px #ddb47633;color:#ffe8b9}
+.a3 .a3-b svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px #f4a94499);pointer-events:none}
+.a3 .a3-b span{font-size:9px;letter-spacing:.03em;pointer-events:none}
+.a3 .a3-b.atk{background:radial-gradient(ellipse at 48% 30%,#aa473c,#400d1c 72%);color:#ffe4a6}
+.a3 .a3-b.atk svg{width:39px;height:39px}
+.a3 .a3-b.atk span{font-size:12px}
+.a3 .a3-b.hab{background:radial-gradient(ellipse at 50% 30%,#245458,#0c141d);color:#aaffef}
+.a3 .a3-b.esp{background:radial-gradient(ellipse at 50% 10%,#6b493c,#25132b 65%)}
+.a3 .a3-b.esp svg{width:30px;height:30px}
+.a3 .a3-chefe-bar{border:1px solid #df9c5e;box-shadow:0 0 0 2px #160c14,0 4px 8px #0008}
+.a3 .a3-aviso:not(.chefe,.esp,.quebra,.perfeita){top:25%;font-size:clamp(16px,2.7vw,26px);text-shadow:0 2px 4px #000,0 0 12px #15050d}
+.a3.retrato .a3-aviso:not(.chefe,.esp,.quebra,.perfeita){top:31%}
+@media(max-width:460px){.a3-heroi{padding-left:40px}#a3LiderArte{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.a3 .a3-b.esp.cheio,.abertura .ab-toque{animation:none}}
+.a3.retrato .a3-passo{left:12px;translate:0;bottom:max(162px,calc(env(safe-area-inset-bottom) + 156px));font-size:11px;padding:5px 8px}
+.abertura .ab-toque{animation:none}
+@media(max-width:400px){.abertura .ab-toque{font-size:13px;letter-spacing:.16em}}

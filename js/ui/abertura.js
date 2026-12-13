@@ -14,14 +14,14 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}"></div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.18 · protótipo · arte e sons originais</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.28 · Ascensão do Olimpo</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();
 }
 function aberturaTitulo(){
   ABERTURA.el.classList.add('titulo');
-  $('abCentro').innerHTML = `<div class="ab-logo"><small>Uma lenda grega</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
+  $('abCentro').innerHTML = `<div class="ab-logo"><svg class="ab-astro" aria-hidden="true" viewBox="-50 -50 100 100"><circle r="31"/><circle r="35"/>${Array.from({length:16},(_,i)=>`<path transform="rotate(${i*22.5})" d="M0 8L-3 22 0 ${i%2?30:47} 3 22Z"/>`).join('')}<circle r="5"/></svg><small>Uma lenda grega</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
     <button class="ab-toque" onclick="aberturaToque()">Toque para começar</button>${typeof seletorIdiomaHTML === 'function' ? seletorIdiomaHTML('ab-idioma') : ''}`;
 }
 function aberturaToque(){

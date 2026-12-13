@@ -64,7 +64,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
+  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -72,13 +72,20 @@ function materialMonstro(T, tex, caixa, bb){
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
     /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
-    sh.vertexShader = 'uniform vec3 bMin, bMax; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
   float f = mix(sin(uPasso), sin(uPasso + 3.14159), lado);
   transformed.y += max(0.0, f) * uAnda * 0.075 * hT * pe * pe;
   transformed.z += f * uAnda * 0.05 * hT * pe;
+  // Armado, avanço e recuo. A pintura continua ancorada na posição de repouso.
+  float tronco = smoothstep(0.18, 0.84, sN.y);
+  vec2 centro = (bMin.xz + bMax.xz) * 0.5;
+  float ang = tronco * (dot(uAcao,vec3(-0.45,0.56,-0.22)) + sin(uPasso)*uAnda*0.11);
+  transformed.xz = centro + mat2(cos(ang),sin(ang),-sin(ang),cos(ang)) * (transformed.xz-centro);
+  transformed.z += tronco * hT * dot(uAcao, vec3(-0.095,0.18,-0.13));
+  transformed.y -= tronco * hT * (0.06*uAcao.x + 0.04*uAcao.y);
   float fora = max(0.0, abs(sN.x - 0.5) - 0.16), asa = smoothstep(0.3, 0.55, sN.y);
   transformed.y += sin(uBate) * uVoo * 0.55 * hT * fora * asa;
   transformed.z -= cos(uBate) * uVoo * 0.3 * hT * fora * asa;
@@ -87,13 +94,14 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
   float peito = smoothstep(0.45, 0.62, sN.y) * (1.0 - smoothstep(0.78, 0.92, sN.y));
   transformed.xz += (position.xz - 0.5 * (bMin.xz + bMax.xz)) * peito * uResp * sin(uT * 2.2);`);
-    sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
   vec4 c = texture2D(tArte, vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y)));
-  float costas = smoothstep(0.15, -0.55, normalize(vN0).z);
+  float costas = 1.0 - smoothstep(-0.55, 0.15, normalize(vN0).z);
   vec3 cor = mix(vec3(0.1, 0.08, 0.07), c.rgb, smoothstep(0.12, 0.55, c.a));
   diffuseColor.rgb *= sRGBToLinear(vec4(cor * (1.0 - 0.4 * costas), 1.0)).rgb;
-  totalEmissiveRadiance += diffuseColor.rgb * uAuto;`);
+  float borda = pow(1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition))),3.0);
+  totalEmissiveRadiance += diffuseColor.rgb * uAuto + borda * (vec3(0.065,0.035,0.02) + uAcao.x * vec3(0.96,0.13,0.012));`);
   };
   return m;
 }
@@ -116,19 +124,26 @@ function a3dCorpo3D(J, e){
   const l1 = rig ? null : lod(m1, nome), l2 = m2 ? lod(m2, nome + '-ataque') : null;   /* com esqueleto, sem forma de longe (ela ficaria parada) */
   J.cena.add(grp);
   e.sp.visible = false;
-  return {grp, m1, m2, l1, l2, rig, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, vira:e.rosto || 1, giro:null, pano:A3D_M3.pano[nome] || 0};
+  return {grp, acao:new THREE.Vector3(), m1, m2, l1, l2, rig, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, giro:null, pano:A3D_M3.pano[nome] || 0};
 }
 /* aplica no corpo 3D o que a3dVisualInimigo calculou para o cartão (posição, inclinação, escala, opacidade e cor) */
 function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
-  const M = e.m3, k = e.b.alt / M.alt, rosto = e.rosto || 1, cam = J.cam.position;
+  const M = e.m3, k = e.b.alt / M.alt, cam = J.cam.position;
   M.grp.position.copy(e.sp.position);
-  /* de frente para a câmera; a virada passa pelo perfil (a escala x atravessa o zero enquanto o corpo gira 90°) */
-  M.vira += (rosto - M.vira) * Math.min(1, dt * A3D_M3.vira);
-  const alvo = Math.atan2(cam.x - e.x, cam.z - e.z) + (1 - Math.abs(M.vira)) * 1.25 * rosto + Math.sin(J.tempo * 1.3 + e.x) * A3D_M3.balanco * (e.estado === 'morto' ? 0 : 1);
-  if (M.giro == null) M.giro = alvo; else { let d = alvo - M.giro; d = Math.atan2(Math.sin(d), Math.cos(d)); M.giro += d * Math.min(1, dt * 10); }
-  M.grp.rotation.set(0, M.giro, rot);
-  const vx = Math.abs(M.vira) < .12 ? .12 * Math.sign(M.vira || 1) : M.vira;   /* nunca achata de todo */
-  M.grp.scale.set(k * sx * vx, k * sy, k * sx);
+  /* Mantém o volume ao virar. O ataque continua apontado para a área marcada. */
+  const alvo = e.alvo && !e.alvo.caido ? e.alvo : J.h;
+  const golpe = (e.estado === 'prep' || e.estado === 'atq') && e.golpe;
+  const rumo = golpe && golpe.fx != null ? Math.atan2(golpe.fx,golpe.fz) : Math.atan2(alvo.x-e.x,alvo.z-e.z);
+  if (M.giro == null) M.giro = rumo;
+  if (e.estado !== 'morto' && !e.stun){
+    const d = rumo - M.giro;
+    M.giro += Math.atan2(Math.sin(d),Math.cos(d)) * (1-Math.exp(-dt*(e.chefe ? 5 : 10)));
+  }
+  const prepara = e.estado === 'prep' && golpe ? Math.min(1,e.t/golpe.prep) : 0;
+  const bote = e.estado === 'atq' ? Math.sin(Math.PI*Math.min(1,e.t/.32)**.6) : 0;
+  const recuo = Math.min(1,e.reage || 0);
+  M.grp.rotation.set(.11*bote-.08*prepara-.13*recuo, M.giro, rot);
+  M.grp.scale.set(k*sx, k*sy, k*sx);
   const atk = !!(e.poseAtk && M.m2);
   if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > A3D_LOD.sai : dc > A3D_LOD.entra; }
   const L = !!M.longe;
@@ -140,6 +155,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   if (M.rig) a3dQuimeraPose(J, e, M, dt);   /* v0.26: patas, cabeças, cauda e asas pelo esqueleto (o passo do shader fica desligado) */
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
+    if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
     u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + e.x * 3;
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
     u.uResp.value = e.estado === 'morto' || M.rig ? 0 : A3D_M3.resp;

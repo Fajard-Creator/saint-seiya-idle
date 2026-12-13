@@ -93,14 +93,18 @@ const a3dNome = H => H.k === 'hades' ? 'Hades' : (C(H.k) || {}).n || H.k;
 function abrirAscensao3D(){
   const E = a3dEstado(), H = a3dStatsHades(), prox = Math.min(12, E.max + 1);
   const n = Math.min(prox, A3 && A3.nivelSel || prox);
-  modal(`<div class="a3-menu"><small class="kicker">Ascensão</small><h3 class="serif">Subir ao Templo ${n}</h3>
-    <p class="note">Vença o Minotauro e a Quimera. Ganhe uma estrela pela vitória e mais uma por cada meta cumprida.</p>
+  modal(`<div class="a3-menu"><section class="a3-rota">
+    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(assets/ascensao/carga-quimera.webp)"><small class="kicker">Ascensão 3D · Olimpo</small>
+      <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
+      <p>Vença o Minotauro e a Quimera.</p></div>
+    <h4>Escolha o templo</h4>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
     <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(A3D_META)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*n) + ' 💎' : 'Templo concluído'}</span></div>
+    </section><section class="a3-preparo">
     <h4>Bênção do grupo</h4>
     <div class="a3-dons">${Object.entries(A3D_DONS).map(([k,d]) => `<button data-dom="${k}" aria-pressed="${E.dom === k}" onclick="a3dEscolherDom('${k}')"><b>${d.nome}</b><small>${d.efeito}</small></button>`).join('')}</div>
     ${typeof a3dMenuGrupo === 'function' ? a3dMenuGrupo(n) : `<p class="note">Poder recomendado: <b>${fmt(A3D.recomendado(n))}</b> · Hades: <b style="color:${H.poder >= A3D.recomendado(n) ? 'var(--ok)' : '#f87171'}">${fmt(H.poder)}</b>${H.previa ? ' (prévia)' : ''}. Com <b>AUTO</b>, um Hades forte vence sozinho.</p>`}
-    <div class="row"><button class="btn gold big" onclick="closeModal();iniciarAscensao3D(${n}, typeof a3dGrupoEscolhido === 'function' ? a3dGrupoEscolhido() : null)">Subir</button><button class="btn" onclick="closeModal()">Voltar</button></div></div>`);
+    </section><div class="row"><button class="btn gold big" onclick="closeModal();iniciarAscensao3D(${n}, typeof a3dGrupoEscolhido === 'function' ? a3dGrupoEscolhido() : null)">Subir ao templo</button><button class="btn" onclick="closeModal()">Voltar</button></div></div>`);
 }
 
 /* ---------- jogo ---------- */
@@ -112,19 +116,19 @@ async function iniciarAscensao3D(nivel, grupo){
   grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
-    <div class="a3-topo"><div class="a3-heroi"><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
+    <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
       <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">Ⅱ</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div>
-    <div class="a3-bts"><button class="a3-b esq" data-b="esq">Esquiva<i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><span id="a3HabN">Correntes</span><i class="cd" id="a3HabCd"></i></button>
-      <button class="a3-b esp" data-b="esp"><span id="a3EspN">Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk">Atacar</button></div>
+    <div class="a3-bts"><button class="a3-b esq" data-b="esq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h8L7 5l13 7-13 7 3-4H2m0-3h12"/></svg><span>Esquiva</span><i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 13 5 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 11l3-3a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4M8 16l8-8"/></svg><span id="a3HabN">Correntes</span><i class="cd" id="a3HabCd"></i></button>
+      <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span></button></div>
     <div class="a3-passo" id="a3Passo"></div><div class="a3-res" id="a3Intervalo"></div>
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…<button class="btn" onclick="sairAscensao3D()">Cancelar</button></div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
-  const J = A3 = {vivo:true, ov, nivel, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
+  const J = A3 = {vivo:true, ov, nivel, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
     await loadThree(); if (!J.vivo) return;
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
@@ -160,7 +164,7 @@ function a3dMontar(J, imgs){
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
   const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x2a2232, 16, 58);
   cena.add(new T.HemisphereLight(0x8fa2d8, 0x2a1a1c, .42));
-  const contra = new T.DirectionalLight(0x6f8fd0, .35); contra.position.set(-8, 6, 30); cena.add(contra);
+  const contra = new T.DirectionalLight(0x86b8d0, .78); contra.position.set(-8, 6, 30); cena.add(contra);
   const sol = J.sol = new T.DirectionalLight(0xffb878, 1.75); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -.0006;
   Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
@@ -184,7 +188,7 @@ function a3dMontar(J, imgs){
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
   /* v0.13.2: Phong (fosco) em vez de Standard: o mármore tem rugosidade 0,88 e quase não muda, e o chão cobre meia tela —
      no teste o quadro ficou bem mais leve */
-  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:chaoT ? 0x9a9184 : 0x8a8276, shininess:8, specular:0x1a1816});
+  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
@@ -247,6 +251,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
+  a3Selo(J,T);
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
@@ -501,6 +506,7 @@ function a3dFerir(J, e, mult, o = {}){
   if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
+  if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
   a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
@@ -599,12 +605,13 @@ function a3dFaiscas(J, pos, n, cor = 0xffc070, forca = 1){
 function a3dHabilidade(J, H = J.h){
   H.cdHab = 6; H.estado = 'hab'; H.t = 0; H.habFeito = false;
   if (H === J.h) a3dAviso('<small>Hades</small>Correntes do Estige', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa');
+  a3Elos(J,H);
   a3dDecal(J, H.x, H.z, 7, 0x66d6c2, .7, {enche:false});
 }
 function a3dCorrentes(J, H = J.h){
   let n = 0;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz); if (d > 7.5) continue;
-    if (!e.chefe && !e.sub){ e.x = H.x + dx / d * 1.6; e.z = H.z + dz / d * 1.6; }
+    if (!e.chefe && !e.sub && d > .001){ e.x = H.x + dx / d * 1.6; e.z = H.z + dz / d * 1.6; }
     a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2, de:H}); a3dFx(J, 'vfx/hades-impacto', '#66d6c2', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
   if (J.projeteis.length) a3dDesfazerProjeteis(J, 7.5, null, H);
   a3dTremor(J, .3); if (n) J.parado = Math.max(J.parado, .06);
@@ -718,16 +725,16 @@ function a3dAtor(J, H, ent, dt){
   if (!ent){ H.vx = H.vz = 0; }
   else if (H.estado === 'golpe'){
     const G = K.golpes[H.combo], dur = G.dur, imp = G.imp;
-    if (!H.bateu && H.t >= imp){ H.bateu = true; a3dGolpe(J, H); const f = G.avanco != null ? G.avanco : H.combo === 2 ? 5 : 3; H.vx += Math.sin(H.rot) * f; H.vz += Math.cos(H.rot) * f; }
+    if (!H.bateu && H.t >= imp){ H.bateu = true; a3Fita(J,H,'golpe'); a3dGolpe(J, H); const f = G.avanco != null ? G.avanco : H.combo === 2 ? 5 : 3; H.vx += Math.sin(H.rot) * f; H.vz += Math.cos(H.rot) * f; }
     if (ent.atk && H.t > dur * .4) H.fila = true;
     if (H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++; a3dIniciarGolpe(J, H); } else { H.estado = 'livre'; H.comboT = .4; } }
   } else if (H.estado === 'esq'){
     if (ent.atk) H.saida = true;   /* v0.14: corte de saída — atacar durante a esquiva emenda direto no golpe forte */
     if (H.t > .32){ H.estado = 'livre';
-      if (H.saida){ H.saida = false; H.combo = 2; const a = a3dMaisPerto(J, 5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); if (lider) H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
+      if (H.saida){ H.saida = false; H.combo = 2; const a = a3dMaisPerto(J, 5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); H.giroSaida = !K.tiro; if (lider) H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
   else if (H.estado === 'hab' || H.estado === 'esp'){
     const A = K[H.estado], fk = H.estado === 'hab' ? 'habFeito' : 'espFeito';
-    if (!H[fk] && H.t >= A.imp){ H[fk] = true; A.fazer(J, H); }
+    if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); }
     if (H.t > A.fim) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
@@ -750,8 +757,19 @@ function a3dAtor(J, H, ent, dt){
   const g = H.grp, velH = Math.hypot(H.vx, H.vz), andando = H.estado === 'livre' && velH > .5, rig = H.malha.userData.rig;
   let giro = H.rot, incl = 0, salto = 0, s2 = 1;
   const G = K.golpes[H.combo] || K.golpes[0], durG = G.dur, kG = H.t / durG;
-  if (andando) salto = Math.abs(Math.sin((rig ? rig.fase : J.tempo * 9))) * (rig ? .045 : .07);
-  if (H.estado === 'golpe' && G.salto) salto = Math.sin(Math.min(1, kG * 1.4) * Math.PI) * G.salto;
+  if (andando){
+    const passada = rig ? rig.fase : J.tempo*9, peso = Math.min(1, velH / 5);
+    salto = (.065 * Math.sin(passada)**2 - .025 * Math.cos(2*passada)) * peso;
+  }
+  const curva = Math.sin(H.rot - (H.giroV ?? H.rot));
+  H.banco = (H.banco || 0) + ((andando ? curva : 0) - (H.banco || 0)) * (1 - Math.exp(-dt*9));
+  if (H.estado === 'esq') salto = -.13 * Math.sin(Math.PI * Math.min(1,H.t/.32));
+  if (H.estado === 'golpe' && !K.tiro) salto -= .08 * Math.sin(Math.PI*Math.min(1,kG*2));
+  if (H.estado === 'golpe' && G.salto && !H.giroSaida){
+    const voo = Math.max(0,Math.min(1,(H.t/G.imp-.1)/.9));
+    const pouso = Math.min(1,Math.max(0,(H.t-G.imp)/.15));
+    salto = 4*voo*(1-voo)*G.salto - .095*Math.sin(pouso*Math.PI);
+  }
   if (H.estado === 'hab' && K.hab.gira){ giro += Math.min(1, H.t / K.hab.gira) * Math.PI * 2; }
   if (H.estado === 'esp' && K.esp.salto){ salto = Math.sin(Math.min(1, H.t / .9) * Math.PI) * K.esp.salto; s2 = 1 + Math.sin(Math.min(1, H.t / .9) * Math.PI) * .06; }
   /* v0.24 (pedido: movimento menos "duro"): o corpo VIRA com suavidade — antes girava num quadro só ao mudar de direção.
@@ -759,12 +777,17 @@ function a3dAtor(J, H, ent, dt){
   if (H.giroV == null) H.giroV = giro;
   else { let dg = giro - H.giroV; dg = Math.atan2(Math.sin(dg), Math.cos(dg)); H.giroV += dg * (1 - Math.exp(-A3D_CORPO.giro * dt)); }
   giro = H.giroV;
+  if (H.estado === 'golpe' && H.giroSaida){
+    const volta = Math.min(1,H.t/(G.imp*1.22));
+    giro += Math.PI*2*volta*volta*(3-2*volta);
+    salto = -.14*Math.sin(kG*Math.PI);
+  }
   if (H.caido) H.estado = 'derrota';
   if (rig){
     /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
     const perto = H.estado === 'livre' && J.inimigos.some(e => e.vivo && e.entra <= 0 && Math.abs(e.x - H.x) + Math.abs(e.z - H.z) < 11);
     H.guarda = (H.guarda || 0) + ((perto ? 1 : 0) - (H.guarda || 0)) * Math.min(1, dt * 5); H.dano = Math.max(0, (H.dano || 0) - dt * 3.2);
-    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma,
+    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, curva:H.banco,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
@@ -783,7 +806,7 @@ function a3dAtor(J, H, ent, dt){
     H.pisada = p; }
   if (H.caido) salto = -.1;
   H.inclV = (H.inclV || 0) + (incl - (H.inclV || 0)) * (1 - Math.exp(-A3D_CORPO.incl * dt));   /* v0.24: inclinação sem pulo */
-  g.position.set(H.x, H.y + salto, H.z); g.rotation.set(H.inclV, giro, 0); g.scale.setScalar(s2);
+  g.position.set(H.x, H.y + salto, H.z); g.rotation.set(H.inclV, giro, -H.banco*.145); g.scale.setScalar(s2);
   /* rastro da arma só na parte do golpe em que ela corta (não na preparação nem na volta) */
   if (H.rastro){
     let ativo = false, tipo = 'golpe';
@@ -803,18 +826,35 @@ function a3dAtor(J, H, ent, dt){
   else H.malha.material.emissive.setRGB(0, 0, 0);
   /* petrificado: o corpo vai a cinza-pedra e volta aos poucos */
   const pk = Math.min(1, (H.petra || 0) / .6); H.malha.material.color.setRGB(1 - .38 * pk, 1 - .4 * pk, 1 - .36 * pk);
-  if (H.inv > 0 && H.estado === 'esq') H.malha.material.opacity = .6;
+  if (lider && H.estado === 'esq' && !J.sutil){
+    H.malha.material.transparent = true;
+    H.malha.material.opacity = 1 - .48*Math.sin(Math.PI*Math.min(1,H.t/.32));
+    H.esvaindo = true;
+  } else if (H.esvaindo){
+    H.esvaindo = false; H.malha.material.opacity = 1; H.malha.material.transparent = false;
+  }
   /* v0.21: aliado entre a câmera e o líder fica semitransparente (como os inimigos), para o líder não sumir */
   if (!lider){ const L = J.h, tapa = H.z < L.z - .2 && H.z > L.z - 4.5 && Math.abs(H.x - L.x) < 1.1;
     H.tapa = Math.max(0, Math.min(1, (H.tapa || 0) + (tapa ? dt : -dt) * 6));
     const op = 1 - .55 * H.tapa, m = H.malha.material; m.transparent = op < .99; m.opacity = op; m.depthWrite = op >= .99; }
   else if (H.tapa){ H.tapa = 0; const m = H.malha.material; m.transparent = false; m.opacity = 1; m.depthWrite = true; }
 }
-function a3dIniciarGolpe(J, H = J.h){ H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
+function a3dIniciarGolpe(J, H = J.h){ H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
 function a3dMaisPerto(J, r, H = J.h){ let m = null, md = r; for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d < md){ md = d; m = e; } } return m; }
 function a3dFantasma(J, H = J.h){
-  const m = new THREE.Mesh(H.malha.geometry, new THREE.MeshBasicMaterial({color:H.k === 'hades' ? 0x66d6c2 : H.aura.material.color.getHex(), transparent:true, opacity:.35, depthWrite:false}));
-  m.scale.copy(H.malha.scale); m.position.copy(H.grp.position); m.rotation.copy(H.grp.rotation); J.cena.add(m); J.efeitos.push({o:m, t:0, dur:.35, fantasma:true});
+  if (J.sutil) return;
+  /* Congela os ossos da pose no início da esquiva. A malha segue compartilhada. */
+  const h = H.malha, T = THREE;
+  H.grp.updateMatrixWorld(true);
+  const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0x66d6c2 : H.aura.material.color.getHex(),
+    transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
+  const m = h.skeleton ? new T.SkinnedMesh(h.geometry,mat) : new T.Mesh(h.geometry,mat);
+  m.matrixAutoUpdate=false; m.matrix.copy(h.matrixWorld);
+  if(h.skeleton){
+    const ossos=h.skeleton.bones.map(b=>{const o=new T.Bone(); o.matrixWorld.copy(b.matrixWorld); return o;});
+    m.bind(new T.Skeleton(ossos,h.skeleton.boneInverses),h.bindMatrix);
+  }
+  J.cena.add(m); J.efeitos.push({o:m, t:0, dur:.32, fantasma:true});
 }
 /* área do golpe marcado de um inimigo */
 function a3dNaArea(e, x, z, folga = 0){
@@ -927,7 +967,7 @@ function a3dVisualInimigo(J, e, dt){
   if (e.estado === 'andar' && vel > .4 && vel < 12){
     const G = A3D_PISADA_GIG, gig = A >= G.desde && !e.voa, p0 = e.passo || 0;
     e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
-    alt += Math.abs(Math.sin(e.passo)) * .09 * A * peso; rot += Math.sin(e.passo) * .05 * peso;
+    alt += Math.abs(Math.sin(e.passo)) * (e.m3 ? .024 : .09) * A * peso; rot += Math.sin(e.passo) * .05 * peso;
     if (gig && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
   if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
@@ -1049,7 +1089,7 @@ function a3dRoteiro(J){
   const H = J.h;
   if (!J.arenaFechada){
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
-    if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .9;   /* v0.22: com a textura de runas, a força vem do desenho */
+    if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .58;   /* v0.22: com a textura de runas, a força vem do desenho */
       if (typeof a3dGrupoArena === 'function') a3dGrupoArena(J, s);   /* v0.21: quem ficou para trás entra junto */
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
       a3dDica(J, 'esquiva');
@@ -1094,9 +1134,13 @@ function a3dLascaPasso(f, dt, k){
   o.scale.setScalar(Math.max(.001, f.r / .62 * (k < .75 ? 1 : 1 - (k - .75) / .25)));   /* opaca: some encolhendo */
 }
 function a3dEfeitos(J, dt){
+  a3PassoSelo(J,dt);
   for (let i = J.efeitos.length - 1; i >= 0; i--){
     const f = J.efeitos[i]; f.t += f.enche || f.carga ? (J.dtInim || 0) : dt; const k = f.t / f.dur;
-    if (f.lasca) a3dLascaPasso(f, dt, k);
+    if (f.centelhas){ f.o.scale.setScalar(.2+Math.sqrt(k)*1.45); f.o.material.opacity=Math.max(0,1-k); }
+    else if (f.elos) a3MoverElos(f,k);
+    else if (f.fita) a3MoverFita(f,k,dt);
+    else if (f.lasca) a3dLascaPasso(f, dt, k);
     else if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
@@ -1111,6 +1155,8 @@ function a3dEfeitos(J, dt){
       if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
     if (k >= 1){ J.cena.remove(f.o); if (f.comp){ J.efeitos.splice(i, 1); continue; }   /* v0.25: lascas dividem forma e material */
+      if (f.elos) f.o.dispose();
+      if (f.fantasma && f.o.skeleton) f.o.skeleton.dispose();
       if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
       if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }
   }
@@ -1138,7 +1184,12 @@ function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
   /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
      mesmo ponto da tela (pés a ~78% da altura), mas o horizonte, o panorama e o titã aparecem no alto — antes a tela era só chão */
-  const zoom = J.camZoom ? 1 - .2 * Math.min(1, J.camZoom) : 1, dist = (ret ? 11.5 : 12) * zoom, alt = (ret ? 4.2 : 2.4) * zoom;   /* aproxima sem perder o Hades do quadro */
+  /* Aproxima ao correr e abre o campo quando a arena fecha. */
+  const enfoque = J.arenaFechada || J.chefeAtual ? 0 : 1;
+  J.trilho = (J.trilho ?? enfoque) + (enfoque - (J.trilho ?? enfoque)) * (1 - Math.exp(-dt*3));
+  const especial = !J.sutil && H.estado === 'esp' ? Math.sin(Math.PI * Math.min(1,H.t/H.kit.esp.fim)) : 0;
+  const zoom = !J.sutil && J.camZoom ? 1 - .2 * Math.min(1, J.camZoom) : 1, dist = ((ret ? 11.5 : 11.2) - J.trilho*(ret ? 1.2 : 2.4) - especial*1.5) * zoom,
+    alt = ((ret ? 4.2 : 2.4) - J.trilho*.45 + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
   if (J.camZoom){ J.camZoom = Math.max(0, J.camZoom - dt * .8); }
   let fx = H.x * .55, fz = H.z, fy = H.y, afasta = 1;
   /* com chefe: a câmera continua no Hades, só inclina um pouco para o chefe e recua para caber os dois */
@@ -1152,11 +1203,11 @@ function a3dCamera(J, dt){
   J.camAlvo.lerp(new THREE.Vector3(fx, fy + 1.4, fz + 2), Math.min(1, dt * 5));
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
-  const ch = J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
-  const tm = a3dTremorCam(J, dt, tr);
-  c.position.set(J.camAlvo.x + tm.x + ch.x, J.camAlvo.y + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
-  c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + (ret ? .6 : .5) + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
-  if (tm.giro) c.rotateZ(tm.giro);
+  const ch = !J.sutil && J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
+  const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr);
+  c.position.set(J.camAlvo.x + tm.x + ch.x + especial*1.35, J.camAlvo.y + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
+  c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + (ret ? -.58 : .5) + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
+  if (tm.giro && !J.sutil) c.rotateZ(tm.giro);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
