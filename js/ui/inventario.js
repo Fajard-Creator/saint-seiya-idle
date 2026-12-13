@@ -6,7 +6,7 @@ let invTab = 'todos', invOrdem = 'raridade', invBusca = '';
    Ids e quantidades antigos são os mesmos (S.inv.*): nada foi convertido.
    Raridade de itens e materiais é só apresentação (ordenar e emoldurar); não muda regra nenhuma.
    ========================================================= */
-const INV_CATS = [['todos', 'Todos'], ['baus', 'Baús'], ['frag', 'Fragmentos'], ['cartas', 'Cartas'], ['kits', 'Kits de eventos'], ['cons', 'Consumíveis'], ['mat', 'Materiais de evolução']];
+const INV_CATS = [['todos', 'Todos'], ['arsenal','Equipamentos'], ['baus', 'Baús'], ['frag', 'Fragmentos'], ['cartas', 'Cartas'], ['kits', 'Kits de eventos'], ['cons', 'Consumíveis'], ['mat', 'Materiais de evolução']];
 const INV_ORDENS = [['raridade', 'Raridade'], ['qtd', 'Quantidade'], ['fim', 'Finalidade']];
 const RAR_ORD = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'primevo'];
 /* fontes: {ativ:'id'} (Central), {tela:'mercado'|'oraculo'|'loja'|'personagens'|'historia'}, {evento:'id'}, {t:'texto'} */
@@ -92,24 +92,28 @@ function tileItem(x){
 }
 function render_inventario(){
   const B = $('b-inventario');
-  const cats = `<div class="inv2-cats" role="tablist">${INV_CATS.map(([k, n]) => `<button role="tab" class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';invBusca='';render_inventario()">${n}</button>`).join('')}</div>`;
+  const cats = `<div class="inv2-cats" role="tablist">${INV_CATS.map(([k, n]) => `<button role="tab" aria-selected="${invTab===k}" class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';invBusca='';render_inventario()">${n}</button>`).join('')}</div>`;
   const ferr = ['todos', 'mat', 'cons', 'baus'].includes(invTab) ? `<div class="inv2-ferr"><input type="search" id="invBusca" placeholder="Buscar item" value="${invBusca.replace(/"/g, '')}" oninput="invBusca=this.value;render_inventario_lista()" aria-label="Buscar item">
     <label>Ordenar <select onchange="invOrdem=this.value;render_inventario_lista()">${INV_ORDENS.map(([k, n]) => `<option value="${k}" ${invOrdem === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>` : '';
   let corpo;
-  if (invTab === 'cartas') corpo = htmlInvCartas();
+  if(invTab==='arsenal') corpo=invArsenal();
+  else if (invTab === 'cartas') corpo = htmlInvCartas();
   else if (invTab === 'frag') corpo = `<div class="inv2-grade">${listaInventario('frag').map(tileItem).join('')}</div>` + htmlInvFragmentos(true);
   else corpo = `<div class="inv2-grade" id="invLista"></div>`;
   /* v0.23.1: com 2+ baús, um atalho para abrir todos de uma vez (resumo único) */
   const nb = ['todos', 'baus'].includes(invTab) ? totalBaus() : 0;
   const todosBaus = nb > 1 ? `<div class="bau-todos"><span>🧰 Você tem <b>${fmt(nb)} baús</b></span><button class="btn gold" onclick="abrirBauUI('*', true)">Abrir todos os baús</button></div>` : '';
-  B.innerHTML = cats + ferr + todosBaus + corpo + `<div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, na tela de cada personagem.</div>
-   <button class="btn" onclick="detailReturn='inventario';openDetail(S.team.find(Boolean))">Ir ao armazenamento (${S.storage.filter(i => !equippedBy(i.id)).length} peças)</button>`;
+  B.innerHTML = cats + ferr + todosBaus + corpo;
   if ($('invLista')) render_inventario_lista();
 }
 function render_inventario_lista(){
   const el = $('invLista'); if (!el) return;
   const L = listaInventario(invTab);
-  el.innerHTML = L.map(tileItem).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
+  const titulo=(x,i)=>{
+    if(i && L[i-1].r===x.r)return '';
+    return `<h4 class="inv-faixa" style="--rc:${RAR[x.r].hex}">${RAR[x.r].n} <small>${L.filter(v=>v.r===x.r).length}</small></h4>`;
+  };
+  el.innerHTML = L.map((x,i)=>(invOrdem==='raridade'&&!invBusca?titulo(x,i):'')+tileItem(x)).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
 }
 /* chances de raridade de CADA uma das 3 peças do Baú de equipamentos (o Mercado mostra as mesmas) */
 const PESOS_BAU_EQ = [25, 30, 25, 13, 6, 1];
@@ -161,3 +165,27 @@ function abrirBauUI(k, todos){
   if ($('b-inventario') && $('b-inventario').innerHTML) render_inventario();
 }
 function openChest(k){ abrirBauUI(k); }
+
+/* Arsenal: a comparação não altera a equipe nem equipa nada sem confirmação. */
+let arsenalHeroi='',arsenalSlot='',arsenalMelhora=false;
+function invArsenal(){
+  const ids=ordemHerois().filter(id=>S.owned[id]);
+  if(!ids.includes(arsenalHeroi))arsenalHeroi=S.team.find(id=>ids.includes(id))||ids[0];
+  if(!arsenalHeroi)return '<p>Obtenha um herói para comparar equipamentos.</p>';
+  const heroi=S.owned[arsenalHeroi], livres=S.storage.filter(it=>!equippedBy(it.id));
+  const lista=livres.filter(it=>!arsenalSlot||it.slot===arsenalSlot).map(it=>{
+    const atual=itemById(heroi.eq[it.slot]),p=itemPower(it);
+    return {it,p,delta:p-(atual?itemPower(atual):0)};
+  }).filter(v=>!arsenalMelhora||v.delta>0).sort((a,b)=>b.delta-a.delta||b.p-a.p);
+  const menu=(nome,opts,valor,acao)=>`<label>${nome}<select onchange="${acao}=this.value;render_inventario()">${opts.map(([id,n])=>`<option value="${id}" ${id===valor?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  return `<div class="ars-filtros">${menu('Comparar com',ids.map(id=>[id,C(id).n]),arsenalHeroi,'arsenalHeroi')}
+    ${menu('Tipo',[['','Todos'],...SLOTS.map(s=>[s.id,s.n])],arsenalSlot,'arsenalSlot')}</div>
+    <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} peças livres</small></label>
+    <div class="inv2-grade">${lista.map(({it,p,delta})=>`<button class="inv2-it" style="--rc:${RAR[it.r].hex}" onclick="invExaminar('${it.id}')">
+    <span class="inv2-ic">${itemSVG(it.slot,it.r)}</span><b>${it.name}</b><small>${RAR[it.r].n}</small>
+    <span class="ars-dif">Poder ${fmt(p)} <strong class="${delta>0?'sobe':'desce'}">${delta>0?'+':''}${delta}</strong></span></button>`).join('')||'<p class="ars-vazio">Nenhuma peça livre com esse filtro.</p>'}</div>`;
+}
+function invExaminar(id){
+  if(!itemById(id)||equippedBy(id)||!S.owned[arsenalHeroi])return;
+  detailReturn='inventario';detAba='equip';openDetail(arsenalHeroi);selectItem(id);
+}

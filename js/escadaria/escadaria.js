@@ -339,7 +339,7 @@ function escCriar(templo, equipe, modo){
     cv.style.left = u.bx0 + 'px'; cv.style.top = u.by0 + 'px';
     const hpb = u.el.querySelector('.esc-hpb'); if (hpb){ hpb.style.top = (-u.alt * 1.04 - (u.voa ? 110 : 0)) + 'px'; u.hpEl = hpb.firstElementChild; }
     u.sombra = u.el.querySelector('.esc-sombra'); u.sombra.style.width = Math.max(90, u.alt * .42) + 'px';
-    u.pose = 'idle';
+    u.pose = 'idle';u.cv=cv;
     return u;
   }
   const pose = (u, p) => { if (u.pose !== p){ u.pose = p; u.sp.acao(p); } };
@@ -822,6 +822,7 @@ function escCriar(templo, equipe, modo){
     if (!ESCJ || J.acabou) return;
     const d = e.type === 'keydown', c = e.code;
     if (['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(c)){ tecla[c] = d; e.preventDefault(); }
+    if(c==='KeyJ')tecla.KeyJ=d;
     if (!d || e.repeat) return;
     const m = {KeyJ:'atk', KeyK:'hab', KeyU:'esp', Space:'esq', ShiftLeft:'esq', ShiftRight:'esq'}[c];
     if (m){ apertos[m] = true; e.preventDefault(); }
@@ -830,7 +831,15 @@ function escCriar(templo, equipe, modo){
     if (/^Digit[1-3]$/.test(c)) trocar(+c.slice(5) - 1);
   };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
-  scr.querySelectorAll('.esc-b').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); apertos[b.dataset.b] = true; b.classList.add('ap'); setTimeout(() => b.classList.remove('ap'), 120); }));
+  scr.querySelectorAll('.esc-b').forEach(b=>{
+    b.addEventListener('pointerdown',e=>{
+      e.preventDefault();if(J.pausado||J.acabou)return;
+      apertos[b.dataset.b]=true;b.classList.add('ap');
+      if(b.dataset.b==='atk'){toque.ataque=e.pointerId;b.setPointerCapture(e.pointerId);}
+    });
+    const soltar=e=>{if(e.pointerId===toque.ataque)toque.ataque=null;b.classList.remove('ap');};
+    for(const k of ['pointerup','pointercancel','lostpointercapture','pointerleave'])b.addEventListener(k,soltar);
+  });
   const joy = $('escJoy'), jb = joy.firstElementChild;
   let joyId = null;
   const joyMove = e => { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -842,7 +851,7 @@ function escCriar(templo, equipe, modo){
   const soltarControles = () => {
     for (const k of Object.keys(tecla)) delete tecla[k];
     for (const k of Object.keys(apertos)) delete apertos[k];
-    joyFim({pointerId:joyId});
+    toque.ataque=null;scr.querySelectorAll('.esc-b.ap').forEach(b=>b.classList.remove('ap'));joyFim({pointerId:joyId});
   };
   addEventListener('blur', soltarControles);
   joy.addEventListener('pointerup', joyFim); joy.addEventListener('pointercancel', joyFim); joy.addEventListener('lostpointercapture', joyFim);
@@ -930,12 +939,13 @@ function escCriar(templo, equipe, modo){
       if (u.t > .8){ const j = herois.findIndex(X => X.vivo); if (j >= 0) entrarHeroi(j, u.x, u.z, true); else fimDeJogo(false); }
       return;
     }
-    const ent = {mx:0, mz:0, atk:apertos.atk, hab:apertos.hab, esp:apertos.esp, esq:apertos.esq, dir:0, olhar:0, troca:-1};
+    const ent = {mx:0, mz:0, atk:apertos.atk||tecla.KeyJ||toque.ataque!=null, hab:apertos.hab, esp:apertos.esp, esq:apertos.esq, dir:0, olhar:0, troca:-1};
     ent.mx = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) || toque.mx;
     ent.mz = (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - (tecla.KeyW || tecla.ArrowUp ? 1 : 0) || toque.mz;
     const manual = ent.mx || ent.mz || ent.atk || ent.hab || ent.esp || ent.esq;
     if (J.auto && !manual) decidirAuto(H, ent);
     if (ent.troca >= 0){ const a0 = ativo; trocar(ent.troca); if (ativo !== a0){ apertos.atk = apertos.hab = apertos.esp = apertos.esq = false; return; } }   /* v0.16: quem saiu de campo não termina o golpe (antes quebrava em golpear) */
+    if(manual && ent.esq && u.estado==='golpe' && u.bateu && u.cdEsq<=0){u.fila=false;u.estado='livre';}
     if (u.estado === 'dano'){ u.vx *= Math.pow(.02, dt); if (u.t > .3){ u.estado = 'livre'; } }
     else if (u.estado === 'esq'){
       u.vx *= Math.pow(.004, dt);
@@ -961,7 +971,8 @@ function escCriar(templo, equipe, modo){
       else if (ent.atk){ if (ent.olhar) u.face = ent.olhar; const a = alvoMaisPerto(u, k.alcance + 120, false); if (a && !ent.olhar) u.face = a.x >= u.x ? 1 : -1; u.combo = u.comboT > 0 ? (u.combo + 1) % 3 : 0; iniciarGolpe(u); }
       else {
         const vel = 290 * (u.petrif > 0 ? .4 : 1);   /* v0.15: olhar da Górgona deixa lento */
-        u.vx = ent.mx * vel; u.vz = ent.mz * .95;
+        const a=1-Math.exp(-dt*(ent.mx||ent.mz?24:33));
+        u.vx+=(ent.mx*vel-u.vx)*a;u.vz+=(ent.mz*.95-u.vz)*a;
         if (ent.mx) u.face = Math.sign(ent.mx); else if (ent.olhar) u.face = ent.olhar;
         u.sp.virar(u.face < 0);
         pose(u, ent.mx || ent.mz ? 'avanco' : 'idle');
@@ -994,7 +1005,7 @@ function escCriar(templo, equipe, modo){
       if (e.estado === 'morto'){ e.alpha = Math.max(0, 1 - e.t / .6); continue; }
       if (e.chefe) posturaTempo(e, dt);
       e.vx *= Math.pow(.02, dt); e.x += e.vx * dt;
-      if (e.voa) e.voo = 110 + Math.sin(J.tempo * 3 + e.x) * 14 - (e.estado === 'ataque' ? 90 * Math.max(0, 1 - e.t / .3) : 0);
+      if (e.voa) e.voo = 110 + Math.sin(J.tempo * 3 + (e.faseVoo ??= e.x*.017)) * 14 - (e.estado === 'ataque' ? 90 * Math.max(0, 1 - e.t / .3) : 0);
       if (e.stun > 0){ e.stun -= dt; pose(e, 'idle'); continue; }
       if (!h || !H.vivo) { pose(e, 'idle'); continue; }
       const b = e.base, dx = h.x - e.x, dz = h.z - e.z;
@@ -1194,7 +1205,8 @@ function escCriar(templo, equipe, modo){
       let alvo = h.x - vw * (modo ? J.folga : .36);
       if (J.arena) alvo = Math.max(J.arena[0] - 40, Math.min(J.arena[1] + 60 - vw, alvo));
       if (modo) alvo = Math.min(fimX + 120 - vw, alvo);
-      J.cam += (Math.max(0, alvo) - J.cam) * Math.min(1, real * 6);
+      const olhar=h.estado==='livre'?Math.max(-54,Math.min(54,h.vx*.16)):0;
+      J.cam += (Math.max(0, alvo+(J.arena||modo?0:olhar)) - J.cam) * (1-Math.exp(-real*6.8));
     }
     J.tremor *= Math.pow(.02, real);
     const tx = (Math.random() - .5) * J.tremor, ty = (Math.random() - .5) * J.tremor;
@@ -1212,7 +1224,16 @@ function escCriar(templo, equipe, modo){
     /* unidades */
     const todos = inimigos.concat(h ? [h] : []);
     for (const u of todos){
-      const y = yDe(u.z), es = escDe(u.z) * (u.heroi ? 1 : 1);
+      const y = yDe(u.z), es = escDe(u.z);
+      const fora=u.x<J.cam-u.alt*1.6||u.x>J.cam+vw+u.alt*1.6;
+      if(u.el.hidden!==fora)u.el.hidden=fora;
+      if(fora)continue;
+      if(!S.settings.fxReduz){
+        const carga=u.estado==='preparo'?Math.min(1,u.t/(u.base?.prep||.55)):0;
+        const estocada=u.estado==='ataque'||u.estado==='golpe'?Math.sin(Math.PI*Math.min(1,u.t/.34)):0;
+        u.impulso=(u.impulso||0)+(estocada-.45*carga-(u.impulso||0))*(1-Math.exp(-dt*27));
+        u.cv.style.translate=`${u.face*u.impulso*u.alt*.09}px ${-estocada*u.alt*.027}px`;
+      }
       u.el.style.transform = `translate(${u.x}px,${y - (u.voa ? u.voo : 0) - (u.pulo || 0)}px) scale(${es})`;
       if (!u.voa && u.sombra) u.sombra.style.transform = u.pulo ? `translate(-50%,${u.pulo}px) scale(${1 - u.pulo / 300})` : '';
       u.el.style.zIndex = 100 + Math.round(u.z * 300);

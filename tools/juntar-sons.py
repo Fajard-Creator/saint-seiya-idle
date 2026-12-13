@@ -52,6 +52,15 @@ for k in L:
         vs.append('data:audio/webm;base64,' + base64.b64encode(b).decode())
     if vs: saida[k] = vs
     else: print('FALTA', k)
+# Hidra de Lerna. Rugido original criado com fal e ElevenLabs Sound Effects v3.
+# As duas mixagens em MP3 mono também funcionam onde o WebM não é decodificado.
+saida['grito-hidra'] = []
+for variante in (1, 2):
+    with open(os.path.join(raiz, 'tools', 'audio', f'hidra-{variante}.mp3'), 'rb') as clip:
+        dados = clip.read()
+    saida['grito-hidra'].append('data:audio/mpeg;base64,' + base64.b64encode(dados).decode())
+    total += len(dados)
+    n += 1
 linhas = ['/* GERADO por tools/juntar-sons.py - nao editar a mao.',
           '   Efeitos GRAVADOS dos ataques (Stable Audio 3 Small SFX local; escolhidos pelo CLAP; Opus %d kbps). Provisorios. */' % kbps,
           'var SONS_GRAV = {']

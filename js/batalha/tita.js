@@ -149,7 +149,10 @@ const colossoDe = b => b && b.colosso && TITA_CENAS[b.colosso.cena] ? b.colosso 
 const colossoArq = (c, x) => `assets/titas/${c}${x}`;
 /* openBattle: monta a cena antes do campo (as posições dependem do tamanho da pintura) */
 function colossoSoltar(){
-  const velho = $('bColosso'); if (velho){ velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
+  const velho = $('bColosso'); if (velho){ if(velho.retomar){
+    document.removeEventListener('visibilitychange',velho.retomar);
+    $('s-batalha').removeEventListener('pointerdown',velho.retomar);
+  } velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
 }
 function colossoPreparar(b){
   colossoSoltar();
@@ -166,8 +169,26 @@ function colossoPreparar(b){
   el.querySelectorAll('video').forEach(v => { v.addEventListener('error', () => v.remove()); });
   const idle = el.querySelector('.tc-vid.idle');
   const golpe = el.querySelector('.tc-vid.golpe');
-  if (golpe) golpe.addEventListener('ended', () => { try { golpe.currentTime = 0; } catch (e){} });   /* volta ao início escondido: pronto para o próximo golpe */
+  if(golpe)golpe.addEventListener('ended',()=>{el.classList.remove('golpe');if(el.retomar)el.retomar();});   /* volta ao início escondido: pronto para o próximo golpe */
   /* o laço começou: o golpe é "aquecido" (toca e pausa no 1º quadro, invisível) para não demorar a começar na hora do ataque */
+  if(idle){
+    el.classList.add('tc-ambiente');
+    const ambiente=document.createElement('div');
+    ambiente.className='tc-atmosfera';
+    ambiente.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%100}%;--d:${3+i%6*.65}s;animation-delay:-${i*.81}s"></i>`).join('');
+    el.querySelector('.tc-quadro').appendChild(ambiente);
+    // Alguns navegadores suspendem o vídeo ao voltar de outra aba ou em economia de energia.
+    const voltar=()=>{
+      if(!idle.isConnected||document.hidden||b.cancel||idle.error)return;
+      if(idle.paused)idle.play().catch(()=>el.classList.remove('vivo'));
+    };
+    idle.muted=true; if(golpe)golpe.muted=true;
+    el.retomar=voltar;document.addEventListener('visibilitychange',voltar);
+    el.addEventListener('pointerdown',voltar);
+    scr.addEventListener('pointerdown',voltar);
+    idle.addEventListener('error',()=>el.classList.remove('vivo'));
+    idle.addEventListener('playing',()=>el.classList.add('vivo'));
+  }
   if (idle){ idle.addEventListener('playing', () => { el.classList.add('vivo'); if (golpe){ const g = golpe.play(); if (g && g.then) g.then(() => { golpe.pause(); try { golpe.currentTime = 0; } catch (e){} }, () => {}); } }, {once:true});
     const p = idle.play(); if (p && p.catch) p.catch(() => {}); }
   colossoLayout(b);

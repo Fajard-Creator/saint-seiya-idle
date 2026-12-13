@@ -1,12 +1,19 @@
 # KLEOS — Glória dos Heróis
 
-Protótipo jogável no navegador de um RPG Gacha + AFK de mitologia grega, baseado nos documentos de conceito (`docs/`).
+RPG mitológico para navegador, com progressão AFK, coleção de heróis e combates 2D e 3D. O primeiro reino explora os mitos do Olimpo.
 
 *Kléos* (κλέος) é a palavra grega para a glória imortal que um herói conquista com seus feitos. A Ágora é a cidade-base do jogo.
 Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md).
 
 ## Como abrir
-Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador carregam o Three.js pela internet.
+Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
+
+## v0.30 · Reinos Míticos
+
+- Na Ascensão, selecione o Trio do Olimpo. Toque em um retrato para trocar de líder. Segure Atacar para encadear golpes. Os cristais verdes restauram vida e os dourados dão energia.
+- Os cinco primeiros templos terminam com Quimera, Ciclope, Medusa, Hidra de Lerna e Colosso de Bronze. A sequência completa está em `js/ascensao/guardioes.js`.
+- Em Inventário → Equipamentos, escolha o herói e filtre por tipo ou por ganho de poder. Toque em uma peça para compará-la antes de equipar.
+- Para avaliar a fluidez, habilite Exibir FPS na pausa. Jogue até a primeira arena e pause de novo. O resumo usa até 300 intervalos entre quadros da partida. O percentil 95 mostra o tempo dentro do qual 95% desses quadros chegaram. A 60 FPS o orçamento por quadro é de 16,7 ms. Compare a mesma luta com o Modo leve ativado e desativado. O desempenho depende do aparelho e da temperatura.
 
 [Revisão de jogabilidade, testes e pontos de atenção](docs/REVISAO-CACADA.md)
 

@@ -8,6 +8,8 @@
    ========================================================= */
 const _qtdPersonagens = s => Object.keys(s.owned || {}).length;
 const CONQUISTAS = [
+  {id:'lerna',n:'As sete bocas',d:'Vença a Hidra no quarto templo da Ascensão.',cond:s=>s.a3d?.max>=4,rw:{moldura:'hidra'}},
+  {id:'reinos',n:'Todos os reinos',d:'Conquiste as 36 estrelas da Ascensão.',cond:s=>Array.from({length:12},(_,i)=>s.a3d?.estrelas?.[i+1]===3).every(Boolean),rw:{titulo:'reinos'}},
   {id:'chamado', n:'Primeiro chamado', d:'Comece sua jornada na Ágora.', cond:() => true, rw:{moldura:'bronze', titulo:'aspirante'}},
   {id:'cap1', n:'Capítulo I', d:'Conclua o Capítulo 1 da História.', cond:s => s.chapter > 1, rw:{moldura:'prata', titulo:'desbravador'}},
   {id:'cap2', n:'Capítulo II', d:'Conclua o Capítulo 2 da História.', cond:s => s.chapter > 2, rw:{moldura:'ouro'}},
@@ -26,6 +28,7 @@ const CONQUISTAS = [
 function _hist(s, id){ return (s.atividades && s.atividades.modos && s.atividades.modos[id] && s.atividades.modos[id].hist) || {}; }
 /* tipo: estatica | animada | particulas (suporte preparado para as três) */
 const MOLDURAS = {
+  hidra:{n:'Escamas de Lerna',tipo:'animada'},
   bronze:{n:'Bronze da Ágora', tipo:'estatica'}, prata:{n:'Prata do Desbravador', tipo:'estatica'}, ouro:{n:'Ouro Antigo', tipo:'estatica'},
   epica:{n:'Brilho Épico', tipo:'animada'}, eclipse:{n:'Eclipse', tipo:'animada'}, brasas:{n:'Brasas do Colecionador', tipo:'particulas'}, arco1:{n:'Coroa do Primeiro Arco', tipo:'particulas'},
   muralha:{n:'Muralha de Bronze', tipo:'estatica'}, guardia:{n:'Vigília dos Guardiões', tipo:'animada'}, infinita:{n:'Espiral Infinita', tipo:'particulas'},
@@ -33,7 +36,7 @@ const MOLDURAS = {
   ...Object.fromEntries(Object.entries(typeof MOLDURAS_LOJA === 'object' ? MOLDURAS_LOJA : {}).map(([k, m]) => [k, {n:m.n, tipo:'pintada', img:m.img, ri:m.ri, loja:true}])),
 };
 const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse',
-  abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
+  reinos:'Soberano dos Reinos', abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
 
 /* conquistas obtidas ficam registradas no save: continuam valendo mesmo que o progresso
    seja alterado depois (ex.: ferramentas de teste do cenário) */

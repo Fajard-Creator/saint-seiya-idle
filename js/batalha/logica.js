@@ -103,6 +103,12 @@ const pzRetrato = y => (.8 + .26 * y / 100).toFixed(3);
 const RETRATO_X = {1:[50], 2:[31, 69], 3:[16, 50, 84]};
 function posTela(u, retrato){
   if (u.cpos) return u.cpos;   /* v0.25: arena colossal dos titãs (js/batalha/tita.js) */
+  // AFK: as fileiras avançam lateralmente. Intercalar profundidades evita sobrepor barras.
+  if(u.flancoAFK){
+    const x={tras:10,meio:24,frente:38}[u.row], n=u.pn||1;
+    const y=({1:[61],2:[40,81],3:[29,59,89]}[n]||[60])[u.pk||0]+({tras:-3,meio:8,frente:1}[u.row]||0);
+    return {x:u.side==='hero'?x:100-x,y,pz:retrato?.79+y*.00175:1};
+  }
   if (!retrato) return {x:u.side === 'hero' ? u.px : 100 - u.px, y:u.py};
   const n = u.pn || 1, k = Math.min(u.pk || 0, n - 1), x = RETRATO_X[n][k] + (n === 2 ? RETRATO_ZIG[u.row] || 0 : 0);
   return {x:u.side === 'enemy' ? 100 - x : x, y:RETRATO_Y[u.side][u.row] + (n === 3 && k === 1 ? 2 : 0)};

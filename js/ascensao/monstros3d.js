@@ -64,7 +64,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector2()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
+  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -72,7 +72,7 @@ function materialMonstro(T, tex, caixa, bb){
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
     /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
-    sh.vertexShader = 'uniform vec2 uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform vec4 uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
@@ -102,6 +102,13 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.y += ponta*(0.72*sin(batida)+0.34*uAcao.x-0.41*uAcao.y);
   transformed.z -= ponta*(0.35*cos(batida)+0.73*uAcao.y);
   transformed.x -= ponta*(lado-0.5)*(0.28*cos(batida)+0.56*uAcao.y);
+  // Cauda ancorada no piso, braços levantados antes da descarga do autômato.
+  float cauda=uForma.z*(1.0-smoothstep(.34,.65,sN.y))*smoothstep(.01,.11,sN.y);
+  transformed.x+=sin(uT*3.75-sN.y*9.0)*cauda*hT*(.028+.039*uAnda);
+  transformed.z+=cos(uT*3.75-sN.y*9.0)*cauda*hT*.02;
+  float ombros=smoothstep(.36,.62,sN.y)*smoothstep(.12,.31,abs(sN.x-.5));
+  transformed.y+=ombros*hT*(uForma.w+.48*uForma.y)*(.173*uAcao.x-.139*uAcao.y);
+  transformed.z+=ombros*hT*uForma.w*(.076*uAcao.x+.085*uAcao.y);
   float pano = smoothstep(0.04, 0.14, sN.y) * (1.0 - smoothstep(0.22, 0.55, sN.y)) * uPano * (1.0 + 1.2 * uAnda);
   transformed.x += sin(uT * 3.1 + sN.y * 9.0 + sN.x * 4.0) * 0.018 * hT * pano;
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
@@ -120,6 +127,7 @@ function materialMonstro(T, tex, caixa, bb){
 }
 /* corpo 3D de um inimigo (parado + ataque); devolve null sem modelo — aí o cartão continua */
 function a3dCorpo3D(J, e){
+  if(e.tipo==='hidra') return a3CriarHidra(J,e);
   if (J.sem3d) return null;
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
   if (!g1 || !im1 || !e.t1) return null;
@@ -157,8 +165,13 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const recuo = Math.min(1,e.reage || 0);
   M.grp.rotation.set(.11*bote-.08*prepara-.13*recuo, M.giro, rot);
   M.grp.scale.set(k*sx, k*sy, k*sx);
+  if(M.cabecas){
+    const m=M.m1.material;m.color.setRGB(r,g,b);m.opacity=op;
+    if(m.transparent!==(op<.99)){m.transparent=op<.99;m.depthWrite=!m.transparent;m.needsUpdate=true;}
+    a3HidraPose(J,e,M,dt,prepara,bote,recuo); return;
+  }
   const atk = !!(e.poseAtk && M.m2);
-  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > A3D_LOD.sai : dc > A3D_LOD.entra; }
+  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?13:J.movel?16:A3D_LOD.sai) : dc > (J.leve?16:J.movel?19:A3D_LOD.entra); }
   const L = !!M.longe;
   M.m1.visible = !atk && !L; if (M.l1) M.l1.visible = !atk && L;
   if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
@@ -169,7 +182,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
-    u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0);
+    u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0,e.tipo==="gorgona"?1:0,e.tipo==="automato"?1:0);
     u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
     u.uResp.value = e.estado === 'morto' || M.rig ? 0 : A3D_M3.resp;
@@ -177,6 +190,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
 }
 function a3dCorpo3DRemover(J, e){
   if (!e.m3) return;
+  if(e.m3.cabecas){e.m3.m1.geometry.dispose();e.m3.m1.skeleton.dispose();}
   J.cena.remove(e.m3.grp); [e.m3.m1, e.m3.m2].forEach(m => { if (m) m.material.dispose(); });   /* a forma é compartilhada pelo tipo */
   e.m3 = null;
 }

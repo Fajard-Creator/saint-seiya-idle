@@ -20,7 +20,7 @@ function criarPoseidon(T){
   for(let j=1;j<=3;j++) junta('cabelo'+j,j===1?'cabeca':'cabelo'+(j-1),0,2.13-.16*(j-1),-.11*j);
   junta('saia1','raiz',0,1.12,.164); junta('saia2','saia1',0,.84,.2);
   junta('arma','maoD',-.52,1.064,.152);
-  const aco=0x86b2c5,mar=0x0b415a,perola=0xe8f5ef,ouro=0xe7b16a,pele=0xca865f,azul=0x132d41,agua=0x20ecef;
+  const aco=0x6290a5,mar=0x0b415a,perola=0xbdd5d6,ouro=0xe7b16a,pele=0xbc7856,azul=0x132d41,agua=0x28bac9;
   const paleta=new Map();
   function v(x,y,z,c,b,s=1){
     if(!paleta.has(c)) paleta.set(c,new T.Color(c).convertSRGBToLinear());
@@ -111,20 +111,44 @@ function criarPoseidon(T){
   const h='cabeca';
   ovo(h,azul,0,2.063,-.036,.165,.185,.161,20);
   perfil(h,pele,[[1.884,0,.052,.064,.062],[1.934,0,.057,.102,.103],[2.035,0,.036,.131,.126],[2.14,0,.025,.135,.128],[2.197,0,.018,.064,.079]],18);
-  ovo(h,pele,0,2.005,.153,.022,.043,.03);
+  perfil(h,pele,[[1.981,0,.16,.013,.017,.61],[1.995,0,.174,.023,.025,.94],[2.016,0,.162,.016,.024,1.13],[2.059,0,.15,.011,.014]]);
+  ovo(h,0x6e3731,0,1.951,.166,.04,.006,.013);
+  // Barba em camadas, mechas prateadas e maçãs do rosto mais angulosas.
+  for(let j=-7;j<=7;j++){
+    const f=j/7,x=.084*f,z=.162-.046*f*f;
+    perfil(h,j%3?0x103149:0x365468,[[1.799+.087*Math.abs(f)+.011*Math.sin(j*4),x*.75,z+.035,.001],
+      [1.899,x,z+.012,.014,.013],[1.94+.053*f*f,x,z,.016,.015]],6);
+  }
   ovo(h,azul,0,1.921,.1,.097,.072,.069);
   for(const d of [-1,1]){
-    ovo(h,azul,d*.055,2.039,.152,.053,.013,.01);
-    ovo(h,agua,d*.056,2.023,.151,.027,.007,.01);
+    ovo(h,pele,d*.071,1.993,.132,.046,.022,.019);
+    ovo(h,pele,d*.129,2.008,.011,.021,.047,.026);
+    perfil(h,azul,[[2.029,.036*d,.163,.021,.008],[2.041,.059*d,.156,.041,.013],[2.053,.101*d,.132,.01,.004]],8);
+    ovo(h,0x061928,.054*d,2.021,.154,.028,.011,.01);
+    ovo(h,ouro,.134*d,1.966,.026,.009,.022,.009);
+    for(let i=0;i<4;i++){
+      const x=(.109+i*.012)*d,z=.114-.043*i;
+      perfil(h,i%2?azul:0x21516c,[[1.826+i*.029,x*1.48,z-.116,.001],[1.962,x*1.2,z,.024],[2.075,x,z,.021],[2.123,x*.67,z,.009]],7);
+    }
+    ovo(h,agua,d*.056,2.02,.16,.018,.005,.007);
     ovo(h,azul,d*.09,1.958,.103,.026,.066,.03);
     ovo(h,azul,d*.037,1.959,.151,.044,.012,.021);
   }
+  aro(h,ouro,0,2.115,0,.17,.178,.008);
   aro(h,aco,0,2.137,0,.167,.178,.021);
   for(let i=0;i<13;i++){
     const a=i*tau/13,x=Math.sin(a),z=Math.cos(a);
     perfil(h,aco,[[2.112,.15*x,.16*z,.026],[2.164,.161*x,.174*z,.039,.039,1.4,perola],[2.223+.056*Math.cos(a*5),.19*x,.201*z,.001]],6);
   }
   ovo(h,agua,0,2.144,.184,.027,.049,.02);
+  for(const d of [-1,1]){
+    for(let i=0;i<4;i++){
+      const x=(.345+i*.036)*d;
+      perfil('peito',i%2?aco:ouro,[[1.668,x,.043,.044,.089],[1.754,x,.026,.061,.125],[1.836+.046*i,x+d*.052,-.047,.011,.026],[1.87+.048*i,x+d*.064,-.083,.001]],9);
+    }
+    ovo('peito',ouro,.235*d,1.727,-.15,.066,.066,.051);
+    ovo('peito',agua,.235*d,1.727,-.186,.043,.043,.029);
+  }
   // Mechas: pesos interpolados na cadeia da nuca, com pontas livres.
   for(let i=-10;i<=10;i++){
     const f=i/10;
@@ -134,7 +158,7 @@ function criarPoseidon(T){
       const x=f*(.134+t*.099)+.024*Math.sin(t*8+i*.27),z=-.11-.35*t+.141*f*f+.036*Math.cos(i*2.6+t*6);
       const y=2.153-t*(.634-.18*Math.abs(f)+.068*Math.sin(i*13));
       for(let k=0;k<7;k++){
-        const a=tau*k/7, ix=v(x+r*Math.sin(a),y,z+r*Math.cos(a),k===3?0x128494:0x0a314d,b,.66+t);
+        const a=tau*k/7, ix=v(x+r*Math.sin(a),y,z+r*Math.cos(a),k===3?(i%3?0x0f5f75:0x578991):0x071b30,b,.66+t);
         if(j){const next=k===6?ix-6:ix+1;unir(ix,next,ix-7,next-7);}
       }
     }
@@ -200,7 +224,7 @@ function criarPoseidon(T){
   }
   g.setAttribute('uv',new T.BufferAttribute(uv,2));
   const map=new T.CanvasTexture(tecido);map.encoding=T.sRGBEncoding;
-  const mat=new T.MeshPhongMaterial({map,vertexColors:true,skinning:true,side:T.DoubleSide,shininess:42,specular:0x182631});
+  const mat=new T.MeshPhongMaterial({map,vertexColors:true,skinning:true,side:T.DoubleSide,shininess:42,specular:0x101924});
   const mesh=new T.SkinnedMesh(g,mat);
   mesh.add(rig.ossos[0]);mesh.bind(rig.esq);mesh.castShadow=true;mesh.frustumCulled=false;
   mesh.userData={rig,heroi:'poseidon',arma:{osso:'arma',lamina:[0,1.5,0]}};

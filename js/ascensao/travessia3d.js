@@ -13,6 +13,7 @@ const A3D_CARGA = {quimera:{arte:'assets/ascensao/carga-quimera.webp', lugar:'Sa
 /* pré-carrega a pintura no início da subida (não atrasa a partida: se não chegar a tempo, fica a figura) */
 function a3dCargaPreparar(J){
   const C = A3D_CARGA.quimera; J.cargaArte = null;
+  if(a3Guardiao(J.nivel).tipo!=='quimera')return;
   const im = new Image(); im.onload = () => { J.cargaArte = C.arte; }; im.src = C.arte;
 }
 /* a próxima arena (depois de s) é a do chefe? */
@@ -24,12 +25,12 @@ function a3dArenaChefeDepois(J, s){
 function a3dTravessia(J, alvo){
   if (J.travessia) return;
   J.travessia = {t:0, alvo, levou:false};
-  const C = A3D_CARGA.quimera, A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {};
+  const G=a3Guardiao(J.nivel), C=G.tipo==='quimera'?A3D_CARGA.quimera:{lugar:G.lugar,frase:G.dica}, A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {};
   const el = document.createElement('div'); el.className = 'a3-trav'; el.id = 'a3Trav';
   const arte = J.cargaArte ? `<div class="a3-trav-arte" style="background-image:url(${J.cargaArte})"></div>`
-    : `<div class="a3-trav-arte sem">${A[A3D.chefe.img] ? `<img src="${A[A3D.chefe.img]}" alt="">` : ''}</div>`;
+    : `<div class="a3-trav-arte sem">${A[G.img] ? `<img src="${A[G.img]}" alt="">` : ''}</div>`;
   el.innerHTML = `${arte}<div class="a3-trav-veu"></div>
-    <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${A3D.chefe.nome}</b><p>${C.frase}</p>
+    <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${G.nome}</b><p>${C.frase}</p>
       <div class="a3-trav-barra"><i></i></div></div>`;
   J.ov.appendChild(el); J.travEl = el;
   if (typeof som === 'function') som('sombra');   /* passagem grave e curta (a acústica do templo vem sozinha em a3dTemploPasso) */

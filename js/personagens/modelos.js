@@ -4,8 +4,8 @@
    (personagem-piloto). Para expandir: adicionar a entrada, o construtor
    procedural (opcional) e o arquivo .glb; o resto do sistema é reutilizado.
    ========================================================= */
-const GLTF_LOADER_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
-const GLTF_EXPORTER_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
+const GLTF_LOADER_URL = 'js/vendor/GLTFLoader.js';
+const GLTF_EXPORTER_URL = 'js/vendor/GLTFExporter.js';
 
 /* estados da máquina de animação (iguais para modelo procedural e .glb) */
 const ANIM_ESTADOS = ['idle', 'walk', 'run', 'attack', 'skill', 'dodge', 'hit', 'death', 'revive', 'victory'];

@@ -101,8 +101,8 @@
       eq((S.cartas || []).length, n0, 'abrir a confirmação já gastou'); comprarCartaUI('comum', 'aleatoria'); eq(S.cartas.length, n0 + 1); eq(S.pontos.carta, 100 - ECO.lojaCartas.comum[0]); closeModal();
       S.pontos.carta = 0; confirmarLoja('carta', 'primevo', 'escolha', CARTAS.find(c => c.r === 'primevo').id); ok(/<button class="btn gold" disabled/.test($('mbox').innerHTML), 'confirmar sem saldo'); closeModal();
       oraculoAba = 'invocar'; bannerSel = 'perm-geral'; closeScreens(); }); });
-  test('Trilhas gravadas v0.21.1: as 7 faixas carregam (> 1 min), toda cena acha a sua e "Sintetizada" desliga', async () => {
-    const G = SOM.musica.gravada; eq(G.lista.length, 7);
+  test('Trilhas gravadas v0.21.1: as 8 faixas carregam (> 1 min), toda cena acha a sua e "Sintetizada" desliga', async () => {
+    const G = SOM.musica.gravada; eq(G.lista.length, 8); ok(G.lista.includes('escadaria'));
     for (const n of G.lista){
       const d = await new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(-1); setTimeout(() => r(-2), 8000); a.src = G.arquivo(n); });
       ok(d > 60, `faixa ${n}: duração ${d}`);
@@ -118,7 +118,7 @@
   });
   test('Efeitos gravados v0.21.2: todo herói e monstro acha os seus sons, eles decodificam e tocam; "Sintetizados" volta à síntese', async () => {
     const P = SOM.perfis(), ids = P.herois.map(k => 'heroi:' + k).concat(P.monstros.map(k => 'monstro:' + k));
-    ok(await SOM.efeitos.carregar(['heroi:hades', 'monstro:quimera']), 'gravações não decodificaram: ' + JSON.stringify(SOM.efeitos.estado));
+    ok(await SOM.efeitos.carregar(['heroi:hades', 'monstro:quimera', 'monstro:hidra']), 'gravações não decodificaram: ' + JSON.stringify(SOM.efeitos.estado));
     ok(SOM.efeitos.estado.arquivo && typeof SONS_GRAV === 'object', 'js/data/sons-embutidos.js não chegou');
     ids.forEach(id => SOM.efeitos.chaves(id).forEach(k => ok(SONS_GRAV[k] && SONS_GRAV[k].length >= 2, `${id}: falta o som ${k}`)));
     P.herois.forEach(k => ok(SOM.efeitos.chaves('heroi:' + k).includes('esp-' + k), `${k} sem especial próprio`));
@@ -2186,6 +2186,56 @@
       const arenas = Array.from({length:4},()=>({onda:{mobs:['lobo']}}));
       a3dPatrulhas(n,arenas); ok(arenas.every(s=>A3D.mobs[s.onda.mobs[0]]));
     }
+  });
+  test('Reinos · Arsenal, comparação, filtros, reconhecimento da Hidra e moldura na loja',()=>{
+    fresh();
+    try{
+      S.inv.bau_eq=1; abrirUmBau('bau_eq',{itens:[],n:0,tipos:{}});
+      invTab='arsenal';render_inventario();ok(document.querySelector('.ars-filtros'));
+      const it=S.storage.find(i=>!equippedBy(i.id));ok(it);invExaminar(it.id);
+      eq(selItem,it.id);ok(!equippedBy(it.id));closeScreens();
+      S.a3d={max:4};ok(liberados('moldura').includes('hidra'));
+      const prod=MERCADO.produtos.find(p=>p.moldura);mkFicha(prod.id);eq(document.querySelectorAll('.mk-prova .av-frame').length,2);
+    }finally{closeModal();invTab='todos';fresh();}
+  });
+  test('Reinos · AFK horizontal em retrato e paisagem',()=>{
+    for(const r of [true,false])for(const row of ['frente','meio','tras']){
+      const u={flancoAFK:true,row,pn:2,pk:1};
+      const a=posTela({...u,side:'hero'},r),b=posTela({...u,side:'enemy'},r);
+      ok(a.x<50&&b.x>50);eq(a.y,b.y);eq(a.x+b.x,100);
+    }
+  });
+  test('Reinos · monitor de quadros e sombras adaptativas',()=>{
+    const J={dyn:{},r:{shadowMap:{}}},anterior=S.settings.a3Fps;
+    try{
+      S.settings.a3Fps=true;
+      for(let i=0;i<30;i++)a3Monitor(J,1/60);
+      ok(a3ResumoQuadros(J).includes('16,7 ms'));
+      for(let i=0;i<50;i++)a3Orcamento(J,.1);
+      eq(J.passoGPU.ritmo,3);ok(!J.r.shadowMap.autoUpdate);
+      for(let i=0;i<400;i++)a3Orcamento(J,1/60);
+      eq(J.passoGPU.ritmo,1);ok(J.r.shadowMap.autoUpdate);
+      S.settings.a3Fps=false;eq(a3ResumoQuadros(J),'');
+    }finally{S.settings.a3Fps=anterior;}
+  });
+  test('Reinos · guardiões de templo, mandíbulas e marcos',async()=>{
+    fresh();S.settings.a3Auto=false;a3dEstado().max=11;
+    try{
+      eq(new Set(A3_ROTA).size,5);
+      for(let n=2;n<=12;n++)ok(a3Guardiao(n-1).tipo!==a3Guardiao(n).tipo);
+      await iniciarAscensao3D(4,['poseidon','zeus','hades']);const J=A3;cancelAnimationFrame(J.raf);J.auto=false;
+      const m=J.marcos.find(o=>o.x<0);J.h.x=m.x;J.h.z=m.z;J.h.energia=0;
+      a3CaminhoPasso(J);a3CaminhoPasso(J);eq(J.h.energia,23);
+      J.arenas.slice(0,-1).forEach(a=>a.feita=true);J.h.z=J.arenas.at(-1).z0+9;J.h.x=0;J.h.y=a3dChao(J,J.h.z);a3dRoteiro(J);
+      const e=J.chefeAtual;eq(e.tipo,'hidra');eq(e.m3.cabecas.length,7);e.entra=0;
+      const golpes=new Set();
+      for(let i=0;i<3;i++){a3dPreparar(J,e,0,-1);golpes.add(e.golpe.tipo);a3dCancelarGolpe(J,e);}
+      ok(golpes.has('chuva')&&golpes.has('cone'));
+      for(let j=0;j<100;j++)a3dPasso(J,1/60);
+      ok(e.m3.m1.skeleton.bones.every(b=>Number.isFinite(b.quaternion.w)));
+      ok(new Set(e.m3.cabecas.map(h=>h.queixo.rotation.x)).size>3);
+      J.r.render(J.cena,J.cam);
+    }finally{sairAscensao3D(true);fresh();}
   });
   test('Olimpo · trio inicial, troca de líder, proteção e onda de Poseidon', async () => {
     fresh();

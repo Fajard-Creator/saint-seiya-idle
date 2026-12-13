@@ -57,7 +57,9 @@ function a3Preferencia(k,v){
   if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
 }
 function a3Qualidade(J){
-  J.leve=!!S.settings.a3Leve;
+  const leve=!!S.settings.a3Leve;
+  if(J.leve!==leve || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
+  J.leve=leve;
   J.r.shadowMap.enabled=!J.leve;
   if(J.faiscasDom)J.faiscasDom.visible=!J.leve;
   J.cena.fog.far=J.leve?60:89;
@@ -65,13 +67,25 @@ function a3Qualidade(J){
   $('a3Fps').hidden=!S.settings.a3Fps;
 }
 function a3Monitor(J,dt){
-  if(!S.settings.a3Fps || dt<=0 || dt>1)return;
-  const m=J.med||(J.med={n:0,t:0});
+  if(!S.settings.a3Fps || !(dt>0) || dt>2)return;
+  const m=J.med||(J.med={n:0,t:0,tempos:new Float32Array(300),pos:0,total:0});
+  m.tempos[m.pos]=1000*dt;
+  m.pos=(m.pos+1)%m.tempos.length;
+  if(m.total<m.tempos.length)m.total++;
   m.n++;m.t+=dt;
   if(m.t>=.65){
     $('a3Fps').textContent=Math.round(m.n/m.t)+' FPS';
     m.t=m.n=0;
   }
+}
+// O cálculo do percentil e a cópia das amostras só ocorrem na pausa.
+function a3ResumoQuadros(J){
+  const m=J.med;
+  if(!S.settings.a3Fps || !m || m.total<30)return '';
+  const tempos=m.tempos.slice(0,m.total).sort();
+  const fps=Math.round(1000*m.total/tempos.reduce((a,b)=>a+b,0));
+  const p95=tempos[Math.ceil(m.total*.95)-1].toFixed(1).replace('.',',');
+  return `<p class="a3-amostra">${m.total} quadros · média de ${fps} FPS<br>95% em até ${p95} ms</p>`;
 }
 function a3Horizonte(J,T){
   a3Qualidade(J);
@@ -97,4 +111,24 @@ function a3Horizonte(J,T){
     feixe.position.set(4.2,s.y+4,s.z0+5);feixe.rotation.z=-.53;
     J.cena.add(feixe);J.raiosSol.push(feixe);
   }
+}
+
+/* O ajuste de resolução não reduz o custo das sombras. Depois de janelas lentas
+   consecutivas, limitar a atualização do mapa, mantendo a animação na taxa da tela. */
+function a3Orcamento(J,dt){
+  if(!(dt>0&&dt<=2)||!J.dyn)return;
+  dt=Math.min(dt,.5);
+  const m=J.passoGPU||(J.passoGPU={total:0,n:0,atrasos:0,ritmo:1,quadro:0});
+  m.total+=dt;m.n++;
+  if(m.total>=.85){
+    const fps=m.n/m.total;
+    const alvo=Math.min(60,DESEMPENHO.alvoFps||60);
+    m.atrasos=Math.max(0,Math.min(5,m.atrasos+(fps<alvo*.94?1:fps>=alvo*.985?-1:0)));
+    m.n=0;m.total=0;
+    if(m.atrasos>=2)m.ritmo=m.atrasos>=4?3:2;
+    if(!m.atrasos)m.ritmo=1;
+  }
+  const sombra=J.r.shadowMap;
+  sombra.autoUpdate=m.ritmo===1;
+  if(!sombra.autoUpdate && ++m.quadro%m.ritmo===0)sombra.needsUpdate=true;
 }

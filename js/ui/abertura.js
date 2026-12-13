@@ -14,14 +14,14 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}"></div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.29 · Juramento dos Três</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.30 · Reinos Míticos</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();
 }
 function aberturaTitulo(){
   ABERTURA.el.classList.add('titulo');
-  $('abCentro').innerHTML = `<div class="ab-logo"><svg class="ab-astro" aria-hidden="true" viewBox="-50 -50 100 100"><circle r="31"/><circle r="35"/>${Array.from({length:16},(_,i)=>`<path transform="rotate(${i*22.5})" d="M0 8L-3 22 0 ${i%2?30:47} 3 22Z"/>`).join('')}<circle r="5"/></svg><small>Uma lenda grega</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
+  $('abCentro').innerHTML = `<div class="ab-logo"><img class="ab-astro" src="assets/ascensao/astrolabio.webp" alt=""><small>Mitos de todos os mundos</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
     <button class="ab-toque" onclick="aberturaToque()">Toque para começar</button>${typeof seletorIdiomaHTML === 'function' ? seletorIdiomaHTML('ab-idioma') : ''}`;
 }
 function aberturaToque(){
@@ -34,7 +34,7 @@ function aberturaBemVindo(){
   $('abCentro').innerHTML = `<div class="ab-painel"><small class="ab-kicker">Bem-vindo de volta</small>
     ${av && typeof retratoPintadoSVG === 'function' ? `<div class="ab-av-grande">${retratoPintadoSVG(av, {head:true}) || ''}</div>` : ''}
     <h2>${escHTML(S.nick)}</h2><p class="ab-nota">Conta local · salva neste aparelho</p>
-    <button class="btn gold big ab-entrar" onclick="fecharAbertura()">Entrar no Olimpo</button>
+    <button class="btn gold big ab-entrar" onclick="fecharAbertura()">Entrar nos Reinos</button>
     <button class="btn ab-sec" onclick="aberturaNick(true)">Trocar nickname ou avatar</button></div>`;
 }
 function aberturaConta(){
@@ -55,7 +55,7 @@ function aberturaNick(editando){
     <small class="ab-kicker ab-k2">Avatar</small>
     <div class="ab-avatares">${ABERTURA_AVATARES.filter(c => C(c)).map(c => `<button class="ab-av ${c === abAvatar ? 'on' : ''}" data-c="${c}" onclick="abAvatar='${c}';document.querySelectorAll('.ab-av').forEach(b => b.classList.toggle('on', b.dataset.c === abAvatar))" title="${C(c).n}">${typeof retratoPintadoSVG === 'function' && retratoPintadoSVG(c, {head:true}) || heroSVG(C(c), {head:true})}</button>`).join('')}</div>
     <p class="ab-erro" id="abErro"></p>
-    <button class="btn gold big ab-entrar" onclick="aberturaConfirmar()">${editando ? 'Salvar e entrar' : 'Entrar no Olimpo'}</button>
+    <button class="btn gold big ab-entrar" onclick="aberturaConfirmar()">${editando ? 'Salvar e entrar' : 'Entrar nos Reinos'}</button>
     <button class="btn ab-sec" onclick="${editando ? 'aberturaBemVindo()' : 'aberturaConta()'}">Voltar</button></div>`;
   setTimeout(() => { const i = $('abNick'); if (i && matchMedia('(pointer: fine)').matches) i.focus(); }, 60);
 }

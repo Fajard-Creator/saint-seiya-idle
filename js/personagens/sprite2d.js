@@ -384,6 +384,17 @@ const SP2D = (() => {
       const px = x - a.piv[0], py = y - a.piv[1], c = Math.cos(ang), s = Math.sin(ang);
       dx += px * c - py * s - px; dy += px * s + py * c - py;
     }
+    // A bacia acompanha o pé de apoio. Os ombros giram em oposição, a mão conduz o golpe.
+    if(I.movimento){
+      const quadril=sm(.18,.48,h)*(1-sm(.49,.7,h));
+      const peito=sm(.35,.68,h)*(1-sm(.76,.98,h));
+      const braco=peito*sm(.07,.26,Math.abs(x)/H);
+      dx+=H*(I.passoCorpo*(.018*quadril-.024*peito-.045*braco)+I.torque*(.034*peito+.07*braco));
+      dy+=H*(I.pesoCorpo*sm(.02,.39,h)-I.torque*braco*.027);
+      if(I.fera==='harpia')dy+=H*.061*sm(.16,.52,Math.abs(x)/H)*peito*Math.sin(t*8.4-3*Math.abs(x)/H);
+      if(I.fera==='gorgona')dx+=H*.034*Math.sin(t*3.4+6*h)*(1-kb)*sm(0,.17,h);
+      if(I.fera==='lobo')dy-=H*.04*sm(.06,.24,x/H)*I.torque;
+    }
     out[0] = dx; out[1] = dy;
   }
   const tmp = [0, 0], tmpA = [0, 0], quad = new Float32Array([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1]);
@@ -511,8 +522,15 @@ const SP2D = (() => {
       I.ergue += (((I.pose === 'habilidade' || I.pedido === 'habilidade') ? I.mov.golpe.ergue || 0 : I.pedido === 'impacto' ? (I.mov.golpe.ergue || 0) * .45 : 0) - I.ergue) * (1 - Math.exp(-dt * 6));
       I.asas += ((I.pose === 'habilidade' ? 1 : 0) - I.asas) * (1 - Math.exp(-dt * 4));
       I.vento += ((I.pose === 'avanco' || I.pedido === 'avanco' ? 1 : I.pose === 'impacto' || I.pose === 'preparo' ? .8 : 0) - I.vento) * (1 - Math.exp(-dt * 5));
-      I.corre += ((I.pedido === 'avanco' && I.pose === 'idle' ? 1 : 0) - I.corre) * (1 - Math.exp(-dt * 10));
+      I.corre += ((I.pedido === 'avanco' ? (I.pose==='idle'?1:.58) : 0) - I.corre) * (1 - Math.exp(-dt * 10));
       I.estoque *= Math.exp(-dt * 6 * rec);
+      I.movimento=!S.settings.fxReduz&&!I.morto;
+      if(I.movimento){
+        const passo=t*I.mov.passo[0]+I.seed;
+        I.passoCorpo=Math.sin(passo)*I.corre;
+        I.torque+=((I.pedido==='preparo'?-.77:I.pedido==='impacto'?1:0)-I.torque)*(1-Math.exp(-dt*19));
+        I.pesoCorpo=.023*Math.cos(passo*2)*I.corre+.023*Math.max(0,-I.torque)+.027*I.recuo;
+      }
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
       const r = Math.min(2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
       if (!cw || !ch) continue;
@@ -540,7 +558,7 @@ const SP2D = (() => {
       const def = SPRITES_2D[chave]; if (!def) return null;
       def.id = chave; sprite2dCaixa(def);
       iniciarGL(); estiloRosto();
-      const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
+      const I = {cv, torque:0, fera:chave.replace('inimigo-',''), ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
         seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
         pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, qv:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0, luz:o.luz || null};
       Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */

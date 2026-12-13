@@ -84,6 +84,7 @@ function unitHTML(u){
     <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
 }
 function placeUnit(b, u){
+  u.flancoAFK=b.mode==='afk';
   if (b.colosso && !u.cpos && typeof colossoLayout === 'function') colossoLayout(b);   /* crias que surgem no meio da Caçada */
   const p = posTela(u, telaRetrato());
   const d = document.createElement('div');
@@ -216,7 +217,16 @@ function fxTremor(b, v){
     a1 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`}], 60);
     await a1.finished; u.bd.style.opacity = 1; fxBurst(b, {x:a.x + dx, y:a.y + dy}, ELEM[u.elem].c, 70);
   } else {
-    a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
+    if(b.mode==='afk' && !S.settings.fxReduz){
+      if(sp)sp.acao('avanco');
+      const h=Math.min(38,Math.hypot(dx,dy)*.15);
+      a1=anim(b,u.bd,[
+        {transform:'translate(0,0)'},
+        {transform:`translate(${-dir*6}px,3px) rotate(${-dir*4}deg)`,offset:.16},
+        {transform:`translate(${dx*.5}px,${dy*.5-h}px) rotate(${dir*7}deg)`,offset:.58},
+        {transform:`translate(${dx}px,${dy}px)`}
+      ],big?300:240,'cubic-bezier(.4,0,.18,1)');
+    }else a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
     if (sp) [.3, .55, .8].forEach(f => setTimeout(() => fxRastro(b, u), (big ? 300 : 240) * f / b.speed));   /* v0.11.1: rastro no avanço (como no Hades/Poseidon) */
     await a1.finished;
   }
@@ -228,7 +238,9 @@ function fxTremor(b, v){
   t.fxPonto = null;
   await sleep(b, big ? 320 : 200);
   if (sp) sp.acao('idle');
-  const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
+  const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`},
+    ...(b.mode==='afk'&&!S.settings.fxReduz?[{transform:`translate(${dx*.55}px,${dy*.55-12}px)`, offset:.48}]:[]),
+    {transform:'translate(0,0)'}], 230, 'ease-out');
   await a2.finished; a1.cancel(); a2.cancel();
   u.dom.style.zIndex = zOf(u);
 }

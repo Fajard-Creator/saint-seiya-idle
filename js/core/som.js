@@ -348,7 +348,7 @@ const SOM = (() => {
     sacerdote:{arma:'cajado', el:'gelo', tom:1, grito:'sussurro'}, lamina:{arma:'adagas', el:'sombra', tom:1.1, grito:'sussurro'},
     lobo:{arma:'mordida', el:'sombra', tom:1, grito:'rosnado'}, automato:{arma:'clava', el:'metal', tom:.7, grito:'engrenagem'},
     ciclope:{arma:'clava', el:'terra', tom:.6, grito:'rugido'}, minotauro:{arma:'machado', el:'fogo', tom:.7, grito:'mugido'},
-    gorgona:{arma:'cajado', el:'natureza', tom:.9, grito:'sibilo'}, hidra:{arma:'mordida', el:'agua', tom:.8, grito:'sibilo'},
+    gorgona:{arma:'cajado', el:'natureza', tom:.9, grito:'sibilo'}, hidra:{arma:'mordida', el:'agua', tom:.92, grito:'hidra'},
     quimera:{arma:'mordida', el:'fogo', tom:.75, grito:'quimera'},   /* v0.21.2: rugido de leão com sibilo de serpente */
   };
   /* como a arma corta o ar */
@@ -415,6 +415,7 @@ const SOM = (() => {
       case 'engrenagem': engrenagens(t, d, 6, .04 * v); break;
       case 'rugido': case 'quimera': voz(t, e, {f:78 * k, meio:95 * k, fim:60 * k, dur:1.1, vogal:'a', v:.12 * v, tremor:21, rouco:600, ataque:.08}); if (P.grito === 'quimera') sibilo(t + .35, d, .6, .05 * v); break;
       case 'mugido': voz(t, e, {f:120 * k, meio:150 * k, fim:85 * k, dur:1, vogal:'o', v:.11 * v, tremor:17, rouco:500, ataque:.12}); break;
+      case 'hidra': voz(t,e,{f:69*k,meio:104*k,fim:45*k,dur:1.32,vogal:'a',v:.13*v,tremor:17,rouco:560,ataque:.06}); sibilo(t+.28,d,1.07,.065*v); break;
       case 'sibilo': sibilo(t, d, .7, .07 * v); break;
     }
   }
@@ -548,6 +549,7 @@ const SOM = (() => {
     combate:  {bpm:96, escala:'frigio', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 6, 8], v:.34, alt:[0, 6, 8, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}, sino:{cada:16, fase:8, v:.035}}},
     chefe:    {bpm:104, escala:'harmonica', prog:[[0, 'm'], [-4, 'M'], [1, 'M'], [-5, 'M']], barras:1, L:{taiko:{p:[0, 3, 6, 8, 11, 14], v:.42}, virada:true, aro:{p:[4, 12], v:.14}, corda:{notas:[0, 12, 0, 11, 0, 12, 0, 7], v:.065}, metais:{cada:1, v:.1}, coro:{v:.065, cada:2}, coroAlto:{v:.03, cada:4}, bordao:.08}},
     acao:     {bpm:112, escala:'frigio', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 3, 6, 8, 11], v:.34, alt:[0, 3, 6, 8, 11, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}}},
+    escadaria:     {bpm:108, escala:'dorico', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 3, 6, 8, 11], v:.34, alt:[0, 3, 6, 8, 11, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}}},
     /* um tema para cada modo da Central */
     provacao: {bpm:92, escala:'dorico', prog:[[0, 'm'], [-2, 'M'], [-4, 'M'], [-2, 'M']], barras:1, L:{taiko:{p:[0, 8], v:.36}, aro:{p:[2, 4, 6, 10, 12, 14], v:.06}, metais:{cada:2, v:.095}, corda:{notas:[0, 7, 12, 7, 0, 7, 10, 7], v:.05}, sopro:{cada:4, fase:2, v:.04}}},
     forja:    {bpm:84, escala:'frigio', raiz:-2, prog:[[0, 'm'], [0, 'm'], [1, 'M'], [-2, 'M']], barras:1, L:{bigorna:{p:[0, 6, 8], v:.045}, taiko:{p:[0, 8], v:.36, f:48}, corda:{notas:[0, 0, 0, 3, 0, 0, 5, 3], v:.06}, vapor:{cada:4}, metais:{cada:4, v:.09}, bordao:.07}},
@@ -586,13 +588,14 @@ const SOM = (() => {
   }
   /* ---- v0.21.1: TRILHAS GRAVADAS ----
      Ascensão: Juramento dos Três, composição original a 96 bpm (80 s + 5 s de transição).
+     Sala e Escadaria: Constelações de Âmbar e Jardim das Nuvens (76 e 108 bpm).
      Demais faixas instrumentais originais geradas no próprio computador (ACE-Step 1.5, licença MIT; tools/gerar-trilhas.ps1 e
      tools/laco-trilha.py), em assets/audio/trilhas/<nome>.mp3. Com a opção "Trilha gravada" ligada (padrão) tocam no
      lugar da sintetizada; a cena sem faixa própria usa a de clima mais próximo (TRILHA_DE); se o arquivo falhar, a
      sintetizada volta sozinha. Laço sem emenda: dois "decks"; ~5 s antes do fim o outro entra do começo enquanto este
      some. Volume e "abafar" sob as vinhetas passam pelo canal da música (G.mus) quando a página vem de um servidor;
      aberta como arquivo (file://) o navegador não deixa o som do elemento entrar no WebAudio, e o volume vai no elemento. */
-  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe'];
+  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe', 'escadaria'];
   const TRILHA_DE = {misterio:'oraculo', central:'oraculo', ruinas:'oraculo', fendas:'oraculo', provacao:'combate', torre:'combate', forja:'sala',
     defesa:'acao', infinito:'acao', titas:'chefe', guardioes:'chefe'};
   const gravadaLigada = () => cfg('trilhaGravada', true) !== false;
@@ -680,7 +683,7 @@ const SOM = (() => {
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';
-    if (id === 's-escadaria') return 'acao';
+    if (id === 's-escadaria') return 'escadaria';
     if (id === 's-atividades') return 'central';
     if (id === 's-gacha') return 'oraculo';
     if (id === 's-provacao') return 'provacao';

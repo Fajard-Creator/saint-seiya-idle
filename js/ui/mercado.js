@@ -71,6 +71,7 @@ function mkFicha(id){
   const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(1)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
   modal(`<div class="mk-ficha">${real ? `<div class="mk-sim-faixa">${mkFaixaSim(p)}</div>` : ''}
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
+    ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Para que serve</dt><dd>${mkParaTxt(p)}</dd><dt>Preço</dt><dd>${mkPrecoHTML(p)} · <span>${mkMoedaNome(p)}</span></dd><dt>Disponibilidade</dt><dd>${mkDispTxt(p)}</dd>
       ${real ? '<dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd>' : ''}</dl>
     ${chances}${p.passe ? mkTrilhaHTML() : ''}<p class="note">Valores provisórios, em aprovação.</p>
@@ -108,6 +109,7 @@ function mkSimular(id){
   const p = mercadoProduto(id);
   modal(`<div class="mk-ficha"><div class="mk-sim-faixa">${mkFaixaSim(p)}</div>
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
+    ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Preço</dt><dd>${fmtBRL(p.preco.brl)} (provisório)</dd><dt>Limite</dt><dd>${mkDispTxt(p).replace('Limite: ', '')}</dd>
       <dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd></dl>
     <div class="mk-f-acoes"><button class="btn gold" onclick="mkSimularOk('${id}')">Simular pagamento</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>`);
@@ -116,6 +118,7 @@ function mkSimularOk(id){
   const p = mercadoProduto(id), r = simularCompraMercado(id); if (!r.ok){ toast(r.msg); return; }
   if (r.gems){ som('diamante'); renderHud(); }
   modal(`<div class="mk-ficha"><div class="mk-sim-faixa">Recibo simulado</div><h3>Simulação concluída</h3>
+    ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Recibo</dt><dd class="notranslate">${r.recibo}</dd><dt>Produto</dt><dd>${p.n}</dd><dt>Valor</dt><dd>${fmtBRL(r.preco)}</dd>${r.gems ? `<dt>Creditado</dt><dd>${iconeItem('gems', '💎', 'preco-ic')} ${fmt(r.gems)} diamantes · saldo ${fmt(S.gems)}</dd>` : ''}</dl>
     <p class="note"><b>Nada foi cobrado${r.gems ? '; os diamantes já estão na sua conta' : ' e nada foi creditado'}.</b> Pagamento real exige servidor seguro, validação do recibo, proteção contra compra duplicada, política de reembolso e aprovação do dono do jogo.</p>
     <div class="mk-f-acoes"><button class="btn gold" onclick="closeModal()">Fechar</button></div></div>`);

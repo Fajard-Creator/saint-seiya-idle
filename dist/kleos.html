@@ -3651,6 +3651,108 @@ small{font-size:max(var(--fs-xs), .85em)}
 .a3-ajuste input{accent-color:#56dabc;vertical-align:middle}
 #a3Fps{position:absolute;z-index:4;top:max(55px,calc(env(safe-area-inset-top) + 45px));right:14px;padding:4px 8px;background:#080c14d9;color:#9efadd;font:600 12px monospace;pointer-events:none;border-radius:4px}
 .a3 .a3-b.hab span{font-size:8px;letter-spacing:0}
+/* Reinos Míticos · molduras de metal escovado e esmalte */
+.ars-filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.ars-filtros label{color:#d8c4aa;font:12px var(--sans);min-width:0}
+.ars-filtros select,.inv2-ferr select,.inv2-ferr input{min-width:0;width:100%;min-height:40px;color:#f5e7ca;background:#10121d;border:1px solid #795635;border-radius:5px;padding:6px 8px;font:13px var(--sans)}
+.ars-melhora{display:flex;gap:6px;font-size:13px;align-items:center;margin:10px auto;min-height:34px;accent-color:#55dac1}
+.ars-melhora small{margin-left:auto;color:#bdac96}
+.ars-vazio{grid-column:1/-1;text-align:center;color:#dacdb8;padding:22px}
+.ars-dif{font:12px var(--sans);color:#e7dccc}
+.ars-dif .sobe{color:#72f4c1}.ars-dif .desce{color:#f09c82}
+#b-inventario,#b-personagens{background:radial-gradient(ellipse at 90% 4%,#4c27333d,transparent 45%),linear-gradient(150deg,#171921de,#090c16ec)}
+#b-inventario .inv2-cats{gap:5px}
+#b-inventario .inv2-cats button{border-radius:5px;font:12px var(--sans);padding:7px 9px;min-height:35px}
+#b-inventario .inv2-cats button.on{background:linear-gradient(#ffe7a9,#c58c41);color:#211108}
+.inv-faixa{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#f1ddbb;letter-spacing:.15em;text-transform:uppercase;font:600 12px var(--serif);margin:10px 0 3px}
+.inv-faixa:before{content:'';transform:rotate(45deg);height:7px;width:7px;background:var(--rc);box-shadow:0 0 8px var(--rc);margin-left:3px}
+.inv-faixa:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--rc),transparent);opacity:.6}
+.inv-faixa small{color:var(--rc)}
+#b-personagens .card[hidden],.esc-u[hidden]{display:none!important}
+#b-personagens .card,#b-inventario .inv2-it,.items .item{
+  position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--rc) 72%,#261f23);
+  border-radius:7px;box-shadow:inset 0 0 0 2px #0a0b14,inset 0 0 0 3px #dec49438,0 5px 12px #03040a80;
+  background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--rc) 23%,#141521),transparent 59%),linear-gradient(#111521,#0b0d16 73%,#1f1820);
+}
+#b-inventario .inv2-it{padding:10px 5px;gap:5px}
+#b-personagens .portrait{position:relative;background:radial-gradient(circle at 50% 49%,transparent 48%,#f2d8a442 49%,transparent 50%,transparent 54%,#f2d8a429 55%,transparent 56%);isolation:isolate}
+#b-personagens .portrait:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg,#ffdf9c58 0deg .64deg,transparent .7deg 10deg);mask-image:radial-gradient(circle,#0000 49%,#000 51%,#000 54%,#0000 55%)}
+#b-personagens .card .nm{font:700 16px var(--serif);color:#ffe9c5;letter-spacing:.03em}
+#b-personagens .card .pw{color:#ffd78f;border-top:1px solid #a9874c66;padding-top:5px;margin:5px 10px}
+#b-personagens .card .inteam{z-index:3}
+#b-inventario .inv2-ic{height:54px;width:54px;max-width:100%;filter:drop-shadow(0 6px 4px #0008)}
+.inv2-ic svg{width:100%;height:100%}
+#b-inventario .inv2-q{background:#090a10dd;padding:3px 5px;border-radius:0 4px;border-left:1px solid #af925b77;border-bottom:1px solid #af925b77;z-index:2}
+#b-inventario .inv2-it:after,#b-personagens .card:after{content:'';pointer-events:none;position:absolute;inset:4px;z-index:2;opacity:.84;--filete:linear-gradient(135deg,#fff0b0,#9b663a 60%,var(--rc));background:var(--filete) 0 0/15px 2px,var(--filete) 0 0/2px 15px,var(--filete) right bottom/15px 2px,var(--filete) right bottom/2px 15px;background-repeat:no-repeat}
+#b-personagens .card:active,#b-inventario .inv2-it:active,.mk-p:active{scale:.975}
+.at-card,.mk-p,.mk-ficha,.inv2-ficha{box-shadow:inset 0 0 0 2px #090a11,inset 0 0 0 3px #ba996638,0 12px 25px #03060c80}
+.mk-p .mk-n{color:#fbe1b5}
+.mk-p .mk-arte{background:radial-gradient(ellipse,#9c633a55,transparent 68%)}
+.mk-p .mk-cont{line-height:1.35}
+.mk-p.real .mk-tag{background:#073336;color:#abfff0;border:1px solid #588e8a}
+.battle.afk .afk-panel{background:linear-gradient(135deg,#251b23f7,#0b111efa);border:1px solid #b08a51;box-shadow:0 0 23px #0008,inset 0 0 0 3px #71563455}
+.battle.afk .ap-bar i{background:linear-gradient(90deg,#227975,#6df4d8)}
+.battle.afk .unit .u-plat{opacity:.6}
+.battle.afk .field{top:18%;bottom:116px}
+.battle.afk:not(.retrato) .afk-panel{top:64px;left:50%;right:auto;transform:translateX(-50%);width:min(34%,360px);padding:7px 10px}
+.battle.afk:not(.retrato) .ap-h,.battle.afk:not(.retrato) .ap-bar{display:none}
+.battle.afk:not(.retrato) .afk-panel .btn{min-height:30px;padding:4px;margin:0}
+.battle.afk.retrato .field{top:16%;bottom:calc(292px + env(safe-area-inset-bottom))}
+.battle.afk.retrato .afk-panel{left:8px;right:8px;top:auto;width:auto;bottom:calc(141px + env(safe-area-inset-bottom));padding:8px}
+.battle.afk.retrato .unit .u-name{display:none}
+.battle.afk.retrato .unit .u-bars{width:11vw;min-width:0}
+.battle.afk.retrato .unit{--ini-base:calc(14vw * var(--pz,1))}
+.battle.afk.retrato .unit.u2d:not(.u2d-ini){width:calc(19vw * var(--pz,1))}
+@media(max-height:730px) and (orientation:portrait){
+ .battle.afk.retrato .ap-h,.battle.afk.retrato .ap-bar{display:none}
+ .battle.afk.retrato .field{bottom:calc(257px + env(safe-area-inset-bottom))}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .battle.afk:not(.retrato) .afk-panel{top:auto;bottom:6px;width:43%;min-width:250px}
+ .battle.afk:not(.retrato) #bCards{display:none}
+ .battle.afk:not(.retrato) .field{bottom:88px;top:23%}
+ .battle.afk:not(.retrato) .ap-row:nth-of-type(4){display:none}
+}
+/* Ambiente dos Titãs: o vídeo de repouso continua atrás da ação. */
+.tc-ambiente{--vento:44px;--brasa:#e8d5ac;--aura:#b58a7040}
+.tc-hiperion,.tc-encelado{--brasa:#ffb542;--aura:#fd762833;--vento:-63px}
+.tc-equidna{--brasa:#8ffe91;--aura:#38c87730}
+.tc-cronos,.tc-hecatonquiro{--brasa:#c9adff;--aura:#9b6cff30;--vento:-32px}
+.tc-kraken,.tc-tifao{--brasa:#9de7ff;--aura:#62bfff35;--vento:97px}
+.tc-atmosfera{position:absolute;inset:0;pointer-events:none;overflow:hidden;mask-image:linear-gradient(transparent,#000 23%,#000 77%,transparent 96%)}
+.tc-atmosfera:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 46% 63%,transparent 20%,var(--aura) 61%,transparent 80%);animation:tc-luz 5s ease-in-out infinite alternate}
+.tc-atmosfera i{position:absolute;bottom:14%;width:3px;height:3px;border-radius:100%;background:var(--brasa);box-shadow:0 0 6px 1px var(--brasa);animation:tc-cinza var(--d) linear infinite}
+.tc-atmosfera i:nth-child(3n){height:5px;filter:blur(1px)}
+.tc-ambiente.vivo .tc-vid.idle{transform-origin:50% 64%;animation:tc-pulso 7.4s ease-in-out infinite alternate}
+.tc-ambiente .tc-vid.golpe{transition:opacity .42s ease-in-out}
+@keyframes tc-pulso{0%{transform:scale(1.005)}100%{transform:scale(1.043) translateY(-.7%)}}
+@keyframes tc-luz{from{opacity:.24;transform:translateX(-7%)}to{opacity:.85;transform:translateX(8%)}}
+@keyframes tc-cinza{0%{opacity:0;transform:translate3d(0,0,0)}21%{opacity:.9}60%{transform:translate3d(var(--vento),calc(-.41 * var(--cs)),0)}100%{transform:translate3d(calc(.55 * var(--vento)),calc(-.73 * var(--cs)),0);opacity:0}}
+.esc-u .esc-cv{will-change:translate}
+.esc-hpb{background:#1b0b17;border:1px solid #e4ab77aa}
+.esc-u.heroi .esc-sombra{box-shadow:0 0 15px #d1a45677}
+.esc-joy,.esc-bts .esc-b{box-shadow:0 0 0 2px #100d15,0 0 0 3px #f8d89777,0 6px 14px #10091473}
+#s-escadaria .esc-b.esp{border-color:#ffd585}
+.at-item{box-shadow:inset 0 -1px #b7976844}
+.at-item.on{outline:1px solid var(--c);outline-offset:-2px}
+.at-item .at-item-nome b{letter-spacing:.02em}
+.at-item:not(.bloq) .at-item-arte{transition:scale .36s}
+@media(hover:hover){.at-item:hover .at-item-arte{scale:1.05}}
+.mk-prova{display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(90deg,transparent,#27334699,transparent);padding:12px 0;margin:10px auto}
+.mk-prova>div{display:grid;place-items:center;gap:6px;flex:1;color:#ffdb96}
+.mk-prova .av-frame{width:76px;height:76px}
+.av-frame.mold-hidra{border:3px double #fed481;box-shadow:0 0 0 2px #154347,0 0 9px #41e6ce;background:radial-gradient(#125a5f,#091b2e)}
+.av-frame.mold-hidra:after{content:'';position:absolute;inset:-5%;border-radius:50%;background:repeating-conic-gradient(#fae1a9 0deg 3deg,#318c91 4deg 8deg,transparent 10deg 51.43deg);mask-image:radial-gradient(transparent 59%,#000 60%,#000 71%,transparent 72%);animation:anel-hidra 14s linear infinite;pointer-events:none}
+@keyframes anel-hidra{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.tc-ambiente.vivo .tc-vid.idle,.tc-atmosfera:before,.tc-atmosfera i,.av-frame.mold-hidra:after{animation:none}}
+
+#a3Intervalo .a3-res-box{max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#a3Intervalo .a3-amostra{font-size:13px;line-height:1.45;color:#90f1dc;font-variant-numeric:tabular-nums}
+@media(max-height:480px){
+  #a3Intervalo .a3-res-box{padding:10px 16px}
+  #a3Intervalo .a3-res-box p,#a3Intervalo .a3-ajuste{margin:5px auto}
+  #a3Intervalo .a3-res-box h2{font-size:19px}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -3733,7 +3835,7 @@ small{font-size:max(var(--fs-xs), .85em)}
   </div>
 
   <div class="hud destaques-olimpo">
-    <button onclick="abrirAscensao3D()" style="background-image:linear-gradient(90deg,#130d17 0%,#270f1cd9 48%,transparent),url(assets/ascensao/carga-quimera.webp)"><small>Olimpo</small><b>Ascensão 3D</b></button>
+    <button onclick="abrirAscensao3D()" style="background-image:linear-gradient(90deg,#130d17 0%,#270f1cd9 48%,transparent),url(assets/ascensao/carga-quimera.webp)"><small>12 templos</small><b>Ascensão 3D</b></button>
     <button onclick="abrirAtividade('titas')" style="background-image:linear-gradient(90deg,#130d17 0%,#270f1cd9 48%,transparent),url(assets/titas/cronos-mini.webp)"><small>Desafio diário</small><b>Caçada aos Titãs</b></button>
   </div>
   <nav class="hud bottom">
@@ -6598,7 +6700,7 @@ const SOM = (() => {
     sacerdote:{arma:'cajado', el:'gelo', tom:1, grito:'sussurro'}, lamina:{arma:'adagas', el:'sombra', tom:1.1, grito:'sussurro'},
     lobo:{arma:'mordida', el:'sombra', tom:1, grito:'rosnado'}, automato:{arma:'clava', el:'metal', tom:.7, grito:'engrenagem'},
     ciclope:{arma:'clava', el:'terra', tom:.6, grito:'rugido'}, minotauro:{arma:'machado', el:'fogo', tom:.7, grito:'mugido'},
-    gorgona:{arma:'cajado', el:'natureza', tom:.9, grito:'sibilo'}, hidra:{arma:'mordida', el:'agua', tom:.8, grito:'sibilo'},
+    gorgona:{arma:'cajado', el:'natureza', tom:.9, grito:'sibilo'}, hidra:{arma:'mordida', el:'agua', tom:.92, grito:'hidra'},
     quimera:{arma:'mordida', el:'fogo', tom:.75, grito:'quimera'},   /* v0.21.2: rugido de leão com sibilo de serpente */
   };
   /* como a arma corta o ar */
@@ -6665,6 +6767,7 @@ const SOM = (() => {
       case 'engrenagem': engrenagens(t, d, 6, .04 * v); break;
       case 'rugido': case 'quimera': voz(t, e, {f:78 * k, meio:95 * k, fim:60 * k, dur:1.1, vogal:'a', v:.12 * v, tremor:21, rouco:600, ataque:.08}); if (P.grito === 'quimera') sibilo(t + .35, d, .6, .05 * v); break;
       case 'mugido': voz(t, e, {f:120 * k, meio:150 * k, fim:85 * k, dur:1, vogal:'o', v:.11 * v, tremor:17, rouco:500, ataque:.12}); break;
+      case 'hidra': voz(t,e,{f:69*k,meio:104*k,fim:45*k,dur:1.32,vogal:'a',v:.13*v,tremor:17,rouco:560,ataque:.06}); sibilo(t+.28,d,1.07,.065*v); break;
       case 'sibilo': sibilo(t, d, .7, .07 * v); break;
     }
   }
@@ -6798,6 +6901,7 @@ const SOM = (() => {
     combate:  {bpm:96, escala:'frigio', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 6, 8], v:.34, alt:[0, 6, 8, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}, sino:{cada:16, fase:8, v:.035}}},
     chefe:    {bpm:104, escala:'harmonica', prog:[[0, 'm'], [-4, 'M'], [1, 'M'], [-5, 'M']], barras:1, L:{taiko:{p:[0, 3, 6, 8, 11, 14], v:.42}, virada:true, aro:{p:[4, 12], v:.14}, corda:{notas:[0, 12, 0, 11, 0, 12, 0, 7], v:.065}, metais:{cada:1, v:.1}, coro:{v:.065, cada:2}, coroAlto:{v:.03, cada:4}, bordao:.08}},
     acao:     {bpm:112, escala:'frigio', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 3, 6, 8, 11], v:.34, alt:[0, 3, 6, 8, 11, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}}},
+    escadaria:     {bpm:108, escala:'dorico', prog:PROG_LUTA, barras:1, L:{taiko:{p:[0, 3, 6, 8, 11], v:.34, alt:[0, 3, 6, 8, 11, 14]}, virada:true, aro:{p:[4, 12], fantasma:[2, 6, 10, 14], v:.12}, corda:{notas:[0, 0, 12, 0, 0, 7, 0, 12], v:.06}, metais:{cada:2, v:.085}, coro:{v:.06, cada:8}}},
     /* um tema para cada modo da Central */
     provacao: {bpm:92, escala:'dorico', prog:[[0, 'm'], [-2, 'M'], [-4, 'M'], [-2, 'M']], barras:1, L:{taiko:{p:[0, 8], v:.36}, aro:{p:[2, 4, 6, 10, 12, 14], v:.06}, metais:{cada:2, v:.095}, corda:{notas:[0, 7, 12, 7, 0, 7, 10, 7], v:.05}, sopro:{cada:4, fase:2, v:.04}}},
     forja:    {bpm:84, escala:'frigio', raiz:-2, prog:[[0, 'm'], [0, 'm'], [1, 'M'], [-2, 'M']], barras:1, L:{bigorna:{p:[0, 6, 8], v:.045}, taiko:{p:[0, 8], v:.36, f:48}, corda:{notas:[0, 0, 0, 3, 0, 0, 5, 3], v:.06}, vapor:{cada:4}, metais:{cada:4, v:.09}, bordao:.07}},
@@ -6836,13 +6940,14 @@ const SOM = (() => {
   }
   /* ---- v0.21.1: TRILHAS GRAVADAS ----
      Ascensão: Juramento dos Três, composição original a 96 bpm (80 s + 5 s de transição).
+     Sala e Escadaria: Constelações de Âmbar e Jardim das Nuvens (76 e 108 bpm).
      Demais faixas instrumentais originais geradas no próprio computador (ACE-Step 1.5, licença MIT; tools/gerar-trilhas.ps1 e
      tools/laco-trilha.py), em assets/audio/trilhas/<nome>.mp3. Com a opção "Trilha gravada" ligada (padrão) tocam no
      lugar da sintetizada; a cena sem faixa própria usa a de clima mais próximo (TRILHA_DE); se o arquivo falhar, a
      sintetizada volta sozinha. Laço sem emenda: dois "decks"; ~5 s antes do fim o outro entra do começo enquanto este
      some. Volume e "abafar" sob as vinhetas passam pelo canal da música (G.mus) quando a página vem de um servidor;
      aberta como arquivo (file://) o navegador não deixa o som do elemento entrar no WebAudio, e o volume vai no elemento. */
-  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe'];
+  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe', 'escadaria'];
   const TRILHA_DE = {misterio:'oraculo', central:'oraculo', ruinas:'oraculo', fendas:'oraculo', provacao:'combate', torre:'combate', forja:'sala',
     defesa:'acao', infinito:'acao', titas:'chefe', guardioes:'chefe'};
   const gravadaLigada = () => cfg('trilhaGravada', true) !== false;
@@ -6930,7 +7035,7 @@ const SOM = (() => {
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';
-    if (id === 's-escadaria') return 'acao';
+    if (id === 's-escadaria') return 'escadaria';
     if (id === 's-atividades') return 'central';
     if (id === 's-gacha') return 'oraculo';
     if (id === 's-provacao') return 'provacao';
@@ -9165,6 +9270,17 @@ const SP2D = (() => {
       const px = x - a.piv[0], py = y - a.piv[1], c = Math.cos(ang), s = Math.sin(ang);
       dx += px * c - py * s - px; dy += px * s + py * c - py;
     }
+    // A bacia acompanha o pé de apoio. Os ombros giram em oposição, a mão conduz o golpe.
+    if(I.movimento){
+      const quadril=sm(.18,.48,h)*(1-sm(.49,.7,h));
+      const peito=sm(.35,.68,h)*(1-sm(.76,.98,h));
+      const braco=peito*sm(.07,.26,Math.abs(x)/H);
+      dx+=H*(I.passoCorpo*(.018*quadril-.024*peito-.045*braco)+I.torque*(.034*peito+.07*braco));
+      dy+=H*(I.pesoCorpo*sm(.02,.39,h)-I.torque*braco*.027);
+      if(I.fera==='harpia')dy+=H*.061*sm(.16,.52,Math.abs(x)/H)*peito*Math.sin(t*8.4-3*Math.abs(x)/H);
+      if(I.fera==='gorgona')dx+=H*.034*Math.sin(t*3.4+6*h)*(1-kb)*sm(0,.17,h);
+      if(I.fera==='lobo')dy-=H*.04*sm(.06,.24,x/H)*I.torque;
+    }
     out[0] = dx; out[1] = dy;
   }
   const tmp = [0, 0], tmpA = [0, 0], quad = new Float32Array([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1]);
@@ -9292,8 +9408,15 @@ const SP2D = (() => {
       I.ergue += (((I.pose === 'habilidade' || I.pedido === 'habilidade') ? I.mov.golpe.ergue || 0 : I.pedido === 'impacto' ? (I.mov.golpe.ergue || 0) * .45 : 0) - I.ergue) * (1 - Math.exp(-dt * 6));
       I.asas += ((I.pose === 'habilidade' ? 1 : 0) - I.asas) * (1 - Math.exp(-dt * 4));
       I.vento += ((I.pose === 'avanco' || I.pedido === 'avanco' ? 1 : I.pose === 'impacto' || I.pose === 'preparo' ? .8 : 0) - I.vento) * (1 - Math.exp(-dt * 5));
-      I.corre += ((I.pedido === 'avanco' && I.pose === 'idle' ? 1 : 0) - I.corre) * (1 - Math.exp(-dt * 10));
+      I.corre += ((I.pedido === 'avanco' ? (I.pose==='idle'?1:.58) : 0) - I.corre) * (1 - Math.exp(-dt * 10));
       I.estoque *= Math.exp(-dt * 6 * rec);
+      I.movimento=!S.settings.fxReduz&&!I.morto;
+      if(I.movimento){
+        const passo=t*I.mov.passo[0]+I.seed;
+        I.passoCorpo=Math.sin(passo)*I.corre;
+        I.torque+=((I.pedido==='preparo'?-.77:I.pedido==='impacto'?1:0)-I.torque)*(1-Math.exp(-dt*19));
+        I.pesoCorpo=.023*Math.cos(passo*2)*I.corre+.023*Math.max(0,-I.torque)+.027*I.recuo;
+      }
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
       const r = Math.min(2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
       if (!cw || !ch) continue;
@@ -9321,7 +9444,7 @@ const SP2D = (() => {
       const def = SPRITES_2D[chave]; if (!def) return null;
       def.id = chave; sprite2dCaixa(def);
       iniciarGL(); estiloRosto();
-      const I = {cv, ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
+      const I = {cv, torque:0, fera:chave.replace('inimigo-',''), ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
         seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
         pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, qv:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0, luz:o.luz || null};
       Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */
@@ -9540,6 +9663,12 @@ const pzRetrato = y => (.8 + .26 * y / 100).toFixed(3);
 const RETRATO_X = {1:[50], 2:[31, 69], 3:[16, 50, 84]};
 function posTela(u, retrato){
   if (u.cpos) return u.cpos;   /* v0.25: arena colossal dos titãs (js/batalha/tita.js) */
+  // AFK: as fileiras avançam lateralmente. Intercalar profundidades evita sobrepor barras.
+  if(u.flancoAFK){
+    const x={tras:10,meio:24,frente:38}[u.row], n=u.pn||1;
+    const y=({1:[61],2:[40,81],3:[29,59,89]}[n]||[60])[u.pk||0]+({tras:-3,meio:8,frente:1}[u.row]||0);
+    return {x:u.side==='hero'?x:100-x,y,pz:retrato?.79+y*.00175:1};
+  }
   if (!retrato) return {x:u.side === 'hero' ? u.px : 100 - u.px, y:u.py};
   const n = u.pn || 1, k = Math.min(u.pk || 0, n - 1), x = RETRATO_X[n][k] + (n === 2 ? RETRATO_ZIG[u.row] || 0 : 0);
   return {x:u.side === 'enemy' ? 100 - x : x, y:RETRATO_Y[u.side][u.row] + (n === 3 && k === 1 ? 2 : 0)};
@@ -10054,6 +10183,7 @@ function unitHTML(u){
     <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
 }
 function placeUnit(b, u){
+  u.flancoAFK=b.mode==='afk';
   if (b.colosso && !u.cpos && typeof colossoLayout === 'function') colossoLayout(b);   /* crias que surgem no meio da Caçada */
   const p = posTela(u, telaRetrato());
   const d = document.createElement('div');
@@ -10186,7 +10316,16 @@ function fxTremor(b, v){
     a1 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`}], 60);
     await a1.finished; u.bd.style.opacity = 1; fxBurst(b, {x:a.x + dx, y:a.y + dy}, ELEM[u.elem].c, 70);
   } else {
-    a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
+    if(b.mode==='afk' && !S.settings.fxReduz){
+      if(sp)sp.acao('avanco');
+      const h=Math.min(38,Math.hypot(dx,dy)*.15);
+      a1=anim(b,u.bd,[
+        {transform:'translate(0,0)'},
+        {transform:`translate(${-dir*6}px,3px) rotate(${-dir*4}deg)`,offset:.16},
+        {transform:`translate(${dx*.5}px,${dy*.5-h}px) rotate(${dir*7}deg)`,offset:.58},
+        {transform:`translate(${dx}px,${dy}px)`}
+      ],big?300:240,'cubic-bezier(.4,0,.18,1)');
+    }else a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
     if (sp) [.3, .55, .8].forEach(f => setTimeout(() => fxRastro(b, u), (big ? 300 : 240) * f / b.speed));   /* v0.11.1: rastro no avanço (como no Hades/Poseidon) */
     await a1.finished;
   }
@@ -10198,7 +10337,9 @@ function fxTremor(b, v){
   t.fxPonto = null;
   await sleep(b, big ? 320 : 200);
   if (sp) sp.acao('idle');
-  const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'translate(0,0)'}], 230, 'ease-out');
+  const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`},
+    ...(b.mode==='afk'&&!S.settings.fxReduz?[{transform:`translate(${dx*.55}px,${dy*.55-12}px)`, offset:.48}]:[]),
+    {transform:'translate(0,0)'}], 230, 'ease-out');
   await a2.finished; a1.cancel(); a2.cancel();
   u.dom.style.zIndex = zOf(u);
 }
@@ -10574,7 +10715,10 @@ const colossoDe = b => b && b.colosso && TITA_CENAS[b.colosso.cena] ? b.colosso 
 const colossoArq = (c, x) => `assets/titas/${c}${x}`;
 /* openBattle: monta a cena antes do campo (as posições dependem do tamanho da pintura) */
 function colossoSoltar(){
-  const velho = $('bColosso'); if (velho){ velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
+  const velho = $('bColosso'); if (velho){ if(velho.retomar){
+    document.removeEventListener('visibilitychange',velho.retomar);
+    $('s-batalha').removeEventListener('pointerdown',velho.retomar);
+  } velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
 }
 function colossoPreparar(b){
   colossoSoltar();
@@ -10591,8 +10735,26 @@ function colossoPreparar(b){
   el.querySelectorAll('video').forEach(v => { v.addEventListener('error', () => v.remove()); });
   const idle = el.querySelector('.tc-vid.idle');
   const golpe = el.querySelector('.tc-vid.golpe');
-  if (golpe) golpe.addEventListener('ended', () => { try { golpe.currentTime = 0; } catch (e){} });   /* volta ao início escondido: pronto para o próximo golpe */
+  if(golpe)golpe.addEventListener('ended',()=>{el.classList.remove('golpe');if(el.retomar)el.retomar();});   /* volta ao início escondido: pronto para o próximo golpe */
   /* o laço começou: o golpe é "aquecido" (toca e pausa no 1º quadro, invisível) para não demorar a começar na hora do ataque */
+  if(idle){
+    el.classList.add('tc-ambiente');
+    const ambiente=document.createElement('div');
+    ambiente.className='tc-atmosfera';
+    ambiente.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%100}%;--d:${3+i%6*.65}s;animation-delay:-${i*.81}s"></i>`).join('');
+    el.querySelector('.tc-quadro').appendChild(ambiente);
+    // Alguns navegadores suspendem o vídeo ao voltar de outra aba ou em economia de energia.
+    const voltar=()=>{
+      if(!idle.isConnected||document.hidden||b.cancel||idle.error)return;
+      if(idle.paused)idle.play().catch(()=>el.classList.remove('vivo'));
+    };
+    idle.muted=true; if(golpe)golpe.muted=true;
+    el.retomar=voltar;document.addEventListener('visibilitychange',voltar);
+    el.addEventListener('pointerdown',voltar);
+    scr.addEventListener('pointerdown',voltar);
+    idle.addEventListener('error',()=>el.classList.remove('vivo'));
+    idle.addEventListener('playing',()=>el.classList.add('vivo'));
+  }
   if (idle){ idle.addEventListener('playing', () => { el.classList.add('vivo'); if (golpe){ const g = golpe.play(); if (g && g.then) g.then(() => { golpe.pause(); try { golpe.currentTime = 0; } catch (e){} }, () => {}); } }, {once:true});
     const p = idle.play(); if (p && p.catch) p.catch(() => {}); }
   colossoLayout(b);
@@ -10993,6 +11155,7 @@ function closeDetail(){
 <script>/* js/ui/personagens.js */
 /* ---------------- PERSONAGENS / COLEÇÃO ---------------- */
 let pTab = 'meus';
+let filtroClasse='',filtroElemento='';
 function render_personagens(){
   const B = $('b-personagens');
   const owned = Object.keys(S.owned).sort((a,b) => charPower(b) - charPower(a));
@@ -11010,7 +11173,17 @@ function render_personagens(){
       <div class="meta">${CLASSES[c.cls]}${isLendaria(c) ? ' · <b style="color:var(--gold-2)">Categoria Lendária</b>' : ''}</div>
       ${!has && fr ? `<div class="meta">Fragmentos: ${fr}/30</div>` : ''}</div>`; }).join('')}</div>`;
   }
-  B.innerHTML = tabs + html;
+  const filtro=(label,lista,atual,k)=>`<select aria-label="${label}" onchange="${k}=this.value;render_personagens()"><option value="">${label}</option>${lista.map(([id,n])=>`<option value="${id}" ${atual===id?'selected':''}>${n}</option>`).join('')}</select>`;
+  B.innerHTML=tabs+`<div class="ars-filtros">${filtro('Todas as classes',Object.entries(CLASSES),filtroClasse,'filtroClasse')}${filtro('Todos os elementos',Object.entries(ELEM).map(([id,o])=>[id,o.n||id]),filtroElemento,'filtroElemento')}</div>`+html;
+  const cards=B.querySelectorAll('.grid > .card'),lista=pTab==='meus'?owned.map(id=>C(id)):ROSTER;
+  let qtd=0;
+  cards.forEach((el,i)=>{
+    const c=lista[i];if(!c)return;
+    el.hidden=!!((filtroClasse&&c.cls!==filtroClasse)||(filtroElemento&&c.el!==filtroElemento));
+    if(!el.hidden)qtd++;
+  });
+  if(!qtd)B.insertAdjacentHTML('beforeend','<p class="ars-vazio">Nenhum herói com essa combinação.</p>');
+
 }
 </script>
 <script>/* js/ui/detalhe-equipamentos.js */
@@ -11400,7 +11573,7 @@ let invTab = 'todos', invOrdem = 'raridade', invBusca = '';
    Ids e quantidades antigos são os mesmos (S.inv.*): nada foi convertido.
    Raridade de itens e materiais é só apresentação (ordenar e emoldurar); não muda regra nenhuma.
    ========================================================= */
-const INV_CATS = [['todos', 'Todos'], ['baus', 'Baús'], ['frag', 'Fragmentos'], ['cartas', 'Cartas'], ['kits', 'Kits de eventos'], ['cons', 'Consumíveis'], ['mat', 'Materiais de evolução']];
+const INV_CATS = [['todos', 'Todos'], ['arsenal','Equipamentos'], ['baus', 'Baús'], ['frag', 'Fragmentos'], ['cartas', 'Cartas'], ['kits', 'Kits de eventos'], ['cons', 'Consumíveis'], ['mat', 'Materiais de evolução']];
 const INV_ORDENS = [['raridade', 'Raridade'], ['qtd', 'Quantidade'], ['fim', 'Finalidade']];
 const RAR_ORD = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'primevo'];
 /* fontes: {ativ:'id'} (Central), {tela:'mercado'|'oraculo'|'loja'|'personagens'|'historia'}, {evento:'id'}, {t:'texto'} */
@@ -11486,24 +11659,28 @@ function tileItem(x){
 }
 function render_inventario(){
   const B = $('b-inventario');
-  const cats = `<div class="inv2-cats" role="tablist">${INV_CATS.map(([k, n]) => `<button role="tab" class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';invBusca='';render_inventario()">${n}</button>`).join('')}</div>`;
+  const cats = `<div class="inv2-cats" role="tablist">${INV_CATS.map(([k, n]) => `<button role="tab" aria-selected="${invTab===k}" class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';invBusca='';render_inventario()">${n}</button>`).join('')}</div>`;
   const ferr = ['todos', 'mat', 'cons', 'baus'].includes(invTab) ? `<div class="inv2-ferr"><input type="search" id="invBusca" placeholder="Buscar item" value="${invBusca.replace(/"/g, '')}" oninput="invBusca=this.value;render_inventario_lista()" aria-label="Buscar item">
     <label>Ordenar <select onchange="invOrdem=this.value;render_inventario_lista()">${INV_ORDENS.map(([k, n]) => `<option value="${k}" ${invOrdem === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>` : '';
   let corpo;
-  if (invTab === 'cartas') corpo = htmlInvCartas();
+  if(invTab==='arsenal') corpo=invArsenal();
+  else if (invTab === 'cartas') corpo = htmlInvCartas();
   else if (invTab === 'frag') corpo = `<div class="inv2-grade">${listaInventario('frag').map(tileItem).join('')}</div>` + htmlInvFragmentos(true);
   else corpo = `<div class="inv2-grade" id="invLista"></div>`;
   /* v0.23.1: com 2+ baús, um atalho para abrir todos de uma vez (resumo único) */
   const nb = ['todos', 'baus'].includes(invTab) ? totalBaus() : 0;
   const todosBaus = nb > 1 ? `<div class="bau-todos"><span>🧰 Você tem <b>${fmt(nb)} baús</b></span><button class="btn gold" onclick="abrirBauUI('*', true)">Abrir todos os baús</button></div>` : '';
-  B.innerHTML = cats + ferr + todosBaus + corpo + `<div class="note">Peças de equipamento obtidas e ainda não equipadas ficam no <b>armazenamento de equipamentos</b>, na tela de cada personagem.</div>
-   <button class="btn" onclick="detailReturn='inventario';openDetail(S.team.find(Boolean))">Ir ao armazenamento (${S.storage.filter(i => !equippedBy(i.id)).length} peças)</button>`;
+  B.innerHTML = cats + ferr + todosBaus + corpo;
   if ($('invLista')) render_inventario_lista();
 }
 function render_inventario_lista(){
   const el = $('invLista'); if (!el) return;
   const L = listaInventario(invTab);
-  el.innerHTML = L.map(tileItem).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
+  const titulo=(x,i)=>{
+    if(i && L[i-1].r===x.r)return '';
+    return `<h4 class="inv-faixa" style="--rc:${RAR[x.r].hex}">${RAR[x.r].n} <small>${L.filter(v=>v.r===x.r).length}</small></h4>`;
+  };
+  el.innerHTML = L.map((x,i)=>(invOrdem==='raridade'&&!invBusca?titulo(x,i):'')+tileItem(x)).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
 }
 /* chances de raridade de CADA uma das 3 peças do Baú de equipamentos (o Mercado mostra as mesmas) */
 const PESOS_BAU_EQ = [25, 30, 25, 13, 6, 1];
@@ -11555,6 +11732,30 @@ function abrirBauUI(k, todos){
   if ($('b-inventario') && $('b-inventario').innerHTML) render_inventario();
 }
 function openChest(k){ abrirBauUI(k); }
+
+/* Arsenal: a comparação não altera a equipe nem equipa nada sem confirmação. */
+let arsenalHeroi='',arsenalSlot='',arsenalMelhora=false;
+function invArsenal(){
+  const ids=ordemHerois().filter(id=>S.owned[id]);
+  if(!ids.includes(arsenalHeroi))arsenalHeroi=S.team.find(id=>ids.includes(id))||ids[0];
+  if(!arsenalHeroi)return '<p>Obtenha um herói para comparar equipamentos.</p>';
+  const heroi=S.owned[arsenalHeroi], livres=S.storage.filter(it=>!equippedBy(it.id));
+  const lista=livres.filter(it=>!arsenalSlot||it.slot===arsenalSlot).map(it=>{
+    const atual=itemById(heroi.eq[it.slot]),p=itemPower(it);
+    return {it,p,delta:p-(atual?itemPower(atual):0)};
+  }).filter(v=>!arsenalMelhora||v.delta>0).sort((a,b)=>b.delta-a.delta||b.p-a.p);
+  const menu=(nome,opts,valor,acao)=>`<label>${nome}<select onchange="${acao}=this.value;render_inventario()">${opts.map(([id,n])=>`<option value="${id}" ${id===valor?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  return `<div class="ars-filtros">${menu('Comparar com',ids.map(id=>[id,C(id).n]),arsenalHeroi,'arsenalHeroi')}
+    ${menu('Tipo',[['','Todos'],...SLOTS.map(s=>[s.id,s.n])],arsenalSlot,'arsenalSlot')}</div>
+    <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} peças livres</small></label>
+    <div class="inv2-grade">${lista.map(({it,p,delta})=>`<button class="inv2-it" style="--rc:${RAR[it.r].hex}" onclick="invExaminar('${it.id}')">
+    <span class="inv2-ic">${itemSVG(it.slot,it.r)}</span><b>${it.name}</b><small>${RAR[it.r].n}</small>
+    <span class="ars-dif">Poder ${fmt(p)} <strong class="${delta>0?'sobe':'desce'}">${delta>0?'+':''}${delta}</strong></span></button>`).join('')||'<p class="ars-vazio">Nenhuma peça livre com esse filtro.</p>'}</div>`;
+}
+function invExaminar(id){
+  if(!itemById(id)||equippedBy(id)||!S.owned[arsenalHeroi])return;
+  detailReturn='inventario';detAba='equip';openDetail(arsenalHeroi);selectItem(id);
+}
 </script>
 <script>/* js/ui/gacha.js */
 /* ---------------- ORÁCULO v0.9: banners, garantias, benefícios diários, lojas de pontos e histórico ---------------- */
@@ -12691,6 +12892,7 @@ function mkFicha(id){
   const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(1)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
   modal(`<div class="mk-ficha">${real ? `<div class="mk-sim-faixa">${mkFaixaSim(p)}</div>` : ''}
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
+    ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Para que serve</dt><dd>${mkParaTxt(p)}</dd><dt>Preço</dt><dd>${mkPrecoHTML(p)} · <span>${mkMoedaNome(p)}</span></dd><dt>Disponibilidade</dt><dd>${mkDispTxt(p)}</dd>
       ${real ? '<dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd>' : ''}</dl>
     ${chances}${p.passe ? mkTrilhaHTML() : ''}<p class="note">Valores provisórios, em aprovação.</p>
@@ -12728,6 +12930,7 @@ function mkSimular(id){
   const p = mercadoProduto(id);
   modal(`<div class="mk-ficha"><div class="mk-sim-faixa">${mkFaixaSim(p)}</div>
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
+    ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Preço</dt><dd>${fmtBRL(p.preco.brl)} (provisório)</dd><dt>Limite</dt><dd>${mkDispTxt(p).replace('Limite: ', '')}</dd>
       <dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd></dl>
     <div class="mk-f-acoes"><button class="btn gold" onclick="mkSimularOk('${id}')">Simular pagamento</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>`);
@@ -12736,6 +12939,7 @@ function mkSimularOk(id){
   const p = mercadoProduto(id), r = simularCompraMercado(id); if (!r.ok){ toast(r.msg); return; }
   if (r.gems){ som('diamante'); renderHud(); }
   modal(`<div class="mk-ficha"><div class="mk-sim-faixa">Recibo simulado</div><h3>Simulação concluída</h3>
+    ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Recibo</dt><dd class="notranslate">${r.recibo}</dd><dt>Produto</dt><dd>${p.n}</dd><dt>Valor</dt><dd>${fmtBRL(r.preco)}</dd>${r.gems ? `<dt>Creditado</dt><dd>${iconeItem('gems', '💎', 'preco-ic')} ${fmt(r.gems)} diamantes · saldo ${fmt(S.gems)}</dd>` : ''}</dl>
     <p class="note"><b>Nada foi cobrado${r.gems ? '; os diamantes já estão na sua conta' : ' e nada foi creditado'}.</b> Pagamento real exige servidor seguro, validação do recibo, proteção contra compra duplicada, política de reembolso e aprovação do dono do jogo.</p>
     <div class="mk-f-acoes"><button class="btn gold" onclick="closeModal()">Fechar</button></div></div>`);
@@ -12752,6 +12956,8 @@ function mkSimularOk(id){
    ========================================================= */
 const _qtdPersonagens = s => Object.keys(s.owned || {}).length;
 const CONQUISTAS = [
+  {id:'lerna',n:'As sete bocas',d:'Vença a Hidra no quarto templo da Ascensão.',cond:s=>s.a3d?.max>=4,rw:{moldura:'hidra'}},
+  {id:'reinos',n:'Todos os reinos',d:'Conquiste as 36 estrelas da Ascensão.',cond:s=>Array.from({length:12},(_,i)=>s.a3d?.estrelas?.[i+1]===3).every(Boolean),rw:{titulo:'reinos'}},
   {id:'chamado', n:'Primeiro chamado', d:'Comece sua jornada na Ágora.', cond:() => true, rw:{moldura:'bronze', titulo:'aspirante'}},
   {id:'cap1', n:'Capítulo I', d:'Conclua o Capítulo 1 da História.', cond:s => s.chapter > 1, rw:{moldura:'prata', titulo:'desbravador'}},
   {id:'cap2', n:'Capítulo II', d:'Conclua o Capítulo 2 da História.', cond:s => s.chapter > 2, rw:{moldura:'ouro'}},
@@ -12770,6 +12976,7 @@ const CONQUISTAS = [
 function _hist(s, id){ return (s.atividades && s.atividades.modos && s.atividades.modos[id] && s.atividades.modos[id].hist) || {}; }
 /* tipo: estatica | animada | particulas (suporte preparado para as três) */
 const MOLDURAS = {
+  hidra:{n:'Escamas de Lerna',tipo:'animada'},
   bronze:{n:'Bronze da Ágora', tipo:'estatica'}, prata:{n:'Prata do Desbravador', tipo:'estatica'}, ouro:{n:'Ouro Antigo', tipo:'estatica'},
   epica:{n:'Brilho Épico', tipo:'animada'}, eclipse:{n:'Eclipse', tipo:'animada'}, brasas:{n:'Brasas do Colecionador', tipo:'particulas'}, arco1:{n:'Coroa do Primeiro Arco', tipo:'particulas'},
   muralha:{n:'Muralha de Bronze', tipo:'estatica'}, guardia:{n:'Vigília dos Guardiões', tipo:'animada'}, infinita:{n:'Espiral Infinita', tipo:'particulas'},
@@ -12777,7 +12984,7 @@ const MOLDURAS = {
   ...Object.fromEntries(Object.entries(typeof MOLDURAS_LOJA === 'object' ? MOLDURAS_LOJA : {}).map(([k, m]) => [k, {n:m.n, tipo:'pintada', img:m.img, ri:m.ri, loja:true}])),
 };
 const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse',
-  abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
+  reinos:'Soberano dos Reinos', abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
 
 /* conquistas obtidas ficam registradas no save: continuam valendo mesmo que o progresso
    seja alterado depois (ex.: ferramentas de teste do cenário) */
@@ -14693,7 +14900,7 @@ function escCriar(templo, equipe, modo){
     cv.style.left = u.bx0 + 'px'; cv.style.top = u.by0 + 'px';
     const hpb = u.el.querySelector('.esc-hpb'); if (hpb){ hpb.style.top = (-u.alt * 1.04 - (u.voa ? 110 : 0)) + 'px'; u.hpEl = hpb.firstElementChild; }
     u.sombra = u.el.querySelector('.esc-sombra'); u.sombra.style.width = Math.max(90, u.alt * .42) + 'px';
-    u.pose = 'idle';
+    u.pose = 'idle';u.cv=cv;
     return u;
   }
   const pose = (u, p) => { if (u.pose !== p){ u.pose = p; u.sp.acao(p); } };
@@ -15176,6 +15383,7 @@ function escCriar(templo, equipe, modo){
     if (!ESCJ || J.acabou) return;
     const d = e.type === 'keydown', c = e.code;
     if (['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(c)){ tecla[c] = d; e.preventDefault(); }
+    if(c==='KeyJ')tecla.KeyJ=d;
     if (!d || e.repeat) return;
     const m = {KeyJ:'atk', KeyK:'hab', KeyU:'esp', Space:'esq', ShiftLeft:'esq', ShiftRight:'esq'}[c];
     if (m){ apertos[m] = true; e.preventDefault(); }
@@ -15184,7 +15392,15 @@ function escCriar(templo, equipe, modo){
     if (/^Digit[1-3]$/.test(c)) trocar(+c.slice(5) - 1);
   };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
-  scr.querySelectorAll('.esc-b').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); apertos[b.dataset.b] = true; b.classList.add('ap'); setTimeout(() => b.classList.remove('ap'), 120); }));
+  scr.querySelectorAll('.esc-b').forEach(b=>{
+    b.addEventListener('pointerdown',e=>{
+      e.preventDefault();if(J.pausado||J.acabou)return;
+      apertos[b.dataset.b]=true;b.classList.add('ap');
+      if(b.dataset.b==='atk'){toque.ataque=e.pointerId;b.setPointerCapture(e.pointerId);}
+    });
+    const soltar=e=>{if(e.pointerId===toque.ataque)toque.ataque=null;b.classList.remove('ap');};
+    for(const k of ['pointerup','pointercancel','lostpointercapture','pointerleave'])b.addEventListener(k,soltar);
+  });
   const joy = $('escJoy'), jb = joy.firstElementChild;
   let joyId = null;
   const joyMove = e => { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -15196,7 +15412,7 @@ function escCriar(templo, equipe, modo){
   const soltarControles = () => {
     for (const k of Object.keys(tecla)) delete tecla[k];
     for (const k of Object.keys(apertos)) delete apertos[k];
-    joyFim({pointerId:joyId});
+    toque.ataque=null;scr.querySelectorAll('.esc-b.ap').forEach(b=>b.classList.remove('ap'));joyFim({pointerId:joyId});
   };
   addEventListener('blur', soltarControles);
   joy.addEventListener('pointerup', joyFim); joy.addEventListener('pointercancel', joyFim); joy.addEventListener('lostpointercapture', joyFim);
@@ -15284,12 +15500,13 @@ function escCriar(templo, equipe, modo){
       if (u.t > .8){ const j = herois.findIndex(X => X.vivo); if (j >= 0) entrarHeroi(j, u.x, u.z, true); else fimDeJogo(false); }
       return;
     }
-    const ent = {mx:0, mz:0, atk:apertos.atk, hab:apertos.hab, esp:apertos.esp, esq:apertos.esq, dir:0, olhar:0, troca:-1};
+    const ent = {mx:0, mz:0, atk:apertos.atk||tecla.KeyJ||toque.ataque!=null, hab:apertos.hab, esp:apertos.esp, esq:apertos.esq, dir:0, olhar:0, troca:-1};
     ent.mx = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) || toque.mx;
     ent.mz = (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - (tecla.KeyW || tecla.ArrowUp ? 1 : 0) || toque.mz;
     const manual = ent.mx || ent.mz || ent.atk || ent.hab || ent.esp || ent.esq;
     if (J.auto && !manual) decidirAuto(H, ent);
     if (ent.troca >= 0){ const a0 = ativo; trocar(ent.troca); if (ativo !== a0){ apertos.atk = apertos.hab = apertos.esp = apertos.esq = false; return; } }   /* v0.16: quem saiu de campo não termina o golpe (antes quebrava em golpear) */
+    if(manual && ent.esq && u.estado==='golpe' && u.bateu && u.cdEsq<=0){u.fila=false;u.estado='livre';}
     if (u.estado === 'dano'){ u.vx *= Math.pow(.02, dt); if (u.t > .3){ u.estado = 'livre'; } }
     else if (u.estado === 'esq'){
       u.vx *= Math.pow(.004, dt);
@@ -15315,7 +15532,8 @@ function escCriar(templo, equipe, modo){
       else if (ent.atk){ if (ent.olhar) u.face = ent.olhar; const a = alvoMaisPerto(u, k.alcance + 120, false); if (a && !ent.olhar) u.face = a.x >= u.x ? 1 : -1; u.combo = u.comboT > 0 ? (u.combo + 1) % 3 : 0; iniciarGolpe(u); }
       else {
         const vel = 290 * (u.petrif > 0 ? .4 : 1);   /* v0.15: olhar da Górgona deixa lento */
-        u.vx = ent.mx * vel; u.vz = ent.mz * .95;
+        const a=1-Math.exp(-dt*(ent.mx||ent.mz?24:33));
+        u.vx+=(ent.mx*vel-u.vx)*a;u.vz+=(ent.mz*.95-u.vz)*a;
         if (ent.mx) u.face = Math.sign(ent.mx); else if (ent.olhar) u.face = ent.olhar;
         u.sp.virar(u.face < 0);
         pose(u, ent.mx || ent.mz ? 'avanco' : 'idle');
@@ -15348,7 +15566,7 @@ function escCriar(templo, equipe, modo){
       if (e.estado === 'morto'){ e.alpha = Math.max(0, 1 - e.t / .6); continue; }
       if (e.chefe) posturaTempo(e, dt);
       e.vx *= Math.pow(.02, dt); e.x += e.vx * dt;
-      if (e.voa) e.voo = 110 + Math.sin(J.tempo * 3 + e.x) * 14 - (e.estado === 'ataque' ? 90 * Math.max(0, 1 - e.t / .3) : 0);
+      if (e.voa) e.voo = 110 + Math.sin(J.tempo * 3 + (e.faseVoo ??= e.x*.017)) * 14 - (e.estado === 'ataque' ? 90 * Math.max(0, 1 - e.t / .3) : 0);
       if (e.stun > 0){ e.stun -= dt; pose(e, 'idle'); continue; }
       if (!h || !H.vivo) { pose(e, 'idle'); continue; }
       const b = e.base, dx = h.x - e.x, dz = h.z - e.z;
@@ -15548,7 +15766,8 @@ function escCriar(templo, equipe, modo){
       let alvo = h.x - vw * (modo ? J.folga : .36);
       if (J.arena) alvo = Math.max(J.arena[0] - 40, Math.min(J.arena[1] + 60 - vw, alvo));
       if (modo) alvo = Math.min(fimX + 120 - vw, alvo);
-      J.cam += (Math.max(0, alvo) - J.cam) * Math.min(1, real * 6);
+      const olhar=h.estado==='livre'?Math.max(-54,Math.min(54,h.vx*.16)):0;
+      J.cam += (Math.max(0, alvo+(J.arena||modo?0:olhar)) - J.cam) * (1-Math.exp(-real*6.8));
     }
     J.tremor *= Math.pow(.02, real);
     const tx = (Math.random() - .5) * J.tremor, ty = (Math.random() - .5) * J.tremor;
@@ -15566,7 +15785,16 @@ function escCriar(templo, equipe, modo){
     /* unidades */
     const todos = inimigos.concat(h ? [h] : []);
     for (const u of todos){
-      const y = yDe(u.z), es = escDe(u.z) * (u.heroi ? 1 : 1);
+      const y = yDe(u.z), es = escDe(u.z);
+      const fora=u.x<J.cam-u.alt*1.6||u.x>J.cam+vw+u.alt*1.6;
+      if(u.el.hidden!==fora)u.el.hidden=fora;
+      if(fora)continue;
+      if(!S.settings.fxReduz){
+        const carga=u.estado==='preparo'?Math.min(1,u.t/(u.base?.prep||.55)):0;
+        const estocada=u.estado==='ataque'||u.estado==='golpe'?Math.sin(Math.PI*Math.min(1,u.t/.34)):0;
+        u.impulso=(u.impulso||0)+(estocada-.45*carga-(u.impulso||0))*(1-Math.exp(-dt*27));
+        u.cv.style.translate=`${u.face*u.impulso*u.alt*.09}px ${-estocada*u.alt*.027}px`;
+      }
       u.el.style.transform = `translate(${u.x}px,${y - (u.voa ? u.voo : 0) - (u.pulo || 0)}px) scale(${es})`;
       if (!u.voa && u.sombra) u.sombra.style.transform = u.pulo ? `translate(-50%,${u.pulo}px) scale(${1 - u.pulo / 300})` : '';
       u.el.style.zIndex = 100 + Math.round(u.z * 300);
@@ -15988,8 +16216,8 @@ UI_ATIV.conquista = {
    (personagem-piloto). Para expandir: adicionar a entrada, o construtor
    procedural (opcional) e o arquivo .glb; o resto do sistema é reutilizado.
    ========================================================= */
-const GLTF_LOADER_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
-const GLTF_EXPORTER_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
+const GLTF_LOADER_URL = 'js/vendor/GLTFLoader.js';
+const GLTF_EXPORTER_URL = 'js/vendor/GLTFExporter.js';
 
 /* estados da máquina de animação (iguais para modelo procedural e .glb) */
 const ANIM_ESTADOS = ['idle', 'walk', 'run', 'attack', 'skill', 'dodge', 'hit', 'death', 'revive', 'victory'];
@@ -17638,7 +17866,7 @@ function criarPoseidon(T){
   for(let j=1;j<=3;j++) junta('cabelo'+j,j===1?'cabeca':'cabelo'+(j-1),0,2.13-.16*(j-1),-.11*j);
   junta('saia1','raiz',0,1.12,.164); junta('saia2','saia1',0,.84,.2);
   junta('arma','maoD',-.52,1.064,.152);
-  const aco=0x86b2c5,mar=0x0b415a,perola=0xe8f5ef,ouro=0xe7b16a,pele=0xca865f,azul=0x132d41,agua=0x20ecef;
+  const aco=0x6290a5,mar=0x0b415a,perola=0xbdd5d6,ouro=0xe7b16a,pele=0xbc7856,azul=0x132d41,agua=0x28bac9;
   const paleta=new Map();
   function v(x,y,z,c,b,s=1){
     if(!paleta.has(c)) paleta.set(c,new T.Color(c).convertSRGBToLinear());
@@ -17729,20 +17957,44 @@ function criarPoseidon(T){
   const h='cabeca';
   ovo(h,azul,0,2.063,-.036,.165,.185,.161,20);
   perfil(h,pele,[[1.884,0,.052,.064,.062],[1.934,0,.057,.102,.103],[2.035,0,.036,.131,.126],[2.14,0,.025,.135,.128],[2.197,0,.018,.064,.079]],18);
-  ovo(h,pele,0,2.005,.153,.022,.043,.03);
+  perfil(h,pele,[[1.981,0,.16,.013,.017,.61],[1.995,0,.174,.023,.025,.94],[2.016,0,.162,.016,.024,1.13],[2.059,0,.15,.011,.014]]);
+  ovo(h,0x6e3731,0,1.951,.166,.04,.006,.013);
+  // Barba em camadas, mechas prateadas e maçãs do rosto mais angulosas.
+  for(let j=-7;j<=7;j++){
+    const f=j/7,x=.084*f,z=.162-.046*f*f;
+    perfil(h,j%3?0x103149:0x365468,[[1.799+.087*Math.abs(f)+.011*Math.sin(j*4),x*.75,z+.035,.001],
+      [1.899,x,z+.012,.014,.013],[1.94+.053*f*f,x,z,.016,.015]],6);
+  }
   ovo(h,azul,0,1.921,.1,.097,.072,.069);
   for(const d of [-1,1]){
-    ovo(h,azul,d*.055,2.039,.152,.053,.013,.01);
-    ovo(h,agua,d*.056,2.023,.151,.027,.007,.01);
+    ovo(h,pele,d*.071,1.993,.132,.046,.022,.019);
+    ovo(h,pele,d*.129,2.008,.011,.021,.047,.026);
+    perfil(h,azul,[[2.029,.036*d,.163,.021,.008],[2.041,.059*d,.156,.041,.013],[2.053,.101*d,.132,.01,.004]],8);
+    ovo(h,0x061928,.054*d,2.021,.154,.028,.011,.01);
+    ovo(h,ouro,.134*d,1.966,.026,.009,.022,.009);
+    for(let i=0;i<4;i++){
+      const x=(.109+i*.012)*d,z=.114-.043*i;
+      perfil(h,i%2?azul:0x21516c,[[1.826+i*.029,x*1.48,z-.116,.001],[1.962,x*1.2,z,.024],[2.075,x,z,.021],[2.123,x*.67,z,.009]],7);
+    }
+    ovo(h,agua,d*.056,2.02,.16,.018,.005,.007);
     ovo(h,azul,d*.09,1.958,.103,.026,.066,.03);
     ovo(h,azul,d*.037,1.959,.151,.044,.012,.021);
   }
+  aro(h,ouro,0,2.115,0,.17,.178,.008);
   aro(h,aco,0,2.137,0,.167,.178,.021);
   for(let i=0;i<13;i++){
     const a=i*tau/13,x=Math.sin(a),z=Math.cos(a);
     perfil(h,aco,[[2.112,.15*x,.16*z,.026],[2.164,.161*x,.174*z,.039,.039,1.4,perola],[2.223+.056*Math.cos(a*5),.19*x,.201*z,.001]],6);
   }
   ovo(h,agua,0,2.144,.184,.027,.049,.02);
+  for(const d of [-1,1]){
+    for(let i=0;i<4;i++){
+      const x=(.345+i*.036)*d;
+      perfil('peito',i%2?aco:ouro,[[1.668,x,.043,.044,.089],[1.754,x,.026,.061,.125],[1.836+.046*i,x+d*.052,-.047,.011,.026],[1.87+.048*i,x+d*.064,-.083,.001]],9);
+    }
+    ovo('peito',ouro,.235*d,1.727,-.15,.066,.066,.051);
+    ovo('peito',agua,.235*d,1.727,-.186,.043,.043,.029);
+  }
   // Mechas: pesos interpolados na cadeia da nuca, com pontas livres.
   for(let i=-10;i<=10;i++){
     const f=i/10;
@@ -17752,7 +18004,7 @@ function criarPoseidon(T){
       const x=f*(.134+t*.099)+.024*Math.sin(t*8+i*.27),z=-.11-.35*t+.141*f*f+.036*Math.cos(i*2.6+t*6);
       const y=2.153-t*(.634-.18*Math.abs(f)+.068*Math.sin(i*13));
       for(let k=0;k<7;k++){
-        const a=tau*k/7, ix=v(x+r*Math.sin(a),y,z+r*Math.cos(a),k===3?0x128494:0x0a314d,b,.66+t);
+        const a=tau*k/7, ix=v(x+r*Math.sin(a),y,z+r*Math.cos(a),k===3?(i%3?0x0f5f75:0x578991):0x071b30,b,.66+t);
         if(j){const next=k===6?ix-6:ix+1;unir(ix,next,ix-7,next-7);}
       }
     }
@@ -17818,7 +18070,7 @@ function criarPoseidon(T){
   }
   g.setAttribute('uv',new T.BufferAttribute(uv,2));
   const map=new T.CanvasTexture(tecido);map.encoding=T.sRGBEncoding;
-  const mat=new T.MeshPhongMaterial({map,vertexColors:true,skinning:true,side:T.DoubleSide,shininess:42,specular:0x182631});
+  const mat=new T.MeshPhongMaterial({map,vertexColors:true,skinning:true,side:T.DoubleSide,shininess:42,specular:0x101924});
   const mesh=new T.SkinnedMesh(g,mat);
   mesh.add(rig.ossos[0]);mesh.bind(rig.esq);mesh.castShadow=true;mesh.frustumCulled=false;
   mesh.userData={rig,heroi:'poseidon',arma:{osso:'arma',lamina:[0,1.5,0]}};
@@ -18173,10 +18425,11 @@ const a3dNome = H => H.k === 'hades' ? 'Hades' : (C(H.k) || {}).n || H.k;
 function abrirAscensao3D(){
   const E = a3dEstado(), H = a3dStatsHades(), prox = Math.min(12, E.max + 1);
   const n = Math.min(prox, A3 && A3.nivelSel || prox);
+  const guardiao=a3Guardiao(n);
   modal(`<div class="a3-menu"><section class="a3-rota">
-    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(assets/ascensao/carga-quimera.webp)"><small class="kicker">Ascensão 3D · Olimpo</small>
+    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
-      <p>Vença o Minotauro e a Quimera.</p></div>
+      <p>${guardiao.nome} · ${guardiao.dica}</p></div>
     <h4>Escolha o templo</h4>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
     <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(A3D_META)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*n) + ' 💎' : 'Templo concluído'}</span></div>
@@ -18229,7 +18482,7 @@ async function iniciarAscensao3D(nivel, grupo){
 }
 function a3dCarregarImagens(){
   const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo', 'escadaria/tita', 'escadaria/panorama', 'escadaria/rocha',
-    ...Object.values(A3D.mobs).map(m => m.img), A3D.subchefe.img, A3D.chefe.img].filter((k, i, a) => a.indexOf(k) === i);
+    ...Object.values(A3D.mobs).map(m => m.img), A3D.subchefe.img, A3D.chefe.img, 'inimigos2d/hidra'].filter((k, i, a) => a.indexOf(k) === i);
   const extras = [...Object.values(A3D.mobs).map(m => m.img + '-ataque'), A3D.subchefe.img + '-ataque', A3D.chefe.img + '-ataque'];
   const um = k => new Promise(ok => { if (!ASSETS_IMG[k]){ ok([k, null]); return; } const i = new Image(); i.onload = () => ok([k, i]); i.onerror = () => ok([k, null]); i.src = ASSETS_IMG[k]; });
   return Promise.all([...ks, ...extras].map(um)).then(l => Object.fromEntries(l));
@@ -18238,14 +18491,15 @@ function a3dCarregarImagens(){
 /* ---------- cenário ---------- */
 function a3dMontar(J, imgs){
   const T = THREE, ov = J.ov, cv = ov.querySelector('canvas');
-  const r = J.r = new T.WebGLRenderer({canvas:cv, antialias:true});
+  const movel=J.movel=typeof DESEMPENHO==='object'&&DESEMPENHO.movel;
+  const r = J.r = new T.WebGLRenderer({canvas:cv, antialias:!movel||devicePixelRatio<1.5});
   r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .8;
-  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
   const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x2a2232, 16, 58);
   cena.add(new T.HemisphereLight(0x8fa2d8, 0x2a1a1c, .42));
   const contra = new T.DirectionalLight(0x86b8d0, .78); contra.position.set(-8, 6, 30); cena.add(contra);
-  const sol = J.sol = new T.DirectionalLight(0xffb878, 1.75); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -.0006;
+  const sol = J.sol = new T.DirectionalLight(0xffb878, 1.75); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006;
   Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
   /* céu e nuvens antigos: só se o entorno (cenario3d.js, v0.13) não estiver carregado */
@@ -18257,11 +18511,11 @@ function a3dMontar(J, imgs){
   const seg = J.seg = []; let z = 0, y = 0;
   const escada = (n, alto = .28, fundo = .62) => { seg.push({t:'escada', z0:z, z1:z + n * fundo, y0:y, y1:y + n * alto, meia:2.7, n, alto, fundo}); z += n * fundo; y += n * alto; };
   const arena = (tam, onda, nome) => { seg.push({t:'arena', z0:z, z1:z + tam, y, meia:tam / 2, onda, nome}); z += tam; };
-  escada(10); arena(14, {mobs:['esqueleto', 'lobo', 'satiro', 'harpia']}, 'Patamar das Sombras');
-  escada(12); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'sacerdote', 'harpia']}, 'Patamar de Bronze');
+  escada(10 + (J.nivel-1)%3*2); arena(14, {mobs:['esqueleto', 'lobo', 'satiro', 'harpia']}, 'Patamar das Sombras');
+  escada(12 + (J.nivel-1)%4*3); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'sacerdote', 'harpia']}, 'Patamar de Bronze');
   escada(10); arena(16, {sub:true, mobs:['esqueleto', 'hoplita']}, 'Portão do Guardião');
-  escada(10); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
-  escada(14); arena(22, {chefe:true}, 'Templo da Quimera');
+  escada(10 + (J.nivel-1)%3*4); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
+  escada(14); arena(22, {chefe:true}, a3Guardiao(J.nivel).lugar);
   J.arenas = seg.filter(s => s.t === 'arena');
   a3dPatrulhas(J.nivel, J.arenas.filter(s => s.onda.mobs));
   J.fimZ = z;
@@ -18332,21 +18586,23 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
   a3Selo(J,T);
-  a3Horizonte(J,T);
+  a3Horizonte(J,T); a3Caminho(J,T);
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
   /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador; não desce abaixo de 0,75 pixel por ponto
      da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
   const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
-  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:120, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(J.leve ? 1 : prBase, J.dyn ? J.dyn.pr : prBase) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
+  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:movel && (!S.settings.fps || S.settings.fps==='auto') ? 60 : 120, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
+  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const orcamento=movel?Math.sqrt(1050000/Math.max(1,w*hh)):prBase;
+    const dpr=Math.min(orcamento,J.leve?1:prBase,J.dyn?J.dyn.pr:prBase)*(J.q||1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
   a3dControles(J);
   J.alternarAuto = () => { J.auto = !J.auto; S.settings.a3Auto = J.auto; save(); $('a3Auto').classList.toggle('on', J.auto); };
   $('a3Auto').classList.toggle('on', J.auto);
-  if (typeof SOM === 'object'){ SOM.prepararVozes(ids); }
+  if (typeof SOM === 'object'){ SOM.prepararVozes(ids);
+    SOM.efeitos.prepararChaves(SOM.efeitos.chaves('monstro:'+a3Guardiao(J.nivel).tipo)); }
   if (typeof a3dHudLider === 'function') a3dHudLider(J);
   a3dHud(J);
 }
@@ -18387,7 +18643,8 @@ function a3dPausar(J){
     <p>${J.dom.nome} · ${J.dom.efeito}</p>
     <p>Vida do grupo · ${Math.floor(m.vida * 100)}%<br>Metas · mais de 50% de vida e menos de ${a3dTempo(A3D_META)}</p>
     <p class="note">Segure Atacar para combinar golpes. Esquive após o impacto ou ataque durante a esquiva para contra-atacar.</p>
-    <p class="note">WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático</p>
+    <p class="note">${J.movel?'Toque no retrato de um aliado para liderar com ele.':'WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático'}</p>
+    ${a3ResumoQuadros(J)}
     <div class="a3-ajuste"><label><input type="checkbox" ${S.settings.a3Fps?'checked':''} onchange="a3Preferencia('a3Fps',this.checked)"> Exibir FPS</label>
     <label><input type="checkbox" ${S.settings.a3Leve?'checked':''} onchange="a3Preferencia('a3Leve',this.checked)"> Modo leve</label></div>
     <div class="row"><button class="btn gold" onclick="a3dPausar(A3)">Continuar</button><button class="btn" onclick="sairAscensao3D()">Abandonar subida</button></div></div>`;
@@ -18495,7 +18752,7 @@ function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 /* v0.25: tamanho real — o raio do corpo cresce com a altura (chefe de 6 m ≈ 1,9 m de raio); os pequenos ficam como antes (provisório) */
 function a3dRaioCorpo(e, base){ const A = e.b.alt; return e.chefe || e.sub ? A * .31 : base + Math.max(0, (A - 2.2) * .3); }
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
-  let b = o.chefe ? A3D.chefe : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
+  let b = o.chefe ? (tipo==='quimera' ? A3D.chefe : a3Guardiao(J.nivel)) : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
   /* v0.14: elite — maior, com aura dourada, mais vida e golpe, e só o 3º golpe/habilidades o interrompem (provisório) */
   if (o.elite) b = Object.assign({}, b, {alt:b.alt * 1.2, pesado:true, hp:b.hp * 2.6, atk:b.atk * 1.25, cd:b.cd * .85});
   const t1 = a3dTexDe(J, img), imA = J.imgs[b.img + '-ataque'], t2 = a3dTexDe(J, imA);
@@ -18615,7 +18872,7 @@ function a3dFerir(J, e, mult, o = {}){
     /* v0.24: o último da arena também marca o fim da luta — câmera lenta curta, aproximação e onda dourada no chão */
     else if (J.arenaFechada && !J.inimigos.some(x => x.vivo)){ const U = A3D_ULTIMO; J.finalLento = Math.max(J.finalLento || 0, U.lento); J.camZoom = Math.max(J.camZoom || 0, U.zoom);
       a3dOnda(J, e.x, e.z, 0xffd27a, U.onda, .7); a3dTremor(J, U.tremor); J.ultimoAbate = (J.ultimoAbate || 0) + 1; }
-    if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), 'morte');
+    if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), 'morte');
     a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
     /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários
        caem em sequência (menos de 0,8 s entre um e outro), aparece "Abate duplo / triplo" */
@@ -18733,10 +18990,11 @@ function a3dJulgamento(J, H = J.h){
 /* ---------- atualização ---------- */
 function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
+  if (J.pausado || document.hidden){ J.ult=agora; J._limUlt=null; return; }
+  if (typeof pularQuadro==='function' && pularQuadro(J,agora)) return;
   const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
-  if (J.pausado || document.hidden) return;
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
-  a3Monitor(J,bruto);
+  a3Monitor(J,bruto); a3Orcamento(J,bruto);
   a3dPasso(J, real);
   if (typeof a3dLonge === "function") a3dLonge(J);   /* v0.18.2: o que está longe (já na névoa) não é desenhado */
   J.r.render(J.cena, J.cam);
@@ -19022,7 +19280,7 @@ function a3dInimigos(J, dt){
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
           if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
           a3dAtaqueIA(J, e);
-          if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
+          if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
           if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
@@ -19167,7 +19425,8 @@ function a3dAlma(J, de){
 function a3dPreparar(J, e, fx, fz, encadeia){
   const b = e.b, H = e.alvo && !e.alvo.caido ? e.alvo : J.h; e.estado = 'prep'; e.t = 0; e.decidiu = false; e.salto = null;
   let g;
-  if (e.chefe){
+  if(e.chefe && e.tipo!=='quimera') g=a3AtaqueGuardiao(J,e,H,fx,fz);
+  else if (e.chefe){
     const op = e.fase === 1 ? ['garras', 'cone'] : e.fase === 2 ? ['garras', 'cone', 'salto', 'brasas'] : ['cone', 'salto', 'aneis', 'brasas'];
     const k = op[Math.floor(Math.random() * op.length)];
     if (k === 'garras') g = {tipo:'cone', x:e.x, z:e.z, fx, fz, r:b.alc + .8, ang:1.6, mult:1.2, prep:b.prep};
@@ -19195,32 +19454,37 @@ function a3dPreparar(J, e, fx, fz, encadeia){
 /* fases do chefe: a 70% e 35% ruge (invulnerável por instantes), muda os golpes e chama reforços */
 function a3dFases(J, e){
   const f = e.hp / e.max, alvo = f <= .35 ? 3 : f <= .7 ? 2 : 1;
-  if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; e.ruge = 1.3; a3dTremor(J, .7); a3dOnda(J, e.x, e.z, 0xff4a2a, 9, .8); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? 'quimera' : 'minotauro'), 'especial');
+  if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; e.ruge = 1.3; a3dTremor(J, .7); a3dOnda(J, e.x, e.z, 0xff4a2a, 9, .8); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? e.tipo : 'minotauro'), 'especial');
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
     if (e.chefe){ if (J.templo) J.templo.clarao = 1;   /* v0.23.1: as runas do templo dão um clarão */
       J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x4a2a36 : 0x4e2026); if (J.entorno) J.entorno.fase(alvo);
-      if (alvo === 2) ['lobo', 'lobo'].forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
+      if (alvo === 2) ({gorgona:['sacerdote','esqueleto'],ciclope:['satiro','satiro'],automato:['hoplita','hoplita'],hidra:['harpia','harpia']}[e.tipo]||['lobo','lobo']).forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
 }
 /* roteiro: subir → fechar a arena → ondas → abrir → ... → chefe */
 function a3dRoteiro(J){
-  const H = J.h;
+  const H = J.h; a3CaminhoPasso(J);
   if (!J.arenaFechada){
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
     if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .58;   /* v0.22: com a textura de runas, a força vem do desenho */
       if (typeof a3dGrupoArena === 'function') a3dGrupoArena(J, s);   /* v0.21: quem ficou para trás entra junto */
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
       a3dDica(J, 'esquiva');
-      if (o.chefe){ const c = a3dCriarInimigo(J, 'quimera', 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; a3dIntroChefe(J, c, 2.4); a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.chefe.nome;
-        a3dAviso(`<small>Templo ${J.nivel}</small>${A3D.chefe.nome}`, 2200, 'chefe'); if (typeof som === 'function') som('pesado'); a3dTremor(J, .6); }
+      if (o.chefe){ const c = a3dCriarInimigo(J, a3Guardiao(J.nivel).tipo, 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; a3dIntroChefe(J, c, 2.4); a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = c.b.nome;
+        a3dAviso(`<small>Templo ${J.nivel}</small>${c.b.nome}`, 2200, 'chefe'); if (typeof SOM === 'object') SOM.ataque('monstro:'+c.tipo,'especial'); a3dTremor(J, .6); }
       else { if (o.sub){ const c = a3dCriarInimigo(J, 'minotauro', 0, s.z1 - 3, {sub:true}); J.chefeAtual = c; J.introPend = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.subchefe.nome; a3dAviso(`<small>Subchefe</small>${A3D.subchefe.nome}`, 1800, 'chefe'); }
+        if(J.nivel>1 && !o.sub && o.mobs.length>=6) s.emboscada=o.mobs.slice(-2);
         const nEl = J.nivel >= 6 ? 2 : J.nivel >= 2 ? 1 : 0, elites = new Set();
         const vagas = o.mobs.map((_,i) => i);
         for (let i = 0; i < nEl && vagas.length; i++) elites.add(vagas.splice(Math.floor(Math.random() * vagas.length), 1)[0]);
-        o.mobs.forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4, {elite:elites.has(i)}); e.entra = .5 + i * .15; a3dDica(J, t); if (e.elite) a3dDica(J, 'elite'); });
+        (s.emboscada ? o.mobs.slice(0,-2) : o.mobs).forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4, {elite:elites.has(i)}); e.entra = .5 + i * .15; a3dDica(J, t); if (e.elite) a3dDica(J, 'elite'); });
         if (o.sub){ a3dDica(J, 'postura'); a3dIntroChefe(J, J.introPend, 1.9); J.introPend = null; }   /* depois dos mobs: a cena adia a recarga de todos */
         if (!o.sub) a3dAviso(`<small>${s.nome}</small>A arena se fechou!`, 1400); }
       if (typeof som === 'function') som('sombra');
     }
+  } else if(J.arenaFechada.emboscada && J.inimigos.filter(e=>e.vivo).length<=2){
+    const s=J.arenaFechada;
+    s.emboscada.forEach((tipo,i)=>a3dCriarInimigo(J,tipo,(i?1:-1)*(s.meia-1.6),s.z1-2.1,{elite:J.nivel>5 && !i}));
+    s.emboscada=null; a3dAviso('Reforços pelos flancos',1100,'chefe');
   } else if (!J.inimigos.some(e => e.vivo)){
     const s = J.arenaFechada; s.feita = true; J.atualizarMeta = true; J.arenaFechada = null; J.barreiraAlvo = 0; $('a3Chefe').hidden = true; J.chefeAtual = null;
     if (s.onda.chefe){ a3dFim(J, true); return; }
@@ -19376,7 +19640,7 @@ function a3dHud(J, dt = 1 / 60){
   const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
     rec.style.width = Math.max(0, C2.hp / C2.max * 100, parseFloat(rec.style.width) - 24 * dt) + '%'; }
   /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
-  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote a Quimera' : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : 'Suba a escadaria';
+  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : 'Suba a escadaria';
   if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
   /* barras de vida dos inimigos comuns (posição projetada) */
   /* v0.14: tamanho da tela guardado no redimensionamento — ler clientWidth aqui, depois de mover a barra anterior,
@@ -20064,7 +20328,9 @@ function a3Preferencia(k,v){
   if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
 }
 function a3Qualidade(J){
-  J.leve=!!S.settings.a3Leve;
+  const leve=!!S.settings.a3Leve;
+  if(J.leve!==leve || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
+  J.leve=leve;
   J.r.shadowMap.enabled=!J.leve;
   if(J.faiscasDom)J.faiscasDom.visible=!J.leve;
   J.cena.fog.far=J.leve?60:89;
@@ -20072,13 +20338,25 @@ function a3Qualidade(J){
   $('a3Fps').hidden=!S.settings.a3Fps;
 }
 function a3Monitor(J,dt){
-  if(!S.settings.a3Fps || dt<=0 || dt>1)return;
-  const m=J.med||(J.med={n:0,t:0});
+  if(!S.settings.a3Fps || !(dt>0) || dt>2)return;
+  const m=J.med||(J.med={n:0,t:0,tempos:new Float32Array(300),pos:0,total:0});
+  m.tempos[m.pos]=1000*dt;
+  m.pos=(m.pos+1)%m.tempos.length;
+  if(m.total<m.tempos.length)m.total++;
   m.n++;m.t+=dt;
   if(m.t>=.65){
     $('a3Fps').textContent=Math.round(m.n/m.t)+' FPS';
     m.t=m.n=0;
   }
+}
+// O cálculo do percentil e a cópia das amostras só ocorrem na pausa.
+function a3ResumoQuadros(J){
+  const m=J.med;
+  if(!S.settings.a3Fps || !m || m.total<30)return '';
+  const tempos=m.tempos.slice(0,m.total).sort();
+  const fps=Math.round(1000*m.total/tempos.reduce((a,b)=>a+b,0));
+  const p95=tempos[Math.ceil(m.total*.95)-1].toFixed(1).replace('.',',');
+  return `<p class="a3-amostra">${m.total} quadros · média de ${fps} FPS<br>95% em até ${p95} ms</p>`;
 }
 function a3Horizonte(J,T){
   a3Qualidade(J);
@@ -20103,6 +20381,236 @@ function a3Horizonte(J,T){
     const feixe=new T.Mesh(base,mat);
     feixe.position.set(4.2,s.y+4,s.z0+5);feixe.rotation.z=-.53;
     J.cena.add(feixe);J.raiosSol.push(feixe);
+  }
+}
+
+/* O ajuste de resolução não reduz o custo das sombras. Depois de janelas lentas
+   consecutivas, limitar a atualização do mapa, mantendo a animação na taxa da tela. */
+function a3Orcamento(J,dt){
+  if(!(dt>0&&dt<=2)||!J.dyn)return;
+  dt=Math.min(dt,.5);
+  const m=J.passoGPU||(J.passoGPU={total:0,n:0,atrasos:0,ritmo:1,quadro:0});
+  m.total+=dt;m.n++;
+  if(m.total>=.85){
+    const fps=m.n/m.total;
+    const alvo=Math.min(60,DESEMPENHO.alvoFps||60);
+    m.atrasos=Math.max(0,Math.min(5,m.atrasos+(fps<alvo*.94?1:fps>=alvo*.985?-1:0)));
+    m.n=0;m.total=0;
+    if(m.atrasos>=2)m.ritmo=m.atrasos>=4?3:2;
+    if(!m.atrasos)m.ritmo=1;
+  }
+  const sombra=J.r.shadowMap;
+  sombra.autoUpdate=m.ritmo===1;
+  if(!sombra.autoUpdate && ++m.quadro%m.ritmo===0)sombra.needsUpdate=true;
+}
+</script>
+<script>/* js/ascensao/guardioes.js */
+/* Guardiões dos doze templos. O perfil é local à partida, inclusive na revanche. */
+const A3_SENTINELAS={
+  quimera:{nome:'Quimera do Templo',lugar:'Santuário da Quimera',dica:'Saia do cone e role para fora da chuva de brasas.',cor:0xff9c66},
+  ciclope:{nome:'Ciclope das Ruínas',lugar:'Pedreira dos Gigantes',dica:'Espere a pedra subir e saia da marca. Ataque após a queda.',alt:6.35,alc:8.4,vel:2.1,prep:1.18,ia:'pedra',cor:0xffb552},
+  gorgona:{nome:'Medusa',lugar:'Jardim de Pedra',dica:'Flanqueie o olhar verde. Na curta distância, desvie da cauda.',alt:4.85,alc:7,distancia:4,vel:2.5,ia:'olhar',cor:0x5bffbd},
+  automato:{nome:'Colosso de Bronze',lugar:'Forja do Eclipse',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
+  hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e fuja da chuva.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
+};
+const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato','gorgona','ciclope','quimera','hidra','automato','gorgona','hidra'];
+function a3Guardiao(n){
+  const tipo=A3_ROTA[n-1]||'quimera', p=A3_SENTINELAS[tipo];
+  return {...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo};
+}
+function a3AtaqueGuardiao(J,e,H,fx,fz){
+  const b=e.b,t=e.tipo;
+  const i=e.sequencia||0;e.sequencia=i+1;
+  const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
+  if(t==='hidra'){
+    if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
+    const flanco=i%3===1; e.coroa=flanco?1:-1;
+    return {...base,tipo:'cone',ang:flanco?1.48:.68,r:flanco?6.5:8.5,prep:flanco?1.25:.84,corDecal:0x27e0c5};
+  }
+  if(t==='automato'){
+    if(i%2===0)return {...base,tipo:'linha',comp:10,larg:1.55,dash:21};
+    return {...base,tipo:'circulo',r:5.6+e.fase*.5,prep:1.3};
+  }
+  if(t==='ciclope' && i%3===2)return {...base,tipo:'circulo',x:H.x,z:H.z,r:3.65,salto:true,altSalto:4.5,prep:1.5};
+  if(t==='gorgona' && i%3===1)return {...base,tipo:'orbe',forte:false};
+  const g=a3dGolpeMob(J,e,fx,fz,Math.hypot(H.x-e.x,H.z-e.z));
+  if(g.cauda){g.r=4.3;g.ang=2.35;}
+  return g;
+}
+
+/* Hidra: malha única. Cada pescoço se articula da base até a mandíbula.
+   As escamas espalhadas nas costas compartilham a pele e o movimento do anel. */
+function a3CriarHidra(J,e){
+  const T=THREE,grupo=new T.Group(),ossos=[],pos=[],cor=[],ind=[],ids=[],pesos=[],cabecas=[];
+  const verde=0x031620, claro=0x0a524c,placa=0x04070e,ouro=0x824020,osso=0xffe7bd;
+  const v=new T.Vector3(),c=new T.Color(),quat=new T.Quaternion(),y=new T.Vector3(0,1,0);
+  const bola=new T.SphereGeometry(1,12,8), ovo=new T.SphereGeometry(1,8,5), ponta=new T.ConeGeometry(1,1,7);
+  function junta(pai,x,a,z){
+    const b=new T.Bone();b.position.set(x,a,z);b.userData.i=ossos.length;ossos.push(b);if(pai)pai.add(b);return b;
+  }
+  function vert(b,x,a,z,tinta,k=1,b2=b,w=0){
+    pos.push(x,a,z);c.setHex(tinta);k*=.8+.12*Math.sin(x*72+a*37+z*40)+.08*Math.cos(z*87+x*56);cor.push(c.r*k,c.g*k,c.b*k);
+    ids.push(b.userData.i,b2.userData.i,0,0);pesos.push(1-w,w,0,0);
+  }
+  function peca(b,g,tinta,x,a,z,l,h,d,q){
+    const start=pos.length/3;
+    for(let j=0;j<g.attributes.position.count;j++){
+      v.fromBufferAttribute(g.attributes.position,j); const luz=.82+.18*v.y;
+      v.set(v.x*l,v.y*h,v.z*d);if(q)v.applyQuaternion(q);
+      vert(b,x+v.x,a+v.y,z+v.z,tinta,luz);
+    }
+    for(const i of g.index.array)ind.push(i+start);
+  }
+  function espinho(b,tinta,x,a,z,dx,dy,dz,r){
+    v.set(dx,dy,dz);const h=v.length();quat.setFromUnitVectors(y,v.normalize());
+    peca(b,ponta,tinta,x+dx*.5,a+dy*.5,z+dz*.5,r,h,r,quat);
+  }
+  const raiz=junta(null,0,0,0);
+  peca(raiz,bola,verde,0,.84,-.44,1.84,.9,1.44);
+  for(let j=0;j<26;j++){
+    const a=j*.29, r=2.04-j*.021;
+    peca(raiz,ovo,j%2?verde:placa,Math.sin(a)*r,.34+j*.019,Math.cos(a)*r*.65-.54,.62,.42,.53);
+  }
+  // Couraça peitoral e garras que dão apoio ao conjunto.
+  for(const lado of [-1,1]){
+    peca(raiz,bola,verde,lado*1.34,.54,.73,.48,.46,.67);
+    for(let p=0;p<3;p++){
+      const x=lado*(1.12+p*.29),z=1.43-.12*p;
+      peca(raiz,ovo,placa,x,.31,z-.25,.19,.26,.52);
+      espinho(raiz,ouro,x,.29,z,.07*lado,-.23,.49,.162);
+    }
+    for(let j=0;j<4;j++){
+      espinho(raiz,placa,1.3*lado,.61+j*.15,.13,lado*(1.04-j*.15),.48+j*.13,-.2,.28);
+    }
+  }
+  for(let j=0;j<7;j++){
+    const y0=.32+.18*j;
+    for(let k=-7;k<=7;k++){
+      const a=k*.18+.08*(j%2), r=Math.sqrt(1-((y0-.84)/.95)**2);
+      espinho(raiz,(k+j)%3?placa:verde,1.86*r*Math.sin(a),y0+.085*Math.abs(k)/7,1.5*r*Math.cos(a)-.4,.14*Math.sin(a),-.32,.13,.195);
+    }
+  }
+  for(let i=-3;i<=3;i++){
+    const f=i/3, l=i===0?1.2:1-Math.abs(f)*.15, x=f*1.34, z=-.51+f*f*.94;
+    const cadeia=[],altura=4.3-Math.abs(f)*1.33+(Math.abs(i)===2?.31:0);
+    for(let j=0;j<=6;j++)cadeia.push(junta(j?cadeia[j-1]:raiz,j?0:x,j?altura/6:1,j?0:z));
+    const cab=cadeia[6],Y=1+altura,queixo=junta(cab,0,-.075,.12);
+    cabecas.push({i,cadeia,queixo});
+    const ini=pos.length/3;
+    for(let j=0;j<=24;j++){
+      const t=j/24,r=(.39-.18*t+.07*t**8)*l*(j%2?.94:1),b=Math.min(5,j>>2);
+      for(let k=0;k<16;k++){
+        const a=k*Math.PI/8,s=Math.cos(a),u=ini+j*16+k,w=ini+j*16+(k+1)%16;
+        vert(cadeia[b],x+r*Math.sin(a),1+t*altura-.09*Math.max(0,s)**8,z+r*s,s>.69?(j%2?0x170c09:ouro):(k+j)%3?verde:claro,(j%2?.44:1)*(s>.99?.58:1),cadeia[b+1],j/4-b);
+        if(j)ind.push(u-16,w-16,u,u,w-16,w);
+      }
+    }
+    // Os espinhos ficam depois da superfície contínua para não quebrar a indexação dos anéis.
+    for(let j=0;j<=24;j+=2){
+      const t=j/24,r=(.39-.18*t+.07*t**8)*l;
+      espinho(cadeia[Math.round(j/4)],claro,x,1+t*altura,z-r*.89,0,.22,-.26,.114*l);
+      for(const d of [-1,1])espinho(cadeia[Math.round(j/4)],j%4?placa:ouro,x+r*d*.88,1+t*altura,z,.17*d,.19,-.13,.094*l);
+    }
+    function parte(b,t,dx,dy,dz,w,h,d,g=ovo){peca(b,g,t,x+dx*l,Y+dy*l,z+dz*l,w*l,h*l,d*l);}
+    // Crânio e mandíbula em cortes transversais. Quinas e sobrancelhas
+    // projetadas mantêm o olhar legível mesmo com a câmera de frente.
+    function perfil(b,secoes){
+      const inicio=pos.length/3;
+      for(let i=0;i<secoes.length;i++){
+        const [dz,larg,cy,h,tinta]=secoes[i];
+        for(let k=0;k<10;k++){
+          const ang=k*Math.PI/5,hz=Math.cos(ang),u=inicio+i*10+k,w=inicio+i*10+(k+1)%10;
+          vert(b,x+Math.sin(ang)*larg*l,Y+(cy+h*hz)*l,z+dz*l,tinta,hz<0?.48:1);
+          if(i)ind.push(u-10,u,w-10,w-10,u,w);
+        }
+      }
+    }
+    perfil(cab,[[-.46,.06,.19,.04,placa],[-.14,.48,.17,.42,placa],[.25,.45,.15,.31,verde],[.47,.35,.075,.185,placa],[.79,.249,.035,.133,verde],[.94,.16,.047,.117,placa],[1,.025,-.045,.076,placa]]);
+    perfil(queixo,[[-.17,.15,-.11,.06,placa],[.14,.396,-.164,.15,verde],[.55,.259,-.203,.099,placa],[.88,.21,-.17,.079,ouro],[.94,.04,-.143,.042,placa]]);
+    parte(queixo,0x8c0923,0,-.101,.42,.275,.047,.44);
+    parte(cab,0x4e0213,0,-.074,.37,.272,.045,.43);
+    for(const d of [-1,1]){
+      parte(cab,0xff3702,.27*d,.169,.499,.129,.065,.092);
+      parte(cab,0xffb532,.272*d,.172,.578,.071,.034,.021);
+      parte(cab,0x010101,.275*d,.17,.596,.013,.041,.011);
+      espinho(cab,claro,x+.17*d*l,Y+.18*l,z+.59*l,.41*d*l,.271*l,-.274*l,.129*l);
+      espinho(cab,ouro,x+.16*d*l,Y+.245*l,z+.619*l,.29*d*l,.21*l,-.18*l,.047*l);
+      espinho(cab,verde,x+.32*d*l,Y+.023*l,z+.31*l,.31*d*l,-.26*l,-.39*l,.162*l);
+      for(let k=0;k<3;k++)espinho(cab,k===0?ouro:placa,x+d*.28*l,Y+(.34-.183*k)*l,z-.067*l,d*(.28+k*.09)*l,(.69-.32*k)*l,-.67*l,.164*l);
+      for(let k=0;k<5;k++)espinho(cab,osso,x+d*(.299-k*.022)*l,Y-.053*l,z+(.324+k*.128)*l,-.044*d*l,-(k===4?.433:.156)*l,-.04*l,(k===4?.074:.043)*l);
+      espinho(queixo,osso,x+d*.19*l,Y-.177*l,z+.821*l,.036*d*l,.205*l,.037*l,.054*l);
+    }
+    for(let k=0;k<4;k++)espinho(cab,k===0?ouro:claro,x,Y+(.467-.077*k)*l,z+.167*k*l,0,(.48-.086*k)*l,-.314*l,(.17-.024*k)*l);
+  }
+  const g=new T.BufferGeometry();
+  for(const [key,arr,size] of [['position',pos,3],['color',cor,3],['skinWeight',pesos,4]])g.setAttribute(key,new T.Float32BufferAttribute(arr,size));
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));g.setIndex(ind);g.computeVertexNormals();
+  const mat=new T.MeshPhongMaterial({skinning:true,vertexColors:true,specular:0x132226,shininess:37,side:T.DoubleSide});
+  const m=new T.SkinnedMesh(g,mat);m.add(raiz);m.bind(new T.Skeleton(ossos));m.frustumCulled=false;m.castShadow=true;
+  grupo.add(m);grupo.rotation.order='YXZ';J.cena.add(grupo);e.sp.visible=false;
+  return {grp:grupo,m1:m,cabecas,alt:6.25,giro:null,acao:new T.Vector3(),preparo:0,bote:0};
+}
+function a3HidraPose(J,e,M,dt,prepara,bote,recuo){
+  const t=J.tempo,ganho=1-Math.exp(-dt*16);
+  M.preparo+=(prepara-M.preparo)*ganho;M.bote+=(bote-M.bote)*ganho;
+  for(const h of M.cabecas){
+    const f=h.i/3, fase=t*1.65+h.i*1.37, carga=(e.golpe?.tipo==='chuva'||f===0||Math.sign(f)===e.coroa)?1:.22;
+    const a=M.preparo*carga,b=M.bote*carga, queda=e.vivo?0:Math.min(1,e.t*.86);
+    for(let j=0;j<=6;j++){
+      const onda=Math.sin(fase-j*.58);
+      h.cadeia[j].rotation.set(j===6?.041+.164*onda+.24*a-.34*b:
+        .048+.085*onda+.138*b-.094*a-.042*recuo+.19*queda+(j<3?-.112:.135),
+        j===6?-f*.49+Math.sin(fase)*.14:0,
+        j===6?f*.27:-f*(j<3?.344:-.19)+.104*Math.cos(fase-j*.82));
+    }
+    h.queixo.rotation.x=.34+.185*Math.sin(fase*1.4)+a*.48+b*.36+(e.ruge>0?.46:0);
+  }
+}
+
+/* Passagens entre os pátios. A bênção da esquerda cura, a da direita
+   acelera o especial. No centro, dá para passar sem recolher nenhuma. */
+function a3Caminho(J,T){
+  J.marcos=[];
+  const guardiao=a3Guardiao(J.nivel);
+  if(J.nivel>1){
+    J.cena.fog.color.lerp(new T.Color(guardiao.cor),.22);
+    J.sol.color.lerp(new T.Color(guardiao.cor),.23);
+  }
+  const modelos=[new T.OctahedronGeometry(.31),new T.TorusGeometry(.47,.025,6,32)];
+  const lados=[{x:1.5,cor:0x4bffc0},{x:-1.5,cor:0xffb63d}];
+  for(const lado of lados){
+    const material=new T.MeshBasicMaterial({color:lado.cor});
+    for(const i of [1,3]){
+      const s=J.arenas[i],z=s.z0-3.25,y=a3dChao(J,z)+1.07;
+      const grupo=new T.Group(),gema=new T.Mesh(modelos[0],material),aro=new T.Mesh(modelos[1],material);
+      gema.scale.set(.63,1.28,.7);grupo.add(gema,aro);grupo.position.set(lado.x,y,z);
+      J.cena.add(grupo);J.marcos.push({s,grupo,gema,y,z,...lado});
+    }
+  }
+}
+function a3CaminhoPasso(J){
+  if(!J.marcos)return;
+  const h=J.h;
+  for(const m of J.marcos){
+    const dz=m.z-h.z;
+    m.grupo.visible=!m.s.bencao && dz<25 && dz>-2;
+    if(!m.grupo.visible)continue;
+    m.grupo.position.y=m.y+.13*Math.sin(J.tempo*2.6);
+    m.gema.rotation.y=J.tempo*2;
+    if(!J.arenaFechada && dz<4.7 && dz>1 && !m.s.instrucao){
+      a3dAviso('<small>Escolha uma bênção</small>Verde · vida　 Dourado · energia',1350,'hab');m.s.instrucao=true;
+    }
+    if(Math.abs(dz)>.82||J.arenaFechada)continue;
+    const cura=m.x>0;
+    if(J.auto && Math.abs(h.x)<.68){
+      if(cura!==a3dHerois(J).some(a=>a.hp<a.max*.78))continue;
+    }else if(Math.abs(h.x-m.x)>1.02)continue;
+    m.s.bencao=true;
+    for(const a of a3dHerois(J)){
+      if(cura)a3dCurar(J,a,.14);
+      else a.energia=Math.min(100,a.energia+23);
+    }
+    a3dOnda(J,h.x,h.z,m.cor,3.5,.58);a3dAviso(cura?'Vida do grupo +14%':'Energia do grupo +23',850,'ok');
   }
 }
 </script>
@@ -21285,6 +21793,7 @@ const A3D_CARGA = {quimera:{arte:'assets/ascensao/carga-quimera.webp', lugar:'Sa
 /* pré-carrega a pintura no início da subida (não atrasa a partida: se não chegar a tempo, fica a figura) */
 function a3dCargaPreparar(J){
   const C = A3D_CARGA.quimera; J.cargaArte = null;
+  if(a3Guardiao(J.nivel).tipo!=='quimera')return;
   const im = new Image(); im.onload = () => { J.cargaArte = C.arte; }; im.src = C.arte;
 }
 /* a próxima arena (depois de s) é a do chefe? */
@@ -21296,12 +21805,12 @@ function a3dArenaChefeDepois(J, s){
 function a3dTravessia(J, alvo){
   if (J.travessia) return;
   J.travessia = {t:0, alvo, levou:false};
-  const C = A3D_CARGA.quimera, A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {};
+  const G=a3Guardiao(J.nivel), C=G.tipo==='quimera'?A3D_CARGA.quimera:{lugar:G.lugar,frase:G.dica}, A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {};
   const el = document.createElement('div'); el.className = 'a3-trav'; el.id = 'a3Trav';
   const arte = J.cargaArte ? `<div class="a3-trav-arte" style="background-image:url(${J.cargaArte})"></div>`
-    : `<div class="a3-trav-arte sem">${A[A3D.chefe.img] ? `<img src="${A[A3D.chefe.img]}" alt="">` : ''}</div>`;
+    : `<div class="a3-trav-arte sem">${A[G.img] ? `<img src="${A[G.img]}" alt="">` : ''}</div>`;
   el.innerHTML = `${arte}<div class="a3-trav-veu"></div>
-    <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${A3D.chefe.nome}</b><p>${C.frase}</p>
+    <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${G.nome}</b><p>${C.frase}</p>
       <div class="a3-trav-barra"><i></i></div></div>`;
   J.ov.appendChild(el); J.travEl = el;
   if (typeof som === 'function') som('sombra');   /* passagem grave e curta (a acústica do templo vem sozinha em a3dTemploPasso) */
@@ -21893,7 +22402,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector2()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
+  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -21901,7 +22410,7 @@ function materialMonstro(T, tex, caixa, bb){
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
     /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
-    sh.vertexShader = 'uniform vec2 uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform vec4 uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
@@ -21931,6 +22440,13 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.y += ponta*(0.72*sin(batida)+0.34*uAcao.x-0.41*uAcao.y);
   transformed.z -= ponta*(0.35*cos(batida)+0.73*uAcao.y);
   transformed.x -= ponta*(lado-0.5)*(0.28*cos(batida)+0.56*uAcao.y);
+  // Cauda ancorada no piso, braços levantados antes da descarga do autômato.
+  float cauda=uForma.z*(1.0-smoothstep(.34,.65,sN.y))*smoothstep(.01,.11,sN.y);
+  transformed.x+=sin(uT*3.75-sN.y*9.0)*cauda*hT*(.028+.039*uAnda);
+  transformed.z+=cos(uT*3.75-sN.y*9.0)*cauda*hT*.02;
+  float ombros=smoothstep(.36,.62,sN.y)*smoothstep(.12,.31,abs(sN.x-.5));
+  transformed.y+=ombros*hT*(uForma.w+.48*uForma.y)*(.173*uAcao.x-.139*uAcao.y);
+  transformed.z+=ombros*hT*uForma.w*(.076*uAcao.x+.085*uAcao.y);
   float pano = smoothstep(0.04, 0.14, sN.y) * (1.0 - smoothstep(0.22, 0.55, sN.y)) * uPano * (1.0 + 1.2 * uAnda);
   transformed.x += sin(uT * 3.1 + sN.y * 9.0 + sN.x * 4.0) * 0.018 * hT * pano;
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
@@ -21949,6 +22465,7 @@ function materialMonstro(T, tex, caixa, bb){
 }
 /* corpo 3D de um inimigo (parado + ataque); devolve null sem modelo — aí o cartão continua */
 function a3dCorpo3D(J, e){
+  if(e.tipo==='hidra') return a3CriarHidra(J,e);
   if (J.sem3d) return null;
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
   if (!g1 || !im1 || !e.t1) return null;
@@ -21986,8 +22503,13 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const recuo = Math.min(1,e.reage || 0);
   M.grp.rotation.set(.11*bote-.08*prepara-.13*recuo, M.giro, rot);
   M.grp.scale.set(k*sx, k*sy, k*sx);
+  if(M.cabecas){
+    const m=M.m1.material;m.color.setRGB(r,g,b);m.opacity=op;
+    if(m.transparent!==(op<.99)){m.transparent=op<.99;m.depthWrite=!m.transparent;m.needsUpdate=true;}
+    a3HidraPose(J,e,M,dt,prepara,bote,recuo); return;
+  }
   const atk = !!(e.poseAtk && M.m2);
-  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > A3D_LOD.sai : dc > A3D_LOD.entra; }
+  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?13:J.movel?16:A3D_LOD.sai) : dc > (J.leve?16:J.movel?19:A3D_LOD.entra); }
   const L = !!M.longe;
   M.m1.visible = !atk && !L; if (M.l1) M.l1.visible = !atk && L;
   if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
@@ -21998,7 +22520,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
-    u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0);
+    u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0,e.tipo==="gorgona"?1:0,e.tipo==="automato"?1:0);
     u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
     u.uResp.value = e.estado === 'morto' || M.rig ? 0 : A3D_M3.resp;
@@ -22006,6 +22528,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
 }
 function a3dCorpo3DRemover(J, e){
   if (!e.m3) return;
+  if(e.m3.cabecas){e.m3.m1.geometry.dispose();e.m3.m1.skeleton.dispose();}
   J.cena.remove(e.m3.grp); [e.m3.m1, e.m3.m2].forEach(m => { if (m) m.material.dispose(); });   /* a forma é compartilhada pelo tipo */
   e.m3 = null;
 }
@@ -22548,14 +23071,14 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}"></div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.29 · Juramento dos Três</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.30 · Reinos Míticos</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();
 }
 function aberturaTitulo(){
   ABERTURA.el.classList.add('titulo');
-  $('abCentro').innerHTML = `<div class="ab-logo"><svg class="ab-astro" aria-hidden="true" viewBox="-50 -50 100 100"><circle r="31"/><circle r="35"/>${Array.from({length:16},(_,i)=>`<path transform="rotate(${i*22.5})" d="M0 8L-3 22 0 ${i%2?30:47} 3 22Z"/>`).join('')}<circle r="5"/></svg><small>Uma lenda grega</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
+  $('abCentro').innerHTML = `<div class="ab-logo"><img class="ab-astro" src="assets/ascensao/astrolabio.webp" alt=""><small>Mitos de todos os mundos</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
     <button class="ab-toque" onclick="aberturaToque()">Toque para começar</button>${typeof seletorIdiomaHTML === 'function' ? seletorIdiomaHTML('ab-idioma') : ''}`;
 }
 function aberturaToque(){
@@ -22568,7 +23091,7 @@ function aberturaBemVindo(){
   $('abCentro').innerHTML = `<div class="ab-painel"><small class="ab-kicker">Bem-vindo de volta</small>
     ${av && typeof retratoPintadoSVG === 'function' ? `<div class="ab-av-grande">${retratoPintadoSVG(av, {head:true}) || ''}</div>` : ''}
     <h2>${escHTML(S.nick)}</h2><p class="ab-nota">Conta local · salva neste aparelho</p>
-    <button class="btn gold big ab-entrar" onclick="fecharAbertura()">Entrar no Olimpo</button>
+    <button class="btn gold big ab-entrar" onclick="fecharAbertura()">Entrar nos Reinos</button>
     <button class="btn ab-sec" onclick="aberturaNick(true)">Trocar nickname ou avatar</button></div>`;
 }
 function aberturaConta(){
@@ -22589,7 +23112,7 @@ function aberturaNick(editando){
     <small class="ab-kicker ab-k2">Avatar</small>
     <div class="ab-avatares">${ABERTURA_AVATARES.filter(c => C(c)).map(c => `<button class="ab-av ${c === abAvatar ? 'on' : ''}" data-c="${c}" onclick="abAvatar='${c}';document.querySelectorAll('.ab-av').forEach(b => b.classList.toggle('on', b.dataset.c === abAvatar))" title="${C(c).n}">${typeof retratoPintadoSVG === 'function' && retratoPintadoSVG(c, {head:true}) || heroSVG(C(c), {head:true})}</button>`).join('')}</div>
     <p class="ab-erro" id="abErro"></p>
-    <button class="btn gold big ab-entrar" onclick="aberturaConfirmar()">${editando ? 'Salvar e entrar' : 'Entrar no Olimpo'}</button>
+    <button class="btn gold big ab-entrar" onclick="aberturaConfirmar()">${editando ? 'Salvar e entrar' : 'Entrar nos Reinos'}</button>
     <button class="btn ab-sec" onclick="${editando ? 'aberturaBemVindo()' : 'aberturaConta()'}">Voltar</button></div>`;
   setTimeout(() => { const i = $('abNick'); if (i && matchMedia('(pointer: fine)').matches) i.focus(); }, 60);
 }

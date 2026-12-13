@@ -1,5 +1,6 @@
 /* ---------------- PERSONAGENS / COLEÇÃO ---------------- */
 let pTab = 'meus';
+let filtroClasse='',filtroElemento='';
 function render_personagens(){
   const B = $('b-personagens');
   const owned = Object.keys(S.owned).sort((a,b) => charPower(b) - charPower(a));
@@ -17,5 +18,15 @@ function render_personagens(){
       <div class="meta">${CLASSES[c.cls]}${isLendaria(c) ? ' · <b style="color:var(--gold-2)">Categoria Lendária</b>' : ''}</div>
       ${!has && fr ? `<div class="meta">Fragmentos: ${fr}/30</div>` : ''}</div>`; }).join('')}</div>`;
   }
-  B.innerHTML = tabs + html;
+  const filtro=(label,lista,atual,k)=>`<select aria-label="${label}" onchange="${k}=this.value;render_personagens()"><option value="">${label}</option>${lista.map(([id,n])=>`<option value="${id}" ${atual===id?'selected':''}>${n}</option>`).join('')}</select>`;
+  B.innerHTML=tabs+`<div class="ars-filtros">${filtro('Todas as classes',Object.entries(CLASSES),filtroClasse,'filtroClasse')}${filtro('Todos os elementos',Object.entries(ELEM).map(([id,o])=>[id,o.n||id]),filtroElemento,'filtroElemento')}</div>`+html;
+  const cards=B.querySelectorAll('.grid > .card'),lista=pTab==='meus'?owned.map(id=>C(id)):ROSTER;
+  let qtd=0;
+  cards.forEach((el,i)=>{
+    const c=lista[i];if(!c)return;
+    el.hidden=!!((filtroClasse&&c.cls!==filtroClasse)||(filtroElemento&&c.el!==filtroElemento));
+    if(!el.hidden)qtd++;
+  });
+  if(!qtd)B.insertAdjacentHTML('beforeend','<p class="ars-vazio">Nenhum herói com essa combinação.</p>');
+
 }

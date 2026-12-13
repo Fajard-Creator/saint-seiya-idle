@@ -1,0 +1,102 @@
+/* Reinos Míticos · molduras de metal escovado e esmalte */
+.ars-filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.ars-filtros label{color:#d8c4aa;font:12px var(--sans);min-width:0}
+.ars-filtros select,.inv2-ferr select,.inv2-ferr input{min-width:0;width:100%;min-height:40px;color:#f5e7ca;background:#10121d;border:1px solid #795635;border-radius:5px;padding:6px 8px;font:13px var(--sans)}
+.ars-melhora{display:flex;gap:6px;font-size:13px;align-items:center;margin:10px auto;min-height:34px;accent-color:#55dac1}
+.ars-melhora small{margin-left:auto;color:#bdac96}
+.ars-vazio{grid-column:1/-1;text-align:center;color:#dacdb8;padding:22px}
+.ars-dif{font:12px var(--sans);color:#e7dccc}
+.ars-dif .sobe{color:#72f4c1}.ars-dif .desce{color:#f09c82}
+#b-inventario,#b-personagens{background:radial-gradient(ellipse at 90% 4%,#4c27333d,transparent 45%),linear-gradient(150deg,#171921de,#090c16ec)}
+#b-inventario .inv2-cats{gap:5px}
+#b-inventario .inv2-cats button{border-radius:5px;font:12px var(--sans);padding:7px 9px;min-height:35px}
+#b-inventario .inv2-cats button.on{background:linear-gradient(#ffe7a9,#c58c41);color:#211108}
+.inv-faixa{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#f1ddbb;letter-spacing:.15em;text-transform:uppercase;font:600 12px var(--serif);margin:10px 0 3px}
+.inv-faixa:before{content:'';transform:rotate(45deg);height:7px;width:7px;background:var(--rc);box-shadow:0 0 8px var(--rc);margin-left:3px}
+.inv-faixa:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--rc),transparent);opacity:.6}
+.inv-faixa small{color:var(--rc)}
+#b-personagens .card[hidden],.esc-u[hidden]{display:none!important}
+#b-personagens .card,#b-inventario .inv2-it,.items .item{
+  position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--rc) 72%,#261f23);
+  border-radius:7px;box-shadow:inset 0 0 0 2px #0a0b14,inset 0 0 0 3px #dec49438,0 5px 12px #03040a80;
+  background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--rc) 23%,#141521),transparent 59%),linear-gradient(#111521,#0b0d16 73%,#1f1820);
+}
+#b-inventario .inv2-it{padding:10px 5px;gap:5px}
+#b-personagens .portrait{position:relative;background:radial-gradient(circle at 50% 49%,transparent 48%,#f2d8a442 49%,transparent 50%,transparent 54%,#f2d8a429 55%,transparent 56%);isolation:isolate}
+#b-personagens .portrait:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg,#ffdf9c58 0deg .64deg,transparent .7deg 10deg);mask-image:radial-gradient(circle,#0000 49%,#000 51%,#000 54%,#0000 55%)}
+#b-personagens .card .nm{font:700 16px var(--serif);color:#ffe9c5;letter-spacing:.03em}
+#b-personagens .card .pw{color:#ffd78f;border-top:1px solid #a9874c66;padding-top:5px;margin:5px 10px}
+#b-personagens .card .inteam{z-index:3}
+#b-inventario .inv2-ic{height:54px;width:54px;max-width:100%;filter:drop-shadow(0 6px 4px #0008)}
+.inv2-ic svg{width:100%;height:100%}
+#b-inventario .inv2-q{background:#090a10dd;padding:3px 5px;border-radius:0 4px;border-left:1px solid #af925b77;border-bottom:1px solid #af925b77;z-index:2}
+#b-inventario .inv2-it:after,#b-personagens .card:after{content:'';pointer-events:none;position:absolute;inset:4px;z-index:2;opacity:.84;--filete:linear-gradient(135deg,#fff0b0,#9b663a 60%,var(--rc));background:var(--filete) 0 0/15px 2px,var(--filete) 0 0/2px 15px,var(--filete) right bottom/15px 2px,var(--filete) right bottom/2px 15px;background-repeat:no-repeat}
+#b-personagens .card:active,#b-inventario .inv2-it:active,.mk-p:active{scale:.975}
+.at-card,.mk-p,.mk-ficha,.inv2-ficha{box-shadow:inset 0 0 0 2px #090a11,inset 0 0 0 3px #ba996638,0 12px 25px #03060c80}
+.mk-p .mk-n{color:#fbe1b5}
+.mk-p .mk-arte{background:radial-gradient(ellipse,#9c633a55,transparent 68%)}
+.mk-p .mk-cont{line-height:1.35}
+.mk-p.real .mk-tag{background:#073336;color:#abfff0;border:1px solid #588e8a}
+.battle.afk .afk-panel{background:linear-gradient(135deg,#251b23f7,#0b111efa);border:1px solid #b08a51;box-shadow:0 0 23px #0008,inset 0 0 0 3px #71563455}
+.battle.afk .ap-bar i{background:linear-gradient(90deg,#227975,#6df4d8)}
+.battle.afk .unit .u-plat{opacity:.6}
+.battle.afk .field{top:18%;bottom:116px}
+.battle.afk:not(.retrato) .afk-panel{top:64px;left:50%;right:auto;transform:translateX(-50%);width:min(34%,360px);padding:7px 10px}
+.battle.afk:not(.retrato) .ap-h,.battle.afk:not(.retrato) .ap-bar{display:none}
+.battle.afk:not(.retrato) .afk-panel .btn{min-height:30px;padding:4px;margin:0}
+.battle.afk.retrato .field{top:16%;bottom:calc(292px + env(safe-area-inset-bottom))}
+.battle.afk.retrato .afk-panel{left:8px;right:8px;top:auto;width:auto;bottom:calc(141px + env(safe-area-inset-bottom));padding:8px}
+.battle.afk.retrato .unit .u-name{display:none}
+.battle.afk.retrato .unit .u-bars{width:11vw;min-width:0}
+.battle.afk.retrato .unit{--ini-base:calc(14vw * var(--pz,1))}
+.battle.afk.retrato .unit.u2d:not(.u2d-ini){width:calc(19vw * var(--pz,1))}
+@media(max-height:730px) and (orientation:portrait){
+ .battle.afk.retrato .ap-h,.battle.afk.retrato .ap-bar{display:none}
+ .battle.afk.retrato .field{bottom:calc(257px + env(safe-area-inset-bottom))}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .battle.afk:not(.retrato) .afk-panel{top:auto;bottom:6px;width:43%;min-width:250px}
+ .battle.afk:not(.retrato) #bCards{display:none}
+ .battle.afk:not(.retrato) .field{bottom:88px;top:23%}
+ .battle.afk:not(.retrato) .ap-row:nth-of-type(4){display:none}
+}
+/* Ambiente dos Titãs: o vídeo de repouso continua atrás da ação. */
+.tc-ambiente{--vento:44px;--brasa:#e8d5ac;--aura:#b58a7040}
+.tc-hiperion,.tc-encelado{--brasa:#ffb542;--aura:#fd762833;--vento:-63px}
+.tc-equidna{--brasa:#8ffe91;--aura:#38c87730}
+.tc-cronos,.tc-hecatonquiro{--brasa:#c9adff;--aura:#9b6cff30;--vento:-32px}
+.tc-kraken,.tc-tifao{--brasa:#9de7ff;--aura:#62bfff35;--vento:97px}
+.tc-atmosfera{position:absolute;inset:0;pointer-events:none;overflow:hidden;mask-image:linear-gradient(transparent,#000 23%,#000 77%,transparent 96%)}
+.tc-atmosfera:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 46% 63%,transparent 20%,var(--aura) 61%,transparent 80%);animation:tc-luz 5s ease-in-out infinite alternate}
+.tc-atmosfera i{position:absolute;bottom:14%;width:3px;height:3px;border-radius:100%;background:var(--brasa);box-shadow:0 0 6px 1px var(--brasa);animation:tc-cinza var(--d) linear infinite}
+.tc-atmosfera i:nth-child(3n){height:5px;filter:blur(1px)}
+.tc-ambiente.vivo .tc-vid.idle{transform-origin:50% 64%;animation:tc-pulso 7.4s ease-in-out infinite alternate}
+.tc-ambiente .tc-vid.golpe{transition:opacity .42s ease-in-out}
+@keyframes tc-pulso{0%{transform:scale(1.005)}100%{transform:scale(1.043) translateY(-.7%)}}
+@keyframes tc-luz{from{opacity:.24;transform:translateX(-7%)}to{opacity:.85;transform:translateX(8%)}}
+@keyframes tc-cinza{0%{opacity:0;transform:translate3d(0,0,0)}21%{opacity:.9}60%{transform:translate3d(var(--vento),calc(-.41 * var(--cs)),0)}100%{transform:translate3d(calc(.55 * var(--vento)),calc(-.73 * var(--cs)),0);opacity:0}}
+.esc-u .esc-cv{will-change:translate}
+.esc-hpb{background:#1b0b17;border:1px solid #e4ab77aa}
+.esc-u.heroi .esc-sombra{box-shadow:0 0 15px #d1a45677}
+.esc-joy,.esc-bts .esc-b{box-shadow:0 0 0 2px #100d15,0 0 0 3px #f8d89777,0 6px 14px #10091473}
+#s-escadaria .esc-b.esp{border-color:#ffd585}
+.at-item{box-shadow:inset 0 -1px #b7976844}
+.at-item.on{outline:1px solid var(--c);outline-offset:-2px}
+.at-item .at-item-nome b{letter-spacing:.02em}
+.at-item:not(.bloq) .at-item-arte{transition:scale .36s}
+@media(hover:hover){.at-item:hover .at-item-arte{scale:1.05}}
+.mk-prova{display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(90deg,transparent,#27334699,transparent);padding:12px 0;margin:10px auto}
+.mk-prova>div{display:grid;place-items:center;gap:6px;flex:1;color:#ffdb96}
+.mk-prova .av-frame{width:76px;height:76px}
+.av-frame.mold-hidra{border:3px double #fed481;box-shadow:0 0 0 2px #154347,0 0 9px #41e6ce;background:radial-gradient(#125a5f,#091b2e)}
+.av-frame.mold-hidra:after{content:'';position:absolute;inset:-5%;border-radius:50%;background:repeating-conic-gradient(#fae1a9 0deg 3deg,#318c91 4deg 8deg,transparent 10deg 51.43deg);mask-image:radial-gradient(transparent 59%,#000 60%,#000 71%,transparent 72%);animation:anel-hidra 14s linear infinite;pointer-events:none}
+@keyframes anel-hidra{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.tc-ambiente.vivo .tc-vid.idle,.tc-atmosfera:before,.tc-atmosfera i,.av-frame.mold-hidra:after{animation:none}}
+
+#a3Intervalo .a3-res-box{max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#a3Intervalo .a3-amostra{font-size:13px;line-height:1.45;color:#90f1dc;font-variant-numeric:tabular-nums}
+@media(max-height:480px){
+  #a3Intervalo .a3-res-box{padding:10px 16px}
+  #a3Intervalo .a3-res-box p,#a3Intervalo .a3-ajuste{margin:5px auto}
+  #a3Intervalo .a3-res-box h2{font-size:19px}
+}

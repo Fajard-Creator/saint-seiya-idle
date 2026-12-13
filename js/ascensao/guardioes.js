@@ -1,0 +1,208 @@
+/* Guardiões dos doze templos. O perfil é local à partida, inclusive na revanche. */
+const A3_SENTINELAS={
+  quimera:{nome:'Quimera do Templo',lugar:'Santuário da Quimera',dica:'Saia do cone e role para fora da chuva de brasas.',cor:0xff9c66},
+  ciclope:{nome:'Ciclope das Ruínas',lugar:'Pedreira dos Gigantes',dica:'Espere a pedra subir e saia da marca. Ataque após a queda.',alt:6.35,alc:8.4,vel:2.1,prep:1.18,ia:'pedra',cor:0xffb552},
+  gorgona:{nome:'Medusa',lugar:'Jardim de Pedra',dica:'Flanqueie o olhar verde. Na curta distância, desvie da cauda.',alt:4.85,alc:7,distancia:4,vel:2.5,ia:'olhar',cor:0x5bffbd},
+  automato:{nome:'Colosso de Bronze',lugar:'Forja do Eclipse',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
+  hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e fuja da chuva.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
+};
+const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato','gorgona','ciclope','quimera','hidra','automato','gorgona','hidra'];
+function a3Guardiao(n){
+  const tipo=A3_ROTA[n-1]||'quimera', p=A3_SENTINELAS[tipo];
+  return {...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo};
+}
+function a3AtaqueGuardiao(J,e,H,fx,fz){
+  const b=e.b,t=e.tipo;
+  const i=e.sequencia||0;e.sequencia=i+1;
+  const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
+  if(t==='hidra'){
+    if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
+    const flanco=i%3===1; e.coroa=flanco?1:-1;
+    return {...base,tipo:'cone',ang:flanco?1.48:.68,r:flanco?6.5:8.5,prep:flanco?1.25:.84,corDecal:0x27e0c5};
+  }
+  if(t==='automato'){
+    if(i%2===0)return {...base,tipo:'linha',comp:10,larg:1.55,dash:21};
+    return {...base,tipo:'circulo',r:5.6+e.fase*.5,prep:1.3};
+  }
+  if(t==='ciclope' && i%3===2)return {...base,tipo:'circulo',x:H.x,z:H.z,r:3.65,salto:true,altSalto:4.5,prep:1.5};
+  if(t==='gorgona' && i%3===1)return {...base,tipo:'orbe',forte:false};
+  const g=a3dGolpeMob(J,e,fx,fz,Math.hypot(H.x-e.x,H.z-e.z));
+  if(g.cauda){g.r=4.3;g.ang=2.35;}
+  return g;
+}
+
+/* Hidra: malha única. Cada pescoço se articula da base até a mandíbula.
+   As escamas espalhadas nas costas compartilham a pele e o movimento do anel. */
+function a3CriarHidra(J,e){
+  const T=THREE,grupo=new T.Group(),ossos=[],pos=[],cor=[],ind=[],ids=[],pesos=[],cabecas=[];
+  const verde=0x031620, claro=0x0a524c,placa=0x04070e,ouro=0x824020,osso=0xffe7bd;
+  const v=new T.Vector3(),c=new T.Color(),quat=new T.Quaternion(),y=new T.Vector3(0,1,0);
+  const bola=new T.SphereGeometry(1,12,8), ovo=new T.SphereGeometry(1,8,5), ponta=new T.ConeGeometry(1,1,7);
+  function junta(pai,x,a,z){
+    const b=new T.Bone();b.position.set(x,a,z);b.userData.i=ossos.length;ossos.push(b);if(pai)pai.add(b);return b;
+  }
+  function vert(b,x,a,z,tinta,k=1,b2=b,w=0){
+    pos.push(x,a,z);c.setHex(tinta);k*=.8+.12*Math.sin(x*72+a*37+z*40)+.08*Math.cos(z*87+x*56);cor.push(c.r*k,c.g*k,c.b*k);
+    ids.push(b.userData.i,b2.userData.i,0,0);pesos.push(1-w,w,0,0);
+  }
+  function peca(b,g,tinta,x,a,z,l,h,d,q){
+    const start=pos.length/3;
+    for(let j=0;j<g.attributes.position.count;j++){
+      v.fromBufferAttribute(g.attributes.position,j); const luz=.82+.18*v.y;
+      v.set(v.x*l,v.y*h,v.z*d);if(q)v.applyQuaternion(q);
+      vert(b,x+v.x,a+v.y,z+v.z,tinta,luz);
+    }
+    for(const i of g.index.array)ind.push(i+start);
+  }
+  function espinho(b,tinta,x,a,z,dx,dy,dz,r){
+    v.set(dx,dy,dz);const h=v.length();quat.setFromUnitVectors(y,v.normalize());
+    peca(b,ponta,tinta,x+dx*.5,a+dy*.5,z+dz*.5,r,h,r,quat);
+  }
+  const raiz=junta(null,0,0,0);
+  peca(raiz,bola,verde,0,.84,-.44,1.84,.9,1.44);
+  for(let j=0;j<26;j++){
+    const a=j*.29, r=2.04-j*.021;
+    peca(raiz,ovo,j%2?verde:placa,Math.sin(a)*r,.34+j*.019,Math.cos(a)*r*.65-.54,.62,.42,.53);
+  }
+  // Couraça peitoral e garras que dão apoio ao conjunto.
+  for(const lado of [-1,1]){
+    peca(raiz,bola,verde,lado*1.34,.54,.73,.48,.46,.67);
+    for(let p=0;p<3;p++){
+      const x=lado*(1.12+p*.29),z=1.43-.12*p;
+      peca(raiz,ovo,placa,x,.31,z-.25,.19,.26,.52);
+      espinho(raiz,ouro,x,.29,z,.07*lado,-.23,.49,.162);
+    }
+    for(let j=0;j<4;j++){
+      espinho(raiz,placa,1.3*lado,.61+j*.15,.13,lado*(1.04-j*.15),.48+j*.13,-.2,.28);
+    }
+  }
+  for(let j=0;j<7;j++){
+    const y0=.32+.18*j;
+    for(let k=-7;k<=7;k++){
+      const a=k*.18+.08*(j%2), r=Math.sqrt(1-((y0-.84)/.95)**2);
+      espinho(raiz,(k+j)%3?placa:verde,1.86*r*Math.sin(a),y0+.085*Math.abs(k)/7,1.5*r*Math.cos(a)-.4,.14*Math.sin(a),-.32,.13,.195);
+    }
+  }
+  for(let i=-3;i<=3;i++){
+    const f=i/3, l=i===0?1.2:1-Math.abs(f)*.15, x=f*1.34, z=-.51+f*f*.94;
+    const cadeia=[],altura=4.3-Math.abs(f)*1.33+(Math.abs(i)===2?.31:0);
+    for(let j=0;j<=6;j++)cadeia.push(junta(j?cadeia[j-1]:raiz,j?0:x,j?altura/6:1,j?0:z));
+    const cab=cadeia[6],Y=1+altura,queixo=junta(cab,0,-.075,.12);
+    cabecas.push({i,cadeia,queixo});
+    const ini=pos.length/3;
+    for(let j=0;j<=24;j++){
+      const t=j/24,r=(.39-.18*t+.07*t**8)*l*(j%2?.94:1),b=Math.min(5,j>>2);
+      for(let k=0;k<16;k++){
+        const a=k*Math.PI/8,s=Math.cos(a),u=ini+j*16+k,w=ini+j*16+(k+1)%16;
+        vert(cadeia[b],x+r*Math.sin(a),1+t*altura-.09*Math.max(0,s)**8,z+r*s,s>.69?(j%2?0x170c09:ouro):(k+j)%3?verde:claro,(j%2?.44:1)*(s>.99?.58:1),cadeia[b+1],j/4-b);
+        if(j)ind.push(u-16,w-16,u,u,w-16,w);
+      }
+    }
+    // Os espinhos ficam depois da superfície contínua para não quebrar a indexação dos anéis.
+    for(let j=0;j<=24;j+=2){
+      const t=j/24,r=(.39-.18*t+.07*t**8)*l;
+      espinho(cadeia[Math.round(j/4)],claro,x,1+t*altura,z-r*.89,0,.22,-.26,.114*l);
+      for(const d of [-1,1])espinho(cadeia[Math.round(j/4)],j%4?placa:ouro,x+r*d*.88,1+t*altura,z,.17*d,.19,-.13,.094*l);
+    }
+    function parte(b,t,dx,dy,dz,w,h,d,g=ovo){peca(b,g,t,x+dx*l,Y+dy*l,z+dz*l,w*l,h*l,d*l);}
+    // Crânio e mandíbula em cortes transversais. Quinas e sobrancelhas
+    // projetadas mantêm o olhar legível mesmo com a câmera de frente.
+    function perfil(b,secoes){
+      const inicio=pos.length/3;
+      for(let i=0;i<secoes.length;i++){
+        const [dz,larg,cy,h,tinta]=secoes[i];
+        for(let k=0;k<10;k++){
+          const ang=k*Math.PI/5,hz=Math.cos(ang),u=inicio+i*10+k,w=inicio+i*10+(k+1)%10;
+          vert(b,x+Math.sin(ang)*larg*l,Y+(cy+h*hz)*l,z+dz*l,tinta,hz<0?.48:1);
+          if(i)ind.push(u-10,u,w-10,w-10,u,w);
+        }
+      }
+    }
+    perfil(cab,[[-.46,.06,.19,.04,placa],[-.14,.48,.17,.42,placa],[.25,.45,.15,.31,verde],[.47,.35,.075,.185,placa],[.79,.249,.035,.133,verde],[.94,.16,.047,.117,placa],[1,.025,-.045,.076,placa]]);
+    perfil(queixo,[[-.17,.15,-.11,.06,placa],[.14,.396,-.164,.15,verde],[.55,.259,-.203,.099,placa],[.88,.21,-.17,.079,ouro],[.94,.04,-.143,.042,placa]]);
+    parte(queixo,0x8c0923,0,-.101,.42,.275,.047,.44);
+    parte(cab,0x4e0213,0,-.074,.37,.272,.045,.43);
+    for(const d of [-1,1]){
+      parte(cab,0xff3702,.27*d,.169,.499,.129,.065,.092);
+      parte(cab,0xffb532,.272*d,.172,.578,.071,.034,.021);
+      parte(cab,0x010101,.275*d,.17,.596,.013,.041,.011);
+      espinho(cab,claro,x+.17*d*l,Y+.18*l,z+.59*l,.41*d*l,.271*l,-.274*l,.129*l);
+      espinho(cab,ouro,x+.16*d*l,Y+.245*l,z+.619*l,.29*d*l,.21*l,-.18*l,.047*l);
+      espinho(cab,verde,x+.32*d*l,Y+.023*l,z+.31*l,.31*d*l,-.26*l,-.39*l,.162*l);
+      for(let k=0;k<3;k++)espinho(cab,k===0?ouro:placa,x+d*.28*l,Y+(.34-.183*k)*l,z-.067*l,d*(.28+k*.09)*l,(.69-.32*k)*l,-.67*l,.164*l);
+      for(let k=0;k<5;k++)espinho(cab,osso,x+d*(.299-k*.022)*l,Y-.053*l,z+(.324+k*.128)*l,-.044*d*l,-(k===4?.433:.156)*l,-.04*l,(k===4?.074:.043)*l);
+      espinho(queixo,osso,x+d*.19*l,Y-.177*l,z+.821*l,.036*d*l,.205*l,.037*l,.054*l);
+    }
+    for(let k=0;k<4;k++)espinho(cab,k===0?ouro:claro,x,Y+(.467-.077*k)*l,z+.167*k*l,0,(.48-.086*k)*l,-.314*l,(.17-.024*k)*l);
+  }
+  const g=new T.BufferGeometry();
+  for(const [key,arr,size] of [['position',pos,3],['color',cor,3],['skinWeight',pesos,4]])g.setAttribute(key,new T.Float32BufferAttribute(arr,size));
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));g.setIndex(ind);g.computeVertexNormals();
+  const mat=new T.MeshPhongMaterial({skinning:true,vertexColors:true,specular:0x132226,shininess:37,side:T.DoubleSide});
+  const m=new T.SkinnedMesh(g,mat);m.add(raiz);m.bind(new T.Skeleton(ossos));m.frustumCulled=false;m.castShadow=true;
+  grupo.add(m);grupo.rotation.order='YXZ';J.cena.add(grupo);e.sp.visible=false;
+  return {grp:grupo,m1:m,cabecas,alt:6.25,giro:null,acao:new T.Vector3(),preparo:0,bote:0};
+}
+function a3HidraPose(J,e,M,dt,prepara,bote,recuo){
+  const t=J.tempo,ganho=1-Math.exp(-dt*16);
+  M.preparo+=(prepara-M.preparo)*ganho;M.bote+=(bote-M.bote)*ganho;
+  for(const h of M.cabecas){
+    const f=h.i/3, fase=t*1.65+h.i*1.37, carga=(e.golpe?.tipo==='chuva'||f===0||Math.sign(f)===e.coroa)?1:.22;
+    const a=M.preparo*carga,b=M.bote*carga, queda=e.vivo?0:Math.min(1,e.t*.86);
+    for(let j=0;j<=6;j++){
+      const onda=Math.sin(fase-j*.58);
+      h.cadeia[j].rotation.set(j===6?.041+.164*onda+.24*a-.34*b:
+        .048+.085*onda+.138*b-.094*a-.042*recuo+.19*queda+(j<3?-.112:.135),
+        j===6?-f*.49+Math.sin(fase)*.14:0,
+        j===6?f*.27:-f*(j<3?.344:-.19)+.104*Math.cos(fase-j*.82));
+    }
+    h.queixo.rotation.x=.34+.185*Math.sin(fase*1.4)+a*.48+b*.36+(e.ruge>0?.46:0);
+  }
+}
+
+/* Passagens entre os pátios. A bênção da esquerda cura, a da direita
+   acelera o especial. No centro, dá para passar sem recolher nenhuma. */
+function a3Caminho(J,T){
+  J.marcos=[];
+  const guardiao=a3Guardiao(J.nivel);
+  if(J.nivel>1){
+    J.cena.fog.color.lerp(new T.Color(guardiao.cor),.22);
+    J.sol.color.lerp(new T.Color(guardiao.cor),.23);
+  }
+  const modelos=[new T.OctahedronGeometry(.31),new T.TorusGeometry(.47,.025,6,32)];
+  const lados=[{x:1.5,cor:0x4bffc0},{x:-1.5,cor:0xffb63d}];
+  for(const lado of lados){
+    const material=new T.MeshBasicMaterial({color:lado.cor});
+    for(const i of [1,3]){
+      const s=J.arenas[i],z=s.z0-3.25,y=a3dChao(J,z)+1.07;
+      const grupo=new T.Group(),gema=new T.Mesh(modelos[0],material),aro=new T.Mesh(modelos[1],material);
+      gema.scale.set(.63,1.28,.7);grupo.add(gema,aro);grupo.position.set(lado.x,y,z);
+      J.cena.add(grupo);J.marcos.push({s,grupo,gema,y,z,...lado});
+    }
+  }
+}
+function a3CaminhoPasso(J){
+  if(!J.marcos)return;
+  const h=J.h;
+  for(const m of J.marcos){
+    const dz=m.z-h.z;
+    m.grupo.visible=!m.s.bencao && dz<25 && dz>-2;
+    if(!m.grupo.visible)continue;
+    m.grupo.position.y=m.y+.13*Math.sin(J.tempo*2.6);
+    m.gema.rotation.y=J.tempo*2;
+    if(!J.arenaFechada && dz<4.7 && dz>1 && !m.s.instrucao){
+      a3dAviso('<small>Escolha uma bênção</small>Verde · vida　 Dourado · energia',1350,'hab');m.s.instrucao=true;
+    }
+    if(Math.abs(dz)>.82||J.arenaFechada)continue;
+    const cura=m.x>0;
+    if(J.auto && Math.abs(h.x)<.68){
+      if(cura!==a3dHerois(J).some(a=>a.hp<a.max*.78))continue;
+    }else if(Math.abs(h.x-m.x)>1.02)continue;
+    m.s.bencao=true;
+    for(const a of a3dHerois(J)){
+      if(cura)a3dCurar(J,a,.14);
+      else a.energia=Math.min(100,a.energia+23);
+    }
+    a3dOnda(J,h.x,h.z,m.cor,3.5,.58);a3dAviso(cura?'Vida do grupo +14%':'Energia do grupo +23',850,'ok');
+  }
+}
