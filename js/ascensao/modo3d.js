@@ -86,7 +86,7 @@ const A3D_KIT_HADES = {vel:5.2, alc:2.1,
           {dur:.55, imp:.26, mult:2.1, alc:3.4, ang:2.4, forte:true, salto:.9, rastro:[.3, .64], zune:.34}],
   hab:{imp:.16, fim:.55, gira:.4, rastro:[.06, .46], iniciar:(J, H) => a3dHabilidade(J, H), fazer:(J, H) => a3dCorrentes(J, H)},
   esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], iniciar:(J, H) => a3dEspecial(J, H), fazer:(J, H) => a3dJulgamento(J, H)}};
-const a3dKit = k => k === 'hades' || typeof A3D_KITS !== 'object' ? A3D_KIT_HADES : A3D_KITS[(HEROIS3D[k] || {}).cls] || A3D_KIT_HADES;
+const a3dKit = k => k === 'poseidon' ? A3_TRIDENTE : k === 'hades' || typeof A3D_KITS !== 'object' ? A3D_KIT_HADES : A3D_KITS[(HEROIS3D[k] || {}).cls] || A3D_KIT_HADES;
 const a3dNome = H => H.k === 'hades' ? 'Hades' : (C(H.k) || {}).n || H.k;
 
 /* ---------- tela de escolha (antes de carregar o 3D) ---------- */
@@ -124,7 +124,7 @@ async function iniciarAscensao3D(nivel, grupo){
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div>
     <div class="a3-bts"><button class="a3-b esq" data-b="esq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h8L7 5l13 7-13 7 3-4H2m0-3h12"/></svg><span>Esquiva</span><i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 13 5 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 11l3-3a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4M8 16l8-8"/></svg><span id="a3HabN">Correntes</span><i class="cd" id="a3HabCd"></i></button>
       <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span></button></div>
-    <div class="a3-passo" id="a3Passo"></div><div class="a3-res" id="a3Intervalo"></div>
+    <output hidden id="a3Fps"></output><div class="a3-passo" id="a3Passo"></div><div class="a3-res" id="a3Intervalo"></div>
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…<button class="btn" onclick="sairAscensao3D()">Cancelar</button></div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
@@ -252,6 +252,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
   a3Selo(J,T);
+  a3Horizonte(J,T);
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
@@ -259,7 +260,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
      da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
   const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
   J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:120, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(prBase, J.dyn ? J.dyn.pr : prBase) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
+  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const dpr = Math.min(J.leve ? 1 : prBase, J.dyn ? J.dyn.pr : prBase) * (J.q || 1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
   a3dControles(J);
@@ -305,7 +306,10 @@ function a3dPausar(J){
     <small class="kicker">Templo ${J.nivel} · ${a3dTempo(J.tempo)}</small><h2>Subida pausada</h2>
     <p>${J.dom.nome} · ${J.dom.efeito}</p>
     <p>Vida do grupo · ${Math.floor(m.vida * 100)}%<br>Metas · mais de 50% de vida e menos de ${a3dTempo(A3D_META)}</p>
-    <p class="note">WASD ou setas para mover · J atacar · K habilidade · U especial · Espaço esquivar · Q trocar · T automático</p>
+    <p class="note">Segure Atacar para combinar golpes. Esquive após o impacto ou ataque durante a esquiva para contra-atacar.</p>
+    <p class="note">WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático</p>
+    <div class="a3-ajuste"><label><input type="checkbox" ${S.settings.a3Fps?'checked':''} onchange="a3Preferencia('a3Fps',this.checked)"> Exibir FPS</label>
+    <label><input type="checkbox" ${S.settings.a3Leve?'checked':''} onchange="a3Preferencia('a3Leve',this.checked)"> Modo leve</label></div>
     <div class="row"><button class="btn gold" onclick="a3dPausar(A3)">Continuar</button><button class="btn" onclick="sairAscensao3D()">Abandonar subida</button></div></div>`;
   painel.querySelector('button').focus();
 }
@@ -313,13 +317,22 @@ function a3dControles(J){
   J.tecla = {}; J.toque = {mx:0, mz:0}; J.apertos = {};
   J.onKey = e => { const d = e.type === 'keydown', c = e.code;
     if (d && !e.repeat && (c === 'Escape' || c === 'KeyP')){ e.preventDefault(); a3dPausar(J); return; }
+    if (c==='KeyJ' && !d) J.tecla.KeyJ=false;
     if (J.pausado || J.acabou) return;
     if (['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(c)){ J.tecla[c] = d; e.preventDefault(); }
     if (!d || e.repeat) return;
-    const m = {KeyJ:'atk', KeyK:'hab', KeyU:'esp', Space:'esq', ShiftLeft:'esq'}[c]; if (m){ J.apertos[m] = true; e.preventDefault(); }
+    const m = {KeyJ:'atk', KeyK:'hab', KeyU:'esp', Space:'esq', ShiftLeft:'esq'}[c]; if (m){ if(c==='KeyJ') J.tecla.KeyJ=true; J.apertos[m] = true; e.preventDefault(); }
     if (c === 'KeyT') J.alternarAuto(); };
   addEventListener('keydown', J.onKey); addEventListener('keyup', J.onKey);
-  J.ov.querySelectorAll('.a3-b').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); J.apertos[b.dataset.b] = true; b.classList.add('ap'); setTimeout(() => b.classList.remove('ap'), 120); }));
+  J.ov.querySelectorAll('.a3-b').forEach(b=>{
+    b.addEventListener('pointerdown',e=>{
+      e.preventDefault(); if(J.pausado||J.acabou)return;
+      J.apertos[b.dataset.b]=true; b.classList.add('ap');
+      if(b.dataset.b==='atk'){J.dedoAtk=e.pointerId;b.setPointerCapture(e.pointerId);}
+    });
+    const fim=e=>{if(J.dedoAtk===e.pointerId)J.dedoAtk=null;b.classList.remove('ap');};
+    for(const k of ['pointerup','lostpointercapture','pointercancel','pointerleave']) b.addEventListener(k,fim);
+  });
   const joy = $('a3Joy'), jb = joy.firstElementChild; let id = null;
   /* v0.15: zona morta RADIAL (antes era por eixo, o que "grudava" o movimento nos eixos perto do centro) e magnitude
      analógica reescalada (inclinar pouco = andar devagar). J.toque guarda o eixo da TELA: x para a direita, y para baixo. */
@@ -330,7 +343,7 @@ function a3dControles(J){
   const fim = e => { if (e.pointerId !== id) return; id = null; J.toque.mx = J.toque.mz = 0; jb.style.transform = ''; };
   joy.addEventListener('pointerup', fim); joy.addEventListener('pointercancel', fim); joy.addEventListener('lostpointercapture', fim);
   /* trocar de aba/app com o dedo ou uma tecla apertada não deixa o Hades andando sozinho */
-  J.onBlur = () => { J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
+  J.onBlur = () => { J.dedoAtk=null; J.filaManual=null; J.ov.querySelectorAll('.a3-b.ap').forEach(b=>b.classList.remove('ap')); J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
   addEventListener('blur', J.onBlur);
 }
 const A3D_ZONA_MORTA = .15;
@@ -558,6 +571,7 @@ function a3dGolpe(J, H = J.h){
   const centro = new THREE.Vector3(H.x + fx * 1.2, H.y + 1.25, H.z + fz * 1.2);
   /* com o rastro 3D na lâmina, o corte pintado fica mais discreto (só o brilho do arco) */
   a3dFx(J, 'vfx/hades-corte', K.corCorte || null, centro, (forte ? 4.2 : 3.2) * (H.rastro ? .85 : 1) * (K.tamCorte || 1), H.rastro ? .2 : .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
+  if (forte && H.k === 'poseidon') a3Ressaca(J,H,3.85,.53,false);
   if (forte && H.k === 'hades'){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
     a3dPoeira(J, px, pz, 11, 1); }
@@ -583,9 +597,7 @@ function a3dPoeira(J, x, z, n, forca, o = {}){
   const y = a3dChao(J, z);
   for (let i = 0; i < n; i++){
     const a = i / n * Math.PI * 2 + Math.random() * .5, v = (2.2 + Math.random() * 1.6) * forca, ta = o.tam || 1;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:o.cor != null ? o.cor : 0x7d684e, transparent:true, opacity:.75, depthWrite:false}));
-    const tam = (1.1 + Math.random() * .7) * ta; sp.position.set(x + Math.sin(a) * .5 * ta, y + (.4 + Math.random() * .25) * ta, z + Math.cos(a) * .5 * ta); sp.scale.set(tam, tam, 1); J.cena.add(sp);
-    J.efeitos.push({o:sp, t:0, dur:(.7 + Math.random() * .3) * (o.dur || 1), cresce:2.2, base:tam, prop:1, gira:0, vel:new THREE.Vector3(Math.sin(a) * v, (.5 + Math.random() * .6) * (o.sobe || 1), Math.cos(a) * v), poeira:true, op:o.op || 1});
+    a3Sopro(J,x,y,z,a,v,ta,o);
   }
 }
 /* v0.22.1: faíscas do golpe final — brasas pequenas e muito claras que saltam do corpo, caem com gravidade e se
@@ -644,6 +656,7 @@ function a3dQuadro(J, agora){
   const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
   if (J.pausado || document.hidden) return;
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
+  a3Monitor(J,bruto);
   a3dPasso(J, real);
   if (typeof a3dLonge === "function") a3dLonge(J);   /* v0.18.2: o que está longe (já na névoa) não é desenhado */
   J.r.render(J.cena, J.cam);
@@ -684,7 +697,22 @@ function a3dEntrada(J){
   const sx = kx || ky ? kx : J.toque.mx, sy = kx || ky ? ky : -J.toque.mz;
   if (sx || sy){ const w = a3dTelaParaMundo(J, sx, sy); ent.mx = w.x; ent.mz = w.z; }
   J.apertos = {};
-  const manual = ent.mx || ent.mz || ent.atk || ent.hab || ent.esp || ent.esq;
+  // Memoriza por uma fração de segundo o comando durante a recuperação.
+  const pedida=['esq','esp','hab','atk'].find(k=>ent[k]);
+  if(pedida && H.estado!=='livre' && !(pedida==='atk' && H.estado==='esq'))
+    J.filaManual={k:pedida,ate:J.tempo+.19};
+  const fila=J.filaManual;
+  if(fila){
+    if(fila.ate<J.tempo || (pedida && H.estado==='livre')) J.filaManual=null;
+    else if(H.estado==='livre' || (H.estado==='golpe' && (
+      (fila.k==='atk' && H.t>H.kit.golpes[H.combo].dur*.4) ||
+      (fila.k==='esq' && H.bateu && H.cdEsq<=0)
+    ))){
+      ent[fila.k]=true; J.filaManual=null;
+    }
+  }
+  if(J.tecla.KeyJ || J.dedoAtk!=null) ent.atk=true;
+  const manual = J.filaManual || ent.mx || ent.mz || ent.atk || ent.hab || ent.esp || ent.esq;
   if (J.auto && !manual) a3dAuto(J, ent);
   return ent;
 }
@@ -722,12 +750,19 @@ function a3dAtor(J, H, ent, dt){
   H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
   H.petra = Math.max(0, (H.petra || 0) - dt); H.contra = Math.max(0, (H.contra || 0) - dt); H.escudoT = Math.max(0, (H.escudoT || 0) - dt);
   const K = H.kit || A3D_KIT_HADES, lider = H === J.h, vel = (K.vel || 5.2) * (H.petra > 0 ? .45 : 1) * (ent && ent.pressa || 1);
+  // Um acerto já confirmado pode ser cancelado em esquiva. Não interrompe o dano antes da batida.
+  if(lider && ent && ent.esq && H.cdEsq<=0 && H.estado==='golpe' && H.bateu){
+    H.estado='livre'; H.fila=false; J.filaManual=null;
+  }
   if (!ent){ H.vx = H.vz = 0; }
   else if (H.estado === 'golpe'){
     const G = K.golpes[H.combo], dur = G.dur, imp = G.imp;
     if (!H.bateu && H.t >= imp){ H.bateu = true; a3Fita(J,H,'golpe'); a3dGolpe(J, H); const f = G.avanco != null ? G.avanco : H.combo === 2 ? 5 : 3; H.vx += Math.sin(H.rot) * f; H.vz += Math.cos(H.rot) * f; }
     if (ent.atk && H.t > dur * .4) H.fila = true;
-    if (H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++; a3dIniciarGolpe(J, H); } else { H.estado = 'livre'; H.comboT = .4; } }
+    if (H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++;
+      const alvo=a3dMaisPerto(J,K.tiro ? K.alcance : 4.7,H);
+      if(alvo) H.rot=Math.atan2(alvo.x-H.x,alvo.z-H.z);
+      a3dIniciarGolpe(J, H); } else { H.estado = 'livre'; H.comboT = .4; } }
   } else if (H.estado === 'esq'){
     if (ent.atk) H.saida = true;   /* v0.14: corte de saída — atacar durante a esquiva emenda direto no golpe forte */
     if (H.t > .32){ H.estado = 'livre';
@@ -743,7 +778,9 @@ function a3dAtor(J, H, ent, dt){
     else if (ent.esp && H.energia >= 100) K.esp.iniciar(J, H);
     else if (ent.hab && H.cdHab <= 0) K.hab.iniciar(J, H);
     else if (ent.atk){ H.combo = H.comboT > 0 ? (H.combo + 1) % 3 : 0; const a = a3dMaisPerto(J, K.tiro ? K.alcance || 9 : 4.5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); }
-    else { const m = Math.hypot(ent.mx, ent.mz); if (m > .05){ H.vx = ent.mx / Math.max(1, m) * vel; H.vz = ent.mz / Math.max(1, m) * vel; H.rot = ent.rot != null ? ent.rot : Math.atan2(ent.mx, ent.mz); } else { H.vx *= .5; H.vz *= .5; if (ent.rot != null) H.rot = ent.rot; } }
+    else { const m = Math.hypot(ent.mx, ent.mz); if (m > .05){ const ganho=1-Math.exp(-dt*25);
+      H.vx += (ent.mx/Math.max(1,m)*vel-H.vx)*ganho;
+      H.vz += (ent.mz/Math.max(1,m)*vel-H.vz)*ganho; H.rot = ent.rot != null ? ent.rot : Math.atan2(ent.mx, ent.mz); } else { const freio=Math.exp(-dt*32); H.vx *= freio; H.vz *= freio; if (ent.rot != null) H.rot = ent.rot; } }
   }
   if (H.estado !== 'livre'){ H.vx *= Math.pow(.02, dt); H.vz *= Math.pow(.02, dt); }
   H.x += H.vx * dt; H.z += H.vz * dt;
@@ -1135,9 +1172,11 @@ function a3dLascaPasso(f, dt, k){
 }
 function a3dEfeitos(J, dt){
   a3PassoSelo(J,dt);
+  a3NuvemPasso(J,dt);
   for (let i = J.efeitos.length - 1; i >= 0; i--){
     const f = J.efeitos[i]; f.t += f.enche || f.carga ? (J.dtInim || 0) : dt; const k = f.t / f.dur;
-    if (f.centelhas){ f.o.scale.setScalar(.2+Math.sqrt(k)*1.45); f.o.material.opacity=Math.max(0,1-k); }
+    if (f.ressaca) a3QuebrarOnda(f,k);
+    else if (f.centelhas){ f.o.scale.setScalar(.2+Math.sqrt(k)*1.45); f.o.material.opacity=Math.max(0,1-k); }
     else if (f.elos) a3MoverElos(f,k);
     else if (f.fita) a3MoverFita(f,k,dt);
     else if (f.lasca) a3dLascaPasso(f, dt, k);
@@ -1185,11 +1224,14 @@ function a3dCamera(J, dt){
   /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
      mesmo ponto da tela (pés a ~78% da altura), mas o horizonte, o panorama e o titã aparecem no alto — antes a tela era só chão */
   /* Aproxima ao correr e abre o campo quando a arena fecha. */
-  const enfoque = J.arenaFechada || J.chefeAtual ? 0 : 1;
+  const enfoque = J.arenaFechada || J.chefeAtual || H.estado==='esp' ? 0 : 1;
   J.trilho = (J.trilho ?? enfoque) + (enfoque - (J.trilho ?? enfoque)) * (1 - Math.exp(-dt*3));
   const especial = !J.sutil && H.estado === 'esp' ? Math.sin(Math.PI * Math.min(1,H.t/H.kit.esp.fim)) : 0;
-  const zoom = !J.sutil && J.camZoom ? 1 - .2 * Math.min(1, J.camZoom) : 1, dist = ((ret ? 11.5 : 11.2) - J.trilho*(ret ? 1.2 : 2.4) - especial*1.5) * zoom,
-    alt = ((ret ? 4.2 : 2.4) - J.trilho*.45 + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
+  // Suaviza a aproximação e limita a distância mínima quando a última baixa abre o portão.
+  const impulso=J.sutil ? 0 : Math.min(1,J.camZoom||0);
+  J.lente=(J.lente||0)+(impulso-(J.lente||0))*(1-Math.exp(-dt*11));
+  const zoom=1-.135*J.lente, dist=Math.max(ret ? 9.1 : 7.95, ((ret ? 11.5 : 11.2) - J.trilho*(ret ? 1.44 : 3.15) - especial*.88) * zoom),
+    alt = ((ret ? 4.2 : 2.4) - J.trilho*(ret ? .56 : .9) + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
   if (J.camZoom){ J.camZoom = Math.max(0, J.camZoom - dt * .8); }
   let fx = H.x * .55, fz = H.z, fy = H.y, afasta = 1;
   /* com chefe: a câmera continua no Hades, só inclina um pouco para o chefe e recua para caber os dois */
@@ -1200,14 +1242,28 @@ function a3dCamera(J, dt){
     if (q >= 1 || !I.e.vivo || J.acabou){ J.intro = null; J.ov.classList.remove('cinema'); }
     else { const w = Math.sin(Math.min(1, q * 2.2) * Math.PI / 2) * (q > .72 ? Math.max(0, (1 - q) / .28) : 1);
       fx += (I.e.x * .55 - fx) * w * .7; fz += (I.e.z - 3 - fz) * w * .7; afasta *= 1 - .14 * w; } }
-  J.camAlvo.lerp(new THREE.Vector3(fx, fy + 1.4, fz + 2), Math.min(1, dt * 5));
+  // Olhar adiante com amortecimento exponencial. Na arena, enquadra o centro do confronto.
+  const alvo=J.arenaFechada && !J.intro && a3dMaisPerto(J,9);
+  if(alvo && !J.chefeAtual){
+    fx+=Math.max(-1.15,Math.min(1.15,(alvo.x-H.x)*.21));
+    fz+=Math.max(-1.65,Math.min(.65,(alvo.z-H.z)*.32));
+  }
+  const correndo=H.estado==='livre' ? Math.min(1,Math.hypot(H.vx,H.vz)/5) : 0;
+  J.embalo=(J.embalo||0)+(correndo-(J.embalo||0))*(1-Math.exp(-dt*4));
+  const ombro=J.sutil?0:J.trilho*(ret ? .24 : .92);
+  const mira=J.mira || (J.mira=new THREE.Vector3());
+  mira.set(fx+(H.vx||0)*.065,fy+1.4,fz+2);
+  if(!J.iniciouCam){J.camAlvo.copy(mira);J.iniciouCam=true;}
+  else J.camAlvo.lerp(mira,1-Math.exp(-dt*6.8));
+  const fov=(ret?62:50)+(J.sutil?0:J.embalo*3.1-especial*2.2);
+  if(Math.abs(c.fov-fov)>.04){c.fov=fov;c.updateProjectionMatrix();}
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = !J.sutil && J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
   const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr);
-  c.position.set(J.camAlvo.x + tm.x + ch.x + especial*1.35, J.camAlvo.y + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
-  c.lookAt(J.camAlvo.x + ch.x * .5, J.camAlvo.y + (ret ? -.58 : .5) + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
-  if (tm.giro && !J.sutil) c.rotateZ(tm.giro);
+  c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
+  c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
+  if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);

@@ -15,6 +15,11 @@ function loadThree(){
   return cargaThree;
 }
 async function carregarMotorThree(){
+  // Motor e passes locais no mesmo pedido. O CDN cobre instalações antigas sem a pasta vendor.
+  if (!window.THREE){
+    try { await loadScript('js/vendor/three-r128.min.js'); }
+    catch (e){ console.warn('Motor local indisponível, tentando a rede.'); }
+  }
   if (!window.THREE){ try { await loadScript(THREE_URL); } catch (e){ throw new Error('o motor 3D não carregou'); } }
   if (!THREE.UnrealBloomPass){ try { for (const u of THREE_EXTRAS) await loadScript(u); } catch (e){ console.warn('bloom indisponível:', e.message); } }
 }

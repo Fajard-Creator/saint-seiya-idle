@@ -78,6 +78,11 @@ function a3dQuimeraPose(J, e, M, dt){
     soma('asaE1', 0, 0, Math.sin(fi * 2) * .04, wA); soma('asaD1', 0, 0, -Math.sin(fi * 2) * .04, wA);
     for (let i = 1; i <= 4; i++) soma('cauda' + i, 0, Math.sin(fi - i * .6) * .06, 0, wA);
   }
+  // A cauda e a segunda cabeça se erguem gradualmente conforme a fera enfurece.
+  R.furia=(R.furia||0)+(Math.min(1,(e.fase-1)*.5)-(R.furia||0))*(1-Math.exp(-dt*3));
+  const alerta=R.furia*vivo*(1-w.prep)*(1-w.atq);
+  soma('cabra',.19+Math.sin(t*4)*.06,.13*Math.sin(t*2),.08,alerta);
+  soma('cobra',.31+.12*Math.sin(t*4.2),.28*Math.sin(t*3.5),-.11,alerta);
   /* --- preparo do golpe --- */
   if (w.prep > .01){
     const k = R.kPrep || 0, wp = w.prep * vivo;

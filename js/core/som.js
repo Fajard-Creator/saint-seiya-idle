@@ -585,7 +585,8 @@ const SOM = (() => {
     if (L.brilho && st % 4 === 2 && Math.random() < .5) metalEm(t, b, hz(norm(r) + 36 + [0, 6, 13][Math.floor(Math.random() * 3)]), 1.4, [1, 2.76], L.brilho.v);
   }
   /* ---- v0.21.1: TRILHAS GRAVADAS ----
-     Faixas instrumentais originais geradas no próprio computador (ACE-Step 1.5, licença MIT; tools/gerar-trilhas.ps1 e
+     Ascensão: Juramento dos Três, composição original a 96 bpm (80 s + 5 s de transição).
+     Demais faixas instrumentais originais geradas no próprio computador (ACE-Step 1.5, licença MIT; tools/gerar-trilhas.ps1 e
      tools/laco-trilha.py), em assets/audio/trilhas/<nome>.mp3. Com a opção "Trilha gravada" ligada (padrão) tocam no
      lugar da sintetizada; a cena sem faixa própria usa a de clima mais próximo (TRILHA_DE); se o arquivo falhar, a
      sintetizada volta sozinha. Laço sem emenda: dois "decks"; ~5 s antes do fim o outro entra do começo enquanto este
@@ -674,8 +675,8 @@ const SOM = (() => {
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
   function cenaDaTela(){
     if (document.getElementById('abertura')) return 'abertura';
-    /* v0.13: Ascensão 3D (camada por cima das telas): subida solene, arena fechada = ação, chefe = tema do chefe */
-    if (typeof A3 !== 'undefined' && A3 && A3.vivo) return A3.chefeAtual && A3.chefeAtual.vivo ? 'chefe' : A3.arenaFechada ? 'acao' : 'ascensao';
+    /* Ascensão mantém a mesma faixa durante os encontros. */
+    if (typeof A3 !== 'undefined' && A3 && A3.vivo) return 'ascensao';   /* Juramento dos Três acompanha a corrida e a luta sem recomeçar. */
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';

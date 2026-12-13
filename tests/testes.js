@@ -2187,6 +2187,36 @@
       a3dPatrulhas(n,arenas); ok(arenas.every(s=>A3D.mobs[s.onda.mobs[0]]));
     }
   });
+  test('Olimpo · trio inicial, troca de líder, proteção e onda de Poseidon', async () => {
+    fresh();
+    try {
+      const grupo=a3dGrupoEscolhido(); eq(grupo.join(','),'hades,zeus,poseidon');
+      await iniciarAscensao3D(1,grupo); const J=A3; cancelAnimationFrame(J.raf); J.auto=false;
+      const p=J.aliados.find(a=>a.k==='poseidon');
+      ok(p.malha.isSkinnedMesh); ok(a3dTrocar(J,p)); eq(J.h.k,'poseidon');
+      a3Mare(J,p); ok(J.aliados.every(a=>a.escudoT>0)); eq(J.provoca.H,p);
+      const e=a3dCriarInimigo(J,'esqueleto',p.x,p.z+2); e.entra=0; e.hp=e.max=1e8;
+      a3Diluvio(J,p); const hp=e.hp; a3dAgenda(J,.01); ok(e.hp<hp);
+      const atingido=e.hp; a3dAgenda(J,.6); eq(e.hp,atingido);
+      J.r.render(J.cena,J.cam);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Olimpo · segurar ataque encadeia golpes e a esquiva antecipada espera o impacto', async () => {
+    fresh(); S.settings.a3Auto=false;
+    try {
+      await iniciarAscensao3D(1,['poseidon']); const J=A3; cancelAnimationFrame(J.raf); J.auto=false;
+      const H=J.h, passo=()=>a3dPasso(J,1/60);
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyJ'}));
+      for(let i=0;i<29;i++) passo();
+      eq(H.combo,1); eq(H.estado,'golpe'); ok(!H.bateu);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyJ'}));
+      J.apertos.esq=true; passo(); eq(H.estado,'golpe');
+      for(let i=0;i<18 && !H.bateu;i++) passo();
+      ok(H.bateu); passo(); eq(H.estado,'esq'); ok(!J.filaManual);
+      for(let i=0;i<26;i++) passo();
+      eq(H.estado,'livre'); ok(J.nuvem && J.nuvem.o.geometry.instanceCount<=144);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Olimpo · monstros viram sem perder volume, elos e arcos são removidos', async () => {
     fresh(); S.settings.fxReduz = false;
     try {

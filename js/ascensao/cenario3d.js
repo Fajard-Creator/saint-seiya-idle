@@ -200,7 +200,7 @@ function a3dEntorno(J, T, imgs){
     };
   })();
   const terreno = lado => {
-    const nx = 64, nz = 160, zA = -24, zB = fimZ + 95, gi = new T.PlaneGeometry(1, 1, nx, nz), Pi = gi.attributes.position;
+    const nx = 44, nz = 128, zA = -24, zB = fimZ + 95, gi = new T.PlaneGeometry(1, 1, nx, nz), Pi = gi.attributes.position;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++){
       const v = j * (nx + 1) + i, z = zA + (zB - zA) * j / nz, u = i / nx, d = 125 * Math.pow(u, 1.6), x = lado * (borda(z) + d);
       Pi.setXYZ(v, x, altura(lado, d, x, z), z);

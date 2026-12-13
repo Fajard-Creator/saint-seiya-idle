@@ -9,6 +9,7 @@
    ========================================================= */
 const HEROIS3D = {
   hades:{cls:'guerreiro', arma:'espada', escala:.82},
+  poseidon:{cls:'tanque', arma:'tridente', escala:.87},
   perseu:{cls:'guerreiro', arma:'espada', escala:.8, bracos:.25},
   hercules:{cls:'tanque', arma:'clava', escala:.88, bracos:.25},
   panaceia:{cls:'curandeiro', arma:'cajado', escala:.78, bracos:.25},
@@ -17,11 +18,12 @@ const HEROIS3D = {
   zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades', 'hercules', 'panaceia', 'phaedra', 'thalassa', 'zeus', 'perseu'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
+const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
 function carregarHeroi3D(k){
+  if (k === 'poseidon') return Promise.resolve(typeof criarPoseidon === 'function');
   if (k === 'hades') return Promise.resolve(typeof MODELO_HADES === 'object');
   if (!heroi3dPronto(k)) return Promise.resolve(false);
   const D0 = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k];
@@ -35,6 +37,7 @@ function carregarHeroi3D(k){
 
 /* malha animada do herói (SkinnedMesh com a pintura projetada); imgsHades só para o Hades */
 function criarHeroi3D(T, k, imgsHades){
+  if (k === 'poseidon') return criarPoseidon(T);
   if (k === 'hades') return typeof criarHadesIA === 'function' ? criarHadesIA(T, imgsHades) : null;
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;
   const g = decodificarModeloIA(T, D.modelo), tex = {}, cx = {};

@@ -64,7 +64,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
+  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector2()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -72,11 +72,16 @@ function materialMonstro(T, tex, caixa, bb){
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
     /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
-    sh.vertexShader = 'uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform vec2 uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
   float f = mix(sin(uPasso), sin(uPasso + 3.14159), lado);
+  // Lobo: alternância diagonal das patas e extensão da nuca durante o bote.
+  float frente = smoothstep(0.32,0.68,sN.z);
+  f *= 1.0 - 2.0*uForma.x*(1.0-frente);
+  transformed.z += uForma.x*hT*(0.086*f*pe*uAnda+frente*sN.y*(0.16*uAcao.y-0.1*uAcao.x));
+  transformed.y += uForma.x*hT*sN.y*(0.03*sin(2.0*uPasso+sN.z*2.0)*uAnda-0.14*uAcao.x);
   transformed.y += max(0.0, f) * uAnda * 0.075 * hT * pe * pe;
   transformed.z += f * uAnda * 0.05 * hT * pe;
   // Armado, avanço e recuo. A pintura continua ancorada na posição de repouso.
@@ -87,8 +92,16 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.z += tronco * hT * dot(uAcao, vec3(-0.095,0.18,-0.13));
   transformed.y -= tronco * hT * (0.06*uAcao.x + 0.04*uAcao.y);
   float fora = max(0.0, abs(sN.x - 0.5) - 0.16), asa = smoothstep(0.3, 0.55, sN.y);
-  transformed.y += sin(uBate) * uVoo * 0.55 * hT * fora * asa;
-  transformed.z -= cos(uBate) * uVoo * 0.3 * hT * fora * asa;
+  // Gigantes apoiam o peso e baixam os ombros no impacto.
+  float peso = uForma.y * tronco * hT;
+  transformed.y += peso*(0.12*uAcao.x-0.16*uAcao.y-0.025*abs(sin(uPasso))*uAnda);
+  transformed.x += peso*(0.08*uAcao.x-0.075*uAcao.y);
+  // Na harpia a ponta das penas segue a raiz com atraso e fecha no mergulho.
+  float batida = uBate - 2.3*fora;
+  float ponta = uVoo*hT*fora*asa;
+  transformed.y += ponta*(0.72*sin(batida)+0.34*uAcao.x-0.41*uAcao.y);
+  transformed.z -= ponta*(0.35*cos(batida)+0.73*uAcao.y);
+  transformed.x -= ponta*(lado-0.5)*(0.28*cos(batida)+0.56*uAcao.y);
   float pano = smoothstep(0.04, 0.14, sN.y) * (1.0 - smoothstep(0.22, 0.55, sN.y)) * uPano * (1.0 + 1.2 * uAnda);
   transformed.x += sin(uT * 3.1 + sN.y * 9.0 + sN.x * 4.0) * 0.018 * hT * pano;
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
@@ -156,7 +169,8 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
-    u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + e.x * 3;
+    u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0);
+    u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
     u.uResp.value = e.estado === 'morto' || M.rig ? 0 : A3D_M3.resp;
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; } }

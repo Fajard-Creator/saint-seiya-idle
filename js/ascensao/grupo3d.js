@@ -67,8 +67,8 @@ function a3dGEsp(J, H){
   if (lider){ J.cine = pula ? .28 : A.cine || A.imp + .1; J.camZoom = pula ? 0 : 1.2; }   /* o especial de um aliado não para a luta */
   if (typeof som === 'function') som('especial', {vol:lider ? 1 : .6});
   if (typeof SOM === 'object'){ SOM.ataque('heroi:' + H.k, 'especial'); if (lider) SOM.falar(H.k, {atraso:.1}); }
-  const nome = (typeof C === 'function' && C(H.k) || {}).skill || 'Especial';
-  a3dAviso(`<small>${a3dNome(H)}</small>${nome}`, lider && !pula ? 1600 : 900, lider && !pula ? 'esp' : 'hab');
+  const nome = A.nome || (typeof C === 'function' && C(H.k) || {}).skill || 'Especial';
+  if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${nome}`, lider && !pula ? 1600 : 900, lider && !pula ? 'esp' : 'hab');
 }
 
 /* ---------- ajudantes ---------- */
@@ -95,13 +95,10 @@ function a3dLevantar(J, A, frac){
 /* raio desenhado: linhas quebradas que piscam e somem (o brilho vem dos sprites nas pontas) */
 function a3dRaioLinha(J, pts, cor = 0xcfe4ff, dur = .28){
   const T = THREE;
-  for (let r = 0; r < 2; r++){
-    const v = [];
-    for (let i = 0; i < pts.length - 1; i++){ const a = pts[i], b = pts[i + 1], n = 7;
-      for (let k = i ? 1 : 0; k <= n; k++){ const f = k / n, j = k === 0 || k === n ? 0 : .42;
-        v.push(new T.Vector3(a.x + (b.x - a.x) * f + (Math.random() - .5) * j, a.y + (b.y - a.y) * f + (Math.random() - .5) * j, a.z + (b.z - a.z) * f + (Math.random() - .5) * j)); } }
-    const m = new T.Line(new T.BufferGeometry().setFromPoints(v), new T.LineBasicMaterial({color:r ? 0xffffff : cor, transparent:true, opacity:1, depthWrite:false, blending:T.AdditiveBlending}));
-    m.frustumCulled = false; J.cena.add(m); (J.gfx = J.gfx || []).push({o:m, t:0, dur:dur * (r ? .7 : 1)});
+  if (!J.sutil) a3Relampago(J,pts,dur);
+  else {
+    const o=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:cor,transparent:true,depthWrite:false}));
+    J.cena.add(o);(J.gfx=J.gfx||[]).push({o,dur,t:0});
   }
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
   for (const p of pts){ const sp = new T.Sprite(new T.SpriteMaterial({map:J.texPoeira, color:cor, transparent:true, opacity:.9, depthWrite:false, blending:T.AdditiveBlending}));
@@ -110,7 +107,7 @@ function a3dRaioLinha(J, pts, cor = 0xcfe4ff, dur = .28){
 function a3dGrupoFx(J, dt){
   const L = J.gfx; if (!L || !L.length) return;
   for (let i = L.length - 1; i >= 0; i--){ const f = L[i]; f.t += dt; const k = f.t / f.dur;
-    f.o.material.opacity = k < .45 ? (Math.random() < .75 ? 1 : .35) : Math.max(0, 1 - (k - .45) / .55);
+    f.o.material.opacity = k < .45 ? (J.sutil ? .75 : .83+.17*Math.sin(36*k)) : Math.max(0, 1 - (k - .45) / .55);
     if (k >= 1){ J.cena.remove(f.o); f.o.geometry.dispose(); f.o.material.dispose(); L.splice(i, 1); } }
 }
 
@@ -367,7 +364,7 @@ function a3dCair(J, H){
 function a3dTrocar(J, A, caiu){
   if (!A || A === J.h || A.caido || J.acabou || J.pausado || !J.aliados) return false;
   const i = J.aliados.indexOf(A); if (i < 0) return false;
-  const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2;
+  J.filaManual=null; const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2;
   a3dOnda(J, A.x, A.z, A.aura.material.color.getHex(), 2.6, .4);
   a3dAviso(caiu ? `<small>${a3dNome(velho)} caiu</small>${a3dNome(A)} assume` : `<small>Líder</small>${a3dNome(A)}`, caiu ? 1400 : 800, caiu ? 'chefe' : 'hab');
   if (typeof som === 'function') som('magia', {intervalo:200, vol:.6});
@@ -379,6 +376,7 @@ function a3dTrocar(J, A, caiu){
 /* nome e botões do líder + retratos dos aliados (tocar troca o líder) */
 function a3dHudLider(J){
   const H = J.h, K = H.kit || A3D_KIT_HADES;
+  a3IconeDivino(H);
   const arte = $('a3LiderArte');
   if (arte && typeof heroSVG === 'function' && C(H.k)) arte.innerHTML = heroSVG(C(H.k),{head:true});
   const n = $('a3Nome'); if (n) n.textContent = a3dNome(H);
@@ -395,7 +393,11 @@ function a3dHudLider(J){
     J.grupoEls[b.dataset.k] = {el:b, hp:b.querySelector('.a3-al-hp i'), f:-1, c:''};
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const A = (J.aliados || []).find(x => x.k === b.dataset.k); if (A && !(J.trocaCd > 0)) a3dTrocar(J, A); });
   });
-  if (!J.onQ){ J.onQ = e => { if (e.code !== 'KeyQ' || e.repeat || A3 !== J || !J.vivo || J.trocaCd > 0) return; const A = (J.aliados || []).find(x => !x.caido); if (A) a3dTrocar(J, A); };
+  if (!J.onQ){ J.onQ = e => { if (e.code !== 'KeyQ' || e.repeat || A3 !== J || !J.vivo || J.trocaCd > 0) return; const ordem=J.grupoIds, i=ordem.indexOf(J.h.k);
+    for(let n=1;n<ordem.length;n++){
+      const A=J.aliados.find(x=>!x.caido && x.k===ordem[(i+n)%ordem.length]);
+      if(A){ a3dTrocar(J,A); break; }
+    } };
     addEventListener('keydown', J.onQ); }
 }
 function a3dGrupoHud(J){
@@ -408,7 +410,7 @@ function a3dGrupoHud(J){
 function a3dGrupoEscolhido(){
   const E = a3dEstado(), ok = k => typeof heroi3dPronto !== 'function' || heroi3dPronto(k);
   let g = (Array.isArray(E.grupo) ? E.grupo : []).filter((k, i, a) => ok(k) && a.indexOf(k) === i);
-  if (!g.length) g = ['hades', 'hercules', 'panaceia'].filter(ok);
+  if (!g.length) g = ['hades','zeus','poseidon'].filter(ok);
   return g.slice(0, 3);
 }
 function a3dGrupoAlternar(k){
@@ -432,7 +434,7 @@ function a3dMenuGrupo(n){
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
       ${i === 0 ? '<em>Líder</em>' : i > 0 ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; }).join('');
   const poder = g.reduce((a, k) => a + a3dStatsHeroi(k).poder, 0);
-  return `<h4>Formação · ${g.length}/3</h4><p class="note">Controle o líder e toque no retrato de um aliado para trocar durante a luta.</p>
+  return `<h4>Formação · ${g.length}/3 <button class="a3-trio" onclick="a3Trio()">Trio do Olimpo</button></h4><p class="note">${({poseidon:'Poseidon protege o grupo, atrai os inimigos e invoca uma onda.',zeus:'Zeus ataca à distância e encadeia raios entre os inimigos.',hades:'Hades puxa os inimigos com correntes e corta em área.'})[g[0]] || 'Toque no retrato de um aliado durante a luta para trocar de líder.'}</p>
     <div class="a3-gchips">${chips}</div>
     <p class="note">Poder recomendado: <b>${fmt(rec)}</b> · Grupo: <b style="color:${poder >= rec ? 'var(--ok)' : '#f87171'}">${fmt(poder)}</b></p>`;
 }

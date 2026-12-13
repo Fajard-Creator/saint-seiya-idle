@@ -11,7 +11,7 @@
 function montarRigHades(T, g){ return typeof RIG_HADES === 'object' ? montarRig(T, g, RIG_HADES) : null; }
 /* v0.21: o mesmo para qualquer herói 3D (js/personagens/herois3d.js); RIG = {ossos:[{n, pai, p}], idx, pes, corte?} */
 function montarRig(T, g, RIG_HADES){
-  const bin = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  const bin = s => { if (s instanceof Uint8Array) return s; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   const idx = bin(RIG_HADES.idx), pes = bin(RIG_HADES.pes), n = g.attributes.position.count;
   if (idx.length !== n * 4) { console.warn('esqueleto não casa com o modelo'); return null; }
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
@@ -152,7 +152,7 @@ function poseHadesAlvo(R, s){
     add('bracoD', (.3 + .12 * sD) * v, 0, -.22 * v); add('antebracoD', -.3 * v);
     add('asaE1', 0, .35 * v, .08 * v); add('asaD1', 0, -.35 * v, -.08 * v);
     const vento = Math.sin(2 * f);
-    ['E', 'D'].forEach(l => { add('capa' + l + '1', (.45 + .06 * vento) * v); add('capa' + l + '2', (.22 + .1 * Math.sin(2 * f - 1)) * v); add('capa' + l + '3', (.2 + .12 * Math.sin(2 * f - 2)) * v); });
+    ['E', 'D'].forEach(l => { add('capa' + l + '1', (.27 + .05 * vento) * v); add('capa' + l + '2', (.12 + .06 * Math.sin(2 * f - 1)) * v); add('capa' + l + '3', (.11 + .09 * Math.sin(2 * f - 2)) * v); });
     add('saia1', (.15 - .25 * (sE + sD) * .5) * v + .1 * v);
   }
   /* v0.14: guarda de combate — parado com inimigos por perto, abaixa o corpo e aponta a espada à frente */
@@ -211,6 +211,9 @@ function poseHadesAlvo(R, s){
     add('raiz', 0, (-.12 * rec + .16 * ent) * d * q, .05 * d * ent * q); add('peito', (-.06 * rec + .08 * ent) * q, (.1 * rec - .06 * ent) * d * q);
     add('cabeca', (.05 * rec - .04 * ent) * q, (-.08 * rec + .05 * ent) * d * q);
     add('coxaE', (-.04 * rec - .12 * ent) * q); add('canelaE', (.12 * rec + .18 * ent) * q); add('canelaD', (.12 * rec + .1 * ent) * q);
+  }
+  if (s.arma==='tridente' && s.estado==='livre'){
+    add('arma',-.65*v,0,.17*v); add('bracoD',-.13*v);
   }
   if (s.estado === 'esq'){
     const k = Math.min(1, (s.t || 0) / .32), on = Math.sin(k * Math.PI);
@@ -357,7 +360,10 @@ function poseHades(R, s){
       A[e] = x; A[e + 3] = vel;
     }
     R.eu.set(A[0], A[1], A[2]); b.quaternion.setFromEuler(R.eu);
-    const m = M && M[b.name];
-    if (m){ R.em.set(m.x, 0, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
+    const m = (M||R.mola)[b.name];
+    if (m){
+      const pano=b.name.startsWith('capa'), cabelo=b.name.startsWith('cabelo');
+      const ondula=(pano||cabelo) ? Math.sin((s.tempo||0)*5.6+Number(b.name.slice(-1))*1.7+(s.vel||0)*2)*(.014+.035*(s.vel||0)) : 0;
+      R.em.set(m.x*(pano ? .64 : 1)+ondula, ondula*.55, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
   });
 }

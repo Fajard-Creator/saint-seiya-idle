@@ -10,7 +10,7 @@
 .destaques-olimpo{top:62px;left:50%;translate:-50%;display:flex;gap:10px}
 .destaques-olimpo button{pointer-events:auto;position:relative;min-width:184px;padding:9px 13px;text-align:left;color:#fff0cd;border:1px solid #c28d56;border-radius:6px;background:#24131c center 30%/cover;box-shadow:inset 0 0 0 3px #160e1366,0 4px 14px #09050bb5;transition:filter .2s,transform .2s}
 .destaques-olimpo button:hover{filter:brightness(1.25);transform:translateY(-2px)}
-.destaques-olimpo small{display:block;letter-spacing:.19em;text-transform:uppercase;font-size:9px;color:#f0bf7f;margin-bottom:3px}
+.destaques-olimpo small{display:block;letter-spacing:.19em;text-transform:uppercase;font-size:11px;color:#f0bf7f;margin-bottom:3px}
 .destaques-olimpo b{font:700 15px var(--serif);text-shadow:0 2px 4px black}
 @media(max-width:970px),(max-height:550px){.destaques-olimpo{display:none}}
 .side-right .pill-btn.orn,.missions.orn,.hud .navb .med,.ab-painel,.screen .sh{background:linear-gradient(120deg,#31151df5,#15111bf7 58%,#26161ef5);border-color:#be905c99}
@@ -59,7 +59,7 @@
   .a3-rota h4,.a3-rota .a3-niveis{margin:9px 12px}
   .a3-preparo .a3-gchips{gap:4px}
   .a3-preparo .a3-gav{width:42px;height:42px}
-  .a3-preparo .a3-gchip small{font-size:10px;overflow-wrap:anywhere}
+  .a3-preparo .a3-gchip small{font-size:11px;overflow-wrap:anywhere}
   .a3-menu>.row{padding:9px 4px}
   .a3-menu>.row .gold{font-size:15px}
 }
@@ -91,3 +91,8 @@
 .a3.retrato .a3-passo{left:12px;translate:0;bottom:max(162px,calc(env(safe-area-inset-bottom) + 156px));font-size:11px;padding:5px 8px}
 .abertura .ab-toque{animation:none}
 @media(max-width:400px){.abertura .ab-toque{font-size:13px;letter-spacing:.16em}}
+.a3-trio{border:1px solid #589589;color:#abffe7;background:linear-gradient(#183236,#0d1e25);border-radius:5px;font:600 12px var(--sans,sans-serif);padding:7px 12px;white-space:nowrap}
+.a3-ajuste{display:flex;justify-content:center;gap:16px;margin:12px auto;font-size:14px;color:#a5edda}
+.a3-ajuste input{accent-color:#56dabc;vertical-align:middle}
+#a3Fps{position:absolute;z-index:4;top:max(55px,calc(env(safe-area-inset-top) + 45px));right:14px;padding:4px 8px;background:#080c14d9;color:#9efadd;font:600 12px monospace;pointer-events:none;border-radius:4px}
+.a3 .a3-b.hab span{font-size:8px;letter-spacing:0}

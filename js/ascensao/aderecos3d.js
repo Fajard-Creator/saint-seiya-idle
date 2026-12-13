@@ -188,20 +188,20 @@ function a3dChamasPasso(J, dt){
 /* ---- v0.18.2 (PDF §13: LOD e controle de efeitos) ----
    As peças fundidas por trecho (colunas, braseiros, brasas, pórticos, portões) não saem da vista sozinhas: cada malha
    cobre um trecho comprido e o recorte da câmera nunca a descarta. Aqui, a cada quadro desenhado, o que está a mais de
-   A3D_LONGE.frente metros à frente da câmera (a névoa apaga tudo antes de 145 m) ou mais de A3D_LONGE.atras metros
+   A3D_LONGE.frente metros à frente da câmera (a névoa chega ao máximo a 89 m) ou mais de A3D_LONGE.atras metros
    atrás dela (a câmera sempre olha escada acima) não é desenhado. Medido na linha de base: ~250 chamadas de desenho e
    ~210 mil triângulos por quadro, todos desenhados mesmo longe (tools/medir-desempenho.ps1). */
-const A3D_LONGE = {frente:150, atras:20, chama:100, fagulha:35};   /* metros; a névoa vai de 22 a 145 m */
+const A3D_LONGE = {frente:89, atras:12, chama:65, fagulha:35};   /* metros; no modo leve o limite é 60 m */
 function a3dLonge(J){
   const cam = J.cam && J.cam.position; if (!cam) return;
   if (!J.longe){
     J.longe = [];
     const reg = o => { if (!o) return; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) J.longe.push({o, z0:b.min.z, z1:b.max.z}); };
     (J.colunas3d || []).forEach(reg); (J.braseiros3d || []).forEach(reg); (J.brasas3d || []).forEach(reg);
-    (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg);
+    (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg); (J.raiosSol || []).forEach(reg);
   }
   for (const L of J.longe){
-    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + A3D_LONGE.frente;
+    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + (J.leve ? 60 : A3D_LONGE.frente);
     if (fora){ if (L.o.visible){ L.o.visible = false; L.o.userData.longe = true; } }
     else if (L.o.userData.longe){ L.o.visible = true; L.o.userData.longe = false; }
   }

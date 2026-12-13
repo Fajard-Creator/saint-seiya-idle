@@ -60,6 +60,9 @@ if (Test-Path $trilhas){ $dt = Join-Path $dist 'assets/audio/trilhas'; New-Item 
 # v0.21.2: efeitos gravados dos ataques: o jogo injeta este script só quando o som liga (mesmo caminho relativo)
 $sons = Join-Path $root 'js/data/sons-embutidos.js'
 if (Test-Path $sons){ $ds = Join-Path $dist 'js/data'; New-Item -ItemType Directory -Force $ds | Out-Null; Copy-Item $sons $ds -Force }
+$vendor = Join-Path $dist 'js/vendor'
+New-Item -ItemType Directory -Force $vendor | Out-Null
+Copy-Item (Join-Path $root 'js/vendor/three-r128.min.js') $vendor -Force
 # Os seis aliados são carregados sob demanda, por caminho relativo ao HTML.
 $heroDir = Join-Path $dist 'js/data/herois3d'
 New-Item -ItemType Directory -Force $heroDir | Out-Null
