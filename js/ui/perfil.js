@@ -9,7 +9,7 @@
 const _qtdPersonagens = s => Object.keys(s.owned || {}).length;
 const CONQUISTAS = [
   {id:'lerna',n:'As sete bocas',d:'Vença a Hidra no quarto templo da Ascensão.',cond:s=>s.a3d?.max>=4,rw:{moldura:'hidra'}},
-  {id:'reinos',n:'Todos os reinos',d:'Conquiste as 36 estrelas da Ascensão.',cond:s=>Array.from({length:12},(_,i)=>s.a3d?.estrelas?.[i+1]===3).every(Boolean),rw:{titulo:'reinos'}},
+  {id:'reinos',n:'Todos os reinos',d:'Conquiste as 36 estrelas dos 12 primeiros templos.',cond:s=>Array.from({length:12},(_,i)=>s.a3d?.estrelas?.[i+1]===3).every(Boolean),rw:{titulo:'reinos'}},
   {id:'chamado', n:'Primeiro chamado', d:'Comece sua jornada na Ágora.', cond:() => true, rw:{moldura:'bronze', titulo:'aspirante'}},
   {id:'cap1', n:'Capítulo I', d:'Conclua o Capítulo 1 da História.', cond:s => s.chapter > 1, rw:{moldura:'prata', titulo:'desbravador'}},
   {id:'cap2', n:'Capítulo II', d:'Conclua o Capítulo 2 da História.', cond:s => s.chapter > 2, rw:{moldura:'ouro'}},
@@ -58,7 +58,7 @@ function estatisticasConta(){
     ['Nível da conta', S.plevel], ['História', `Capítulo ${S.chapter} · Fase ${S.stage}/30`], ['Estrelas na História', estrelas],
     ['Personagens conquistados', `${_qtdPersonagens(S)}/${ROSTER.length}`], ['Poder da equipe', fmt(poderEquipe())],
     ['Conquistas concluídas', `${conquistasFeitas().length}/${CONQUISTAS.length}`],
-    ['Ascensão 3D', `${S.a3d?.max || 0}/12 · ${Object.values(S.a3d?.estrelas || {}).reduce((a,b) => a + b, 0)}/36 ★`],
+    ['Ascensão 3D', `${S.a3d?.max || 0} templos · ${Object.values(S.a3d?.estrelas || {}).reduce((a,b) => a + b, 0)} ★`],
     ['Titãs na faixa Titânica', `${ATIV.titas.chefes.filter(t => (_hist(S, 'titas').rec || {})[t.id]?.f >= 1).length}/${ATIV.titas.chefes.length}`],
     ['Torre do Abismo', `andar ${_hist(S, 'torre').max || 0}`], ['Defesa do Reino', `recorde ${_hist(S, 'defesa').recorde || 0} ondas`],
     ['Desafio Infinito', `recorde ${_hist(S, 'infinito').recorde || 0} etapas`], ['Caminho dos Guardiões', `${_hist(S, 'guardioes').max || 0}/${ATIV.guardioes.etapas}`],

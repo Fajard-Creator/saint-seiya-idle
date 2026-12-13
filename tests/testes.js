@@ -1413,7 +1413,50 @@
       abrirOpcoesLuta(bt); ok(!$('opLuta'), 'segundo toque não fechou');
     } finally { S.settings.pularEspecial = false; bt.remove(); const p = $('opLuta'); if (p) p.remove(); }
   });
-  test('Ascensão 3D: 12 templos, recomendação crescente e progresso salvo à parte', () => {
+  test('Marés · passagem de página, rota infinita e colossos',()=>{
+    fresh();
+    try{
+      const e=a3dEstado();e.max=12;e.estrelas[12]=3;
+      A3=null;abrirAscensao3D();
+      const b=()=>document.querySelectorAll('.a3-niveis button');
+      eq(b().length,12);eq(b()[0].textContent,'13');ok(!b()[0].disabled&&b()[1].disabled);
+      document.querySelector('.a3-pag button').click();ok(b()[11].textContent.includes('★★★'));
+      eq(a3dEstado().max,12);
+      const gigantes=new Set();
+      for(let i=1;i<=500;i++){
+        const g=a3Guardiao(i);
+        if(i>1)ok(g.tipo!==a3Guardiao(i-1).tipo);
+        eq(g.colossal,i%5===0);
+        if(g.colossal){gigantes.add(g.tipo);ok(g.alt>(A3_SENTINELAS[g.tipo].alt||A3D.chefe.alt)*1.4);}
+        ok(Number.isFinite(A3D.recomendado(i)));
+      }
+      eq(gigantes.size,5);
+      for(let n=1;n<=500;n+=5){
+        eq(new Set(Array.from({length:5},(_,i)=>a3TipoGuardiao(n+i))).size,5);
+        if(n>5)ok(a3TipoGuardiao(n-1)!==a3TipoGuardiao(n+4));
+      }
+    }finally{closeModal();A3=null;fresh();}
+  });
+  test('Marés · Poseidon percorre curvas, volta ao centro e enfrenta o quinto colosso',async()=>{
+    fresh();S.settings.a3Auto=true;a3dEstado().max=24;
+    try{
+      await iniciarAscensao3D(25,['poseidon','zeus','hades']);
+      const J=A3;cancelAnimationFrame(J.raf);J.auto=true;
+      const h=J.h;
+      eq(h.k,'poseidon');ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);
+      const vias=J.seg.filter(s=>s.t==='via');
+      ok(vias.length>=2);ok(vias.some(s=>s.curva));
+      const ent={mx:0,mz:0};h.x=1.8;a3dAuto(J,ent);ok(ent.mx<0&&ent.mz>0);
+      for(const a of a3dHerois(J)){a.hp=a.max=5000000;a.atk*=100;}
+      for(let i=0;i<7200&&!J.chefeAtual?.chefe;i++)a3dPasso(J,1/30);
+      ok(J.chefeAtual?.b.colossal,'grupo parou em '+h.z+' de '+J.fimZ);
+      eq(J.chefeAtual.tipo,a3Guardiao(25).tipo);
+      a3Ressaca(J,h,5,.74,false);
+      for(let i=0;i<30;i++)a3dPasso(J,1/30);
+      ok(!J.efeitos.some(f=>f.ressaca));
+    }finally{sairAscensao3D(true);fresh();}
+  });
+  test('Ascensão 3D: 12 templos por página, recomendação crescente e progresso salvo à parte', () => {
     fresh(); const E = a3dEstado(); eq(E.max, 0); ok(A3D.recomendado(12) > A3D.recomendado(1));
     ok(A3D.subchefe.hp > 0 && A3D.chefe.hp > A3D.subchefe.hp, 'chefe mais forte que o subchefe');
     abrirAscensao3D(); ok($('modal').classList.contains('on'), 'menu não abriu'); eq(document.querySelectorAll('.a3-niveis button').length, 12);
@@ -1959,7 +2002,8 @@
       J.inimigos.forEach(x => { x.vivo = false; }); a3dRoteiro(J); ok(primeira.feita && !J.travessia, 'travessia fora de hora');
       /* a última antes do chefe: a travessia começa */
       ar.slice(0, -1).forEach(x => x.feita = true); antes.feita = false;
-      J.h.z = antes.z0 + 3; J.arenaFechada = antes; a3dRoteiro(J); ok(antes.feita && J.travessia && J.travessia.alvo === chefe, 'a travessia não começou');
+      J.h.z = antes.z0 + 3; J.arenaFechada = antes; a3dRoteiro(J); ok(antes.feita && !J.travessia && J.entradaFinal===chefe,'pulou o caminho final');
+      J.h.z=chefe.z0-1;a3dRoteiro(J);ok(J.travessia?.alvo===chefe,'a travessia não começou');
       const el = $('a3Trav'); ok(el && el.querySelector('.a3-trav-txt b').textContent === A3D.chefe.nome, 'tela sem o nome do chefe');
       ok(el.querySelector('.a3-trav-arte'), 'tela sem a arte');
       /* tela escura: o grupo é levado para dentro do salão; ninguém se move enquanto ela cobre a tela */

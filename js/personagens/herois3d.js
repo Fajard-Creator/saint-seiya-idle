@@ -9,7 +9,7 @@
    ========================================================= */
 const HEROIS3D = {
   hades:{cls:'guerreiro', arma:'espada', escala:.82},
-  poseidon:{cls:'tanque', arma:'tridente', escala:.87},
+  poseidon:{cls:'tanque', arma:'tridente', escala:.85, bracos:.25},
   perseu:{cls:'guerreiro', arma:'espada', escala:.8, bracos:.25},
   hercules:{cls:'tanque', arma:'clava', escala:.88, bracos:.25},
   panaceia:{cls:'curandeiro', arma:'cajado', escala:.78, bracos:.25},
@@ -23,7 +23,6 @@ const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
 function carregarHeroi3D(k){
-  if (k === 'poseidon') return Promise.resolve(typeof criarPoseidon === 'function');
   if (k === 'hades') return Promise.resolve(typeof MODELO_HADES === 'object');
   if (!heroi3dPronto(k)) return Promise.resolve(false);
   const D0 = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k];
@@ -37,12 +36,19 @@ function carregarHeroi3D(k){
 
 /* malha animada do herói (SkinnedMesh com a pintura projetada); imgsHades só para o Hades */
 function criarHeroi3D(T, k, imgsHades){
-  if (k === 'poseidon') return criarPoseidon(T);
   if (k === 'hades') return typeof criarHadesIA === 'function' ? criarHadesIA(T, imgsHades) : null;
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;
   const g = decodificarModeloIA(T, D.modelo), tex = {}, cx = {};
   for (const v of ['frente', 'costas', 'esq', 'dir']){
     const t = new T.Texture(D.imgs[v]); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; tex[v] = t; cx[v] = caixaDaVista(D.imgs[v], D.alfa);
+  }
+  if(k==='poseidon'){
+    // Alinhar os traços da face à testa e ao nariz sem mover a malha animada.
+    const p=g.attributes.pos0;
+    for(let i=0;i<p.count;i++){
+      const w=T.MathUtils.smoothstep(p.getY(i),1.77,1.91)*T.MathUtils.smoothstep(p.getZ(i),.01,.09);
+      p.setX(i,p.getX(i)+.027*w);
+    }
   }
   const mat = materialProjetado(T, tex, cx, g.boundingBox, D.alfa);
   const rig = typeof montarRig === 'function' ? montarRig(T, g, D.rig) : null;
@@ -51,6 +57,7 @@ function criarHeroi3D(T, k, imgsHades){
   if (rig){ mat.skinning = true; mesh = new T.SkinnedMesh(g, mat); mesh.add(rig.ossos[0]); mesh.bind(rig.esq); mesh.frustumCulled = false; mesh.userData.rig = rig; }
   else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true; mesh.userData.heroi = k; mesh.userData.arma = D.arma;
+  if(k==='poseidon' && rig) a3OrnamentosMar(T,rig);
   return mesh;
 }
 

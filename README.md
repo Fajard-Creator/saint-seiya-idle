@@ -8,6 +8,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.31 · Marés Eternas
+
+- A Ascensão continua depois do 12º templo. O seletor exibe 12 por página e deixa os templos já vencidos disponíveis. Cada bloco de cinco traz cinco guardiões diferentes. O quinto cresce 46% em altura, tem 26% mais vida e causa 10% mais dano. O tipo colossal muda a cada bloco.
+- O minimapa mostra as vias entre arenas. O piloto automático procura a linha central da via depois do combate. Na última passagem, caminhe até a entrada do templo para encontrar o guardião.
+- Poseidon compartilha a estrutura de Zeus e a projeção de quatro vistas dos heróis. A malha adaptada usa 29 ossos, com articulação adicional do cabelo, tridente independente e capa. O modo de efeitos reduzidos simplifica a água.
+- A partir do templo 13 a dificuldade cresce em escala logarítmica. O prêmio em diamantes por primeira vitória estabiliza no valor do templo 12. Ouro e experiência estabilizam no 24.
+
 ## v0.30 · Reinos Míticos
 
 - Na Ascensão, selecione o Trio do Olimpo. Toque em um retrato para trocar de líder. Segure Atacar para encadear golpes. Os cristais verdes restauram vida e os dourados dão energia.

@@ -10,12 +10,12 @@
    Números PROVISÓRIOS (balanceamento).
    ========================================================= */
 const A3D = {
-  recomendado:n => 900 + 650 * (n - 1),
+  recomendado:n => 900 + 650 * (Math.min(n,12) - 1) + 1550*Math.log1p(Math.max(0,n-12)/3),
   /* v0.14 (PROVISÓRIO, calibrado só por simulação do AUTO): vida e ataque dos inimigos crescem na mesma proporção do
      poder recomendado, então um Hades no poder recomendado sente o mesmo desafio em todo templo (antes os inimigos
      ficavam para trás: no templo 12 o ataque era 4,3x o do templo 1 e o poder recomendado, 8,9x).
      dano: multiplicador único do ataque de todos os inimigos, para ajustar a dificuldade num lugar só. */
-  escala:n => (900 + 650 * (n - 1)) / 900,
+  escala:n => A3D.recomendado(n) / 900,
   fatorHp:n => A3D.escala(n), fatorAtk:n => A3D.escala(n), dano:3,
   mobs:{
     /* v0.14: cada um com o seu golpe (ia, ver inimigos3d.js); distancia = fica longe e recua se o Hades chegar perto;
@@ -45,7 +45,7 @@ function a3dEstado(){
   const mapa = x => x && typeof x === 'object' && !Array.isArray(x);
   if (!mapa(S.a3d)) S.a3d = {};
   const e = S.a3d;
-  e.max = Number.isInteger(e.max) ? Math.min(12, Math.max(0, e.max)) : 0;
+  e.max = Number.isSafeInteger(e.max) ? Math.max(0, e.max) : 0;
   if (!mapa(e.estrelas)) e.estrelas = {};
   if (!mapa(e.tempos)) e.tempos = {};
   if (!Object.hasOwn(A3D_DONS, e.dom)) e.dom = 'atena';
@@ -91,16 +91,17 @@ const a3dNome = H => H.k === 'hades' ? 'Hades' : (C(H.k) || {}).n || H.k;
 
 /* ---------- tela de escolha (antes de carregar o 3D) ---------- */
 function abrirAscensao3D(){
-  const E = a3dEstado(), H = a3dStatsHades(), prox = Math.min(12, E.max + 1);
+  const E = a3dEstado(), H = a3dStatsHades(), prox = E.max + 1;
   const n = Math.min(prox, A3 && A3.nivelSel || prox);
-  const guardiao=a3Guardiao(n);
+  const guardiao=a3Guardiao(n),base=Math.floor((n-1)/12)*12;
+  const ir=(k,label)=>`<button class="btn" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${label}</button>`;
   modal(`<div class="a3-menu"><section class="a3-rota">
     <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
-    <h4>Escolha o templo</h4>
-    <div class="a3-niveis">${Array.from({length:12}, (_, i) => i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
-    <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(A3D_META)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*n) + ' 💎' : 'Templo concluído'}</span></div>
+    <div class="a3-pag">${base?ir(base,'‹') : ''}<b>Templos ${base+1}–${base+12}</b>${base+12<prox?ir(base+13,'›'):''}${n!==prox?ir(prox,'Atual · '+prox):''}</div>
+    <div class="a3-niveis">${Array.from({length:12}, (_, i) => base + i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} data-colossal="${k%5===0}" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
+    <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(A3D_META)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*Math.min(n,12)) + ' 💎' : 'Templo concluído'}</span></div>
     </section><section class="a3-preparo">
     <h4>Bênção do grupo</h4>
     <div class="a3-dons">${Object.entries(A3D_DONS).map(([k,d]) => `<button data-dom="${k}" aria-pressed="${E.dom === k}" onclick="a3dEscolherDom('${k}')"><b>${d.nome}</b><small>${d.efeito}</small></button>`).join('')}</div>
@@ -113,7 +114,7 @@ function abrirAscensao3D(){
 async function iniciarAscensao3D(nivel, grupo){
   if (A3 && A3.vivo) return;
   const progresso = a3dEstado();
-  if (!Number.isInteger(nivel) || nivel < 1 || nivel > Math.min(12, progresso.max + 1)) return;
+  if (!Number.isInteger(nivel) || nivel < 1 || nivel > progresso.max + 1) return;
   grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
@@ -179,11 +180,16 @@ function a3dMontar(J, imgs){
   const seg = J.seg = []; let z = 0, y = 0;
   const escada = (n, alto = .28, fundo = .62) => { seg.push({t:'escada', z0:z, z1:z + n * fundo, y0:y, y1:y + n * alto, meia:2.7, n, alto, fundo}); z += n * fundo; y += n * alto; };
   const arena = (tam, onda, nome) => { seg.push({t:'arena', z0:z, z1:z + tam, y, meia:tam / 2, onda, nome}); z += tam; };
+  const rota=(i)=>{
+    const plano=a3Rota(J.nivel,i);
+    if(!plano)return;
+    seg.push({...plano,t:'via',z0:z,z1:z+plano.comp,y,y0:y,y1:y});z+=plano.comp;
+  };
   escada(10 + (J.nivel-1)%3*2); arena(14, {mobs:['esqueleto', 'lobo', 'satiro', 'harpia']}, 'Patamar das Sombras');
-  escada(12 + (J.nivel-1)%4*3); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'sacerdote', 'harpia']}, 'Patamar de Bronze');
-  escada(10); arena(16, {sub:true, mobs:['esqueleto', 'hoplita']}, 'Portão do Guardião');
-  escada(10 + (J.nivel-1)%3*4); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
-  escada(14); arena(22, {chefe:true}, a3Guardiao(J.nivel).lugar);
+  rota(0);escada(12 + (J.nivel-1)%4*3); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'sacerdote', 'harpia']}, 'Patamar de Bronze');
+  escada(10);rota(1); arena(16, {sub:true, mobs:['esqueleto', 'hoplita']}, 'Portão do Guardião');
+  rota(2);escada(10 + (J.nivel-1)%3*4); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
+  rota(3);escada(14); arena(22, {chefe:true}, a3Guardiao(J.nivel).lugar);
   J.arenas = seg.filter(s => s.t === 'arena');
   a3dPatrulhas(J.nivel, J.arenas.filter(s => s.onda.mobs));
   J.fimZ = z;
@@ -194,6 +200,7 @@ function a3dMontar(J, imgs){
   J.marm = marm;
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
+    if(s.t==='via'){a3ConstruirVia(J,s,T);continue;}
     if (s.t === 'escada'){
       const g = new T.BoxGeometry(s.meia * 2, s.alto, s.fundo), m = new T.InstancedMesh(g, marm([3, .4]), s.n), mt = new T.Matrix4();
       for (let i = 0; i < s.n; i++){ mt.makeTranslation(0, s.y0 + s.alto * (i + .5) - s.alto * .5 + s.alto / 2, s.z0 + s.fundo * (i + .5)); m.setMatrixAt(i, mt); }
@@ -229,6 +236,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   /* v0.18.1: colunas e braseiros de verdade (js/ascensao/aderecos3d.js); sem ele, os cartões pintados */
   const ad3 = typeof a3dColunas === 'function', cols3 = [], bras3 = [];
   seg.forEach((s, i) => {
+    if(s.t==='via')return;
     if (s.t === 'escada'){ for (let k = 1; k < s.n; k += 4){ const zz = s.z0 + s.fundo * k, yy = s.y0 + s.alto * k;
         /* v0.18: perto dos pórticos 3D das arenas não vai o cartão de coluna (ficava uma coluna pintada colada na de pedra) */
         if (!((k === 1 && i > 0) || s.z1 - zz < 1)){
@@ -420,7 +428,7 @@ function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 /* v0.25: tamanho real — o raio do corpo cresce com a altura (chefe de 6 m ≈ 1,9 m de raio); os pequenos ficam como antes (provisório) */
 function a3dRaioCorpo(e, base){ const A = e.b.alt; return e.chefe || e.sub ? A * .31 : base + Math.max(0, (A - 2.2) * .3); }
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
-  let b = o.chefe ? (tipo==='quimera' ? A3D.chefe : a3Guardiao(J.nivel)) : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
+  let b = o.chefe ? a3Guardiao(J.nivel,tipo) : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
   /* v0.14: elite — maior, com aura dourada, mais vida e golpe, e só o 3º golpe/habilidades o interrompem (provisório) */
   if (o.elite) b = Object.assign({}, b, {alt:b.alt * 1.2, pesado:true, hp:b.hp * 2.6, atk:b.atk * 1.25, cd:b.cd * .85});
   const t1 = a3dTexDe(J, img), imA = J.imgs[b.img + '-ataque'], t2 = a3dTexDe(J, imA);
@@ -733,7 +741,12 @@ function a3dAuto(J, ent, H = J.h){
     if (p.decidiu && H.cdEsq <= 0 && p.prep - p.t < .5 && d < p.r + .7){ ent.esq = true; ent.mx = d > .1 ? dx / d : 1; ent.mz = d > .1 ? dz / d : 0; return; } }
   for (const e of vivos){ if (e.estado === 'prep' && e.golpe && !e.decidiu){ e.decidiu = true; e.vaiEsquivar = Math.random() < chanceEsq; }
     if (e.estado === 'prep' && e.vaiEsquivar && H.cdEsq <= 0 && a3dNaArea(e, H.x, H.z, .8)){ ent.esq = true; const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; ent.mx = dx / d; ent.mz = dz / d; return; } }
-  if (!vivos.length){ ent.mz = 1; return; }
+  if (!vivos.length){
+    const z=H.z+1.65, s=a3dSeg(J,z), dx=a3Eixo(s,z)-H.x;
+    const d=Math.hypot(dx,1.65);
+    ent.mx=dx/d; ent.mz=1.65/d;
+    return;
+  }
   const alvo = vivos.sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z))[0];
   const dx = alvo.x - H.x, dz = alvo.z - H.z, d = Math.hypot(dx, dz), alc = K.tiro ? (K.alcance || 9) * .75 : 2.1 + a3dRaioCorpo(alvo, 0) * (alvo.chefe || alvo.sub ? .73 : 1) + ((K.alc || 2.1) - 2.1);
   if (d > alc){ ent.mx = dx / d; ent.mz = dz / d; } else { H.rot = Math.atan2(dx, dz); ent.atk = true; }
@@ -791,7 +804,7 @@ function a3dAtor(J, H, ent, dt){
   if (H.estado !== 'livre'){ H.vx *= Math.pow(.02, dt); H.vz *= Math.pow(.02, dt); }
   H.x += H.vx * dt; H.z += H.vz * dt;
   /* limites: corredor da escada / arena; arena fechada prende até a onda acabar */
-  const s = a3dSeg(J, H.z); H.x = Math.max(-s.meia + .6, Math.min(s.meia - .6, H.x));
+  const s = a3dSeg(J, H.z); const eixo=a3Eixo(s,H.z); H.x = Math.max(eixo-s.meia + .6, Math.min(eixo+s.meia - .6, H.x));
   if (J.arenaFechada){ const A = J.arenaFechada; H.z = Math.max(A.z0 + .6, Math.min(A.z1 - .6, H.z)); }
   H.z = Math.max(.4, Math.min(J.fimZ - .5, H.z));
   if (typeof a3dColidirPortoes === 'function') a3dColidirPortoes(J, H);   /* v0.18: colunas e muros dos portões */
@@ -1131,7 +1144,11 @@ function a3dFases(J, e){
 /* roteiro: subir → fechar a arena → ondas → abrir → ... → chefe */
 function a3dRoteiro(J){
   const H = J.h; a3CaminhoPasso(J);
+  if(J.travessia)return;
   if (!J.arenaFechada){
+    if(J.entradaFinal && !J.travessia && H.z>=J.entradaFinal.z0-1.15){
+      a3dTravessia(J,J.entradaFinal);J.entradaFinal=null;return;
+    }
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
     if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .58;   /* v0.22: com a textura de runas, a força vem do desenho */
       if (typeof a3dGrupoArena === 'function') a3dGrupoArena(J, s);   /* v0.21: quem ficou para trás entra junto */
@@ -1159,7 +1176,7 @@ function a3dRoteiro(J){
     if (typeof a3dGrupoLevantar === 'function') a3dGrupoLevantar(J);   /* v0.21: os caídos se levantam com 35% */
     /* v0.25: depois da última arena, a travessia (tela de carregamento) leva o grupo para dentro do templo do chefe */
     const sc = typeof a3dArenaChefeDepois === 'function' && a3dArenaChefeDepois(J, s);
-    if (sc){ a3dAviso('Arena vencida', 1100, 'ok'); a3dTravessia(J, sc); }
+    if (sc){ J.entradaFinal=sc; a3dAviso('Atravesse o caminho até o templo', 1550, 'ok'); }
     else a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
   }
 }
@@ -1248,13 +1265,19 @@ function a3dCamera(J, dt){
   let fx = H.x * .55, fz = H.z, fy = H.y, afasta = 1;
   /* com chefe: a câmera continua no Hades, só inclina um pouco para o chefe e recua para caber os dois */
   if (J.chefeAtual && J.chefeAtual.vivo){ const C3 = J.chefeAtual, dx = C3.x - H.x, dz = C3.z - H.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ret ? 1.4 : .8, d * .2);
-    fz = H.z + dz / d * k; fx = (H.x + dx / d * k) * .55; afasta = ret ? 1.18 : 1.1; }
+    fz = H.z + dz / d * k; fx = (H.x + dx / d * k) * .55; afasta = ret ? 1.18 : 1.1;
+    if(C3.b.colossal){afasta*=ret?1.19:1.24;fy+=.82;} }
   /* v0.22.1: entrada do chefe — o alvo da câmera vai até ele (ida rápida, pausa, volta) e aproxima um pouco */
   if (J.intro){ const I = J.intro; I.t += dt; const q = I.t / I.dur;
     if (q >= 1 || !I.e.vivo || J.acabou){ J.intro = null; J.ov.classList.remove('cinema'); }
     else { const w = Math.sin(Math.min(1, q * 2.2) * Math.PI / 2) * (q > .72 ? Math.max(0, (1 - q) / .28) : 1);
       fx += (I.e.x * .55 - fx) * w * .7; fz += (I.e.z - 3 - fz) * w * .7; afasta *= 1 - .14 * w; } }
   // Olhar adiante com amortecimento exponencial. Na arena, enquadra o centro do confronto.
+  const via=a3dSeg(J,H.z);
+  if(via.t==='via'){
+    fx=H.x*.74+.26*a3Eixo(via,H.z+3);
+    fy+=.46; afasta*=1.06;
+  }
   const alvo=J.arenaFechada && !J.intro && a3dMaisPerto(J,9);
   if(alvo && !J.chefeAtual){
     fx+=Math.max(-1.15,Math.min(1.15,(alvo.x-H.x)*.21));
@@ -1294,6 +1317,7 @@ function a3dHud(J, dt = 1 / 60){
   const en = $('a3En'); if (en) en.style.width = H.energia + '%';
   const esq = $('a3EsqCd');
   if (esq && J.esqAnt !== H.cdEsq){ J.esqAnt = H.cdEsq; esq.style.setProperty('--p', H.cdEsq / (H.cdEsqMax || .7)); }
+  a3MapaVia(J);
   if (J.arenas && (J.segundo !== Math.floor(J.tempo) || J.atualizarMeta)){
     J.atualizarMeta = false;
     J.segundo = Math.floor(J.tempo);
@@ -1308,7 +1332,7 @@ function a3dHud(J, dt = 1 / 60){
   const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
     rec.style.width = Math.max(0, C2.hp / C2.max * 100, parseFloat(rec.style.width) - 24 * dt) + '%'; }
   /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
-  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : 'Suba a escadaria';
+  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : (a3dSeg(J,J.h.z).nomeVia || (J.entradaFinal?'Entre no templo':'Suba a escadaria'));
   if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
   /* barras de vida dos inimigos comuns (posição projetada) */
   /* v0.14: tamanho da tela guardado no redimensionamento — ler clientWidth aqui, depois de mover a barra anterior,
@@ -1331,11 +1355,11 @@ function a3dFim(J, venceu){
   if (recorde) E.tempos[n] = J.tempo;
   const linhas = [];
   if (venceu){
-    const extra = (J.elites || 0) * (300 + 120 * n), ouro = 2500 + 900 * n + extra; S.gold += ouro;   /* elites: dracmas extras (provisório) */
+    const faixa=Math.min(n,24), extra = (J.elites || 0) * (300 + 120 * faixa), ouro = 2500 + 900 * faixa + extra; S.gold += ouro;   /* elites: dracmas extras (provisório) */
     linhas.push(`${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(ouro)} dracmas${extra ? ` <small>(${J.elites} elite${J.elites > 1 ? 's' : ''})</small>` : ''}`);
-    if (primeira){ const g = ganharDiamantes(60 + 15 * n, 'Ascensão: Templo ' + n); if (g) linhas.push(`${iconeItem('gems', '💎', 'preco-ic')} ${g} diamantes (1ª conquista)`); }
+    if (primeira){ const g = ganharDiamantes(60 + 15 * Math.min(n,12), 'Ascensão: Templo ' + n); if (g) linhas.push(`${iconeItem('gems', '💎', 'preco-ic')} ${g} diamantes (1ª conquista)`); }
     /* v0.21: XP para cada herói do grupo que está na coleção (a prévia não ganha) */
-    for (const A of todos){ const o = S.owned[A.k]; if (!o) continue; const xp = 120 + 40 * n; o.xp = (o.xp || 0) + xp; const antes = o.lvl; while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; } linhas.push(`${a3dNome(A)} +${xp} XP${o.lvl > antes ? ` · Nv ${antes} → ${o.lvl}` : ''}`); }
+    for (const A of todos){ const o = S.owned[A.k]; if (!o) continue; const xp = 120 + 40 * faixa; o.xp = (o.xp || 0) + xp; const antes = o.lvl; while (o.xp >= soloXpNeed(o.lvl) && canLevel(o)){ o.xp -= soloXpNeed(o.lvl); o.lvl++; } linhas.push(`${a3dNome(A)} +${xp} XP${o.lvl > antes ? ` · Nv ${antes} → ${o.lvl}` : ''}`); }
     E.max = Math.max(E.max, n); E.estrelas[n] = Math.max(E.estrelas[n] || 0, est);
     if (typeof som === 'function') som('vitoria');
     /* v0.23.1: o templo se purifica (runas de ouro, emblema aceso, selo desfeito, sol pelos vãos) com um gongo */
@@ -1361,7 +1385,7 @@ function a3dFim(J, venceu){
       ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
         : `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}
       <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
-      <div class="row">${venceu && n < 12 ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
+      <div class="row">${venceu ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
     R.classList.add('on');
     /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);

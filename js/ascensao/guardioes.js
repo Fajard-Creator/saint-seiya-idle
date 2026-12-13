@@ -6,10 +6,32 @@ const A3_SENTINELAS={
   automato:{nome:'Colosso de Bronze',lugar:'Forja do Eclipse',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
   hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e fuja da chuva.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
 };
-const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato','gorgona','ciclope','quimera','hidra','automato','gorgona','hidra'];
-function a3Guardiao(n){
-  const tipo=A3_ROTA[n-1]||'quimera', p=A3_SENTINELAS[tipo];
-  return {...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo};
+// Cada bloco traz as cinco espécies, em ordem própria. A última é colossal.
+// A derivação pelo número permite revisitar qualquer templo sem guardar a rota.
+const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
+const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
+function a3TipoGuardiao(n){
+  const bloco=Math.floor((n-1)/5),i=(n-1)%5;
+  if(!bloco)return A3_ROTA[i];
+  const fim=A3_COLOSSOS[bloco%5];
+  if(i===4)return fim;
+  const fila=A3_ROTA.filter(t=>t!==fim);
+  let seed=Math.imul(bloco,2654435761)>>>0;
+  for(let j=3;j>0;j--){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const k=Math.floor(seed/4294967296*(j+1));
+    [fila[k],fila[j]]=[fila[j],fila[k]];
+  }
+  if(fila[0]===A3_COLOSSOS[(bloco-1)%5])[fila[0],fila[1]]=[fila[1],fila[0]];
+  return fila[i];
+}
+function a3Guardiao(n,forcar){
+  const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
+  const b={...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo,colossal:n%5===0};
+  if(b.colossal){
+    b.nome+=' · Colossal';b.alt*=1.46;b.hp*=1.26;b.atk*=1.1;b.prep*=1.15;
+  }
+  return b;
 }
 function a3AtaqueGuardiao(J,e,H,fx,fz){
   const b=e.b,t=e.tipo;
@@ -183,6 +205,7 @@ function a3Caminho(J,T){
 }
 function a3CaminhoPasso(J){
   if(!J.marcos)return;
+  for(const s of J.seg)if(s.lote)s.lote.visible=s.z1>J.h.z-19 && s.z0<J.h.z+65;
   const h=J.h;
   for(const m of J.marcos){
     const dz=m.z-h.z;
@@ -205,4 +228,78 @@ function a3CaminhoPasso(J){
     }
     a3dOnda(J,h.x,h.z,m.cor,3.5,.58);a3dAviso(cura?'Vida do grupo +14%':'Energia do grupo +23',850,'ok');
   }
+}
+
+// Cada via une dois patamares no mesmo nível. A curva começa e termina
+// com tangente paralela à escada para não empurrar o grupo contra o portão.
+function a3Rota(n,i){
+  const p=(n*7+i*5+Math.floor(n/4))%11;
+  if(i<3 && p<3)return null;
+  const forma=(n+i+Math.floor(n/3))%4;
+  return {comp:14+2*(p%5)+(i===3?6:0),meia:forma===0?4:2.85,
+    curva:[0,3.35,-3.35,2.15][forma],dupla:forma===3,
+    nomeVia:['Alameda dos Reis','Ponte do Poente','Varanda do Abismo','Passagem das Serpentes'][forma]};
+}
+function a3Eixo(s,z){
+  if(!s.curva)return 0;
+  const u=Math.PI*Math.max(0,Math.min(1,(z-s.z0)/s.comp));
+  return s.curva*Math.sin(u)**2*(s.dupla?Math.sin(2*u):1);
+}
+function a3ConstruirVia(J,s,T){
+  const geo=new T.PlaneGeometry(s.meia*2,s.comp,2,48);
+  geo.rotateX(-Math.PI/2);
+  const a=geo.attributes.position;
+  for(let i=0;i<a.count;i++)a.setX(i,a.getX(i)+a3Eixo(s,s.z0+s.comp/2+a.getZ(i)));
+  const piso=new T.Mesh(geo,J.marm([3,s.comp/4]));
+  piso.position.set(0,s.y,s.z0+s.comp/2);piso.receiveShadow=true;J.cena.add(piso);
+  // Todos os blocos, frisos, obeliscos e parapeitos compartilham um lote.
+  const blocos=[],m=new T.Matrix4(),rot=new T.Quaternion(),up=new T.Vector3(0,1,0);
+  function bloco(x,y,z,w,h,d,ang,cor){
+    blocos.push([m.compose(new T.Vector3(x,s.y+y,z),rot.setFromAxisAngle(up,ang),new T.Vector3(w,h,d)).clone(),cor]);
+  }
+  const rocha=0x877b72,bronze=0xc89f5c,pedra=0xc2b899;
+  for(let i=0;i<s.comp;i++){
+    const z=s.z0+i+.5,x=a3Eixo(s,z),dx=a3Eixo(s,z+.5)-a3Eixo(s,z-.5),ang=Math.atan(dx),l=Math.hypot(dx,1);
+    bloco(x,-.44,z,s.meia*2,.84,1.08,0,rocha);
+    for(const lado of [-1,1]){
+      const X=x+lado*(s.meia-.1);
+      bloco(X,.15,z,.32,.32,l+.14,ang,pedra);
+      bloco(X,.077,z,.38,.092,l+.12,ang,rocha);
+      bloco(X,.33,z,.36,.055,l+.12,ang,bronze);
+      bloco(x+lado*(s.meia-.48),.009,z,.09,.014,l+.03,ang,bronze);
+      if(i%4===1){
+        const h=s.curva?1.05:3.2;
+        bloco(X,h/2,z,.52,h,.5,ang,rocha);
+        bloco(X,.48,z,.67,.23,.64,ang,pedra);
+        bloco(X,h-.19,z,.58,.08,.54,ang,bronze);
+        bloco(X,h,z,.66,.15,.62,ang,bronze);
+        bloco(X,h+.17,z,.46,.18,.46,ang,pedra);
+        bloco(X,-4,z,.83,7.9,.85,ang,rocha);
+      }
+    }
+  }
+  const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({map:piso.material.map}),blocos.length);
+  blocos.forEach(([m,c],i)=>{lote.setMatrixAt(i,m);lote.setColorAt(i,new T.Color(c).convertSRGBToLinear());});
+  lote.frustumCulled=false;J.cena.add(lote);s.lote=lote;
+}
+
+// Traçado em planta da subida ativa. Desenha uma vez, move apenas o marcador.
+function a3MapaVia(J){
+  const y=z=>Math.round(150-z*142/J.fimZ);
+  if(!J.guia){
+    const pontos=[];
+    for(const s of J.seg){
+      for(let z=s.z0;z<s.z1;z+=1)pontos.push((26-4*a3Eixo(s,z)).toFixed(1)+','+y(z));
+    }
+    const guia=document.createElement('div');guia.className='a3-guia';
+    guia.setAttribute('aria-hidden','true');
+    guia.innerHTML=`<svg viewBox="0 0 52 160"><polyline points="${pontos.join(' ')}" stroke="#dbae6f" fill="none" stroke-width="2.5"/>
+      ${J.arenas.map(s=>`<circle cx="26" cy="${y((s.z0+s.z1)/2)}" r="${s.onda.chefe?6:4}" fill="${s.onda.chefe?'#b33638':'#251723'}" stroke="#efcb88"/>`).join('')}
+      <path fill="#64fff1" stroke="#0a3739" d="M0 -6L5 5L0 3L-5 5Z"/></svg>`;
+    J.ov.appendChild(guia);J.guia={el:guia,p:guia.querySelector('path'),ultimo:-1};
+  }
+  const g=J.guia;
+  if(g.ultimo===Math.floor(J.tempo*15))return;
+  g.ultimo=Math.floor(J.tempo*15);g.el.hidden=!!(J.arenaFechada||J.acabou||J.travessia);
+  if(!g.el.hidden)g.p.setAttribute('transform',`translate(${Math.max(5,Math.min(47,26-J.h.x*4))} ${y(J.h.z)})`);
 }

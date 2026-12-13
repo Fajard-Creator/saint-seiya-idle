@@ -42,33 +42,67 @@ function a3Diluvio(J,H){
   if(typeof som==='function') som('agua',{vol:1.25});
 }
 /* Frente de onda em anéis. A crista quebra para fora e deixa espuma na base. */
+// Frente de água em movimento. A espuma quebra sobre a crista e as gotas
+// continuam em arcos balísticos depois da passagem da onda.
 function a3Ressaca(J,H,r,dur,grande){
-  a3dOnda(J,H.x,H.z,0x63ecff,r,dur);
-  if(J.sutil)return;
-  const T=THREE, n=96, pos=[],col=[],ix=[];
-  const perfil=[[-1.5,.02,0x073967],[-.7,.22,0x0a698b],[-.34,.69,0x0899bd],[.05,1,0xb1ffff],[.38,.94,0xeaffff],[.31,.73,0x1fa1bb],[.6,.01,0x174c71]];
+  if(J.sutil){a3dOnda(J,H.x,H.z,0x558799,r,dur);return;}
+  const T=THREE,n=J.movel?96:144,pos=[],uv=[],ix=[];
+  const perfil=[[-2,0],[-1,.12],[-.48,.47],[-.27,.79],[.02,.95],[.31,1],[.49,.82],[.26,.49],[.53,.14],[1.15,0]];
   for(let i=0;i<=n;i++){
-    const a=i*2*Math.PI/n, h=.78+.22*Math.sin(a*7)+.14*Math.sin(a*11)+.08*Math.cos(a*29);
+    const a=i*2*Math.PI/n,h=.74+.18*Math.sin(a*7)+.13*Math.sin(a*16)+.12*Math.cos(a*29);
     for(let j=0;j<perfil.length;j++){
-      const [x,y,c]=perfil[j], l=r+x+(j===4?.13*Math.cos(27*a):0);
-      const k=pos.length/3;
-      pos.push(l*Math.sin(a),y*h*(grande?2.32:1.23),l*Math.cos(a));
-      col.push(...new T.Color(c).convertSRGBToLinear().multiplyScalar(h+.17).toArray());
+      const [x,y]=perfil[j], l=r+x+.14*Math.sin(a*9)+.09*Math.cos(a*31+y*4),k=pos.length/3;
+      pos.push(l*Math.sin(a),y*h*(grande?2.36:1.08),l*Math.cos(a));
+      uv.push(i/n,j/(perfil.length-1));
       if(i&&j){const p=k-perfil.length;ix.push(p-1,p,k-1,k-1,p,k);}
     }
   }
   const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);
-  const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.78,depthWrite:false}));
-  o.position.set(H.x,H.y+.04,H.z);J.cena.add(o);J.efeitos.push({o,dur,t:0,ressaca:true});
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+  const m=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+    uniforms:{tempo:{value:0}},
+    vertexShader:`varying vec2 st;varying vec3 N,V;
+    void main(){st=uv;N=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);V=-p.xyz;gl_Position=projectionMatrix*p;}`,
+    fragmentShader:`varying vec2 st;varying vec3 N,V;uniform float tempo;
+    float hash(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+    float noise(vec2 p){vec2 b=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(b),hash(b+vec2(1,0)),f.x),mix(hash(b+vec2(0,1)),hash(b+1.),f.x),f.y);}
+    void main(){
+      vec2 p=st*vec2(88.,6.)-vec2(.8,3.8)*tempo;
+      float ripple=noise(p),detail=noise(3.7*p+2.*ripple)+.42*noise(p*9.);
+      float foam=smoothstep(.74,1.13,detail+.35*ripple-2.55*abs(st.y-.58));
+      vec3 n=normalize(N+vec3(.22*(detail-.68),.3*(ripple-.5),.04));
+      float rim=pow(1.-abs(dot(n,normalize(V))),3.);
+      vec3 c=mix(vec3(.025,.14,.19),vec3(.14,.46,.5),ripple*.55+rim*.45);
+      c+=vec3(.54,.55,.53)*pow(max(dot(reflect(-normalize(V),n),normalize(vec3(.28,.8,.46))),0.),18.);
+      float alpha=(.23+.41*rim+.2*ripple+.48*foam)*smoothstep(0.,.29,st.y)*(1.-smoothstep(.78,1.,st.y));
+      gl_FragColor=vec4(mix(c,vec3(.81,.9,.9),foam),alpha*(1.-smoothstep(.58,1.,tempo)));
+    }`});
+  const o=new T.Mesh(g,m);o.position.set(H.x,H.y+.04,H.z);J.cena.add(o);
+  J.efeitos.push({o,dur,t:0,ressaca:true});
+  const gotas=[],passos=J.movel?144:300;
+  for(let i=0;i<passos;i++){
+    const a=i*2.4;
+    gotas.push(Math.cos(a),Math.sin(a),Math.random(),Math.random());
+  }
+  const spray=new T.BufferGeometry();
+  spray.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(passos*3),3));
+  const espuma=new T.Points(spray,new T.PointsMaterial({color:0xd9f4f3,size:.061,opacity:.8,transparent:true,depthWrite:false}));
+  espuma.frustumCulled=false;espuma.position.copy(o.position);J.cena.add(espuma);
+  J.efeitos.push({o:espuma,dur,t:0,ressaca:true,gotas,r,grande});
 }
 function a3QuebrarOnda(f,k){
-  const t=Math.min(1,k),r=Math.min(1,t*1.72);
-  const s=.09+.91*(1-(1-r)**2);
-  f.o.scale.set(s,Math.sin(Math.PI*t)**.65,s); f.o.rotation.y=.35*t;
-  f.o.material.opacity=.81*(1-t**3);
+  const t=Math.min(1,k),r=Math.min(1,t*1.72),s=.09+.91*(1-(1-r)**2);
+  if(f.gotas){
+    const a=f.o.geometry.attributes.position,g=f.gotas;
+    for(let i=0;i<a.count;i++){
+      const j=i*4,h=g[j+2],u=t-.29*g[j+3],raio=f.r*s+(h-.32)*t*2;
+      a.setXYZ(i,g[j]*raio,u*(5+h*7-16*u)*(f.grande?1.5:.75),g[j+1]*raio);
+    }
+    a.needsUpdate=true;f.o.material.opacity=.74*(1-t*t);return;
+  }
+  f.o.scale.set(s,Math.max(.001,Math.sin(Math.PI*t)**.65),s);
+  f.o.material.uniforms.tempo.value=t;
 }
-
 /* Descarga bifurcada: fita com núcleo branco e halo azul no mesmo lote. */
 function a3Relampago(J,pts,dur){
   const T=THREE,v=[],co=[],ix=[];

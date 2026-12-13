@@ -8,7 +8,7 @@
    Pintura: assets/ascensao/carga-<chefe>.webp (ao lado do HTML, carregada no início da subida). Sem ela, a figura
    pintada do chefe sobre o escuro. O tempo corre com o relógio do jogo (o menu de opções pausa tudo).
    ========================================================= */
-const A3D_TRAVESSIA = {espera:1.2, entra:.5, segura:2.6, sai:.8, recua:3};   /* segundos; recua = metros depois da entrada do salão */
+const A3D_TRAVESSIA = {espera:.12, entra:.42, segura:1.65, sai:.72, recua:3};   /* segundos; recua = metros depois da entrada do salão */
 const A3D_CARGA = {quimera:{arte:'assets/ascensao/carga-quimera.webp', lugar:'Santuário da Quimera', frase:'O ar fica pesado de enxofre. No fundo do templo, algo antigo desperta.'}};
 /* pré-carrega a pintura no início da subida (não atrasa a partida: se não chegar a tempo, fica a figura) */
 function a3dCargaPreparar(J){

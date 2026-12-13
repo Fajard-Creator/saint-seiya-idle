@@ -58,10 +58,12 @@ function a3PassoSelo(J,dt){
 /* Fitas trianguladas. A lâmina abre o arco na direção do alvo e o tecido de luz
    afina nas pontas. Os feitiços sobem em hélice em torno do corpo. */
 function a3Fita(J,H,tipo){
+  // A água já indica o alcance de Maré e Dilúvio. Reserve a fita para o corte físico.
+  if(H.k==='poseidon' && tipo!=='golpe')return;
   if(J.sutil || !J.seloDom) return;
   const T=THREE, esp=tipo==='esp', hab=tipo==='hab', tiro=H.kit.tiro && tipo==='golpe';
   const pesado=tipo==='golpe' && H.combo===2 && !tiro, corte=!esp && !hab && !tiro;
-  const cores={poseidon:0x11dfff,hades:0x4bffdd,hercules:0xff9947,phaedra:0xe071ff,perseu:0xffe493,panaceia:0x68ffa5,zeus:0x9cd5ff,thalassa:0x30dff9};
+  const cores={poseidon:0x498997,hades:0x4bffdd,hercules:0xff9947,phaedra:0xe071ff,perseu:0xffe493,panaceia:0x68ffa5,zeus:0x9cd5ff,thalassa:0x30dff9};
   const cor=new T.Color(cores[H.k] || a3Cor(J));
   const v=[], c=[], ix=[], n=40, sentido=H.combo===1?-1:1;
   for(let j=0;j<(esp?3:hab?2:1);j++){
