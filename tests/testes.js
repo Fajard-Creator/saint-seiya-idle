@@ -1443,8 +1443,20 @@
       await iniciarAscensao3D(25,['poseidon','zeus','hades']);
       const J=A3;cancelAnimationFrame(J.raf);J.auto=true;
       const h=J.h;
+      await atlasFisionomia.decode();
+      for(const a of [h,...J.aliados]){
+        const cranio=a.malha.userData.rig.por.cabeca;
+        const face=cranio.getObjectByName('face-'+a.k);
+        ok(face&&face.visible&&face.parent===cranio,a.k+' tem rosto articulado');
+        eq(face.geometry.attributes.uv.count,face.geometry.attributes.position.count);
+        ok(face.geometry.attributes.position.array.every(Number.isFinite));
+      }
       eq(h.k,'poseidon');ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);
       const vias=J.seg.filter(s=>s.t==='via');
+      const praca=vias[vias.length-1];
+      ok(praca.final&&praca.praca);
+      eq(a3Largura(praca,praca.z0),praca.meia);
+      ok(a3Largura(praca,praca.z0+praca.comp/2)>praca.meia+4);
       ok(vias.length>=2);ok(vias.some(s=>s.curva));
       const ent={mx:0,mz:0};h.x=1.8;a3dAuto(J,ent);ok(ent.mx<0&&ent.mz>0);
       for(const a of a3dHerois(J)){a.hp=a.max=5000000;a.atk*=100;}

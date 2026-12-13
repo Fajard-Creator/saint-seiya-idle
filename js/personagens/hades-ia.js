@@ -82,6 +82,7 @@ function criarHadesIA(T, imgs){
     mesh.add(rig.ossos[0]); mesh.bind(rig.esq);
     mesh.frustumCulled = false;   /* a caixa é a da pose de repouso; com braços erguidos ele sairia da caixa */
     mesh.userData.rig = rig;
+    fisionomia(T,mesh,'hades');
   } else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true;
   return mesh;

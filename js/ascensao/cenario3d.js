@@ -78,7 +78,7 @@ function a3dEntorno(J, T, imgs){
   /* v0.23: no templo final (templo3d.js) o terreno começa fora das paredes e do alpendre, e só fecha depois do fundo */
   const sC = J.seg[J.seg.length - 1], tpl = typeof A3D_TEMPLO === 'object' && sC.onda && sC.onda.chefe ? A3D_TEMPLO.parede + 2.4 : 0, tFim = tpl ? A3D_TEMPLO.fundo + 3.5 : 0;
   const borda = z => { if (z < 0) return 3.05; if (z > fimZ) return z < fimZ + tFim ? tpl : Math.max(0, (tpl || 11.3) * (1 - (z - fimZ - tFim) / 5));
-    if (tpl && z > sC.z0 - 4.6) return tpl; const s = a3dSeg(J, z); return s.t==='via'?s.meia+Math.abs(a3Eixo(s,z))+.55:s.t === 'arena' ? s.meia + .3 : 3.05; };
+    if (tpl && z > sC.z0 - 4.6) return tpl; const s = a3dSeg(J, z); return s.t==='via'?a3Largura(s,z)+Math.abs(a3Eixo(s,z))+.55:s.t === 'arena' ? s.meia + .3 : 3.05; };
   const segPorNome = n => J.seg.filter(s => s.t === 'arena')[n];
   const A3a = segPorNome(2);   /* Portão do Guardião: onde fica o titã */
 

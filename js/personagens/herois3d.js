@@ -57,6 +57,7 @@ function criarHeroi3D(T, k, imgsHades){
   if (rig){ mat.skinning = true; mesh = new T.SkinnedMesh(g, mat); mesh.add(rig.ossos[0]); mesh.bind(rig.esq); mesh.frustumCulled = false; mesh.userData.rig = rig; }
   else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true; mesh.userData.heroi = k; mesh.userData.arma = D.arma;
+  if(rig && (k==='zeus'||k==='poseidon')) fisionomia(T,mesh,k);
   if(k==='poseidon' && rig) a3OrnamentosMar(T,rig);
   return mesh;
 }

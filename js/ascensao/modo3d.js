@@ -804,7 +804,7 @@ function a3dAtor(J, H, ent, dt){
   if (H.estado !== 'livre'){ H.vx *= Math.pow(.02, dt); H.vz *= Math.pow(.02, dt); }
   H.x += H.vx * dt; H.z += H.vz * dt;
   /* limites: corredor da escada / arena; arena fechada prende até a onda acabar */
-  const s = a3dSeg(J, H.z); const eixo=a3Eixo(s,H.z); H.x = Math.max(eixo-s.meia + .6, Math.min(eixo+s.meia - .6, H.x));
+  const s = a3dSeg(J, H.z); const eixo=a3Eixo(s,H.z), largura=a3Largura(s,H.z); H.x = Math.max(eixo-largura + .6, Math.min(eixo+largura - .6, H.x));
   if (J.arenaFechada){ const A = J.arenaFechada; H.z = Math.max(A.z0 + .6, Math.min(A.z1 - .6, H.z)); }
   H.z = Math.max(.4, Math.min(J.fimZ - .5, H.z));
   if (typeof a3dColidirPortoes === 'function') a3dColidirPortoes(J, H);   /* v0.18: colunas e muros dos portões */
@@ -1276,8 +1276,11 @@ function a3dCamera(J, dt){
   const via=a3dSeg(J,H.z);
   if(via.t==='via'){
     fx=H.x*.74+.26*a3Eixo(via,H.z+3);
-    fy+=.46; afasta*=1.06;
+    const abertura=a3Largura(via,H.z)-via.meia;
+    fy+=.32+abertura*.08; afasta*=1.04+abertura*.044;
   }
+  const revelar=via.final?Math.sin(Math.PI*(H.z-via.z0)/via.comp):0;
+  J.aberturaPraca=(J.aberturaPraca||0)+(revelar-(J.aberturaPraca||0))*(1-Math.exp(-dt*5));
   const alvo=J.arenaFechada && !J.intro && a3dMaisPerto(J,9);
   if(alvo && !J.chefeAtual){
     fx+=Math.max(-1.15,Math.min(1.15,(alvo.x-H.x)*.21));
@@ -1296,8 +1299,8 @@ function a3dCamera(J, dt){
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = !J.sutil && J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
   const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr);
-  c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
-  c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
+  c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y - J.aberturaPraca*1.22 + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
+  c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + J.aberturaPraca*.88 + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));

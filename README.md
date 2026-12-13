@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.32 · Faces do Olimpo
+
+- Poseidon, Zeus e Hades usam uma superfície facial com coordenadas UV próprias. O rosto, as orelhas e as mechas laterais acompanham o osso da cabeça. A textura é compartilhada pelos três, com uma região para cada personagem.
+- Uma passagem entre muros dá lugar a pátios e ao mirante final. Ao se aproximar do templo, a câmera baixa e abre o campo de visão. A largura do piso e a área de movimento seguem a mesma curva.
+
 ## v0.31 · Marés Eternas
 
 - A Ascensão continua depois do 12º templo. O seletor exibe 12 por página e deixa os templos já vencidos disponíveis. Cada bloco de cinco traz cinco guardiões diferentes. O quinto cresce 46% em altura, tem 26% mais vida e causa 10% mais dano. O tipo colossal muda a cada bloco.

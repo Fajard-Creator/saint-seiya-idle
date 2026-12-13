@@ -234,9 +234,10 @@ function a3CaminhoPasso(J){
 // com tangente paralela à escada para não empurrar o grupo contra o portão.
 function a3Rota(n,i){
   const p=(n*7+i*5+Math.floor(n/4))%11;
-  if(i<3 && p<3)return null;
+  if(i===2 && p<3)return null;
   const forma=(n+i+Math.floor(n/3))%4;
-  return {comp:14+2*(p%5)+(i===3?6:0),meia:forma===0?4:2.85,
+  return {final:i===3, muralha:i===0||i===2&&p>5, praca:i===3||forma===0,
+    comp:14+2*(p%5)+(i===3?12:0),meia:forma===0?4:2.85,
     curva:[0,3.35,-3.35,2.15][forma],dupla:forma===3,
     nomeVia:['Alameda dos Reis','Ponte do Poente','Varanda do Abismo','Passagem das Serpentes'][forma]};
 }
@@ -245,11 +246,22 @@ function a3Eixo(s,z){
   const u=Math.PI*Math.max(0,Math.min(1,(z-s.z0)/s.comp));
   return s.curva*Math.sin(u)**2*(s.dupla?Math.sin(2*u):1);
 }
+// Largura contínua da praça. Piso, cenário e limites usam a mesma curva.
+function a3Largura(s,z){
+  if(!s.praca)return s.meia;
+  const t=Math.max(0,Math.min(1,(z-s.z0)/s.comp));
+  return s.meia+4.15*Math.pow(Math.sin(t*Math.PI),2);
+}
 function a3ConstruirVia(J,s,T){
-  const geo=new T.PlaneGeometry(s.meia*2,s.comp,2,48);
+  const geo=new T.PlaneGeometry(s.meia*2,s.comp,8,64);
   geo.rotateX(-Math.PI/2);
   const a=geo.attributes.position;
-  for(let i=0;i<a.count;i++)a.setX(i,a.getX(i)+a3Eixo(s,s.z0+s.comp/2+a.getZ(i)));
+  for(let i=0;i<a.count;i++){
+    const z=s.z0+s.comp/2+a.getZ(i),x=a.getX(i)/s.meia*a3Largura(s,z);
+    a.setX(i,x+a3Eixo(s,z));
+    geo.attributes.uv.setX(i,.5+x/(s.meia*2));
+  }
+  geo.computeBoundingSphere();
   const piso=new T.Mesh(geo,J.marm([3,s.comp/4]));
   piso.position.set(0,s.y,s.z0+s.comp/2);piso.receiveShadow=true;J.cena.add(piso);
   // Todos os blocos, frisos, obeliscos e parapeitos compartilham um lote.
@@ -259,16 +271,35 @@ function a3ConstruirVia(J,s,T){
   }
   const rocha=0x877b72,bronze=0xc89f5c,pedra=0xc2b899;
   for(let i=0;i<s.comp;i++){
-    const z=s.z0+i+.5,x=a3Eixo(s,z),dx=a3Eixo(s,z+.5)-a3Eixo(s,z-.5),ang=Math.atan(dx),l=Math.hypot(dx,1);
-    bloco(x,-.44,z,s.meia*2,.84,1.08,0,rocha);
+    const z=s.z0+i+.5,x=a3Eixo(s,z),meia=a3Largura(s,z);
+    bloco(x,-.44,z,meia*2,.84,1.08,0,rocha);
     for(const lado of [-1,1]){
-      const X=x+lado*(s.meia-.1);
+      const X=x+lado*(meia-.1);
+      const dx=a3Eixo(s,z+.5)-a3Eixo(s,z-.5)+lado*(a3Largura(s,z+.5)-a3Largura(s,z-.5));
+      const ang=Math.atan(dx),l=Math.hypot(dx,1);
+      // Muro escalonado de um lado da garganta. As brechas revelam a paisagem.
+      if(s.muralha && i<s.comp-3 && (lado===(J.nivel%2?1:-1)||i<5)){
+        const altura=3+((i>>2)+J.nivel)%3;
+        for(let j=0;j<altura;j++)bloco(X+lado*.55,.54+j*.97,z,.94,.954,l+.12,ang,j%2?0x82766a:0x978b79);
+        bloco(X+lado*.55,altura*.97+.1,z,1.2,.22,l+.16,ang,pedra);
+      }
+      if(s.praca&&i%4===1){
+        const altura=3.6+(s.final?2:0);
+        const cx=X+lado*1.1;
+        bloco(cx,-1,z,2.4,2.4,2.3,ang,rocha);
+        bloco(cx,altura/2,z,.94,altura,.94,ang,pedra);
+        for(const y of [.35,altura-.24,altura])bloco(cx,y,z,1.34,.23,1.34,ang,y===altura?bronze:pedra);
+        if(s.final){
+          bloco(cx,altura-1.74,z-.55,.78,2.85,.07,0,J.nivel%2?0x882339:0x11605e);
+          bloco(cx,altura-2.96,z-.60,.78,.08,.06,0,bronze);
+        }
+      }
       bloco(X,.15,z,.32,.32,l+.14,ang,pedra);
       bloco(X,.077,z,.38,.092,l+.12,ang,rocha);
       bloco(X,.33,z,.36,.055,l+.12,ang,bronze);
-      bloco(x+lado*(s.meia-.48),.009,z,.09,.014,l+.03,ang,bronze);
+      bloco(x+lado*(meia-.48),.009,z,.09,.014,l+.03,ang,bronze);
       if(i%4===1){
-        const h=s.curva?1.05:3.2;
+        const h=s.praca?.78:s.curva?1.05:3.2;
         bloco(X,h/2,z,.52,h,.5,ang,rocha);
         bloco(X,.48,z,.67,.23,.64,ang,pedra);
         bloco(X,h-.19,z,.58,.08,.54,ang,bronze);
