@@ -170,7 +170,7 @@ const UI_ATIV = {
       return `<div class="tabs at-tabs">${A.categorias.map((x, i) => `<button class="${i === ci ? 'on' : ''}" onclick="atEsc.ascensao.cat=${i};atEsc.ascensao.dif=null;render_atividades()">${x.mat === 'gold' ? '🪙' : iconeMaterial(x.mat)} ${x.n}<small>${ascMax(i)}/${A.dificuldades}</small></button>`).join('')}</div>
         <div class="at-nota">Você tem <b>${fmt(tem)}</b> ${K.mat === 'gold' ? 'dracmas' : MATERIAIS[K.mat].n} · uso: ${K.mat === 'gold' ? 'evolução em geral' : MATERIAIS[K.mat].uso}</div>
         ${chipsDif(A.dificuldades, d, max, 'selAsc')}
-        ${previa(`Recompensa garantida · dificuldade ${d}${d % 5 === 0 ? ' (guardião)' : ''}`, previaAscensao(ci, d))}`;
+        ${previa(`Nv. inimigo ${ATIV.ascensao.nivel(d)} · dificuldade ${d}${d % 5 === 0 ? ' (guardião)' : ''}`, previaAscensao(ci, d))}`;
     },
     acoes(){ const ci = atEsc.ascensao.cat, d = atEsc.ascensao.dif, r = tentativasRestantes('ascensao');
       return [{t:'⚡ Conclusão rápida', f:`rapidaUI('ascensao',{cat:${ci},dif:${d}})`, dis:!(d <= ascMax(ci)) || !r}, {t:'⚔ Desafiar', cls:'gold', f:`iniciarLutaAtiv('ascensao',{cat:${ci},dif:${d}})`, dis:!r}]; },
@@ -274,7 +274,7 @@ const UI_ATIV = {
     acoes(){ const et = atEsc.guardioes.etapa; return [{t:`⚔ Desafiar etapa ${et} (${(atEsc.guardioes.equipe || []).length}/6)`, cls:'gold', f:`iniciarLutaAtiv('guardioes',{etapa:${et},equipe:atEsc.guardioes.equipe})`, dis:!(atEsc.guardioes.equipe || []).length}]; },
   },
   titas:{
-    chips(){ const T = titaDoDia(), r = (estadoModo('titas').hist.rec || {})[T.id]; return [`<span class="at-chip">🏆 Recorde <b>${r ? fmt(r.pts) : 0}</b> pts</span>`]; },
+    chips(){ const T = titaPorId(atEsc.titas.sel) || titaDoDia(), r = (estadoModo('titas').hist.rec || {})[T.id]; return [`<span class="at-chip">🏆 ${T.n} · <b>${r ? fmt(r.pts) : 0}</b> pts${r ? " · " + faixaTita(r.f).n : ""}</span>`]; },
     corpo(){
       /* v0.25/v0.26: os 7 titãs (um por dia da semana) para escolher; o de hoje vale a caçada (recompensa), os outros são treino livre */
       const H = titaDoDia(), T = titaPorId(atEsc.titas.sel) || H, hoje = T.id === H.id, r = (estadoModo('titas').hist.rec || {})[T.id], fr = hoje && r ? r.f : -1, k = !T.cena && sprite2dInimigo(T.key);
@@ -282,12 +282,14 @@ const UI_ATIV = {
       const arte = T.cena ? `<div class="at-tita-arte cena" style="background-image:url(assets/titas/${T.cena}.webp)"></div>` : k ? `<div class="at-tita-arte">${sprite2dMiniHTML(k)}</div>` : '';
       return `<div class="at-tita-sel">${sel}</div>
         <div class="at-tita">${arte}<div><b class="serif">${T.n}</b>${T.t ? `<i class="at-tita-ep">${T.t}</i>` : ''}<p>${T.d}</p><small>${hoje ? `Titã de hoje (gira a cada dia) · ${ATIV.titas.turnosChefe} turnos do titã por caçada` : 'Treino livre: não gasta caçada, sem recompensa e sem recorde'}</small></div></div>
+        <div class="at-nota">Égide · ${EGIDE.cargas} cargas por luta. Ative antes da vez do titã para reduzir em ${Math.round(EGIDE.reducao * 100)}% o dano direto dele nesse turno. Guarde uma carga para quando a energia dele estiver cheia.</div>
         ${hoje ? `<div class="at-faixas">${ATIV.titas.faixas.map(x => `<div class="at-faixa ${fr >= x.f ? 'feita' : ''}"><b>${x.n}</b><small>${x.f ? Math.round(x.f * 100) + '% da vida' : 'qualquer dano'}</small><span>${textoRw(x.rw)}</span></div>`).join('')}</div>` : ''}`;
     },
     acoes(){ const r = tentativasRestantes('titas'), H = titaDoDia(), T = titaPorId(atEsc.titas.sel) || H, rec = (estadoModo('titas').hist.rec || {})[H.id];
       const treino = {t:'⚔ Treinar', cls:T.id === H.id ? '' : 'gold', f:`iniciarLutaAtiv('titas',{treino:1,tita:'${T.id}'})`, tit:'Luta livre: não gasta caçada, sem recompensa'};
       if (T.id !== H.id) return [treino];
-      return [{t:'⚡ Caçada rápida', f:`rapidaUI('titas',{})`, dis:!rec || !r, tit:'Usa o seu recorde contra este titã'}, r ? {t:'🗡 Caçar', cls:'gold', f:`iniciarLutaAtiv('titas',{})`} : treino]; },
+      if (!r) return [treino];
+      return [treino, {t:'⚡ Caçada rápida', f:`rapidaUI('titas',{})`, dis:!rec || !r, tit:'Usa o seu recorde contra este titã'}, {t:'🗡 Caçar', cls:'gold', f:`iniciarLutaAtiv('titas',{})`}]; },
   },
 };
 function selTita(id){ atEsc.titas.sel = id; render_atividades(); }
@@ -313,10 +315,19 @@ function iniciarLutaAtiv(id, p){
   /* v0.11: cada modo com jogabilidade própria (js/minijogos); Provação de Equipe e Fendas seguem no combate por turnos */
   if (typeof MINIJOGOS === 'object' && MINIJOGOS[id] && !CONFIG.dev.minijogosDesligados){ if (BT) closeBattle(); abrirMinijogo(id, p, pr.cfg, tok); return; }
   BT_RETURN = 'atividades';
-  openBattle(Object.assign(opcoesBatalha(id, pr.cfg), {
+  const batalha = openBattle(Object.assign(opcoesBatalha(id, pr.cfg), {
     onEnd:res => { const luta = BT, out = resolverLuta(tok, res);
       setTimeout(() => { if (BT && BT === luta) resultadoAtiv(id, p, res, out); else if (out.rw && out.rw.length) modal(`<h3>${ATIV.modos[id].n}</h3><div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div><button class="btn gold" onclick="closeModal();render_atividades()">Ok</button>`); }, 700); },
     onAbandon:RECORDE.includes(id) ? (b => finish(b, false)) : null}));
+  batalha.tok = tok;
+}
+function resumoCacada(res){
+  const dano = res.danoChefe || 0, proxima = ATIV.titas.faixas.find(x => x.f > res.fracChefe);
+  const meta = proxima && res.vidaChefe ? `Faltaram ${fmt(Math.ceil(proxima.f * res.vidaChefe - dano))} de dano para ${proxima.n}` : 'Faixa máxima';
+  const ranking = Object.entries(res.stats.porHeroi || {}).sort((a,b) => b[1] - a[1]);
+  return `<div class="tt-resumo"><b>${fmt(dano)} de dano no titã · ${res.turnosChefe || 0}/${ATIV.titas.turnosChefe} turnos</b>
+    <small>${meta}${res.win ? ' · +50% em pontos na caçada oficial' : ''}</small>
+    ${ranking.map(([k,v]) => `<div><span>${C(k).n}</span><meter min="0" max="${dano || 1}" value="${v}"></meter><b>${fmt(v)}</b></div>`).join('')}</div>`;
 }
 function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
   const R = alvo || $('bResult'), M = ATIV.modos[id], ok = res.win || id === 'defesa' || id === 'titas';
@@ -329,6 +340,11 @@ function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
   if (id === 'infinito' && res.win) sub = `Etapa ${out.etapa} vencida`;
   if (out.dup) sub = out.msg;
   const prox = [];
+  if (id === 'titas' && out.treino) prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('titas',{treino:1,tita:'${(titaPorId(p.tita) || titaDoDia()).id}'})">Treinar de novo</button>`);
+  if (id === 'ascensao' && res.win && p.dif < ATIV.ascensao.dificuldades && tentativasRestantes(id) > 0){
+    const d = Number(p.dif) + 1;
+    prox.push(`<button class="btn gold" onclick="atEsc.ascensao.dif=${d};iniciarLutaAtiv('ascensao',{cat:${Number(p.cat)},dif:${d}})">Dificuldade ${d} ›</button>`);
+  }
   if (res.win && id === 'torre' && torreMax() < ATIV.torre.andares) prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('torre',{andar:${torreMax() + 1}})">Próximo andar ›</button>`);
   if (res.win && id === 'forja' && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
   if (res.win && id === 'infinito') prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('infinito',{})">Próxima etapa ›</button>`);
@@ -336,8 +352,9 @@ function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
   if (['equipe', 'ascensao'].includes(id) && tentativasRestantes(id) > 0) prox.push(`<button class="btn" onclick="iniciarLutaAtiv('${id}',${JSON.stringify(p).replace(/"/g, "'")})">↻ Repetir</button>`);
   R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
     ${out.rw && out.rw.length ? `<div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div>` : ''}${out.msg && !out.dup ? `<p class="note">${out.msg}</p>` : ''}
+    ${id === 'titas' ? resumoCacada(res) : ''}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Derrotados <b>${res.derrotados || 0}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
-    <div class="row" style="justify-content:center;margin-top:12px">${!res.win && !['defesa', 'titas'].includes(id) ? `<button class="btn" onclick="${fechar};BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
+    <div class="row" style="justify-content:center;margin-top:12px">${id === 'titas' || (!res.win && id !== 'defesa') ? `<button class="btn" onclick="${fechar};BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
       <button class="btn" onclick="${fechar};openScreen('atividades')">Voltar à Central</button></div></div>`;
   R.classList.add('on');
 }

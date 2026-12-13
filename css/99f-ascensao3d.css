@@ -257,3 +257,24 @@
 .a3-trav-barra{width:min(70vw,360px);height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:0 0 0 1px rgba(255,200,140,.18)}
 .a3-trav-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8562a,#ffcf7a);box-shadow:0 0 10px #ffb050}
 .fx-reduz .a3-trav-arte{animation:none}
+
+.a3-metas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#f6d999}
+.a3-menu h4{margin:12px 0 5px;font-family:var(--serif);color:#ffdfac}
+.a3-dons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.a3-dons button{border:1px solid #91734988;border-radius:8px;color:#e9d8b7;padding:8px 4px;background:linear-gradient(#29202a,#100f16);display:grid;align-content:start;gap:4px}
+.a3-dons button[aria-pressed=true]{background:linear-gradient(#164240,#0b2026);border-color:#76dccc;color:#aaffed}
+.a3-dons b{font:700 14px var(--serif)}
+.a3-dons small{font-size:12px;line-height:1.2}
+.a3-passo{position:absolute;z-index:3;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50%;color:#b6f7e6;background:#06090dda;border:1px solid #80cec059;border-radius:24px;padding:5px 12px;font:600 12px/1.2 var(--sans,sans-serif);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.a3-passo.alerta{color:#ffd38c;border-color:#cc974590}
+.a3.retrato .a3-passo{bottom:max(174px,calc(env(safe-area-inset-bottom) + 170px))}
+.a3-res-box{overflow-y:auto;max-height:90dvh;overscroll-behavior:contain;touch-action:pan-y}
+.a3-carregando{gap:12px;flex-direction:column}
+.a3.retrato .a3-ctl{margin-left:auto;gap:4px}
+@media(max-width:380px){.a3.retrato .a3-ctl button{min-width:34px;padding:0 6px}.a3.retrato .a3-heroi{min-width:112px}}
+@media(max-height:500px){.a3-passo{font-size:11px;padding:4px 6px;left:45%}}
+.a3-menu>.row{position:sticky;bottom:-18px;z-index:2;padding:10px 0;background:linear-gradient(#211511f5,#130e0c);justify-content:center;border-top:1px solid #ad8b5555}
+.a3-menu .a3-gchip.on{padding-top:28px}
+.a3-menu .a3-gchip em,.a3-menu .a3-glider{left:50%;right:auto;translate:-50%;white-space:nowrap}
+.a3-menu .a3-glider{background:#35261a;color:#fee7ad}
+.a3-carregando{align-content:center}

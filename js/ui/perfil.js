@@ -55,6 +55,8 @@ function estatisticasConta(){
     ['Nível da conta', S.plevel], ['História', `Capítulo ${S.chapter} · Fase ${S.stage}/30`], ['Estrelas na História', estrelas],
     ['Personagens conquistados', `${_qtdPersonagens(S)}/${ROSTER.length}`], ['Poder da equipe', fmt(poderEquipe())],
     ['Conquistas concluídas', `${conquistasFeitas().length}/${CONQUISTAS.length}`],
+    ['Ascensão 3D', `${S.a3d?.max || 0}/12 · ${Object.values(S.a3d?.estrelas || {}).reduce((a,b) => a + b, 0)}/36 ★`],
+    ['Titãs na faixa Titânica', `${ATIV.titas.chefes.filter(t => (_hist(S, 'titas').rec || {})[t.id]?.f >= 1).length}/${ATIV.titas.chefes.length}`],
     ['Torre do Abismo', `andar ${_hist(S, 'torre').max || 0}`], ['Defesa do Reino', `recorde ${_hist(S, 'defesa').recorde || 0} ondas`],
     ['Desafio Infinito', `recorde ${_hist(S, 'infinito').recorde || 0} etapas`], ['Caminho dos Guardiões', `${_hist(S, 'guardioes').max || 0}/${ATIV.guardioes.etapas}`],
   ];

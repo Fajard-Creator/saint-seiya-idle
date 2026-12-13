@@ -182,7 +182,14 @@ function confirmarBilhetes(tipo, q, n){
     <p class="note">Diamantes: 💎 ${fmt(S.gems)} → <b>💎 ${fmt(Math.max(0, S.gems - preco))}</b>.${ok ? '' : ` Faltam 💎 ${fmt(preco - S.gems)}.`}</p>
     <div class="row" style="justify-content:center"><button class="btn gold" ${ok ? '' : 'disabled'} onclick="${n ? `comprarEInvocar('${tipo}', ${q}, ${n})` : `comprarBilhetesUI('${tipo}', ${q})`}">${n ? 'Comprar e invocar' : 'Confirmar'}</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
 }
-function comprarEInvocar(tipo, q, n){ if (comprarBilhetesUI(tipo, q)) summon(n); }
+function comprarEInvocar(tipo, q, n){
+  const b = bannerPorId(bannerSel, agoraConfiavel());
+  if (summoning || !b || b.tipo !== tipo || bannerPendencia(b) || ![1,10].includes(n) ||
+      custoInvocacao(b, n).bilhetes - (S.inv[bilheteDe(b)] || 0) !== q){
+    closeModal(); render_gacha(); toast('Oferta atualizada. Confira os bilhetes antes de confirmar.'); return;
+  }
+  if (comprarBilhetesUI(tipo, q)) summon(n);
+}
 /* v0.15 (§14): toda compra com pontos pede confirmação, mostrando o preço e o saldo antes e depois */
 function confirmarLoja(tipo, a, b, c){
   S.pontos = S.pontos || {personagem:0, carta:0};

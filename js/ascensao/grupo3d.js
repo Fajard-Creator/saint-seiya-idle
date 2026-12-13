@@ -365,7 +365,7 @@ function a3dCair(J, H){
   if (typeof som === 'function') som('derrota', {vol:.5, intervalo:400});
 }
 function a3dTrocar(J, A, caiu){
-  if (!A || A === J.h || A.caido || J.acabou || !J.aliados) return false;
+  if (!A || A === J.h || A.caido || J.acabou || J.pausado || !J.aliados) return false;
   const i = J.aliados.indexOf(A); if (i < 0) return false;
   const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2;
   a3dOnda(J, A.x, A.z, A.aura.material.color.getHex(), 2.6, .4);
@@ -421,7 +421,7 @@ function a3dGrupoLider(k){
 function a3dMenuGrupo(n){
   const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : ['hades'];
   const chips = lista.map(k => { const c = C(k); if (!c) return ''; const st = a3dStatsHeroi(k), i = g.indexOf(k);
-    return `<div class="a3-gchip${i >= 0 ? ' on' : ''}${i === 0 ? ' lider' : ''}" role="button" tabindex="0" onclick="a3dGrupoAlternar('${k}')">
+    return `<div class="a3-gchip${i >= 0 ? ' on' : ''}${i === 0 ? ' lider' : ''}" role="button" tabindex="0" onkeydown="if(event.target===this && ['Enter',' '].includes(event.key)){event.preventDefault();this.click()}" onclick="a3dGrupoAlternar('${k}')">
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
       ${i === 0 ? '<em>Líder</em>' : i > 0 ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; }).join('');
   const poder = g.reduce((a, k) => a + a3dStatsHeroi(k).poder, 0);

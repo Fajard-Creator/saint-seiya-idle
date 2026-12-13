@@ -86,7 +86,7 @@ function mkComprar(id){
 function mkConfirmar(id){
   const p = mercadoProduto(id), falta = S.gems < p.preco.gems;
   modal(`<div class="mk-ficha"><div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>Confirmar compra</h3><b>${p.n}</b><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
-    <p class="mk-saldo"><span>Preço</span> ${mkPrecoHTML(p)} <span>· você tem</span> ${iconeItem('gems', '💎', 'preco-ic')} ${fmt(S.gems)}${falta ? ' <span class="mk-falta">diamantes insuficientes</span>' : ''}</p>
+    <p class="mk-saldo"><span>Preço</span> ${mkPrecoHTML(p)} <span>· você tem</span> ${iconeItem('gems', '💎', 'preco-ic')} ${fmt(S.gems)}${falta ? ' <span class="mk-falta">faltam ' + fmt(p.preco.gems - S.gems) + ' diamantes</span>' : ' · saldo após a compra: ' + fmt(S.gems - p.preco.gems)}</p>
     <div class="mk-f-acoes"><button class="btn gold" ${falta ? 'disabled' : ''} onclick="mkEfetivar('${id}')">Comprar</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>`);
 }
 function mkEfetivar(id){

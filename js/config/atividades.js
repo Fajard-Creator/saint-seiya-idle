@@ -323,7 +323,10 @@ const ATIV = {
       {id:'equidna', key:'gorgona', n:'Equidna', t:'A Mãe dos Monstros', cena:'equidna', mec:'ninhada', d:'Choca uma ninhada no 1º turno e a cada 4 turnos; enquanto alguma cria viver, recebe só metade do dano. Exige dano em área.'},
       {id:'encelado', key:'quimera', n:'Encélado', t:'O Gigante do Etna', cena:'encelado', mec:'erupcao', d:'Preso sob o vulcão pelos deuses, desperta com ele: a cada 2 turnos uma chuva de lava queima toda a equipe. Exige curandeiros e vida alta.'},
     ],
-    hpMult:28,
+    /* Após o nível 20, o nível do titã cresce mais devagar que o grupo.
+       Os invocadores dividem a atenção da equipe entre o chefe e as crias. */
+    nivel:media => Math.round(8 + Math.min(20, media) + Math.max(0, media - 20) * .28),
+    hpMult:25, vidaPorMecanica:{regen:.78, invocar:.86, ninhada:.76, agarrar:.91},
     faixas:[ /* fração da vida do titã em dano */
       {f:0, n:'Participação', rw:{gold:3000, mats:{centelha:1}}},
       {f:.05, n:'Bronze', rw:{gems:20, gold:5000, mats:{centelha:1}}},

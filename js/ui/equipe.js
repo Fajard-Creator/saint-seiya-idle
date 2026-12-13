@@ -2,7 +2,13 @@
 let benchFilter = 'todos';
 const rowClasses = r => Object.keys(CLASS_ROW).filter(k => CLASS_ROW[k] === r).map(k => CLASSES[k]).join(' e ');
 /* v0.23.1: a formação escolhida fica numa barra compacta; a lista das 5 só abre ao tocar (antes ocupava meia tela no celular em pé) */
-let formAberta = false;
+let formAberta = false, equipeAnterior = null;
+function guardarEquipe(){ equipeAnterior = {estado:S, formacao:S.formation, ids:S.team.slice()}; }
+function desfazerEquipe(){
+  if (!equipeAnterior || equipeAnterior.estado !== S) return;
+  S.formation = equipeAnterior.formacao; S.team = equipeAnterior.ids;
+  equipeAnterior = null; save(); render_equipe();
+}
 const fcInfo = (fm, lock) => `<b class="serif">${fm.n}</b><span class="ftype t-${fm.tipo === 'Ofensiva' ? 'of' : fm.tipo === 'Defensiva' ? 'de' : 'eq'}">${fm.tipo} · ${fm.rows.tras}-${fm.rows.meio}-${fm.rows.frente}</span><small>${lock ? `🔒 Libera no nível de conta ${fm.lvl}` : fm.desc}</small>`;
 function formMini(f){ return `<div class="fmini">${ROW_ORDER.map(r => `<div>${'<i></i>'.repeat(f.rows[r])}</div>`).join('')}</div>`; }
 function render_equipe(){
@@ -23,7 +29,7 @@ function render_equipe(){
    : `<div class="form-sel"><button class="fcard on form-atual" onclick="formAberta=true;render_equipe()">${formMini(f)}<div class="fc-info"><small class="fa-k">Formação</small>${fcInfo(f, false)}</div><span class="fa-trocar"><span>Trocar</span> <i>▾</i></span></button></div>`}
    <div class="team-head">
      <div class="bonus">${bonusText(teamBonus(S.team)) || '<span class="bon">Sem bônus elemental: junte 2+ do mesmo elemento</span>'}</div>
-     <div class="row"><span class="tpow-inline">⚔ <b>${fmt(power)}</b></span><button class="btn gold" onclick="autoTeam()">⚡ Montagem automática</button><button class="btn" onclick="clearTeam()">Limpar</button></div>
+     <div class="row"><span class="tpow-inline">⚔ <b>${fmt(power)}</b></span><button class="btn gold" onclick="autoTeam()">⚡ Montagem automática</button><button class="btn" onclick="clearTeam()">Limpar</button>${equipeAnterior && equipeAnterior.estado === S ? '<button class="btn" onclick="desfazerEquipe()">Desfazer</button>' : ''}</div>
    </div>
    <div class="formation">${col('tras')}${col('meio')}${col('frente')}</div>
    <div class="bench-head"><b class="serif" title="Toque em um herói para colocar ou tirar da equipe. Ele vai direto para a linha da classe dele.">Seus heróis</b>
@@ -38,27 +44,27 @@ function setFormation(id){
   if (fm.id === S.formation){ formAberta = false; render_equipe(); return; }
   formAberta = false;
   const members = S.team.filter(Boolean).sort((a, b) => charPower(b) - charPower(a));
-  S.formation = fm.id; S.team = arrangeTeam(members);
+  guardarEquipe(); S.formation = fm.id; S.team = arrangeTeam(members);
   const out = members.filter(id => !S.team.includes(id));
   save(); render_equipe();
   toast(out.length ? `${fm.n} ativada. Sem vaga na linha: ${out.map(id => C(id).n).join(', ')}` : `${fm.n} ativada`);
 }
 function benchTap(id){
   const j = S.team.indexOf(id);
-  if (j >= 0){ S.team[j] = null; save(); render_equipe(); return; }
+  if (j >= 0){ guardarEquipe(); S.team[j] = null; save(); render_equipe(); return; }
   const r = CLASS_ROW[C(id).cls], slots = formSlots(curForm());
   const free = slots.findIndex((x, i) => x === r && !S.team[i]);
   if (free < 0){ toast(`Linha ${ROW_NAME[r]} cheia. Toque em um herói dessa linha no tabuleiro para liberar a vaga.`); return; }
-  S.team[free] = id; save(); render_equipe();
+  guardarEquipe(); S.team[free] = id; save(); render_equipe();
 }
-function teamRemove(i){ S.team[i] = null; save(); render_equipe(); }
-function clearTeam(){ S.team = [null, null, null, null, null, null]; save(); render_equipe(); }
+function teamRemove(i){ guardarEquipe(); S.team[i] = null; save(); render_equipe(); }
+function clearTeam(){ guardarEquipe(); S.team = [null, null, null, null, null, null]; save(); render_equipe(); }
 function autoTeam(){
   const slots = formSlots(curForm()), t = [null, null, null, null, null, null];
   ROW_ORDER.forEach(r => {
     const cand = Object.keys(S.owned).filter(id => CLASS_ROW[C(id).cls] === r).sort((a, b) => charPower(b) - charPower(a));
     slots.forEach((x, i) => { if (x === r && cand.length) t[i] = cand.shift(); });
   });
-  S.team = t; save(); render_equipe(); toast('Equipe montada com os heróis mais fortes de cada linha');
+  guardarEquipe(); S.team = t; save(); render_equipe(); toast('Equipe montada com os heróis mais fortes de cada linha');
 }
 function teamReady(){ if (S.team.some(Boolean)) return true; toast('Monte sua equipe antes de lutar.'); openScreen('equipe'); return false; }

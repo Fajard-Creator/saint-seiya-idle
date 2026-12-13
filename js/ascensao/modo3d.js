@@ -34,7 +34,42 @@ const A3D = {
   chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:6, hp:32000, atk:190, vel:2.6, alc:4.4, prep:.95, cd:2},
 };
 let A3 = null;
-function a3dEstado(){ if (!S.a3d || typeof S.a3d !== 'object') S.a3d = {max:0, estrelas:{}}; return S.a3d; }
+const A3D_DONS = {
+  atena:{nome:'Atena', efeito:'−12% de dano recebido', defesa:.88},
+  ares:{nome:'Ares', efeito:'+25% de dano na postura quebrada', ataque:1.25},
+  hermes:{nome:'Hermes', efeito:'−25% de recarga da esquiva', recarga:.75}
+};
+const A3D_META = 270;
+const a3dTempo = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function a3dEstado(){
+  const mapa = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (!mapa(S.a3d)) S.a3d = {};
+  const e = S.a3d;
+  e.max = Number.isInteger(e.max) ? Math.min(12, Math.max(0, e.max)) : 0;
+  if (!mapa(e.estrelas)) e.estrelas = {};
+  if (!mapa(e.tempos)) e.tempos = {};
+  if (!Object.hasOwn(A3D_DONS, e.dom)) e.dom = 'atena';
+  return e;
+}
+function a3dMetas(J){
+  const grupo = [J.h, ...(J.aliados || [])];
+  const vida = grupo.reduce((a,h) => a + Math.max(0,h.hp), 0) / grupo.reduce((a,h) => a + h.max, 0);
+  return {vida, saude:vida > .5, tempo:J.tempo < A3D_META};
+}
+function a3dEscolherDom(k){
+  if (!Object.hasOwn(A3D_DONS, k)) return;
+  a3dEstado().dom = k; save();
+  document.querySelectorAll('.a3-dons button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dom === k)));
+}
+/* As patrulhas mudam a partir do 2º templo sem aumentar a quantidade de monstros ou de elites. */
+function a3dPatrulhas(n, arenas){
+  const grupos = [['satiro','lobo','esqueleto'], ['harpia','automato','hoplita'], ['hoplita','sacerdote','esqueleto'], ['harpia','gorgona','automato','satiro']];
+  if (n < 2) return;
+  arenas.forEach((s,i) => {
+    const grupo = grupos[i], mobs = s.onda.mobs;
+    mobs[mobs.length - 1] = grupo[(n - 2 + i) % grupo.length];
+  });
+}
 /* v0.21: qualquer herói do grupo; sem o herói na coleção, uma PRÉVIA por classe (números provisórios) */
 const A3D_PREVIA = {guerreiro:{hp:9000, atk:520, crit:.15}, tanque:{hp:12500, atk:380, crit:.08}, curandeiro:{hp:8200, atk:340, crit:.1},
   assassino:{hp:7600, atk:600, crit:.28}, arqueiro:{hp:7800, atk:560, crit:.2}, mago:{hp:7600, atk:590, crit:.15}};
@@ -57,10 +92,13 @@ const a3dNome = H => H.k === 'hades' ? 'Hades' : (C(H.k) || {}).n || H.k;
 /* ---------- tela de escolha (antes de carregar o 3D) ---------- */
 function abrirAscensao3D(){
   const E = a3dEstado(), H = a3dStatsHades(), prox = Math.min(12, E.max + 1);
-  const n = A3 && A3.nivelSel || prox;
+  const n = Math.min(prox, A3 && A3.nivelSel || prox);
   modal(`<div class="a3-menu"><small class="kicker">Ascensão</small><h3 class="serif">Subir ao Templo ${n}</h3>
-    <p>Escadarias com monstros, patamares que se fecham até a onda acabar, o <b>Minotauro</b> no caminho e a <b>Quimera</b> esperando no templo, em 3 fases.</p>
-    <div class="a3-niveis">${Array.from({length:12}, (_, i) => i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(E.estrelas[k]) + '</i>' : ''}</button>`).join('')}</div>
+    <p class="note">Vença o Minotauro e a Quimera. Ganhe uma estrela pela vitória e mais uma por cada meta cumprida.</p>
+    <div class="a3-niveis">${Array.from({length:12}, (_, i) => i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
+    <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(A3D_META)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*n) + ' 💎' : 'Templo concluído'}</span></div>
+    <h4>Bênção do grupo</h4>
+    <div class="a3-dons">${Object.entries(A3D_DONS).map(([k,d]) => `<button data-dom="${k}" aria-pressed="${E.dom === k}" onclick="a3dEscolherDom('${k}')"><b>${d.nome}</b><small>${d.efeito}</small></button>`).join('')}</div>
     ${typeof a3dMenuGrupo === 'function' ? a3dMenuGrupo(n) : `<p class="note">Poder recomendado: <b>${fmt(A3D.recomendado(n))}</b> · Hades: <b style="color:${H.poder >= A3D.recomendado(n) ? 'var(--ok)' : '#f87171'}">${fmt(H.poder)}</b>${H.previa ? ' (prévia)' : ''}. Com <b>AUTO</b>, um Hades forte vence sozinho.</p>`}
     <div class="row"><button class="btn gold big" onclick="closeModal();iniciarAscensao3D(${n}, typeof a3dGrupoEscolhido === 'function' ? a3dGrupoEscolhido() : null)">Subir</button><button class="btn" onclick="closeModal()">Voltar</button></div></div>`);
 }
@@ -69,24 +107,29 @@ function abrirAscensao3D(){
 /* grupo = ids dos heróis (o 1º é o líder, que você controla); sem grupo, só o Hades (como antes) */
 async function iniciarAscensao3D(nivel, grupo){
   if (A3 && A3.vivo) return;
+  const progresso = a3dEstado();
+  if (!Number.isInteger(nivel) || nivel < 1 || nivel > Math.min(12, progresso.max + 1)) return;
   grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
     <div class="a3-topo"><div class="a3-heroi"><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
-      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="sairAscensao3D()">✕</button></div></div>
+      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">Ⅱ</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div>
-    <div class="a3-bts"><button class="a3-b esq" data-b="esq">Esquiva</button><button class="a3-b hab" data-b="hab"><span id="a3HabN">Correntes</span><i class="cd" id="a3HabCd"></i></button>
+    <div class="a3-bts"><button class="a3-b esq" data-b="esq">Esquiva<i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><span id="a3HabN">Correntes</span><i class="cd" id="a3HabCd"></i></button>
       <button class="a3-b esp" data-b="esp"><span id="a3EspN">Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk">Atacar</button></div>
-    <div class="a3-carregando" id="a3Carr">Preparando a escadaria…</div><div class="a3-res" id="a3Res"></div>`;
+    <div class="a3-passo" id="a3Passo"></div><div class="a3-res" id="a3Intervalo"></div>
+    <div class="a3-carregando" id="a3Carr">Preparando a escadaria…<button class="btn" onclick="sairAscensao3D()">Cancelar</button></div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
-  const J = A3 = {vivo:true, ov, nivel, grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
+  const J = A3 = {vivo:true, ov, nivel, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
-    await loadThree();
+    await loadThree(); if (!J.vivo) return;
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
+    if (!J.vivo) return;
+    if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
     if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */
     const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
     const imgs = await a3dCarregarImagens();
@@ -98,7 +141,7 @@ async function iniciarAscensao3D(nivel, grupo){
     $('a3Carr').remove();
     a3dAviso(`<small>Ascensão · Templo ${nivel}</small>A Escadaria do Submundo`, 2000);
     J.ult = performance.now(); J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
-  } catch (e){ const c = $('a3Carr'); if (c) c.innerHTML = `Não foi possível abrir o 3D: ${e.message || e}<br><button class="btn" onclick="sairAscensao3D()">Voltar</button>`; }
+  } catch (e){ if (!J.vivo || A3 !== J) return; const c = $('a3Carr'); if (c) c.innerHTML = `Não foi possível abrir o 3D: ${e.message || e}<br><button class="btn" onclick="sairAscensao3D()">Voltar</button>`; }
 }
 function a3dCarregarImagens(){
   const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo', 'escadaria/tita', 'escadaria/panorama', 'escadaria/rocha',
@@ -135,6 +178,8 @@ function a3dMontar(J, imgs){
   escada(10); arena(16, {sub:true, mobs:['esqueleto', 'hoplita']}, 'Portão do Guardião');
   escada(10); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
   escada(14); arena(22, {chefe:true}, 'Templo da Quimera');
+  J.arenas = seg.filter(s => s.t === 'arena');
+  a3dPatrulhas(J.nivel, J.arenas.filter(s => s.onda.mobs));
   J.fimZ = z;
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
   /* v0.13.2: Phong (fosco) em vez de Standard: o mármore tem rugosidade 0,88 e quase não muda, e o chão cobre meia tela —
@@ -244,13 +289,30 @@ const a3dSeg = (J, z) => J.seg.find(s => z >= s.z0 - 1e-6 && z <= s.z1 + 1e-6) |
 function a3dChao(J, z){ const s = a3dSeg(J, z); if (s.t === 'arena') return s.y; const k = Math.max(0, Math.min(1, (z - s.z0) / (s.z1 - s.z0))); return s.y0 + (s.y1 - s.y0) * k; }
 
 /* ---------- controles (toque + teclado) ---------- */
+function a3dPausar(J){
+  if (!J || !J.vivo || !J.h || J.acabou || $('a3Carr')) return;
+  const painel = $('a3Intervalo');
+  J.pausado = !J.pausado; J.onBlur(); J.ult = performance.now();
+  painel.classList.toggle('on', J.pausado);
+  if (!J.pausado){ painel.replaceChildren(); $('a3Pausa').focus(); return; }
+  const m = a3dMetas(J);
+  painel.innerHTML = `<div class="a3-res-box" role="dialog" aria-label="Pausa">
+    <small class="kicker">Templo ${J.nivel} · ${a3dTempo(J.tempo)}</small><h2>Subida pausada</h2>
+    <p>${J.dom.nome} · ${J.dom.efeito}</p>
+    <p>Vida do grupo · ${Math.floor(m.vida * 100)}%<br>Metas · mais de 50% de vida e menos de ${a3dTempo(A3D_META)}</p>
+    <p class="note">WASD ou setas para mover · J atacar · K habilidade · U especial · Espaço esquivar · Q trocar · T automático</p>
+    <div class="row"><button class="btn gold" onclick="a3dPausar(A3)">Continuar</button><button class="btn" onclick="sairAscensao3D()">Abandonar subida</button></div></div>`;
+  painel.querySelector('button').focus();
+}
 function a3dControles(J){
   J.tecla = {}; J.toque = {mx:0, mz:0}; J.apertos = {};
   J.onKey = e => { const d = e.type === 'keydown', c = e.code;
+    if (d && !e.repeat && (c === 'Escape' || c === 'KeyP')){ e.preventDefault(); a3dPausar(J); return; }
+    if (J.pausado || J.acabou) return;
     if (['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(c)){ J.tecla[c] = d; e.preventDefault(); }
     if (!d || e.repeat) return;
     const m = {KeyJ:'atk', KeyK:'hab', KeyU:'esp', Space:'esq', ShiftLeft:'esq'}[c]; if (m){ J.apertos[m] = true; e.preventDefault(); }
-    if (c === 'KeyT') J.alternarAuto(); if (c === 'Escape') sairAscensao3D(); };
+    if (c === 'KeyT') J.alternarAuto(); };
   addEventListener('keydown', J.onKey); addEventListener('keyup', J.onKey);
   J.ov.querySelectorAll('.a3-b').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); J.apertos[b.dataset.b] = true; b.classList.add('ap'); setTimeout(() => b.classList.remove('ap'), 120); }));
   const joy = $('a3Joy'), jb = joy.firstElementChild; let id = null;
@@ -263,7 +325,7 @@ function a3dControles(J){
   const fim = e => { if (e.pointerId !== id) return; id = null; J.toque.mx = J.toque.mz = 0; jb.style.transform = ''; };
   joy.addEventListener('pointerup', fim); joy.addEventListener('pointercancel', fim); joy.addEventListener('lostpointercapture', fim);
   /* trocar de aba/app com o dedo ou uma tecla apertada não deixa o Hades andando sozinho */
-  J.onBlur = () => { J.tecla = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
+  J.onBlur = () => { J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
   addEventListener('blur', J.onBlur);
 }
 const A3D_ZONA_MORTA = .15;
@@ -436,6 +498,7 @@ function a3dFerir(J, e, mult, o = {}){
   /* v0.21: o.de = quem bateu (padrão: o líder); a sequência de golpes e o contra-ataque são só do líder */
   const H = o.de || J.h, lider = H === J.h, contra = H.contra > 0, crit = contra || o.crit || Math.random() < H.crit, bloq = a3dBloqueia(J, e, o);
   let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (contra ? 1.3 : 1) * (e.quebra > 0 ? 1.5 : 1) * (lider ? a3dCadeiaMult(J) : 1));
+  if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
@@ -471,7 +534,7 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
   if (!H || H.inv > 0 || J.acabou || H.caido) return;
   const lider = H === J.h;
   /* v0.21: tanque com o Tremor ativo leva metade (provisório) */
-  const v = Math.max(1, Math.round(fonte.atk * mult * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
+  const v = Math.max(1, Math.round(fonte.atk * mult * (J.dom && J.dom.defesa || 1) * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
   H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1; H.dano = o.forte ? 1 : .7; if (lider) a3dCadeiaFim(J);
   a3dNum(J, new THREE.Vector3(H.x, H.y + 2, H.z), fmt(v), lider ? 'heroi' : 'heroi aliado'); if (lider) a3dTremor(J, o.forte ? .5 : .18);
   if (typeof som === 'function') som('dano', {intervalo:80});
@@ -580,6 +643,7 @@ function a3dQuadro(J, agora){
 }
 /* um passo da lógica (sem desenhar): separado para poder simular a subida em tempo acelerado nos testes */
 function a3dPasso(J, real){
+  if (J.pausado) return;
   if (J.travessia && typeof a3dTravessiaPasso === 'function') a3dTravessiaPasso(J, real);   /* v0.25: tela de carregamento do chefe */
   let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
   if (J.finalLento > 0){ J.finalLento -= real; dt *= .3; real *= .45; }
@@ -667,7 +731,7 @@ function a3dAtor(J, H, ent, dt){
     if (H.t > A.fim) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
-      H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = .7; H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva', {vol:lider ? 1 : .5}); a3dFantasma(J, H); if (lider) a3dEsquivaPerfeita(J);
+      H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = H.cdEsqMax = .7 * (J.dom && J.dom.recarga || 1); H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva', {vol:lider ? 1 : .5}); a3dFantasma(J, H); if (lider) a3dEsquivaPerfeita(J);
       a3dPoeira(J, H.x - dx * .3, H.z - dz * .3, A3D_PISADA.esq, .55, {tam:.6, op:.6, sobe:.5, dur:.8, cor:A3D_PISADA.cor}); }   /* v0.24: o arranque da esquiva levanta poeira */
     else if (ent.esp && H.energia >= 100) K.esp.iniciar(J, H);
     else if (ent.hab && H.cdHab <= 0) K.hab.iniciar(J, H);
@@ -993,14 +1057,15 @@ function a3dRoteiro(J){
         a3dAviso(`<small>Templo ${J.nivel}</small>${A3D.chefe.nome}`, 2200, 'chefe'); if (typeof som === 'function') som('pesado'); a3dTremor(J, .6); }
       else { if (o.sub){ const c = a3dCriarInimigo(J, 'minotauro', 0, s.z1 - 3, {sub:true}); J.chefeAtual = c; J.introPend = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.subchefe.nome; a3dAviso(`<small>Subchefe</small>${A3D.subchefe.nome}`, 1800, 'chefe'); }
         const nEl = J.nivel >= 6 ? 2 : J.nivel >= 2 ? 1 : 0, elites = new Set();
-        while (elites.size < Math.min(nEl, o.mobs.length)) elites.add(Math.floor(Math.random() * o.mobs.length));
+        const vagas = o.mobs.map((_,i) => i);
+        for (let i = 0; i < nEl && vagas.length; i++) elites.add(vagas.splice(Math.floor(Math.random() * vagas.length), 1)[0]);
         o.mobs.forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4, {elite:elites.has(i)}); e.entra = .5 + i * .15; a3dDica(J, t); if (e.elite) a3dDica(J, 'elite'); });
         if (o.sub){ a3dDica(J, 'postura'); a3dIntroChefe(J, J.introPend, 1.9); J.introPend = null; }   /* depois dos mobs: a cena adia a recarga de todos */
         if (!o.sub) a3dAviso(`<small>${s.nome}</small>A arena se fechou!`, 1400); }
       if (typeof som === 'function') som('sombra');
     }
   } else if (!J.inimigos.some(e => e.vivo)){
-    const s = J.arenaFechada; s.feita = true; J.arenaFechada = null; J.barreiraAlvo = 0; $('a3Chefe').hidden = true; J.chefeAtual = null;
+    const s = J.arenaFechada; s.feita = true; J.atualizarMeta = true; J.arenaFechada = null; J.barreiraAlvo = 0; $('a3Chefe').hidden = true; J.chefeAtual = null;
     if (s.onda.chefe){ a3dFim(J, true); return; }
     if (typeof a3dGrupoLevantar === 'function') a3dGrupoLevantar(J);   /* v0.21: os caídos se levantam com 35% */
     /* v0.25: depois da última arena, a travessia (tela de carregamento) leva o grupo para dentro do templo do chefe */
@@ -1108,12 +1173,21 @@ function a3dHud(J, dt = 1 / 60){
   const rw = (J.hpRec * 100).toFixed(1); if (J.hpRecW !== rw){ J.hpRecW = rw; const rec = $('a3HpRec'); if (rec) rec.style.width = rw + '%'; }
   const fer = !J.acabou && f > 0 && f < .3; if (J.ferido !== fer){ J.ferido = fer; J.ov.classList.toggle('ferido', fer); }
   const en = $('a3En'); if (en) en.style.width = H.energia + '%';
+  const esq = $('a3EsqCd');
+  if (esq && J.esqAnt !== H.cdEsq){ J.esqAnt = H.cdEsq; esq.style.setProperty('--p', H.cdEsq / (H.cdEsqMax || .7)); }
+  if (J.arenas && (J.segundo !== Math.floor(J.tempo) || J.atualizarMeta)){
+    J.atualizarMeta = false;
+    J.segundo = Math.floor(J.tempo);
+    const passo = $('a3Passo'), m = a3dMetas(J);
+    passo.textContent = `◆ ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3dTempo(J.tempo)} · ♥ ${Math.floor(m.vida * 100)}%`;
+    passo.classList.toggle('alerta', !m.saude || !m.tempo);
+  }
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
   const ee = $('a3EspEn'); if (ee) ee.style.setProperty('--p', H.energia / 100);
   const be = J.ov.querySelector('.a3-b.esp'); if (be) be.classList.toggle('cheio', H.energia >= 100);
   if (J.aliados && J.aliados.length && typeof a3dGrupoHud === 'function') a3dGrupoHud(J);
   const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
-    J.recDecai = (J.recDecai || 0) + 1; if (J.recDecai % 3 === 0) rec.style.width = Math.max(C2.hp / C2.max * 100, parseFloat(rec.style.width) - 1.2) + '%'; }
+    rec.style.width = Math.max(0, C2.hp / C2.max * 100, parseFloat(rec.style.width) - 24 * dt) + '%'; }
   /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
   const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote a Quimera' : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : 'Suba a escadaria';
   if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
@@ -1133,7 +1207,9 @@ function a3dFim(J, venceu){
   for (const A of todos){ A.estado = venceu && !A.caido ? 'vitoria' : 'derrota'; A.t = A === Hf ? 0 : -.25 * Math.random(); A.vx = A.vz = 0; if (A.rastro) A.rastro.limpar();
     if (venceu && J.chefeAtual){ const c = J.chefeAtual; A.rot = Math.atan2(c.x - A.x, c.z - A.z); A.grp.rotation.y = A.rot; } }
   const E = a3dEstado(), n = J.nivel, primeira = venceu && n > E.max;
-  const est = venceu ? 1 + (todos.reduce((a, A) => a + Math.max(0, A.hp), 0) > todos.reduce((a, A) => a + A.max, 0) * .5 ? 1 : 0) + (J.tempo < 270 ? 1 : 0) : 0;
+  const metas = a3dMetas(J), est = venceu ? 1 + Number(metas.saude) + Number(metas.tempo) : 0;
+  const recorde = venceu && (!E.tempos[n] || J.tempo < E.tempos[n]);
+  if (recorde) E.tempos[n] = J.tempo;
   const linhas = [];
   if (venceu){
     const extra = (J.elites || 0) * (300 + 120 * n), ouro = 2500 + 900 * n + extra; S.gold += ouro;   /* elites: dracmas extras (provisório) */
@@ -1157,7 +1233,11 @@ function a3dFim(J, venceu){
   if (J.quebras) feitos.push(`<span>Posturas quebradas</span> <b>${J.quebras}</b>`);
   if ((J.maiorCadeia || 0) >= 5) feitos.push(`<span>Maior sequência</span> <b>${J.maiorCadeia}</b>`);
   const gq = '[' + (J.grupoIds || ['hades']).map(k => `'${k}'`).join(',') + ']';   /* repetir/próximo com o mesmo grupo */
-  setTimeout(() => { const R = $('a3Res'); if (!R) return;
+  if (venceu){
+    feitos.push(`<span>${metas.saude ? '★' : '☆'} Vida &gt; 50%</span> <b>${Math.floor(metas.vida * 100)}%</b>`, `<span>${metas.tempo ? '★' : '☆'} Tempo &lt; ${a3dTempo(A3D_META)}</span>`);
+    feitos.push(`<b>${recorde ? 'Novo recorde' : 'Melhor tempo'} · ${a3dTempo(E.tempos[n])}</b>`);
+  }
+  setTimeout(() => { if (!J.vivo || J !== A3) return; const R = $('a3Res'); if (!R) return;
     R.innerHTML = `<div class="a3-res-box ${venceu ? 'win' : 'lose'}"><small class="kicker">Ascensão · Templo ${n}</small><h2>${venceu ? 'Templo conquistado' : grupo ? 'O grupo caiu' : (Hf.k === 'hades' ? 'O ' : '') + a3dNome(Hf) + ' caiu'}</h2>
       ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
         : `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}

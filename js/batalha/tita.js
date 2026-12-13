@@ -38,7 +38,9 @@ function titaMontar(b){
   el.innerHTML = `<div class="tt-topo"><span class="tt-id"><b class="serif tt-n">${T.name}</b><small class="tt-mec"></small></span>
       <span class="tt-turnos"><small>Turnos</small><b>${b.limite}</b></span></div>
     <div class="tt-vida"><i class="tt-rec"></i><i class="tt-hp"></i>${marcas}</div><div class="tt-ener"><i></i></div>
-    <div class="tt-base"><span class="tt-pts">⚔ <b>0</b> pts</span><span class="tt-faixa"></span></div>`;
+    <div class="tt-base"><span class="tt-pts">⚔ <b>0</b> pts</span><span class="tt-faixa"></span></div>
+    <div class="tt-tatica"><button type="button" title="Protege a equipe do próximo ataque direto do titã" aria-pressed="false"></button><span></span></div>`;
+  el.querySelector('.tt-tatica button').onclick = () => armarEgide(b);
   scr.appendChild(el); b.titaFaixa = 0; titaAtualizar(b);
   if (colossoDe(b)) arrumarCampo();   /* v0.25: a pintura se acomoda abaixo do painel */
 }
@@ -57,7 +59,18 @@ function titaAtualizar(b){
   el.querySelector('.tt-pts b').textContent = fmt(Math.round(dano));
   const fx = titaFaixas(); let i = 0; fx.forEach((x, k) => { if (f >= x.f) i = k; });
   el.querySelectorAll('.tt-m').forEach(m => m.classList.toggle('feita', f >= +m.dataset.f));
-  const prox = fx[i + 1];
+  const prox = fx[i + 1], g = b.egide, botao = el.querySelector('.tt-tatica button');
+  if (g){
+    botao.disabled = g.ativa || !g.cargas || b.chefeTurnos >= b.limite || b.over;
+    botao.setAttribute('aria-pressed', String(g.armada || g.ativa));
+    const chave = [g.ativa, g.armada, g.cargas].join('/');
+    if (chave !== b.egideTela){
+      b.egideTela = chave;
+      botao.textContent = g.ativa ? 'Égide ativa' : g.armada ? 'Cancelar Égide' : 'Égide ×' + g.cargas;
+      botao.nextElementSibling.textContent = g.ativa ? 'Grupo protegido' : g.armada ? 'Proteção preparada' :
+        g.cargas ? '−' + Math.round(EGIDE.reducao * 100) + '% no próximo ataque' : 'Cargas esgotadas';
+    }
+  }
   el.querySelector('.tt-faixa').innerHTML = (fx[i] ? `<b>${fx[i].n}</b>` : '') + (prox ? ` · ${prox.n} em ${fmt(Math.max(0, Math.ceil(prox.f * T.maxHp - dano)))}` : '');
   const resta = Math.max(0, b.limite - (b.chefeTurnos || 0)), tt = el.querySelector('.tt-turnos'), tb = tt.querySelector('b');
   if (tb.textContent !== String(resta)){ tb.textContent = resta; tt.classList.toggle('fim', resta <= TITA_VISUAL.ultimos); tt.classList.remove('tic'); void tt.offsetWidth; tt.classList.add('tic'); }
@@ -135,9 +148,12 @@ const TITA_COLOSSO = {
 const colossoDe = b => b && b.colosso && TITA_CENAS[b.colosso.cena] ? b.colosso : null;
 const colossoArq = (c, x) => `assets/titas/${c}${x}`;
 /* openBattle: monta a cena antes do campo (as posições dependem do tamanho da pintura) */
+function colossoSoltar(){
+  const velho = $('bColosso'); if (velho){ velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
+}
 function colossoPreparar(b){
-  const scr = $('s-batalha'), velho = $('bColosso'); if (velho){ velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
-  const C = colossoDe(b); scr.classList.toggle('colosso', !!C); scr.classList.remove('tc-ataca', 'tc-especial');
+  colossoSoltar();
+  const scr = $('s-batalha'), C = colossoDe(b); scr.classList.toggle('colosso', !!C); scr.classList.remove('tc-ataca', 'tc-especial');
   if (C) scr.dataset.tita = C.cena; else delete scr.dataset.tita;   /* v0.26: cores do impacto de cada titã (css/99p-titas.css) */
   if (!C) return;
   b.enemies.forEach(e => { if (e.boss) e.colosso = true; });

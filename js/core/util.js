@@ -22,7 +22,10 @@ function applyStageClear(n, stars){
   if (n === S.stage + 1){ S.stage++; if (S.stage >= 30){ S.chapter++; S.stage = 0; out.chapterDone = true; } }
   return out;
 }
-function addDaily(k, n = 1){ S.daily.p[k] = (S.daily.p[k] || 0) + n; }
+function renovarDiarias(){
+  if (S.daily.date < today()) S.daily = freshDaily();
+}
+function addDaily(k, n = 1){ renovarDiarias(); S.daily.p[k] = (S.daily.p[k] || 0) + n; }
 /* nunca devolve uma raridade de peso 0 (antes, um sorteio exatamente 0 podia cair nela) */
 function pickRarity(list, weights){ let t = weights.reduce((a,b)=>a+b, 0), x = Math.random()*t, last = list[0];
   for (let i=0;i<list.length;i++){ if (!(weights[i] > 0)) continue; last = list[i]; x -= weights[i]; if (x <= 0) return list[i]; } return last; }

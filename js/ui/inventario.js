@@ -122,7 +122,7 @@ const BAU_NOMES = {bau_eq:'Baú de equipamentos', bau_rec:'Baú de recompensas',
 const BAUS_TODOS = ['bau_eq', 'bau_rec', 'bauMat', 'bauFrag'];   /* "Abrir todos os baús" (o kit de evento fica de fora: é presente) */
 const RAR_ALTA = ['epico', 'lendario', 'primevo'];
 function abrirUmBau(k, T){
-  if (!(S.inv[k] > 0)) return false;
+  if (!Object.hasOwn(BAU_NOMES, k) || !(S.inv[k] > 0)) return false;
   if (k === 'bauFrag'){ const r = abrirBauFragmentos(); if (!r) return false; r.forEach(x => { T.frag[x.cid] = (T.frag[x.cid] || 0) + x.n; }); T.n++; T.tipos[k] = (T.tipos[k] || 0) + 1; return true; }
   S.inv[k]--;
   if (k === 'bauMat') T.rw = somarRw(T.rw, {mats:sorteioBauMat()});
@@ -136,7 +136,7 @@ function abrirBaus(ks, todos){
   const T = {n:0, rw:{}, itens:[], frag:{}, tipos:{}};
   for (const k of ks){ let i = 0; while (i < (todos ? 999 : 1) && abrirUmBau(k, T)) i++; if (!todos && T.n) break; }
   if (!T.n) return null;
-  T.linhas = darRecompensas(T.rw, T.n > 1 ? 'Baús' : BAU_NOMES[ks[0]]); save(); return T;
+  T.linhas = darRecompensas(T.rw, T.n > 1 ? 'Baús' : BAU_NOMES[Object.keys(T.tipos)[0]]); save(); return T;
 }
 const totalBaus = () => BAUS_TODOS.reduce((a, k) => a + (S.inv[k] || 0), 0);
 function abrirBauUI(k, todos){

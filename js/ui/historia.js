@@ -70,6 +70,7 @@ function selecionarFase(n){
 function fichaFase(n){
   const ch = S.chapter, cap = capHistoria(ch), r = cap.reg[regiaoFase(n)], e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;
   const onda = enemyWave(ch, n), dif = dificuldadeFase(ch, n), D = ECO.diamantes;
+  const objetivos = (S.objetivosFase || {})[ch + '-' + n] || (st === 3 ? [true,true,true] : []);
   const diam = [];
   if (e !== 'feita'){ diam.push(`${D.faseNova} pela 1ª vitória`); if (boss) diam.push(`${D.faseChefe} pelo chefe`); if (n === 30) diam.push(`${D.capitulo} pelo capítulo`); }
   if (st < 3) diam.push(`${D.tresEstrelas} com 3 estrelas pela 1ª vez`);
@@ -80,7 +81,7 @@ function fichaFase(n){
     <div class="hf-ini">${onda.map(x => `<div class="hf-i ${x.boss ? 'boss' : ''}" title="${x.name}" style="--ec:${ELEM[x.elem].c}"><span class="hf-rt">${unitSVG({side:'enemy', key:x.key}, true)}</span><small>${x.boss ? x.name : ''}</small></div>`).join('')}</div>
     <div class="hf-dif ${dif.k}"><span>Dificuldade estimada: <b>${dif.n}</b></span><small>Inimigos ~${fmt(dif.inimigo)} · sua equipe ${fmt(dif.equipe)}</small></div>
     <div class="hf-base"><details class="hf-mais"><summary>Objetivos e recompensas</summary>
-      <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${st > i ? 'ok' : ''}">${st > i ? '★' : '☆'} ${t}</li>`).join('')}</ul>
+      <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${objetivos[i] ? 'ok' : ''}">${objetivos[i] ? '★' : '☆'} ${t}</li>`).join('')}</ul>
       <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}</div>
       <small class="note">A dificuldade é uma estimativa pelo poder (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
@@ -100,7 +101,7 @@ function startStoryBattle(n, kind = 'story'){
     const luta = BT, out = aplicarResultadoHistoria(n, res, kind);
     setTimeout(() => { if (BT && BT === luta) storyResult(n, res, kind, out); }, 700); }});
 }
-function dailyChallenge(){ if (S.daily.p.challenge){ toast('Desafio diário já concluído hoje.'); return; } startStoryBattle(Math.max(1, S.stage), 'daily'); }
+function dailyChallenge(){ renovarDiarias(); if (S.daily.p.challenge){ toast('Desafio diário já concluído hoje.'); return; } startStoryBattle(Math.max(1, S.stage), 'daily'); }
 function elemChallenge(){ startStoryBattle(Math.max(1, S.stage), 'elem'); }
 function aplicarResultadoHistoria(n, res, kind){
   addDaily('battle');
@@ -121,6 +122,11 @@ function aplicarResultadoHistoria(n, res, kind){
       const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [35,30,20,10,4.6,.4])); S.storage.push(it);
       if (['epico','lendario','primevo'].includes(it.r)) S.side.epicGot = 1;
       rw.push(`<span style="color:${RAR[it.r].hex}">${itemSVG(it.slot, it.r)} ${it.name}</span>`);
+      /* Duas estrelas não identificam quais condições foram cumpridas. Guarde o conjunto da melhor vitória. */
+      if (Array.isArray(res.conds) && res.stars >= (S.stars[ch + '-' + n] || 0)){
+        S.objetivosFase = S.objetivosFase || {};
+        S.objetivosFase[ch + '-' + n] = res.conds.slice(0, 3);
+      }
       const gd = diamantesFase(n, res.stars);   /* 1ª vitória / chefe / capítulo / 1ª vez com 3 estrelas */
       if (applyStageClear(n, res.stars).chapterDone) extra = `<div class="note" style="color:var(--gold-2)">Capítulo concluído! Percurso nível ${S.chapter - 1} liberado.</div>`;
       if (ganharDiamantes(gd, `História: fase ${n}`)) rw.push(`💎 ${gd} diamantes`);

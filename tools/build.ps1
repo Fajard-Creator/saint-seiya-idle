@@ -3,6 +3,7 @@
   no formato usado pela página publicada no claude.ai (sem <html>/<head>/<body>, que o publicador adiciona).
   Uso: powershell -ExecutionPolicy Bypass -File tools\build.ps1
 #>
+param([switch]$DadosExternos)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $enc = New-Object System.Text.UTF8Encoding $false
@@ -24,8 +25,21 @@ $head = @'
 '@
 $out = New-Object Text.StringBuilder
 [void]$out.Append($head.Trim() + "`n<style>`n" + $css + "`n</style>`n" + $markup + "`n")
-foreach ($m in $scripts){ $src = $m.Groups[1].Value; [void]$out.Append("<script>/* $src */`n" + [IO.File]::ReadAllText((Join-Path $root $src), $enc).Trim() + "`n</script>`n") }
-$dist = Join-Path $root 'dist'; New-Item -ItemType Directory -Force $dist | Out-Null
+$dist = Join-Path $root 'dist'
+New-Item -ItemType Directory -Force $dist | Out-Null
+foreach ($m in $scripts){
+  $src = $m.Groups[1].Value
+  $path = Join-Path $root $src
+  # Mantém o modo original por padrão. Na edição do repositório, os dados grandes usam o cache do navegador.
+  if ($DadosExternos -and $src.StartsWith('js/data/') -and (Get-Item $path).Length -ge 150000){
+    $dest = Join-Path $dist $src
+    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    Copy-Item $path $dest -Force
+    [void]$out.Append($m.Value + "`n")
+  } else {
+    [void]$out.Append("<script>/* $src */`n" + [IO.File]::ReadAllText($path, $enc).Trim() + "`n</script>`n")
+  }
+}
 $file = Join-Path $dist 'kleos.html'
 [IO.File]::WriteAllText($file, $out.ToString(), $enc)
 # v0.12.6: retratos vivos (vídeos) ficam AO LADO do HTML, no mesmo caminho relativo que no projeto (assets/vivos)
@@ -46,4 +60,8 @@ if (Test-Path $trilhas){ $dt = Join-Path $dist 'assets/audio/trilhas'; New-Item 
 # v0.21.2: efeitos gravados dos ataques: o jogo injeta este script só quando o som liga (mesmo caminho relativo)
 $sons = Join-Path $root 'js/data/sons-embutidos.js'
 if (Test-Path $sons){ $ds = Join-Path $dist 'js/data'; New-Item -ItemType Directory -Force $ds | Out-Null; Copy-Item $sons $ds -Force }
+# Os seis aliados são carregados sob demanda, por caminho relativo ao HTML.
+$heroDir = Join-Path $dist 'js/data/herois3d'
+New-Item -ItemType Directory -Force $heroDir | Out-Null
+Copy-Item (Join-Path $root 'js/data/herois3d/*.js') $heroDir -Force
 "gerado: $file ($([math]::Round((Get-Item $file).Length / 1KB)) KB, $($scripts.Count) scripts)"

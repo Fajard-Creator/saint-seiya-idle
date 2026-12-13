@@ -2,7 +2,7 @@
    APRESENTAÇÃO DA BATALHA
    ========================================================= */
 function openBattle(o){
-  if (BT) BT.cancel = true;
+  if (BT) closeBattle();
   const b = newBattle(o);
   BT = b; b.colosso = o.colosso || null;   /* v0.25: Caçada com titã de verdade (js/batalha/tita.js) */
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
@@ -58,7 +58,12 @@ async function intro(b, ab){
   try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
 }
 function closeBattle(){
-  if (BT){ BT.cancel = true; BT = null; }
+  if (BT){
+    BT.cancel = true; clearTimeout(BT.titaRecT);
+    if (BT.colosso) colossoSoltar();
+    if (BT.tok && !BT.over && S.atividades.lutas[BT.tok]){ delete S.atividades.lutas[BT.tok]; save(); }
+    BT = null;
+  }
   $('s-batalha').classList.remove('on');
 }
 /* v0.11.1: celular em pé muda o arranjo (inimigos em cima, heróis embaixo); girar o aparelho reorganiza na hora */

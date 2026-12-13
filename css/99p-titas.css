@@ -152,3 +152,17 @@
 #s-batalha[data-tita="hecatonquiro"] .fx-i.tc-onda{border-color:rgba(236,226,255,.92);box-shadow:0 0 18px 4px rgba(160,116,255,.72),inset 0 0 16px rgba(200,170,255,.6)}
 #s-batalha[data-tita="hecatonquiro"] .fx-i.tc-fenda{background:radial-gradient(ellipse,#f4ecff,#b48cff 30%,rgba(110,60,220,.5) 58%,transparent 72%)}
 #s-batalha[data-tita="hecatonquiro"] .tc-clarao{background:radial-gradient(ellipse 90% 60% at 50% 85%,#f6f0ff,#a98aff 35%,transparent 72%)}
+
+/* Proteção manual e contribuição individual, inclusive no treino. */
+.tt-tatica{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;color:#cfdae3}
+.tt-tatica button{pointer-events:auto;touch-action:manipulation;min-height:32px;padding:3px 10px;background:#102738;color:#9ce9ec;border:1px solid #518794;border-radius:7px;font-weight:bold}
+.tita-intro .tt-tatica button{pointer-events:none}
+.tt-tatica button[aria-pressed=true]{color:#09151e;background:#8af5e0;box-shadow:0 0 14px #65ead446}
+.tt-tatica button:disabled[aria-pressed=false]{opacity:.55}
+.tt-resumo{display:grid;gap:4px;font-size:13px;padding:10px;border-block:1px solid #e9b56744}
+.tt-resumo>small{color:#ffd698;margin-bottom:4px}
+.tt-resumo>div{display:grid;grid-template-columns:6em 1fr 5em;gap:6px;align-items:center;text-align:left}
+.tt-resumo meter{width:100%;height:12px}
+.tt-resumo meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#c58549,#ffe19e)}
+.tt-resumo b:last-child{text-align:right}
+.tita-on .res-box .row{flex-wrap:wrap}

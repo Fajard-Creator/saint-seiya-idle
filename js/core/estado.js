@@ -130,4 +130,14 @@ function arrangeTeam(list){
   });
   return t;
 }
-function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+let falhaAoSalvar = false;
+function save(){
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    if (falhaAoSalvar) toast('Progresso salvo novamente.');
+    falhaAoSalvar = false; return true;
+  } catch(e){
+    if (!falhaAoSalvar && typeof toast === 'function') toast('Não foi possível salvar. Verifique o espaço e as permissões do navegador antes de fechar.');
+    falhaAoSalvar = true; return false;
+  }
+}

@@ -2133,6 +2133,88 @@
     } finally { S.settings.retratosVivos = antes; vivoSoltar(); closeScreens(); }
   });
 
+  test('Revisão · Titãs crescem mais devagar que o grupo após o nível 20 e mantêm as faixas', () => {
+    const a = ATIV.titas;
+    eq(a.nivel(20),28); ok(a.nivel(90) > a.nivel(40)); ok(a.nivel(90) - a.nivel(40) < 50);
+    eq(a.turnosChefe,12); eq(a.tentativas,4); eq(faixaTita(.75).n,'Divina'); eq(faixaTita(1).n,'Titânica');
+  });
+  test('Revisão · Égide protege só a vez do chefe, permite cancelar e não gasta carga no atordoamento', async () => {
+    freshA(); forte();
+    try {
+      const b = newBattle({...opcoesBatalha('titas', MODOS.titas.preparar({treino:1,tita:'furia'}).cfg),fast:true});
+      const t = titaDe(b), h = b.heroes[0];
+      armarEgide(b); armarEgide(b); ok(!b.egide.armada);
+      armarEgide(b); t.status.push({t:'agarrado',n:1}); await takeTurn(b,t);
+      eq(b.egide.cargas,2); ok(b.egide.armada);
+      await takeTurn(b,t); eq(b.egide.cargas,1); ok(!b.egide.ativa);
+      const medir = () => withRandom(.9, () => calcDmg(t,h,1,false,b).d);
+      const base = medir(); b.egide.ativa = true; ok(Math.abs(medir() - base*.6) <= 1); b.egide.ativa = false;
+      armarEgide(b); await takeTurn(b,t); armarEgide(b); eq(b.egide.cargas,0); ok(!b.egide.armada);
+    } finally { fim(); }
+  });
+  test('Revisão · Caçada termina com o titã, contabiliza dano efetivo por herói e ignora excesso', async () => {
+    freshA(); forte();
+    try {
+      const b = newBattle({...opcoesBatalha('titas', MODOS.titas.preparar({treino:1,tita:'equidna'}).cfg),fast:true});
+      const t = titaDe(b), cid = b.heroes[0].cid;
+      mecanicaChefe(b,t); ok(ninhadaViva(b));
+      damage(b,t,t.hp+5000,{cid}); eq(b.stats.porHeroi[cid],t.maxHp); eq(b.stats.dealt,t.maxHp);
+      ok(await endCheck(b)); ok(b.result.win); eq(b.result.fracChefe,1);
+    } finally { fim(); }
+  });
+  test('Revisão · Caçada atravessa a virada sem mudar o recorde de chefe ou gastar a cota nova', () => {
+    freshA();
+    try {
+      const anterior = titaDoDia().id, tok = abrirLuta('titas',{});
+      window.__tempoSim = DIA0 + 86400e3;
+      const out = resolverLuta(tok,resV({danoChefe:1000,fracChefe:1}));
+      ok(out.recorde); eq(estadoModo('titas').hist.rec[anterior].pts,1500);
+      ok(!estadoModo('titas').hist.rec[titaDoDia().id]); eq(tentativasRestantes('titas'),4);
+      ok(resolverLuta(tok,resV()).dup);
+      atEsc.titas.sel = titaDoDia().id;
+      ok(UI_ATIV.titas.acoes().some(a => a.f.includes('treino')));
+    } finally { atEsc.titas.sel = null; fim(); }
+  });
+  test('Revisão · Ascensão migra o save, limita acesso e mantém metas estritas', async () => {
+    fresh(); S.a3d = {max:1,dom:'inexistente'};
+    const e = a3dEstado(); eq(e.dom,'atena'); ok(e.tempos && e.estrelas);
+    await iniciarAscensao3D(3); ok(!A3 || !A3.vivo);
+    const m = a3dMetas({h:{hp:100,max:100},aliados:[{hp:0,max:100}],tempo:270});
+    ok(!m.tempo && !m.saude);
+    ok(!MODOS.ascensao.preparar({cat:0,dif:1.5}).ok);
+    for (let n=2;n<=12;n++){
+      const arenas = Array.from({length:4},()=>({onda:{mobs:['lobo']}}));
+      a3dPatrulhas(n,arenas); ok(arenas.every(s=>A3D.mobs[s.onda.mobs[0]]));
+    }
+  });
+  test('Revisão · Ascensão pausa o relógio, mantém bênção e salva o melhor tempo sem repetir diamantes', async () => {
+    fresh(); a3dEscolherDom('hermes');
+    try {
+      await iniciarAscensao3D(1); const J = A3; cancelAnimationFrame(J.raf);
+      eq(J.dom,A3D_DONS.hermes); J.auto = false; J.apertos.esq = true; a3dPasso(J,1/30);
+      ok(Math.abs(J.h.cdEsq - .525) < .001);
+      const t = J.tempo; a3dPausar(J); a3dPasso(J,.5); eq(J.tempo,t); ok(J.pausado);
+      a3dPausar(J); J.tempo = 129; a3dFim(J,true);
+      const g = S.gems; eq(a3dEstado().tempos[1],129); eq(a3dEstado().estrelas[1],3);
+      a3dFim(J,true); eq(S.gems,g);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Revisão · AFK preserva frações, correio em lote não duplica e inventário rejeita itens avulsos', () => {
+    fresh(); S.lastAfk = Date.now() - ECO.diamantes.afkMinPorDiamante * 36000;
+    collectAfk(); closeModal(); S.lastAfk = Date.now() - ECO.diamantes.afkMinPorDiamante * 36000;
+    eq(afkAmount().gems,1);
+    S.mail = [{id:1,gems:10},{id:2,gems:20}]; const g = S.gems;
+    receberCorreio(); receberCorreio(); eq(S.gems,g+30);
+    S.inv.minerio = 3; eq(abrirBaus(['minerio'],true),null); eq(S.inv.minerio,3);
+  });
+  test('Revisão · objetivos da História, virada de missões e restauração da equipe', () => {
+    fresh(); S.daily.date = '2000-01-01'; S.daily.p.battle=9; addDaily('battle'); eq(S.daily.p.battle,1);
+    S.stage = 0; S.stars = {};
+    aplicarResultadoHistoria(1,resV({stars:2,conds:[true,false,true]}),'story');
+    ok(fichaFase(1).includes('☆ Vencer com mais')); ok(fichaFase(1).includes('★ Nenhum'));
+    const ids = S.team.join(); clearTeam(); desfazerEquipe(); eq(S.team.join(),ids);
+  });
+
   window.runTests = async function(){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

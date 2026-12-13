@@ -839,6 +839,12 @@ function escCriar(templo, equipe, modo){
   joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); toque.ativo = true; joyMove(e); });
   joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
   const joyFim = e => { if (e.pointerId !== joyId) return; joyId = null; toque.mx = toque.mz = 0; toque.ativo = false; jb.style.transform = ''; };
+  const soltarControles = () => {
+    for (const k of Object.keys(tecla)) delete tecla[k];
+    for (const k of Object.keys(apertos)) delete apertos[k];
+    joyFim({pointerId:joyId});
+  };
+  addEventListener('blur', soltarControles);
   joy.addEventListener('pointerup', joyFim); joy.addEventListener('pointercancel', joyFim); joy.addEventListener('lostpointercapture', joyFim);
 
   /* ---------- HUD ---------- */
@@ -1293,7 +1299,7 @@ function escCriar(templo, equipe, modo){
     _esquivar:dir => esquivar(heroi(), dir),
     _causar:(e, m, o) => causar(e, m, o),   /* testes: lógica sem esperar o quadro */
     _criar:(tipo, x, z, chefe, elite) => { const e = criarInimigo(tipo, x, z, chefe, elite); if (chefe) J.chefe = e; e.entrando = 0; e.alpha = 1; return e; }, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
-    destruir(){ cancelAnimationFrame(J.raf); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', onResize); }
+    destruir(){ cancelAnimationFrame(J.raf); removeEventListener('blur', soltarControles); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', onResize); }
   };
   return J.api;
 }

@@ -198,6 +198,13 @@ function previewOrder(b, n = 8){
 /* ---------- dano / cura / status ---------- */
 /* dano físico = corpo a corpo e flechas; mágico = magos e curandeiros (modificadores das Fendas) */
 const ataqueFisico = u => u.side === 'hero' ? !['mago', 'curandeiro'].includes(u.cls) : u.kind !== 'ranged';
+/* Égide: reservar uma carga antes da vez do titã. Não afeta crias nem efeitos periódicos. */
+const EGIDE = {cargas:2, reducao:.4};
+function armarEgide(b){
+  if (!b || !b.egide || b.over || b.cancel || b.egide.ativa || !b.egide.cargas || b.chefeTurnos >= b.limite) return;
+  b.egide.armada = !b.egide.armada;
+  if (!b.fast) titaAtualizar(b);
+}
 function calcDmg(src, tgt, mult, forceCrit, b){
   let d = eff(src,'atk') * mult * (src.emEspecial ? src.hab || 1 : 1) * (220 / (220 + eff(tgt,'def'))) * (.92 + Math.random() * .16);
   const crit = forceCrit || Math.random() < src.crit;
@@ -210,6 +217,7 @@ function calcDmg(src, tgt, mult, forceCrit, b){
       if (m.elemental && src.elem === m.elemental) d *= 1.4; }
     else if (m.atkInimigo) d *= m.atkInimigo;
   }
+  if (b && b.egide && b.egide.ativa && src.boss && src.side === 'enemy') d *= 1 - EGIDE.reducao;
   if (tgt.resistEl) d *= src.elem === tgt.resistEl ? .3 : 1.15;   /* titã que alterna resistência */
   if (tgt.mec === 'ninhada' && b && ninhadaViva(b)) d *= TITA_MEC.ninhada.reduz;   /* v0.26: Equidna protegida pelas crias */
   return {d:Math.max(1, Math.round(d)), crit};
@@ -220,19 +228,23 @@ function damage(b, tgt, amount, o = {}){
   if (tgt.shield > 0){ const a = Math.min(tgt.shield, d); tgt.shield -= a; d -= a; if (a > 0 && !b.fast) fxNum(b, tgt, '-' + fmt(a), 'shieldn'); }
   const real = Math.max(0, Math.min(d, tgt.hp));   /* sem contar o excesso (pontuação dos Titãs) */
   tgt.hp -= d;
-  b.stats[tgt.side === 'hero' ? 'taken' : 'dealt'] += d;
+  b.stats[tgt.side === 'hero' ? 'taken' : 'dealt'] += real;
+  if (b.limite && tgt.boss && o.cid){
+    const porHeroi = b.stats.porHeroi || (b.stats.porHeroi = {});
+    porHeroi[o.cid] = (porHeroi[o.cid] || 0) + real;
+  }
   if (tgt.side === 'enemy' && tgt.boss) b.stats.danoChefe = (b.stats.danoChefe || 0) + real;
   if (!o.dot) gainE(b, tgt, 6 + d / tgt.maxHp * 40);
   if (!b.fast && d > 0) fxNum(b, tgt, fmt(d), o.crit ? 'crit' : o.dot ? 'dano-periodico ' + o.dot : 'dmg');
   if (tgt.hp <= 0){ tgt.hp = 0; tgt.alive = false; tgt.status = []; tgt.shield = 0; if (tgt.side === 'enemy') b.stats.derrotados = (b.stats.derrotados || 0) + 1; if (!b.fast) fxDeath(b, tgt); }
   else if (!b.fast && !o.dot) fxFlash(b, tgt);
   refresh(b, tgt);
-  return d;
+  return real;
 }
 function hit(b, src, tgt, mult, stChance, forceCrit){
   if (!tgt.alive) return;
   const r = calcDmg(src, tgt, mult, forceCrit, b);
-  const d = damage(b, tgt, r.d, {crit:r.crit});
+  const d = damage(b, tgt, r.d, {crit:r.crit, cid:src.cid});
   if (src.roubo > 0 && src.alive && d > 0) healUnit(b, src, Math.round(d * src.roubo)); /* roubo de vida (cartas) */
   if (tgt.alive && stChance) applyStatus(b, src, tgt, stChance);
 }
@@ -252,7 +264,8 @@ function applyStatus(b, src, tgt, chance){
   const n = st.ctrl ? 1 : 2;
   const v = st.dot ? eff(src,'atk') * (k === 'veneno' ? .22 : .3) : 0;
   const ex = tgt.status.find(s => s.t === k);
-  if (ex){ ex.n = Math.max(ex.n, n); ex.v = Math.max(ex.v || 0, v); } else tgt.status.push({t:k, n, v});
+  if (ex){ if (v >= (ex.v || 0)) ex.cid = src.cid; ex.n = Math.max(ex.n, n); ex.v = Math.max(ex.v || 0, v); }
+  else tgt.status.push({t:k, n, v, cid:src.cid});
   if (!b.fast) fxNum(b, tgt, st.n, 'st', ELEM[st.el].c);
   refresh(b, tgt);
 }
@@ -263,11 +276,15 @@ async function takeTurn(b, u){
   if (!b.fast){ u.dom.classList.add('acting'); }
   let skip = null;
   for (const s of u.status){
-    if (STATUS[s.t].dot && u.alive){ damage(b, u, Math.round(s.v), {dot:s.t}); }
+    if (STATUS[s.t].dot && u.alive){ damage(b, u, Math.round(s.v), {dot:s.t, cid:s.cid}); }
     if (STATUS[s.t].ctrl) skip = s.t;
   }
   u.status.forEach(s => s.n--); u.status = u.status.filter(s => s.n > 0);
   if (u.regen && u.alive) healUnit(b, u, u.maxHp * u.regen);
+  const egide = u.side === 'enemy' && u.boss && b.egide;
+  if (egide && egide.armada && u.alive && !skip){
+    egide.cargas--; egide.armada = false; egide.ativa = true;
+  }
   if (u.side === 'enemy' && u.boss){ b.chefeTurnos = (b.chefeTurnos || 0) + 1; if (u.mec && u.alive) mecanicaChefe(b, u); if (u.tita) titaVez(b); }   /* v0.24: painel e vez do titã */
   refresh(b, u);
   try {
@@ -278,7 +295,10 @@ async function takeTurn(b, u){
     if (u.ativa && u.cdAtiva <= 0 && (b.auto || b.fast || u.ativaArmada)){ u.ativaArmada = false; u.cdAtiva = u.ativa.ef.cd; refresh(b, u); await usarAtiva(b, u); }
     else await normalAction(b, u);
     if (u.alive && u.energy >= 100 && foesOf(b,u).length && (u.side === 'enemy' || b.auto)) await special(b, u);
-  } finally { if (!b.fast && u.dom) u.dom.classList.remove('acting'); }
+  } finally {
+    if (egide && egide.ativa){ egide.ativa = false; if (!b.fast && !b.cancel) titaAtualizar(b); }
+    if (!b.fast && u.dom) u.dom.classList.remove('acting');
+  }
 }
 
 async function normalAction(b, u){
@@ -452,6 +472,8 @@ async function battleLoop(b){
 }
 async function endCheck(b){
   const hAlive = b.heroes.some(u => u.alive), eAlive = b.enemies.some(u => u.alive);
+  /* As crias não prolongam a caçada após a queda do titã. */
+  if (b.ativ === 'titas' && b.enemies.some(u => u.boss && !u.alive)){ finish(b, hAlive); return true; }
   if (hAlive && eAlive) return false;
   if (b.mode === 'afk'){
     b.actions = 0;
@@ -485,7 +507,7 @@ function finish(b, win){
   const res = {win, hp, deaths, conds, stars:conds.filter(Boolean).length, actions:b.actions, stats:b.stats,
     /* v0.10 (atividades): vida final por personagem, baixas, ondas, inimigos derrotados e dano no chefe */
     hpFinal:Object.fromEntries(b.heroes.map(u => [u.cid, u.alive ? u.hp / u.maxHp : 0])), mortos:b.heroes.filter(u => !u.alive).map(u => u.cid),
-    ondas:b.wave, derrotados:b.stats.derrotados || 0, danoChefe:b.stats.danoChefe || 0, fracChefe:chefe ? (b.stats.danoChefe || 0) / chefe.maxHp : 0, tempo:!!b.tempo};
+    turnosChefe:b.chefeTurnos, vidaChefe:chefe && chefe.maxHp, ondas:b.wave, derrotados:b.stats.derrotados || 0, danoChefe:b.stats.danoChefe || 0, fracChefe:chefe ? (b.stats.danoChefe || 0) / chefe.maxHp : 0, tempo:!!b.tempo};
   b.result = res;
   /* v0.17.1 (§07): quem venceu comemora no corpo (só visual, depois do resultado já calculado) */
   if (!b.fast) (win ? b.heroes : b.enemies).forEach(u => { if (u.alive && u.sp) u.sp.acao('vitoria'); });
@@ -504,5 +526,6 @@ function newBattle(o){
     enemies:buildEnemies(o.inimigos || enemyWave(o.chapter, o.stage, o.opt || {})), queue:[], actions:0, wave:0, afkFails:0,
     stats:{dealt:0, taken:0, specials:0}, onEnd:o.onEnd, title:o.title, paused:false, cancel:false, over:false,
     mods:o.mods || null, ondas:o.ondas || null, limite:o.limite || 0, chefeTurnos:0, ativ:o.ativ || null, onAbandon:o.onAbandon || null};
+  if (b.ativ === 'titas') b.egide = {cargas:EGIDE.cargas, armada:false, ativa:false};
   return b;
 }

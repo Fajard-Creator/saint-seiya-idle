@@ -44,11 +44,19 @@ function cartaoEvento(e){
 function render_eventos(){ $('b-eventos').innerHTML = EVENTOS.lista.map(cartaoEvento).join(''); }
 /* v0.15: opção de menos efeitos decorativos (o PDF pede; respeita também o "reduzir movimento" do sistema) */
 function aplicarFxReduz(){ document.documentElement.classList.toggle('fx-reduz', !!(S && S.settings && S.settings.fxReduz)); }
-function render_correio(){ $('b-correio').innerHTML = S.mail.map(m => `<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read ? '#777' : '#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+function receberCorreio(){
+  const pendentes = S.mail.filter(m => !m.read);
+  if (!pendentes.length) return;
+  pendentes.forEach(m => collectMail(m.id, true));
+  save(); som('moeda'); renderHud(); render_correio(); toast('Mensagens coletadas · ' + pendentes.length);
+}
+function render_correio(){
+  const n = S.mail.filter(m => !m.read).length;
+  $('b-correio').innerHTML = (n > 1 ? `<button class="btn gold" onclick="receberCorreio()">Coletar tudo (${n})</button>` : '') + S.mail.map(m => `<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read ? '#777' : '#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
   <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small class="mail-rw">${iconeItem('gems', '💎', 'preco-ic')} ${m.gems} diamantes</small>` : ''}${m.gold ? `<small class="mail-rw">${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(m.gold)} dracmas</small>` : ''}${m.itens ? `<small class="mail-rw">${rwEvtTxt(m.itens)}</small>` : ''}</div>
   ${m.read ? '<span style="color:var(--txt-dim);font-size:12px">Coletado</span>' : `<button class="btn gold" onclick="readMail(${m.id})">Coletar</button>`}</div>`).join(''); }
-function collectMail(id){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) S.gems += m.gems; if (m.gold) S.gold += m.gold;
-  for (const k in m.itens || {}) S.inv[k] = (S.inv[k] || 0) + m.itens[k]; save(); som(m.gems ? 'diamante' : 'moeda'); return true; }
+function collectMail(id, lote = false){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) ganharDiamantes(m.gems, 'Correio'); if (m.gold) S.gold += m.gold;
+  for (const k in m.itens || {}) S.inv[k] = (S.inv[k] || 0) + m.itens[k]; if (!lote){ save(); if (!m.gems) som('moeda'); } return true; }
 function readMail(id){ if (collectMail(id)){ renderHud(); render_correio(); } }
 function definirSom(liga, vol){
   if (liga != null) S.settings.som = liga;

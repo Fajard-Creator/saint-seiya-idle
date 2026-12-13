@@ -57,7 +57,7 @@ function renderHud(){
   $('pxptxt').textContent = `Nível ${S.plevel} · ${S.pxp}/${need} XP`;
   $('gold').textContent = fmt(S.gold); $('gems').textContent = fmt(S.gems);
   $('dotMail').classList.toggle('on', S.mail.some(m => !m.read));
-  const invCount = S.inv.bau_eq + S.inv.bau_rec + S.inv.kit_evento;
+  const invCount = totalBaus() + (S.inv.kit_evento || 0);
   $('invInfo').textContent = `${invCount} baús/kits`;
   $('dotInv').classList.toggle('on', invCount > 0);
   /* v0.12.3: o sino não repete avisos que já têm bolinha própria (correio, perfil, treino AFK) */

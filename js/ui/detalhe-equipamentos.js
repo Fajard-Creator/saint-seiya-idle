@@ -106,11 +106,13 @@ function render_detalhe(){
 }
 function selectSlot(s){ selSlot = s; selItem = null; eqFilter = s; render_detalhe(); }
 function selectItem(id){ selItem = id; selSlot = itemById(id).slot; render_detalhe(); }
-function equip(id){ const it = itemById(id); S.owned[detCid].eq[it.slot] = id; selItem = null; save(); render_detalhe(); toast(`${it.name} equipado`); }
+function equip(id){ const it = itemById(id);
+  if (!it || !S.owned[detCid] || (equippedBy(id) && equippedBy(id) !== detCid)) return;
+  S.owned[detCid].eq[it.slot] = id; selItem = null; save(); render_detalhe(); toast(`${it.name} equipado`); }
 function unequip(slot){ delete S.owned[detCid].eq[slot]; selItem = null; save(); render_detalhe(); }
 function unequipAll(){ S.owned[detCid].eq = {}; save(); render_detalhe(); }
 function autoEquip(){ let n = 0; SLOTS.forEach(sl => { const b = bestFor(sl.id, detCid); if (b && S.owned[detCid].eq[sl.id] !== b.id){ S.owned[detCid].eq[sl.id] = b.id; n++; } }); save(); render_detalhe(); toast(n ? `${n} peça(s) trocada(s) pelo melhor equipamento` : 'Já está com o melhor equipamento disponível'); }
-function enhance(id){ const it = itemById(id), c = enhCost(it); if (S.gold < c) return; S.gold -= c; it.lvl++; addDaily('enhance'); save(); renderHud(); render_detalhe(); toast(`${it.name} +${it.lvl}`); }
+function enhance(id){ const it = itemById(id); if (!it) return; const c = enhCost(it); if (S.gold < c) return; S.gold -= c; it.lvl++; addDaily('enhance'); save(); renderHud(); render_detalhe(); toast(`${it.name} +${it.lvl}`); }
 function levelUp(){
   const o = S.owned[detCid], cost = o.lvl * CONFIG.progressao.custoNivelPorNivel; if (S.gold < cost) return;
   if (!canLevel(o)) return;

@@ -247,7 +247,7 @@ function previaAscensao(ci, d){
 MODOS.ascensao = {
   preparar(p){
     const ci = Number(p.cat), d = Number(p.dif), K = ATIV.ascensao.categorias[ci];
-    if (!K || !(d >= 1 && d <= ATIV.ascensao.dificuldades)) return erro('Dificuldade inválida');
+    if (!Number.isInteger(ci) || !Number.isInteger(d) || !K || !(d >= 1 && d <= ATIV.ascensao.dificuldades)) return erro('Dificuldade inválida');
     if (d > ascMax(ci) + 1) return erro('Vença a dificuldade anterior primeiro');
     if (tentativasRestantes('ascensao') <= 0) return erro('As 5 tentativas de hoje já foram usadas');
     if (!equipeOk()) return erro('Monte uma equipe primeiro');
@@ -264,7 +264,7 @@ MODOS.ascensao = {
   },
   rapida(p){
     const ci = Number(p.cat), d = Number(p.dif);
-    if (!ATIV.ascensao.categorias[ci] || !(d >= 1 && d <= ascMax(ci))) return erro('Conclusão rápida só em dificuldade já vencida');
+    if (!Number.isInteger(ci) || !Number.isInteger(d) || !ATIV.ascensao.categorias[ci] || !(d >= 1 && d <= ascMax(ci))) return erro('Conclusão rápida só em dificuldade já vencida');
     if (!consumirTentativa('ascensao')) return erro('Sem tentativas hoje');
     registrarAtividade('ascensao');
     return {ok:true, rw:darRecompensas(previaAscensao(ci, d), 'Provações de Ascensão')};
@@ -613,18 +613,18 @@ MODOS.titas = {
     const treino = !!(p && p.treino);
     if (!treino && tentativasRestantes('titas') <= 0) return erro('As 4 caçadas de hoje já foram feitas');
     if (!equipeOk()) return erro('Monte uma equipe primeiro');
-    const T = treino && titaPorId(p.tita) || titaDoDia(), L = Math.round(nivelMedioEquipe() + 8);
-    const ini = gerarInimigos({nivel:L, n:1, pool:['esqueleto'], chefe:T.key, chefeMult:ATIV.titas.hpMult / ENEMIES[T.key].hp, mec:T.mec, nomeChefe:T.n, seed:7});
+    const T = treino && titaPorId(p.tita) || titaDoDia(), L = ATIV.titas.nivel(nivelMedioEquipe());
+    const ini = gerarInimigos({nivel:L, n:1, pool:['esqueleto'], chefe:T.key, chefeMult:ATIV.titas.hpMult * (ATIV.titas.vidaPorMecanica[T.mec] || 1) / ENEMIES[T.key].hp, mec:T.mec, nomeChefe:T.n, seed:7});
     return {ok:true, cfg:{titulo:`${treino ? 'Treino' : 'Caçada aos Titãs'} · ${T.n}`, inimigos:ini, limite:ATIV.titas.turnosChefe, colosso:T.cena ? {cena:T.cena, epiteto:T.t} : null}, tita:T};
   },
-  concluir(p, res, tok){
+  concluir(p, res, tok, virouDia = false){
     if (p && p.treino) return {rw:[], treino:true, pontos:Math.round(res.danoChefe || 0), faixa:faixaTita(Math.min(1, res.fracChefe || 0))};
-    if (!consumirTentativa('titas', '_', 'luta:' + tok)) return {rw:[], msg:'Sem caçadas restantes hoje.'};
-    const T = titaDoDia(), f = Math.min(1, res.fracChefe || 0), pts = Math.round((res.danoChefe || 0) * (res.win ? 1.5 : 1)), h = estadoModo('titas').hist;
+    if (!virouDia && !consumirTentativa('titas', '_', 'luta:' + tok)) return {rw:[], msg:'Sem caçadas restantes hoje.'};
+    const T = titaPorId(p && p.tita) || titaDoDia(), f = Math.min(1, res.fracChefe || 0), pts = Math.round((res.danoChefe || 0) * (res.win ? 1.5 : 1)), h = estadoModo('titas').hist;
     h.rec = h.rec || {}; const r = h.rec[T.id] || {f:0, pts:0}, novo = pts > r.pts;
     h.rec[T.id] = {f:Math.max(r.f, f), pts:Math.max(r.pts, pts)};
     const fx = faixaTita(f);
-    registrarAtividade('titas');
+    if (!virouDia) registrarAtividade('titas');
     return {rw:darRecompensas(fx.rw, 'Caçada aos Titãs', {pesosCartas:ATIV.titas.pesosCartas}), faixa:fx, pontos:pts, recorde:novo};
   },
   rapida(){
@@ -642,6 +642,8 @@ MODOS.titas = {
    ========================================================= */
 function abrirLuta(id, p){
   const tok = id + '.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 7);
+  /* A rotação pode mudar antes da tela de resultado. Vincule o chefe ao bilhete. */
+  if (id === 'titas' && !(p && p.treino)) p = {tita:titaDoDia().id};
   S.atividades.lutas[tok] = {id, p, dia:diaChave()};
   const ks = Object.keys(S.atividades.lutas); if (ks.length > 20) ks.slice(0, ks.length - 20).forEach(k => delete S.atividades.lutas[k]);
   return tok;
@@ -649,7 +651,9 @@ function abrirLuta(id, p){
 function resolverLuta(tok, res){
   const L = S.atividades.lutas[tok]; if (!L) return {dup:true, rw:[], msg:'Resultado já registrado.'};
   delete S.atividades.lutas[tok];
-  const out = MODOS[L.id].concluir(L.p, res, tok) || {rw:[]};
+  /* A caçada iniciada ontem não desconta uma das quatro de hoje. */
+  const virouDia = L.id === 'titas' && L.dia !== diaChave() && !(L.p && L.p.treino);
+  const out = MODOS[L.id].concluir(L.p, res, tok, virouDia) || {rw:[]};
   save(); if (typeof renderHud === 'function') renderHud();
   return out;
 }
