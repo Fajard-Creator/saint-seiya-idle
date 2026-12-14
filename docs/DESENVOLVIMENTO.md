@@ -1650,6 +1650,7 @@ Pedido: banners com "arte se mexendo" e efeitos que façam querer invocar.
 - Lista dos fundos prontos em ``OR_FUNDO_VIVO.lista`` (``js/ui/gacha.js``). O ``tools/build.ps1`` copia
   ``assets/oraculo``.
 - Prontos: templo (Altar Eterno: braseiros, fumaça das oferendas, raios de luz), submundo (chamas verdes nos braseiros, névoa no rio).
+- v0.41: arcanos (cartas suspensas e esfera armilar balançam, brilho no pedestal), chama (fogo do braseiro e lava nas fendas) e mares (raios de luz na água, algas e bolhas). Os três foram gerados no processo novo (emenda por fusão, clipe de 81 quadros) e medidos antes de entrar. O movimento ficou acima dos dois já aprovados. Faltam aurora e noite, que estão na fila.
 
 Teste: "Oráculo v0.25: banner com fundo vivo" (o vídeo certo, mudo e em laço, toca e aparece, só um por vez, a
 pintura continua por baixo com o mesmo enquadramento, sem vídeo com efeitos reduzidos).
