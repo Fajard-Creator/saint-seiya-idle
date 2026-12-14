@@ -285,7 +285,12 @@ function a3dElixir(J, H){
 
 /* ---------- IA dos aliados ---------- */
 /* lugar na formação: um de cada lado do líder, na mesma linha (atrás dele tapariam a câmera) */
-function a3dLugar(J, A){ const i = J.aliados.indexOf(A), L = J.h; return {x:L.x + (i % 2 ? 1.7 : -1.7), z:L.z + .2 - (i > 1 ? 1.2 : 0)}; }
+function a3dLugar(J,A){
+  const i=J.aliados.indexOf(A),L=J.h,s=a3dSeg(J,L.z);
+  const meio=a3Rumo(s,L.z),margem=Math.max(0,a3Largura(s,L.z)-2.45);
+  const centro=meio+Math.max(-margem,Math.min(margem,L.x-meio));
+  return {x:centro+(i%2?1.78:-1.78),z:L.z+.75-(i>1?1.2:0)};
+}
 function a3dIAGrupo(J, A){
   const ent = {mx:0, mz:0}, L = J.h, K = A.kit || A3D_KIT_HADES;
   if (J.acabou) return ent;
@@ -298,10 +303,10 @@ function a3dIAGrupo(J, A){
     if (A.cdHab <= 0 && her.some(h => h.hp < h.max * .6 && Math.hypot(h.x - A.x, h.z - A.z) < 10)){ ent.hab = true; return ent; }
   }
   /* sem luta por perto (ou longe demais do líder): volta à formação */
-  if (!vivos.length || dl > 11){
+  if (!vivos.length || dl > (J.matilha?6.4:11)){
     const P = a3dLugar(J, A), dx = P.x - A.x, dz = P.z - A.z, d = Math.hypot(dx, dz);
     /* seguindo, anda no passo do líder (o tanque, mais lento, não fica para trás) */
-    if (d > .6){ const k = Math.min(1, d / 1.6); ent.mx = dx / d * k; ent.mz = dz / d * k; ent.pressa = Math.max(1, ((L.kit || A3D_KIT_HADES).vel || 5.2) / (K.vel || 5.2)) * (d > 3 ? 1.3 : d > 1.2 ? 1.12 : 1); } else ent.rot = L.rot;
+    if (d > .6){ const k = Math.min(1, d / 1.6); ent.mx = dx / d * k; ent.mz = dz / d * k; ent.pressa = Math.max(1, ((L.kit || A3D_KIT_HADES).vel || 5.2) / (K.vel || 5.2)) * (d > 3 ? 1.55 : d > 1.2 ? 1.24 : 1); } else ent.rot = L.rot;
     return ent;
   }
   a3dAuto(J, ent, A);
@@ -335,8 +340,19 @@ function a3dGrupoPasso(J, dt){
     const a = L[i], b = L[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
     if (d >= .85 || d < 1e-4) continue;
     const f = (.85 - d) / d; if (a === J.h){ b.x += dx * f; b.z += dz * f; } else { a.x -= dx * f / 2; a.z -= dz * f / 2; b.x += dx * f / 2; b.z += dz * f / 2; } }
-  if (!J.arenaFechada) for (const A of J.aliados){ if (A.caido) continue;
-    if (Math.hypot(A.x - J.h.x, A.z - J.h.z) > 15){ a3dFantasma(J, A); const P = a3dLugar(J, A); A.x = P.x; A.z = Math.max(.5, P.z); A.vx = A.vz = 0; a3dFantasma(J, A); } }
+  // Ao fim da luta ninguém deve ficar preso no batente do portão.
+  if(!J.arenaFechada&&!J.matilha&&!J.travessia&&!J.inimigos.some(e=>e.vivo))for(const A of J.aliados){
+    if(A.caido||A.estado!=='livre')continue;
+    const P=a3dLugar(J,A),dx=P.x-A.x,dz=P.z-A.z,d=Math.hypot(dx,dz);
+    if(d<1.85)continue;
+    const f=Math.min(1,(1-Math.exp(-dt*3.6))*(d-1.65)/d);
+    const y=A.y;
+    A.x+=dx*f;A.z+=dz*f;
+    a3dColidirPortoes(J,A);
+    a3LimitarVia(a3dSeg(J,A.z),A,.6);
+    A.y=a3dChao(J,A.z);
+    A.grp.position.set(A.x,A.grp.position.y+A.y-y,A.z);
+  }
 }
 /* a arena fechou: quem ficou do lado de fora entra junto (de pé ou caído) */
 function a3dGrupoArena(J, s){
@@ -364,7 +380,7 @@ function a3dCair(J, H){
 function a3dTrocar(J, A, caiu){
   if (!A || A === J.h || A.caido || J.acabou || J.pausado || !J.aliados) return false;
   const i = J.aliados.indexOf(A); if (i < 0) return false;
-  J.filaManual=null; const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2; a3dOclusaoAliado(J,A,0);
+  J.filaManual=null; const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2;
   a3dOnda(J, A.x, A.z, A.aura.material.color.getHex(), 2.6, .4);
   a3dAviso(caiu ? `<small>${a3dNome(velho)} caiu</small>${a3dNome(A)} assume` : `<small>Líder</small>${a3dNome(A)}`, caiu ? 1400 : 800, caiu ? 'chefe' : 'hab');
   if (typeof som === 'function') som('magia', {intervalo:200, vol:.6});
@@ -437,4 +453,34 @@ function a3dMenuGrupo(n){
   return `<h4>Formação · ${g.length}/3 <button class="a3-trio" onclick="a3Trio()">Trio do Olimpo</button></h4><p class="note">${({poseidon:'Poseidon protege o grupo, atrai os inimigos e invoca uma onda.',zeus:'Zeus ataca à distância e encadeia raios entre os inimigos.',hades:'Hades puxa os inimigos com correntes e corta em área.'})[g[0]] || 'Toque no retrato de um aliado durante a luta para trocar de líder.'}</p>
     <div class="a3-gchips">${chips}</div>
     <p class="note">Poder recomendado: <b>${fmt(rec)}</b> · Grupo: <b style="color:${poder >= rec ? 'var(--ok)' : '#f87171'}">${fmt(poder)}</b></p>`;
+}
+
+// Limites no espaço da câmera. Deslocar a mira lateralmente antes de recuar
+// evita um zoom excessivo quando o grupo contorna uma curva em modo retrato.
+function a3EnquadrarGrupo(J,dt){
+  const c=J.cam;
+  if(J.travessia||J.intro||J.acabou){J.recuoGrupo=J.ladoGrupo=0;return;}
+  const v=J.posTela||(J.posTela=new THREE.Vector3());
+  const q=J.inversaTela||(J.inversaTela=new THREE.Quaternion());
+  q.copy(c.quaternion).invert();
+  const tan=Math.tan(c.fov*Math.PI/360),larg=.88*tan*c.aspect;
+  let recuo=0,esq=Infinity,dir=-Infinity;
+  for(let i=-1;i<J.aliados.length;i++){
+    const h=i<0?J.h:J.aliados[i];
+    if(h.caido)continue;
+    v.copy(h.grp.position).sub(c.position).applyQuaternion(q);
+    esq=Math.min(esq,v.x-.48-larg*v.z);
+    dir=Math.max(dir,v.x+.48+larg*v.z);
+    recuo=Math.max(recuo,v.z+(.12-v.y)/(.88*tan),v.z+(v.y+2.42)/(.81*tan));
+  }
+  const lim=J.arenaFechada?1.8:4.6;
+  const eixo=Math.max(-lim,Math.min(lim,(esq+dir)*.5));
+  const alvo=esq<dir?eixo:Math.max(dir,Math.min(esq,0));
+  const anterior=J.ladoGrupo||0;
+  J.ladoGrupo=anterior+(alvo-anterior)*(1-Math.exp(-dt*8));
+  recuo=Math.max(recuo,(dir-J.ladoGrupo)/larg,(J.ladoGrupo-esq)/larg);
+  const teto=J.solar?3.7:J.arenaFechada?6.8:14;
+  J.recuoGrupo=Math.max(Math.min(teto,recuo),(J.recuoGrupo||0)*Math.exp(-dt*2.4));
+  if(Math.abs(J.ladoGrupo)>.001)c.translateX(J.ladoGrupo);
+  if(J.recuoGrupo>.001)c.translateZ(J.recuoGrupo);
 }

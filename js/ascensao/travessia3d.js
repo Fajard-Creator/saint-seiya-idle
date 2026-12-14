@@ -12,9 +12,8 @@ const A3D_TRAVESSIA = {espera:.38, entra:.38, segura:2.1, sai:.72, recua:3};   /
 const A3D_CARGA = {quimera:{arte:'assets/ascensao/carga-quimera.webp', lugar:'Santuário da Quimera', frase:'O ar fica pesado de enxofre. No fundo do templo, algo antigo desperta.'}};
 /* pré-carrega a pintura no início da subida (não atrasa a partida: se não chegar a tempo, fica a figura) */
 function a3dCargaPreparar(J){
-  const C = a3Sol(J.nivel)?{arte:'assets/titas/hiperion.webp'}:A3D_CARGA.quimera; J.cargaArte = null;
-  if(!a3Sol(J.nivel)&&a3Guardiao(J.nivel).tipo!=='quimera')return;
-  if(a3Sol(J.nivel))J.arteSolar=new THREE.TextureLoader().load(C.arte);
+  const C = A3D_CARGA.quimera; J.cargaArte = null;
+  if(a3Guardiao(J.nivel).tipo!=='quimera')return;
   const im = new Image(); im.onload = () => { J.cargaArte = C.arte; }; im.src = C.arte;
 }
 /* a próxima arena (depois de s) é a do chefe? */
@@ -28,7 +27,8 @@ function a3dTravessia(J, alvo){
   J.travessia = {t:0, alvo, levou:false};
   const G=a3Guardiao(J.nivel), C=G.tipo==='quimera'?A3D_CARGA.quimera:{lugar:G.lugar,frase:G.dica}, A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {};
   const el = document.createElement('div'); el.className = 'a3-trav'; el.id = 'a3Trav';
-  const arte = J.cargaArte ? `<div class="a3-trav-arte" style="background-image:url(${J.cargaArte})"></div>`
+  if(G.tita)el.classList.add('a3-tita');
+  const arte = G.tita?'':J.cargaArte ? `<div class="a3-trav-arte" style="background-image:url(${J.cargaArte})"></div>`
     : `<div class="a3-trav-arte sem">${A[G.img] ? `<img src="${A[G.img]}" alt="">` : ''}</div>`;
   el.innerHTML = `${arte}<div class="a3-trav-veu"></div>
     <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${G.nome}</b><p>${C.frase}</p>
@@ -46,12 +46,13 @@ function a3dTravessiaPasso(J, real){
   if (el){
     const op = V.t < t2 ? (V.t - t1) / P.entra : V.t < t3 ? 1 : Math.max(0, 1 - (V.t - t3) / P.sai);
     const luz=Math.min(1,Math.max(0,(V.t-t2)/.25));
+    if(a3Sol(J.nivel))el.style.backgroundColor='rgba(3,2,5,'+(1-luz)+')';
     el.style.filter=luz<1?'brightness('+luz+')':'';
     el.style.opacity = op.toFixed(3); el.classList.add('on');
     const barra = el.querySelector('.a3-trav-barra i'); if (barra) barra.style.width = (Math.max(0, Math.min(1, (V.t - t1) / (t3 - t1))) * 100).toFixed(1) + '%';
   }
   if (!V.levou && V.t >= t2){ V.levou = true; a3dLevarAoTemplo(J, V.alvo); }
-  if(V.t>=t3&&!V.abriu){
+  if(V.t>=(a3Sol(J.nivel)?t2:t3)&&!V.abriu){
     V.abriu=true;
     a3dRoteiro(J,true);
   }

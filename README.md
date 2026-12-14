@@ -8,11 +8,17 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.36 · Eclipse de Hipérion
+
+A apresentação do templo 12 e o combate usam o mesmo Titã articulado em WebGL. Mire no selo da mão de apoio. O outro braço marca o impacto antes de descer e fraturar as lajes. Observe a direção do feixe e as marcas das brasas. O eclipse e a luz do metal respondem à fúria do Titã.
+
+As vias do primeiro domínio receberam mosaicos de pedra, arcos, braseiros e insígnias. A câmera recua para enquadrar o grupo em movimento. Os aliados mantêm a opacidade durante a corrida. Em celulares, o limite de renderização é 1080 pixels no lado menor e 2,55 milhões de pixels no total, respeitando a densidade do aparelho, a resolução dinâmica e o modo leve.
+
 ## v0.35 · Coroa do Sol
 
 Os doze primeiros templos atravessam o domínio de Hipérion. Batedores ocupam as rotas, inclusive as pontes. Derrote a última guarda para ver a apresentação do chefe e entrar diretamente na arena.
 
-No templo 12, ataque o núcleo de Hipérion. A cada dez segundos de combate ele recupera 3% da vida máxima se puder agir. Quebre a postura para interromper a cura. A Coroa do Sol combina um piso 3D com a pintura e os vídeos da Caçada. No modo leve ou com efeitos reduzidos, a pintura permanece ao fundo.
+No templo 12, ataque o núcleo de Hipérion. A cada dez segundos de combate ele recupera 3% da vida máxima se puder agir. Quebre a postura para interromper a cura. Até a versão 0.35, o fundo usava a pintura e os vídeos da Caçada.
 
 ## v0.34 · Impacto Divino
 

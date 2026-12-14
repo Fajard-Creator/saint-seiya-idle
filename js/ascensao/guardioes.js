@@ -31,7 +31,7 @@ function a3Guardiao(n,forcar){
   if(tipo==='hiperion'){
     const t=ATIV.titas.chefes.find(x=>x.cena===tipo);
     return {...A3D.chefe,tipo,nome:t.n,lugar:'Coroa do Sol',tita:true,colossal:false,
-      dica:'Ataque o núcleo solar. Quebre a postura para impedir a regeneração.',
+      dica:'Acerte o selo na mão de Hipérion. Quebre a postura para impedir a regeneração.',
       img:'inimigos2d/'+t.key,cor:0xffab38,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
   }
   const b={...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo,colossal:n%5===0};
@@ -240,6 +240,7 @@ function a3Caminho(J,T){
     J.cena.fog.color.lerp(new T.Color(guardiao.cor),.22);
     J.sol.color.lerp(new T.Color(guardiao.cor),.23);
   }
+  if(A3_AURORA[J.nivel-1])J.cena.fog.color.lerp(new T.Color(0x3d263b),.63);
   const modelos=[new T.OctahedronGeometry(.31),new T.TorusGeometry(.47,.025,6,32)];
   const lados=[{x:1.5,cor:0x4bffc0},{x:-1.5,cor:0xffb63d}];
   for(const lado of lados){
@@ -297,23 +298,25 @@ function a3Largura(s,z){
   return s.meia+4.15*Math.pow(Math.sin(t*Math.PI),2);
 }
 function a3ConstruirVia(J,s,T){
+  const solar=!!A3_AURORA[J.nivel-1];
   const geo=new T.PlaneGeometry(s.meia*2,s.comp,4,s.comp);
   geo.rotateX(-Math.PI/2);
   const a=geo.attributes.position;
   for(let i=0;i<a.count;i++){
     const z=s.z0+s.comp/2+a.getZ(i),x=a.getX(i)/s.meia*a3Largura(s,z);
     a.setX(i,x+a3Eixo(s,z));
-    geo.attributes.uv.setX(i,.5+x/(s.meia*2));
+    if(solar)geo.attributes.uv.setXY(i,.5+x/(2*a3Largura(s,z)),(z-s.z0)/8);
+    else geo.attributes.uv.setX(i,.5+x/(s.meia*2));
   }
   geo.computeBoundingSphere();
-  const piso=new T.Mesh(geo,J.marm([3,s.comp/4]));
+  const piso=new T.Mesh(geo,solar?a3SolEstrada(J,T):J.marm([3,s.comp/4]));
   piso.position.set(0,s.y,s.z0+s.comp/2);s.piso=piso;piso.receiveShadow=true;J.cena.add(piso);
   // Todos os blocos, frisos, obeliscos e parapeitos compartilham um lote.
   const blocos=[],m=new T.Matrix4(),rot=new T.Quaternion(),up=new T.Vector3(0,1,0);
   function bloco(x,y,z,w,h,d,ang,cor){
     blocos.push([m.compose(new T.Vector3(x,s.y+y,z),rot.setFromAxisAngle(up,ang),new T.Vector3(w,h,d)).clone(),cor]);
   }
-  const rocha=0x877b72,bronze=s.bif?((s.curva>0)!==s.inverte?0x58dfbc:0xffbc49):J.metal,pedra=0xc2b899;
+  const rocha=solar?0x524453:0x877b72,bronze=s.bif?((s.curva>0)!==s.inverte?0x58dfbc:0xffbc49):J.metal,pedra=solar?0x857175:0xc2b899;
   for(let i=0;i<s.comp;i++){
     const z=s.z0+i+.5,x=a3Eixo(s,z),meia=a3Largura(s,z);
     if(s.bif&&s.curva<0&&Math.abs(x)<.05)continue;
@@ -341,7 +344,7 @@ function a3ConstruirVia(J,s,T){
       // Muro escalonado de um lado da garganta. As brechas revelam a paisagem.
       if(s.muralha && i<s.comp-3 && (lado===(J.nivel%2?1:-1)||i<5)){
         const altura=3+((i>>2)+J.nivel)%3;
-        for(let j=0;j<altura;j++)bloco(X+lado*.55,.54+j*.97,z,.94,.954,l+.12,ang,j%2?0x82766a:0x978b79);
+        for(let j=0;j<altura;j++)bloco(X+lado*.55,.54+j*.97,z,.94,.954,l+.12,ang,solar?(j%2?0x605464:0x544355):j%2?0x82766a:0x978b79);
         bloco(X+lado*.55,altura*.97+.1,z,1.2,.22,l+.16,ang,pedra);
       }
       if(s.praca&&i%4===1){
@@ -351,7 +354,7 @@ function a3ConstruirVia(J,s,T){
         bloco(cx,altura/2,z,.94,altura,.94,ang,pedra);
         for(const y of [.35,altura-.24,altura])bloco(cx,y,z,1.34,.23,1.34,ang,y===altura?bronze:pedra);
         if(s.final){
-          bloco(cx,altura-1.74,z-.55,.78,2.85,.07,0,J.nivel%2?0x882339:0x11605e);
+          bloco(cx,altura-1.74,z-.55,.78,2.85,.07,0,solar?0x8d1d27:J.nivel%2?0x882339:0x11605e);
           bloco(cx,altura-2.96,z-.60,.78,.08,.06,0,bronze);
         }
       }
@@ -378,10 +381,14 @@ function a3ConstruirVia(J,s,T){
       }
     }
   }
-  const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({map:piso.material.map}),blocos.length);
+  if(!J.pedraVia&&J.pedraHD){
+    const t=J.pedraVia=new T.Texture(J.pedraHD.cor);t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;
+  }
+  const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({map:J.pedraVia||piso.material.map}),blocos.length);
+  a3Passagem(J,lote.material);
   blocos.forEach(([m,c],i)=>{lote.setMatrixAt(i,m);lote.setColorAt(i,new T.Color(c).convertSRGBToLinear());});
   lote.frustumCulled=false;J.cena.add(lote);s.lote=lote;
-  if(A3_AURORA[J.nivel-1]&&!s.bif)a3SolPortico(T,s,J.nivel);
+  if(solar)a3SolArquitetura(J,T,s);
   if(s.bif&&s.curva>0){
     const outra={...s,curva:-s.curva};s.outra=outra;
     a3ConstruirVia(J,outra,T);

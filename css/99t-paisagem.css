@@ -118,3 +118,8 @@
   #a3.solar .a3-chefe b{font-size:12px;margin-bottom:1px}
   #a3.solar .a3-dica{display:none}
 }
+#a3:has(.a3-tita.on) :is(.a3-topo,.a3-chefe,.a3-grupo,.a3-passo,.a3-guia,.a3-aviso,.a3-dica,.a3-joy,.a3-bts){visibility:hidden}
+#a3 .a3-tita .a3-trav-veu{background:linear-gradient(90deg,#06040bee,transparent 63%),linear-gradient(0deg,#0a0207a8,transparent 32%)}
+@media (orientation:portrait){
+  #a3 .a3-tita .a3-trav-veu{background:linear-gradient(0deg,#050207 7%,transparent 48%)}
+}

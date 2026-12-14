@@ -185,7 +185,7 @@ function a3dMontar(J, imgs){
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
   /* v0.13.2: Phong (fosco) em vez de Standard: o mármore tem rugosidade 0,88 e quase não muda, e o chão cobre meia tela —
      no teste o quadro ficou bem mais leve */
-  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
+  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:A3_AURORA[J.nivel-1]?0x585067:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
@@ -262,9 +262,9 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
   /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador; não desce abaixo de 0,75 pixel por ponto
      da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
-  const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
+  const prBase = Math.min(movel?3:2, devicePixelRatio || 1);
   J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:0, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; if(!w||!hh)return; if(J.onBlur && (hh>w*1.05)!==J.retrato)J.onBlur(); J.W = w; J.H = hh; const orcamento=movel?Math.sqrt(1050000/Math.max(1,w*hh)):prBase;
+  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; if(!w||!hh)return; if(J.onBlur && (hh>w*1.05)!==J.retrato)J.onBlur(); J.W = w; J.H = hh; const orcamento=movel?Math.min(1080/Math.min(w,hh),Math.sqrt(2550000/(w*hh))):prBase;
     const dpr=Math.min(orcamento,J.leve?1:prBase,J.dyn?J.dyn.pr:prBase)*(J.q||1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
@@ -284,6 +284,8 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   const cfg = typeof HEROIS3D === 'object' && HEROIS3D[k] || {cls:'guerreiro', arma:'espada', escala:.82};
   h.scale.setScalar(cfg.escala || .82); h.castShadow = true;
   const grp = new T.Group(); grp.add(h); J.cena.add(grp);
+  // As placas finas e as dobras continuam visíveis durante a passada.
+  h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
   const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:i ? (i === 1 ? -1.7 : 1.7) : 0, z:i ? .5 : 1.2, y:0, rot:0, vx:0, vz:0,
     hp:Math.round(st.hp * (al ? al.vida : 1)), max:Math.round(st.hp * (al ? al.vida : 1)), atk:Math.round(st.atk * (al ? al.dano : 1)), crit:st.crit, poder:st.poder,
@@ -304,7 +306,7 @@ function a3dChao(J, z){ const s = a3dSeg(J, z); if (s.t === 'arena') return s.y;
 function a3dPausar(J){
   if (!J || !J.vivo || !J.h || J.acabou || $('a3Carr')) return;
   const painel = $('a3Intervalo');
-  J.pausado = !J.pausado; J.solar?.sincronizar?.(); J.onBlur(); J.ult = performance.now();
+  J.pausado = !J.pausado; J.onBlur(); J.ult = performance.now();
   painel.classList.toggle('on', J.pausado);
   if (!J.pausado){ painel.replaceChildren(); $('a3Pausa').focus(); return; }
   const m = a3dMetas(J);
@@ -923,26 +925,8 @@ function a3dAtor(J, H, ent, dt){
     H.malha.material.emissive.g+=luz*.72;
     H.malha.material.emissive.b+=luz;
   }
-  a3dOclusaoAliado(J,H,dt);
 }
 
-function a3dOclusaoAliado(J,H,dt){
-  const L=J.h;
-  const tapa=H!==L && H.z<L.z-.2 && H.z>L.z-4.5 && Math.abs(H.x-L.x)<1.1;
-  const atual=H.tapa||0;
-  H.tapa=H===L?0:Math.min(1,Math.max(0,atual+(tapa?dt:-dt)*6));
-  if(atual===H.tapa)return;
-  if(!H.camadas){
-    H.camadas=[];
-    H.malha.traverse(o=>{
-      if(o.isMesh && o.material && !o.material.transparent)H.camadas.push(o.material);
-    });
-  }
-  const op=1-.55*H.tapa;
-  for(const m of H.camadas){
-    m.transparent=op<.99;m.opacity=op;m.depthWrite=!m.transparent;
-  }
-}
 function a3dIniciarGolpe(J, H = J.h){ H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
 function a3dMaisPerto(J, r, H = J.h){ let m = null, md = r; for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d < md){ md = d; m = e; } } return m; }
 function a3dFantasma(J, H = J.h){
@@ -1005,10 +989,10 @@ function a3dInimigos(J, dt){
         if (e.salto){   /* chefe: agacha, salta em arco e cai sobre a marca */
           const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
           e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * (S2.alt || 3.2); }
-        if(e.b.tita)a3SolPunho(J,e);
         a3dPrepIA(J, e);
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
           if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
+          if(e.b.tita)a3SolImpacto(J,e);
           a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
@@ -1216,7 +1200,8 @@ function a3dRoteiro(J,despertar=false){
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
       a3dDica(J, 'esquiva');
       if (o.chefe){ const c = a3dCriarInimigo(J, a3Guardiao(J.nivel).tipo, 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; if(c.b.tita)a3SolAbrir(J,s,c);else a3dExibirSala(J); a3dIntroChefe(J, c, 2.4); a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = c.b.nome;
-        a3dAviso(`<small>Templo ${J.nivel}</small>${c.b.nome}`, 2200, 'chefe'); if (typeof SOM === 'object') SOM.ataque('monstro:'+c.tipo,'especial'); a3dTremor(J, .6); }
+        if(c.b.tita){const aviso=$('a3Aviso');if(aviso)aviso.textContent='';}
+        else a3dAviso(`<small>Templo ${J.nivel}</small>${c.b.nome}`, 2200, 'chefe'); if (typeof SOM === 'object') SOM.ataque('monstro:'+c.tipo,'especial'); a3dTremor(J, .6); }
       else { if (o.sub){ const c = a3dCriarInimigo(J, 'minotauro', 0, s.z1 - 3, {sub:true}); J.chefeAtual = c; J.introPend = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.subchefe.nome; a3dAviso(`<small>Subchefe</small>${A3D.subchefe.nome}`, 1800, 'chefe'); }
         if(!o.sub && o.mobs.length>=6) s.emboscada=o.mobs.slice(-2);
         const nEl = J.nivel >= 6 ? 2 : J.nivel >= 2 ? 1 : 0, elites = new Set();
@@ -1388,8 +1373,28 @@ function a3dCamera(J, dt){
     c.position.z+=(1-Math.cos(a))*dist*J.afasta;
     c.lookAt(J.camAlvo.x+Math.sin(a)*4,J.camAlvo.y+(ret?-.58:.5),J.camAlvo.z+4*Math.cos(a));
   }
+  if(J.solar){
+    const S=J.solar,frente=Math.max(0,H.z-S.centro);
+    const recuo=Math.max(0,Math.min(1,(S.centro-H.z)/8));
+    c.position.set(H.x*.82+tm.x,S.piso+(ret?6.1:5.25)+tm.y,H.z-(ret?13:11.55)-frente*.63+ch.z);
+    const v=J.travessia;
+    const f=v?1-THREE.MathUtils.smoothstep(v.t,2.42,3.56):0;
+    if(f){
+      const t=v.t-.76;
+      c.position.lerp(S.aux.set((ret?.65:3.8)-t*.76,S.piso+4.25+t*.72,S.centro+(ret?-2:1.72)-t*1.22),f);
+      S.cabeca.rotation.y=-.21+.103*t;
+      S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29);
+      S.halo.rotation.z=t*.086;
+    }
+    c.lookAt(H.x*.37+f*(ret?0:3.45),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
+  }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018+acao*(J.ladoBatida||1)*.026);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
+  a3EnquadrarGrupo(J,dt);
+  if(J.planoVia){
+    J.planoVia.value.set(H.y+.13,H.z-.38);
+    if(J.luzVia)J.luzVia.opacity=.83+.13*Math.sin(J.tempo*9);
+  }
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
@@ -1435,7 +1440,6 @@ function a3dHud(J, dt = 1 / 60){
 
 /* ---------- fim ---------- */
 function a3dFim(J, venceu){
-  J.solar?.fechar?.();
   if (J.acabou) return; J.acabou = true; J.venceu = !!venceu; J.intro = null; J.ov.classList.remove('cinema'); a3dLimparPerigos(J); if (typeof a3dGrupoLimpar === 'function') a3dGrupoLimpar(J);
   const Hf = J.h, todos = [Hf, ...(J.aliados || [])], grupo = todos.length > 1; J.camZoom = Math.max(J.camZoom || 0, venceu ? 1 : .6);
   for (const A of todos){ A.estado = venceu && !A.caido ? 'vitoria' : 'derrota'; A.t = A === Hf ? 0 : -.25 * Math.random(); A.vx = A.vz = 0; if (A.rastro) A.rastro.limpar();
@@ -1485,7 +1489,7 @@ function a3dFim(J, venceu){
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
-  J.solar?.fechar?.(); J.vivo = false; cancelAnimationFrame(J.raf);
+  J.vivo = false; cancelAnimationFrame(J.raf);
   if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(1, .3);   /* v0.23.1: o resto do jogo volta à acústica de sempre */
   removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */

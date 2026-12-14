@@ -224,6 +224,13 @@ function a3dEntorno(J, T, imgs){
     a3dLinear(col);
     g.setAttribute('color', new T.BufferAttribute(col, 3));
     const m = new T.Mesh(g, matRocha());
+    // Preserva os estratos da montanha na distância, mesmo em modo leve.
+    const rocha=m.material.onBeforeCompile;
+    m.material.onBeforeCompile=sh=>{
+      rocha.call(m.material,sh);
+      sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',
+        'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.74*smoothstep(14.,135.,fogDepth));');
+    };
     m.userData.faixas={zA,passo:(zB-zA)/nz,nz,linha:nx*6};
     cena.add(m); return m;   /* sem receber sombra: a do Hades só cai no caminho (economiza em cada pixel do terreno) */
   };

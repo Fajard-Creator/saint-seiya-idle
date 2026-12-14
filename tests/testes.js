@@ -1454,9 +1454,19 @@
       for(let i=0;i<115;i++)a3dPasso(J,1/30);
       const e=J.chefeAtual;
       ok(e.b.tita&&J.solar&&J.solar.nucleo.parent===J.cena);
+      const S3=J.solar;
+      ok(S3.cabeca.isMesh&&S3.torso.isMesh&&S3.bracos.length===2);
+      ok(!S3.ceu.material.uniforms.arte,'vídeo na arena');
       const tipos=new Set();
       for(let i=0;i<3;i++)tipos.add(a3AtaqueGuardiao(J,e,J.h,0,-1).tipo);
       eq(tipos.size,3);
+      e.alvo=J.h;a3dPreparar(J,e,0,-1);
+      const g=e.golpe;eq(g.tipo,'circulo');
+      e.t=g.prep*.6;a3AnimarColosso(J,e);
+      const mao=S3.bracos[0].mao;ok(mao.position.y>7);
+      e.estado='atq';e.t=0;a3AnimarColosso(J,e);
+      ok(Math.abs(mao.position.x-g.x)<.001&&Math.abs(mao.position.z+S3.centro-g.z)<.001);
+      a3SolImpacto(J,e);ok(S3.fenda.visible);
       e.hp=100;e.quebra=1;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100);
       e.quebra=e.stun=0;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100+Math.round(e.max*.03));
       J.r.render(J.cena,J.cam);
@@ -1502,10 +1512,22 @@
       }
       const aliado=J.aliados[0],x0=aliado.x,z0=aliado.z;
       aliado.x=h.x;aliado.z=h.z-1;
-      a3dOclusaoAliado(J,aliado,.2);
-      ok(aliado.camadas.length>=3&&aliado.camadas.every(m=>m.opacity<1));
+      a3dPasso(J,1/60);
+      ok(aliado.malha.visible && aliado.malha.material.opacity===1 && aliado.malha.material.depthWrite);
+      ok(Math.abs(a3dLugar(J,aliado).x-h.x)>1);
+      // Um aliado atrasado na escada deve permanecer no campo de visão.
+      const cam=J.cam;
+      const pos=aliado.grp.position.clone();
+      for(const aspecto of [.46,2.16]){
+        cam.aspect=aspecto;cam.updateProjectionMatrix();cam.position.set(0,4,-8);cam.lookAt(0,2,3);
+        aliado.grp.position.set(1.8,0,-6);
+        a3EnquadrarGrupo(J,1/30);cam.updateMatrixWorld();
+        const ndc=aliado.grp.position.clone().project(cam);
+        ok(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1);
+      }
+      aliado.grp.position.copy(pos);J.tam();
       ok(a3dTrocar(J,aliado,false));
-      ok(aliado.camadas.every(m=>m.opacity===1&&m.depthWrite));
+      ok(aliado.malha.material.opacity===1&&aliado.malha.material.depthWrite);
       ok(a3dTrocar(J,h,false));aliado.x=x0;aliado.z=z0;
       eq(h.k,'poseidon');ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);
       const vias=J.seg.filter(s=>s.t==='via');
@@ -1928,7 +1950,7 @@
       J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
       /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
       const d = J.dyn; ok(d && d.alvoMax === 0, 'resolução dinâmica com teto próprio');
-      const pr0 = d.pr; ok(pr0 <= 2 && d.prMax === pr0 && d.prMin <= pr0 && d.prMin >= Math.min(pr0, .75), 'limites: ' + d.prMin + '..' + d.prMax);
+      const pr0 = d.pr; ok(pr0 <= (J.movel?3:2) && d.prMax === pr0 && d.prMin <= pr0 && d.prMin >= Math.min(pr0, .75), 'limites: ' + d.prMin + '..' + d.prMax);
       for (let i = 0; i < 400; i++) if (d.amostra(1 / 15)) J.tam();
       ok(Math.abs(d.pr - d.prMin) < .001, 'não desceu ao piso: ' + d.pr);
       ok(Math.abs(J.r.getPixelRatio() - d.prMin) < .001, 'o desenho não seguiu a resolução: ' + J.r.getPixelRatio());
