@@ -104,7 +104,8 @@
   test('Trilhas gravadas v0.21.1: as 8 faixas carregam (> 1 min), toda cena acha a sua e "Sintetizada" desliga', async () => {
     const G = SOM.musica.gravada; eq(G.lista.length, 8); ok(G.lista.includes('escadaria'));
     for (const n of G.lista){
-      const d = await new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(-1); setTimeout(() => r(-2), 8000); a.src = G.arquivo(n); });
+      const med = ms => new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(-1); setTimeout(() => r(-2), ms); a.src = G.arquivo(n); });
+      let d = await med(8000); if (d === -2) d = await med(20000);   /* -2 = só demorou (o Chrome ainda ocupado com mídias de testes anteriores); arquivo ausente dá -1 na hora */
       ok(d > 60, `faixa ${n}: duração ${d}`);
     }
     const salvo = S.settings.trilhaGravada;
