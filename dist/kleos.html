@@ -20582,7 +20582,7 @@ function a3dMenuGrupo(n){
 // evita um zoom excessivo quando o grupo contorna uma curva em modo retrato.
 function a3EnquadrarGrupo(J,dt){
   const c=J.cam;
-  if(J.travessia||J.intro||J.acabou){J.recuoGrupo=J.ladoGrupo=0;return;}
+  if(J.travessia||J.intro||(J.acabou&&!J.solar)){J.recuoGrupo=J.ladoGrupo=0;return;}
   const v=J.posTela||(J.posTela=new THREE.Vector3());
   const q=J.inversaTela||(J.inversaTela=new THREE.Quaternion());
   q.copy(c.quaternion).invert();
@@ -20602,7 +20602,7 @@ function a3EnquadrarGrupo(J,dt){
   const anterior=J.ladoGrupo||0;
   J.ladoGrupo=anterior+(alvo-anterior)*(1-Math.exp(-dt*8));
   recuo=Math.max(recuo,(dir-J.ladoGrupo)/larg,(J.ladoGrupo-esq)/larg);
-  const teto=J.solar?7.8:J.arenaFechada?8:14;
+  const teto=J.solar?Infinity:J.arenaFechada?8:14;
   J.recuoGrupo=Math.max(Math.min(teto,recuo),(J.recuoGrupo||0)*Math.exp(-dt*2.4));
   if(Math.abs(J.ladoGrupo)>.001)c.translateX(J.ladoGrupo);
   if(J.recuoGrupo>.001)c.translateZ(J.recuoGrupo);
@@ -24891,7 +24891,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}"></div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.39 · Seis heróis</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.39.1 · Seis heróis</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();
