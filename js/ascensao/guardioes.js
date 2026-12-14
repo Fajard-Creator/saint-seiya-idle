@@ -354,7 +354,15 @@ function a3ConstruirVia(J,s,T){
         bloco(X,h-.19,z,.58,.08,.54,ang,bronze);
         bloco(X,h,z,.66,.15,.62,ang,bronze);
         bloco(X,h+.17,z,.46,.18,.46,ang,pedra);
-        bloco(X,-4,z,.83,7.9,.85,ang,rocha);
+        // Mísulas sob a cornija e pilares até o vale, inclusive na ponte oposta.
+        bloco(X,-.74,z,.83,1.39,.85,ang,rocha);
+        if(i%12===5){
+          const centro=X-lado*.6;
+          bloco(centro,-18.5,z,1.56,35.5,1.87,ang,0x645858);
+          bloco(centro,-1.12,z,2.28,1.12,2.55,ang,pedra);
+          bloco(centro,-1.72,z,2.01,.19,2.16,ang,bronze);
+          bloco(centro,-2.14,z,1.82,.71,2.05,ang,rocha);
+        }
       }
     }
   }

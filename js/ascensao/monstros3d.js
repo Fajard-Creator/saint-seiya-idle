@@ -166,14 +166,14 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const tempo=colosso?.4:pesado?.35:e.voa?.24:.29;
   const t=e.estado==='atq'?Math.min(1,e.t/tempo):1;
   const bote=Math.sin(Math.PI*(t**.55));
-  const carga=prepara*prepara;
+  const carga=golpe?.revide?prepara:prepara*prepara;
   const avanco=(e.voa?.38:e.tipo==='lobo'?.29:pesado?.105:.16)*e.b.alt;
   const desloca=avanco*(bote-.36*carga-.46*(e.reage||0));
   M.grp.position.x+=Math.sin(M.giro)*desloca;
   M.grp.position.z+=Math.cos(M.giro)*desloca;
   const recuo = Math.min(1,e.reage || 0);
   const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
-  const giro=braco?.34:e.voa?.16:.07;
+  const giro=golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
   M.grp.rotation.set(.13*bote-.12*carga-(pesado?.1:.21)*recuo,
     M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
   if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}

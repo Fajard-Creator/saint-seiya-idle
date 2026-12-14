@@ -364,7 +364,7 @@ function a3dCair(J, H){
 function a3dTrocar(J, A, caiu){
   if (!A || A === J.h || A.caido || J.acabou || J.pausado || !J.aliados) return false;
   const i = J.aliados.indexOf(A); if (i < 0) return false;
-  J.filaManual=null; const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2;
+  J.filaManual=null; const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2; a3dOclusaoAliado(J,A,0);
   a3dOnda(J, A.x, A.z, A.aura.material.color.getHex(), 2.6, .4);
   a3dAviso(caiu ? `<small>${a3dNome(velho)} caiu</small>${a3dNome(A)} assume` : `<small>Líder</small>${a3dNome(A)}`, caiu ? 1400 : 800, caiu ? 'chefe' : 'hab');
   if (typeof som === 'function') som('magia', {intervalo:200, vol:.6});

@@ -951,6 +951,9 @@
     try { DESEMPENHO.hz = 120; S.settings.fps = 'auto'; eq(definirAlvoFps(), 120); S.settings.fps = '60'; eq(definirAlvoFps(), 60);
       const st = {}; let n = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st, t)) n++; ok(n >= 58 && n <= 62, 'limite de 60 em tela de 120: ' + n);
       S.settings.fps = 'auto'; definirAlvoFps(); const st2 = {}; let m = 0; for (let t = 0; t < 1000; t += 1000 / 120) if (!pularQuadro(st2, t)) m++; ok(m >= 119, 'automático pulou quadros');
+      const movel={};let total=0;
+      for(let i=0;i<120;i++)if(!pularQuadro(movel,i*1000/120,60))total++;
+      eq(total,60);
       /* v0.23.1: a medida da tela usa o intervalo típico — quadros longos (carregamento) não fazem uma tela de 120 Hz virar 60 */
       const rep = (v, n) => Array(n).fill(v);
       let r = taxaDosIntervalos([...rep(8.33, 30), ...rep(45, 10)]); ok(r.hz === 120 && r.limpa, 'tela de 120 Hz com quadros longos: ' + JSON.stringify(r));
@@ -1469,6 +1472,13 @@
         eq(face.geometry.attributes.uv.count,face.geometry.attributes.position.count);
         ok(face.geometry.attributes.position.array.every(Number.isFinite));
       }
+      const aliado=J.aliados[0],x0=aliado.x,z0=aliado.z;
+      aliado.x=h.x;aliado.z=h.z-1;
+      a3dOclusaoAliado(J,aliado,.2);
+      ok(aliado.camadas.length>=3&&aliado.camadas.every(m=>m.opacity<1));
+      ok(a3dTrocar(J,aliado,false));
+      ok(aliado.camadas.every(m=>m.opacity===1&&m.depthWrite));
+      ok(a3dTrocar(J,h,false));aliado.x=x0;aliado.z=z0;
       eq(h.k,'poseidon');ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);
       const vias=J.seg.filter(s=>s.t==='via');
       J.auto=false;

@@ -45,8 +45,8 @@ function vigiarTaxaTela(){
   let tm = 0; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => medirTaxaTela(true), 800); });
 }
 /* devolve true quando este quadro deve ser pulado (limite abaixo da taxa da tela); st = estado do laço */
-function pularQuadro(st, agora){
-  const alvo = DESEMPENHO.alvoFps; if (!alvo || alvo >= DESEMPENHO.hz - 3) return false;
+function pularQuadro(st, agora, teto=Infinity){
+  const alvo = Math.min(DESEMPENHO.alvoFps,teto); if (!alvo || alvo >= DESEMPENHO.hz - 3) return false;
   const passo = 1000 / alvo, u = st._limUlt;
   if (u != null && agora - u < passo - 2) return true;
   st._limUlt = u != null && agora - u < passo * 2 ? u + passo : agora;   /* mantém a cadência sem acumular atraso */

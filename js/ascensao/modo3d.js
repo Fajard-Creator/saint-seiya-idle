@@ -527,6 +527,10 @@ function a3dFerir(J, e, mult, o = {}){
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
   if (!bloq && (!pesado || o.forte)){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep') a3dCancelarGolpe(J, e); }
+  // Resposta após o recuo, sem alterar o dano nem encurtar o aviso do golpe.
+  if(!pesado && e.hp>0 && e.estado==='andar' && !o.forte && !bloq){
+    e.cd=Math.min(e.cd,.21);e.revidar=true;
+  }
   a3dPostura(J, e, mult, o);
   const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? .2 : pesado ? .4 : bloq ? .5 : 1);
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
@@ -665,7 +669,7 @@ function a3dJulgamento(J, H = J.h){
 function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   if (J.pausado || document.hidden){ J.ult=agora; J._limUlt=null; return; }
-  if (typeof pularQuadro==='function' && pularQuadro(J,agora)) return;
+  if (typeof pularQuadro==='function' && pularQuadro(J,agora,J.movel && (!S.settings.fps || S.settings.fps==='auto') ? 60 : Infinity)) return;
   const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
   a3Monitor(J,bruto); a3Orcamento(J,bruto);
@@ -883,18 +887,31 @@ function a3dAtor(J, H, ent, dt){
   else H.malha.material.emissive.setRGB(0, 0, 0);
   /* petrificado: o corpo vai a cinza-pedra e volta aos poucos */
   const pk = Math.min(1, (H.petra || 0) / .6); H.malha.material.color.setRGB(1 - .38 * pk, 1 - .4 * pk, 1 - .36 * pk);
-  if (lider && H.estado === 'esq' && !J.sutil){
-    H.malha.material.transparent = true;
-    H.malha.material.opacity = 1 - .48*Math.sin(Math.PI*Math.min(1,H.t/.32));
-    H.esvaindo = true;
-  } else if (H.esvaindo){
-    H.esvaindo = false; H.malha.material.opacity = 1; H.malha.material.transparent = false;
+  // Na esquiva só o rastro é translúcido. Corpo e grevas permanecem sólidos.
+  if(lider && H.estado==='esq' && !J.sutil){
+    const luz=.24*Math.sin(Math.PI*Math.min(1,H.t/.32));
+    H.malha.material.emissive.g+=luz*.72;
+    H.malha.material.emissive.b+=luz;
   }
-  /* v0.21: aliado entre a câmera e o líder fica semitransparente (como os inimigos), para o líder não sumir */
-  if (!lider){ const L = J.h, tapa = H.z < L.z - .2 && H.z > L.z - 4.5 && Math.abs(H.x - L.x) < 1.1;
-    H.tapa = Math.max(0, Math.min(1, (H.tapa || 0) + (tapa ? dt : -dt) * 6));
-    const op = 1 - .55 * H.tapa, m = H.malha.material; m.transparent = op < .99; m.opacity = op; m.depthWrite = op >= .99; }
-  else if (H.tapa){ H.tapa = 0; const m = H.malha.material; m.transparent = false; m.opacity = 1; m.depthWrite = true; }
+  a3dOclusaoAliado(J,H,dt);
+}
+
+function a3dOclusaoAliado(J,H,dt){
+  const L=J.h;
+  const tapa=H!==L && H.z<L.z-.2 && H.z>L.z-4.5 && Math.abs(H.x-L.x)<1.1;
+  const atual=H.tapa||0;
+  H.tapa=H===L?0:Math.min(1,Math.max(0,atual+(tapa?dt:-dt)*6));
+  if(atual===H.tapa)return;
+  if(!H.camadas){
+    H.camadas=[];
+    H.malha.traverse(o=>{
+      if(o.isMesh && o.material && !o.material.transparent)H.camadas.push(o.material);
+    });
+  }
+  const op=1-.55*H.tapa;
+  for(const m of H.camadas){
+    m.transparent=op<.99;m.opacity=op;m.depthWrite=!m.transparent;
+  }
 }
 function a3dIniciarGolpe(J, H = J.h){ H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
 function a3dMaisPerto(J, r, H = J.h){ let m = null, md = r; for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d < md){ md = d; m = e; } } return m; }
@@ -1127,6 +1144,10 @@ function a3dPreparar(J, e, fx, fz, encadeia){
     g = Math.random() < .5 ? {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9.5, larg:1.5, mult:1.6, prep:b.prep * 1.2, forte:true}
       : {tipo:'circulo', x:e.x + fx * 2.3, z:e.z + fz * 2.3, r:3.1, mult:1.5, prep:b.prep, forte:true};
   } else g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
+  if(e.revidar){
+    e.revidar=false;
+    g.revide=true;
+  }
   e.golpe = g;
   const cor = g.corDecal || 0xff3d39;
   if (g.tipo === 'orbe') g.carga = a3dCarga(J, e);
