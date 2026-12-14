@@ -1787,3 +1787,18 @@ O subchefe da escadaria usava duas formas paradas (parada e ataque) e o passo do
 - **Verificação**: capturas no jogo de passo, machado, investida e derrota. Teste automático "Ascensão v0.41: o Minotauro com esqueleto" (passo alternado, mão acima da cabeça no preparo, descida com o tronco, chifres baixos na investida, joelhos e quadril na derrota, corte feito uma vez só, WebGL sem erro).
 - Custo: R$ 0,00 (tudo local). Valores de ajuste visual, provisórios (`A3D_MN`).
 
+## 71. Ascensão: auditoria do terreno e alicerces de cantaria (v0.41, PDF mestre 14/12 — item 7)
+
+**Auditoria.** O script `terreno-audit.ps1` (no rascunho de trabalho) percorre o templo 1 com dez câmeras: aéreas dos dois lados, rasantes abaixo do caminho e vistas de longe. Antes de cada quadro ele chama `a3dLonge`, porque o terreno só é desenhado numa faixa em volta da câmera. Resultado:
+- **Problema real:** a base das escadas e a borda das arenas eram caixas cinza lisas (`MeshLambertMaterial` 0x6c6470/0x5c5462) de 3–4 m. Vistas de lado, pareciam lajes soltas sobre o abismo.
+- **Falso alarme:** pedras "flutuando" e o vazio sob a encosta só aparecem com a câmera abaixo do terreno, vendo a malha por trás. Nenhuma câmera do jogo vai ali.
+- **Falso alarme:** o plano cinza da vista rasante é a câmera dentro da laje sob a via.
+
+**Correção.** As duas caixas viraram alicerces de cantaria (`plinto()` em `modo3d.js`, `A3D_PLINTO`):
+- usam a pedra fotográfica do templo (projeção triplanar com relevo);
+- a cor por vértice, convertida para linear como nas outras peças de pedra, escurece até o pé;
+- descem 30 m abaixo do piso, até sumir na encosta e no escuro;
+- o topo fica exatamente onde ficava, então pisada, colisão e degraus não mudam.
+
+**Pendências do item 7.** Vistas do jogador em celular (retrato e paisagem) em todas as regiões, e as regiões 2–6 pela mesma auditoria.
+

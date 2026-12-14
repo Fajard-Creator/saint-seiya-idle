@@ -19338,6 +19338,15 @@ function a3dMontar(J, imgs){
      no teste o quadro ficou bem mais leve */
   const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:A3_AURORA[J.nivel-1]?0x585067:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
+  /* v0.41 (PDF 14/12, item 7: nada de laje flutuando): a base das escadas e das arenas era uma caixa cinza lisa de 3–4 m,
+     que de lado parecia uma laje solta no ar. Agora é um embasamento de cantaria com a pedra fotográfica (projeção
+     triplanar, a mesma do templo), que escurece para o pé e desce fundo até sumir na encosta e na névoa. */
+  const A3D_PLINTO = {fundo:30, tom:0x5a5049, pe:.1, curva:1.6};   /* metros abaixo do piso; tom do topo; fração do tom no pé; quanto antes escurece */
+  const matPlinto = J.matPlinto || (J.matPlinto = (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));
+  const plinto = (w, h, d) => { const g = new T.BoxGeometry(w, h, d, 1, 10, 1), P = g.attributes.position, c = new Float32Array(P.count * 3), tom = new T.Color(A3D_PLINTO.tom);
+    for (let i = 0; i < P.count; i++){ const k = A3D_PLINTO.pe + (1 - A3D_PLINTO.pe) * Math.min(1, Math.max(0, (P.getY(i) + h / 2) / h)) ** A3D_PLINTO.curva; c[i * 3] = tom.r * k; c[i * 3 + 1] = tom.g * k; c[i * 3 + 2] = tom.b * k; }
+    if (typeof a3dLinear === 'function') a3dLinear(c);   /* cor por vértice em linear, como as outras peças de pedra */
+    g.setAttribute('color', new T.BufferAttribute(c, 3)); return new T.Mesh(g, matPlinto); };
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
     if(s.t==='via'){a3ConstruirVia(J,s,T);continue;}
@@ -19345,12 +19354,12 @@ function a3dMontar(J, imgs){
       const g = new T.BoxGeometry(s.meia * 2, s.alto, s.fundo), m = new T.InstancedMesh(g, marm([3, .4]), s.n), mt = new T.Matrix4();
       for (let i = 0; i < s.n; i++){ mt.makeTranslation(0, s.y0 + s.alto * (i + .5) - s.alto * .5 + s.alto / 2, s.z0 + s.fundo * (i + .5)); m.setMatrixAt(i, mt); }
       /* base maciça sob a escada */
-      const base = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .6, 4, s.z1 - s.z0), new T.MeshLambertMaterial({color:0x6c6470}));
-      base.position.set(0, s.y0 - 2 + (s.y1 - s.y0) * .35, (s.z0 + s.z1) / 2); base.rotation.x = -Math.atan2(s.y1 - s.y0, s.z1 - s.z0); cena.add(base);
+      const hB = 4 + A3D_PLINTO.fundo, base = plinto(s.meia * 2 + .6, hB, s.z1 - s.z0);
+      base.position.set(0, s.y0 - hB / 2 + (s.y1 - s.y0) * .35, (s.z0 + s.z1) / 2); base.rotation.x = -Math.atan2(s.y1 - s.y0, s.z1 - s.z0); base.receiveShadow = true; cena.add(base);
       m.receiveShadow = true; cena.add(m);s.degraus=m;s.base=base;
     } else {
       const p = new T.Mesh(new T.BoxGeometry(s.meia * 2, .5, s.z1 - s.z0), marm([s.meia / 2.5, (s.z1 - s.z0) / 5])); p.position.set(0, s.y - .25, (s.z0 + s.z1) / 2); p.receiveShadow = true; cena.add(p);s.patamar=p;
-      const borda = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .5, 3, s.z1 - s.z0 + .5), new T.MeshLambertMaterial({color:0x5c5462})); borda.position.set(0, s.y - 2.05, (s.z0 + s.z1) / 2); cena.add(borda);s.borda=borda;
+      const hP = 3 + A3D_PLINTO.fundo, borda = plinto(s.meia * 2 + .5, hP, s.z1 - s.z0 + .5); borda.position.set(0, s.y - .55 - hP / 2, (s.z0 + s.z1) / 2); borda.receiveShadow = true; cena.add(borda);s.borda=borda;
       /* barreira de runas (aparece quando a arena fecha) */
       const bar = new T.Mesh(new T.CylinderGeometry(Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, 3.2, 48, 1, true),
         new T.MeshBasicMaterial({color:0x66d6c2, map:a3dTexBarreira(T, J), transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
