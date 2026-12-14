@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.40 · Hipérion
+
+No templo 12, a câmera acompanha o despertar de Hipérion antes de revelar os seis heróis. A mandíbula, a barba e a mão de ataque acompanham a preparação de cada golpe. A mão de apoio mantém o selo no mesmo lugar. As ombreiras ganharam medalhões em relevo e a luz do eclipse percorre a pedra durante a carga. O modelo usa o mesmo atlas da v0.38, sem novos downloads.
+
 ## v0.39 · Seis heróis
 
 Na Ascensão, use **Completar 6** para preencher as vagas mantendo a ordem da equipe. O líder viaja com cinco aliados em duas fileiras. O golpe de Hipérion agora tem preparação de ombro, queda em arco, recuo e fraturas que se espalham no piso.

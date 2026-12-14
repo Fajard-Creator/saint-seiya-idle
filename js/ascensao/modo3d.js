@@ -711,6 +711,11 @@ function a3dPasso(J, real){
   J.dtInim = J.acabou ? real : 0;   /* relógio dos inimigos: as marcas no chão andam com ele (param no especial, ficam lentas na esquiva perfeita) */
   if (J.cadeiaT > 0 && dt > 0){ J.cadeiaT -= dt; if (J.cadeiaT <= 0) a3dCadeiaFim(J); }
   if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { J.dtInim = dtI; a3dInimigos(J, dtI); a3dProjeteis(J, dtI); a3dPerigos(J, dtI); a3dRoteiro(J); } }
+  // A travessia suspende o combate, mas a apresentação do titã continua.
+  if(J.travessia && J.solar && !dt && J.chefeAtual){
+    J.solar.tempoEntrada=(J.solar.tempoEntrada||0)+real;
+    a3SolVisual(J,J.chefeAtual,1);
+  }
   a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
@@ -1402,9 +1407,9 @@ function a3dCamera(J, dt){
     const f=v?1-THREE.MathUtils.smoothstep(v.t,2.42,3.56):0;
     if(f){
       const t=v.t-.76;
-      c.position.lerp(S.aux.set((ret?.65:3.8)-t*.76,S.piso+4.25+t*.72,S.centro+(ret?-2:1.72)-t*1.22),f);
+      c.position.lerp(S.aux.set((ret?.65:3.34)-t*.95,S.piso+3.63+t*.91,S.centro+(ret?-2:1.12)-t*1.37),f);
       S.cabeca.rotation.y=-.21+.103*t;
-      S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29);
+      S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29)+.16*S.rugido.value;
       S.halo.rotation.z=t*.086;
     }
     c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);

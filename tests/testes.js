@@ -1471,7 +1471,9 @@
       J.arenas.slice(0,-2).forEach(a=>a.feita=true);
       J.h.z=s.z0+6;J.h.y=s.y;J.arenaFechada=s;
       a3dRoteiro(J);ok(J.travessia&&!J.solar);
-      for(let i=0;i<115;i++)a3dPasso(J,1/30);
+      for(let i=0;i<51;i++)a3dPasso(J,1/30);
+      ok(J.solar.rugido.value>.9 && J.solar.tempoEntrada>0,'animação durante a travessia');
+      for(let i=51;i<115;i++)a3dPasso(J,1/30);
       const e=J.chefeAtual;
       ok(e.b.tita&&J.solar&&J.solar.nucleo.parent===J.cena);
       const S3=J.solar;
@@ -1488,6 +1490,11 @@
         geo.computeBoundingBox();
         ok(geo.boundingBox.max.z-geo.boundingBox.min.z>.25);
       }
+      const dedos=S3.bracos[0].mao.children[0].geometry.attributes.position;
+      const aberta=dedos.array.slice();
+      const maxilar=S3.cabeca.geometry.attributes.maxilar;
+      eq(maxilar.count,S3.cabeca.geometry.attributes.position.count);
+      ok(maxilar.array.some(x=>x>.9));
       const tipos=new Set();
       for(let i=0;i<3;i++)tipos.add(a3AtaqueGuardiao(J,e,J.h,0,-1).tipo);
       eq(tipos.size,3);
@@ -1497,6 +1504,8 @@
       const mao=S3.bracos[0].mao;ok(mao.position.y>7);
       e.estado='atq';e.t=0;a3AnimarColosso(J,e);
       ok(Math.abs(mao.position.x-g.x)<.001&&Math.abs(mao.position.z+S3.centro-g.z)<.001);
+      ok(dedos.array.every(Number.isFinite));
+      ok(dedos.array.some((v,i)=>Math.abs(v-aberta[i])>1),'falanges devem fechar no impacto');
       a3SolImpacto(J,e);ok(S3.fenda.visible);
       e.hp=100;e.quebra=1;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100);
       e.quebra=e.stun=0;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100+Math.round(e.max*.03));
