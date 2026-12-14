@@ -504,7 +504,11 @@ const SP2D = (() => {
   const lim = {};
   function passo(agora){
     raf = 0;
-    if (insts.size && pularQuadro(lim, agora)){ raf = requestAnimationFrame(passo); return; }   /* limite de fps escolhido */
+    // A Ascensão cobre o painel 2D. O próximo quadro retoma ao sair.
+    if(insts.size && (document.hidden || (typeof A3==='object' && A3?.vivo))){
+      raf=requestAnimationFrame(passo); return;
+    }
+    if (insts.size && pularQuadro(lim, agora, tetoMovel())){ raf = requestAnimationFrame(passo); return; }   /* limite de fps escolhido */
     const t = agora / 1000;
     for (const I of insts){
       if (!I.cv.isConnected){ insts.delete(I); continue; }
@@ -532,7 +536,7 @@ const SP2D = (() => {
         I.pesoCorpo=.023*Math.cos(passo*2)*I.corre+.023*Math.max(0,-I.torque)+.027*I.recuo;
       }
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
-      const r = Math.min(2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
+      const r = Math.min(DESEMPENHO.movel?1.5:2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
       if (!cw || !ch) continue;
       if (I.cv.width !== cw || I.cv.height !== ch){ I.cv.width = cw; I.cv.height = ch; }
       if (document.hidden) continue;

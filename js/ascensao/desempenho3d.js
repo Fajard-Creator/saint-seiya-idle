@@ -29,8 +29,9 @@ function a3Detalhe(J,H){
       const longe=a3IndiceDistante(THREE,m.geometry,res);
       if(longe)H.detalhe.push({m,perto:m.geometry,longe});
     };
-    registrar(H.malha,H.k==='hades'?40:43);
-    registrar(H.malha.getObjectByName('face-'+H.k),88);
+    const grande=J.grupoIds.length>3;
+    registrar(H.malha,grande?31:H.k==='hades'?40:43);
+    registrar(H.malha.getObjectByName('face-'+H.k),grande?65:88);
   }
   const d=J.cam.position.distanceToSquared(H.grp.position);
   H.distante=d>(H.distante?28:37);

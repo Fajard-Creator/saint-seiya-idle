@@ -66,8 +66,8 @@ function a3dLevarAoTemplo(J, s){
   const y = typeof a3dChao === 'function' ? a3dChao(J, H.z) : s.y;
   if (H.grp){ H.grp.position.set(H.x, y, H.z); H.grp.rotation.y = 0; } H.rot = 0;
   for (const A of J.aliados || []){
-    const lado = (J.aliados.indexOf(A) % 2 ? 1 : -1);
-    A.y=s.y; A.x = lado * 1.7; A.z = H.z - 1.3; A.vx = A.vz = 0; if (A.grp){ A.grp.position.set(A.x, y, A.z); A.grp.rotation.y = 0; } A.rot = 0;
+    const i=J.aliados.indexOf(A), lado=i%2?1:-1;
+    A.y=s.y; A.x = lado * (i>1?1.05:J.aliados.length>2?2.5:1.7); A.z = H.z + (J.aliados.length>2 && i<2 ? .65 : -1.3); A.vx = A.vz = 0; if (A.grp){ A.grp.position.set(A.x, y, A.z); A.grp.rotation.y = 0; } A.rot = 0;
   }
   if (J.camAlvo) J.camAlvo.set(H.x * .55, y + 1.4, H.z + 2); J.afasta = 1; J.tremor = 0;
   if (J.templo) J.templo.fach = 0;   /* a fachada já não está na frente */

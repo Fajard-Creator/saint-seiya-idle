@@ -52,7 +52,18 @@ function a3NuvemPasso(J,dt){
   n.o.material.uniforms.tempo.value=n.t;
 }
 
+function a3Densidade(J,w,h,dpr){
+  if(!J.movel)return Math.min(dpr,J.leve?1:2);
+  const lado=J.economia?720:1080, pixels=J.economia?1120000:2550000;
+  return Math.min(dpr,J.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
+}
 function a3Preferencia(k,v){
+  if(k==='a3HD' && v)S.settings.a3Leve=false;
+  if(k==='a3Leve' && v)S.settings.a3HD=false;
+  if(v && (k==='a3HD'||k==='a3Leve')){
+    const outro=document.querySelector('#a3Intervalo input[onchange*="'+(k==='a3HD'?'a3Leve':'a3HD')+'"]');
+    if(outro)outro.checked=false;
+  }
   S.settings[k]=v;save();
   if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
 }
@@ -60,6 +71,8 @@ function a3Qualidade(J){
   const leve=!!S.settings.a3Leve;
   if(J.leve!==leve || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
   J.leve=leve;
+  J.economia=J.movel && (leve || !S.settings.a3HD);
+  if(J.dyn)J.dyn.alvoMax=J.economia?60:0;
   J.r.shadowMap.enabled=!J.leve;
   if(J.faiscasDom)J.faiscasDom.visible=!J.leve;
   J.cena.fog.far=J.leve?60:89;
@@ -122,14 +135,14 @@ function a3Orcamento(J,dt){
   m.total+=dt;m.n++;
   if(m.total>=.85){
     const fps=m.n/m.total;
-    const alvo=Math.min(120,DESEMPENHO.alvoFps||60);
+    const alvo=Math.min(J.economia?60:120,DESEMPENHO.alvoFps||60);
     m.atrasos=Math.max(0,Math.min(5,m.atrasos+(fps<alvo*.94?1:fps>=alvo*.985?-1:0)));
     m.n=0;m.total=0;
     if(m.atrasos>=2)m.ritmo=m.atrasos>=4?3:2;
     if(!m.atrasos)m.ritmo=1;
   }
   const sombra=J.r.shadowMap;
-  const intervalo=J.movel?Math.max(2,m.ritmo):m.ritmo;
+  const intervalo=J.economia?(m.atrasos>=2?5:4):J.movel?Math.max(2,m.ritmo):m.ritmo;
   sombra.autoUpdate=intervalo===1;
   if(!sombra.autoUpdate && ++m.quadro%intervalo===0)sombra.needsUpdate=true;
 }

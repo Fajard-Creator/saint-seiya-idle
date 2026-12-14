@@ -1187,7 +1187,7 @@ function escCriar(templo, equipe, modo){
   /* ---------- quadro ---------- */
   function quadro(agora){
     J.raf = requestAnimationFrame(quadro);
-    if (pularQuadro(J, agora)) return;   /* limite de fps escolhido (padrão: taxa da tela, até 120+) */
+    if (pularQuadro(J, agora, tetoMovel())) return;
     const real = Math.min(.05, Math.max(0, (agora - (J.ult || agora)) / 1000)); J.ult = agora;
     if (J.pausado || document.hidden) return;
     let dt = real * J.lento;
@@ -1258,7 +1258,7 @@ function escCriar(templo, equipe, modo){
   function fimDeJogo(venceu, motivo){
     if (J.acabou) return; J.acabou = true;
     if (venceu){ const Hv = heroi(); if (Hv && Hv.u && Hv.u.sp) Hv.u.sp.acao('vitoria'); }   /* v0.17.1: comemora no corpo */
-    cancelAnimationFrame(J.raf); J.raf = requestAnimationFrame(function parado(t){ J.raf = requestAnimationFrame(parado); });
+    cancelAnimationFrame(J.raf); J.raf = 0;
     if (modo){   /* o modo calcula recompensas e monta o resultado; XP dos heróis igual à Escadaria */
       const xpLin = xpEquipe(venceu, 18 * templo);
       if (J.abates){ addDaily('percurso'); gainXp(Math.round(J.abates + (venceu ? 30 : 0))); }

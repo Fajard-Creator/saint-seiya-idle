@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.37 · Cinco heróis
+
+Em Ascensão, use **Completar 5** para manter o líder e preencher as vagas. Toque em um retrato durante a luta para trocar o líder.
+
+No celular, a configuração padrão mira até 60 FPS com resolução dinâmica de até 720 pixels no lado menor e 1,12 milhão de pixels por quadro. Na pausa, **Até 1080p** permite aumentar a resolução e seguir a taxa de quadros configurada. **Modo leve** reduz a densidade e desliga as sombras dinâmicas. **Exibir FPS** mostra a taxa durante a partida e um resumo na pausa.
+
 ## v0.36 · Eclipse de Hipérion
 
 A apresentação do templo 12 e o combate usam o mesmo Titã articulado em WebGL. Mire no selo da mão de apoio. O outro braço marca o impacto antes de descer e fraturar as lajes. Observe a direção do feixe e as marcas das brasas. O eclipse e a luz do metal respondem à fúria do Titã.

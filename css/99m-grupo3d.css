@@ -46,3 +46,8 @@
 .a3-gchip small{font-size:11px;line-height:1.2;color:#a99b80}
 .a3-gchip em{position:absolute;top:4px;right:4px;font:700 11px/1 var(--sans, system-ui);font-style:normal;color:#160f05;background:#e9c879;border-radius:3px;padding:2px 4px}
 .a3-glider{position:absolute;top:2px;right:2px;min-height:24px;padding:0 6px;border:1px dashed rgba(201,162,92,.55);border-radius:3px;background:transparent;color:#c9b48a;font:600 11px/1 var(--sans, system-ui)}
+
+#a3 .a3-ajuste{flex-wrap:wrap;gap:6px 12px}
+#a3 .a3-grupo{gap:4px}
+body:has(> #a3) #app{visibility:hidden}
+body:has(> #a3) #app *{animation-play-state:paused!important}

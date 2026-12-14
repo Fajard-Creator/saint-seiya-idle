@@ -1440,6 +1440,26 @@
       }
     }finally{closeModal();A3=null;fresh();}
   });
+  test('Cinco heróis · formação, troca e orçamento móvel',async()=>{
+    fresh();S.settings.a3Auto=false;a3dEstado().max=12;
+    try{
+      a3dEstado().grupo=['poseidon','hades','zeus'];
+      a3CompletarGrupo();closeModal();
+      const ids=a3dGrupoEscolhido();
+      eq(ids.length,5);eq(ids[0],'poseidon');eq(new Set(ids).size,5);
+      await iniciarAscensao3D(12,ids);
+      const J=A3;cancelAnimationFrame(J.raf);
+      eq(J.aliados.length,4);eq($('a3Grupo').querySelectorAll('.a3-al').length,4);
+      eq(new Set(J.aliados.map(a=>a.x+','+a.z)).size,4);
+      ok(a3dTrocar(J,J.aliados[3]));eq(J.h.k,ids[4]);
+      for(let i=0;i<90;i++)a3dPasso(J,1/60);
+      a3dLonge(J);J.r.render(J.cena,J.cam);
+      const perfil={movel:true,economia:true};
+      for(const [w,h] of [[852,393],[393,852],[1024,768]]){
+        const pr=a3Densidade(perfil,w,h,3);ok(w*h*pr*pr<=1120001 && Math.min(w,h)*pr<=720.01);
+      }
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('Coroa do Sol · campanha, chegada direta, ataques e regeneração',async()=>{
     fresh();S.settings.a3Auto=false;a3dEstado().max=12;
     try{
@@ -1949,11 +1969,15 @@
       ok(J.longe.length >= J.braseiros3d.length + J.colunas3d.length, 'peças registradas no corte: ' + J.longe.length);
       J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
       /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
-      const d = J.dyn; ok(d && d.alvoMax === 0, 'resolução dinâmica com teto próprio');
+      const d = J.dyn; ok(d && d.alvoMax === (J.economia?60:0), 'resolução dinâmica com teto próprio');
       const pr0 = d.pr; ok(pr0 <= (J.movel?3:2) && d.prMax === pr0 && d.prMin <= pr0 && d.prMin >= Math.min(pr0, .75), 'limites: ' + d.prMin + '..' + d.prMax);
       for (let i = 0; i < 400; i++) if (d.amostra(1 / 15)) J.tam();
       ok(Math.abs(d.pr - d.prMin) < .001, 'não desceu ao piso: ' + d.pr);
       ok(Math.abs(J.r.getPixelRatio() - d.prMin) < .001, 'o desenho não seguiu a resolução: ' + J.r.getPixelRatio());
+      if(J.economia){
+        for(let i=0;i<400;i++)d.amostra(1/60);
+        ok(d.pr<=pr0 && d.pr>d.prMin);
+      }else{
       /* Sem teto próprio, o alvo acompanha a preferência e a tela. */
       const hz = DESEMPENHO.alvoFps; DESEMPENHO.alvoFps = 144; d.pr = pr0; d.acc = d.n = d.t = 0; d.travaAte = 0; d.sondando = false;
       for (let i = 0; i < 400; i++) d.amostra(1 / 130);
@@ -1961,6 +1985,7 @@
       d.pr=pr0;d.acc=d.n=d.t=d.travaAte=0;d.sondando=false;
       DESEMPENHO.alvoFps = 120; for (let i = 0; i < 400; i++) d.amostra(1 / 100); DESEMPENHO.alvoFps = hz;
       ok(pr0 <= d.prMin + .001 || d.pr < pr0, 'a 100 fps numa tela de 120 Hz não baixou a resolução');
+      }
       /* carregamento progressivo: os efeitos tingidos ficam prontos no ocioso, antes de abrir a Ascensão */
       ok(typeof a3dVfxOcioso === 'function' && A3D_VFX.every(([k, cor]) => !ASSETS_IMG[k] || vfxSrc(k, cor)), 'efeitos tingidos não preparados');
     } finally { sairAscensao3D(true); fresh(); }

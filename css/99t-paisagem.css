@@ -115,6 +115,7 @@
 }
 @media (orientation:portrait){
   #a3.solar .a3-chefe{top:calc(max(10px,env(safe-area-inset-top)) + 44px);width:64vw}
+  #a3.solar.com-grupo .a3-chefe{top:calc(max(10px,env(safe-area-inset-top)) + 110px)}
   #a3.solar .a3-chefe b{font-size:12px;margin-bottom:1px}
   #a3.solar .a3-dica{display:none}
 }

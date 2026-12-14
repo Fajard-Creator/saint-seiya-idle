@@ -19,7 +19,7 @@ async function abrirHades3D(){
     if (!st.vivo) return;
     const T = THREE, cv = ov.querySelector('canvas');
     const r = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:false});
-    r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
+    r.setPixelRatio(Math.min(DESEMPENHO.movel?1.5:2, devicePixelRatio || 1)); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     const cena = new T.Scene(); cena.background = new T.Color(0x0a0c14); cena.fog = new T.Fog(0x0a0c14, 7, 16);
     cena.add(new T.HemisphereLight(0xb8c8ff, 0x251a14, .75));
@@ -53,8 +53,9 @@ async function abrirHades3D(){
     const t0 = performance.now(); let ult = t0;
     const quadro = agora => {
       if (!st.vivo) return; st.raf = requestAnimationFrame(quadro);
+      if(document.hidden || pularQuadro(st,agora,tetoMovel()))return;
       const t = (agora - t0) / 1000, dt = Math.min(.05, (agora - ult) / 1000); ult = agora;
-      if (auto) ang += .0045;
+      if (auto) ang += .27*dt;
       if (rig){ st.ta += dt; poseHades(rig, visorEstado(st, grupo, t, dt)); }
       else { h.scale.set(1, 1 + Math.sin(t * 2) * .006, 1); grupo.rotation.z = Math.sin(t * .9) * .008; }   /* respiração (sem esqueleto) */
       rubro.intensity = 1.1 + Math.sin(t * 3.1) * .25;

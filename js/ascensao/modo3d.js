@@ -119,7 +119,7 @@ async function iniciarAscensao3D(nivel, grupo){
   if (A3 && A3.vivo) return;
   const progresso = a3dEstado();
   if (!Number.isInteger(nivel) || nivel < 1 || nivel > progresso.max + 1) return;
-  grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3);
+  grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, A3D_GRUPO.limite);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
     <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
@@ -260,12 +260,23 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
-  /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador; não desce abaixo de 0,75 pixel por ponto
-     da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
-  const prBase = Math.min(movel?3:2, devicePixelRatio || 1);
-  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:0, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; if(!w||!hh)return; if(J.onBlur && (hh>w*1.05)!==J.retrato)J.onBlur(); J.W = w; J.H = hh; const orcamento=movel?Math.min(1080/Math.min(w,hh),Math.sqrt(2550000/(w*hh))):prBase;
-    const dpr=Math.min(orcamento,J.leve?1:prBase,J.dyn?J.dyn.pr:prBase)*(J.q||1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
+  // A resolução acompanha o custo real do canvas. A interface permanece em CSS.
+  J.tam = () => {
+    const w=ov.clientWidth, hh=ov.clientHeight;
+    if(!w||!hh)return;
+    if(J.onBlur && (hh>w*1.05)!==J.retrato)J.onBlur();
+    J.W=w; J.H=hh;
+    const teto=a3Densidade(J,w,hh,window.devicePixelRatio||1);
+    if(!J.dyn || Math.abs(J.dyn.prMax-teto)>.001){
+      const inicio=J.dyn && J.dyn.pr<J.dyn.prMax-.01 ? Math.min(teto,J.dyn.pr) : teto;
+      J.dyn=criarResolucaoDinamica(inicio,{alvoMax:J.economia?60:0,prMin:Math.min(teto,.75),prMax:teto});
+    }
+    const dpr=J.dyn.pr*(J.q||1);
+    if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);
+    if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(hh*dpr))r.setSize(w,hh,false);
+    J.cam.aspect=w/hh; J.retrato=hh>w*1.05; J.cam.fov=J.retrato?62:50;
+    J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato',J.retrato);
+  };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
   a3dControles(J);
@@ -287,7 +298,7 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   // As placas finas e as dobras continuam visíveis durante a passada.
   h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
-  const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:i ? (i === 1 ? -1.7 : 1.7) : 0, z:i ? .5 : 1.2, y:0, rot:0, vx:0, vz:0,
+  const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
     hp:Math.round(st.hp * (al ? al.vida : 1)), max:Math.round(st.hp * (al ? al.vida : 1)), atk:Math.round(st.atk * (al ? al.dano : 1)), crit:st.crit, poder:st.poder,
     energia:0, cdHab:0, cdEsq:0, inv:0, estado:'livre', t:0, combo:0, comboT:0, fila:false, fase0:i * 1.7};   /* fase0: cada um respira no seu tempo */
   /* aura sob os pés: verde-água no Hades (fogo das almas); nos outros, a cor do elemento */
@@ -318,6 +329,7 @@ function a3dPausar(J){
     <p class="note">${J.movel?'Toque no retrato de um aliado para liderar com ele.':'WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático'}</p>
     ${a3ResumoQuadros(J)}
     <div class="a3-ajuste"><label><input type="checkbox" ${S.settings.a3Fps?'checked':''} onchange="a3Preferencia('a3Fps',this.checked)"> Exibir FPS</label>
+    ${J.movel?`<label><input type="checkbox" ${S.settings.a3HD?'checked':''} onchange="a3Preferencia('a3HD',this.checked)"> Até 1080p</label>`:''}
     <label><input type="checkbox" ${S.settings.a3Leve?'checked':''} onchange="a3Preferencia('a3Leve',this.checked)"> Modo leve</label></div>
     <div class="row"><button class="btn gold" onclick="a3dPausar(A3)">Continuar</button><button class="btn" onclick="sairAscensao3D()">Abandonar subida</button></div></div>`;
   painel.querySelector('button').focus();
@@ -677,7 +689,7 @@ function a3dJulgamento(J, H = J.h){
 function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   if (J.pausado || document.hidden){ J.ult=agora; J._limUlt=null; return; }
-  if (typeof pularQuadro==='function' && pularQuadro(J,agora)) return;
+  if (typeof pularQuadro==='function' && pularQuadro(J,agora,J.economia?60:Infinity)) return;
   const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
   a3Monitor(J,bruto); a3Orcamento(J,bruto);
@@ -744,7 +756,9 @@ function a3dEntrada(J){
 }
 /* AUTO: vai ao inimigo mais perto, ataca, usa habilidades e esquiva dos golpes marcados (melhor quanto mais forte o Hades) */
 function a3dAuto(J, ent, H = J.h){
-  const K = H.kit || A3D_KIT_HADES, vivos = J.inimigos.filter(e => e.vivo && e.entra <= 0);
+  const K = H.kit || A3D_KIT_HADES, vivos = H.listaAuto || (H.listaAuto=[]);
+  vivos.length=0;
+  for(const e of J.inimigos)if(e.vivo && e.entra<=0)vivos.push(e);
   const razao = H.poder / A3D.recomendado(J.nivel), chanceEsq = Math.max(.5, Math.min(.95, .5 + .8 * (razao - .8)));
   for (const p of J.projeteis){ if (p.decidiu == null) p.decidiu = Math.random() < chanceEsq;
     if (p.decidiu && H.cdEsq <= 0 && Math.hypot(p.x - H.x, p.z - H.z) < 1.7){ ent.esq = true; ent.mx = Math.cos(p.ang); ent.mz = -Math.sin(p.ang); return; } }
@@ -759,10 +773,15 @@ function a3dAuto(J, ent, H = J.h){
     ent.mx=dx/d; ent.mz=1.65/d;
     return;
   }
-  const alvo = vivos.sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z))[0];
+  let alvo, menor=Infinity, proximos=0;
+  for(const e of vivos){
+    const d2=(e.x-H.x)**2+(e.z-H.z)**2;
+    if(d2<menor){menor=d2;alvo=e;}
+    if(d2<36)proximos++;
+  }
   const dx = alvo.x - H.x, dz = alvo.z - H.z, d = Math.hypot(dx, dz), alc = K.tiro ? (K.alcance || 9) * .75 : 2.1 + a3dRaioCorpo(alvo, 0) * (alvo.chefe || alvo.sub ? .73 : 1) + ((K.alc || 2.1) - 2.1);
   if (d > alc){ ent.mx = dx / d; ent.mz = dz / d; } else { H.rot = Math.atan2(dx, dz); ent.atk = true; }
-  if (H.cdHab <= 0 && (vivos.filter(e => Math.hypot(e.x - H.x, e.z - H.z) < 6).length >= 2 || (alvo.chefe || alvo.sub) && d < 6)) ent.hab = true;
+  if (H.cdHab <= 0 && (proximos >= 2 || (alvo.chefe || alvo.sub) && d < 6)) ent.hab = true;
   if (H.energia >= 100 && (vivos.length >= 3 || alvo.chefe || alvo.sub)) ent.esp = true;
 }
 function a3dHeroi(J, dt){
