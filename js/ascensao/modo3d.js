@@ -142,7 +142,8 @@ async function iniciarAscensao3D(nivel, grupo){
     if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
     if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */
     const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
-    const imgs = await a3dCarregarImagens();
+    const [imgs,atlas]=await Promise.all([a3dCarregarImagens(),a3Sol(nivel)?a3CarregarAtlasSolar():null]);
+    J.atlasSolar=atlas;
     if (pedraHD) await pedraHD;
     if (!J.vivo) return;
     a3dMontar(J, imgs);
@@ -1405,7 +1406,7 @@ function a3dCamera(J, dt){
       S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29);
       S.halo.rotation.z=t*.086;
     }
-    c.lookAt(H.x*.37+f*(ret?0:3.45),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
+    c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
   }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018+acao*(J.ladoBatida||1)*.026);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));

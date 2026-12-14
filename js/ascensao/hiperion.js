@@ -1,5 +1,21 @@
 // Hipérion emerge do abismo. Coordenadas locais em metros, olhando para -Z.
 // Cada segmento móvel usa uma única malha, inclusive as filigranas e as juntas.
+// O mesmo carregador local dos heróis funciona tanto no HTML avulso como no site.
+// Guarde apenas o carregamento do script. A imagem decodificada pertence à partida.
+let a3AtlasCarga;
+async function a3CarregarAtlasSolar(){
+  if(!a3AtlasCarga){
+    a3AtlasCarga=loadScript('js/data/herois3d/hiperion.js').catch(erro=>{
+      a3AtlasCarga=null;
+      throw erro;
+    });
+  }
+  await a3AtlasCarga;
+  const imagem=new Image();
+  imagem.src=A3_SOL_ATLAS;
+  await imagem.decode();
+  return imagem;
+}
 function a3Forja(T){
   const pecas=[],I=new T.Matrix4();
   const por=(g,c,x=0,y=0,z=0,rz=0,rx=0,ry=0)=>{
@@ -66,142 +82,219 @@ function a3Liga(T,S){
   });
   S.liga=mat;return mat;
 }
+// Malhas indexadas. Os pontos de referência são medidos no atlas de 1254 px.
+// O relevo é construído uma vez, sem amostrar imagens na CPU durante a luta.
+function a3Escultura(T,S){
+  const pos=[],uv=[],idx=[];
+  function faixa(nx,ny,amostra){
+    const inicio=pos.length/3;
+    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+      const [x,y,z,u,v]=amostra(i/nx,j/ny);
+      pos.push(x,y,z);uv.push(u/1254,1-v/1254);
+      if(i&&j){
+        const a=inicio+j*(nx+1)+i,b=a-nx-1;
+        idx.push(b-1,a-1,b,b,a-1,a);
+      }
+    }
+  }
+  function montar(pai,recorte){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.setIndex(idx.slice());g.computeVertexNormals();
+    const o=new T.Mesh(g,recorte?S.fios:S.forjado);
+    pai.add(o);pos.length=uv.length=idx.length=0;return o;
+  }
+  return {faixa,montar};
+}
+function a3MetalSolar(J,S,T){
+  const mapa=S.mapa=new T.Texture(J.atlasSolar);
+  mapa.needsUpdate=true;
+  S.pulso={value:0};
+  function acabamento(fios){
+    return new T.ShaderMaterial({
+      side:T.DoubleSide,
+      uniforms:{tempoSolar:S.pulso,mapa:{value:mapa},calor:S.liga.uniforms.calor,golpe:S.liga.uniforms.golpe},
+      vertexShader:`uniform float tempoSolar; varying vec2 st; varying vec3 n,v;
+        void main(){
+          st=uv; n=normalMatrix*normal;
+          vec3 local=position;
+          // Só as extremidades da juba. As raízes ficam fixas no crânio.
+          ${fios?`if(uv.y>.51){
+            float onda=tempoSolar*2.54-local.y*3.+local.x*1.48;
+            float ponta=smoothstep(1.7,4.2,abs(local.x));
+            local.y+=ponta*.18*sin(onda);
+            local.z+=ponta*.29*cos(onda);
+          }`:''}
+          vec4 p=modelViewMatrix*vec4(local,1.);
+          v=-p.xyz;gl_Position=projectionMatrix*p;
+        }`,
+      fragmentShader:`uniform sampler2D mapa;uniform float calor,golpe;
+        varying vec2 st; varying vec3 n,v;
+        void main(){
+          vec3 c=texture2D(mapa,st).rgb;
+          ${fios?'if(max(c.r,max(c.g,c.b))<.043)discard;':''}
+          vec3 N=normalize(n),V=normalize(v);
+          if(dot(N,V)<0.)N=-N;
+          vec3 luz=normalize(vec3(-.65,.73,.48));
+          float k=dot(N,luz),r=1.-max(0.,dot(V,N));
+          float metal=smoothstep(.32,.86,c.r);
+          float reflexo=pow(max(0.,dot(N,normalize(luz+V))),26.);
+          vec3 sol=mix(vec3(1.,.55,.18),vec3(1.,.23,.064),calor);
+          vec3 cor=c*(.76+.41*k)+vec3(.065,.082,.12)*max(0.,N.x);
+          cor+=sol*(.29*r*r*r+.1*max(0.,-N.y)+.12*golpe);
+          cor+=metal*(reflexo*.22*vec3(1.,.91,.76)+calor*.18*sol);
+          float fenda=smoothstep(.87,1.,c.r)*(1.-smoothstep(.39,.89,c.b));
+          cor+=sol*fenda*(.25+.77*calor);
+          gl_FragColor=vec4(cor,1.);
+        }`
+    });
+  }
+  S.forjado=acabamento(false);S.fios=acabamento(true);
+}
+// Volume contínuo do crânio. A posição do maxilar, das arcadas e das presas
+// é independente da câmera. Os valores x e y são marcos no mapa de superfície.
+function a3FaceSolar(T,S){
+  const {faixa,montar}=a3Escultura(T,S);
+  const g=(a,b)=>Math.exp(-a*a-b*b);
+  function perfil(x,y){
+    const a=Math.abs(x);
+    const testa=.32*g((a-88)/94,(y-179+.12*(a-80))/23);
+    const orbita=.21*g((a-85)/41,(y-205)/15);
+    const focinho=.49*g(x/51,(y-227)/27)+.39*g(x/84,(y-276)/41);
+    const zigoma=.2*g((a-132)/41,(y-244)/29);
+    const queixo=.51*g(x/105,(y-345)/40)+.45*g(x/158,(y-434)/92);
+    return orbita-testa-focinho-zigoma-queixo;
+  }
+  const pi=Math.PI;
+  // Anéis de latitude com maior densidade nas feições.
+  faixa(84,58,(i,j)=>{
+    const a=(i-.5)*2*pi,b=(j-.5)*pi;
+    const y=292+292*Math.sin(b),r=Math.pow(Math.max(0,Math.cos(b)),.58);
+    const x=212*r*Math.sin(a),f=Math.cos(a);
+    const z=-1.75*r*f+Math.max(0,f)*perfil(x,y)+.17;
+    return [-x*.0082,(224-y)*.00825,z,634+x,y];
+  });
+  for(const d of [-1,1]){
+    // Presas de pedra curvadas para dentro e quebradas no topo.
+    faixa(12,7,(i,j)=>{
+      const a=i*2*pi,r=.118*(.09+.91*j),x=d*(.654-.10*j*j);
+      return [x+r*Math.sin(a),-.524-.42*j,-2.05+.152*j*j+r*Math.cos(a),634-d*(79-10*j)+11*j*Math.sin(a),289+46*j];
+    });
+  }
+  // Volume do cabelo une a calota às raízes laterais.
+  faixa(42,22,(i,j)=>{
+    const a=(i-.5)*2*pi,b=(j-.5)*pi,X=Math.sin(a)*Math.cos(b),Y=Math.sin(b);
+    return [1.93*X,1.06+1.061*Y+.063*Math.sin(12*X)+.034*Math.cos(21*X),
+      .71-1.53*Math.cos(a)*Math.cos(b),630-253*X,61-58*Y];
+  });
+  S.cabeca=montar(S.torso,false);
+  S.cabeca.scale.setScalar(1.16);
+  // Mechas sobre a mandíbula, leves ondulações na seção transversal.
+  faixa(30,14,(i,j)=>{
+    const x=2*i-1,y=353+248*j+39*x*x*(1-j);
+    return [x*(1.67+.45*Math.sin(j*2.85)),(224-y)*.00825,
+      -2.016+.99*x*x-.19*Math.sin(j*pi)+.06*Math.sin(28*x+j*4)+.31*j*j,634-249*x,y];
+  });
+  S.barba=montar(S.cabeca,true);
+  S.crina=[-1,1].map(d=>{
+    for(let k=0;k<2;k++)faixa(20,17,(i,j)=>{
+      const u=114+i*(493-87*k),y=3+601*j;
+      const x=1.02+3.21*i-.45*k+.23*Math.sin(8*j+4*i)*i;
+      const z=-1.12+1.89*i+.52*k+.59*Math.sin(11*j+5*i+k)*i;
+      const raiz=Math.max(0,1-3*j);
+      return [d*(x-.77*raiz),2.19-4.86*j-.42*k-.37*i*i,z+.99*raiz+.42*(1-i),628-d*u,y];
+    });
+    return montar(S.cabeca,true);
+  });
+}
+function a3Couraca(T,S){
+  const {faixa,montar}=a3Escultura(T,S),pi=Math.PI;
+  // Costas, caixa torácica e peitorais. A fenda central permanece recuada.
+  faixa(60,27,(i,j)=>{
+    const a=(i-.5)*2*pi,x=Math.sin(a),f=Math.cos(a);
+    const u=x*(405-85*j),y=675+542*j;
+    const peito=Math.exp(-(((Math.abs(u)-145)/157)**2+((y-854)/100)**2));
+    const costela=.17*Math.sin(j*24)*Math.max(0,j-.4);
+    const r=2.24+.54*peito+costela+.22*Math.sin(pi*j)-.43*Math.exp(-((u/44)**2));
+    return [-(5.97-1.45*j)*x,(820-y)*.0137,-r*f,627+u,y];
+  });
+  for(const d of [-1,1]){
+    // Deltoide sob as lâminas.
+    faixa(24,12,(i,j)=>{
+      const a=i*pi*2,b=(j-.5)*pi,x=Math.sin(a)*Math.cos(b),y=Math.sin(b);
+      return [d*(5.76+2.03*x),.09+1.92*y,-2.23*Math.cos(a)*Math.cos(b),470+123*x,1042-139*y];
+    });
+    // Ombreiras em cascas de bronze, curvadas ao redor do braço.
+    for(let k=0;k<3;k++)faixa(24,8,(i,j)=>{
+      const a=2.94*i-.67,u=190+(403+10*k)*Math.sin(i*1.52);
+      const y=614+82*k+37*i+86*i*i+j*(105-13*k);
+      return [d*(4.57+(3.7+.11*k)*Math.sin(a)),(820-y)*.0144-.08*k-.32*Math.sin(i*pi)**2*j*j,
+        -(2.81+.26*j-.14*k)*Math.cos(a)+.45*(1-j)**2,628-d*u,y];
+    });
+    // Medalhão com umbão convexo.
+    faixa(24,6,(i,j)=>{
+      const a=2*pi*i,dx=j*46*Math.cos(a),dy=j*46*Math.sin(a);
+      return [d*4.09-dx*.015,(820-726-dy)*.0144,-3.32+.35*j*j,633-d*300+dx,726+dy];
+    });
+  }
+  // O pescoço prolonga o torso mesmo na extensão do golpe.
+  faixa(28,7,(i,j)=>{
+    const a=2*pi*i,x=Math.sin(a),r=2.11-.45*j;
+    return [r*x,1+2.64*j,-.4-r*Math.cos(a),442+x*85,1103-126*j];
+  });
+  S.torso=montar(S.raiz,true);
+}
+// Os punhos usam falanges individuais. Cada braço reaproveita os veios de
+// rocha do atlas e conserva o pivô e o alcance dos ataques existentes.
+function a3MembroSolar(T,S,d){
+  const {faixa,montar}=a3Escultura(T,S),pi=Math.PI;
+  function bloco(x,y,z,w,h,p,ang,tx,ty,du,dv,n=14){
+    faixa(n,9,(i,j)=>{
+      const a=i*pi*2,b=(j-.5)*pi,r=Math.max(0,Math.cos(b))**.66;
+      const q=Math.sin(a)*r,t=Math.sin(b),u=w*q,v=h*t;
+      return [x+u*Math.cos(ang)-v*Math.sin(ang),y+v*Math.cos(ang)+u*Math.sin(ang),
+        z-p*r*Math.cos(a),tx+(1-4*Math.abs(i-.5))*du,ty-t*dv];
+    });
+  }
+  bloco(0,.48,0,1.59,.63,1.53,0,465,1024,124,155,20);
+  bloco(0,.54,-.78,1.17,.49,1.03,0,511,1042,99,134);
+  const braco=montar(S.raiz,false);
+  // Antebraço de rocha irregular, largo junto ao cotovelo.
+  faixa(24,14,(i,j)=>{
+    const a=i*2*pi,r=1.26+.61*Math.sin(.55+pi*j)+.066*Math.sin(6*a+3*j);
+    return [r*Math.sin(a),j,-r*Math.cos(a),481+151*(1-4*Math.abs(i-.5)),926+271*j];
+  });
+  for(const y of [.17,.76,.815])faixa(28,4,(i,j)=>{
+    const a=i*2*pi,r=1.4+.61*Math.sin(.55+pi*y)+.08*Math.sin(j*pi);
+    return [r*Math.sin(a),y+(j-.5)*(y<.3?.097:.035),-r*Math.cos(a),117+39*Math.sin(4*a),788+j*31];
+  });
+  const ante=montar(S.raiz,false);
+  bloco(0,.12,.25,1.61,1.05,1.13,0,497,1022,138,155);
+  for(let i=0;i<4;i++){
+    const x=d*(i-1.5)*.78,k=[.94,1,.94,.78][i],cor=372+i*60;
+    bloco(x,.24,-.59,.416,.88*k,.792,d*(i-1.7)*.066,cor,1035,65,114);
+    bloco(x,-.53*k,-.73,.42,.54*k,.68,.01,cor,1043,57,70);
+    bloco(x,.56*k,-1.031,.407,.433*k,.437,0,cor+12,1070,66,60);
+  }
+  bloco(-1.39*d,.01,-.83,.57,.94,.62,-d*.56,510,1061,66,135);
+  return {d,braco,ante,mao:montar(S.raiz,false),ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
+}
 function a3Colosso(J,S,T){
   const raiz=S.raiz=new T.Group();raiz.position.set(0,S.piso,S.centro);J.cena.add(raiz);
-  const {por,oval,aro,fita,lote}=a3Forja(T),mat=a3Liga(T,S);
-  const ferro=0x342832,basalto=0x211923,pele=0x704439,ouro=0xb6793a,borda=0xfbc66c,brasa=0xffcf64,
-    cobre=0x905027,preto=0x100c14,barba=0x4f2a20;
-  const lados=[-1,1],pi=Math.PI;
-  // Peitoral de lâminas sobrepostas, gola alta e insígnia da aurora.
-  oval(ferro,0,-1.85,.34,5.78,5.4,2.55,0,20);
-  oval(pele,0,1,.1,2.24,2.9,1.98);
-  for(const d of lados){
-    oval(pele,d*2.55,.4,0,3.72,1.79,2.21,-d*.2);
-    for(let i=0;i<4;i++){
-      const y=-2.7+i*.95,z=-1.67-i*.14;
-      oval(i===3?cobre:ferro,d*2.5,y,z,2.84,1.25,.83,d*.26);
-      fita(ouro,[[0,y-.87,z-.36,.01],[d*1.5,y-.68,z-.86,.19],[d*3.6,y-.09,z-.84,.19],[d*5.4,y+.85,z-.25,.01]]);
-      fita(borda,[[0,y-.8,z-.37,.01],[d*1.5,y-.57,z-.89,.04],[d*3.6,y+.03,z-.88,.05],[d*5.4,y+.85,z-.29,.01]]);
-    }
-    for(let i=0;i<3;i++){
-      const x=d*(5.36+.46*i),y=.73-.62*i;
-      oval(ferro,x,y,.15,2.73,1.45,2.68,0,14);
-      aro(i?ouro:borda,x,y+.04,.15,2.67,.125,pi/2,24);
-      aro(cobre,x,y+.28,.15,2.63,.075,pi/2,24);
-    }
-    for(let i=0;i<6;i++){
-      const x=d*(4.23+i*.59),z=-.74+.09*i;
-      fita(i%2?ouro:cobre,[[x,.48,z,.26],[x+d*.26,1.63,z,.49],[x+d*.94,2.54,z+.22,.29],[x+d*1.64,3.48-.19*i,z+.63,0]],1.35);
-      fita(borda,[[x,1.26,z-.72,.03],[x+d*.74,2.35,z-.26,.072],[x+d*1.64,3.48-.19*i,z+.63,0]]);
-    }
-    for(let i=0;i<9;i++){
-      const a=.26+i*.21;
-      oval(ouro,5.41*d+2.55*d*Math.cos(a),1.12,-2.58*Math.sin(a),.119,.119,.119,0,6);
-    }
-    for(let i=0;i<10;i++){
-      const u=i/9;
-      aro(ouro,d*(1.35+3.98*u),-1.24+2.1*u*u,-3.06+.32*u,.21,.062,i%2*.95,10);
-    }
-  }
-  for(const r of [1.07,.84,.47])aro(r===.84?brasa:ouro,0,-.69,-3.1,r,.085);
-  por(new T.OctahedronGeometry(.65).scale(.76,1.35,.86),brasa,0,-.69,-3.1);
-  S.torso=lote(mat,raiz);
-  // Crânio, sobrancelhas, maçãs do rosto e barba esculpida em mechas.
-  oval(pele,0,0,0,1.64,2,1.63,0,22);
-  oval(pele,0,-.84,-.26,1.35,1.22,1.42);
-  oval(barba,0,-1.35,-.87,1.43,1.04,1.02);
-  for(const d of lados){
-    oval(pele,d*.96,-.35,-1.05,.58,.57,.5,d*.39);
-    oval(preto,d*.64,.13,-1.52,.61,.33,.13,d*.22);
-    oval(brasa,d*.636,.124,-1.674,.415,.088,.079,d*.24);
-    fita(ouro,[[d*.06,.12,-1.64,.03],[d*.42,.34,-1.71,.22],[d*1.03,.54,-1.51,.23],[d*1.55,.64,-.66,.03]]);
-    fita(pele,[[d*.24,-.16,-1.58,.01],[d*.82,-.18,-1.58,.11],[d*1.42,.12,-1.05,.02]]);
-    fita(cobre,[[d*1.65,.37,-.74,0],[d*1.36,-.21,-1.34,.26],[d*1.14,-1.06,-1.38,.11],[d*1.29,-1.78,-1.25,0]]);
-    oval(pele,d*.237,-.48,-1.65,.23,.17,.29);
-    oval(preto,d*.21,-.55,-1.92,.081,.048,.035);
-    for(let j=0;j<8;j++){
-      const x=d*(.09+j*.167),z=-1.98+j*j*.016;
-      const ondula=.082*Math.sin(j*4.48);
-      for(let i=0;i<3;i++){
-        const u=x+(i-1)*.066;
-        fita([0xa7612c,0x45251e,0xd98938][(j+i)%3],[[u,-1.08,z-.086,.025],[u*1.1,-1.43,z-.286,.045],
-          [u*1.13+ondula,-1.93,z-.336,.054],[u*.9-ondula,-2.32+j*.051,z-.136,.037],
-          [u*.87,-3.18+j*.165+ondula,z+.01,0]]);
-      }
-      fita([barba,0x844321,0x67331e,0xb26e36][j%4],[[x,-.84,z+.18,.05],[x*1.06,-1.36,z,.26],
-        [x*1.07+ondula,-1.88,z-.08,.23],[x*.86-ondula,-2.47+j*.05,z+.15,.19],[x*.94,-3.32+j*.171+ondula,z+.02,0]],1.1);
-    }
-    for(let j=0;j<4;j++)fita(j%2?barba:cobre,[[d*.08,-.58,-1.96,.036],[d*.52,-.69-j*.056,-1.98,.13],
-      [d*1.04,-1.01-j*.064,-1.75,.15],[d*1.56,-1.14-j*.12,-1.44,0]]);
-    for(let j=0;j<5;j++){
-      const x=.44+j*.31;
-      fita(j%2?cobre:ouro,[[d*x,.59,-1.38+x*x*.28,.32],[d*(x+.34),1.5,-1.18+x*x*.24,.4],
-      [d*(x+.9),2.27,-.56,.21],[d*(x+1.63),3.48-.35*j,.18,0]]);
-    }
-  }
-  fita(pele,[[0,.49,-1.53,.1],[0,-.26,-1.78,.246],[0,-.48,-1.85,.285],[0,-.65,-1.88,.04]],1.24);
-  oval(preto,0,-.985,-1.97,.51,.14,.054);
-  for(let i=-3;i<=3;i++)oval(0xe2ba86,i*.122,-.945+i*i*-.006,-2.01,.06,.055,.036,0,6);
-  for(const y of [.78,1.05,1.35])aro(y===1.05?ferro:ouro,0,y,0,1.65-y*.19,.16,pi/2);
-  fita(ouro,[[0,.25,-1.81,0],[0,1.14,-1.62,.56],[0,2.26,-.92,.36],[0,3.46,-.19,0]]);
-  por(new T.OctahedronGeometry(.285).scale(.85,1.75,1),brasa,0,1.22,-1.99);
-  for(const d of lados)for(let j=0;j<3;j++){
-    const x=d*(.48+j*.25);
-    fita(j===1?0xffcf69:ouro,[[x,.62,-1.62,.012],[x*1.4,1.17,-1.47,.07],[x*1.83,2.15,-.94,.015]]);
-    fita(0xc1702b,[[d*(.42+j*.15),-.11,-1.66,.026],[d*(.71+j*.2),-.3,-1.59,.028],[d*(.85+j*.15),-.57,-1.56,0]]);
-  }
-  S.cabeca=lote(mat,S.torso);S.cabeca.scale.setScalar(1.16);
-  // Crina de metal incandescente em duas camadas móveis.
-  S.crina=lados.map(d=>{
-    for(let j=0;j<28;j++){
-      const y=1.71-j%9*.317,z=-.53+(j%5)*.38,len=1.27+1.25*Math.sin(j*5.2)*.56+(j%3)*.27;
-      const pontos=[];
-      for(let k=0;k<=12;k++){
-        const t=k/12;
-        const x=1.14+len*t+.29*Math.sin(t*6.7+j*.13);
-        pontos.push([d*x,y+Math.sin(t*5.76+j*.17)*.47-t*t*1.72,z+.62*t+.2*Math.sin(7*t),(.26+j%3*.06)*(1-t*t)]);
-      }
-      fita([barba,cobre,ouro,0x9a5329,0x69341c][j%5],pontos,1.1);
-    }
-    return lote(mat,S.cabeca);
-  });
-  // O eixo local Y de cada segmento vai da articulação proximal à distal.
-  S.bracos=lados.map(d=>{
-    oval(pele,0,.5,0,1.45,.62,1.48,0,16);
-    oval(pele,0,.56,-.73,1.07,.47,1.13);
-    for(const y of [.25,.29,.76])por(new T.CylinderGeometry(1.48,1.52,.03,16),ouro,0,y,0);
-    const braco=lote(mat,raiz);
-    oval(ferro,0,.5,0,1.71,.63,1.71,0,16);
-    for(let i=0;i<5;i++){
-      const y=.14+i*.18,r=1.92-i*.126;
-      por(new T.CylinderGeometry(r-.16,r,.19,12),i%2?cobre:ferro,0,y,0);
-      por(new T.CylinderGeometry(r,r+.08,.026,12),ouro,0,y-.08,0);
-    }
-    for(let i=0;i<12;i++){
-      const a=i*pi/6;
-      por(new T.OctahedronGeometry(1).scale(.19,.118,.19),i%3?ouro:brasa,1.63*Math.cos(a),.56,1.63*Math.sin(a));
-    }
-    const ante=lote(mat,raiz);
-    oval(ferro,0,.04,.27,1.78,1.22,1.34);
-    for(let i=0;i<4;i++){
-      const x=d*(i-1.5)*.81,k=i===3?.86:1;
-      oval(cobre,x,.17,-.68,.49,.96*k,.8);
-      oval(ferro,x,-.62,-.56,.47,.61*k,.78);
-      oval(ouro,x,.58,-1.02,.444,.49*k,.47);
-      fita(borda,[[x,-.71,-1.33,0],[x,-.02,-1.53,.105],[x,.68,-1.52,0]]);
-      oval(ouro,x,-.46,-1.24,.42,.105,.18);
-    }
-    oval(cobre,-d*1.52,.04,-.59,.55,.96,.63,d*.6);
-    oval(ouro,-d*1.75,.32,-.84,.46,.47,.48);
-    return {d,braco,ante,mao:lote(mat,raiz),ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
-  });
+  a3Liga(T,S);a3MetalSolar(J,S,T);a3Couraca(T,S);a3FaceSolar(T,S);
+  const lados=[-1,1];
+  S.bracos=lados.map(d=>a3MembroSolar(T,S,d));
   // O calor dos olhos e das juntas se espalha nas bordas sem pós-processamento.
   const luz=a3dTexBrilho(T,[[0,'#ffffff'],[.13,'#ffb34aaf'],[.42,'#fe4b0b44'],[1,'#ff300000']]);
   const halo=new T.SpriteMaterial({map:luz,color:0xff853d,blending:T.AdditiveBlending,depthWrite:false,transparent:true});
   S.olhos=lados.map(d=>{
-    const olho=new T.Sprite(halo);olho.position.set(d*.63,.115,-1.79);
+    const olho=new T.Sprite(halo);olho.position.set(d*.694,.18,-1.575);
     S.cabeca.add(olho);return olho;
   });
+  // Núcleo do tórax. A luz só se expande durante a carga do ataque.
+  S.coracao=new T.Sprite(halo);
+  S.torso.add(S.coracao);S.coracao.position.set(-.26,-1.22,-2.96);
   S.chama=new T.Sprite(halo);S.bracos[0].mao.add(S.chama);S.chama.position.set(0,0,-1.51);
   S.eixo=new T.Vector3(0,1,0);S.dir=new T.Vector3();S.aux=new T.Vector3();
 }
@@ -241,12 +334,23 @@ function a3Eclipse(J,S,T){
     fita(i%5?0xa8521c:0xffd489,[p(5.46,0),p(6.11,.137),p(r,0)]);
   }
   S.halo=lote(S.liga,S.raiz);S.halo.position.set(0,6.23,16);
+  // Fragmentos de basalto com superfície fraturada.
   for(let i=0;i<56;i++){
     const x=(i%2?1:-1)*(10+((i*37)%24)),y=-7+(i*53%23),z=6+i*31%22;
     const w=.19+i%8*.152;
-    por(new T.DodecahedronGeometry(w).scale(.73,1.8,.85),i%2?0x271929:0x35202a,x,y-7,z,i*.47,i*1.7);
+    const g=new T.IcosahedronGeometry(w,i%3===0?1:0);
+    const v=g.attributes.position;
+    for(let j=0;j<v.count;j++){
+      const a=v.getX(j),b=v.getY(j),c=v.getZ(j),r=1+.23*Math.sin(21*a+34*b+13*c);
+      v.setXYZ(j,a*r*.77,b*r*1.53,c*r);
+    }
+    g.computeVertexNormals();
+    por(g,i%2?0x312329:0x3a2c2a,x,y-7,z,i*.47,i*1.7);
   }
-  S.rochas=lote(S.liga,S.raiz);
+  S.rochas=lote(S.forjado,S.raiz);
+  const p=S.rochas.geometry.attributes.position,uv=[];
+  for(let i=0;i<p.count;i++)uv.push(.347+.079*Math.sin(1.18*p.getX(i)+p.getZ(i)),.173+.066*Math.sin(p.getY(i)*1.4));
+  S.rochas.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   const pts=new Float32Array(3*(J.leve?90:370));
   for(let i=0;i<pts.length;i+=3){pts[i]=Math.sin(i*19.91)*21;pts[i+1]=(i*13.629)%20-5;pts[i+2]=Math.cos(i*17.9)*9+11;}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pts,3));
@@ -303,8 +407,11 @@ function a3AnimarColosso(J,e){
   S.cabeca.rotation.set(-.22-.17*quebra+.14*braco+e.flash*.074+.51*quedas,-.043*J.h.x-.18*braco,.043*Math.sin(t*1.5));
   S.liga.uniforms.calor.value=Math.min(1,(e.fase-1)*.29+levanta*.52);
   S.liga.uniforms.golpe.value=e.flash;
+  S.pulso.value=t;
   const intensidade=.95+levanta*.8+e.fase*.12;
-  for(const o of S.olhos)o.scale.set(intensidade*1.6,intensidade*.82,1);
+  for(const o of S.olhos)o.scale.set(intensidade*.84,intensidade*.43,1);
+  S.barba.rotation.x=.033*respiro+.086*levanta-.16*bate;
+  S.coracao.scale.setScalar(1.38+.3*respiro+2.5*levanta);
   S.chama.scale.setScalar(levanta*(5+Math.sin(t*12)*.39));
   S.ceu.material.uniforms.t.value=t;
   S.halo.rotation.z=t*.032;S.rochas.position.y=.32*Math.sin(t*.8)-2.4;
@@ -312,7 +419,7 @@ function a3AnimarColosso(J,e){
   S.fenda.material.opacity=Math.max(0,1-(t-(S.impacto??-8))*.43);
   S.fenda.visible=S.fenda.material.opacity>0;
   for(let i=0;i<2;i++){
-    S.crina[i].rotation.z=(i?1:-1)*(.076*Math.sin(t*2.3+i)+.19*levanta);
+    S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta);
     const b=S.bracos[i],d=b.d;
     b.ombro.set(5.78*d,.06,0).applyQuaternion(S.torso.quaternion).add(S.torso.position);
     const p=b.pulso;

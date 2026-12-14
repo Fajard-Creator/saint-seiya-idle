@@ -1477,6 +1477,17 @@
       const S3=J.solar;
       ok(S3.cabeca.isMesh&&S3.torso.isMesh&&S3.bracos.length===2);
       ok(!S3.ceu.material.uniforms.arte,'vídeo na arena');
+      eq(J.atlasSolar.naturalWidth,1254);
+      eq(J.atlasSolar.naturalHeight,1254);
+      eq(S3.cabeca.parent,S3.torso);eq(S3.barba.parent,S3.cabeca);
+      for(const parte of [S3.cabeca,S3.torso,S3.barba,...S3.crina,...S3.bracos.flatMap(b=>[b.ante,b.braco,b.mao])]){
+        eq(parte.material.uniforms.mapa.value,S3.mapa);
+        const geo=parte.geometry,atrib=geo.attributes;
+        ok(geo.index&&atrib.uv.count===atrib.position.count);
+        ok(atrib.position.array.every(Number.isFinite)&&atrib.uv.array.every(v=>v>=0&&v<=1));
+        geo.computeBoundingBox();
+        ok(geo.boundingBox.max.z-geo.boundingBox.min.z>.25);
+      }
       const tipos=new Set();
       for(let i=0;i<3;i++)tipos.add(a3AtaqueGuardiao(J,e,J.h,0,-1).tipo);
       eq(tipos.size,3);
