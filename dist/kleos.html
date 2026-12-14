@@ -3786,9 +3786,9 @@ small{font-size:max(var(--fs-xs), .85em)}
   #b-equipe .form-sel{margin-bottom:3px}
   #app .hud.top{padding:5px var(--dir) 0 var(--esq);gap:6px;align-items:center}
   #app .profile{padding:3px 10px 3px 3px;gap:6px;max-width:29vw}
-  #app .profile .avatar{width:38px;height:38px}
+  #app .profile .avatar{width:38px;height:38px;flex:none;margin-right:16px}
   #app .profile .pname{font-size:13px;max-width:18vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #app .profile .xptxt,#app .hero .tag span,#app .hero .h-titulo,#app .scene-label{display:none}
+  #app .profile .ptitulo,#app .profile .xptxt,#app .hero .tag span,#app .hero .h-titulo,#app .scene-label{display:none}
   #app .profile .xpbar{width:100%;height:4px}
   #app .resources,#app .corner{gap:5px;flex-wrap:nowrap}
   #app .corner .icon-btn{width:40px;height:40px}
@@ -3808,12 +3808,14 @@ small{font-size:max(var(--fs-xs), .85em)}
   #app .pill-btn b{font-size:12px}
   #app .pill-btn small{font-size:11px}
   #app .pill-btn.solo-btn small,#app .pill-btn.ativ-btn small{display:none}
-  #missions.hud{left:var(--esq);top:59px;max-height:calc(100dvh - 138px - var(--pe));width:min(28vw,238px);overflow:hidden;border-radius:10px}
+  #missions.hud{left:var(--esq);top:59px;max-height:calc(100dvh - 138px - var(--pe));width:min(34vw,238px);overflow:auto;scrollbar-width:none;border-radius:10px}
   #missions .mh{padding:4px 8px;font-size:14px}
   #missions .mtabs{display:flex;overflow:auto;scrollbar-width:none;flex:none;padding:2px}
-  #missions .mtabs button{font-size:11px;padding:6px 4px}
+  #missions .mtabs button{font-size:11px;padding:6px 2px}
   #missions .mlist{min-height:42px;overflow-y:auto;padding:3px 6px}
-  #missions .milestones{padding:4px 6px}
+  #missions .milestones{padding:3px 19px 12px 6px}
+  #missions .chest{width:28px;height:28px}
+  #missions .chest em{bottom:-10px;background:#140e12;border-radius:5px;padding:0 3px}
   #mbox{max-width:calc(100vw - var(--esq) - var(--dir));max-height:calc(100dvh - var(--pe) - 12px);overflow:auto;overscroll-behavior:contain}
   #mbox:has(.a3-menu){overflow:hidden;border-radius:9px;height:calc(100dvh - var(--pe) - 12px)}
   #mbox .a3-menu{display:grid;grid-template-columns:41% 59%;grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0}
@@ -3851,7 +3853,7 @@ small{font-size:max(var(--fs-xs), .85em)}
   .battle.afk:not(.retrato) .afk-panel{bottom:var(--pe)}
 }
 @media (orientation:landscape) and (max-height:360px),(orientation:landscape) and (max-width:730px){
-  #app .resources .btn-events{font-size:0;gap:0;padding:6px}
+  #app .resources .btn-events{font-size:11px;gap:3px;padding:6px;min-height:40px}
   #app .resources .res .ico,#app .profile .xpbar,#app .pill-btn small,#app .hero .tag{display:none}
   #app .side-right .pill-btn{width:132px}
   #app .bottom .navb{height:40px;flex-direction:row;width:auto;gap:5px;padding:4px}
