@@ -1770,3 +1770,20 @@ Pedido: "quando eu simular compra de diamantes é pra creditar eles na minha con
 - Os avisos dizem o que acontece em cada caso ("os diamantes entram na sua conta" / "nada é creditado").
 
 Teste: "Mercado v0.17/v0.26: dinheiro real é SÓ simulação — nada cobrado, diamantes simulados creditados, o resto não".
+
+## 70. Ascensão: o Minotauro com esqueleto (v0.41, PDF mestre 14/12 — item 8: animação esquelética, sem deslizar)
+
+O subchefe da escadaria usava duas formas paradas (parada e ataque) e o passo do shader. Agora usa uma forma só, animada osso a osso, como a Quimera (seção 68).
+
+- **Esqueleto** (`tools/rigar-minotauro.py` → `js/data/rig-minotauro.js`, 19 ossos): raiz, coluna, peito, cabeça, ombro/braço/antebraço/mão dos dois lados, coxa/canela/casco dos dois lados e o machado, rígido, filho da mão direita. Os pesos de pele usam o mesmo método da Quimera: sementes por região, pesos harmônicos na malha e limite pela distância ao osso. Abaixo do ombro, braço e corpo são separados: o vértice que é mais braço fica só no braço, e o resto nunca segue o braço.
+- **Corte da cola**: a malha gerada pela IA gruda o braço na coxa e no quadril, e o machado no corpo. Com o braço erguido, esses triângulos viravam "lençóis" esticados do ombro ao joelho. Os 405 triângulos de cola (de 9.540) saem da malha (`RIG_MINOTAURO.corte`, aplicado por `montarRig`). Uma peça de 18 vértices do punho, que só se ligava ao braço por esses triângulos, passa a seguir o antebraço. Como a forma é compartilhada pelo tipo, `montarRig` marca `g.userData.cortado` e não corta duas vezes.
+- **Movimento** (`js/ascensao/minotauro3d.js`, procedural e original):
+  - passo pesado: a perna que avança dobra o joelho e o casco pousa plano; os braços balançam contra as pernas, e o do machado balança menos;
+  - parado: respira fundo, bufa, olha em volta e sente o peso do machado;
+  - golpe de machado (`circulo` e golpe comum): ergue o machado acima da cabeça com o tronco arqueado para trás, desce em arco em 0,13 s e volta devagar;
+  - investida (`linha`): abaixa os chifres, recolhe o machado, raspa o casco no chão e corre com passos curtos;
+  - rugido, atordoado, reação ao golpe e derrota de joelhos, com o quadril descendo de verdade (osso raiz).
+- `a3dRigMonstro` escolhe quem tem esqueleto e `rig.pose` escolhe o movimento. O resto de `monstros3d.js` não distingue Quimera de Minotauro.
+- **Verificação**: capturas no jogo de passo, machado, investida e derrota. Teste automático "Ascensão v0.41: o Minotauro com esqueleto" (passo alternado, mão acima da cabeça no preparo, descida com o tronco, chifres baixos na investida, joelhos e quadril na derrota, corte feito uma vez só, WebGL sem erro).
+- Custo: R$ 0,00 (tudo local). Valores de ajuste visual, provisórios (`A3D_MN`).
+

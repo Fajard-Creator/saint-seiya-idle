@@ -138,8 +138,9 @@ function a3dCorpo3D(J, e){
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
   if (!g1 || !im1 || !e.t1) return null;
   const grp = new THREE.Group(); grp.rotation.order = 'YXZ';
-  /* v0.26: a Quimera (chefe) ganha esqueleto (js/ascensao/quimera3d.js): uma forma só, animada osso a osso */
-  const rig = e.chefe && nome === 'quimera' && typeof a3dQuimeraRig === 'function' ? a3dQuimeraRig(THREE, g1) : null;
+  /* v0.26: a Quimera (chefe) ganha esqueleto (js/ascensao/quimera3d.js); v0.41: o Minotauro (subchefe) também
+     (js/ascensao/minotauro3d.js). Uma forma só, animada osso a osso; rig.pose escolhe o movimento */
+  const rig = a3dRigMonstro(THREE, e, nome, g1);
   const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, tex, m3Caixa(J, img), bb), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); grp.add(m); return m; };
   const m1 = corpo(g1, e.t1, im1, rig);
@@ -198,7 +199,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   /* passo nas pernas: só andando no chão (a harpia voa) */
   const anda = !e.voa && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
   M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
-  if (M.rig) a3dQuimeraPose(J, e, M, dt);   /* v0.26: patas, cabeças, cauda e asas pelo esqueleto (o passo do shader fica desligado) */
+  if (M.rig) M.rig.pose(J, e, M, dt);   /* v0.26/v0.41: o corpo todo pelo esqueleto (o passo do shader fica desligado) */
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));

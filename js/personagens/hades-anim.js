@@ -19,7 +19,8 @@ function montarRig(T, g, RIG_HADES){
   g.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
   g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
   /* triângulos de "cola" entre espada/mãos/pernas e capa (a IA grudou as peças): sem eles as partes se separam limpas */
-  if (RIG_HADES.corte && g.index){
+  if (RIG_HADES.corte && g.index && !g.userData.cortado){
+    g.userData.cortado = true;   /* v0.41: a forma é compartilhada pelo tipo — cortar duas vezes tiraria triângulos errados */
     const cb = bin(RIG_HADES.corte), ids = g.index.count / 3 > 65535 ? new Uint32Array(cb.buffer) : new Uint16Array(cb.buffer), fora = new Uint8Array(g.index.count / 3);
     ids.forEach(t => { fora[t] = 1; });
     const ant = g.index.array, nov = new ant.constructor(ant.length - ids.length * 3); let j = 0;

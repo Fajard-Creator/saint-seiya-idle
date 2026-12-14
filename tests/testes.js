@@ -2241,6 +2241,45 @@
       J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão v0.41: o Minotauro com esqueleto — passo alternado, machado acima da cabeça, investida de chifres, queda de joelhos; pele sem cola', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      const mn = a3dCriarInimigo(J, 'minotauro', 0, J.h.z + 9, {sub:true}); mn.entra = 0; mn.estado = 'andar';
+      a3dVisualInimigo(J, mn, 1 / 30);
+      const M = mn.m3; ok(M && M.rig, 'o Minotauro ficou sem esqueleto'); ok(M.m1.isSkinnedMesh && M.m1.material.skinning, 'malha sem pele');
+      ok(!M.m2 && !M.l1, 'com esqueleto não deveria trocar de forma nem ter forma de longe');
+      eq(M.rig.ossos.length, 19); eq(M.m1.geometry.attributes.skinIndex.count, M.m1.geometry.attributes.position.count);
+      /* os triângulos de "cola" entre braço, coxa e machado saíram — uma vez só, mesmo montando de novo (aquecimento) */
+      const g = M.m1.geometry, tri = g.index.count / 3; ok(g.userData.cortado && tri < 9540 && tri > 9000, 'corte: ' + tri + ' triângulos');
+      a3dMinotauroRig(THREE, g); eq(g.index.count / 3, tri, 'cortou a forma compartilhada duas vezes');
+      /* andando: as coxas em fase oposta, o joelho que avança dobra e o casco compensa */
+      let opostas = false, joelho = 0;
+      for (let i = 0; i < 40; i++){ mn.passo = (mn.passo || 0) + .25; a3dVisualInimigo(J, mn, 1 / 30);
+        const a = M.rig.ang; if (a.coxaD[0] * a.coxaE[0] < -.02) opostas = true; joelho = Math.max(joelho, -a.canelaD[0], -a.canelaE[0]); }
+      ok(opostas, 'as pernas não alternaram'); ok(joelho > .3, 'o joelho não dobrou (' + joelho.toFixed(2) + ')');
+      /* machado: no preparo o braço sobe acima da cabeça; no golpe desce e o tronco vai para a frente */
+      const r0 = Math.random; Math.random = () => .8; try { mn.cd = 0; a3dPreparar(J, mn, 0, -1); } finally { Math.random = r0; }
+      eq(mn.golpe.tipo, 'circulo');
+      for (let i = 0; i < Math.round(mn.golpe.prep * 30 * .95); i++){ mn.t += 1 / 30; a3dVisualInimigo(J, mn, 1 / 30); }
+      ok(M.rig.ang.bracoD[0] > 1.6, 'o machado não subiu (' + M.rig.ang.bracoD[0].toFixed(2) + ')');
+      const mao = new THREE.Vector3(), cab = new THREE.Vector3(); M.grp.updateMatrixWorld(true);
+      M.rig.por.maoD.getWorldPosition(mao); M.rig.por.cabeca.getWorldPosition(cab); ok(mao.y > cab.y, 'a mão do machado não passou da cabeça');
+      mn.estado = 'atq'; mn.t = 0; for (let i = 0; i < 6; i++){ mn.t += 1 / 30; a3dVisualInimigo(J, mn, 1 / 30); }
+      ok(M.rig.ang.bracoD[0] < 1.2 && M.rig.ang.coluna[0] < -.1, 'o machado não desceu com o tronco');
+      /* investida: cabeça baixa com os chifres para a frente */
+      mn.estado = 'andar'; Math.random = () => .2; try { mn.cd = 0; a3dPreparar(J, mn, 0, -1); } finally { Math.random = r0; }
+      eq(mn.golpe.tipo, 'linha');
+      for (let i = 0; i < 30; i++){ mn.t += 1 / 30; a3dVisualInimigo(J, mn, 1 / 30); }
+      ok(M.rig.ang.cabeca[0] < -.3 && M.rig.ang.coluna[0] < -.25, 'não abaixou os chifres para a investida');
+      /* derrota: ajoelha (coxas para a frente, canelas dobradas) e o quadril desce */
+      const y0 = M.rig.raizY0; mn.estado = 'morto'; mn.t = 0; for (let i = 0; i < 40; i++){ mn.t += 1 / 30; a3dVisualInimigo(J, mn, 1 / 30); }
+      ok(M.rig.ang.coxaD[0] > .8 && M.rig.ang.canelaD[0] < -1.2, 'não caiu de joelhos'); ok(M.rig.por.raiz.position.y < y0 - .2, 'o quadril não desceu');
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

@@ -30,6 +30,7 @@ function a3dQuimeraRig(T, g){
   rig.E = {F:new T.Vector3(fx, 0, fz), R:new T.Vector3(rx, 0, rz), U:new T.Vector3(0, 1, 0)};
   rig.q = new T.Quaternion(); rig.ang = {}; rig.w = {prep:0, atq:0, ruge:0, tonto:0, morte:0};
   A3D_QM_OSSOS.forEach(n => { rig.ang[n] = [0, 0, 0]; });
+  rig.pose = a3dQuimeraPose;
   return rig;
 }
 function a3dQuimeraMalha(T, g, mat, rig){

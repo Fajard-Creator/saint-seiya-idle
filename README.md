@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.41 · Minotauro
+
+O Minotauro da escadaria agora é animado por esqueleto. Ele anda com passo pesado e ergue o machado acima da cabeça antes de descer em arco até o chão. Na investida, abaixa os chifres, raspa o casco e corre. Quando derrotado, cai de joelhos. A pele não estica mais entre o braço e a coxa.
+
 ## v0.40 · Hipérion
 
 No templo 12, a câmera acompanha o despertar de Hipérion antes de revelar os seis heróis. A mandíbula, a barba e a mão de ataque acompanham a preparação de cada golpe. A mão de apoio mantém o selo no mesmo lugar. As ombreiras ganharam medalhões em relevo e a luz do eclipse percorre a pedra durante a carga. O modelo usa o mesmo atlas da v0.38, sem novos downloads.
