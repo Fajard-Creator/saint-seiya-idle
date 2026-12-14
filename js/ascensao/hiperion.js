@@ -111,10 +111,11 @@ function a3MetalSolar(J,S,T){
   const mapa=S.mapa=new T.Texture(J.atlasSolar);
   mapa.needsUpdate=true;
   S.pulso={value:0};
+  S.carga={value:0};
   function acabamento(fios){
     return new T.ShaderMaterial({
       side:T.DoubleSide,
-      uniforms:{tempoSolar:S.pulso,mapa:{value:mapa},calor:S.liga.uniforms.calor,golpe:S.liga.uniforms.golpe},
+      uniforms:{carga:S.carga,tempoSolar:S.pulso,mapa:{value:mapa},calor:S.liga.uniforms.calor,golpe:S.liga.uniforms.golpe},
       vertexShader:`uniform float tempoSolar; varying vec2 st; varying vec3 n,v;
         void main(){
           st=uv; n=normalMatrix*normal;
@@ -129,7 +130,7 @@ function a3MetalSolar(J,S,T){
           vec4 p=modelViewMatrix*vec4(local,1.);
           v=-p.xyz;gl_Position=projectionMatrix*p;
         }`,
-      fragmentShader:`uniform sampler2D mapa;uniform float calor,golpe;
+      fragmentShader:`uniform sampler2D mapa;uniform float calor,golpe,carga,tempoSolar;
         varying vec2 st; varying vec3 n,v;
         void main(){
           vec3 c=texture2D(mapa,st).rgb;
@@ -145,7 +146,12 @@ function a3MetalSolar(J,S,T){
           cor+=sol*(.29*r*r*r+.1*max(0.,-N.y)+.12*golpe);
           cor+=metal*(reflexo*.22*vec3(1.,.91,.76)+calor*.18*sol);
           float fenda=smoothstep(.87,1.,c.r)*(1.-smoothstep(.39,.89,c.b));
-          cor+=sol*fenda*(.25+.77*calor);
+          // Pulso de luz nos veios de pedra e reflexo frio no contorno.
+          float onda=.5+.5*sin(tempoSolar*5.-st.y*29.+st.x*8.);
+          float veio=smoothstep(.2,.55,c.r-c.b)*smoothstep(.57,.89,c.r);
+          cor+=sol*(fenda*(.24+.76*calor)+veio*(.08*onda+carga*(.26+.53*onda)));
+          cor+=vec3(.19,.24,.32)*r*r*max(0.,N.y-N.x*.5);
+          cor+=vec3(1.,.58,.18)*carga*r*r*.36;
           gl_FragColor=vec4(cor,1.);
         }`
     });
@@ -392,25 +398,31 @@ function a3AnimarColosso(J,e){
   const k=prep?e.t/g.prep:atq?1:0,ret=atq?suave(e.t,.095,.4):0;
   const golpe=g?.tipo==='circulo',raio=g?.tipo==='cone',chuva=g?.tipo==='chuva';
   const levanta=suave(k,0,.58)*(1-ret),bate=golpe?suave(k,.69,1)*(1-ret):0;
+  // Compressão, tração do ombro e recuperação após o contato.
+  const tracao=golpe?Math.sin(Math.PI*suave(k,0,.74))*(1-ret):0;
+  const arco=golpe?Math.sin(Math.PI*bate):0;
+  const choque=atq&&golpe?Math.sin(Math.PI*suave(e.t,0,.31)):0;
   const braco=levanta-bate;
   const quedas=e.vivo?0:suave(e.t,.04,.73);
   const quebra=suave(e.quebra,0,.38)*suave(3-e.quebra,0,.27);
   const intro=J.intro&&!J.travessia?1-suave(J.intro.t,0,1.35):0;
   const respiro=Math.sin(t*1.72),poder=raio?levanta:0;
-  const x=J.h.x*.092+.24*Math.sin(t*.75)-bate*.8;
-  const y=4.15+.17*respiro-1.7*quebra-1.5*bate+braco*.76-intro*3;
+  const x=J.h.x*.092+.24*Math.sin(t*.75)-bate*.8+.36*tracao;
+  const y=4.15+.17*respiro-1.7*quebra-1.5*bate+braco*.76-intro*3-.42*tracao-.31*choque;
   const z=11.65-2.4*bate-1.27*poder+e.flash*.24;
   S.torso.visible=quedas<1;
   for(const b of S.bracos)b.mao.visible=b.ante.visible=b.braco.visible=quedas<1;
-  S.torso.position.set(x,y-15*quedas,z);S.torso.rotation.set(.08*levanta-.26*bate,.19*braco-.13*bate,.093*braco);
+  S.torso.position.set(x,y-15*quedas,z);S.torso.rotation.set(.08*levanta-.26*bate,.19*braco-.13*bate+.13*tracao,.093*braco+.059*arco);
   S.cabeca.position.set(0,2.94+.09*respiro,-1.58-.59*poder);
-  S.cabeca.rotation.set(-.22-.17*quebra+.14*braco+e.flash*.074+.51*quedas,-.043*J.h.x-.18*braco,.043*Math.sin(t*1.5));
+  S.cabeca.rotation.set(-.22-.17*quebra+.14*braco-.13*tracao+.115*choque+e.flash*.074+.51*quedas,-.043*J.h.x-.18*braco,.043*Math.sin(t*1.5));
   S.liga.uniforms.calor.value=Math.min(1,(e.fase-1)*.29+levanta*.52);
   S.liga.uniforms.golpe.value=e.flash;
   S.pulso.value=t;
+  S.carga.value=levanta*(.38+.62*suave(k,.35,.96));
   const intensidade=.95+levanta*.8+e.fase*.12;
   for(const o of S.olhos)o.scale.set(intensidade*.84,intensidade*.43,1);
-  S.barba.rotation.x=.033*respiro+.086*levanta-.16*bate;
+  S.barba.rotation.x=.033*respiro+.086*levanta-.16*bate+.17*choque;
+  S.barba.rotation.z=.028*Math.sin(t*1.72-.7)-.09*arco;
   S.coracao.scale.setScalar(1.38+.3*respiro+2.5*levanta);
   S.chama.scale.setScalar(levanta*(5+Math.sin(t*12)*.39));
   S.ceu.material.uniforms.t.value=t;
@@ -418,8 +430,13 @@ function a3AnimarColosso(J,e){
   S.cinzas.position.y=1.7*Math.sin(t*.45);S.cinzas.rotation.y=t*.081;
   S.fenda.material.opacity=Math.max(0,1-(t-(S.impacto??-8))*.43);
   S.fenda.visible=S.fenda.material.opacity>0;
+  if(S.fenda.visible){
+    const idade=t-S.impacto;
+    S.fenda.scale.setScalar(.24+.76*suave(idade,0,.18));
+    S.fenda.material.color.setRGB(1,.24+.61*Math.exp(-9*idade),.055+.32*Math.exp(-12*idade));
+  }
   for(let i=0;i<2;i++){
-    S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta);
+    S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta+.11*choque-.075*tracao);
     const b=S.bracos[i],d=b.d;
     b.ombro.set(5.78*d,.06,0).applyQuaternion(S.torso.quaternion).add(S.torso.position);
     const p=b.pulso;
@@ -433,8 +450,12 @@ function a3AnimarColosso(J,e){
       const repouso=-6.92+.36*Math.sin(t);
       p.set(repouso+.75*braco,2.77+.21*respiro+braco*(chuva?7.9:5.87),3.4+1.04*braco);
       if(golpe)p.lerp(S.aux.set(g.x,1.17,g.z-S.centro),bate);
-      b.mao.rotation.set(.22*braco,.28*(1-bate),-.49*braco);
-      b.cotovelo.set(-11.28+.34*braco,1.88+braco*3.1,9.75);
+      // A mão mantém altura ao avançar e só então desce sobre a marca.
+      p.y+=arco*(prep?2.5:1.16);
+      p.x-=1.22*tracao;
+      p.z+=1.45*tracao;
+      b.mao.rotation.set(.22*braco+.29*arco,.28*(1-bate)-.21*tracao,-.49*braco+.18*arco);
+      b.cotovelo.set(-11.28+.34*braco,1.88+braco*3.1+1.25*tracao,9.75+1.48*tracao);
       if(golpe)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7,3.82,(p.z+b.ombro.z)*.5+1.43),bate);
     }
     p.y-=15*quedas;b.cotovelo.y-=15*quedas;

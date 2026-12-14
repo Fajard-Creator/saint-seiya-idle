@@ -299,7 +299,8 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   // As placas finas e as dobras continuam visíveis durante a passada.
   h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
-  const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
+  const pos=J.grupoIds.length===6 ? (i?a3FormacaoSeis(i-1):{x:0,z:0}) : null;
+  const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:pos?pos.x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:pos?2.62+pos.z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
     hp:Math.round(st.hp * (al ? al.vida : 1)), max:Math.round(st.hp * (al ? al.vida : 1)), atk:Math.round(st.atk * (al ? al.dano : 1)), crit:st.crit, poder:st.poder,
     energia:0, cdHab:0, cdEsq:0, inv:0, estado:'livre', t:0, combo:0, comboT:0, fila:false, fase0:i * 1.7};   /* fase0: cada um respira no seu tempo */
   /* aura sob os pés: verde-água no Hades (fogo das almas); nos outros, a cor do elemento */
@@ -1385,7 +1386,7 @@ function a3dCamera(J, dt){
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = !J.sutil && J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
   const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr);
-  c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y - J.aberturaPraca*1.22 + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
+  c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y + (J.aliados.length===5?1.15:0) - J.aberturaPraca*1.22 + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
   c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + J.aberturaPraca*.88 + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
   if(Math.abs(J.azimute)>.001){
     const a=J.azimute;

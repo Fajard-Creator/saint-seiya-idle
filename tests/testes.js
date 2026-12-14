@@ -1440,18 +1440,18 @@
       }
     }finally{closeModal();A3=null;fresh();}
   });
-  test('Cinco heróis · formação, troca e orçamento móvel',async()=>{
+  test('Seis heróis · formação, troca e orçamento móvel',async()=>{
     fresh();S.settings.a3Auto=false;a3dEstado().max=12;
     try{
-      a3dEstado().grupo=['poseidon','hades','zeus'];
+      a3dEstado().grupo=['poseidon','hades','zeus','hercules','panaceia'];
       a3CompletarGrupo();closeModal();
       const ids=a3dGrupoEscolhido();
-      eq(ids.length,5);eq(ids[0],'poseidon');eq(new Set(ids).size,5);
+      eq(ids.length,6);eq(ids.slice(0,5).join(','),'poseidon,hades,zeus,hercules,panaceia');eq(new Set(ids).size,6);
       await iniciarAscensao3D(12,ids);
       const J=A3;cancelAnimationFrame(J.raf);
-      eq(J.aliados.length,4);eq($('a3Grupo').querySelectorAll('.a3-al').length,4);
-      eq(new Set(J.aliados.map(a=>a.x+','+a.z)).size,4);
-      ok(a3dTrocar(J,J.aliados[3]));eq(J.h.k,ids[4]);
+      eq(J.aliados.length,5);eq($('a3Grupo').querySelectorAll('.a3-al').length,5);
+      eq(new Set(J.aliados.map(a=>a.x+','+a.z)).size,5);
+      ok(a3dTrocar(J,J.aliados[4]));eq(J.h.k,ids[5]);
       for(let i=0;i<90;i++)a3dPasso(J,1/60);
       a3dLonge(J);J.r.render(J.cena,J.cam);
       const perfil={movel:true,economia:true};

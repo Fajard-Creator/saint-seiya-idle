@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.39 · Seis heróis
+
+Na Ascensão, use **Completar 6** para preencher as vagas mantendo a ordem da equipe. O líder viaja com cinco aliados em duas fileiras. O golpe de Hipérion agora tem preparação de ombro, queda em arco, recuo e fraturas que se espalham no piso.
+
 ## v0.38 · Hipérion
 
 A Ascensão usa a arte da Caçada como referência para a pele de pedra, as ombreiras de bronze e a luz nas fraturas de Hipérion. A cabeça, a barba, a juba, o torso e os membros em 3D compartilham uma textura carregada apenas no templo 12. A entrada e a luta usam o mesmo modelo. O selo na mão de apoio continua sendo o alvo.
