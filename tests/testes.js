@@ -2342,6 +2342,37 @@
       J.r.render(J.cena,J.cam);
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Impacto · elevação, queda, imunidade dos gigantes e cancelamento após contato',async()=>{
+    fresh();S.settings.a3Auto=false;S.settings.pularEspecial=false;
+    try{
+      await iniciarAscensao3D(1,['poseidon']);
+      const J=A3;cancelAnimationFrame(J.raf);J.auto=false;J.sutil=false;
+      const H=J.h, e=a3dCriarInimigo(J,'esqueleto',0,H.z+2.7);
+      e.entra=0;e.hp=e.max=1e7;e.cd=99;
+      J.dedoAtk=1;
+      let pico=0,queda=false;
+      for(let t=0;t<104;t++){
+        a3dPasso(J,1/60);
+        pico=Math.max(pico,e.altSalto||0);
+        if(e.vooCombo?.queda)queda=true;
+      }
+      ok(pico>1&&queda,'o segundo golpe deve levantar e o terceiro derrubar');
+      J.dedoAtk=null;
+      for(let t=0;t<40;t++)a3dPasso(J,1/60);
+      eq(e.altSalto,0);
+      const chefe=a3dCriarInimigo(J,'ciclope',1,H.z+3,{chefe:true});
+      a3Sequencia(J,H,chefe,1);ok(!chefe.vooCombo);
+      H.estado='livre';H.comboT=0;H.cdHab=0;H.energia=100;
+      J.apertos.atk=true;a3dPasso(J,1/60);
+      for(let t=0;t<5;t++)a3dPasso(J,1/60);
+      J.apertos.esp=true;a3dPasso(J,1/60);eq(H.estado,'golpe');
+      for(let t=0;t<25&&H.estado==='golpe';t++)a3dPasso(J,1/60);
+      eq(H.estado,'esp');eq(H.energia,0);
+      ok(J.efeitos.some(f=>f.ascende===H));J.r.render(J.cena,J.cam);
+      for(let t=0;t<75;t++)a3dEfeitos(J,1/60);
+      ok(!J.efeitos.some(f=>f.ascende||f.raios));
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('Olimpo · segurar ataque encadeia golpes e a esquiva antecipada espera o impacto', async () => {
     fresh(); S.settings.a3Auto=false;
     try {

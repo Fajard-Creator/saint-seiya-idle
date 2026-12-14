@@ -100,6 +100,16 @@ function fisionomia(T,mesh,k){
   const mapa=mapaFisionomia||(mapaFisionomia=new T.Texture(atlasFisionomia));
   mapa.encoding=T.sRGBEncoding;mapa.anisotropy=4;
   const mat=new T.MeshStandardMaterial({map:mapa,roughness:.74,vertexColors:true,side:T.DoubleSide});
+  // Agrupa as sombras da pintura e suaviza ruído de pele sem mover os traços.
+  mat.onBeforeCompile=sh=>{
+    sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+      float nv=dot(normal,vec3(-.46,.74,.49));
+      float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+      float tom=.055+.22*smoothstep(.04,.095,lum)+.32*smoothstep(.22,.3,lum)+.34*smoothstep(.5,.62,lum);
+      vec3 tinta=diffuseColor.rgb*(tom/max(.065,lum))*(.67+.51*smoothstep(.06,.14,nv));
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,tinta,.54);
+      #include <tonemapping_fragment>`);
+  };
   const face=new T.Mesh(g,mat);face.name='face-'+k;face.visible=false;osso.add(face);
   function vestir(){
     mapa.needsUpdate=true;

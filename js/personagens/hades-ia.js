@@ -42,7 +42,13 @@ function materialProjetado(T, vistas, caixas, bb, alfa){
     sh.vertexShader = 'attribute vec3 pos0;\nattribute vec3 nor0;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0 = pos0; vN0 = nor0;');
     sh.fragmentShader = `uniform sampler2D tFrente, tCostas, tEsq, tDir; uniform vec4 cFrente, cCostas, cEsq, cDir; uniform vec3 bMin, bMax; uniform float uAlfa;
 varying vec3 vP0; varying vec3 vN0;
-vec4 amostra(sampler2D t, vec4 c, float u, float v){ return texture2D(t, vec2(mix(c.x, c.z, u), 1.0 - mix(c.y, c.w, 1.0 - v))); }
+vec4 amostra(sampler2D t, vec4 c, float u, float v){ vec2 uvArte=vec2(mix(c.x,c.z,u),1.-mix(c.y,c.w,1.-v));
+#ifdef TRINDADE
+ return texture2D(t,uvArte,.82);
+#else
+ return texture2D(t,uvArte);
+#endif
+}
 /* o fundo das vistas não é pintura: perde peso e a vista vizinha assume. Vistas antigas: fundo BRANCO (todo pixel quase
    branco sai, até tecido claro); v0.21.1: fundo TRANSPARENTE (a roupa branca fica) */
 float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b))); }
@@ -61,20 +67,26 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
   vec3 perto = (cF.rgb * wn.x + cC.rgb * wn.y + cE.rgb * wn.z + cD.rgb * wn.w) / (wn.x + wn.y + wn.z + wn.w);
   cor.rgb = mix(uAlfa > 0.5 ? perto : vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));
   #ifdef TRINDADE
-    // Reflexos em faixas sobre as placas. Mantém pele e cabelo na pintura original.
-    float zona=1.0-smoothstep(.77,.83,s.y);
-    float brilho=dot(cor.rgb,vec3(.25,.62,.13));
-    float faixa=smoothstep(.35,.42,brilho)+smoothstep(.64,.70,brilho);
-    float recorte=1.0-smoothstep(.14,.34,abs(dot(normalize(vNormal),normalize(vViewPosition))));
-    cor.rgb=mix(cor.rgb,clamp(cor.rgb*1.12+vec3(.043*faixa-.047)+recorte*.105,0.,1.),zona);
+    // Pintura em faixas no espaço da textura. A rampa preserva os frisos finos.
+    float zona=1.-smoothstep(.79,.87,s.y);
+    float valor=max(max(cor.r,cor.g),cor.b);
+    float base=.046+.38*valor+.16*smoothstep(.16,.23,valor)+.21*smoothstep(.38,.48,valor)+.22*smoothstep(.64,.74,valor);
+    vec3 pigmento=mix(vec3(valor),cor.rgb,1.18);
+    cor.rgb=mix(cor.rgb,clamp(pigmento*base/max(.07,valor),0.,1.),zona*.84);
   #endif
   diffuseColor.rgb *= sRGBToLinear(vec4(cor.rgb, 1.0)).rgb;   /* as vistas estão em sRGB */`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
     #ifdef TRINDADE
-      // Três planos de luz definidos pela normal animada, antes da exposição.
-      float luzPlaca=dot(normal,normalize(vec3(-.48,.72,.51)));
-      float plano=.72+.27*smoothstep(-.09,-.01,luzPlaca)+.15*smoothstep(.64,.71,luzPlaca);
-      gl_FragColor.rgb*=mix(1.,plano,zona);
+      // Luz de recorte em espaço de câmera e tinta na silhueta, sem outro passe.
+      float sol=dot(normal,vec3(-.46,.74,.49));
+      float perfil=abs(dot(normal,normalize(vViewPosition)));
+      float luz=.52+.53*smoothstep(-.12,-.045,sol)+.24*smoothstep(.48,.54,sol);
+      vec3 pintura=diffuseColor.rgb*luz+totalEmissiveRadiance;
+      vec3 lit=mix(gl_FragColor.rgb,pintura,.65*zona);
+      float metal=smoothstep(.19,.48,valor)*zona;
+      float reflexo=smoothstep(.72,.78,sol)*(1.-smoothstep(.8,.87,sol));
+      lit+=vec3(.68,.82,1.)*(.32*reflexo*metal+.19*(1.-smoothstep(.15,.34,perfil))*zona);
+      gl_FragColor.rgb=mix(vec3(.004,.004,.015),lit,smoothstep(.038,.135,perfil));
     #endif
     #include <tonemapping_fragment>`);
   };
@@ -152,6 +164,18 @@ function a3Armadura(T,mesh,k){
         [.092*d,h-.042,.007,.155,.159,friso,-.039],[.096*d,h-.055,.007,.155,.157,friso,-.04],
         [.09*d,h-.06,.007,.139,.143,base,-.04]]);
     }
+    // Nervuras da concha, penas do céu e lâminas das asas acompanham o ombro.
+    const mar=k==='poseidon',ceu=k==='zeus';
+    for(let j=0;j<3;j++){
+      const z=(j-1)*.065;
+      const ponta=mar?.19+.034*j:ceu?.26-.027*j:.23+.02*j;
+      const topo=mar?.146-.035*j:ceu?.078-.044*j:.205-.043*j;
+      placa(por['braco'+lado],[
+        [ponta*d,topo,z-.05,.002,.002,friso],
+        [(ponta-.035)*d,topo-.037,z-.025,.026,.023,friso],
+        [.158*d,.025-.035*j,z,.046,.044,metal],
+        [.134*d,-.035-.027*j,z,.043,.041,base]]);
+    }
     placa(por['braco'+lado],[[.146*d,.117,0,.001,.001,friso],[.141*d,.015,0,.035,.054,joia],
       [.151*d,-.029,0,.05,.081,metal],[.142*d,-.057,0,.054,.093,base]]);
   }
@@ -162,6 +186,16 @@ function a3Armadura(T,mesh,k){
   g.setAttribute('skinWeight',new T.Float32BufferAttribute(pesos,4));
   g.setIndex(idx);g.computeVertexNormals();
   const m=new T.MeshPhongMaterial({skinning:true,vertexColors:true,side:T.DoubleSide,specular:0x191925,shininess:38});
+  // Sombras frias e brilho em lâmina nas ombreiras e grevas.
+  m.onBeforeCompile=sh=>{
+    sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+      float l=dot(normal,vec3(-.46,.74,.49));
+      float borda=abs(dot(normal,normalize(vViewPosition)));
+      vec3 esmalte=diffuseColor.rgb*(.48+.62*smoothstep(-.09,.01,l)+.32*smoothstep(.45,.49,l));
+      float faixa=smoothstep(.61,.67,l)*(1.-smoothstep(.71,.76,l));
+      gl_FragColor.rgb=mix(vec3(.005,.003,.011),mix(gl_FragColor.rgb,esmalte,.71)+vec3(.55,.61,.71)*faixa,smoothstep(.04,.16,borda));
+      #include <tonemapping_fragment>`);
+  };
   const a=new T.SkinnedMesh(g,m);a.name='armadura-'+k;a.bind(esq,mesh.bindMatrix);a.frustumCulled=false;mesh.add(a);
   mesh.material.side=T.DoubleSide;
   mesh.material.defines={...mesh.material.defines,TRINDADE:1};

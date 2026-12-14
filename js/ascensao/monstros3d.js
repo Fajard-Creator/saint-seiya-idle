@@ -114,6 +114,12 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
   float peito = smoothstep(0.45, 0.62, sN.y) * (1.0 - smoothstep(0.78, 0.92, sN.y));
   transformed.xz += (position.xz - 0.5 * (bMin.xz + bMax.xz)) * peito * uResp * sin(uT * 2.2);`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+      float faceLuz=dot(normal,vec3(-.46,.74,.49));
+      float contorno=abs(dot(normal,normalize(vViewPosition)));
+      vec3 plano=diffuseColor.rgb*(.48+.66*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
+      gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.51),smoothstep(.04,.145,contorno));
+      #include <tonemapping_fragment>`);
     sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
   vec4 c = texture2D(tArte, vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y)));
@@ -174,7 +180,8 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const recuo = Math.min(1,e.reage || 0);
   const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
   const giro=golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
-  M.grp.rotation.set(.13*bote-.12*carga-(pesado?.1:.21)*recuo,
+  const aereo=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
+  M.grp.rotation.set(-.54*aereo+.13*bote-.12*carga-(pesado?.1:.21)*recuo,
     M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
   if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}
   M.grp.scale.set(k*sx, k*sy, k*sx);

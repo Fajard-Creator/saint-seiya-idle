@@ -253,7 +253,7 @@ function a3dCadeia(J){
     if (nv){ a3dDica(J, 'cadeia'); if (typeof som === 'function') som('luz', {intervalo:200}); }
   }
   const n = document.getElementById('a3CadN'); n.textContent = J.cadeia;
-  if (n.animate) n.animate([{transform:'scale(1.28)'}, {transform:'scale(1)'}], {duration:170, easing:'ease-out'});
+  if (!J.sutil && n.animate) n.animate([{transform:'scale(1.28)'}, {transform:'scale(1)'}], {duration:170, easing:'ease-out'});
 }
 function a3dCadeiaFim(J){
   if (!J.cadeia) return;

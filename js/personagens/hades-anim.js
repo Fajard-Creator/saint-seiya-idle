@@ -151,6 +151,9 @@ function poseHadesAlvo(R, s){
     add('bracoE', .45 * sE * v, 0, .08 * v); add('antebracoE', -.5 * v);
     add('bracoD', (.3 + .12 * sD) * v, 0, -.22 * v); add('antebracoD', -.3 * v);
     add('asaE1', 0, .35 * v, .08 * v); add('asaD1', 0, -.35 * v, -.08 * v);
+    add('coluna',.095*corrida);add('cabeca',-.084*corrida);
+    add('bracoE',.22*sE*corrida);add('antebracoE',-.21*corrida);
+    add('capaE1',.25*corrida);add('capaD1',.25*corrida);
     const vento = Math.sin(2 * f);
     ['E', 'D'].forEach(l => { add('capa' + l + '1', (.27 + .05 * vento) * v); add('capa' + l + '2', (.12 + .06 * Math.sin(2 * f - 1)) * v); add('capa' + l + '3', (.11 + .09 * Math.sin(2 * f - 2)) * v); });
     add('saia1', (.15 - .25 * (sE + sD) * .5) * v + .1 * v);
@@ -211,6 +214,14 @@ function poseHadesAlvo(R, s){
     add('raiz', 0, (-.12 * rec + .16 * ent) * d * q, .05 * d * ent * q); add('peito', (-.06 * rec + .08 * ent) * q, (.1 * rec - .06 * ent) * d * q);
     add('cabeca', (.05 * rec - .04 * ent) * q, (-.08 * rec + .05 * ent) * d * q);
     add('coxaE', (-.04 * rec - .12 * ent) * q); add('canelaE', (.12 * rec + .18 * ent) * q); add('canelaD', (.12 * rec + .1 * ent) * q);
+  }
+  if(s.estado==='golpe' && s.combo===1 && !s.giroSaida){
+    const p=HA_SUAVE(0,.2,s.k),f=HA_SUAVE(.19,.46,s.k),volta=1-HA_SUAVE(.55,.93,s.k);
+    const abaixa=p*(1-f),estica=f*volta;
+    add('coxaE',-.48*abaixa);add('canelaE',.77*abaixa);
+    add('coxaD',-.32*abaixa);add('canelaD',.55*abaixa);
+    add('coluna',.18*abaixa-.18*estica);add('capaD1',.48*estica);
+    if(s.arma!=='cetro')add('bracoD',.42*abaixa-.53*estica);
   }
   if (s.arma==='tridente' && s.estado==='livre'){
     add('arma',-.65*v,0,.17*v); add('bracoD',-.13*v);

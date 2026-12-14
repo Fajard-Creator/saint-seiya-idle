@@ -119,7 +119,7 @@ const A3D_TIROS = {
 };
 function a3dTiro(J, H, G){
   const K = H.kit, lider = H === J.h, n = G.leque || 1, alvo = a3dMaisPerto(J, (K.alcance || 10) + 2, H);
-  for (let i = 0; i < n; i++) a3dNovoTiro(J, H, {tipo:K.tiro, ang:H.rot + (i - (n - 1) / 2) * .17, mult:G.mult, forte:!!G.forte, area:G.area, cura:G.cura, alvo, crit:G.crit && Math.random() < G.crit});
+  for (let i = 0; i < n; i++) a3dNovoTiro(J, H, {etapa:H.combo, tipo:K.tiro, ang:H.rot + (i - (n - 1) / 2) * .17, mult:G.mult, forte:!!G.forte, area:G.area, cura:G.cura, alvo, crit:G.crit && Math.random() < G.crit});
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, 'disparo', {intervalo:50, vol:lider ? 1 : .55});
 }
 function a3dNovoTiro(J, H, o){
@@ -133,7 +133,7 @@ function a3dNovoTiro(J, H, o){
   else { nu = new T.Sprite(mat(P.nucleo, 1)); nu.scale.set(P.tam * .42 * esc, P.tam * .42 * esc, 1); }
   J.cena.add(nu);
   const fx = Math.sin(o.ang), fz = Math.cos(o.ang);
-  const t = {o:nu, b, P, de:H, x:H.x + fx * .6, z:H.z + fz * .6, fx, fz, vel:o.vel || P.vel, alc:o.alc || P.alc, dist:0, t:0, rastro:0, mult:o.mult, forte:!!o.forte,
+  const t = {o:nu, b, P, etapa:o.etapa, de:H, x:H.x + fx * .6, z:H.z + fz * .6, fx, fz, vel:o.vel || P.vel, alc:o.alc || P.alc, dist:0, t:0, rastro:0, mult:o.mult, forte:!!o.forte,
     area:o.area || 0, perfura:!!o.perfura, raio:o.raio || P.raio, alvo:o.alvo || null, giro:P.giro || 0, acertados:new Set(), escala:esc, cura:o.cura || 0, crit:!!o.crit};
   (J.tiros = J.tiros || []).push(t); return t;
 }
@@ -160,7 +160,7 @@ function a3dTiros(J, dt){
       if (Math.hypot(e.x - p.x, e.z - p.z) > p.raio + a3dRaioCorpo(e, .45)) continue;
       if (p.area){ fim = true; break; }
       p.acertados.add(e);
-      a3dFerir(J, e, p.mult, {de:p.de, forte:p.forte, empurra:p.forte ? 2 : .7, stun:p.forte ? .45 : .16, crit:p.crit});
+      a3dFerir(J, e, p.mult, {de:p.de, etapa:p.etapa, forte:p.forte, empurra:p.forte ? 2 : .7, stun:p.forte ? .45 : .16, crit:p.crit});
       a3dFx(J, 'vfx/hades-impacto', p.P.corImpacto, a3dV(e.x, e.y + e.b.alt * .55, e.z), p.forte ? 1.8 : 1.2, .22);
       if (!p.perfura) fim = true;
     }
@@ -169,7 +169,7 @@ function a3dTiros(J, dt){
 }
 function a3dExplodirTiro(J, p, y){
   a3dFx(J, 'vfx/neutro-explosao', p.P.corExp, a3dV(p.x, y, p.z), p.area * 1.6, .35); a3dOnda(J, p.x, p.z, p.P.brilho, p.area * 1.2, .35);
-  for (const e of a3dEmVolta(J, p.x, p.z, p.area)) a3dFerir(J, e, p.mult, {de:p.de, forte:true, empurra:1.6, stun:.4, crit:p.crit});
+  for (const e of a3dEmVolta(J, p.x, p.z, p.area)) a3dFerir(J, e, p.mult, {de:p.de, etapa:p.etapa, forte:true, empurra:1.6, stun:.4, crit:p.crit});
   if (p.cura) for (const A of a3dHerois(J)) if (Math.hypot(A.x - p.x, A.z - p.z) < p.area + 1.5) a3dCurar(J, A, p.cura);
   if (typeof som === 'function') som('explosao', {intervalo:110, vol:.6});
 }

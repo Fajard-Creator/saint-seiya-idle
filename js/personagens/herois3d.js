@@ -121,8 +121,14 @@ const POSE_ARMA = {
   cetro:{
     golpe(add, s){
       const k = s.k || 0, ida = PA_S(0, .32, k), on = 1 - PA_S(.68, 1, k);
-      paErguer(add, 'D', -1.45, .1, .8, ida * on); add('bracoE', -1.2 * ida * on, 0, .25 * on); add('antebracoE', -.2 * on);
-      add('coluna', .1 * on, -.25 * on); add('capaE1', .2 * on); add('capaD1', .2 * on);
+      const f=ida*on, alto=s.combo===2, volta=s.combo===1;
+      paErguer(add,'D',alto?-2.55:volta?-.78:-1.5,volta?-.45:.1,alto?.33:.74,f);
+      add('bracoE',(volta?-1.66:alto?-1.08:-.7)*f,0,(alto?.73:.29)*f);
+      add('antebracoE',-.34*f);add('raiz',0,(volta?.41:-.2)*f);
+      add('coluna',(alto?-.22:.15)*f,(volta?.39:-.29)*f);
+      add('coxaE',(alto?-.73:-.28)*f);add('canelaE',(alto?.85:.4)*f);
+      add('cabeca',alto?-.16*f:0,volta?-.28*f:.2*f);
+      add('capaE1',.39*f);add('capaD1',.43*f);
     },
     hab(add, s){
       const t = s.t || 0, on = PA_S(0, .25, t) * (1 - PA_S(.7, .95, t));
