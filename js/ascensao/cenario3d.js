@@ -80,7 +80,7 @@ function a3dEntorno(J, T, imgs){
   const borda = z => { if (z < 0) return 3.05; if (z > fimZ) return z < fimZ + tFim ? tpl : Math.max(0, (tpl || 11.3) * (1 - (z - fimZ - tFim) / 5));
     if (tpl && z > sC.z0 - 4.6) return tpl; const s = a3dSeg(J, z); return s.t==='via'?a3Largura(s,z)+Math.abs(a3Eixo(s,z))+.55:s.t === 'arena' ? s.meia + .3 : 3.05; };
   const segPorNome = n => J.seg.filter(s => s.t === 'arena')[n];
-  const A3a = segPorNome(2);   /* Portão do Guardião: onde fica o titã */
+  const A3a = J.arenas.find(s=>s.onda.sub)||segPorNome(2);   /* Portão do Guardião: onde fica o titã */
 
   /* ---------- atmosfera ---------- */
   cena.background = new T.Color(0x3a2638);
@@ -134,17 +134,15 @@ function a3dEntorno(J, T, imgs){
     {x:-17, z:58, y:11.6, r:7, rot:-.3, esc:1, ruina:.35},
     {x:-16, z:86, y:15.8, r:7.5, rot:.2, esc:1.1, ruina:.2},
   ];
+  const pontos=J.seg.filter(s=>s.t==='via');
+  [...tB,...tC].forEach((t,i)=>{
+    const s=pontos[i%pontos.length],lado=Math.sign(t.x);
+    t.z=s.z0+s.comp*.5;t.x=lado*(borda(t.z)+13);t.y=s.y+(lado>0?-4:7);
+  });
   const pads = [...tB, ...tC];
   /* trilhas de degraus entre o caminho e os templos: o terreno ganha um leito de rocha por baixo delas */
   const naBorda = (z, lado = 1) => [lado * (borda(z) + .4), chao(z) - .05, z];
-  const rotas = [
-    [naBorda(9.5), [11.4, .2, 8.4], [12.2, -2.9, 12.2]],
-    [[15.4, -2.9, 19.6], [17.2, -2.4, 26], [15.8, -1.6, 32.2]],
-    [naBorda(69), [9.5, 6.6, 71.5], [12.5, 4.5, 74.4]],
-    [naBorda(22, -1), [-8, 4.6, 23.2], [-11.2, 6.1, 24.4]],
-    [naBorda(56, -1), [-11, 10, 56.4], [-13.4, 11.3, 57.8]],
-    [naBorda(84, -1), [-14.2, 14.2, 82.6]],
-  ];
+  const rotas=pads.map(t=>[naBorda(t.z-7,Math.sign(t.x)),[t.x,t.y,t.z-4]]);
   rotas.forEach(r => { for (let k = 0; k < r.length - 1; k++){ const a = r[k], b = r[k + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.5);
     for (let i = 0; i <= n; i++){ const q = i / n; pads.push({x:a[0] + (b[0] - a[0]) * q, z:a[2] + (b[2] - a[2]) * q, y:a[1] + (b[1] - a[1]) * q - .1, r:2.4}); } } });
 
@@ -200,7 +198,7 @@ function a3dEntorno(J, T, imgs){
     };
   })();
   const terreno = lado => {
-    const nx = 44, nz = 128, zA = -24, zB = fimZ + 95, gi = new T.PlaneGeometry(1, 1, nx, nz), Pi = gi.attributes.position;
+    const nx = 30, nz = Math.ceil(fimZ/2.8), zA = -24, zB = fimZ + 95, gi = new T.PlaneGeometry(1, 1, nx, nz), Pi = gi.attributes.position;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++){
       const v = j * (nx + 1) + i, z = zA + (zB - zA) * j / nz, u = i / nx, d = 125 * Math.pow(u, 1.6), x = lado * (borda(z) + d);
       Pi.setXYZ(v, x, altura(lado, d, x, z), z);
@@ -226,6 +224,7 @@ function a3dEntorno(J, T, imgs){
     a3dLinear(col);
     g.setAttribute('color', new T.BufferAttribute(col, 3));
     const m = new T.Mesh(g, matRocha());
+    m.userData.faixas={zA,passo:(zB-zA)/nz,nz,linha:nx*6};
     cena.add(m); return m;   /* sem receber sombra: a do Hades só cai no caminho (economiza em cada pixel do terreno) */
   };
   J.terreno = [terreno(-1), terreno(1)];
@@ -439,9 +438,24 @@ function a3dEntorno(J, T, imgs){
     }
   }
 
-  if (pecasRocha.length){ const mr = new T.Mesh(a3dJuntar(T, pecasRocha), matRocha()); cena.add(mr); J.rochasEntorno = mr; }
-  const malha = new T.Mesh(a3dJuntar(T, pecas), new T.MeshLambertMaterial({vertexColors:true}));
-  cena.add(malha); J.pecasEntorno = malha;
+  // Pedras e ruínas distantes não devem manter o mapa inteiro na GPU por quadro.
+  J.setores=[];
+  function setores(lista,material){
+    const partes=new Map();
+    for(const item of lista){
+      const zona=Math.floor(item.m.elements[14]/64);
+      if(!partes.has(zona))partes.set(zona,[]);
+      partes.get(zona).push(item);
+    }
+    let primeiro;
+    for(const lote of partes.values()){
+      const mesh=new T.Mesh(a3dJuntar(T,lote),material);
+      cena.add(mesh);J.setores.push(mesh);primeiro ||= mesh;
+    }
+    return primeiro;
+  }
+  if(pecasRocha.length)J.rochasEntorno=setores(pecasRocha,matRocha());
+  J.pecasEntorno=setores(pecas,new T.MeshLambertMaterial({vertexColors:true}));
   [caixa, bola, rocha, coluna, tambor, elo, ...rochas].forEach(g => g.dispose());
 
   /* fogos distantes dos templos: brilho sem luz (barato) */
@@ -477,6 +491,7 @@ function a3dEntorno(J, T, imgs){
   return {
     atualizar(dt){
       t += dt; const H = J.h;
+      if(J.ceu&&J.cam)J.ceu.position.copy(J.cam.position);
       if (J.panorama && J.cam) J.panorama.position.copy(J.cam.position);   /* fundo "no infinito": vai junto com a câmera */
       J.nevoas.forEach((m, i) => { m.material.map.offset.x += dt * .004 * m.userData.vel; m.material.map.offset.y += dt * .0025 * (i + 1); });
       J.brilhoAbismo.material.opacity = .85 + Math.sin(t * .9) * .1 + Math.sin(t * 2.3) * .05;

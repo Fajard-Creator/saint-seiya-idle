@@ -321,7 +321,7 @@ function escCriar(templo, equipe, modo){
   }
   particulas();
   medir();
-  const onResize = () => medir();
+  const onResize = () => {soltarControles();medir();};
   addEventListener('resize', onResize);
 
   /* ---------- unidades ---------- */

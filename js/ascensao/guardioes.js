@@ -3,7 +3,7 @@ const A3_SENTINELAS={
   quimera:{nome:'Quimera do Templo',lugar:'Santuário da Quimera',dica:'Saia do cone e role para fora da chuva de brasas.',cor:0xff9c66},
   ciclope:{nome:'Ciclope das Ruínas',lugar:'Pedreira dos Gigantes',dica:'Espere a pedra subir e saia da marca. Ataque após a queda.',alt:6.35,alc:8.4,vel:2.1,prep:1.18,ia:'pedra',cor:0xffb552},
   gorgona:{nome:'Medusa',lugar:'Jardim de Pedra',dica:'Flanqueie o olhar verde. Na curta distância, desvie da cauda.',alt:4.85,alc:7,distancia:4,vel:2.5,ia:'olhar',cor:0x5bffbd},
-  automato:{nome:'Colosso de Bronze',lugar:'Forja do Eclipse',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
+  automato:{nome:'Talos, o Gigante de Bronze',lugar:'Bastião de Creta',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
   hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e fuja da chuva.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
 };
 // Cada bloco traz as cinco espécies, em ordem própria. A última é colossal.
@@ -57,7 +57,7 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
    As escamas espalhadas nas costas compartilham a pele e o movimento do anel. */
 function a3CriarHidra(J,e){
   const T=THREE,grupo=new T.Group(),ossos=[],pos=[],cor=[],ind=[],ids=[],pesos=[],cabecas=[];
-  const verde=0x031620, claro=0x0a524c,placa=0x04070e,ouro=0x824020,osso=0xffe7bd;
+  const verde=0x162529, claro=0x31433a,placa=0x0c1118,ouro=0x433931,osso=0xd0b47f;
   const v=new T.Vector3(),c=new T.Color(),quat=new T.Quaternion(),y=new T.Vector3(0,1,0);
   const bola=new T.SphereGeometry(1,12,8), ovo=new T.SphereGeometry(1,8,5), ponta=new T.ConeGeometry(1,1,7);
   function junta(pai,x,a,z){
@@ -81,7 +81,7 @@ function a3CriarHidra(J,e){
     peca(b,ponta,tinta,x+dx*.5,a+dy*.5,z+dz*.5,r,h,r,quat);
   }
   const raiz=junta(null,0,0,0);
-  peca(raiz,bola,verde,0,.84,-.44,1.84,.9,1.44);
+  peca(raiz,bola,verde,0,.84,-.44,1.93,.89,1.51);
   for(let j=0;j<26;j++){
     const a=j*.29, r=2.04-j*.021;
     peca(raiz,ovo,j%2?verde:placa,Math.sin(a)*r,.34+j*.019,Math.cos(a)*r*.65-.54,.62,.42,.53);
@@ -98,6 +98,12 @@ function a3CriarHidra(J,e){
       espinho(raiz,placa,1.3*lado,.61+j*.15,.13,lado*(1.04-j*.15),.48+j*.13,-.2,.28);
     }
   }
+  for(let i=-6;i<=6;i++){
+    const u=i/6,a=u*1.34;
+    const x=Math.sin(a)*1.42,z=Math.cos(a)*1.12-.31;
+    peca(raiz,ovo,verde,x,1.13-.31*u*u,z,.39,.53,.37);
+    espinho(raiz,placa,x,1.22-.35*u*u,z,.36*u,.58+.18*Math.cos(i*2),.46,.24);
+  }
   for(let j=0;j<7;j++){
     const y0=.32+.18*j;
     for(let k=-7;k<=7;k++){
@@ -106,24 +112,24 @@ function a3CriarHidra(J,e){
     }
   }
   for(let i=-3;i<=3;i++){
-    const f=i/3, l=i===0?1.2:1-Math.abs(f)*.15, x=f*1.34, z=-.51+f*f*.94;
-    const cadeia=[],altura=4.3-Math.abs(f)*1.33+(Math.abs(i)===2?.31:0);
+    const f=i/3, l=i===0?1.24:1.04-Math.abs(f)*.14, x=f*1.34, z=-.51+f*f*.94;
+    const cadeia=[],altura=4.35-Math.abs(f)*1.62+(Math.abs(i)===2?.43:0)+.17*Math.sin(i*5.4);
     for(let j=0;j<=6;j++)cadeia.push(junta(j?cadeia[j-1]:raiz,j?0:x,j?altura/6:1,j?0:z));
     const cab=cadeia[6],Y=1+altura,queixo=junta(cab,0,-.075,.12);
     cabecas.push({i,cadeia,queixo});
     const ini=pos.length/3;
     for(let j=0;j<=24;j++){
-      const t=j/24,r=(.39-.18*t+.07*t**8)*l*(j%2?.94:1),b=Math.min(5,j>>2);
+      const t=j/24,r=(.5-.29*t+.108*t**8)*l*(j%2?.94:1),b=Math.min(5,j>>2);
       for(let k=0;k<16;k++){
         const a=k*Math.PI/8,s=Math.cos(a),u=ini+j*16+k,w=ini+j*16+(k+1)%16;
-        vert(cadeia[b],x+r*Math.sin(a),1+t*altura-.09*Math.max(0,s)**8,z+r*s,s>.69?(j%2?0x170c09:ouro):(k+j)%3?verde:claro,(j%2?.44:1)*(s>.99?.58:1),cadeia[b+1],j/4-b);
+        vert(cadeia[b],x+r*Math.sin(a),1+t*altura-.09*Math.max(0,s)**8,z+r*s,s>.69?(j%2?0x423b30:0x645344):(k+j)%3?verde:claro,(j%2?.78:1)*(s>.99?.86:1),cadeia[b+1],j/4-b);
         if(j)ind.push(u-16,w-16,u,u,w-16,w);
       }
     }
     // Os espinhos ficam depois da superfície contínua para não quebrar a indexação dos anéis.
     for(let j=0;j<=24;j+=2){
-      const t=j/24,r=(.39-.18*t+.07*t**8)*l;
-      espinho(cadeia[Math.round(j/4)],claro,x,1+t*altura,z-r*.89,0,.22,-.26,.114*l);
+      const t=j/24,r=(.5-.29*t+.108*t**8)*l;
+      espinho(cadeia[Math.round(j/4)],placa,x,1+t*altura,z-r*.89,0,.22,-.26,.114*l);
       for(const d of [-1,1])espinho(cadeia[Math.round(j/4)],j%4?placa:ouro,x+r*d*.88,1+t*altura,z,.17*d,.19,-.13,.094*l);
     }
     function parte(b,t,dx,dy,dz,w,h,d,g=ovo){peca(b,g,t,x+dx*l,Y+dy*l,z+dz*l,w*l,h*l,d*l);}
@@ -140,27 +146,57 @@ function a3CriarHidra(J,e){
         }
       }
     }
-    perfil(cab,[[-.46,.06,.19,.04,placa],[-.14,.48,.17,.42,placa],[.25,.45,.15,.31,verde],[.47,.35,.075,.185,placa],[.79,.249,.035,.133,verde],[.94,.16,.047,.117,placa],[1,.025,-.045,.076,placa]]);
-    perfil(queixo,[[-.17,.15,-.11,.06,placa],[.14,.396,-.164,.15,verde],[.55,.259,-.203,.099,placa],[.88,.21,-.17,.079,ouro],[.94,.04,-.143,.042,placa]]);
-    parte(queixo,0x8c0923,0,-.101,.42,.275,.047,.44);
-    parte(cab,0x4e0213,0,-.074,.37,.272,.045,.43);
+    // Crânio alongado, focinho achatado e mandíbula articulada.
+    perfil(cab,[[-.59,.05,.26,.03,placa],[-.36,.41,.21,.38,verde],[-.03,.51,.19,.39,placa],[.29,.455,.15,.26,verde],[.51,.37,.096,.158,claro],[.78,.29,.063,.145,verde],[1.01,.26,.077,.137,placa],[1.13,.18,.047,.105,verde],[1.17,.024,.023,.056,placa]]);
+    perfil(queixo,[[-.27,.15,-.13,.08,placa],[.14,.387,-.187,.127,verde],[.55,.289,-.198,.091,placa],[.91,.246,-.176,.086,verde],[1.11,.164,-.148,.062,placa],[1.14,.03,-.113,.024,placa]]);
+    parte(queixo,0x350913,0,-.106,.55,.266,.049,.522);
+    parte(cab,0x240c12,0,-.059,.51,.294,.041,.53);
     for(const d of [-1,1]){
-      parte(cab,0xff3702,.27*d,.169,.499,.129,.065,.092);
-      parte(cab,0xffb532,.272*d,.172,.578,.071,.034,.021);
-      parte(cab,0x010101,.275*d,.17,.596,.013,.041,.011);
-      espinho(cab,claro,x+.17*d*l,Y+.18*l,z+.59*l,.41*d*l,.271*l,-.274*l,.129*l);
-      espinho(cab,ouro,x+.16*d*l,Y+.245*l,z+.619*l,.29*d*l,.21*l,-.18*l,.047*l);
-      espinho(cab,verde,x+.32*d*l,Y+.023*l,z+.31*l,.31*d*l,-.26*l,-.39*l,.162*l);
-      for(let k=0;k<3;k++)espinho(cab,k===0?ouro:placa,x+d*.28*l,Y+(.34-.183*k)*l,z-.067*l,d*(.28+k*.09)*l,(.69-.32*k)*l,-.67*l,.164*l);
-      for(let k=0;k<5;k++)espinho(cab,osso,x+d*(.299-k*.022)*l,Y-.053*l,z+(.324+k*.128)*l,-.044*d*l,-(k===4?.433:.156)*l,-.04*l,(k===4?.074:.043)*l);
-      espinho(queixo,osso,x+d*.19*l,Y-.177*l,z+.821*l,.036*d*l,.205*l,.037*l,.054*l);
+      // Olhos fundos e narinas, com uma crista inclinada sobre a órbita.
+      parte(cab,0x030407,.337*d,.154,.419,.108,.063,.108);
+      parte(cab,0xff6c13,.34*d,.151,.483,.071,.031,.061);
+      parte(cab,0xffca47,.34*d,.15,.537,.047,.017,.009);
+      parte(cab,0x030407,.34*d,.15,.545,.009,.024,.006);
+      parte(cab,0x020305,.17*d,.165,1.023,.037,.024,.078);
+      espinho(cab,claro,x+.231*d*l,Y+.213*l,z+.544*l,.34*d*l,.144*l,-.415*l,.118*l);
+      espinho(cab,placa,x+.343*d*l,Y-.018*l,z+.36*l,.225*d*l,-.176*l,-.503*l,.149*l);
+      for(let k=0;k<4;k++){
+        const a=.29-.155*k;
+        espinho(cab,k?verde:ouro,x+d*.305*l,Y+a*l,z-.115*l,d*(.29+k*.051)*l,(.52-.248*k)*l,(-.91+.124*k)*l,.134*l);
+      }
+      // Dentes com comprimentos desiguais e presas principais recurvadas.
+      for(let k=0;k<9;k++){
+        const u=k/8,larg=(.326-.137*u)*l;
+        const dx=x+d*larg,dz=z+(.291+.766*u)*l;
+        espinho(cab,osso,dx,Y-.025*l,dz,-.026*d*l,-(.107+.059*Math.sin(k*7.7)**2)*l,-.055*l,.034*l);
+        if(k%2)espinho(queixo,osso,dx,Y-.154*l,dz+.037*l,-.028*d*l,.131*l,-.022*l,.036*l);
+        if(k===6){
+          espinho(cab,osso,dx,Y-.01*l,dz,-.018*d*l,-.274*l,.024*l,.069*l);
+          espinho(cab,osso,dx-.013*d*l,Y-.204*l,dz+.016*l,-.024*d*l,-.13*l,-.061*l,.029*l);
+        }
+      }
     }
-    for(let k=0;k<4;k++)espinho(cab,k===0?ouro:claro,x,Y+(.467-.077*k)*l,z+.167*k*l,0,(.48-.086*k)*l,-.314*l,(.17-.024*k)*l);
+    for(let k=0;k<5;k++)espinho(cab,verde,x,Y+(.451-.056*k)*l,z+(.12*k-.18)*l,0,(.33-.052*k)*l,-.45*l,(.134-.017*k)*l);
   }
   const g=new T.BufferGeometry();
   for(const [key,arr,size] of [['position',pos,3],['color',cor,3],['skinWeight',pesos,4]])g.setAttribute(key,new T.Float32BufferAttribute(arr,size));
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));g.setIndex(ind);g.computeVertexNormals();
-  const mat=new T.MeshPhongMaterial({skinning:true,vertexColors:true,specular:0x132226,shininess:37,side:T.DoubleSide});
+  const mat=new T.MeshPhongMaterial({skinning:true,vertexColors:true,specular:0x070908,shininess:19,side:T.DoubleSide});
+  // Escamas em espaço de repouso acompanham cada osso sem deslizar.
+  mat.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 vPele;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPele=position;');
+    sh.fragmentShader='varying vec3 vPele;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 p=vec2(vPele.x+vPele.z*.67,vPele.y+vPele.z*.27)*vec2(5.,9.);
+      p.x+=.5*mod(floor(p.y),2.);
+      vec2 f=fract(p)-.5;
+      float k=length(vec2(f.x,f.y+.42*f.x*f.x));
+      float crista=smoothstep(.27,.44,k)*(1.-smoothstep(.44,.54,k));
+      float tom=fract(sin(dot(floor(p),vec2(12.41,43.57)))*2523.);
+      float detalhe=1.-smoothstep(.15,.86,1./gl_FragCoord.w*.023);
+      diffuseColor.rgb*=.66*mix(1.,(.78+tom*.28+crista*.28-.35*smoothstep(.44,.52,k)),detalhe);
+    `);
+  };
   const m=new T.SkinnedMesh(g,mat);m.add(raiz);m.bind(new T.Skeleton(ossos));m.frustumCulled=false;m.castShadow=true;
   grupo.add(m);grupo.rotation.order='YXZ';J.cena.add(grupo);e.sp.visible=false;
   return {grp:grupo,m1:m,cabecas,alt:6.25,giro:null,acao:new T.Vector3(),preparo:0,bote:0};
@@ -169,16 +205,16 @@ function a3HidraPose(J,e,M,dt,prepara,bote,recuo){
   const t=J.tempo,ganho=1-Math.exp(-dt*16);
   M.preparo+=(prepara-M.preparo)*ganho;M.bote+=(bote-M.bote)*ganho;
   for(const h of M.cabecas){
-    const f=h.i/3, fase=t*1.65+h.i*1.37, carga=(e.golpe?.tipo==='chuva'||f===0||Math.sign(f)===e.coroa)?1:.22;
+    const f=h.i/3, fase=t*(1.02+.07*Math.abs(h.i))+h.i*1.37, carga=(e.golpe?.tipo==='chuva'||f===0||Math.sign(f)===e.coroa)?1:.22;
     const a=M.preparo*carga,b=M.bote*carga, queda=e.vivo?0:Math.min(1,e.t*.86);
     for(let j=0;j<=6;j++){
       const onda=Math.sin(fase-j*.58);
-      h.cadeia[j].rotation.set(j===6?.041+.164*onda+.24*a-.34*b:
-        .048+.085*onda+.138*b-.094*a-.042*recuo+.19*queda+(j<3?-.112:.135),
-        j===6?-f*.49+Math.sin(fase)*.14:0,
-        j===6?f*.27:-f*(j<3?.344:-.19)+.104*Math.cos(fase-j*.82));
+      h.cadeia[j].rotation.set(j===6?.16+.089*onda+.24*a-.34*b:
+        .038+.057*onda+.16*b-.094*a-.042*recuo+.19*queda+(j<2?-.27:j<4?.235:.074),
+        j===6?-f*.48+Math.sin(fase)*.111:0,
+        j===6?f*.19:-f*(j<2?.51:j<4?-.39:.093)+.075*Math.cos(fase-j*.82));
     }
-    h.queixo.rotation.x=.34+.185*Math.sin(fase*1.4)+a*.48+b*.36+(e.ruge>0?.46:0);
+    h.queixo.rotation.x=.132+.069*Math.sin(fase*1.4)+a*.7+b*.17+(e.ruge>0?.46:0);
   }
 }
 
@@ -186,6 +222,7 @@ function a3HidraPose(J,e,M,dt,prepara,bote,recuo){
    acelera o especial. No centro, dá para passar sem recolher nenhuma. */
 function a3Caminho(J,T){
   J.marcos=[];
+  J.cena.fog.color.lerp(new T.Color(J.nevoa),.68);
   const guardiao=a3Guardiao(J.nivel);
   if(J.nivel>1){
     J.cena.fog.color.lerp(new T.Color(guardiao.cor),.22);
@@ -195,7 +232,7 @@ function a3Caminho(J,T){
   const lados=[{x:1.5,cor:0x4bffc0},{x:-1.5,cor:0xffb63d}];
   for(const lado of lados){
     const material=new T.MeshBasicMaterial({color:lado.cor});
-    for(const i of [1,3]){
+    for(const i of [1,3,5,7]){
       const s=J.arenas[i],z=s.z0-3.25,y=a3dChao(J,z)+1.07;
       const grupo=new T.Group(),gema=new T.Mesh(modelos[0],material),aro=new T.Mesh(modelos[1],material);
       gema.scale.set(.63,1.28,.7);grupo.add(gema,aro);grupo.position.set(lado.x,y,z);
@@ -205,7 +242,11 @@ function a3Caminho(J,T){
 }
 function a3CaminhoPasso(J){
   if(!J.marcos)return;
-  for(const s of J.seg)if(s.lote)s.lote.visible=s.z1>J.h.z-19 && s.z0<J.h.z+65;
+  for(const s of J.seg)if(s.lote){
+    const ver=s.z1>J.h.z-21 && s.z0<J.h.z+95;
+    s.lote.visible=s.piso.visible=ver;
+    if(s.outra)s.outra.lote.visible=s.outra.piso.visible=ver;
+  }
   const h=J.h;
   for(const m of J.marcos){
     const dz=m.z-h.z;
@@ -232,15 +273,6 @@ function a3CaminhoPasso(J){
 
 // Cada via une dois patamares no mesmo nível. A curva começa e termina
 // com tangente paralela à escada para não empurrar o grupo contra o portão.
-function a3Rota(n,i){
-  const p=(n*7+i*5+Math.floor(n/4))%11;
-  if(i===2 && p<3)return null;
-  const forma=(n+i+Math.floor(n/3))%4;
-  return {final:i===3, muralha:i===0||i===2&&p>5, praca:i===3||forma===0,
-    comp:14+2*(p%5)+(i===3?12:0),meia:forma===0?4:2.85,
-    curva:[0,3.35,-3.35,2.15][forma],dupla:forma===3,
-    nomeVia:['Alameda dos Reis','Ponte do Poente','Varanda do Abismo','Passagem das Serpentes'][forma]};
-}
 function a3Eixo(s,z){
   if(!s.curva)return 0;
   const u=Math.PI*Math.max(0,Math.min(1,(z-s.z0)/s.comp));
@@ -253,7 +285,7 @@ function a3Largura(s,z){
   return s.meia+4.15*Math.pow(Math.sin(t*Math.PI),2);
 }
 function a3ConstruirVia(J,s,T){
-  const geo=new T.PlaneGeometry(s.meia*2,s.comp,8,64);
+  const geo=new T.PlaneGeometry(s.meia*2,s.comp,4,s.comp);
   geo.rotateX(-Math.PI/2);
   const a=geo.attributes.position;
   for(let i=0;i<a.count;i++){
@@ -263,20 +295,37 @@ function a3ConstruirVia(J,s,T){
   }
   geo.computeBoundingSphere();
   const piso=new T.Mesh(geo,J.marm([3,s.comp/4]));
-  piso.position.set(0,s.y,s.z0+s.comp/2);piso.receiveShadow=true;J.cena.add(piso);
+  piso.position.set(0,s.y,s.z0+s.comp/2);s.piso=piso;piso.receiveShadow=true;J.cena.add(piso);
   // Todos os blocos, frisos, obeliscos e parapeitos compartilham um lote.
   const blocos=[],m=new T.Matrix4(),rot=new T.Quaternion(),up=new T.Vector3(0,1,0);
   function bloco(x,y,z,w,h,d,ang,cor){
     blocos.push([m.compose(new T.Vector3(x,s.y+y,z),rot.setFromAxisAngle(up,ang),new T.Vector3(w,h,d)).clone(),cor]);
   }
-  const rocha=0x877b72,bronze=0xc89f5c,pedra=0xc2b899;
+  const rocha=0x877b72,bronze=s.bif?((s.curva>0)!==s.inverte?0x58dfbc:0xffbc49):J.metal,pedra=0xc2b899;
   for(let i=0;i<s.comp;i++){
     const z=s.z0+i+.5,x=a3Eixo(s,z),meia=a3Largura(s,z);
-    bloco(x,-.44,z,meia*2,.84,1.08,0,rocha);
+    if(s.bif&&s.curva<0&&Math.abs(x)<.05)continue;
+    bloco(x,-.45,z,meia*2,.84,1.08,0,rocha);
+    if(s.arcos&&i%16===8){
+      const altura=8+(i%3);
+      bloco(x,altura,z,2*meia+3.2,1.18,1.5,0,pedra);
+      bloco(x,altura+.64,z,2*meia+3.6,.2,1.8,0,bronze);
+      for(const d of [-1,1]){
+        bloco(x+d*(meia+.7),altura/2,z,1.35,altura,1.42,0,rocha);
+        for(let j=0;j<6;j++){
+          const a=(j+.5)*Math.PI/12;
+          const raio=meia+.34;
+          const mt=new T.Matrix4().makeRotationZ(-d*a).scale(new T.Vector3(1.46,raio*.27,1.3));
+          mt.setPosition(x+d*raio*Math.cos(a),s.y+altura-raio+raio*Math.sin(a),z);
+          blocos.push([mt,j===5?bronze:pedra]);
+        }
+      }
+    }
     for(const lado of [-1,1]){
       const X=x+lado*(meia-.1);
       const dx=a3Eixo(s,z+.5)-a3Eixo(s,z-.5)+lado*(a3Largura(s,z+.5)-a3Largura(s,z-.5));
       const ang=Math.atan(dx),l=Math.hypot(dx,1);
+      if(s.bif&&lado*x<0&&Math.abs(x)<meia+.3)continue;
       // Muro escalonado de um lado da garganta. As brechas revelam a paisagem.
       if(s.muralha && i<s.comp-3 && (lado===(J.nivel%2?1:-1)||i<5)){
         const altura=3+((i>>2)+J.nivel)%3;
@@ -312,6 +361,11 @@ function a3ConstruirVia(J,s,T){
   const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({map:piso.material.map}),blocos.length);
   blocos.forEach(([m,c],i)=>{lote.setMatrixAt(i,m);lote.setColorAt(i,new T.Color(c).convertSRGBToLinear());});
   lote.frustumCulled=false;J.cena.add(lote);s.lote=lote;
+  if(s.bif&&s.curva>0){
+    const outra={...s,curva:-s.curva};s.outra=outra;
+    a3ConstruirVia(J,outra,T);
+    outra.piso.position.y-=.004;
+  }
 }
 
 // Traçado em planta da subida ativa. Desenha uma vez, move apenas o marcador.
@@ -320,17 +374,18 @@ function a3MapaVia(J){
   if(!J.guia){
     const pontos=[];
     for(const s of J.seg){
-      for(let z=s.z0;z<s.z1;z+=1)pontos.push((26-4*a3Eixo(s,z)).toFixed(1)+','+y(z));
+      for(let z=s.z0;z<s.z1;z+=1)pontos.push((26-.89*a3Eixo(s,z)).toFixed(1)+','+y(z));
     }
     const guia=document.createElement('div');guia.className='a3-guia';
     guia.setAttribute('aria-hidden','true');
     guia.innerHTML=`<svg viewBox="0 0 52 160"><polyline points="${pontos.join(' ')}" stroke="#dbae6f" fill="none" stroke-width="2.5"/>
-      ${J.arenas.map(s=>`<circle cx="26" cy="${y((s.z0+s.z1)/2)}" r="${s.onda.chefe?6:4}" fill="${s.onda.chefe?'#b33638':'#251723'}" stroke="#efcb88"/>`).join('')}
+      ${J.seg.filter(s=>s.bif).map(s=>`<polyline stroke="#68dbbf" fill="none" stroke-width="2.2" points="${Array.from({length:25},(_,i)=>{const z=s.z0+s.comp*i/24;return (26+.89*a3Eixo(s,z)).toFixed(1)+','+y(z)}).join(' ')}"/>`).join('')}
+      ${J.arenas.map(s=>`<circle cx="26" cy="${y((s.z0+s.z1)/2)}" r="${s.onda.chefe?5:2.9}" fill="${s.onda.chefe?'#b33638':'#251723'}" stroke="#efcb88"/>`).join('')}
       <path fill="#64fff1" stroke="#0a3739" d="M0 -6L5 5L0 3L-5 5Z"/></svg>`;
     J.ov.appendChild(guia);J.guia={el:guia,p:guia.querySelector('path'),ultimo:-1};
   }
   const g=J.guia;
   if(g.ultimo===Math.floor(J.tempo*15))return;
   g.ultimo=Math.floor(J.tempo*15);g.el.hidden=!!(J.arenaFechada||J.acabou||J.travessia);
-  if(!g.el.hidden)g.p.setAttribute('transform',`translate(${Math.max(5,Math.min(47,26-J.h.x*4))} ${y(J.h.z)})`);
+  if(!g.el.hidden)g.p.setAttribute('transform',`translate(${Math.max(5,Math.min(47,26-J.h.x*.89))} ${y(J.h.z)})`);
 }

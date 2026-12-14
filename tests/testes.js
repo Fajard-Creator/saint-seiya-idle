@@ -1437,6 +1437,18 @@
       }
     }finally{closeModal();A3=null;fresh();}
   });
+  test('Jornada · variedade entre templos, distâncias e bifurcações',()=>{
+    const rotas=new Set();
+    for(let n=1;n<=60;n++){
+      const j=a3Jornada(n),vias=j.seg.filter(s=>s.t==='via');
+      eq(j.arenas.length,9);eq(j.encontros,15);eq(vias.filter(s=>s.bif).length,2);
+      eq(a3Restam(j,0),j.metros);eq(a3Restam(j,j.fimZ),0);
+      ok(j.metros>700);eq(j.metros,a3Jornada(n).metros);
+      rotas.add(vias.map(s=>[s.nomeVia,s.curva,s.comp].join('/')).join('|'));
+      eq(a3Guardiao(n).colossal,n%5===0);
+    }
+    eq(rotas.size,60);ok(a3Guardiao(5).nome.startsWith('Talos'));
+  });
   test('Marés · Poseidon percorre curvas, volta ao centro e enfrenta o quinto colosso',async()=>{
     fresh();S.settings.a3Auto=true;a3dEstado().max=24;
     try{
@@ -1445,6 +1457,12 @@
       const h=J.h;
       await atlasFisionomia.decode();
       for(const a of [h,...J.aliados]){
+        const arm=a.malha.getObjectByName('armadura-'+a.k);
+        ok(arm && arm.skeleton===a.malha.skeleton);
+        for(const lado of ['E','D'])for(const parte of ['coxa','canela','pe']){
+          const b=arm.skeleton.bones.findIndex(o=>o.name===parte+lado);
+          ok(b>=0&&arm.geometry.attributes.skinIndex.array.includes(b));
+        }
         const cranio=a.malha.userData.rig.por.cabeca;
         const face=cranio.getObjectByName('face-'+a.k);
         ok(face&&face.visible&&face.parent===cranio,a.k+' tem rosto articulado');
@@ -1453,6 +1471,13 @@
       }
       eq(h.k,'poseidon');ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);
       const vias=J.seg.filter(s=>s.t==='via');
+      J.auto=false;
+      for(const s of vias.filter(s=>s.bif))for(const lado of [-1,1]){
+        const tmp={...s,orientou:true};
+        a3EscolherPonte(J,tmp,{x:lado,z:s.z0+.14*s.comp});
+        eq(tmp.lado,lado);eq(tmp.cura,(lado>0)!==s.inverte);
+      }
+      J.auto=true;
       const praca=vias[vias.length-1];
       ok(praca.final&&praca.praca);
       eq(a3Largura(praca,praca.z0),praca.meia);

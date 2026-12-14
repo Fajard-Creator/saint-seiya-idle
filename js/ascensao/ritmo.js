@@ -129,6 +129,7 @@ function a3Orcamento(J,dt){
     if(!m.atrasos)m.ritmo=1;
   }
   const sombra=J.r.shadowMap;
-  sombra.autoUpdate=m.ritmo===1;
-  if(!sombra.autoUpdate && ++m.quadro%m.ritmo===0)sombra.needsUpdate=true;
+  const intervalo=J.movel?Math.max(2,m.ritmo):m.ritmo;
+  sombra.autoUpdate=intervalo===1;
+  if(!sombra.autoUpdate && ++m.quadro%intervalo===0)sombra.needsUpdate=true;
 }

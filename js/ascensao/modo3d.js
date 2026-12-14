@@ -48,13 +48,16 @@ function a3dEstado(){
   e.max = Number.isSafeInteger(e.max) ? Math.max(0, e.max) : 0;
   if (!mapa(e.estrelas)) e.estrelas = {};
   if (!mapa(e.tempos)) e.tempos = {};
+  if(!e.jornadaLonga){
+    e.temposCurtos=e.tempos;e.tempos={};e.jornadaLonga=true;
+  }
   if (!Object.hasOwn(A3D_DONS, e.dom)) e.dom = 'atena';
   return e;
 }
 function a3dMetas(J){
   const grupo = [J.h, ...(J.aliados || [])];
   const vida = grupo.reduce((a,h) => a + Math.max(0,h.hp), 0) / grupo.reduce((a,h) => a + h.max, 0);
-  return {vida, saude:vida > .5, tempo:J.tempo < A3D_META};
+  return {vida, saude:vida > .5, tempo:J.tempo < (J.meta||A3D_META)};
 }
 function a3dEscolherDom(k){
   if (!Object.hasOwn(A3D_DONS, k)) return;
@@ -66,7 +69,7 @@ function a3dPatrulhas(n, arenas){
   const grupos = [['satiro','lobo','esqueleto'], ['harpia','automato','hoplita'], ['hoplita','sacerdote','esqueleto'], ['harpia','gorgona','automato','satiro']];
   if (n < 2) return;
   arenas.forEach((s,i) => {
-    const grupo = grupos[i], mobs = s.onda.mobs;
+    const grupo = grupos[i%grupos.length], mobs = s.onda.mobs;
     mobs[mobs.length - 1] = grupo[(n - 2 + i) % grupo.length];
   });
 }
@@ -93,15 +96,16 @@ const a3dNome = H => H.k === 'hades' ? 'Hades' : (C(H.k) || {}).n || H.k;
 function abrirAscensao3D(){
   const E = a3dEstado(), H = a3dStatsHades(), prox = E.max + 1;
   const n = Math.min(prox, A3 && A3.nivelSel || prox);
-  const guardiao=a3Guardiao(n),base=Math.floor((n-1)/12)*12;
+  const rota=a3Jornada(n),guardiao=a3Guardiao(n),base=Math.floor((n-1)/12)*12;
   const ir=(k,label)=>`<button class="btn" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${label}</button>`;
   modal(`<div class="a3-menu"><section class="a3-rota">
     <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
+    <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} combates</div>
     <div class="a3-pag">${base?ir(base,'‹') : ''}<b>Templos ${base+1}–${base+12}</b>${base+12<prox?ir(base+13,'›'):''}${n!==prox?ir(prox,'Atual · '+prox):''}</div>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => base + i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} data-colossal="${k%5===0}" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
-    <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(A3D_META)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*Math.min(n,12)) + ' 💎' : 'Templo concluído'}</span></div>
+    <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(rota.meta)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*Math.min(n,12)) + ' 💎' : 'Templo concluído'}</span></div>
     </section><section class="a3-preparo">
     <h4>Bênção do grupo</h4>
     <div class="a3-dons">${Object.entries(A3D_DONS).map(([k,d]) => `<button data-dom="${k}" aria-pressed="${E.dom === k}" onclick="a3dEscolherDom('${k}')"><b>${d.nome}</b><small>${d.efeito}</small></button>`).join('')}</div>
@@ -176,23 +180,8 @@ function a3dMontar(J, imgs){
     c.position.y = 18; cena.add(c); J.ceu = c; }
   /* mar de nuvens embaixo */
   if (typeof a3dEntorno !== 'function'){ const nv = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshBasicMaterial({color:0x8a7a9a, transparent:true, opacity:.55, fog:true})); nv.rotation.x = -Math.PI / 2; nv.position.y = -6; cena.add(nv); }
-  /* caminho: escada → arena → ... → templo */
-  const seg = J.seg = []; let z = 0, y = 0;
-  const escada = (n, alto = .28, fundo = .62) => { seg.push({t:'escada', z0:z, z1:z + n * fundo, y0:y, y1:y + n * alto, meia:2.7, n, alto, fundo}); z += n * fundo; y += n * alto; };
-  const arena = (tam, onda, nome) => { seg.push({t:'arena', z0:z, z1:z + tam, y, meia:tam / 2, onda, nome}); z += tam; };
-  const rota=(i)=>{
-    const plano=a3Rota(J.nivel,i);
-    if(!plano)return;
-    seg.push({...plano,t:'via',z0:z,z1:z+plano.comp,y,y0:y,y1:y});z+=plano.comp;
-  };
-  escada(10 + (J.nivel-1)%3*2); arena(14, {mobs:['esqueleto', 'lobo', 'satiro', 'harpia']}, 'Patamar das Sombras');
-  rota(0);escada(12 + (J.nivel-1)%4*3); arena(14, {mobs:['hoplita', 'esqueleto', 'lobo', 'automato', 'sacerdote', 'harpia']}, 'Patamar de Bronze');
-  escada(10);rota(1); arena(16, {sub:true, mobs:['esqueleto', 'hoplita']}, 'Portão do Guardião');
-  rota(2);escada(10 + (J.nivel-1)%3*4); arena(15, {mobs:['ciclope', 'gorgona', 'sacerdote', 'esqueleto', 'harpia']}, 'Patamar dos Olhares');
-  rota(3);escada(14); arena(22, {chefe:true}, a3Guardiao(J.nivel).lugar);
-  J.arenas = seg.filter(s => s.t === 'arena');
-  a3dPatrulhas(J.nivel, J.arenas.filter(s => s.onda.mobs));
-  J.fimZ = z;
+  Object.assign(J,a3Jornada(J.nivel));
+  const seg=J.seg;
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
   /* v0.13.2: Phong (fosco) em vez de Standard: o mármore tem rugosidade 0,88 e quase não muda, e o chão cobre meia tela —
      no teste o quadro ficou bem mais leve */
@@ -270,7 +259,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
      da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
   const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
   J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:movel && (!S.settings.fps || S.settings.fps==='auto') ? 60 : 120, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
-  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; J.W = w; J.H = hh; const orcamento=movel?Math.sqrt(1050000/Math.max(1,w*hh)):prBase;
+  J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; if(!w||!hh)return; if(J.onBlur && (hh>w*1.05)!==J.retrato)J.onBlur(); J.W = w; J.H = hh; const orcamento=movel?Math.sqrt(1050000/Math.max(1,w*hh)):prBase;
     const dpr=Math.min(orcamento,J.leve?1:prBase,J.dyn?J.dyn.pr:prBase)*(J.q||1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
@@ -317,7 +306,7 @@ function a3dPausar(J){
   painel.innerHTML = `<div class="a3-res-box" role="dialog" aria-label="Pausa">
     <small class="kicker">Templo ${J.nivel} · ${a3dTempo(J.tempo)}</small><h2>Subida pausada</h2>
     <p>${J.dom.nome} · ${J.dom.efeito}</p>
-    <p>Vida do grupo · ${Math.floor(m.vida * 100)}%<br>Metas · mais de 50% de vida e menos de ${a3dTempo(A3D_META)}</p>
+    <p>Vida do grupo · ${Math.floor(m.vida * 100)}%<br>Metas · mais de 50% de vida e menos de ${a3dTempo(J.meta||A3D_META)}</p>
     <p class="note">Segure Atacar para combinar golpes. Esquive após o impacto ou ataque durante a esquiva para contra-atacar.</p>
     <p class="note">${J.movel?'Toque no retrato de um aliado para liderar com ele.':'WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático'}</p>
     ${a3ResumoQuadros(J)}
@@ -568,7 +557,16 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
   /* v0.21: tanque com o Tremor ativo leva metade (provisório) */
   const v = Math.max(1, Math.round(fonte.atk * mult * (J.dom && J.dom.defesa || 1) * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
   H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1; H.dano = o.forte ? 1 : .7; if (lider) a3dCadeiaFim(J);
-  a3dNum(J, new THREE.Vector3(H.x, H.y + 2, H.z), fmt(v), lider ? 'heroi' : 'heroi aliado'); if (lider) a3dTremor(J, o.forte ? .5 : .18);
+  a3dNum(J, new THREE.Vector3(H.x, H.y + 2, H.z), fmt(v), lider ? 'heroi' : 'heroi aliado'); if(lider && !J.sutil){
+    const gigante=fonte.b?.colossal;
+    a3dTremor(J,gigante?.72:o.forte?.48:.2);
+    const dx=H.x-fonte.x,dz=H.z-fonte.z,d=Math.hypot(dx,dz);
+    if(J.chute && d>0){
+      const impulso=gigante?.41:o.forte?.24:.115;
+      J.chute.set(dx/d*impulso,-impulso*.56,dz/d*impulso);
+    }
+    if(gigante||o.forte)J.parado=Math.max(J.parado||0,gigante?.068:.032);
+  }
   if (typeof som === 'function') som('dano', {intervalo:80});
   if (o.forte){ const dx = H.x - fonte.x, dz = H.z - fonte.z, d = Math.hypot(dx, dz) || 1; H.vx += dx / d * 9; H.vz += dz / d * 9; }
   if (o.petrifica){ H.petra = Math.max(H.petra || 0, o.petrifica); a3dNum(J, new THREE.Vector3(H.x, H.y + 2.6, H.z), 'Petrificado', 'petra'); if (typeof som === 'function') som('terra', {intervalo:200}); }
@@ -742,7 +740,7 @@ function a3dAuto(J, ent, H = J.h){
   for (const e of vivos){ if (e.estado === 'prep' && e.golpe && !e.decidiu){ e.decidiu = true; e.vaiEsquivar = Math.random() < chanceEsq; }
     if (e.estado === 'prep' && e.vaiEsquivar && H.cdEsq <= 0 && a3dNaArea(e, H.x, H.z, .8)){ ent.esq = true; const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; ent.mx = dx / d; ent.mz = dz / d; return; } }
   if (!vivos.length){
-    const z=H.z+1.65, s=a3dSeg(J,z), dx=a3Eixo(s,z)-H.x;
+    const z=H.z+1.65, s=a3dSeg(J,z), dx=a3Rumo(s,z)-H.x;
     const d=Math.hypot(dx,1.65);
     ent.mx=dx/d; ent.mz=1.65/d;
     return;
@@ -804,10 +802,13 @@ function a3dAtor(J, H, ent, dt){
   if (H.estado !== 'livre'){ H.vx *= Math.pow(.02, dt); H.vz *= Math.pow(.02, dt); }
   H.x += H.vx * dt; H.z += H.vz * dt;
   /* limites: corredor da escada / arena; arena fechada prende até a onda acabar */
-  const s = a3dSeg(J, H.z); const eixo=a3Eixo(s,H.z), largura=a3Largura(s,H.z); H.x = Math.max(eixo-largura + .6, Math.min(eixo+largura - .6, H.x));
+  if(J.matilha)H.z=Math.max(J.matilha.z0,Math.min(J.matilha.z1,H.z));
   if (J.arenaFechada){ const A = J.arenaFechada; H.z = Math.max(A.z0 + .6, Math.min(A.z1 - .6, H.z)); }
   H.z = Math.max(.4, Math.min(J.fimZ - .5, H.z));
   if (typeof a3dColidirPortoes === 'function') a3dColidirPortoes(J, H);   /* v0.18: colunas e muros dos portões */
+  const s=a3dSeg(J,H.z);
+  if(lider&&s.bif)a3EscolherPonte(J,s,H);
+  a3LimitarVia(s,H,.6);
   H.y = a3dChao(J, H.z);
   /* v0.12: com esqueleto, o corpo é animado osso a osso (hades-anim.js); o grupo só cuida de salto, giro e direção */
   const g = H.grp, velH = Math.hypot(H.vx, H.vz), andando = H.estado === 'livre' && velH > .5, rig = H.malha.userData.rig;
@@ -976,12 +977,13 @@ function a3dInimigos(J, dt){
         if (e.sub && e.fase >= 2 && ant && ant.tipo === 'linha' && !ant.encadeada && e.stun <= 0 && Math.random() < .65){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; a3dPreparar(J, e, dx / d, dz / d, true); } } }
       if (e.chefe || e.sub){ a3dFases(J, e); a3dPosturaTempo(J, e, dt); }
     }
-    const s = a3dSeg(J, e.z); e.x = Math.max(-s.meia + .4, Math.min(s.meia - .4, e.x));
+    if(J.matilha)e.z=Math.max(J.matilha.z0+.5,Math.min(J.matilha.z1-.5,e.z));
     if (J.arenaFechada){ const A = J.arenaFechada; e.z = Math.max(A.z0 + .5, Math.min(A.z1 - .5, e.z)); }
+    a3LimitarVia(a3dSeg(J,e.z),e,.4);
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
@@ -1009,6 +1011,10 @@ function a3dPisadaGigante(J, e, pe){
   const k = Math.max(0, 1 - d / P.raio) * Math.min(1, A / 6);
   const px = e.x + rosto * (pe ? .22 : -.22) * A * (e.asp || .8);   /* a pata da frente ou a de trás (para onde ele olha) */
   a3dPoeira(J, px, e.z + (pe ? .2 : -.2), P.poeira, P.forca, {tam:.45 + .13 * A, op:.85, sobe:.45, dur:1.2, cor:0x806c58});
+  if(e.b.colossal && k>.08 && !J.sutil){
+    a3dOnda(J,px,e.z,0xbe9254,3.5,.42);
+    a3dTremor(J,.32*k);
+  }
   e.pisou = (e.pisou || 0) + 1;
   if (k > .03){ a3dTremor(J, P.tremor * k); if (typeof som === 'function') som('pisada', {intervalo:110, vol:P.som + (1 - P.som) * k}); }
 }
@@ -1022,12 +1028,12 @@ function a3dVisualInimigo(J, e, dt){
   let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0, tremor = 0;   /* tremor: fica fora da mola (aviso nítido) */
   if (e.estado === 'andar' && vel > .4 && vel < 12){
     const G = A3D_PISADA_GIG, gig = A >= G.desde && !e.voa, p0 = e.passo || 0;
-    e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
+    e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A)*(e.b.colossal?.69:1) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
     alt += Math.abs(Math.sin(e.passo)) * (e.m3 ? .024 : .09) * A * peso; rot += Math.sin(e.passo) * .05 * peso;
     if (gig && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
   if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
-  if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * 5); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
+  if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * (e.b.colossal?3.1:5)); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
   else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
   if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3; rot += rosto * .12 * Math.sin(Math.min(1, k * 1.6) * Math.PI); const p = 1 + .06 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
   let cor = 1, op = e.entra > 0 ? 1 - Math.max(0, e.entra) / .5 : 1;
@@ -1146,6 +1152,8 @@ function a3dRoteiro(J){
   const H = J.h; a3CaminhoPasso(J);
   if(J.travessia)return;
   if (!J.arenaFechada){
+    a3Matilha(J);
+    if(J.matilha)return;
     if(J.entradaFinal && !J.travessia && H.z>=J.entradaFinal.z0-1.15){
       a3dTravessia(J,J.entradaFinal);J.entradaFinal=null;return;
     }
@@ -1157,7 +1165,7 @@ function a3dRoteiro(J){
       if (o.chefe){ const c = a3dCriarInimigo(J, a3Guardiao(J.nivel).tipo, 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; a3dIntroChefe(J, c, 2.4); a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = c.b.nome;
         a3dAviso(`<small>Templo ${J.nivel}</small>${c.b.nome}`, 2200, 'chefe'); if (typeof SOM === 'object') SOM.ataque('monstro:'+c.tipo,'especial'); a3dTremor(J, .6); }
       else { if (o.sub){ const c = a3dCriarInimigo(J, 'minotauro', 0, s.z1 - 3, {sub:true}); J.chefeAtual = c; J.introPend = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.subchefe.nome; a3dAviso(`<small>Subchefe</small>${A3D.subchefe.nome}`, 1800, 'chefe'); }
-        if(J.nivel>1 && !o.sub && o.mobs.length>=6) s.emboscada=o.mobs.slice(-2);
+        if(!o.sub && o.mobs.length>=6) s.emboscada=o.mobs.slice(-2);
         const nEl = J.nivel >= 6 ? 2 : J.nivel >= 2 ? 1 : 0, elites = new Set();
         const vagas = o.mobs.map((_,i) => i);
         for (let i = 0; i < nEl && vagas.length; i++) elites.add(vagas.splice(Math.floor(Math.random() * vagas.length), 1)[0]);
@@ -1275,10 +1283,12 @@ function a3dCamera(J, dt){
   // Olhar adiante com amortecimento exponencial. Na arena, enquadra o centro do confronto.
   const via=a3dSeg(J,H.z);
   if(via.t==='via'){
-    fx=H.x*.74+.26*a3Eixo(via,H.z+3);
+    fx=H.x*.78+.22*a3Rumo(via,H.z+3);
     const abertura=a3Largura(via,H.z)-via.meia;
     fy+=.32+abertura*.08; afasta*=1.04+abertura*.044;
   }
+  const curva=via.t==='via'&&!J.matilha?Math.atan2(a3Rumo(via,H.z+4)-a3Rumo(via,H.z-4),8):0;
+  J.azimute=(J.azimute||0)+(curva*.77-(J.azimute||0))*(1-Math.exp(-dt*5.6));
   const revelar=via.final?Math.sin(Math.PI*(H.z-via.z0)/via.comp):0;
   J.aberturaPraca=(J.aberturaPraca||0)+(revelar-(J.aberturaPraca||0))*(1-Math.exp(-dt*5));
   const alvo=J.arenaFechada && !J.intro && a3dMaisPerto(J,9);
@@ -1301,6 +1311,12 @@ function a3dCamera(J, dt){
   const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr);
   c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y - J.aberturaPraca*1.22 + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
   c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + J.aberturaPraca*.88 + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
+  if(Math.abs(J.azimute)>.001){
+    const a=J.azimute;
+    c.position.x-=Math.sin(a)*dist*J.afasta;
+    c.position.z+=(1-Math.cos(a))*dist*J.afasta;
+    c.lookAt(J.camAlvo.x+Math.sin(a)*4,J.camAlvo.y+(ret?-.58:.5),J.camAlvo.z+4*Math.cos(a));
+  }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018);
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
@@ -1325,7 +1341,7 @@ function a3dHud(J, dt = 1 / 60){
     J.atualizarMeta = false;
     J.segundo = Math.floor(J.tempo);
     const passo = $('a3Passo'), m = a3dMetas(J);
-    passo.textContent = `◆ ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3dTempo(J.tempo)} · ♥ ${Math.floor(m.vida * 100)}%`;
+    passo.textContent = `◆ ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3Restam(J,H.z)} m · ${a3dTempo(J.tempo)} · ♥ ${Math.floor(m.vida * 100)}%`;
     passo.classList.toggle('alerta', !m.saude || !m.tempo);
   }
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
@@ -1335,7 +1351,7 @@ function a3dHud(J, dt = 1 / 60){
   const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
     rec.style.width = Math.max(0, C2.hp / C2.max * 100, parseFloat(rec.style.width) - 24 * dt) + '%'; }
   /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
-  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : (a3dSeg(J,J.h.z).nomeVia || (J.entradaFinal?'Entre no templo':'Suba a escadaria'));
+  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : J.matilha ? 'Emboscada · '+J.inimigos.filter(e=>e.vivo).length : (a3dSeg(J,J.h.z).nomeVia || (J.entradaFinal?'Entre no templo':'Suba a escadaria'));
   if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
   /* barras de vida dos inimigos comuns (posição projetada) */
   /* v0.14: tamanho da tela guardado no redimensionamento — ler clientWidth aqui, depois de mover a barra anterior,
@@ -1380,7 +1396,7 @@ function a3dFim(J, venceu){
   if ((J.maiorCadeia || 0) >= 5) feitos.push(`<span>Maior sequência</span> <b>${J.maiorCadeia}</b>`);
   const gq = '[' + (J.grupoIds || ['hades']).map(k => `'${k}'`).join(',') + ']';   /* repetir/próximo com o mesmo grupo */
   if (venceu){
-    feitos.push(`<span>${metas.saude ? '★' : '☆'} Vida &gt; 50%</span> <b>${Math.floor(metas.vida * 100)}%</b>`, `<span>${metas.tempo ? '★' : '☆'} Tempo &lt; ${a3dTempo(A3D_META)}</span>`);
+    feitos.push(`<span>${metas.saude ? '★' : '☆'} Vida &gt; 50%</span> <b>${Math.floor(metas.vida * 100)}%</b>`, `<span>${metas.tempo ? '★' : '☆'} Tempo &lt; ${a3dTempo(J.meta||A3D_META)}</span>`);
     feitos.push(`<b>${recorde ? 'Novo recorde' : 'Melhor tempo'} · ${a3dTempo(E.tempos[n])}</b>`);
   }
   setTimeout(() => { if (!J.vivo || J !== A3) return; const R = $('a3Res'); if (!R) return;
@@ -1390,6 +1406,7 @@ function a3dFim(J, venceu){
       <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
       <div class="row">${venceu ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
     R.classList.add('on');
+    cancelAnimationFrame(J.raf);
     /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
   }, venceu ? (J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado */

@@ -8,6 +8,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.33 · Caminhos dos Titãs
+
+- A Ascensão tem seis regiões e um trajeto estável por templo. São nove arenas e seis encontros nas estradas. Duas bifurcações oferecem cura ou energia. Escolha o lado no início da ponte. O automático considera a vida do grupo.
+- A meta de tempo é de nove minutos. Os tempos das rotas curtas ficam em `temposCurtos`, separados dos novos recordes. Estrelas e templos liberados continuam valendo.
+- Hidra de Lerna com sete mandíbulas articuladas, Talos de bronze e reações de impacto conforme o porte do adversário. Hades, Poseidon e Zeus recebem novas placas articuladas sobre o traje original.
+- Controles e menus se reorganizam ao girar o celular. O cenário é desenhado por setores e a tela de resultado interrompe a renderização 3D.
+
 ## v0.32 · Faces do Olimpo
 
 - Poseidon, Zeus e Hades usam uma superfície facial com coordenadas UV próprias. O rosto, as orelhas e as mechas laterais acompanham o osso da cabeça. A textura é compartilhada pelos três, com uma região para cada personagem.

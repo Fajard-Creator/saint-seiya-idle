@@ -72,13 +72,16 @@ function a3Fita(J,H,tipo){
       const t=i/n, f=Math.sin(Math.PI*t), a=esp?t*5.4+j*2*Math.PI/3:hab?t*4.4+j*Math.PI:tiro?t*6.28:(t-.5)*2.75*sentido;
       const r=esp?1.8-t*.87:hab?2.3:tiro ? .67 : pesado?2.65:2.18;
       for(let borda=0;borda<3;borda++){
-        const b=(borda-1)*f, l=r+b*(pesado ? .38 : .2);
+        const b=(borda-1)*f, l=r+b*(borda===2?.047:pesado?.39:.23);
         if(esp || hab) v.push(l*Math.sin(a),.12+t*(esp?3.5:1.4)+b*.14,l*Math.cos(a));
         else if(tiro) v.push(l*Math.sin(a),1.35+l*Math.cos(a),.85+t*.6);
         else if(H.giroSaida) v.push(l*Math.sin(a*2),.87+.24*Math.sin(2*a)+b*.22,l*Math.cos(a*2));
         else if(pesado) v.push(.32*Math.sin(a),1.25-l*Math.sin(a)*.63,l*Math.cos(a));
         else v.push(l*Math.sin(a),1.12+.54*Math.sin(a)*sentido,l*Math.cos(a));
-        const w=borda===1?1.5:borda===2 ? .46 : 0;
+        // Filete de luz no gume, borda pigmentada e cauda que se dissipa.
+        const nucleo=borda===1, fim=Math.min(1,f*4);
+        const w=(nucleo?1.32:borda===2?.35:0)*fim;
+        if(nucleo){const luz=(H.k==='poseidon'?.52:.33)*fim;c.push(cor.r*w+luz,cor.g*w+luz,cor.b*w+luz);continue;}
         c.push(cor.r*w,cor.g*w,cor.b*w);
       }
       const k=base+i*3;

@@ -161,9 +161,22 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     M.giro += Math.atan2(Math.sin(d),Math.cos(d)) * (1-Math.exp(-dt*(e.chefe ? 5 : 10)));
   }
   const prepara = e.estado === 'prep' && golpe ? Math.min(1,e.t/golpe.prep) : 0;
-  const bote = e.estado === 'atq' ? Math.sin(Math.PI*Math.min(1,e.t/.32)**.6) : 0;
+  // Transferência de peso: aceleração até o contato e retorno mais longo.
+  const colosso=e.b.colossal, pesado=colosso||e.b.pesado||e.sub||e.chefe;
+  const tempo=colosso?.4:pesado?.35:e.voa?.24:.29;
+  const t=e.estado==='atq'?Math.min(1,e.t/tempo):1;
+  const bote=Math.sin(Math.PI*(t**.55));
+  const carga=prepara*prepara;
+  const avanco=(e.voa?.38:e.tipo==='lobo'?.29:pesado?.105:.16)*e.b.alt;
+  const desloca=avanco*(bote-.36*carga-.46*(e.reage||0));
+  M.grp.position.x+=Math.sin(M.giro)*desloca;
+  M.grp.position.z+=Math.cos(M.giro)*desloca;
   const recuo = Math.min(1,e.reage || 0);
-  M.grp.rotation.set(.11*bote-.08*prepara-.13*recuo, M.giro, rot);
+  const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
+  const giro=braco?.34:e.voa?.16:.07;
+  M.grp.rotation.set(.13*bote-.12*carga-(pesado?.1:.21)*recuo,
+    M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
+  if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}
   M.grp.scale.set(k*sx, k*sy, k*sx);
   if(M.cabecas){
     const m=M.m1.material;m.color.setRGB(r,g,b);m.opacity=op;
@@ -190,6 +203,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
 }
 function a3dCorpo3DRemover(J, e){
   if (!e.m3) return;
+  if(e.m3.rig)e.m3.m1.skeleton?.dispose();
   if(e.m3.cabecas){e.m3.m1.geometry.dispose();e.m3.m1.skeleton.dispose();}
   J.cena.remove(e.m3.grp); [e.m3.m1, e.m3.m2].forEach(m => { if (m) m.material.dispose(); });   /* a forma é compartilhada pelo tipo */
   e.m3 = null;

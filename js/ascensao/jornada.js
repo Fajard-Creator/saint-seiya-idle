@@ -1,0 +1,143 @@
+/* A jornada é calculada da mesma forma na seleção e na partida. O eixo Z mede
+   o avanço, enquanto a distância de corrida também inclui as curvas e aclives. */
+function a3Jornada(n){
+  const seg=[], ar=[],vias=[];
+  let y=0,z=0,metros=0;
+  const escada=(num)=>{
+    const alto=.28,fundo=.62;
+    seg.push({t:'escada',z0:z,z1:z+num*fundo,y0:y,y1:y+num*alto,meia:2.7,n:num,alto,fundo});
+    metros+=num*Math.hypot(alto,fundo);y+=num*alto;z+=num*fundo;
+  };
+  const arena=(nome,tam,mobs,flags={})=>{
+    const s={t:'arena',z0:z,z1:z+tam,y,meia:tam/2,onda:{mobs,...flags},nome};
+    seg.push(s);ar.push(s);z+=tam;metros+=tam;
+  };
+  const via=(nomeVia,comp,curva,meia,opts={})=>{
+    const s={t:'via',nomeVia,comp,curva,meia,z0:z,z1:z+comp,y,y0:y,y1:y,...opts};
+    s.dist=new Float32Array(comp+1);
+    for(let i=0;i<comp;i++)s.dist[i+1]=s.dist[i]+Math.hypot(1,a3Eixo(s,z+i+1)-a3Eixo(s,z+i));
+    metros+=s.dist[comp];
+    seg.push(s);vias.push(s);z+=comp;
+  };
+  let seed=Math.imul(n,0x9e3779b1)>>>0;
+  const sorte=m=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*m);};
+  const misturar=v=>{for(let j=v.length-1;j>0;j--){const i=sorte(j+1);[v[j],v[i]]=[v[i],v[j]];}return v;};
+  const temas=[
+    ['Penhascos do Poente',0x734348,0xc16739],['Vale da Geada',0x405768,0x88cada],
+    ['Jardins de Névoa',0x334e47,0x78bab1],['Passo das Cinzas',0x492f39,0xe35931],
+    ['Ilhas do Trovão',0x363553,0xa08dd2],['Ruínas do Alvorecer',0x815a50,0xeeae5a]
+  ];
+  const [regiao,nevoa,metal]=temas[(n-1)%temas.length];
+  const provas=misturar([
+    ['Ruínas da Vigília',['automato','esqueleto','harpia','lobo','satiro','gorgona']],
+    ['Terraço do Colosso',['ciclope','satiro','lobo','harpia','esqueleto']],
+    ['Jardim das Górgonas',['gorgona','satiro','automato','harpia','lobo','gorgona','esqueleto']],
+    ['Praça das Feras',['lobo','lobo','ciclope','satiro','harpia','satiro']],
+    ['Bastião dos Sinos',['automato','gorgona','satiro','ciclope','lobo','esqueleto','harpia']],
+    ['Última Vigília',['ciclope','gorgona','automato','esqueleto','harpia','lobo']]
+  ]);
+  provas.splice(2+sorte(3),0,['Portão do Guardião',['esqueleto','harpia'],{sub:true}]);
+  // A ordem, os lados, os comprimentos, o relevo e os adversários ficam
+  // estáveis numa revanche. As duas pontes nunca são consecutivas.
+  const pistas=misturar(['vale','ecos','trilha','arcos','planicie']);
+  pistas.splice(sorte(3),0,'fonte');pistas.splice(4+sorte(3),0,'raio');
+  escada(10+(n-1)%3*2);
+  arena('Pátio das Sombras',14,['esqueleto','lobo','satiro','harpia']);
+  for(const [i,tipo] of pistas.entries()){
+    const lado=sorte(2)?1:-1,ext=2*sorte(9),d=lado*(17+sorte(7));
+    const degraus=sorte(3),altura=9+sorte(13);
+    if(degraus===1)escada(altura);
+    switch(tipo){
+      case 'vale':via('Garganta das Cinzas',72+ext,d,4.6,{muralha:true,bando:['lobo','lobo','satiro','lobo']});break;
+      case 'ecos':via('Galeria dos Ecos',74+ext,d,4.9,{arcos:true,muralha:true,bando:['satiro','lobo','esqueleto','automato']});break;
+      case 'trilha':via('Estrada dos Exilados',68+ext,d,5.5,{praca:true,bando:['harpia','esqueleto','automato','harpia']});break;
+      case 'arcos':via('Aqueduto Partido',86+ext,d,4.8,{arcos:true,dupla:true});break;
+      case 'planicie':via('Planície dos Ossos',66+ext,0,6.8,{praca:true,bando:['satiro','esqueleto','lobo','harpia','satiro']});break;
+      default:via(tipo==='fonte'?'Pontes do Eclipse':'Abismo das Duas Luas',78+ext,14+sorte(5),3.65,{bif:true,inverte:tipo==='raio'});
+    }
+    if(degraus===2)escada(altura);
+    const [nome,mobs,flags]=provas[i];arena(nome,16+2*sorte(4),mobs,flags);
+  }
+  via('Esplanada do Templo',40+sorte(10),0,4.6,{praca:true,final:true});
+  escada(14+sorte(7));
+  arena(a3Guardiao(n).lugar,22,[],{chefe:true});
+  a3dPatrulhas(n,ar.slice(0,-1));
+  const encontros=ar.length+vias.filter(s=>s.bando||s.bif).length;
+  let resta=0;
+  for(let i=seg.length-1;i>=0;i--){
+    const s=seg[i];s.depois=resta;
+    resta+=s.dist?s.dist[s.comp]:Math.hypot(s.z1-s.z0,(s.y1||0)-(s.y0||0));
+  }
+  return {regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:540};
+}
+
+function a3Restam(J,z){
+  const s=a3dSeg(J,z);
+  if(s.depois==null)return Math.max(0,Math.round(J.fimZ-z));
+  const d=Math.max(0,Math.min(z-s.z0,s.z1-s.z0)),i=Math.floor(d);
+  const trecho=s.dist?s.dist[s.comp]-s.dist[i]-(d-i)*((s.dist[i+1]??s.dist[i])-s.dist[i]):
+    (s.z1-s.z0-d)*(s.t==='escada'?Math.hypot(s.alto,s.fundo)/s.fundo:1);
+  return Math.round(s.depois+trecho);
+}
+
+// A bifurcação usa duas pistas independentes. O jogador escolhe no patamar
+// inicial. O grupo permanece na pista escolhida até as duas se encontrarem.
+function a3Lado(s){return s.bif?(s.lado||1):1;}
+function a3Rumo(s,z){return a3Lado(s)*a3Eixo(s,z);}
+function a3EscolherPonte(J,s,H){
+  const t=(H.z-s.z0)/s.comp;
+  if(!s.orientou){
+    s.orientou=true;
+    a3dAviso(s.inverte?'← Energia　|　Vida →':'← Vida　|　Energia →',2100,'hab');
+  }
+  if(t<.055&&!s.bonus){s.lado=0;return;}
+  if(!s.lado&&t>=.10){
+    const ferido=a3dHerois(J).some(a=>a.hp<a.max*.72);
+    s.lado=J.auto?((ferido?1:-1)*(s.inverte?-1:1)):(H.x<0?-1:1);
+    s.cura=(s.lado>0)!==s.inverte;
+    s.nomeVia=s.cura?'Ponte das Fontes':'Ponte da Tempestade';
+    a3dAviso(s.nomeVia,950,'ok');
+  }
+  if(!s.bonus&&t>=.52&&s.lado){
+    s.bonus=true;
+    const cura=s.cura;
+    for(const a of a3dHerois(J)){
+      if(cura)a3dCurar(J,a,.22);else a.energia=Math.min(100,a.energia+44);
+    }
+    a3dOnda(J,H.x,H.z,cura?0x38fcb5:0xffcc58,4,.6);
+    a3dAviso(cura?'Fonte · +22% de vida':'Tempestade · +44 de energia',1400,'ok');
+  }
+}
+function a3LimitarVia(s,ator,folga){
+  let eixo=a3Rumo(s,ator.z),larg=a3Largura(s,ator.z);
+  if(s.bif&&(!s.lado||ator.z>s.z0+s.comp*.5&&Math.abs(eixo)<s.meia-folga)){
+    larg+=Math.abs(eixo);eixo=0;
+  }
+  ator.x=Math.max(eixo-larg+folga,Math.min(eixo+larg-folga,ator.x));
+}
+// As matilhas atacam nos trechos planos, sem pórtico ou corte de câmera.
+// O encontro ocupa o centro da curva. As duas rotas recebem inimigos diferentes.
+function a3Matilha(J){
+  const H=J.h,s=a3dSeg(J,H.z);
+  if(J.matilha){
+    if(!J.inimigos.some(e=>e.vivo)){
+      J.matilha=null;
+      for(const a of a3dHerois(J))a3dCurar(J,a,.055);
+      a3dAviso('Trilha livre · +5,5% de vida',950,'ok');
+    }
+    return;
+  }
+  if(s.t!=='via'||s.visitada||(!s.bando&&!s.bif))return;
+  const meio=s.z0+s.comp*.5;
+  if(H.z<meio-10)return;
+  s.visitada=true;
+  const bando=s.bando||(s.cura?['lobo','satiro','lobo']:['harpia','automato','harpia','esqueleto']);
+  J.matilha={z0:meio-14,z1:meio+14};
+  bando.forEach((tipo,i)=>{
+    const z=meio+Math.floor(i/2)*1.9;
+    const x=a3Rumo(s,z)+(i%2?1:-1)*(i===4?0:2.35);
+    const e=a3dCriarInimigo(J,tipo,x,z);
+    e.entra=.23+i*.085;
+  });
+  a3dAviso('<small>'+s.nomeVia+'</small>'+ (s.bif?'Guardiões da ponte':'Emboscada'),1150,'chefe');
+}

@@ -60,7 +60,23 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
   vec4 wn = pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(3.0)) + 0.01;
   vec3 perto = (cF.rgb * wn.x + cC.rgb * wn.y + cE.rgb * wn.z + cD.rgb * wn.w) / (wn.x + wn.y + wn.z + wn.w);
   cor.rgb = mix(uAlfa > 0.5 ? perto : vec3(0.05, 0.045, 0.06), cor.rgb, smoothstep(0.0005, 0.05, soma));
+  #ifdef TRINDADE
+    // Reflexos em faixas sobre as placas. Mantém pele e cabelo na pintura original.
+    float zona=1.0-smoothstep(.77,.83,s.y);
+    float brilho=dot(cor.rgb,vec3(.25,.62,.13));
+    float faixa=smoothstep(.35,.42,brilho)+smoothstep(.64,.70,brilho);
+    float recorte=1.0-smoothstep(.14,.34,abs(dot(normalize(vNormal),normalize(vViewPosition))));
+    cor.rgb=mix(cor.rgb,clamp(cor.rgb*1.12+vec3(.043*faixa-.047)+recorte*.105,0.,1.),zona);
+  #endif
   diffuseColor.rgb *= sRGBToLinear(vec4(cor.rgb, 1.0)).rgb;   /* as vistas estão em sRGB */`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+    #ifdef TRINDADE
+      // Três planos de luz definidos pela normal animada, antes da exposição.
+      float luzPlaca=dot(normal,normalize(vec3(-.48,.72,.51)));
+      float plano=.72+.27*smoothstep(-.09,-.01,luzPlaca)+.15*smoothstep(.64,.71,luzPlaca);
+      gl_FragColor.rgb*=mix(1.,plano,zona);
+    #endif
+    #include <tonemapping_fragment>`);
   };
   return m;
 }
@@ -83,7 +99,70 @@ function criarHadesIA(T, imgs){
     mesh.frustumCulled = false;   /* a caixa é a da pose de repouso; com braços erguidos ele sairia da caixa */
     mesh.userData.rig = rig;
     fisionomia(T,mesh,'hades');
+    a3Armadura(T,mesh,'hades');
   } else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true;
   return mesh;
+}
+
+// Uma malha adicional por herói, ligada ao mesmo esqueleto. A roupa original
+// cobre o forro inclusive quando as placas se afastam na corrida e na esquiva.
+function a3Armadura(T,mesh,k){
+  const {ossos,por,esq}=mesh.userData.rig;
+  const [base,metal,friso,joia]={
+    poseidon:[0x091825,0x126277,0xb4ced2,0x20dad3],
+    zeus:[0x231a30,0xa56c29,0xffda88,0xdcefff],
+    hades:[0x0c0715,0x37213e,0xa99aaf,0xb41d47]
+  }[k];
+  const pos=[],cores=[],ids=[],pesos=[],idx=[],v=new T.Vector3(),c=new T.Color();
+  const N=12;
+  function placa(osso,aneis){
+    const b=ossos.indexOf(osso),ini=pos.length/3;
+    aneis.forEach(([x,y,z,rx,rz,cor,pico=0],j)=>{
+      for(let i=0;i<N;i++){
+        const a=2*Math.PI*i/N,f=Math.cos(a),l=Math.sin(a);
+        const ombro=osso.name.startsWith('braco'),h=k==='hades';
+        const centro=h?0:ombro?-.095:osso.name.startsWith('coxa')?-.09+y*(-.08):-.059;
+        const r=ombro?.87:.77;
+        v.set(x+r*rx*l,y+pico*Math.max(0,f)**5+(ombro&&j>0?.042*Math.pow(Math.abs(l),5):0),z+centro+r*rz*f).applyMatrix4(osso.matrixWorld);
+        pos.push(v.x,v.y,v.z);ids.push(b,0,0,0);pesos.push(1,0,0,0);
+        c.setHex(cor).convertSRGBToLinear().multiplyScalar(.76+.24*f);
+        cores.push(c.r,c.g,c.b);
+        const u=ini+j*N+i,w=ini+j*N+(i+1)%N;
+        if(j)idx.push(u-N,u,w,w,w-N,u-N);
+      }
+    });
+  }
+  for(const [lado,d] of [['E',1],['D',-1]]){
+    const coxa=por['coxa'+lado],canela=por['canela'+lado],pe=por['pe'+lado];
+    const segmento=(b,prox,perfil)=>placa(b,perfil.map(([t,r,cor,p=0])=>{
+      const a=prox.position;return [a.x*t,a.y*t,a.z*t,r,r*1.13,cor,p];
+    }));
+    segmento(coxa,canela,[[-.04,.065,base],[.24,.087,base],[.74,.074,base],[1.09,.06,base],[1.13,.001,base]]);
+    segmento(canela,pe,[[-.19,.002,base],[-.095,.077,friso,.065],[-.055,.085,metal,.055],
+      [.08,.089,metal,.012],[.12,.092,friso,-.064],[.15,.089,metal,-.065],
+      [.28,.085,metal,-.058],[.30,.086,friso,-.059],[.32,.083,metal,-.059],[.36,.083,metal,-.034],[.71,.057,base],[.8,.062,friso,-.024],[.83,.064,metal,-.024],
+      [1.04,.053,base],[1.11,.001,base]]);
+    placa(pe,[[0,.058,0,.048,.055,base],[0,.01,.026,.059,.096,metal],[0,-.036,.05,.064,.121,base],[0,-.044,.05,.001,.001,base]]);
+    // Ombreiras sobrepostas com borda de luz e remate no lado externo.
+    for(let j=0;j<2;j++){
+      const h=.071-.052*j;
+      placa(por['braco'+lado],[[.045*d,h+.051,0,.015,.018,base],
+        [.065*d,h,.007,.131,.138,metal],[.085*d,h-.035,.007,.15,.154,metal,-.036],
+        [.092*d,h-.042,.007,.155,.159,friso,-.039],[.096*d,h-.055,.007,.155,.157,friso,-.04],
+        [.09*d,h-.06,.007,.139,.143,base,-.04]]);
+    }
+    placa(por['braco'+lado],[[.146*d,.117,0,.001,.001,friso],[.141*d,.015,0,.035,.054,joia],
+      [.151*d,-.029,0,.05,.081,metal],[.142*d,-.057,0,.054,.093,base]]);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(cores,3));
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
+  g.setAttribute('skinWeight',new T.Float32BufferAttribute(pesos,4));
+  g.setIndex(idx);g.computeVertexNormals();
+  const m=new T.MeshPhongMaterial({skinning:true,vertexColors:true,side:T.DoubleSide,specular:0x191925,shininess:38});
+  const a=new T.SkinnedMesh(g,m);a.name='armadura-'+k;a.bind(esq,mesh.bindMatrix);a.frustumCulled=false;mesh.add(a);
+  mesh.material.side=T.DoubleSide;
+  mesh.material.defines={...mesh.material.defines,TRINDADE:1};
 }

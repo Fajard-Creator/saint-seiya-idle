@@ -194,9 +194,16 @@ function a3dChamasPasso(J, dt){
 const A3D_LONGE = {frente:89, atras:12, chama:65, fagulha:35};   /* metros; no modo leve o limite é 60 m */
 function a3dLonge(J){
   const cam = J.cam && J.cam.position; if (!cam) return;
+  if(J.terreno)for(const m of J.terreno){
+    const {zA,passo,nz,linha}=m.userData.faixas;
+    const ini=Math.max(0,Math.floor((cam.z-zA-36)/passo));
+    const fim=Math.min(nz,Math.ceil((cam.z-zA+(J.leve?94:155))/passo));
+    m.geometry.setDrawRange(ini*linha,Math.max(0,fim-ini)*linha);
+  }
   if (!J.longe){
     J.longe = [];
     const reg = o => { if (!o) return; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) J.longe.push({o, z0:b.min.z, z1:b.max.z}); };
+    (J.setores || []).forEach(reg);
     (J.colunas3d || []).forEach(reg); (J.braseiros3d || []).forEach(reg); (J.brasas3d || []).forEach(reg);
     (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg); (J.raiosSol || []).forEach(reg);
   }
