@@ -218,6 +218,7 @@ function a3dTemplo(J, T, s){
 function a3dTemploPasso(J, dt){
   const M = J.templo; if (!M || !J.h) return;
   const s = M.s, H = J.h; M.t += dt;
+  if(J.salaOculta?.length && H.z<s.z0-95 && M.vence==null && !J.chefeAtual && !M.clarao)return;
   const alvo = H.z < s.z0 + .2 ? 1 : 0; M.fach += (alvo - M.fach) * Math.min(1, dt * 5);
   const mt = M.fachada.material, op = M.fach < .01 ? 0 : M.fach > .99 ? 1 : M.fach, tr = op < 1;
   M.fachada.visible = op > 0 && !M.fachada.userData.longe; mt.opacity = op;

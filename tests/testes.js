@@ -1440,11 +1440,39 @@
       }
     }finally{closeModal();A3=null;fresh();}
   });
+  test('Coroa do Sol · campanha, chegada direta, ataques e regeneração',async()=>{
+    fresh();S.settings.a3Auto=false;a3dEstado().max=12;
+    try{
+      eq(new Set(Array.from({length:12},(_,i)=>a3Jornada(i+1).regiao)).size,12);
+      eq(a3Guardiao(12).nome,ATIV.titas.chefes[0].n);
+      await iniciarAscensao3D(12,['poseidon','zeus','hades']);
+      const J=A3;cancelAnimationFrame(J.raf);J.auto=false;
+      const s=J.arenas.at(-2);
+      J.arenas.slice(0,-2).forEach(a=>a.feita=true);
+      J.h.z=s.z0+6;J.h.y=s.y;J.arenaFechada=s;
+      a3dRoteiro(J);ok(J.travessia&&!J.solar);
+      for(let i=0;i<115;i++)a3dPasso(J,1/30);
+      const e=J.chefeAtual;
+      ok(e.b.tita&&J.solar&&J.solar.nucleo.parent===J.cena);
+      const tipos=new Set();
+      for(let i=0;i<3;i++)tipos.add(a3AtaqueGuardiao(J,e,J.h,0,-1).tipo);
+      eq(tipos.size,3);
+      e.hp=100;e.quebra=1;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100);
+      e.quebra=e.stun=0;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100+Math.round(e.max*.03));
+      J.r.render(J.cena,J.cam);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('Jornada · variedade entre templos, distâncias e bifurcações',()=>{
     const rotas=new Set();
     for(let n=1;n<=60;n++){
       const j=a3Jornada(n),vias=j.seg.filter(s=>s.t==='via');
-      eq(j.arenas.length,9);eq(j.encontros,15);eq(vias.filter(s=>s.bif).length,2);
+      eq(j.arenas.length,9);eq(j.encontros,9+vias.reduce((a,s)=>a+s.postos.length,0));
+      for(const s of vias){
+        ok(s.postos.length>=(s.final?1:2));
+        const pontos=[0,...s.postos.map(p=>s.dist[Math.round(p.z-s.z0)]),s.dist[s.comp]];
+        for(let i=1;i<pontos.length;i++)ok(pontos[i]-pontos[i-1]<37);
+      }
+      eq(vias.filter(s=>s.bif).length,2);
       eq(a3Restam(j,0),j.metros);eq(a3Restam(j,j.fimZ),0);
       ok(j.metros>700);eq(j.metros,a3Jornada(n).metros);
       rotas.add(vias.map(s=>[s.nomeVia,s.curva,s.comp].join('/')).join('|'));
@@ -1781,6 +1809,8 @@
       await iniciarAscensao3D(1);
       const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
       const s = J.seg.find(x => x.onda && x.onda.chefe), M = J.templo; ok(M && M.s === s, 'sem templo no trecho do chefe');
+      ok(J.templo3d.every(o=>!o.parent),'sala revelada antes da apresentação');
+      a3dExibirSala(J);
       ok(J.templo3d.length >= 10 && J.templo3d.every(o => o.parent === J.cena), 'peças do templo fora da cena');
       const emb = J.templo3d.find(o => o.material && o.material.bumpMap); ok(emb && emb.material.map && emb.material.map.image.width >= 256, 'disco sem o emblema em relevo');   /* v0.23.1 */
       ok(typeof M.poeira.material.onBeforeCompile === 'function', 'poeira sem o limite perto da câmera');
@@ -1881,7 +1911,7 @@
       ok(!e.m3.longe && e.m3.m1.visible && !e.m3.l1.visible, 'perto: devia voltar à forma cheia');
     } finally { sairAscensao3D(true); fresh(); }
   });
-  test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo até 120 fps, piso 0,75)', async () => {
+  test('Ascensão 3D v0.18.2 (§13): o que está longe não é desenhado e a resolução se ajusta (alvo da tela, piso 0,75)', async () => {
     fresh(); S.settings.a3Auto = false;
     try {
       await iniciarAscensao3D(1);
@@ -1897,15 +1927,16 @@
       ok(J.longe.length >= J.braseiros3d.length + J.colunas3d.length, 'peças registradas no corte: ' + J.longe.length);
       J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
       /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
-      const d = J.dyn; ok(d && d.alvoMax === 120, 'sem resolução dinâmica no 3D (ou alvo abaixo de 120)');
+      const d = J.dyn; ok(d && d.alvoMax === 0, 'resolução dinâmica com teto próprio');
       const pr0 = d.pr; ok(pr0 <= 2 && d.prMax === pr0 && d.prMin <= pr0 && d.prMin >= Math.min(pr0, .75), 'limites: ' + d.prMin + '..' + d.prMax);
       for (let i = 0; i < 400; i++) if (d.amostra(1 / 15)) J.tam();
       ok(Math.abs(d.pr - d.prMin) < .001, 'não desceu ao piso: ' + d.pr);
       ok(Math.abs(J.r.getPixelRatio() - d.prMin) < .001, 'o desenho não seguiu a resolução: ' + J.r.getPixelRatio());
-      /* v0.23.1: o alvo vai até 120 — 130 fps numa tela de 144 Hz não baixa; 100 fps numa tela de 120 Hz baixa (busca 120) */
+      /* Sem teto próprio, o alvo acompanha a preferência e a tela. */
       const hz = DESEMPENHO.alvoFps; DESEMPENHO.alvoFps = 144; d.pr = pr0; d.acc = d.n = d.t = 0; d.travaAte = 0; d.sondando = false;
       for (let i = 0; i < 400; i++) d.amostra(1 / 130);
-      eq(d.pr, pr0, 'baixou a resolução acima de 120 fps');
+      ok(pr0 <= d.prMin + .001 || d.pr < pr0, '130 fps abaixo do alvo de 144');
+      d.pr=pr0;d.acc=d.n=d.t=d.travaAte=0;d.sondando=false;
       DESEMPENHO.alvoFps = 120; for (let i = 0; i < 400; i++) d.amostra(1 / 100); DESEMPENHO.alvoFps = hz;
       ok(pr0 <= d.prMin + .001 || d.pr < pr0, 'a 100 fps numa tela de 120 Hz não baixou a resolução');
       /* carregamento progressivo: os efeitos tingidos ficam prontos no ocioso, antes de abrir a Ascensão */
@@ -2049,8 +2080,7 @@
       J.inimigos.forEach(x => { x.vivo = false; }); a3dRoteiro(J); ok(primeira.feita && !J.travessia, 'travessia fora de hora');
       /* a última antes do chefe: a travessia começa */
       ar.slice(0, -1).forEach(x => x.feita = true); antes.feita = false;
-      J.h.z = antes.z0 + 3; J.arenaFechada = antes; a3dRoteiro(J); ok(antes.feita && !J.travessia && J.entradaFinal===chefe,'pulou o caminho final');
-      J.h.z=chefe.z0-1;a3dRoteiro(J);ok(J.travessia?.alvo===chefe,'a travessia não começou');
+      J.h.z = antes.z0 + 3; J.arenaFechada = antes; a3dRoteiro(J); ok(antes.feita && J.travessia?.alvo===chefe,'a travessia não começou');
       const el = $('a3Trav'); ok(el && el.querySelector('.a3-trav-txt b').textContent === A3D.chefe.nome, 'tela sem o nome do chefe');
       ok(el.querySelector('.a3-trav-arte'), 'tela sem a arte');
       /* tela escura: o grupo é levado para dentro do salão; ninguém se move enquanto ela cobre a tela */

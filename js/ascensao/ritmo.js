@@ -122,7 +122,7 @@ function a3Orcamento(J,dt){
   m.total+=dt;m.n++;
   if(m.total>=.85){
     const fps=m.n/m.total;
-    const alvo=Math.min(60,DESEMPENHO.alvoFps||60);
+    const alvo=Math.min(120,DESEMPENHO.alvoFps||60);
     m.atrasos=Math.max(0,Math.min(5,m.atrasos+(fps<alvo*.94?1:fps>=alvo*.985?-1:0)));
     m.n=0;m.total=0;
     if(m.atrasos>=2)m.ritmo=m.atrasos>=4?3:2;

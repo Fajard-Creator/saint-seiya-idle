@@ -3863,6 +3863,24 @@ small{font-size:max(var(--fs-xs), .85em)}
   #a3 .a3-bts,#s-escadaria.esc .esc-bts{transform:scale(.76)}
   #mbox .a3-preparo .a3-gchips{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* A abertura ocupa o lado esquerdo e deixa o rosto do guardião à direita. */
+@media (orientation:landscape) and (max-height:540px){
+  #a3 .a3-trav-arte{left:28%;background-position:50% 15%}
+  #a3 .a3-trav-veu{background:linear-gradient(90deg,#090610 22%,#090610eb 30%,#09061066 51%,transparent 69%),linear-gradient(0deg,#0e071480,transparent 32%)}
+  #a3 .a3-trav-txt{left:calc(var(--esq) + 3vw);translate:0 -50%;top:50%;bottom:auto;width:40%;text-align:left;align-items:flex-start;gap:6px}
+  #a3 .a3-trav-txt small{font-size:clamp(10px,2.8dvh,14px);letter-spacing:.12em}
+  #a3 .a3-trav-txt b{font-size:clamp(23px,8dvh,46px);letter-spacing:.02em}
+  #a3 .a3-trav-txt p{font-size:clamp(12px,3.5dvh,17px);line-height:1.25}
+  #a3 .a3-trav-barra{width:86%}
+  #a3.solar .a3-chefe{width:32vw;top:max(3px,env(safe-area-inset-top))}
+  #a3.solar .a3-dica,#a3.solar .a3-guia{display:none}
+  #a3.solar .a3-aviso{top:34%}
+}
+@media (orientation:portrait){
+  #a3.solar .a3-chefe{top:calc(max(10px,env(safe-area-inset-top)) + 44px);width:64vw}
+  #a3.solar .a3-chefe b{font-size:12px;margin-bottom:1px}
+  #a3.solar .a3-dica{display:none}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -18638,7 +18656,7 @@ function abrirAscensao3D(){
   const rota=a3Jornada(n),guardiao=a3Guardiao(n),base=Math.floor((n-1)/12)*12;
   const ir=(k,label)=>`<button class="btn" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${label}</button>`;
   modal(`<div class="a3-menu"><section class="a3-rota">
-    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
+    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.tita?'assets/titas/hiperion.webp':guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
     <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} combates</div>
@@ -18688,7 +18706,7 @@ async function iniciarAscensao3D(nivel, grupo){
     await a3dAquecer(J);
     if (!J.vivo) return;
     $('a3Carr').remove();
-    a3dAviso(`<small>Ascensão · Templo ${nivel}</small>A Escadaria do Submundo`, 2000);
+    a3dAviso(`<small>Ascensão · Templo ${nivel}</small>${J.regiao}`, 2000);
     J.ult = performance.now(); J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   } catch (e){ if (!J.vivo || A3 !== J) return; const c = $('a3Carr'); if (c) c.innerHTML = `Não foi possível abrir o 3D: ${e.message || e}<br><button class="btn" onclick="sairAscensao3D()">Voltar</button>`; }
 }
@@ -18735,10 +18753,10 @@ function a3dMontar(J, imgs){
       /* base maciça sob a escada */
       const base = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .6, 4, s.z1 - s.z0), new T.MeshLambertMaterial({color:0x6c6470}));
       base.position.set(0, s.y0 - 2 + (s.y1 - s.y0) * .35, (s.z0 + s.z1) / 2); base.rotation.x = -Math.atan2(s.y1 - s.y0, s.z1 - s.z0); cena.add(base);
-      m.receiveShadow = true; cena.add(m);
+      m.receiveShadow = true; cena.add(m);s.degraus=m;s.base=base;
     } else {
-      const p = new T.Mesh(new T.BoxGeometry(s.meia * 2, .5, s.z1 - s.z0), marm([s.meia / 2.5, (s.z1 - s.z0) / 5])); p.position.set(0, s.y - .25, (s.z0 + s.z1) / 2); p.receiveShadow = true; cena.add(p);
-      const borda = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .5, 3, s.z1 - s.z0 + .5), new T.MeshLambertMaterial({color:0x5c5462})); borda.position.set(0, s.y - 2.05, (s.z0 + s.z1) / 2); cena.add(borda);
+      const p = new T.Mesh(new T.BoxGeometry(s.meia * 2, .5, s.z1 - s.z0), marm([s.meia / 2.5, (s.z1 - s.z0) / 5])); p.position.set(0, s.y - .25, (s.z0 + s.z1) / 2); p.receiveShadow = true; cena.add(p);s.patamar=p;
+      const borda = new T.Mesh(new T.BoxGeometry(s.meia * 2 + .5, 3, s.z1 - s.z0 + .5), new T.MeshLambertMaterial({color:0x5c5462})); borda.position.set(0, s.y - 2.05, (s.z0 + s.z1) / 2); cena.add(borda);s.borda=borda;
       /* barreira de runas (aparece quando a arena fecha) */
       const bar = new T.Mesh(new T.CylinderGeometry(Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, 3.2, 48, 1, true),
         new T.MeshBasicMaterial({color:0x66d6c2, map:a3dTexBarreira(T, J), transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
@@ -18760,7 +18778,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   /* v0.13.2: desempenho — eram 16 luzes pontuais (uma por braseiro) calculadas em cada pixel do mármore, perto ou
      longe; agora 4 luzes fixas que vão para os 4 braseiros mais perto do Hades (o número de luzes não muda, então
      nenhum material recompila). Os braseiros longe continuam com o brilho pintado e o fogo do cartão. */
-  for (let i = 0; i < 4; i++){ const l = new T.PointLight(0xff9a40, 1.1, 9, 2); l.position.set(0, -500, 0); cena.add(l); J.fogos.push(l); }
+  for (let i = 0; i < (movel?2:4); i++){ const l = new T.PointLight(0xff9a40, 1.1, 9, 2); l.position.set(0, -500, 0); cena.add(l); J.fogos.push(l); }
   /* v0.18.1: colunas e braseiros de verdade (js/ascensao/aderecos3d.js); sem ele, os cartões pintados */
   const ad3 = typeof a3dColunas === 'function', cols3 = [], bras3 = [];
   seg.forEach((s, i) => {
@@ -18782,22 +18800,27 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   if (ad3){ a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
   /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
   if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
-  if (typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
+  if (!a3Sol(J.nivel) && typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
   /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
+  J.salaOculta=J.templo?[...J.templo3d,J.templo.poeira]:[];
+  for(const o of J.salaOculta)J.cena.remove(o);
   if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* v0.21: o GRUPO — o 1º é o líder (você controla); os outros lutam sozinhos (js/ascensao/grupo3d.js) */
+  if(a3Sol(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
+  const extras=J.cena.children.length;
   a3Selo(J,T);
   a3Horizonte(J,T); a3Caminho(J,T);
+  if(J.mundoSolar)J.mundoSolar.push(...J.cena.children.slice(extras));
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
   /* v0.18.2 (PDF §13): resolução dinâmica, como no Percurso e no visualizador; não desce abaixo de 0,75 pixel por ponto
      da tela (abaixo disso a imagem embaça demais). v0.23.1 (pedido do usuário): mira até 120 fps (antes, no máximo 60) */
   const prBase = Math.min(typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 1.5 : 2, devicePixelRatio || 1);
-  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:movel && (!S.settings.fps || S.settings.fps==='auto') ? 60 : 120, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
+  J.dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(prBase, {alvoMax:0, prMin:Math.min(prBase, .75), prMax:prBase}) : null;
   J.tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; if(!w||!hh)return; if(J.onBlur && (hh>w*1.05)!==J.retrato)J.onBlur(); J.W = w; J.H = hh; const orcamento=movel?Math.sqrt(1050000/Math.max(1,w*hh)):prBase;
     const dpr=Math.min(orcamento,J.leve?1:prBase,J.dyn?J.dyn.pr:prBase)*(J.q||1); r.setPixelRatio(dpr); r.setSize(w, hh, false); J.cam.aspect = w / hh; J.retrato = hh > w * 1.05; J.cam.fov = J.retrato ? 62 : 50; J.cam.updateProjectionMatrix(); ov.classList.toggle('retrato', J.retrato); };
   J.tam(); addEventListener('resize', J.tam);
@@ -18838,7 +18861,7 @@ function a3dChao(J, z){ const s = a3dSeg(J, z); if (s.t === 'arena') return s.y;
 function a3dPausar(J){
   if (!J || !J.vivo || !J.h || J.acabou || $('a3Carr')) return;
   const painel = $('a3Intervalo');
-  J.pausado = !J.pausado; J.onBlur(); J.ult = performance.now();
+  J.pausado = !J.pausado; J.solar?.sincronizar?.(); J.onBlur(); J.ult = performance.now();
   painel.classList.toggle('on', J.pausado);
   if (!J.pausado){ painel.replaceChildren(); $('a3Pausa').focus(); return; }
   const m = a3dMetas(J);
@@ -18971,7 +18994,7 @@ function a3dCriarInimigo(J, tipo, x, z, o = {}){
   if (o.elite){ e.elite = true;
     const au = new THREE.Mesh(new THREE.RingGeometry(b.alt * .34, b.alt * .52, 48), new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}));
     au.rotation.x = -Math.PI / 2; J.cena.add(au); e.aura = au; }
-  if (typeof a3dCorpo3D === 'function') e.m3 = a3dCorpo3D(J, e);   /* v0.18: corpo 3D (forma por IA + arte projetada); sem modelo, fica o cartão */
+  if (!b.tita && typeof a3dCorpo3D === 'function') e.m3 = a3dCorpo3D(J, e);   /* v0.18: corpo 3D (forma por IA + arte projetada); sem modelo, fica o cartão */
   J.inimigos.push(e); return e;
 }
 /* a arte pintada olha para a DIREITA; para olhar para a esquerda usa a mesma textura espelhada
@@ -19065,7 +19088,7 @@ function a3dFerir(J, e, mult, o = {}){
   a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
-  if (!bloq && (!pesado || o.forte)){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep') a3dCancelarGolpe(J, e); }
+  if (!bloq && !e.b.tita && (!pesado || o.forte)){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep') a3dCancelarGolpe(J, e); }
   // Resposta após o recuo, sem alterar o dano nem encurtar o aviso do golpe.
   if(!pesado && e.hp>0 && e.estado==='andar' && !o.forte && !bloq){
     e.cd=Math.min(e.cd,.21);e.revidar=true;
@@ -19209,7 +19232,7 @@ function a3dJulgamento(J, H = J.h){
 function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   if (J.pausado || document.hidden){ J.ult=agora; J._limUlt=null; return; }
-  if (typeof pularQuadro==='function' && pularQuadro(J,agora,J.movel && (!S.settings.fps || S.settings.fps==='auto') ? 60 : Infinity)) return;
+  if (typeof pularQuadro==='function' && pularQuadro(J,agora)) return;
   const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
   a3Monitor(J,bruto); a3Orcamento(J,bruto);
@@ -19229,8 +19252,8 @@ function a3dPasso(J, real){
   J.dtInim = J.acabou ? real : 0;   /* relógio dos inimigos: as marcas no chão andam com ele (param no especial, ficam lentas na esquiva perfeita) */
   if (J.cadeiaT > 0 && dt > 0){ J.cadeiaT -= dt; if (J.cadeiaT <= 0) a3dCadeiaFim(J); }
   if (dt > 0 && !J.acabou){ J.tempo += dt; a3dHeroi(J, dt); if (J.cine > 0) J.cine -= dt; else { J.dtInim = dtI; a3dInimigos(J, dtI); a3dProjeteis(J, dtI); a3dPerigos(J, dtI); a3dRoteiro(J); } }
-  a3dEfeitos(J, real); if (typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
-  if (J.entorno) J.entorno.atualizar(real);
+  a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
+  if (J.entorno && !J.solar) J.entorno.atualizar(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }
 /* depois do fim: o Hades segue animado (vitória ou derrota) enquanto o resultado aparece */
@@ -19366,6 +19389,7 @@ function a3dAtor(J, H, ent, dt){
   const s=a3dSeg(J,H.z);
   if(lider&&s.bif)a3EscolherPonte(J,s,H);
   a3LimitarVia(s,H,.6);
+  if(J.solar)a3SolLimitar(J.solar,H);
   H.y = a3dChao(J, H.z);
   /* v0.12: com esqueleto, o corpo é animado osso a osso (hades-anim.js); o grupo só cuida de salto, giro e direção */
   const g = H.grp, velH = Math.hypot(H.vx, H.vz), andando = H.estado === 'livre' && velH > .5, rig = H.malha.userData.rig;
@@ -19538,6 +19562,7 @@ function a3dInimigos(J, dt){
         if (e.salto){   /* chefe: agacha, salta em arco e cai sobre a marca */
           const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
           e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * (S2.alt || 3.2); }
+        if(e.b.tita)a3SolPunho(J,e);
         a3dPrepIA(J, e);
         if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
           if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
@@ -19560,6 +19585,7 @@ function a3dInimigos(J, dt){
     if(J.matilha)e.z=Math.max(J.matilha.z0+.5,Math.min(J.matilha.z1-.5,e.z));
     if (J.arenaFechada){ const A = J.arenaFechada; e.z = Math.max(A.z0 + .5, Math.min(A.z1 - .5, e.z)); }
     a3LimitarVia(a3dSeg(J,e.z),e,.4);
+    if(e.b.tita)a3SolPasso(J,e,dt);
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
@@ -19652,6 +19678,7 @@ function a3dVisualInimigo(J, e, dt){
   if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3; }
   if (brasaM > 0){ g *= 1 - .28 * brasaM; b *= 1 - .55 * brasaM; }   /* brasa por dentro (morte do chefe) */
   e.sp.material.color.setRGB(r, g, b);
+  if(e.b.tita)a3SolVisual(J,e,op);
   if (e.m3) a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b);
 }
 /* v0.23.1: a morte do chefe. Agonia (treme e acende como brasa), depois o corpo explode em faíscas e brasas de ouro,
@@ -19730,24 +19757,22 @@ function a3dFases(J, e){
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
     if (e.chefe){ if (J.templo) J.templo.clarao = 1;   /* v0.23.1: as runas do templo dão um clarão */
       J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x4a2a36 : 0x4e2026); if (J.entorno) J.entorno.fase(alvo);
-      if (alvo === 2) ({gorgona:['sacerdote','esqueleto'],ciclope:['satiro','satiro'],automato:['hoplita','hoplita'],hidra:['harpia','harpia']}[e.tipo]||['lobo','lobo']).forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
+      if (alvo === 2 && !e.b.tita) ({gorgona:['sacerdote','esqueleto'],ciclope:['satiro','satiro'],automato:['hoplita','hoplita'],hidra:['harpia','harpia']}[e.tipo]||['lobo','lobo']).forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
 }
 /* roteiro: subir → fechar a arena → ondas → abrir → ... → chefe */
-function a3dRoteiro(J){
-  const H = J.h; a3CaminhoPasso(J);
-  if(J.travessia)return;
+function a3dRoteiro(J,despertar=false){
+  const H = J.h;
+  if(J.travessia&&!despertar)return;
+  if(!J.solar)a3CaminhoPasso(J);
   if (!J.arenaFechada){
     a3Matilha(J);
     if(J.matilha)return;
-    if(J.entradaFinal && !J.travessia && H.z>=J.entradaFinal.z0-1.15){
-      a3dTravessia(J,J.entradaFinal);J.entradaFinal=null;return;
-    }
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
     if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .58;   /* v0.22: com a textura de runas, a força vem do desenho */
       if (typeof a3dGrupoArena === 'function') a3dGrupoArena(J, s);   /* v0.21: quem ficou para trás entra junto */
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
       a3dDica(J, 'esquiva');
-      if (o.chefe){ const c = a3dCriarInimigo(J, a3Guardiao(J.nivel).tipo, 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; a3dIntroChefe(J, c, 2.4); a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = c.b.nome;
+      if (o.chefe){ const c = a3dCriarInimigo(J, a3Guardiao(J.nivel).tipo, 0, s.z1 - 4, {chefe:true}); J.chefeAtual = c; if(c.b.tita)a3SolAbrir(J,s,c);else a3dExibirSala(J); a3dIntroChefe(J, c, 2.4); a3dDica(J, 'postura'); $('a3Chefe').hidden = false; $('a3ChefeN').textContent = c.b.nome;
         a3dAviso(`<small>Templo ${J.nivel}</small>${c.b.nome}`, 2200, 'chefe'); if (typeof SOM === 'object') SOM.ataque('monstro:'+c.tipo,'especial'); a3dTremor(J, .6); }
       else { if (o.sub){ const c = a3dCriarInimigo(J, 'minotauro', 0, s.z1 - 3, {sub:true}); J.chefeAtual = c; J.introPend = c; $('a3Chefe').hidden = false; $('a3ChefeN').textContent = A3D.subchefe.nome; a3dAviso(`<small>Subchefe</small>${A3D.subchefe.nome}`, 1800, 'chefe'); }
         if(!o.sub && o.mobs.length>=6) s.emboscada=o.mobs.slice(-2);
@@ -19769,7 +19794,7 @@ function a3dRoteiro(J){
     if (typeof a3dGrupoLevantar === 'function') a3dGrupoLevantar(J);   /* v0.21: os caídos se levantam com 35% */
     /* v0.25: depois da última arena, a travessia (tela de carregamento) leva o grupo para dentro do templo do chefe */
     const sc = typeof a3dArenaChefeDepois === 'function' && a3dArenaChefeDepois(J, s);
-    if (sc){ J.entradaFinal=sc; a3dAviso('Atravesse o caminho até o templo', 1550, 'ok'); }
+    if (sc){J.finalLento=0;a3dTravessia(J,sc);}
     else a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
   }
 }
@@ -19835,7 +19860,7 @@ function a3dEfeitos(J, dt){
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });
   /* as 4 luzes seguem os braseiros mais próximos (reordena 4x por segundo; troca só o que mudou de lugar) */
   if (J.posFogos.length && (!J.fogosT || J.tempo - J.fogosT > .25)){ J.fogosT = J.tempo; const H = J.h;
-    const perto = J.posFogos.map(p => [p, (p.x - H.x) ** 2 + (p.z - H.z) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, J.fogos.length).map(a => a[0]);
+    const perto = a3LuzesPerto(J,H);
     J.fogos.forEach(l => { if (!perto.some(p => p.equals(l.position))) l.position.set(0, -500, 0); });
     perto.forEach(p => { if (!J.fogos.some(l => l.position.equals(p))){ const livre = J.fogos.find(l => l.position.y < -400); if (livre) livre.position.copy(p); } }); }
   J.fogos.forEach((l, i) => { l.intensity = l.position.y < -400 ? 0 : 1 + Math.sin(J.tempo * 7 + i * 1.7) * .25 + Math.random() * .1; });
@@ -19928,7 +19953,7 @@ function a3dCamera(J, dt){
 }
 function a3dHud(J, dt = 1 / 60){
   const H = J.h; if (!H) return;
-  const f = Math.max(0, H.hp / H.max), hp = $('a3Hp'); if (hp) hp.style.width = f * 100 + '%';
+  const f = Math.max(0, H.hp / H.max), hp = $('a3Hp'); if (hp && J.ultimoHp!==f){ J.ultimoHp=f; hp.style.width = f * 100 + '%'; }
   /* v0.22.1: rastro do dano na barra do líder (o pedaço perdido fica claro por .45 s e escoa) e pulso vermelho nas
      bordas da tela com menos de 30% de vida */
   if (J.hpDe !== H || f >= (J.hpRec || 0)){ J.hpDe = H; J.hpRec = f; J.hpRecT = 0; }
@@ -19936,7 +19961,7 @@ function a3dHud(J, dt = 1 / 60){
   J.hpUlt = f;
   const rw = (J.hpRec * 100).toFixed(1); if (J.hpRecW !== rw){ J.hpRecW = rw; const rec = $('a3HpRec'); if (rec) rec.style.width = rw + '%'; }
   const fer = !J.acabou && f > 0 && f < .3; if (J.ferido !== fer){ J.ferido = fer; J.ov.classList.toggle('ferido', fer); }
-  const en = $('a3En'); if (en) en.style.width = H.energia + '%';
+  const en = $('a3En'); if (en && J.ultimaEn!==H.energia){ J.ultimaEn=H.energia;en.style.width = H.energia + '%'; }
   const esq = $('a3EsqCd');
   if (esq && J.esqAnt !== H.cdEsq){ J.esqAnt = H.cdEsq; esq.style.setProperty('--p', H.cdEsq / (H.cdEsqMax || .7)); }
   a3MapaVia(J);
@@ -19954,7 +19979,7 @@ function a3dHud(J, dt = 1 / 60){
   const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
     rec.style.width = Math.max(0, C2.hp / C2.max * 100, parseFloat(rec.style.width) - 24 * dt) + '%'; }
   /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
-  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : J.matilha ? 'Emboscada · '+J.inimigos.filter(e=>e.vivo).length : (a3dSeg(J,J.h.z).nomeVia || (J.entradaFinal?'Entre no templo':'Suba a escadaria'));
+  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : J.matilha ? 'Emboscada · '+J.inimigos.filter(e=>e.vivo).length : (a3dSeg(J,J.h.z).nomeVia || 'Suba a escadaria');
   if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
   /* barras de vida dos inimigos comuns (posição projetada) */
   /* v0.14: tamanho da tela guardado no redimensionamento — ler clientWidth aqui, depois de mover a barra anterior,
@@ -19967,6 +19992,7 @@ function a3dHud(J, dt = 1 / 60){
 
 /* ---------- fim ---------- */
 function a3dFim(J, venceu){
+  J.solar?.fechar?.();
   if (J.acabou) return; J.acabou = true; J.venceu = !!venceu; J.intro = null; J.ov.classList.remove('cinema'); a3dLimparPerigos(J); if (typeof a3dGrupoLimpar === 'function') a3dGrupoLimpar(J);
   const Hf = J.h, todos = [Hf, ...(J.aliados || [])], grupo = todos.length > 1; J.camZoom = Math.max(J.camZoom || 0, venceu ? 1 : .6);
   for (const A of todos){ A.estado = venceu && !A.caido ? 'vitoria' : 'derrota'; A.t = A === Hf ? 0 : -.25 * Math.random(); A.vx = A.vz = 0; if (A.rastro) A.rastro.limpar();
@@ -20016,7 +20042,7 @@ function a3dFim(J, venceu){
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
-  J.vivo = false; cancelAnimationFrame(J.raf);
+  J.solar?.fechar?.(); J.vivo = false; cancelAnimationFrame(J.raf);
   if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(1, .3);   /* v0.23.1: o resto do jogo volta à acústica de sempre */
   removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
@@ -20617,6 +20643,268 @@ function a3IconeDivino(H){
   if(path)path.setAttribute('d',d[H.k]||'M12 2 3 11l9 11 9-11ZM8 11l4 4 4-4-4-4Z');
 }
 </script>
+<script>/* js/ascensao/desempenho3d.js */
+// Reutiliza os atributos do modelo. Em plano aberto a GPU só precisa do
+// índice reduzido. Não junta vértices de ossos diferentes nem muda a textura.
+function a3IndiceDistante(T,g,passo){
+  const p=g.attributes.position,b=g.attributes.skinIndex,idx=g.index;
+  if(!p||!idx)return null;
+  const mapa=new Map(),vert=new Uint32Array(p.count),faces=[];
+  for(let i=0;i<p.count;i++){
+    const x=Math.round(p.getX(i)*passo),y=Math.round(p.getY(i)*passo),z=Math.round(p.getZ(i)*passo);
+    const chave=(((b?b.getX(i):0)*1024+x)*1024+y)*1024+z;
+    if(!mapa.has(chave))mapa.set(chave,i);
+    vert[i]=mapa.get(chave);
+  }
+  for(let i=0;i<idx.count;i+=3){
+    const a=vert[idx.array[i]],b=vert[idx.array[i+1]],c=vert[idx.array[i+2]];
+    if(a!==b&&a!==c&&b!==c)faces.push(a,b,c);
+  }
+  if(!faces.length||faces.length>idx.count*.94)return null;
+  const forma=new T.BufferGeometry();
+  for(const nome in g.attributes)forma.setAttribute(nome,g.attributes[nome]);
+  forma.setIndex(faces);
+  return forma;
+}
+function a3Detalhe(J,H){
+  if(!J.movel||!H.malha?.isSkinnedMesh)return;
+  if(!H.detalhe){
+    H.detalhe=[];
+    const registrar=(m,res)=>{
+      if(!m)return;
+      const longe=a3IndiceDistante(THREE,m.geometry,res);
+      if(longe)H.detalhe.push({m,perto:m.geometry,longe});
+    };
+    registrar(H.malha,H.k==='hades'?40:43);
+    registrar(H.malha.getObjectByName('face-'+H.k),88);
+  }
+  const d=J.cam.position.distanceToSquared(H.grp.position);
+  H.distante=d>(H.distante?28:37);
+  for(const item of H.detalhe)item.m.geometry=H.distante?item.longe:item.perto;
+}
+function a3LuzesPerto(J,H){
+  // Seleção parcial sem cópias, ordenação ou vetores temporários a cada atualização.
+  const lista=J.luzesPerto||(J.luzesPerto=[]),max=J.fogos.length;
+  lista.length=0;
+  if(!max)return lista;
+  for(const p of J.posFogos){
+    const d=(p.x-H.x)**2+(p.z-H.z)**2;
+    p.dist2=d;
+    if(lista.length===max&&d>=lista[max-1].dist2)continue;
+    let i=Math.min(lista.length,max-1);
+    while(i>0&&lista[i-1].dist2>d){if(i<max)lista[i]=lista[i-1];i--;}
+    lista[i]=p;
+  }
+  return lista;
+}
+</script>
+<script>/* js/ascensao/sol.js */
+function a3Sol(n){return n===12;}
+const A3_AURORA=[
+  ['Vale da Alvorada',0x614456,0xe39a74],['Passo das Harpias',0x735066,0xffaf75],
+  ['Terraços de Âmbar',0x8b5244,0xfca55a],['Penhascos de Cobre',0x895542,0xe18e51],
+  ['Forjas do Oriente',0x763739,0xe5733a],['Jardim dos Reflexos',0x676048,0xfad783],
+  ['Aquedutos de Ouro',0x836349,0xfbc75b],['Muralhas de Bronze',0x824c36,0xe88136],
+  ['Altares da Luz',0x896756,0xffdf87],['Passagem do Eclipse',0x492e48,0xfb8544],
+  ['Cidadela Incandescente',0x9a432a,0xff9237],['Estrada do Sol',0x884837,0xffbc54]
+];
+function a3SolDominio(n,vias,arenas){
+  const regimentos=[['lobo','harpia','satiro'],['hoplita','harpia','automato'],['automato','sacerdote','hoplita']];
+  const tropa=regimentos[Math.floor((n-1)/4)];
+  for(const [i,s] of vias.entries()){
+    s.nomeVia=['Trilha do Alvorecer','Via dos Espelhos','Passo das Centelhas','Pontes de Âmbar',
+      'Galeria do Fogo','Caminho das Cinzas','Ponte do Eclipse','Alameda do Zênite'][i];
+    for(const [k,p] of s.postos.entries()){
+      if(p.bando)p.bando[0]=tropa[(n+i+k)%3];
+      else p.guarda=tropa[(n+i)%3];
+    }
+  }
+  arenas.slice(0,-1).forEach((s,i)=>{
+    if(!s.onda.sub)s.onda.mobs[s.onda.mobs.length-1]=tropa[(n+i)%3];
+  });
+}
+// Um lote de pedra e ouro por via, descartado junto com o piso distante.
+function a3SolPortico(T,s,n){
+  const pecas=[],z=s.z0+s.comp*.5,y=s.y,x=a3Eixo(s,z),r=a3Largura(s,z)+.55;
+  const ouro=A3_AURORA[n-1][2];
+  const parte=(g,cor,x,y,z,ang=0)=>pecas.push({g,cor:new T.Color(cor),m:new T.Matrix4().makeRotationZ(ang).setPosition(x,y,z)});
+  for(const lado of [-1,1]){
+    const a=x+lado*r;
+    parte(new T.CylinderGeometry(.35,.74,6,6),0x332637,a,y+3,z);
+    for(const h of [.45,4.9,5.25,5.9])parte(new T.CylinderGeometry(.77,.8,.18,6),ouro,a,y+h,z);
+    parte(new T.OctahedronGeometry(.77).scale(.8,2,.8),ouro,a,y+6.8,z);
+  }
+  const cy=y+r+1;
+  parte(new T.TorusGeometry(r,.14,5,44,Math.PI),ouro,x,y,z);
+  parte(new T.TorusGeometry(1.25,.095,5,36),ouro,x,cy,z);
+  parte(new T.TorusGeometry(.96,.045,4,36),0xffdc87,x,cy,z);
+  parte(new T.IcosahedronGeometry(.69),0xffb43b,x,cy,z);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    parte(new T.OctahedronGeometry(.16).scale(1,i%2?2:4,1),ouro,x-Math.sin(a)*1.55,cy+Math.cos(a)*1.55,z,a);
+  }
+  s.lote.add(new T.Mesh(a3dJuntar(T,pecas),new T.MeshPhongMaterial({vertexColors:true,shininess:38,emissive:0x200d04})));
+}
+
+// Pavimento em um único disco. As juntas, os raios e as incrustações
+// são gravados na textura uma vez, sem objetos individuais por ladrilho.
+function a3SolDisco(T){
+  const c=document.createElement('canvas');c.width=c.height=1024;
+  const g=c.getContext('2d'),tau=Math.PI*2;
+  g.translate(512,512);
+  for(let j=0;j<8;j++){
+    const n=12+6*j,a=tau/n;
+    g.rotate(.13);
+    for(let i=0;i<n;i++){
+      g.beginPath();g.arc(0,0,64*j,0,a);g.arc(0,0,64*(j+1),a,0,true);g.closePath();
+      g.fillStyle=['#262436','#303043','#3f3542','#393343','#332e40'][(j*3+i*7)%5];g.fill();
+      g.strokeStyle='#110d19';g.lineWidth=2;g.stroke();g.rotate(a);
+    }
+  }
+  const brillo=g.createRadialGradient(0,0,25,0,0,512);
+  brillo.addColorStop(0,'#ff8a3155');brillo.addColorStop(.62,'#311c2300');brillo.addColorStop(1,'#f67a2f91');
+  g.fillStyle=brillo;g.fillRect(-512,-512,1024,1024);
+  for(const r of [67,76,130,143,288,296,390,415,456,465,497,508]){
+    g.beginPath();g.arc(0,0,r,0,tau);g.lineWidth=r%2?5:2;g.strokeStyle=r>460?'#ffdc82':'#c69256';g.stroke();
+  }
+  for(let i=0;i<48;i++){
+    g.rotate(tau/48);
+    const ponta=i%2?224:374;
+    g.beginPath();g.moveTo(-9,145);g.lineTo(0,ponta);g.lineTo(9,145);g.lineTo(0,180);g.closePath();
+    g.fillStyle=i%2?'#a46941':'#edbd74';g.fill();
+    g.strokeStyle='#ffc771';g.lineWidth=3;g.strokeRect(-8,426,16,16);
+    g.fillRect(-2,473,4,20);
+  }
+  const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=2;
+  const m=new T.Mesh(new T.CircleGeometry(11,96),new T.MeshBasicMaterial({map:tex}));
+  m.rotation.x=-Math.PI/2;m.receiveShadow=true;return m;
+}
+function a3SolCeu(J,S,T){
+  const arte=J.arteSolar||new T.TextureLoader().load('assets/titas/hiperion.webp');
+  const u=S.u={arte:{value:arte},aspecto:{value:J.cam.aspect},impacto:{value:0},vida:{value:1}};
+  const fundo=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms:u,depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,1.,1.);}',
+    fragmentShader:`varying vec2 st;
+    uniform sampler2D arte;
+    uniform float aspecto,impacto,vida;
+    void main(){
+      float h=min(aspecto<1.? .61 : .76,1.5/aspecto);
+      vec2 uv=vec2(.52+(st.x-.5)*h*aspecto/1.5,1.-(1.-st.y)*h);
+      vec3 cor=texture2D(arte,clamp(uv,.001,.999)).rgb;
+      cor*=mix(.18,.94,smoothstep(.23,.78,st.y));
+      gl_FragColor=vec4(cor*vida+vec3(.22,.12,.04)*impacto,1.);
+    }`
+  }));
+  fundo.frustumCulled=false;fundo.renderOrder=-10000;J.cena.add(fundo);
+  if(J.leve||J.sutil)return;
+  const clipes=['idle','golpe'].map((nome,i)=>{
+    const v=document.createElement('video');
+    v.muted=true;v.playsInline=true;v.loop=!i;v.preload='auto';
+    v.src='assets/titas/hiperion-'+nome+'.webm';
+    const tex=new T.VideoTexture(v);
+    v.onplaying=()=>{if(S.indice===i)u.arte.value=tex;};
+    return {v,tex};
+  });
+  S.indice=0;
+  S.sincronizar=()=>{
+    if(!S.ativo)return;
+    const i=S.indice;
+    clipes[1-i].v.pause();
+    const v=clipes[i].v;
+    if(document.hidden||J.pausado){v.pause();return;}
+    v.play().catch(()=>{
+      if(S.ativo&&i===S.indice&&!document.hidden&&!J.pausado){
+        u.arte.value=arte;
+        if(i){S.indice=0;S.sincronizar();}
+      }
+    });
+  };
+  S.golpe=()=>{
+    if(!S.ativo||clipes[1].v.readyState<2)return;
+    S.indice=1;clipes[1].v.currentTime=0;S.sincronizar();
+  };
+  S.interromper=clipes[1].v.onended=()=>{S.indice=0;S.sincronizar();};
+  document.addEventListener('visibilitychange',S.sincronizar);
+  S.fechar=()=>{
+    if(!S.ativo)return;
+    S.ativo=false;u.arte.value=arte;
+    document.removeEventListener('visibilitychange',S.sincronizar);
+    for(const {v,tex} of clipes){
+      v.onplaying=v.onended=null;v.pause();v.removeAttribute('src');v.load();tex.dispose();
+    }
+  };
+  S.sincronizar();
+}
+function a3SolAbrir(J,s,e){
+  const T=THREE,centro=(s.z0+s.z1)/2;
+  const S=J.solar={ativo:true,centro,z:centro+2.2,cura:10};
+  J.ov.classList.add('solar');
+  for(const o of J.mundoSolar)J.cena.remove(o);
+  e.sp.visible=e.sombra.visible=false;e.z=S.z;
+  a3SolCeu(J,S,T);
+  const disco=a3SolDisco(T);disco.position.set(0,s.y-.01,centro);J.cena.add(disco);
+  const pecas=[];
+  for(const lado of [-1,1])for(let i=0;i<5;i++){
+    const a=.46+i*.31,x=lado*Math.sin(a)*11.4,z=centro+Math.cos(a)*11.4,h=i%2?5.3:3;
+    const por=(g,y,cor)=>pecas.push({g,m:new T.Matrix4().makeTranslation(x,s.y+y,z),cor:new T.Color(cor)});
+    por(new T.CylinderGeometry(.32,.75,h,5),h/2,0x382436);
+    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,5),h*k,0xffad4b);
+    por(new T.OctahedronGeometry(.47).scale(1,2.6,1),h+.55,0xffb02f);
+  }
+  J.cena.add(new T.Mesh(a3dJuntar(T,pecas),new T.MeshPhongMaterial({vertexColors:true})));
+  const nucleo=S.nucleo=new T.Group();J.cena.add(nucleo);
+  const ouro=new T.MeshBasicMaterial({color:0xffb02c});
+  const estrela=S.estrela=new T.Mesh(new T.IcosahedronGeometry(.54,1),new T.MeshBasicMaterial({color:0xfff7b9}));
+  nucleo.add(estrela);
+  S.aneis=[.72,.92,1.14].map((r,i)=>{
+    const m=new T.Mesh(new T.TorusGeometry(r,.039,5,48),ouro);
+    if(i===2){
+      const pontas=[];
+      for(let j=0;j<16;j++){
+        const a=j*Math.PI/8;
+        pontas.push({g:new T.OctahedronGeometry(.105).scale(1,j%2?2:4,1),cor:new T.Color(0xffdd70),
+          m:new T.Matrix4().makeRotationZ(a).setPosition(-1.24*Math.sin(a),1.24*Math.cos(a),0)});
+      }
+      m.add(new T.Mesh(a3dJuntar(T,pontas),ouro));
+    }
+    nucleo.add(m);return m;
+  });
+  a3SolVisual(J,e,1);
+}
+function a3SolLimitar(S,H){
+  const dz=H.z-S.centro,d=Math.hypot(H.x,dz);
+  if(d>10.45){H.x*=10.45/d;H.z=S.centro+dz*10.45/d;}
+}
+function a3SolPunho(J,e){
+  const g=e.golpe;
+  if(!g.animado&&e.t>=g.prep-TITA_CENAS.hiperion.golpeMs/1000){
+    g.animado=true;J.solar.golpe?.();
+  }
+}
+function a3SolPasso(J,e,dt){
+  const S=J.solar;e.x=e.vx=e.vz=0;e.z=S.z;
+  S.cura-=dt;
+  if(S.cura<=0){
+    S.cura+=10;
+    if(e.quebra<=0&&e.stun<=0&&e.hp<e.max){
+      e.hp=Math.min(e.max,e.hp+Math.round(.03*e.max));
+      a3dOnda(J,0,e.z,0xffcf46,5,.65);
+      a3dAviso('Luz eterna · +3%',850,'ok');
+    }
+  }
+}
+function a3SolVisual(J,e,op){
+  const S=J.solar,t=J.tempo;
+  S.u.aspecto.value=J.cam.aspect;
+  S.u.impacto.value=e.flash||0;
+  S.u.vida.value=e.vivo?1:Math.max(.1,1-e.t*.8);
+  S.nucleo.position.set(0,e.y+1.65+.14*Math.sin(t*3),S.z);
+  S.nucleo.scale.setScalar(e.vivo?1+e.flash*.13:Math.max(0,op));
+  S.aneis[0].rotation.y=t*2;S.aneis[1].rotation.x=t*1.6;S.aneis[2].rotation.z=t*.45;
+  S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0x74fff4:0xfff6c3);
+}
+</script>
 <script>/* js/ascensao/impulso.js */
 // A segunda confirmação ergue inimigos leves. O terceiro golpe os devolve ao piso.
 // O alcance continua sendo verificado pela arma ou pelo projétil, mesmo na perseguição.
@@ -20833,7 +21121,7 @@ function a3Orcamento(J,dt){
   m.total+=dt;m.n++;
   if(m.total>=.85){
     const fps=m.n/m.total;
-    const alvo=Math.min(60,DESEMPENHO.alvoFps||60);
+    const alvo=Math.min(120,DESEMPENHO.alvoFps||60);
     m.atrasos=Math.max(0,Math.min(5,m.atrasos+(fps<alvo*.94?1:fps>=alvo*.985?-1:0)));
     m.n=0;m.total=0;
     if(m.atrasos>=2)m.ritmo=m.atrasos>=4?3:2;
@@ -20859,6 +21147,7 @@ const A3_SENTINELAS={
 const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
 const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
 function a3TipoGuardiao(n){
+  if(a3Sol(n))return 'hiperion';
   const bloco=Math.floor((n-1)/5),i=(n-1)%5;
   if(!bloco)return A3_ROTA[i];
   const fim=A3_COLOSSOS[bloco%5];
@@ -20875,6 +21164,12 @@ function a3TipoGuardiao(n){
 }
 function a3Guardiao(n,forcar){
   const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
+  if(tipo==='hiperion'){
+    const t=ATIV.titas.chefes.find(x=>x.cena===tipo);
+    return {...A3D.chefe,tipo,nome:t.n,lugar:'Coroa do Sol',tita:true,colossal:false,
+      dica:'Ataque o núcleo solar. Quebre a postura para impedir a regeneração.',
+      img:'inimigos2d/'+t.key,cor:0xffab38,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
+  }
   const b={...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo,colossal:n%5===0};
   if(b.colossal){
     b.nome+=' · Colossal';b.alt*=1.46;b.hp*=1.26;b.atk*=1.1;b.prep*=1.15;
@@ -20885,6 +21180,11 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
   const b=e.b,t=e.tipo;
   const i=e.sequencia||0;e.sequencia=i+1;
   const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
+  if(b.tita){
+    if(i%3===0)return {...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+e.fase*.32,mult:1.65};
+    if(i%3===1)return {...base,tipo:'cone',r:13,ang:.74+.1*e.fase,corDecal:0xff621a};
+    return {...base,tipo:'chuva',n:3+e.fase,mult:1,forte:false};
+  }
   if(t==='hidra'){
     if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
     const flanco=i%3===1; e.coroa=flanco?1:-1;
@@ -21217,6 +21517,7 @@ function a3ConstruirVia(J,s,T){
   const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({map:piso.material.map}),blocos.length);
   blocos.forEach(([m,c],i)=>{lote.setMatrixAt(i,m);lote.setColorAt(i,new T.Color(c).convertSRGBToLinear());});
   lote.frustumCulled=false;J.cena.add(lote);s.lote=lote;
+  if(A3_AURORA[J.nivel-1]&&!s.bif)a3SolPortico(T,s,J.nivel);
   if(s.bif&&s.curva>0){
     const outra={...s,curva:-s.curva};s.outra=outra;
     a3ConstruirVia(J,outra,T);
@@ -21276,7 +21577,7 @@ function a3Jornada(n){
     ['Jardins de Névoa',0x334e47,0x78bab1],['Passo das Cinzas',0x492f39,0xe35931],
     ['Ilhas do Trovão',0x363553,0xa08dd2],['Ruínas do Alvorecer',0x815a50,0xeeae5a]
   ];
-  const [regiao,nevoa,metal]=temas[(n-1)%temas.length];
+  const [regiao,nevoa,metal]=A3_AURORA[n-1]||temas[(n-1)%temas.length];
   const provas=misturar([
     ['Ruínas da Vigília',['automato','esqueleto','harpia','lobo','satiro','gorgona']],
     ['Terraço do Colosso',['ciclope','satiro','lobo','harpia','esqueleto']],
@@ -21291,7 +21592,7 @@ function a3Jornada(n){
   const pistas=misturar(['vale','ecos','trilha','arcos','planicie']);
   pistas.splice(sorte(3),0,'fonte');pistas.splice(4+sorte(3),0,'raio');
   escada(10+(n-1)%3*2);
-  arena('Pátio das Sombras',14,['esqueleto','lobo','satiro','harpia']);
+  arena(a3Sol(n)?'Pátio da Aurora':'Pátio das Sombras',14,['esqueleto','lobo','satiro','harpia']);
   for(const [i,tipo] of pistas.entries()){
     const lado=sorte(2)?1:-1,ext=2*sorte(9),d=lado*(17+sorte(7));
     const degraus=sorte(3),altura=9+sorte(13);
@@ -21305,13 +21606,28 @@ function a3Jornada(n){
       default:via(tipo==='fonte'?'Pontes do Eclipse':'Abismo das Duas Luas',78+ext,14+sorte(5),3.65,{bif:true,inverte:tipo==='raio'});
     }
     if(degraus===2)escada(altura);
+    if(i===pistas.length-1)via(a3Sol(n)?'Portões do Zênite':'Esplanada do Templo',40+sorte(10),0,4.6,{praca:true,final:true});
     const [nome,mobs,flags]=provas[i];arena(nome,16+2*sorte(4),mobs,flags);
   }
-  via('Esplanada do Templo',40+sorte(10),0,4.6,{praca:true,final:true});
   escada(14+sorte(7));
   arena(a3Guardiao(n).lugar,22,[],{chefe:true});
   a3dPatrulhas(n,ar.slice(0,-1));
-  const encontros=ar.length+vias.filter(s=>s.bando||s.bif).length;
+  // Mede o trajeto real das curvas. Só cria as fichas, sem carregar modelos.
+  let encontros=ar.length;
+  for(const s of vias){
+    const d=s.dist[s.comp], total=s.final?1:Math.ceil(d/34);
+    s.postos=[];s.proximo=0;
+    for(let i=0;i<total;i++){
+      const alvo=d*(i+.5)/total;
+      const z=s.z0+s.dist.findIndex(x=>x>=alvo);
+      const dupla=[['lobo','satiro'],['esqueleto','harpia'],['automato','lobo'],['satiro','esqueleto']][sorte(4)];
+      const principal=s.final?(a3Sol(n)?['automato','harpia','automato']:['satiro','automato','esqueleto']):
+        s.bif?null:s.bando||['harpia','satiro','lobo'];
+      s.postos.push({z,bando:i===Math.floor(total/2)?principal:dupla});
+    }
+    encontros+=total;
+  }
+  if(A3_AURORA[n-1])a3SolDominio(n,vias,ar);
   let resta=0;
   for(let i=seg.length-1;i>=0;i--){
     const s=seg[i];s.depois=resta;
@@ -21339,7 +21655,7 @@ function a3EscolherPonte(J,s,H){
     s.orientou=true;
     a3dAviso(s.inverte?'← Energia　|　Vida →':'← Vida　|　Energia →',2100,'hab');
   }
-  if(t<.055&&!s.bonus){s.lado=0;return;}
+  if(t<.055&&!s.bonus&&!s.proximo){s.lado=0;return;}
   if(!s.lado&&t>=.10){
     const ferido=a3dHerois(J).some(a=>a.hp<a.max*.72);
     s.lado=J.auto?((ferido?1:-1)*(s.inverte?-1:1)):(H.x<0?-1:1);
@@ -21364,31 +21680,31 @@ function a3LimitarVia(s,ator,folga){
   }
   ator.x=Math.max(eixo-larg+folga,Math.min(eixo+larg-folga,ator.x));
 }
-// As matilhas atacam nos trechos planos, sem pórtico ou corte de câmera.
-// O encontro ocupa o centro da curva. As duas rotas recebem inimigos diferentes.
+// Um grupo ativo por vez. Os batedores têm menos vida e não interrompem
+// o caminho com anúncios. Cada ponto é consumido mesmo se o líder recuar.
 function a3Matilha(J){
   const H=J.h,s=a3dSeg(J,H.z);
   if(J.matilha){
-    if(!J.inimigos.some(e=>e.vivo)){
-      J.matilha=null;
-      for(const a of a3dHerois(J))a3dCurar(J,a,.055);
-      a3dAviso('Trilha livre · +5,5% de vida',950,'ok');
-    }
-    return;
+    if(J.inimigos.some(e=>e.vivo))return;
+    const cura=J.matilha.cura;
+    J.matilha=null;
+    for(const a of a3dHerois(J))a3dCurar(J,a,cura);
   }
-  if(s.t!=='via'||s.visitada||(!s.bando&&!s.bif))return;
-  const meio=s.z0+s.comp*.5;
-  if(H.z<meio-10)return;
-  s.visitada=true;
-  const bando=s.bando||(s.cura?['lobo','satiro','lobo']:['harpia','automato','harpia','esqueleto']);
-  J.matilha={z0:meio-14,z1:meio+14};
+  if(s.t!=='via'||(s.bif&&!s.lado))return;
+  const posto=s.postos[s.proximo];
+  if(!posto||H.z<posto.z-12)return;
+  s.proximo++;
+  const bando=posto.bando||(s.cura?['lobo','satiro','lobo']:['harpia','automato','harpia','esqueleto']);
+  const leve=bando.length===2;
+  J.matilha={z0:Math.max(s.z0+.4,posto.z-13),z1:Math.min(s.z1-.4,posto.z+10),cura:leve?.015:.055};
   bando.forEach((tipo,i)=>{
-    const z=meio+Math.floor(i/2)*1.9;
-    const x=a3Rumo(s,z)+(i%2?1:-1)*(i===4?0:2.35);
-    const e=a3dCriarInimigo(J,tipo,x,z);
-    e.entra=.23+i*.085;
+    const z=posto.z+Math.floor(i/2)*1.9;
+    const x=a3Rumo(s,z)+(i%2?1:-1)*(i===4?0:leve?1.4:2.35);
+    const e=a3dCriarInimigo(J,i===0&&posto.guarda||tipo,x,z);
+    if(leve)e.hp=e.max=Math.ceil(e.max*.55);
+    e.entra=.18+i*.065;
   });
-  a3dAviso('<small>'+s.nomeVia+'</small>'+ (s.bif?'Guardiões da ponte':'Emboscada'),1150,'chefe');
+  if(!leve)a3dAviso('<small>'+s.nomeVia+'</small>'+ (s.bif?'Guardiões da ponte':'Emboscada'),1050,'chefe');
 }
 </script>
 <script>/* js/ascensao/cenario3d.js */
@@ -22404,6 +22720,7 @@ function a3dTemplo(J, T, s){
 function a3dTemploPasso(J, dt){
   const M = J.templo; if (!M || !J.h) return;
   const s = M.s, H = J.h; M.t += dt;
+  if(J.salaOculta?.length && H.z<s.z0-95 && M.vence==null && !J.chefeAtual && !M.clarao)return;
   const alvo = H.z < s.z0 + .2 ? 1 : 0; M.fach += (alvo - M.fach) * Math.min(1, dt * 5);
   const mt = M.fachada.material, op = M.fach < .01 ? 0 : M.fach > .99 ? 1 : M.fach, tr = op < 1;
   M.fachada.visible = op > 0 && !M.fachada.userData.longe; mt.opacity = op;
@@ -22580,12 +22897,13 @@ function a3dDesenharEmblema(){
    Pintura: assets/ascensao/carga-<chefe>.webp (ao lado do HTML, carregada no início da subida). Sem ela, a figura
    pintada do chefe sobre o escuro. O tempo corre com o relógio do jogo (o menu de opções pausa tudo).
    ========================================================= */
-const A3D_TRAVESSIA = {espera:.12, entra:.42, segura:1.65, sai:.72, recua:3};   /* segundos; recua = metros depois da entrada do salão */
+const A3D_TRAVESSIA = {espera:.38, entra:.38, segura:2.1, sai:.72, recua:3};   /* segundos; recua = metros depois da entrada do salão */
 const A3D_CARGA = {quimera:{arte:'assets/ascensao/carga-quimera.webp', lugar:'Santuário da Quimera', frase:'O ar fica pesado de enxofre. No fundo do templo, algo antigo desperta.'}};
 /* pré-carrega a pintura no início da subida (não atrasa a partida: se não chegar a tempo, fica a figura) */
 function a3dCargaPreparar(J){
-  const C = A3D_CARGA.quimera; J.cargaArte = null;
-  if(a3Guardiao(J.nivel).tipo!=='quimera')return;
+  const C = a3Sol(J.nivel)?{arte:'assets/titas/hiperion.webp'}:A3D_CARGA.quimera; J.cargaArte = null;
+  if(!a3Sol(J.nivel)&&a3Guardiao(J.nivel).tipo!=='quimera')return;
+  if(a3Sol(J.nivel))J.arteSolar=new THREE.TextureLoader().load(C.arte);
   const im = new Image(); im.onload = () => { J.cargaArte = C.arte; }; im.src = C.arte;
 }
 /* a próxima arena (depois de s) é a do chefe? */
@@ -22612,29 +22930,41 @@ function a3dTravessiaPasso(J, real){
   const V = J.travessia; if (!V) return;
   const P = A3D_TRAVESSIA, el = J.travEl; V.t += real;
   const t1 = P.espera, t2 = t1 + P.entra, t3 = t2 + P.segura, t4 = t3 + P.sai;
-  if (V.t < t1) return;
+  if (V.t < t1){J.parado=.1;return;}
   J.parado = Math.max(J.parado, V.t < t3 ? .1 : 0);   /* tudo espera enquanto a tela está escura */
   if (el){
     const op = V.t < t2 ? (V.t - t1) / P.entra : V.t < t3 ? 1 : Math.max(0, 1 - (V.t - t3) / P.sai);
+    const luz=Math.min(1,Math.max(0,(V.t-t2)/.25));
+    el.style.filter=luz<1?'brightness('+luz+')':'';
     el.style.opacity = op.toFixed(3); el.classList.add('on');
     const barra = el.querySelector('.a3-trav-barra i'); if (barra) barra.style.width = (Math.max(0, Math.min(1, (V.t - t1) / (t3 - t1))) * 100).toFixed(1) + '%';
   }
   if (!V.levou && V.t >= t2){ V.levou = true; a3dLevarAoTemplo(J, V.alvo); }
+  if(V.t>=t3&&!V.abriu){
+    V.abriu=true;
+    a3dRoteiro(J,true);
+  }
   if (V.t >= t4){ if (el) el.remove(); J.travEl = null; J.travessia = null; }
 }
 /* o grupo aparece dentro do salão do templo, olhando para o altar; a câmera vai junto */
 function a3dLevarAoTemplo(J, s){
   const H = J.h, P = A3D_TRAVESSIA;
-  H.x = 0; H.z = s.z0 + P.recua; H.vx = H.vz = 0;
+  a3dExibirSala(J);
+  H.y=s.y; H.x = 0; H.z = s.z0 + P.recua; H.vx = H.vz = 0;
   const y = typeof a3dChao === 'function' ? a3dChao(J, H.z) : s.y;
   if (H.grp){ H.grp.position.set(H.x, y, H.z); H.grp.rotation.y = 0; } H.rot = 0;
   for (const A of J.aliados || []){
     const lado = (J.aliados.indexOf(A) % 2 ? 1 : -1);
-    A.x = lado * 1.7; A.z = H.z - 1.3; A.vx = A.vz = 0; if (A.grp){ A.grp.position.set(A.x, y, A.z); A.grp.rotation.y = 0; } A.rot = 0;
+    A.y=s.y; A.x = lado * 1.7; A.z = H.z - 1.3; A.vx = A.vz = 0; if (A.grp){ A.grp.position.set(A.x, y, A.z); A.grp.rotation.y = 0; } A.rot = 0;
   }
   if (J.camAlvo) J.camAlvo.set(H.x * .55, y + 1.4, H.z + 2); J.afasta = 1; J.tremor = 0;
   if (J.templo) J.templo.fach = 0;   /* a fachada já não está na frente */
   const o = $('a3Obj'); if (o) o.textContent = 'Derrote o chefe';
+}
+
+function a3dExibirSala(J){
+  for(const o of J.salaOculta||[])J.cena.add(o);
+  J.salaOculta=[];
 }
 </script>
 <script>/* js/ascensao/aderecos3d.js */
@@ -22834,6 +23164,16 @@ function a3dChamasPasso(J, dt){
 const A3D_LONGE = {frente:89, atras:12, chama:65, fagulha:35};   /* metros; no modo leve o limite é 60 m */
 function a3dLonge(J){
   const cam = J.cam && J.cam.position; if (!cam) return;
+  if(J.movel && J.h){
+    a3Detalhe(J,J.h);
+    for(const h of J.aliados||[])a3Detalhe(J,h);
+  }
+  if(J.solar?.ativo)return;
+  for(const s of J.seg||[]){
+    const ver=s.z1>cam.z-12 && s.z0<cam.z+(J.leve||J.movel?60:89);
+    if(s.degraus)s.degraus.visible=s.base.visible=ver;
+    if(s.patamar)s.patamar.visible=s.borda.visible=ver;
+  }
   if(J.terreno)for(const m of J.terreno){
     const {zA,passo,nz,linha}=m.userData.faixas;
     const ini=Math.max(0,Math.floor((cam.z-zA-36)/passo));
@@ -22848,7 +23188,7 @@ function a3dLonge(J){
     (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg); (J.raiosSol || []).forEach(reg);
   }
   for (const L of J.longe){
-    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + (J.leve ? 60 : A3D_LONGE.frente);
+    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + (J.leve || J.movel ? 60 : A3D_LONGE.frente);
     if (fora){ if (L.o.visible){ L.o.visible = false; L.o.userData.longe = true; } }
     else if (L.o.userData.longe){ L.o.visible = true; L.o.userData.longe = false; }
   }
@@ -23000,8 +23340,9 @@ function a3dEsquivaPerfeita(J){
 /* ---------- postura (subchefe e chefe) ---------- */
 function a3dPostura(J, e, mult, o){
   if (!(e.chefe || e.sub) || e.quebra > 0 || e.invul > 0 || !e.vivo) return;
-  e.post = (e.post || 0) + (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
+  e.post = (e.post || 0) + (e.b.tita ? .58 : 1) * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
   if (e.post < 100) return;
+  if(e.b.tita)J.solar?.interromper?.();
   e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
   a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
   a3dOnda(J, e.x, e.z, 0xffd27a, 5, .5); a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z), e.b.alt * 1.1, .4);
@@ -23193,7 +23534,7 @@ function m3Simplificar(T, g, div){
 }
 function m3GeometriaLonge(J, nome){
   J.geo3dL = J.geo3dL || {};
-  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, A3D_LOD.div) : null; }
+  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, J.movel?23:A3D_LOD.div) : null; }
   return J.geo3dL[nome];
 }
 function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img); if (!c){ c = caixaDaVista(img); J.cx3d.set(img, c); } return c; }
@@ -23328,7 +23669,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     a3HidraPose(J,e,M,dt,prepara,bote,recuo); return;
   }
   const atk = !!(e.poseAtk && M.m2);
-  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?13:J.movel?16:A3D_LOD.sai) : dc > (J.leve?16:J.movel?19:A3D_LOD.entra); }
+  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?8:J.movel&&!e.chefe&&!e.sub?10:A3D_LOD.sai) : dc > (J.leve?10:J.movel&&!e.chefe&&!e.sub?12:A3D_LOD.entra); }
   const L = !!M.longe;
   M.m1.visible = !atk && !L; if (M.l1) M.l1.visible = !atk && L;
   if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
@@ -23891,7 +24232,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}"></div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.34 · Impacto Divino</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.35 · Coroa do Sol</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();

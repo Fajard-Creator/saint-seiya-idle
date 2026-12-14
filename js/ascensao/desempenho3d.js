@@ -1,0 +1,53 @@
+// Reutiliza os atributos do modelo. Em plano aberto a GPU só precisa do
+// índice reduzido. Não junta vértices de ossos diferentes nem muda a textura.
+function a3IndiceDistante(T,g,passo){
+  const p=g.attributes.position,b=g.attributes.skinIndex,idx=g.index;
+  if(!p||!idx)return null;
+  const mapa=new Map(),vert=new Uint32Array(p.count),faces=[];
+  for(let i=0;i<p.count;i++){
+    const x=Math.round(p.getX(i)*passo),y=Math.round(p.getY(i)*passo),z=Math.round(p.getZ(i)*passo);
+    const chave=(((b?b.getX(i):0)*1024+x)*1024+y)*1024+z;
+    if(!mapa.has(chave))mapa.set(chave,i);
+    vert[i]=mapa.get(chave);
+  }
+  for(let i=0;i<idx.count;i+=3){
+    const a=vert[idx.array[i]],b=vert[idx.array[i+1]],c=vert[idx.array[i+2]];
+    if(a!==b&&a!==c&&b!==c)faces.push(a,b,c);
+  }
+  if(!faces.length||faces.length>idx.count*.94)return null;
+  const forma=new T.BufferGeometry();
+  for(const nome in g.attributes)forma.setAttribute(nome,g.attributes[nome]);
+  forma.setIndex(faces);
+  return forma;
+}
+function a3Detalhe(J,H){
+  if(!J.movel||!H.malha?.isSkinnedMesh)return;
+  if(!H.detalhe){
+    H.detalhe=[];
+    const registrar=(m,res)=>{
+      if(!m)return;
+      const longe=a3IndiceDistante(THREE,m.geometry,res);
+      if(longe)H.detalhe.push({m,perto:m.geometry,longe});
+    };
+    registrar(H.malha,H.k==='hades'?40:43);
+    registrar(H.malha.getObjectByName('face-'+H.k),88);
+  }
+  const d=J.cam.position.distanceToSquared(H.grp.position);
+  H.distante=d>(H.distante?28:37);
+  for(const item of H.detalhe)item.m.geometry=H.distante?item.longe:item.perto;
+}
+function a3LuzesPerto(J,H){
+  // Seleção parcial sem cópias, ordenação ou vetores temporários a cada atualização.
+  const lista=J.luzesPerto||(J.luzesPerto=[]),max=J.fogos.length;
+  lista.length=0;
+  if(!max)return lista;
+  for(const p of J.posFogos){
+    const d=(p.x-H.x)**2+(p.z-H.z)**2;
+    p.dist2=d;
+    if(lista.length===max&&d>=lista[max-1].dist2)continue;
+    let i=Math.min(lista.length,max-1);
+    while(i>0&&lista[i-1].dist2>d){if(i<max)lista[i]=lista[i-1];i--;}
+    lista[i]=p;
+  }
+  return lista;
+}

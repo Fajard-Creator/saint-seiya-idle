@@ -11,6 +11,7 @@ const A3_SENTINELAS={
 const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
 const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
 function a3TipoGuardiao(n){
+  if(a3Sol(n))return 'hiperion';
   const bloco=Math.floor((n-1)/5),i=(n-1)%5;
   if(!bloco)return A3_ROTA[i];
   const fim=A3_COLOSSOS[bloco%5];
@@ -27,6 +28,12 @@ function a3TipoGuardiao(n){
 }
 function a3Guardiao(n,forcar){
   const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
+  if(tipo==='hiperion'){
+    const t=ATIV.titas.chefes.find(x=>x.cena===tipo);
+    return {...A3D.chefe,tipo,nome:t.n,lugar:'Coroa do Sol',tita:true,colossal:false,
+      dica:'Ataque o núcleo solar. Quebre a postura para impedir a regeneração.',
+      img:'inimigos2d/'+t.key,cor:0xffab38,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
+  }
   const b={...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo,colossal:n%5===0};
   if(b.colossal){
     b.nome+=' · Colossal';b.alt*=1.46;b.hp*=1.26;b.atk*=1.1;b.prep*=1.15;
@@ -37,6 +44,11 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
   const b=e.b,t=e.tipo;
   const i=e.sequencia||0;e.sequencia=i+1;
   const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
+  if(b.tita){
+    if(i%3===0)return {...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+e.fase*.32,mult:1.65};
+    if(i%3===1)return {...base,tipo:'cone',r:13,ang:.74+.1*e.fase,corDecal:0xff621a};
+    return {...base,tipo:'chuva',n:3+e.fase,mult:1,forte:false};
+  }
   if(t==='hidra'){
     if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
     const flanco=i%3===1; e.coroa=flanco?1:-1;
@@ -369,6 +381,7 @@ function a3ConstruirVia(J,s,T){
   const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({map:piso.material.map}),blocos.length);
   blocos.forEach(([m,c],i)=>{lote.setMatrixAt(i,m);lote.setColorAt(i,new T.Color(c).convertSRGBToLinear());});
   lote.frustumCulled=false;J.cena.add(lote);s.lote=lote;
+  if(A3_AURORA[J.nivel-1]&&!s.bif)a3SolPortico(T,s,J.nivel);
   if(s.bif&&s.curva>0){
     const outra={...s,curva:-s.curva};s.outra=outra;
     a3ConstruirVia(J,outra,T);

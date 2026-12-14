@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.35 · Coroa do Sol
+
+Os doze primeiros templos atravessam o domínio de Hipérion. Batedores ocupam as rotas, inclusive as pontes. Derrote a última guarda para ver a apresentação do chefe e entrar diretamente na arena.
+
+No templo 12, ataque o núcleo de Hipérion. A cada dez segundos de combate ele recupera 3% da vida máxima se puder agir. Quebre a postura para interromper a cura. A Coroa do Sol combina um piso 3D com a pintura e os vídeos da Caçada. No modo leve ou com efeitos reduzidos, a pintura permanece ao fundo.
+
 ## v0.34 · Impacto Divino
 
 Na Ascensão, segure **Atacar** para encadear três golpes. Com Hades, Poseidon ou Zeus na liderança, o segundo acerto suspende adversários leves e o terceiro pode derrubá-los. Chefes, subchefes, elites, inimigos pesados e voadores mantêm o apoio ou o padrão de voo. Depois da batida, toque em habilidade ou especial para interromper a recuperação se o poder estiver disponível.

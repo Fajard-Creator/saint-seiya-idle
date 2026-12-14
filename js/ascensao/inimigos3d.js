@@ -143,8 +143,9 @@ function a3dEsquivaPerfeita(J){
 /* ---------- postura (subchefe e chefe) ---------- */
 function a3dPostura(J, e, mult, o){
   if (!(e.chefe || e.sub) || e.quebra > 0 || e.invul > 0 || !e.vivo) return;
-  e.post = (e.post || 0) + (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
+  e.post = (e.post || 0) + (e.b.tita ? .58 : 1) * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
   if (e.post < 100) return;
+  if(e.b.tita)J.solar?.interromper?.();
   e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
   a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
   a3dOnda(J, e.x, e.z, 0xffd27a, 5, .5); a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z), e.b.alt * 1.1, .4);

@@ -194,6 +194,16 @@ function a3dChamasPasso(J, dt){
 const A3D_LONGE = {frente:89, atras:12, chama:65, fagulha:35};   /* metros; no modo leve o limite é 60 m */
 function a3dLonge(J){
   const cam = J.cam && J.cam.position; if (!cam) return;
+  if(J.movel && J.h){
+    a3Detalhe(J,J.h);
+    for(const h of J.aliados||[])a3Detalhe(J,h);
+  }
+  if(J.solar?.ativo)return;
+  for(const s of J.seg||[]){
+    const ver=s.z1>cam.z-12 && s.z0<cam.z+(J.leve||J.movel?60:89);
+    if(s.degraus)s.degraus.visible=s.base.visible=ver;
+    if(s.patamar)s.patamar.visible=s.borda.visible=ver;
+  }
   if(J.terreno)for(const m of J.terreno){
     const {zA,passo,nz,linha}=m.userData.faixas;
     const ini=Math.max(0,Math.floor((cam.z-zA-36)/passo));
@@ -208,7 +218,7 @@ function a3dLonge(J){
     (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg); (J.raiosSol || []).forEach(reg);
   }
   for (const L of J.longe){
-    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + (J.leve ? 60 : A3D_LONGE.frente);
+    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + (J.leve || J.movel ? 60 : A3D_LONGE.frente);
     if (fora){ if (L.o.visible){ L.o.visible = false; L.o.userData.longe = true; } }
     else if (L.o.userData.longe){ L.o.visible = true; L.o.userData.longe = false; }
   }

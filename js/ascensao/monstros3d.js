@@ -56,7 +56,7 @@ function m3Simplificar(T, g, div){
 }
 function m3GeometriaLonge(J, nome){
   J.geo3dL = J.geo3dL || {};
-  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, A3D_LOD.div) : null; }
+  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, J.movel?23:A3D_LOD.div) : null; }
   return J.geo3dL[nome];
 }
 function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img); if (!c){ c = caixaDaVista(img); J.cx3d.set(img, c); } return c; }
@@ -191,7 +191,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     a3HidraPose(J,e,M,dt,prepara,bote,recuo); return;
   }
   const atk = !!(e.poseAtk && M.m2);
-  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?13:J.movel?16:A3D_LOD.sai) : dc > (J.leve?16:J.movel?19:A3D_LOD.entra); }
+  if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?8:J.movel&&!e.chefe&&!e.sub?10:A3D_LOD.sai) : dc > (J.leve?10:J.movel&&!e.chefe&&!e.sub?12:A3D_LOD.entra); }
   const L = !!M.longe;
   M.m1.visible = !atk && !L; if (M.l1) M.l1.visible = !atk && L;
   if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
