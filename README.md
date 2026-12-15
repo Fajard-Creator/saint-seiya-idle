@@ -14,7 +14,7 @@ Quando a postura de Hipérion quebra, ele desaba: o tronco baixa, a cabeça pend
 
 A derrota agora tem três tempos. Primeiro, ele urra com o braço erguido e as fendas em brasa. Depois, tomba para trás com o rosto voltado para o eclipse. Por fim, afunda devagar no abismo. A tela de vitória espera a queda terminar.
 
-No celular, o portão de bronze aberto deixou de tapar a câmera quando o grupo passa por ele. O círculo vermelho de perigo agora tem borda mais forte e fica legível sobre pisos claros.
+No celular, o portão de bronze aberto deixou de tapar a câmera quando o grupo passa por ele. Com o celular em pé, os pórticos de pedra também não viram mais uma placa semitransparente sobre a tela. O círculo vermelho de perigo agora tem borda mais forte e fica legível sobre pisos claros.
 
 O banner da noite no Oráculo também ganhou fundo vivo.
 

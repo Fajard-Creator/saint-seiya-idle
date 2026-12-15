@@ -1839,7 +1839,9 @@ O corpo do titã continua em cena até o fim da queda: tanto a limpeza dos inimi
 - **Portão aberto tapando a tela.** Aberta, cada folha de bronze fica ao lado do vão, apontando para a frente. Quando a câmera cruzava o vão, a folha do lado dela ocupava um quarto da tela. Agora as duas folhas somem enquanto a câmera está entre 4,6 m antes do portão e o fim das folhas (`A3D_PORTAO.folhaAntes` e `folhaDepois`). O material de bronze é um só para todos os portões, por isso as folhas somem em vez de ficarem transparentes. O pórtico continua com o desvanecimento que já tinha.
 - **Aviso do soco de Hipérion difícil de ler.** O círculo vermelho de perigo, sobre o disco dourado da Coroa do Sol, virava uma mancha rosada. Agora todo círculo de perigo tem uma faixa externa de 10% do raio sobreposta na mesma malha, com o dobro da opacidade (`a3dAnelComBorda`, `A3D_BORDA_AVISO`). Isso vale para todos os chefes e mobs. O custo é uma única malha, como antes.
 
-**Teste.** "Ascensão v0.42: portão aberto não tapa a câmera; aviso circular com borda".
+- **Pórtico fantasma no celular em pé.** Na primeira rodada em pé (templos 3 e 6), um pórtico de pedra semitransparente cobriu a tela inteira do templo 6. Com o celular em pé, a câmera fica alta (9 m, acima da viga), e o pórtico usava a transição longa da câmera alta: ia de 8 m a 1,5 m e ficava entre 25% e 90% de opacidade durante vários passos. Agora ele some entre 7,5 m e 5,5 m. Medido em pé: a 5,6 m a opacidade é 0,03; a 4,1 m o pórtico não aparece. Na foto de confirmação, o grupo atravessa sem placa na tela.
 
-**Pendências do item 7.** Repetir em celular em pé nas regiões 2 a 6 e conferir o templo 12 deitado.
+**Teste.** "Ascensão v0.42: portão aberto não tapa a câmera; aviso circular com borda" (inclui o pórtico com câmera alta).
+
+**Pendências do item 7.** Repetir em pé e deitado as regiões que ainda não foram fotografadas (templos 2, 4, 5, 7, 8, 10 e 11) e conferir o templo 12 deitado.
 

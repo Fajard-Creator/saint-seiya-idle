@@ -1548,6 +1548,8 @@
       J.cam.position.set(0,J.cam.position.y,gz-12);a3dPortoesPasso(J,0);ok(p.fE.visible&&p.fD.visible,'longe: folhas à vista');
       J.cam.position.set(-.6,J.cam.position.y,gz-2);a3dPortoesPasso(J,0);ok(!p.fE.visible&&!p.fD.visible,'cruzando o vão: folhas somem');
       J.cam.position.set(0,J.cam.position.y,gz+6);a3dPortoesPasso(J,0);ok(p.fE.visible,'depois do vão: voltam');
+      const o=J.porticos[1];J.cam.position.set(0,o.y+6,o.z-3);a3dPortoesPasso(J,0);ok(!o.m.visible,'câmera alta a 3 m: o pórtico não vira placa translúcida');
+      J.cam.position.set(0,o.y+6,o.z-12);a3dPortoesPasso(J,0);ok(o.m.visible&&o.m.material.opacity>.99);
       const d=a3dDecal(J,J.h.x,J.h.z,3,0xff3d39,1);
       const pos=d.geometry.attributes.position;ok(pos.count>40*2+64*2,'anel com borda');
       ok(d.geometry.index.array.every(i=>i<pos.count));

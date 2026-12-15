@@ -229,10 +229,12 @@ function a3dPortoesPasso(J, dt){
   /* pórtico perto da câmera: some aos poucos para não tapar a tela */
   if (cam) for (const o of J.porticos || []){
     const dz = o.z - cam.z, alto = cam.y > o.y + 4.4 || Math.abs(cam.x) > P.colX - .9;
-    /* câmera alta (na altura da viga): some de 8 m a 1,5 m. Baixa (paisagem): some entre 8,5 m e 7 m (transição curta).
-       v0.22: antes ficava translúcida até 25% e, colada na câmera, virava uma placa cinzenta enorme na tela */
+    /* câmera alta (na altura da viga): some entre 7,5 m e 5,5 m. Baixa (paisagem): some entre 8,5 m e 7 m (transição curta).
+       v0.22: antes ficava translúcida até 25% e, colada na câmera, virava uma placa cinzenta enorme na tela.
+       v0.42: no celular em pé a câmera é sempre alta, e a transição de 8 m a 1,5 m deixava o pórtico inteiro
+       semitransparente sobre a tela por vários segundos. */
     const q = v => Math.max(0, Math.min(1, v));
-    const op = dz < -1.5 || dz > (alto ? 8 : 8.5) ? 1 : alto ? q((dz - 1.5) / 6.5) : q((dz - 7) / 1.5), mt = o.m.material, tr = op < .99;
+    const op = dz < -1.5 || dz > (alto ? 8 : 8.5) ? 1 : alto ? q((dz - 5.5) / 2) : q((dz - 7) / 1.5), mt = o.m.material, tr = op < .99;
     o.m.visible = op > .02; mt.opacity = op;
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; }
   }
