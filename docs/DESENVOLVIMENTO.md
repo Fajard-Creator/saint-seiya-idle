@@ -1650,7 +1650,7 @@ Pedido: banners com "arte se mexendo" e efeitos que façam querer invocar.
 - Lista dos fundos prontos em ``OR_FUNDO_VIVO.lista`` (``js/ui/gacha.js``). O ``tools/build.ps1`` copia
   ``assets/oraculo``.
 - Prontos: templo (Altar Eterno: braseiros, fumaça das oferendas, raios de luz), submundo (chamas verdes nos braseiros, névoa no rio).
-- v0.41: arcanos (cartas suspensas e esfera armilar balançam, brilho no pedestal), chama (fogo do braseiro e lava nas fendas) e mares (raios de luz na água, algas e bolhas). Os três foram gerados no processo novo (emenda por fusão, clipe de 81 quadros) e medidos antes de entrar. O movimento ficou acima dos dois já aprovados. Também aurora (raios do sol nascente e brilho no piso). O primeiro vídeo de noite saiu com uma mancha azul flutuando e foi descartado; está sendo gerado de novo com outra semente.
+- v0.41: arcanos (cartas suspensas e esfera armilar balançam, brilho no pedestal), chama (fogo do braseiro e lava nas fendas) e mares (raios de luz na água, algas e bolhas). Os três foram gerados no processo novo (emenda por fusão, clipe de 81 quadros) e medidos antes de entrar. O movimento ficou acima dos dois já aprovados. Também aurora (raios do sol nascente e brilho no piso). A noite saiu três vezes (sementes 7, 21 e 5) com uma mancha azul-clara aparecendo no céu do meio do clipe, mesmo com a pintura limpa. Solução: `tools/remenda-video.py` acha os pontos dessa cor em cada quadro, alarga a área e devolve ali o quadro 0 com borda suave; o céu escuro fica quase parado e o resto (coroa do eclipse, névoa, piso) continua vivo. Assim a noite também entrou na lista.
 
 Teste: "Oráculo v0.25: banner com fundo vivo" (o vídeo certo, mudo e em laço, toca e aparece, só um por vez, a
 pintura continua por baixo com o mesmo enquadramento, sem vídeo com efeitos reduzidos).
@@ -1802,4 +1802,34 @@ O subchefe da escadaria usava duas formas paradas (parada e ataque) e o passo do
 - o topo fica exatamente onde ficava, então pisada, colisão e degraus não mudam.
 
 **Pendências do item 7.** Vistas do jogador em celular (retrato e paisagem) em todas as regiões, e as regiões 2–6 pela mesma auditoria.
+
+## 72. Ascensão: reações e queda de Hipérion (v0.42, PDF mestre 14/12 — item 5)
+
+**Auditoria.** Fotos pela câmera do jogo, a 960×540, com seis heróis (`hip-seq.ps1` no rascunho, modos parado, circulo, cone, quebra e morte). O golpe de punho, o raio e a chuva já estavam bem resolvidos na v0.40. Faltavam duas coisas:
+- **Postura quebrada invisível.** A animação lia `e.quebra`, mas esse relógio só começa a descer depois do atordoamento (`a3dPosturaTempo` roda fora do `stun`). Resultado: durante os 3 s em que o titã fica atordoado, nada mudava; o desabar aparecia depois, quando ele já atacava de novo.
+- **Derrota cortada.** O corpo afundava 15 m em 0,7 s e saía da lista dos inimigos aos 2,25 s. A tela de vitória cobria a cena logo em seguida.
+
+**Postura quebrada.** O desabar começa no golpe que quebra a postura (`S.quebrou` guarda o instante) e termina junto com o atordoamento:
+- o tronco desce 2,3 m e inclina para a frente; a cabeça pende sem esconder o rosto;
+- os olhos perdem 80% do brilho, as fendas esfriam e o núcleo do peito falha como brasa;
+- a mão do golpe se apoia espalmada no piso, diante do grupo; a mão do selo baixa um pouco, e o selo continua no mesmo ponto da mão.
+
+**Derrota em três tempos** (`A3_SOL_FIM`, segundos do jogo):
+1. **Agonia** (0 a 0,95 s): ergue o tronco, urra com a mandíbula aberta, o braço sobe aberto e as fendas pulsam em brasa.
+2. **Tombo** (até 1,75 s): cai para trás com o rosto para o eclipse; os olhos se apagam.
+3. **Abismo** (até 3,4 s): afunda 15 m e some atrás da borda da arena.
+
+O corpo do titã continua em cena até o fim da queda: tanto a limpeza dos inimigos quanto o relógio dos mortos depois da vitória usam `A3_SOL_FIM.some`. A tela de vitória do templo 12 espera 4,4 s em vez de 3,3 s.
+
+**Teste.** "Ascensão v0.42: Hipérion — postura quebrada…" verifica:
+- o desabar e os olhos apagados;
+- a mão no chão;
+- a volta da postura depois do atordoamento;
+- a agonia com urro;
+- o corpo ainda em cena depois da vitória;
+- o afundamento completo.
+
+**Ferramentas e custo.** Tudo foi feito no código, com fotos reais do navegador e sem vídeo de IA. Custo R$ 0,00. O conector da Tripo não foi usado: as próprias ferramentas avisam que não conferem saldo nem limitam gasto, e a regra do projeto é não executar na dúvida.
+
+**Próximos passos do item 5.** O PDF também pede locomoção pesada e transições de fase. Hipérion é um busto que emerge do abismo, sem pernas; o deslocamento dele é a deriva lateral que segue o herói. As trocas de fase já têm rugido, tremor e onda (`a3dFases`).
 

@@ -739,7 +739,7 @@ function a3dPoseFinal(J, dt, H = J.h){
   H.grp.rotation.x *= Math.pow(.02, dt);
   if (H.aura) H.aura.material.opacity = H.caido ? .05 : .14;
   if (!lider) return;
-  for (const e of J.inimigos) if (e.estado === 'morto' && e.t < (e.chefe ? 2.3 : 1.2)){ e.t += dt; a3dVisualInimigo(J, e, dt); }   /* a queda do último inimigo termina (a do chefe é mais longa) */
+  for (const e of J.inimigos) if (e.estado === 'morto' && e.t < (e.b.tita && typeof A3_SOL_FIM === 'object' ? A3_SOL_FIM.some + .25 : e.chefe ? 2.3 : 1.2)){ e.t += dt; a3dVisualInimigo(J, e, dt); }   /* a queda do último inimigo termina (a do chefe é mais longa) */
 }
 function a3dEntrada(J){
   const H = J.h, ent = {mx:0, mz:0, atk:J.apertos.atk, hab:J.apertos.hab, esp:J.apertos.esp, esq:J.apertos.esq};
@@ -1051,7 +1051,7 @@ function a3dInimigos(J, dt){
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.b.tita && typeof A3_SOL_FIM === 'object' ? A3_SOL_FIM.some + .2 : e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
@@ -1520,7 +1520,7 @@ function a3dFim(J, venceu){
     cancelAnimationFrame(J.raf);
     /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
-  }, venceu ? (J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado */
+  }, venceu ? (J.solar ? 4400 : J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado; v0.42: a queda inteira do Hipérion */
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }

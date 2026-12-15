@@ -506,6 +506,9 @@ function a3SolImpacto(J,e){
   a3dOnda(J,g.x,g.z,0xff7925,g.r*1.45,.56);
   a3dTremor(J,J.sutil?.12:.84);
 }
+// Reações do titã (metros e radianos locais; segundos do jogo). Valores de apresentação, não de balanço.
+const A3_SOL_REACAO={queda:2.3,inclina:.15,costas:.55,cabeca:.2,olhos:.8,calor:.65,apoio:[-6.2,.9,5.9],cotApoio:[-9.6,5.4,8.4]};
+const A3_SOL_FIM={agonia:.95,tomba:1.75,some:3.4,fundo:15};
 function a3AnimarColosso(J,e){
   const S=J.solar,t=J.tempo+(S.tempoEntrada||0),g=e.golpe,prep=e.estado==='prep',atq=e.estado==='atq';
   const suave=THREE.MathUtils.smoothstep;
@@ -517,33 +520,46 @@ function a3AnimarColosso(J,e){
   const arco=golpe?Math.sin(Math.PI*bate):0;
   const choque=atq&&golpe?Math.sin(Math.PI*suave(e.t,0,.31)):0;
   const braco=levanta-bate;
-  const quedas=e.vivo?0:suave(e.t,.04,.73);
-  const quebra=suave(e.quebra,0,.38)*suave(3-e.quebra,0,.27);
+  // Derrota em três tempos: agonia (urra com o braço erguido e as fendas em brasa), tomba para trás de rosto
+  // para o eclipse apagando os olhos e, por fim, afunda devagar no abismo.
+  const F=A3_SOL_FIM,R=A3_SOL_REACAO,morto=!e.vivo;
+  const agonia=morto?Math.sin(Math.PI*Math.min(1,e.t/F.agonia)):0;
+  const tomba=morto?suave(e.t,F.agonia*.6,F.tomba):0;
+  const quedas=morto?suave(e.t,F.tomba*.8,F.some):0;
+  // A postura só volta a contar depois do atordoamento: o desabar entra no golpe que quebrou e sai
+  // quando o atordoamento acaba, junto com a volta dos ataques.
+  if(e.quebra>0&&e.vivo){if(S.quebrou==null)S.quebrou=J.tempo;}else S.quebrou=null;
+  const quebra=S.quebrou==null?0:suave(J.tempo-S.quebrou,0,.32)*suave(e.stun,0,.45);
+  // Postura quebrada e queda usam o mesmo desabar: tronco e cabeça pendem, a mão do golpe se apoia no chão.
+  const caido=Math.max(quebra,tomba),apaga=Math.max(R.olhos*quebra,morto?suave(e.t,F.agonia,F.tomba):0);
   const intro=J.intro&&!J.travessia?1-suave(J.intro.t,0,1.35):0;
-  const respiro=Math.sin(t*1.72),poder=raio?levanta:0;
+  const respiro=Math.sin(t*1.72)*(1-.6*caido),poder=raio?levanta:0;
   const x=J.h.x*.092+.24*Math.sin(t*.75)-bate*.8+.36*tracao;
-  const y=4.15+.17*respiro-1.7*quebra-1.5*bate+braco*.76-intro*3-.42*tracao-.31*choque;
-  const z=11.65-2.4*bate-1.27*poder+e.flash*.24;
+  const y=4.15+.17*respiro-R.queda*caido+1.1*agonia-1.5*bate+braco*.76-intro*3-.42*tracao-.31*choque;
+  const z=11.65-2.4*bate-1.27*poder+e.flash*.24-1.1*caido;
   S.torso.visible=quedas<1;
   for(const b of S.bracos)b.mao.visible=b.ante.visible=b.braco.visible=quedas<1;
-  S.torso.position.set(x,y-15*quedas,z);S.torso.rotation.set(.08*levanta-.26*bate,.19*braco-.13*bate+.13*tracao,.093*braco+.059*arco);
+  S.torso.position.set(x,y-F.fundo*quedas,z);
+  S.torso.rotation.set(.08*levanta-.26*bate-R.inclina*quebra+.2*agonia+R.costas*tomba,.19*braco-.13*bate+.13*tracao,.093*braco+.059*arco+.05*caido*Math.sin(t*2.1));
   S.cabeca.position.set(0,3.27+.115*respiro,-1.78-.59*poder);
-  S.cabeca.rotation.set(-.22-.17*quebra+.14*braco-.13*tracao+.115*choque+e.flash*.074+.51*quedas,-.043*J.h.x-.18*braco,.043*Math.sin(t*1.5));
-  S.liga.uniforms.calor.value=Math.min(1,(e.fase-1)*.29+levanta*.52);
-  S.liga.uniforms.golpe.value=e.flash;
+  S.cabeca.rotation.set(-.22-R.cabeca*quebra+.38*agonia+.3*tomba+.14*braco-.13*tracao+.115*choque+e.flash*.074+.3*quedas,-.043*J.h.x*(1-caido)-.18*braco,.043*Math.sin(t*1.5)+.12*caido);
+  S.liga.uniforms.calor.value=Math.max(agonia,Math.min(1,(e.fase-1)*.29+levanta*.52)*(1-R.calor*caido));
+  S.liga.uniforms.golpe.value=Math.max(e.flash,.55*agonia*(.5+.5*Math.sin(t*31)));
   S.pulso.value=t;
   const entrada=J.travessia?suave(J.travessia.t,1.08,1.62)*(1-suave(J.travessia.t,1.95,2.52)):0;
-  const rugido=S.rugido.value=Math.max(entrada,suave(e.ruge||0,.06,.64),poder,(chuva ? .64 : 0)*levanta);
+  const rugido=S.rugido.value=Math.max(entrada,suave(e.ruge||0,.06,.64),poder,(chuva ? .64 : 0)*levanta,agonia);
   S.cabeca.rotation.x+=.17*rugido+.038*Math.sin(t*1.72-.7);
   S.barba.position.set(0,-.29*rugido,.14*rugido);
   S.torso.scale.set(1+.016*respiro,1+.021*respiro,1+.032*respiro);
   S.torso.rotation.y+=.034*Math.sin(t*1.33)+.075*choque;
   S.carga.value=levanta*(.38+.62*suave(k,.35,.96));
-  const intensidade=.95+levanta*.8+e.fase*.12;
+  const intensidade=(.95+levanta*.8+e.fase*.12+1.1*agonia)*(1-apaga);
   for(const o of S.olhos)o.scale.set(intensidade*.84,intensidade*.43,1);
   S.barba.rotation.x=.033*respiro+.086*levanta-.16*bate+.17*choque;
   S.barba.rotation.z=.028*Math.sin(t*1.72-.7)-.09*arco;
-  S.coracao.scale.setScalar(1.75+.19*respiro+.46*Math.pow(Math.max(0,Math.sin(t*4.3)),6)+2.5*levanta);
+  // Na postura quebrada o núcleo do peito falha como brasa; na agonia incha e depois se apaga.
+  const falha=quebra*(.55+.45*Math.sin(t*17)*Math.sin(t*5.3));
+  S.coracao.scale.setScalar((1.75+.19*respiro+.46*Math.pow(Math.max(0,Math.sin(t*4.3)),6)+2.5*levanta+3*agonia)*(1-.7*falha)*(1-apaga*(morto?1:.4)));
   S.chama.scale.setScalar(levanta*((chuva?7:4)+Math.sin(t*12)*.39));
   S.ceu.material.uniforms.t.value=t;
   S.halo.rotation.z=t*.032;S.rochas.position.y=.32*Math.sin(t*.8)-2.4;
@@ -562,7 +578,7 @@ function a3AnimarColosso(J,e){
     const p=b.pulso;
     if(i){
       // A mão de apoio sustenta o núcleo. O alvo fica junto aos nós dos dedos.
-      p.set(0,1.18+.055*respiro+e.flash*.09,S.z-S.centro+1.46);
+      p.set(0,1.18+.055*respiro+e.flash*.09-.45*quebra,S.z-S.centro+1.46);
       b.cotovelo.set(9.9,1.07+.26*respiro,6.78);
       b.mao.rotation.z=.035*respiro;
       S.nucleo.position.set(0,S.piso+p.y+.38,S.z-.12);
@@ -581,12 +597,17 @@ function a3AnimarColosso(J,e){
         -.49*braco+.18*arco-.22*abrir,'ZYX');
       b.cotovelo.set(-11.28+.34*braco,1.88+braco*3.1+1.25*tracao,9.75+1.48*tracao);
       if(golpe)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7,3.82,(p.z+b.ombro.z)*.5+1.43),bate);
+      // Desabar: a mão espalmada se apoia no piso diante dele. Na agonia, o braço se ergue aberto.
+      p.lerp(S.aux.fromArray(R.apoio),quebra);b.cotovelo.lerp(S.aux.fromArray(R.cotApoio),quebra);
+      const ergue=Math.max(agonia,.7*tomba);
+      p.y+=5.2*ergue;p.x-=1.6*ergue+2*tomba;b.cotovelo.y+=3*ergue;
+      if(quebra>.01||ergue>.01){b.dedos(Math.max(abrir,quebra,ergue),t);b.mao.rotation.x+=-.9*quebra;}
     }
     if(!i){
       // A palma gira em torno do carpo, e não do centro dos dedos.
       b.mao.position.set(0,.81,-.78).multiplyScalar((1-bate)*.94);
     }
-    p.y-=15*quedas;b.cotovelo.y-=15*quedas;
+    p.y-=F.fundo*quedas;b.cotovelo.y-=F.fundo*quedas;
     if(i)b.mao.position.copy(p);else b.mao.position.add(p);
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
   }

@@ -8,6 +8,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.42 · Queda de Hipérion
+
+Quando a postura de Hipérion quebra, ele desaba: o tronco baixa, a cabeça pende, os olhos e as fendas de brasa apagam e a mão do golpe se apoia no chão da arena. Ele se ergue quando o atordoamento acaba, junto com a volta dos ataques. Antes, essa reação só aparecia depois que ele já tinha voltado a atacar.
+
+A derrota agora tem três tempos. Primeiro, ele urra com o braço erguido e as fendas em brasa. Depois, tomba para trás com o rosto voltado para o eclipse. Por fim, afunda devagar no abismo. A tela de vitória espera a queda terminar.
+
+O banner da noite no Oráculo também ganhou fundo vivo.
+
 ## v0.41 · Minotauro
 
 O Minotauro da escadaria agora é animado por esqueleto. Ele anda com passo pesado e ergue o machado acima da cabeça antes de descer em arco até o chão. Na investida, abaixa os chifres, raspa o casco e corre. Quando derrotado, cai de joelhos. A pele não estica mais entre o braço e a coxa.

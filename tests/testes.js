@@ -1513,6 +1513,32 @@
       J.r.render(J.cena,J.cam);
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('Ascensão v0.42: Hipérion — postura quebrada (desaba e apoia a mão) e derrota em três tempos antes da vitória',async()=>{
+    fresh();S.settings.a3Auto=false;a3dEstado().max=12;
+    try{
+      await iniciarAscensao3D(12,['poseidon','zeus','hades']);
+      const J=A3;cancelAnimationFrame(J.raf);J.auto=false;
+      const s=J.arenas.at(-2);J.arenas.slice(0,-2).forEach(a=>a.feita=true);
+      J.h.z=s.z0+6;J.h.y=s.y;J.arenaFechada=s;a3dRoteiro(J);
+      const passo=n=>{for(let i=0;i<n;i++){J.h.inv=9;J.h.hp=J.h.max;if(e&&e.vivo)e.cd=99;a3dPasso(J,1/30);}};
+      let e=null;passo(130);e=J.chefeAtual;ok(e&&e.b.tita);
+      passo(10);
+      const S3=J.solar,y0=S3.torso.position.y,olho0=S3.olhos[0].scale.x;
+      e.quebra=3;e.stun=3;passo(20);
+      ok(S3.torso.position.y<y0-1.5,'o titã desaba na quebra');
+      ok(S3.olhos[0].scale.x<olho0*.5,'os olhos apagam');
+      ok(S3.bracos[0].pulso.y<2,'a mão do golpe se apoia no chão');
+      passo(Math.ceil((e.stun+.6)*30));
+      ok(S3.torso.position.y>y0-.7,'levanta quando o atordoamento acaba');
+      e.hp=1;e.invul=0;a3dFerir(J,e,1e6,{forte:true});ok(!e.vivo);
+      for(let i=0;i<120&&e.t<.45;i++)passo(1);ok(S3.torso.position.y>y0+.5,'agonia: ergue o tronco');ok(S3.rugido.value>.8,'urra');
+      ok(J.acabou&&J.inimigos.includes(e),'o corpo fica em cena depois da vitória');
+      for(let i=0;i<400&&e.t<A3_SOL_FIM.some;i++)passo(1);
+      ok(S3.torso.position.y<y0-10,'afunda no abismo');
+      ok(e.t>=A3_SOL_FIM.some-.1,'a queda não é cortada');
+      J.r.render(J.cena,J.cam);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('Jornada · variedade entre templos, distâncias e bifurcações',()=>{
     const rotas=new Set();
     for(let n=1;n<=60;n++){
