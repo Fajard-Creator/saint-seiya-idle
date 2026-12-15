@@ -52,12 +52,35 @@ function a3NuvemPasso(J,dt){
   n.o.material.uniforms.tempo.value=n.t;
 }
 
+/* v0.42 (PDF 14/12, item 13): quatro níveis de gráficos. Valores de apresentação medidos no Chrome; não são metas
+   finais de balanço. lado/pixels: teto do canvas no celular; dprPC: teto da densidade no computador; sombra: lado do
+   mapa de sombra (0 = sem sombra); nevoa: perto/longe. */
+const A3_GRAFICOS={
+  baixa:{nome:'Baixa',leve:true,economia:true,lado:720,pixels:1120000,dprPC:1,sombra:0,nevoa:[15,60]},
+  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[21,89]},
+  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[21,89]},
+  ultra:{nome:'Ultra',leve:false,economia:false,lado:1440,pixels:3700000,dprPC:2,sombra:2048,nevoa:[26,110]}
+};
+/* Preferência antiga (duas caixas) vira o nível equivalente. */
+function a3NivelGrafico(){
+  const g=S.settings.a3Graf;
+  if(A3_GRAFICOS[g])return g;
+  return S.settings.a3Leve?'baixa':S.settings.a3HD?'alta':'media';
+}
 function a3Densidade(J,w,h,dpr){
-  if(!J.movel)return Math.min(dpr,J.leve?1:2);
-  const lado=J.economia?720:1080, pixels=J.economia?1120000:2550000;
-  return Math.min(dpr,J.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
+  const G=A3_GRAFICOS[J.graf]||A3_GRAFICOS[J.leve?'baixa':J.economia?'media':'alta'];
+  if(!J.movel)return Math.min(dpr,G.dprPC);
+  const lado=G.lado, pixels=G.pixels;
+  return Math.min(dpr,G.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
 }
 function a3Preferencia(k,v){
+  if(k==='a3Graf'){
+    if(!A3_GRAFICOS[v])return;
+    S.settings.a3Graf=v;S.settings.a3Leve=v==='baixa';S.settings.a3HD=v==='alta'||v==='ultra';save();
+    document.querySelectorAll('#a3Graficos button').forEach(b=>b.classList.toggle('on',b.dataset.g===v));
+    if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
+    return;
+  }
   if(k==='a3HD' && v)S.settings.a3Leve=false;
   if(k==='a3Leve' && v)S.settings.a3HD=false;
   if(v && (k==='a3HD'||k==='a3Leve')){
@@ -68,15 +91,20 @@ function a3Preferencia(k,v){
   if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
 }
 function a3Qualidade(J){
-  const leve=!!S.settings.a3Leve;
-  if(J.leve!==leve || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
-  J.leve=leve;
-  J.economia=J.movel && (leve || !S.settings.a3HD);
+  const graf=a3NivelGrafico(),G=A3_GRAFICOS[graf],leve=G.leve;
+  if(J.graf!==graf || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
+  J.graf=graf;J.leve=leve;J.ultra=graf==='ultra';
+  J.economia=J.movel && G.economia;
   if(J.dyn)J.dyn.alvoMax=J.economia?60:0;
-  J.r.shadowMap.enabled=!J.leve;
+  J.r.shadowMap.enabled=G.sombra>0;
+  const lado=J.movel?G.sombra:(G.sombraPC||G.sombra);
+  if(J.sol && lado && J.sol.shadow.mapSize.x!==lado){
+    J.sol.shadow.mapSize.set(lado,lado);
+    if(J.sol.shadow.map){J.sol.shadow.map.dispose();J.sol.shadow.map=null;}
+  }
   if(J.faiscasDom)J.faiscasDom.visible=!J.leve;
-  J.cena.fog.far=J.leve?60:89;
-  J.cena.fog.near=J.leve?15:21;
+  J.cena.fog.near=G.nevoa[0];
+  J.cena.fog.far=G.nevoa[1];
   $('a3Fps').hidden=!S.settings.a3Fps;
 }
 function a3Monitor(J,dt){

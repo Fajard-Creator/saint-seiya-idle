@@ -1558,6 +1558,32 @@
       J.r.render(J.cena,J.cam);
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('Ascensão v0.42: gráficos Baixa/Média/Alta/Ultra — sombra, névoa, resolução e preferência antiga',async()=>{
+    fresh();S.settings.a3Auto=false;const antes={g:S.settings.a3Graf,l:S.settings.a3Leve,h:S.settings.a3HD};
+    try{
+      delete S.settings.a3Graf;S.settings.a3Leve=true;eq(a3NivelGrafico(),'baixa','caixa antiga "leve"');
+      S.settings.a3Leve=false;S.settings.a3HD=true;eq(a3NivelGrafico(),'alta','caixa antiga "1080p"');
+      S.settings.a3HD=false;eq(a3NivelGrafico(),'media');
+      await iniciarAscensao3D(1,['hades']);
+      const J=A3;cancelAnimationFrame(J.raf);
+      const ordem=['baixa','media','alta','ultra'];let pixAnt=0;
+      for(const g of ordem){
+        a3Preferencia('a3Graf',g);eq(J.graf,g);eq(S.settings.a3Graf,g);
+        const G=A3_GRAFICOS[g];
+        eq(J.r.shadowMap.enabled,G.sombra>0);eq(J.cena.fog.far,G.nevoa[1]);
+        if(G.sombra)eq(J.sol.shadow.mapSize.x,J.movel?G.sombra:(G.sombraPC||G.sombra));
+        const pr=a3Densidade({...J,movel:true},393,852,3),pix=393*852*pr*pr;
+        ok(pix<=G.pixels+1&&Math.min(393,852)*pr<=G.lado+.01,'teto do celular em '+g);
+        ok(pix>=pixAnt-1,'cada nível desenha pelo menos tanto quanto o anterior: '+g);pixAnt=pix;
+        J.r.render(J.cena,J.cam);
+      }
+      a3dPausar(J);const bts=[...document.querySelectorAll('#a3Graficos button')];
+      eq(bts.map(b=>b.textContent).join(','),'Baixa,Média,Alta,Ultra');
+      ok(bts.find(b=>b.dataset.g==='ultra').classList.contains('on'));
+      bts[0].click();eq(J.graf,'baixa');ok(bts[0].classList.contains('on')&&!bts[3].classList.contains('on'));
+      a3dPausar(J);
+    }finally{sairAscensao3D(true);S.settings.a3Graf=antes.g;S.settings.a3Leve=antes.l;S.settings.a3HD=antes.h;fresh();}
+  });
   test('Jornada · variedade entre templos, distâncias e bifurcações',()=>{
     const rotas=new Set();
     for(let n=1;n<=60;n++){

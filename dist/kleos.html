@@ -3654,6 +3654,11 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 .a3-trio{border:1px solid #589589;color:#abffe7;background:linear-gradient(#183236,#0d1e25);border-radius:5px;font:600 12px var(--sans,sans-serif);padding:7px 12px;white-space:nowrap}
 .a3-ajuste{display:flex;justify-content:center;gap:16px;margin:12px auto;font-size:14px;color:#a5edda}
 .a3-ajuste input{accent-color:#56dabc;vertical-align:middle}
+/* v0.42: níveis de gráficos (Baixa · Média · Alta · Ultra), alvo de toque de 40 px */
+.a3-graficos{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px auto 12px;flex-wrap:wrap}
+.a3-graficos small{width:100%;text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#d8c08a}
+.a3-graficos button{min-width:64px;min-height:40px;padding:6px 10px;border:1px solid #7a6233;border-radius:8px;background:#21170f;color:#e9dcc0;font:inherit;font-size:14px;cursor:pointer}
+.a3-graficos button.on{background:linear-gradient(#d9b45a,#9c7a2e);color:#1a1208;border-color:#f0d78a;font-weight:700}
 #a3Fps{position:absolute;z-index:4;top:max(55px,calc(env(safe-area-inset-top) + 45px));right:14px;padding:4px 8px;background:#080c14d9;color:#9efadd;font:600 12px monospace;pointer-events:none;border-radius:4px}
 .a3 .a3-b.hab span{font-size:8px;letter-spacing:0}
 /* Reinos Míticos · molduras de metal escovado e esmalte */
@@ -19490,8 +19495,8 @@ function a3dPausar(J){
     <p class="note">${J.movel?'Toque no retrato de um aliado para liderar com ele.':'WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático'}</p>
     ${a3ResumoQuadros(J)}
     <div class="a3-ajuste"><label><input type="checkbox" ${S.settings.a3Fps?'checked':''} onchange="a3Preferencia('a3Fps',this.checked)"> Exibir FPS</label>
-    ${J.movel?`<label><input type="checkbox" ${S.settings.a3HD?'checked':''} onchange="a3Preferencia('a3HD',this.checked)"> Até 1080p</label>`:''}
-    <label><input type="checkbox" ${S.settings.a3Leve?'checked':''} onchange="a3Preferencia('a3Leve',this.checked)"> Modo leve</label></div>
+    </div>
+    <div class="a3-graficos" id="a3Graficos" role="group" aria-label="Gráficos"><small>Gráficos</small>${Object.entries(A3_GRAFICOS).map(([g,G])=>`<button type="button" class="${J.graf===g?'on':''}" data-g="${g}" onclick="a3Preferencia('a3Graf','${g}')">${G.nome}</button>`).join('')}</div>
     <div class="row"><button class="btn gold" onclick="a3dPausar(A3)">Continuar</button><button class="btn" onclick="sairAscensao3D()">Abandonar subida</button></div></div>`;
   painel.querySelector('button').focus();
 }
@@ -22430,12 +22435,35 @@ function a3NuvemPasso(J,dt){
   n.o.material.uniforms.tempo.value=n.t;
 }
 
+/* v0.42 (PDF 14/12, item 13): quatro níveis de gráficos. Valores de apresentação medidos no Chrome; não são metas
+   finais de balanço. lado/pixels: teto do canvas no celular; dprPC: teto da densidade no computador; sombra: lado do
+   mapa de sombra (0 = sem sombra); nevoa: perto/longe. */
+const A3_GRAFICOS={
+  baixa:{nome:'Baixa',leve:true,economia:true,lado:720,pixels:1120000,dprPC:1,sombra:0,nevoa:[15,60]},
+  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[21,89]},
+  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[21,89]},
+  ultra:{nome:'Ultra',leve:false,economia:false,lado:1440,pixels:3700000,dprPC:2,sombra:2048,nevoa:[26,110]}
+};
+/* Preferência antiga (duas caixas) vira o nível equivalente. */
+function a3NivelGrafico(){
+  const g=S.settings.a3Graf;
+  if(A3_GRAFICOS[g])return g;
+  return S.settings.a3Leve?'baixa':S.settings.a3HD?'alta':'media';
+}
 function a3Densidade(J,w,h,dpr){
-  if(!J.movel)return Math.min(dpr,J.leve?1:2);
-  const lado=J.economia?720:1080, pixels=J.economia?1120000:2550000;
-  return Math.min(dpr,J.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
+  const G=A3_GRAFICOS[J.graf]||A3_GRAFICOS[J.leve?'baixa':J.economia?'media':'alta'];
+  if(!J.movel)return Math.min(dpr,G.dprPC);
+  const lado=G.lado, pixels=G.pixels;
+  return Math.min(dpr,G.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
 }
 function a3Preferencia(k,v){
+  if(k==='a3Graf'){
+    if(!A3_GRAFICOS[v])return;
+    S.settings.a3Graf=v;S.settings.a3Leve=v==='baixa';S.settings.a3HD=v==='alta'||v==='ultra';save();
+    document.querySelectorAll('#a3Graficos button').forEach(b=>b.classList.toggle('on',b.dataset.g===v));
+    if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
+    return;
+  }
   if(k==='a3HD' && v)S.settings.a3Leve=false;
   if(k==='a3Leve' && v)S.settings.a3HD=false;
   if(v && (k==='a3HD'||k==='a3Leve')){
@@ -22446,15 +22474,20 @@ function a3Preferencia(k,v){
   if(A3 && A3.r){a3Qualidade(A3);A3.tam();}
 }
 function a3Qualidade(J){
-  const leve=!!S.settings.a3Leve;
-  if(J.leve!==leve || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
-  J.leve=leve;
-  J.economia=J.movel && (leve || !S.settings.a3HD);
+  const graf=a3NivelGrafico(),G=A3_GRAFICOS[graf],leve=G.leve;
+  if(J.graf!==graf || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
+  J.graf=graf;J.leve=leve;J.ultra=graf==='ultra';
+  J.economia=J.movel && G.economia;
   if(J.dyn)J.dyn.alvoMax=J.economia?60:0;
-  J.r.shadowMap.enabled=!J.leve;
+  J.r.shadowMap.enabled=G.sombra>0;
+  const lado=J.movel?G.sombra:(G.sombraPC||G.sombra);
+  if(J.sol && lado && J.sol.shadow.mapSize.x!==lado){
+    J.sol.shadow.mapSize.set(lado,lado);
+    if(J.sol.shadow.map){J.sol.shadow.map.dispose();J.sol.shadow.map=null;}
+  }
   if(J.faiscasDom)J.faiscasDom.visible=!J.leve;
-  J.cena.fog.far=J.leve?60:89;
-  J.cena.fog.near=J.leve?15:21;
+  J.cena.fog.near=G.nevoa[0];
+  J.cena.fog.far=G.nevoa[1];
   $('a3Fps').hidden=!S.settings.a3Fps;
 }
 function a3Monitor(J,dt){

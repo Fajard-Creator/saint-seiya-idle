@@ -16,6 +16,8 @@ A derrota agora tem três tempos. Primeiro, ele urra com o braço erguido e as f
 
 No celular, o portão de bronze aberto deixou de tapar a câmera quando o grupo passa por ele. Com o celular em pé, os pórticos de pedra também não viram mais uma placa semitransparente sobre a tela, e a câmera acompanha o herói até a beira das arenas largas. O círculo vermelho de perigo agora tem borda mais forte e fica legível sobre pisos claros.
 
+Na pausa da Ascensão, as duas caixas de qualidade viraram quatro níveis de gráficos: Baixa, Média, Alta e Ultra. Quem já tinha escolhido o modo leve ou o 1080p continua no nível equivalente.
+
 O banner da noite no Oráculo também ganhou fundo vivo.
 
 ## v0.41 · Minotauro

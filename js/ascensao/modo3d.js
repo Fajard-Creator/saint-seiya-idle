@@ -340,8 +340,8 @@ function a3dPausar(J){
     <p class="note">${J.movel?'Toque no retrato de um aliado para liderar com ele.':'WASD ou setas · J ataque · K habilidade · U especial · Espaço esquiva · Q troca · T automático'}</p>
     ${a3ResumoQuadros(J)}
     <div class="a3-ajuste"><label><input type="checkbox" ${S.settings.a3Fps?'checked':''} onchange="a3Preferencia('a3Fps',this.checked)"> Exibir FPS</label>
-    ${J.movel?`<label><input type="checkbox" ${S.settings.a3HD?'checked':''} onchange="a3Preferencia('a3HD',this.checked)"> Até 1080p</label>`:''}
-    <label><input type="checkbox" ${S.settings.a3Leve?'checked':''} onchange="a3Preferencia('a3Leve',this.checked)"> Modo leve</label></div>
+    </div>
+    <div class="a3-graficos" id="a3Graficos" role="group" aria-label="Gráficos"><small>Gráficos</small>${Object.entries(A3_GRAFICOS).map(([g,G])=>`<button type="button" class="${J.graf===g?'on':''}" data-g="${g}" onclick="a3Preferencia('a3Graf','${g}')">${G.nome}</button>`).join('')}</div>
     <div class="row"><button class="btn gold" onclick="a3dPausar(A3)">Continuar</button><button class="btn" onclick="sairAscensao3D()">Abandonar subida</button></div></div>`;
   painel.querySelector('button').focus();
 }

@@ -94,5 +94,10 @@
 .a3-trio{border:1px solid #589589;color:#abffe7;background:linear-gradient(#183236,#0d1e25);border-radius:5px;font:600 12px var(--sans,sans-serif);padding:7px 12px;white-space:nowrap}
 .a3-ajuste{display:flex;justify-content:center;gap:16px;margin:12px auto;font-size:14px;color:#a5edda}
 .a3-ajuste input{accent-color:#56dabc;vertical-align:middle}
+/* v0.42: níveis de gráficos (Baixa · Média · Alta · Ultra), alvo de toque de 40 px */
+.a3-graficos{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px auto 12px;flex-wrap:wrap}
+.a3-graficos small{width:100%;text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#d8c08a}
+.a3-graficos button{min-width:64px;min-height:40px;padding:6px 10px;border:1px solid #7a6233;border-radius:8px;background:#21170f;color:#e9dcc0;font:inherit;font-size:14px;cursor:pointer}
+.a3-graficos button.on{background:linear-gradient(#d9b45a,#9c7a2e);color:#1a1208;border-color:#f0d78a;font-weight:700}
 #a3Fps{position:absolute;z-index:4;top:max(55px,calc(env(safe-area-inset-top) + 45px));right:14px;padding:4px 8px;background:#080c14d9;color:#9efadd;font:600 12px monospace;pointer-events:none;border-radius:4px}
 .a3 .a3-b.hab span{font-size:8px;letter-spacing:0}

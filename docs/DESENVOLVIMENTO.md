@@ -1847,3 +1847,40 @@ O corpo do titã continua em cena até o fim da queda: tanto a limpeza dos inimi
 
 **Pendências do item 7.** Repetir em pé e deitado as regiões que ainda não foram fotografadas (templos 7, 8, 10 e 11) e conferir o templo 12 deitado.
 
+## 74. Ascensão: gráficos Baixa, Média, Alta e Ultra (v0.42, PDF mestre 14/12 — item 13)
+
+**Antes.** O painel de pausa tinha duas caixas: "Até 1080p" (só no celular) e "Modo leve". Eram três combinações possíveis e não havia nível acima do HD.
+
+**Agora.** Há quatro botões em "Gráficos", no painel de pausa. Cada nível é uma linha de `A3_GRAFICOS` (`js/ascensao/ritmo.js`):
+
+| Nível | Canvas no celular (lado menor / pixels) | Densidade no PC | Sombra (celular/PC) | Névoa | Resolução dinâmica |
+|---|---|---|---|---|---|
+| Baixa | 1× a tela | 1 | sem sombra | 15–60 m | teto de 60 FPS |
+| Média | 720 px / 1,12 MP | até 2 | 512 / 1024 | 21–89 m | teto de 60 FPS |
+| Alta | 1080 px / 2,55 MP | até 2 | 1024 | 21–89 m | livre |
+| Ultra | 1440 px / 3,7 MP | até 2 | 2048 | 26–110 m | livre |
+
+- A preferência antiga continua valendo: quem tinha "Modo leve" entra em Baixa; quem tinha "Até 1080p" entra em Alta; os demais entram em Média, que é o comportamento de antes.
+- Mudar de nível durante a partida aplica na hora: o mapa de sombra é refeito no tamanho novo, a névoa muda e o canvas é redimensionado.
+
+**Medições** (`graf-med.ps1` no rascunho):
+- Ambiente: Chrome com a placa de vídeo deste computador (Intel Iris Xe, Direct3D 11) e tela emulada de celular com densidade 3×.
+- Cena: templo 3 no AUTO com seis heróis e resolução fixa no teto de cada nível; 8 s por nível.
+- Com o renderizador por software dos testes, o FPS não serve como medida (dá 2 FPS em todos os níveis).
+
+| Nível | Em pé 393×852: canvas | FPS | 95% dos quadros | Deitado 852×393: FPS | 95% dos quadros | Chamadas | Triângulos |
+|---|---|---|---|---|---|---|---|
+| Baixa | 393×852 | 60 | 17,2 ms | 60 | 17,8 ms | 61–62 | 160–167 mil |
+| Média | 718×1558 | 60 | 22,1 ms | 60 | 21,3 ms | 62–70 | 164–169 mil |
+| Alta | 1080×2341 | 84 | 27,7 ms | 104 | 23,7 ms | 94–112 | 176–177 mil |
+| Ultra | 1179×2556 | 62 | 31,8 ms | 81 | 26,0 ms | 123–133 | 176–177 mil |
+
+Memória: cerca de 254 geometrias e 160 texturas em todos os níveis, com 150 a 159 MB de heap JavaScript. O nível muda a resolução e as sombras; os modelos são os mesmos em todos.
+
+**Limitações.** As medições são de um notebook, não de um celular de verdade. Baixa e Média ficam em 60 FPS porque o modo econômico limita o FPS a 60. Ultra é opcional e pesa mais nos quadros mais lentos (95% em até 31,8 ms em pé). Por isso o padrão continua Média.
+
+**Teste.** "Ascensão v0.42: gráficos Baixa/Média/Alta/Ultra" confere:
+- a conversão da preferência antiga;
+- a sombra, a névoa e o teto do canvas de cada nível, em ordem crescente;
+- os quatro botões do painel e a troca pelo toque.
+
