@@ -2866,6 +2866,18 @@
     startStoryBattle(1); ok(BT, 'luta não abriu com o protagonista'); BT.cancel = true; closeBattle(); closeScreens();
     S.team[S.team.indexOf(PROT_ID)] = null; dailyChallenge(); ok(BT || S.daily.p.challenge, 'desafio diário foi bloqueado'); if (BT){ BT.cancel = true; closeBattle(); } closeScreens(); closeModal();
   });
+  test('Protagonista · aparência: valores inválidos voltam ao padrão, a criação grava e a edição é tudo ou nada', () => {
+    const a = limparAparencia({corpo:'z', altura:7, porte:-2, rosto:99, pele:'x', olhos:3, cabelo:7, corCabelo:-1, barba:5, marca:2.5});
+    eq(a.corpo, 'a'); eq(a.altura, 1); eq(a.porte, 0); eq(a.rosto, 0); eq(a.pele, 2); eq(a.olhos, 3); eq(a.cabelo, 7); eq(a.corCabelo, 1); eq(a.barba, 5); eq(a.marca, 0);
+    eq(JSON.stringify(limparAparencia(null)), JSON.stringify(aparenciaPadrao()));
+    fresh(); comProt({aparencia:{corpo:'b', rosto:4, pele:6, cabelo:3}});
+    const p = S.protagonista.aparencia; eq(p.corpo, 'b'); eq(p.rosto, 4); eq(p.pele, 6); eq(p.cabelo, 3);
+    eq(migrarProtagonista(JSON.parse(JSON.stringify(S.protagonista))).aparencia.rosto, 4, 'migração perdeu a aparência');
+    /* editor: na luta, nada muda (nem nome, nem aparência) */
+    abrirCriacaoProtagonista(null, 'ap'); protRascunho.nome = 'Outro'; protAp('pele', 0, false);
+    BT = {over:false}; confirmarCriacaoProtagonista(); eq(S.protagonista.nome, 'Teste'); eq(S.protagonista.aparencia.pele, 6); BT = null;
+    confirmarCriacaoProtagonista(); eq(S.protagonista.nome, 'Outro'); eq(S.protagonista.aparencia.pele, 0); closeModal();
+  });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();
     ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));

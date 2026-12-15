@@ -2092,3 +2092,19 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - curva de maestria;
 - nomes dos especiais;
 - "Pedra" × "Terra" (decisão do proprietário).
+
+## 83. Protagonista em 3D: editor de aparência e modelo-base (v0.50, Adendo V3.1 — etapa C)
+
+**Gerador (ferramenta de desenvolvimento):** `tools/protagonista-blender.py`, rodado no Blender 4.5.17 portátil com a extensão MPFB 2.0.18 (GPLv3) e os "MakeHuman system assets" (CC0):
+`blender -b --python tools/protagonista-blender.py -- js/data/protagonista3d.js <pasta-temp>`.
+- Cria o humano do MPFB **sem** o "pés no chão" dele (que move a malha e deixa o rig no lugar antigo; os braços giravam em torno do ponto errado); o chão é feito na captura.
+- Rig "game_engine" do MPFB → 17 ossos com os nomes do Hades (raiz, coluna, peito, pescoço, cabeça, ombro/braço/antebraço/mão, coxa/canela/pé) + `arma` na mão direita. Dedos e torções somam no osso do jogo; 4 pesos por vértice.
+- Pose de descanso parecida com a dos heróis (braço ~24° da vertical, antebraço quase reto), **reaplicada depois de cada reajuste** do rig.
+- Uma malha só: corpo (14.517 vértices separados nas costuras de UV), olhos, sobrancelhas e 7 penteados. Por tipo de corpo (a/b): base quantizada (Int16) + porte +/– (Int8 com escala). 10 rostos (alvos de cabeça, nariz, queixo, bochechas, olhos) medidos no corpo 'a' e só da cabeça para cima, guardados esparsos e servindo aos dois corpos.
+- Regiões por vértice: couro cabeludo e lábios (para raspado e barba). Texturas reduzidas e "relativas" (média 0,5): pele 1024, olho 256, cabelos 512 (brilho em JPG + recorte em PNG). Arquivo final ~4,2 MB, carregado só ao abrir o editor (`carregarProt3D`), também copiado pelo build.
+
+**No jogo (`js/personagens/protagonista3d.js`):** `p3Forma(ap)` soma base + porte + rosto; a **altura** é escala (±8% em y, ±4% em x/z), porque o macro de altura do MPFB torcia os braços no reajuste. As normais são soldadas nas costuras de UV. Materiais: pele com tom escolhido × textura relativa; barba (5), marca mística (5, emissiva na cor do elemento) e roupa-base provisória desenhadas no shader, em coordenadas do corpo em repouso, a partir de marcos medidos na malha (centro dos lábios, dos olhos, ossos). Cabelos e sobrancelhas com recorte (alphaTest) e a cor escolhida. `visorProtagonista()` é um canvas único, reaproveitado a cada redesenho do modal: arrastar gira, pinça/roda aproxima, toque duplo volta; a categoria escolhida leva a câmera ao rosto ou ao corpo.
+
+**Interface (`js/ui/protagonista.js`):** abas Identidade / Aparência; categorias Corpo, Rosto, Pele, Olhos, Cabelo, Barba, Marca; Restaurar aparência; Confirmar/Cancelar. A edição é **tudo ou nada** (nome, classe, elemento e aparência só mudam se tudo der certo e fora de luta). `limparAparencia` mantém qualquer valor dentro das opções (save antigo ou editado à mão). Botão **Seu protagonista** na coluna da direita da Ágora; deitado, a coluna compacta para caber os 5 botões.
+
+**Licenças e custo:** Blender (GPL, ferramenta), MPFB (GPLv3, ferramenta: nenhum código dele no jogo), MakeHuman system assets (CC0: malhas, pesos, alvos e texturas usados). Tudo local, R$ 0,00.

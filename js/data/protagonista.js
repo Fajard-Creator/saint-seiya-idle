@@ -38,9 +38,19 @@ const PROT_APARENCIA = {
   peles:['#f3d3b4', '#e8bf98', '#d9a878', '#c99568', '#a87048', '#7d4f2e', '#5a3820', '#3e2614'],
   cabelos:['#151010', '#2a1a10', '#4a2c16', '#7a4a22', '#a8743a', '#d9b46a', '#c9c2b8', '#8a2a1a'],
   olhos:['#3a2414', '#5a3a1a', '#2f5a3a', '#2f4a6a', '#6a6a72', '#8a6a1a'],
-  rostos:10, penteados:8, barbas:6, marcas:6,
+  rostos:10, penteados:8, barbas:6, marcas:6,   /* penteado 7 = raspado; os outros vêm do modelo 3D (js/data/protagonista3d.js) */
 };
 function aparenciaPadrao(){ return {corpo:'a', altura:.5, porte:.5, rosto:0, pele:2, olhos:0, cabelo:0, corCabelo:1, barba:0, marca:0}; }
+/* aparência sempre dentro das opções (save antigo, valor estranho ou editado à mão não quebra o modelo 3D) */
+function limparAparencia(a){
+  const A = PROT_APARENCIA, o = Object.assign(aparenciaPadrao(), a && typeof a === 'object' ? a : {}), d = aparenciaPadrao();
+  const int = (v, n, p) => Number.isInteger(v) && v >= 0 && v < n ? v : p;
+  const fr = (v, p) => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, v)) : p;
+  return {corpo:A.corpo.includes(o.corpo) ? o.corpo : d.corpo, altura:fr(o.altura, d.altura), porte:fr(o.porte, d.porte),
+    rosto:int(o.rosto, A.rostos, d.rosto), pele:int(o.pele, A.peles.length, d.pele), olhos:int(o.olhos, A.olhos.length, d.olhos),
+    cabelo:int(o.cabelo, A.penteados, d.cabelo), corCabelo:int(o.corCabelo, A.cabelos.length, d.corCabelo),
+    barba:int(o.barba, A.barbas, d.barba), marca:int(o.marca, A.marcas, d.marca)};
+}
 function maestriasPadrao(){
   const m = {cls:{}, el:{}};
   Object.keys(CLASSES).forEach(k => m.cls[k] = {n:1, xp:0});
@@ -60,7 +70,7 @@ function migrarProtagonista(p){
   if (typeof p.nome !== 'string') p.nome = '';
   if (!CLASSES[p.cls]) p.cls = d.cls;
   if (!ELEM[p.el]) p.el = d.el;
-  p.aparencia = Object.assign(aparenciaPadrao(), p.aparencia || {});
+  p.aparencia = limparAparencia(p.aparencia);
   const m = p.maestrias = p.maestrias || {};
   ['cls', 'el'].forEach(t => { m[t] = m[t] || {}; Object.keys(d.maestrias[t]).forEach(k => { const x = m[t][k];
     m[t][k] = x && typeof x === 'object' ? {n:Math.max(1, +x.n || 1), xp:Math.max(0, +x.xp || 0)} : {n:1, xp:0}; }); });
@@ -105,7 +115,7 @@ function criarProtagonista(dados = {}){
   if (!ELEM[el]) return {ok:false, msg:'Elemento inválido.'};
   const p = protagonistaPadrao();
   p.nome = v.nome; p.cls = cls; p.el = el; p.criado = Date.now();
-  if (dados.aparencia) p.aparencia = Object.assign(aparenciaPadrao(), dados.aparencia);
+  if (dados.aparencia) p.aparencia = limparAparencia(dados.aparencia);
   const lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : nivelInicialProtagonista();
   S.protagonista = migrarProtagonista(p);
   S.owned[PROT_ID] = S.owned[PROT_ID] || {lvl, stars:1, eq:{}, copias:0, cartas:[null, null, null, null, null]};

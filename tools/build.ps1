@@ -70,4 +70,6 @@ Copy-Item (Join-Path $root 'js/vendor/*.js') $vendor -Force
 $heroDir = Join-Path $dist 'js/data/herois3d'
 New-Item -ItemType Directory -Force $heroDir | Out-Null
 Copy-Item (Join-Path $root 'js/data/herois3d/*.js') $heroDir -Force
+# v0.50: corpo-base 3D do protagonista (Adendo V3.1, etapa C), também sob demanda
+Copy-Item (Join-Path $root 'js/data/protagonista3d.js') (Join-Path $dist 'js/data') -Force
 "gerado: $file ($([math]::Round((Get-Item $file).Length / 1KB)) KB, $($scripts.Count) scripts)"

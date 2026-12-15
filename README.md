@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.50 · Aparência do protagonista
+
+O seu protagonista agora tem corpo 3D de verdade. Na criação (e depois, de graça, pelo botão **Seu protagonista** na Ágora), a aba **Aparência** mostra o guerreiro em 3D: arraste para girar, use a pinça ou a roda para aproximar e toque duas vezes para voltar. Dá para escolher entre 2 tipos de corpo, ajustar altura e porte, e escolher entre 10 rostos, 8 tons de pele, 6 cores de olho, 8 penteados (incluindo raspado), 8 cores de cabelo, barbas e marcas místicas que brilham na cor do elemento. **Restaurar aparência** desfaz o que você mexeu; **Cancelar** não grava nada.
+
+O corpo foi montado no Blender, no próprio computador, com peças de licença livre (CC0) do MakeHuman, e usa os mesmos ossos dos heróis 3D. Assim, as animações dos heróis também servem para ele. A roupa simples é provisória: a armadura por estágio vem na etapa E. O modelo (~4 MB) só é baixado quando o editor abre.
+
 ## v0.49 · Seu protagonista
 
 Primeiro passo do Adendo V3.1: agora você cria o seu próprio guerreiro, escolhendo nome, classe e elemento. As 48 combinações funcionam. Ele não sai em invocações e não é um 7º membro. Na **História** ele é obrigatório e luta com mais 5 aliados. Se você tentar lutar sem ele, o jogo explica o motivo e oferece criar o protagonista ou colocá-lo na equipe com um toque. Nos outros modos ele é opcional e ocupa uma das 6 vagas.

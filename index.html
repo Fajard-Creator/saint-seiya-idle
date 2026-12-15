@@ -107,6 +107,10 @@
   </div>
 
   <div class="hud side-right">
+    <button class="pill-btn orn prot-btn" onclick="abrirCriacaoProtagonista(null, S.protagonista ? 'ap' : 'id')">
+      <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3q0-5 7-5t7 5v3"/><path d="M12 13v8"/></svg></div>
+      <div><b>Seu protagonista</b><small>Aparência e classe · grátis</small></div>
+    </button>
     <button class="pill-btn orn afk-btn" onclick="openAfk()">
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M4 20L16 8M6 22l-3-3M15 5l5-2-2 5'/><path d='M20 20L8 8M18 22l3-3M9 5L4 3l2 5'/></svg></div>
       <div><b>Treino AFK</b><small id="afkInfo"></small></div><span class="dot on" id="dotAfk"></span>
@@ -271,6 +275,7 @@
 <script src="js/personagens/hades-ia.js"></script>
 <script src="js/personagens/hades-ia-visor.js"></script>
 <script src="js/personagens/herois3d.js"></script>
+<script src="js/personagens/protagonista3d.js"></script>
 <script src="js/personagens/poseidon.js"></script>
 <script src="js/ascensao/efeitos-olimpicos.js"></script>
 <script src="js/ascensao/modo3d.js"></script>

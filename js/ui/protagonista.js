@@ -1,48 +1,100 @@
-/* ---------------- PROTAGONISTA — criação e regra da História (Adendo V3.1, etapa B) ----------------
-   Etapa B: nome, classe e elemento (+ prévia). O editor de aparência com modelo 3D real é a etapa C.
-   Textos narrativos ficam de fora (o adendo proíbe inventar origem/linhagem/destino); o que há aqui é
-   interface, e o que for provisório aparece marcado como tal. */
+/* ---------------- PROTAGONISTA — criação, editor de aparência e regra da História (Adendo V3.1, etapas B e C) ----------------
+   Identidade: nome, classe e elemento. Aparência (etapa C): corpo real em 3D (js/personagens/protagonista3d.js) com tipo de
+   corpo, altura, porte, 10 rostos, pele, olhos, penteado e cor, barba e marca mística; gira e aproxima; restaurar/confirmar/
+   cancelar. Editável depois, de graça, pela Ágora. Textos narrativos ficam de fora (o adendo proíbe inventar origem/linhagem/
+   destino); o que for provisório aparece marcado como tal. */
 let protRascunho = null, protDepois = null;
-function abrirCriacaoProtagonista(depois){
+const PROT_NOMES_AP = {
+  cats:[['corpo', 'Corpo'], ['rosto', 'Rosto'], ['pele', 'Pele'], ['olhos', 'Olhos'], ['cabelo', 'Cabelo'], ['barba', 'Barba'], ['marca', 'Marca']],
+  penteados:['Curto', 'Repartido', 'Rente', 'Rabo de cavalo', 'Longo', 'Tranças', 'Volumoso', 'Raspado'],
+  barbas:['Nenhuma', 'Rala', 'Cavanhaque', 'Bigode', 'Curta', 'Cheia'],
+  marcas:['Nenhuma', 'Risco no olho', 'Selo na testa', 'Riscos nas faces', 'Faixas nos braços', 'Linha do queixo'],
+};
+function abrirCriacaoProtagonista(depois, aba){
   protDepois = typeof depois === 'function' ? depois : null;
-  const p = S.protagonista;
-  protRascunho = {nome:p ? p.nome : '', cls:p ? p.cls : PROT_CFG.classePadrao, el:p ? p.el : PROT_CFG.elementoPadrao};
+  const p = S.protagonista, ap = limparAparencia(p ? p.aparencia : aparenciaPadrao());
+  protRascunho = {nome:p ? p.nome : '', cls:p ? p.cls : PROT_CFG.classePadrao, el:p ? p.el : PROT_CFG.elementoPadrao,
+    ap, ap0:Object.assign({}, ap), aba:aba === 'ap' ? 'ap' : 'id', cat:'corpo', estado3d:'carregando'};
   desenharCriacaoProtagonista();
+  carregarProt3D().then(ok => { if (!protRascunho) return; protRascunho.estado3d = ok && visorProtagonista() ? 'ok' : 'erro'; montarPrevia3D(); });
+}
+/* o canvas 3D é sempre o mesmo: a cada redesenho do modal ele volta para a moldura nova */
+function montarPrevia3D(){
+  const r = protRascunho, el = $('pcPrev'); if (!r || !el) return;
+  if (r.estado3d === 'ok'){ const V = visorProtagonista(); el.classList.add('com3d'); el.querySelectorAll('svg,.pc-carrega').forEach(x => x.remove());
+    if (V.cv.parentElement !== el) V.montar(el); V.atualizar(r.ap, r.el); }
+  else if (r.estado3d === 'erro'){ const c = el.querySelector('.pc-carrega'); if (c) c.textContent = 'Prévia 3D indisponível neste aparelho'; }
+}
+function protAp(campo, valor, redesenha){
+  const r = protRascunho; if (!r) return;
+  r.ap[campo] = valor; r.ap = limparAparencia(r.ap);
+  if (protVisor && r.estado3d === 'ok') protVisor.atualizar(r.ap, r.el);
+  if (redesenha !== false) desenharCriacaoProtagonista();
+}
+function protAba(a){ protRascunho.aba = a; desenharCriacaoProtagonista(); if (protVisor) protVisor.foco(0); }
+function protCat(c){ protRascunho.cat = c; desenharCriacaoProtagonista(); if (protVisor) protVisor.foco(['rosto', 'olhos', 'barba', 'marca'].includes(c) ? .85 : ['cabelo', 'pele'].includes(c) ? .45 : 0); }
+function protRestaurar(){ protRascunho.ap = Object.assign({}, protRascunho.ap0); protAp('corpo', protRascunho.ap.corpo); if (protVisor) protVisor.restaurar(); }
+const pcSw = (cor, on, js, rot) => `<button class="pc-sw ${on ? 'on' : ''}" style="--sw:${cor}" onclick="${js}" aria-label="${rot}" title="${rot}"></button>`;
+const pcBt = (txt, on, js) => `<button class="pc-op ${on ? 'on' : ''}" onclick="${js}">${txt}</button>`;
+function painelAparencia(){
+  const r = protRascunho, a = r.ap, A = PROT_APARENCIA, N = PROT_NOMES_AP;
+  const cats = `<div class="pc-cats" role="tablist">${N.cats.map(([k, n]) => `<button class="pc-cat ${r.cat === k ? 'on' : ''}" onclick="protCat('${k}')">${n}</button>`).join('')}</div>`;
+  let c = '';
+  if (r.cat === 'corpo') c = `<div class="pc-grade pc-2">${pcBt('Tipo 1', a.corpo === 'a', "protAp('corpo','a')")}${pcBt('Tipo 2', a.corpo === 'b', "protAp('corpo','b')")}</div>
+    <label class="pc-faixa">Altura <input type="range" min="0" max="1" step=".01" value="${a.altura}" oninput="protAp('altura',+this.value,false)"></label>
+    <label class="pc-faixa">Porte <input type="range" min="0" max="1" step=".01" value="${a.porte}" oninput="protAp('porte',+this.value,false)"></label>`;
+  else if (r.cat === 'rosto') c = `<div class="pc-grade pc-5">${Array.from({length:A.rostos}, (_, i) => pcBt(i + 1, a.rosto === i, `protAp('rosto',${i})`)).join('')}</div>`;
+  else if (r.cat === 'pele') c = `<div class="pc-sws">${A.peles.map((x, i) => pcSw(x, a.pele === i, `protAp('pele',${i})`, 'Tom ' + (i + 1))).join('')}</div>`;
+  else if (r.cat === 'olhos') c = `<div class="pc-sws">${A.olhos.map((x, i) => pcSw(x, a.olhos === i, `protAp('olhos',${i})`, 'Cor ' + (i + 1))).join('')}</div>`;
+  else if (r.cat === 'cabelo') c = `<div class="pc-grade pc-4">${N.penteados.map((n, i) => pcBt(n, a.cabelo === i, `protAp('cabelo',${i})`)).join('')}</div>
+    <div class="pc-sws">${A.cabelos.map((x, i) => pcSw(x, a.corCabelo === i, `protAp('corCabelo',${i})`, 'Cor ' + (i + 1))).join('')}</div>`;
+  else if (r.cat === 'barba') c = `<div class="pc-grade pc-3">${N.barbas.map((n, i) => pcBt(n, a.barba === i, `protAp('barba',${i})`)).join('')}</div>
+    <div class="pc-sws">${A.cabelos.map((x, i) => pcSw(x, a.corCabelo === i, `protAp('corCabelo',${i})`, 'Cor ' + (i + 1))).join('')}</div>`;
+  else if (r.cat === 'marca') c = `<div class="pc-grade pc-3">${N.marcas.map((n, i) => pcBt(n, a.marca === i, `protAp('marca',${i})`)).join('')}</div>
+    <small class="pc-dica">A marca brilha na cor do elemento (${ELEM[r.el].n}).</small>`;
+  return cats + `<div class="pc-painel">${c}</div><button class="pc-rest" onclick="protRestaurar()">↺ Restaurar aparência</button>`;
 }
 function desenharCriacaoProtagonista(msg){
   const r = protRascunho, c = {id:'', n:r.nome || 'Protagonista', cls:r.cls, el:r.el, r:PROT_CFG.raridadeCalculo,
-    hair:PROT_APARENCIA.cabelos[1], skin:PROT_APARENCIA.peles[2], art:null};
+    hair:PROT_APARENCIA.cabelos[r.ap.corCabelo], skin:PROT_APARENCIA.peles[r.ap.pele], art:null};
   const editando = !!S.protagonista;
-  modal(`<div class="pc-cria" style="--ec:${ELEM[r.el].c}">
-    <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
-    <div class="pc-topo"><div class="pc-prev" aria-hidden="true">${heroSVG(c)}</div>
-      <div class="pc-id"><label class="pc-l" for="pcNome">Nome</label>
-        <input id="pcNome" class="pc-nome" maxlength="${PROT_CFG.nomeMax}" value="${r.nome.replace(/"/g, '')}" placeholder="Nome do guerreiro" autocomplete="off"
-          oninput="protRascunho.nome=this.value">
-        <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div></div></div>
-    <div class="pc-l">Classe</div>
+  const prev = r.estado3d === 'ok' ? '' : `${heroSVG(c)}<span class="pc-carrega">${r.estado3d === 'erro' ? 'Prévia 3D indisponível neste aparelho' : 'Carregando o modelo 3D…'}</span>`;
+  const ident = `<div class="pc-l">Classe</div>
     <div class="pc-grade pc-cls">${Object.keys(CLASSES).map(k => `<button class="pc-op ${k === r.cls ? 'on' : ''}" onclick="protRascunho.cls='${k}';desenharCriacaoProtagonista()">${CLASSES[k]}</button>`).join('')}</div>
     <div class="pc-l">Elemento</div>
     <div class="pc-grade pc-el">${Object.keys(ELEM).map(k => `<button class="pc-op ${k === r.el ? 'on' : ''}" style="--oc:${ELEM[k].c}" onclick="protRascunho.el='${k}';desenharCriacaoProtagonista()">${emblemIcon(k, 14)} ${ELEM[k].n}</button>`).join('')}</div>
     <details class="pc-info"><summary>Como funciona</summary>
       <p>Seu protagonista não sai em invocações e não ocupa um 7º lugar: na <b>História</b> ele é obrigatório e luta com mais 5 aliados.
-      Nos outros modos é opcional. Classe e elemento podem ser trocados depois, de graça e fora de combate, sem perder progresso.</p>
-      <p class="pc-prov">Provisório: a aparência (editor 3D), as maestrias, a árvore de habilidades e o Estágio da Armadura chegam nas próximas etapas.</p></details>
+      Nos outros modos é opcional. Classe, elemento e aparência podem ser trocados depois, de graça e fora de combate (pela Ágora), sem perder progresso.</p>
+      <p class="pc-prov">Provisório: as maestrias, a árvore de habilidades e o Estágio da Armadura chegam nas próximas etapas.</p></details>`;
+  modal(`<div class="pc-cria aba-${r.aba}" style="--ec:${ELEM[r.el].c}">
+    <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
+    <div class="pc-topo"><div class="pc-prev" id="pcPrev">${prev}</div>
+      <div class="pc-id"><label class="pc-l" for="pcNome">Nome</label>
+        <input id="pcNome" class="pc-nome" maxlength="${PROT_CFG.nomeMax}" value="${r.nome.replace(/"/g, '')}" placeholder="Nome do guerreiro" autocomplete="off"
+          oninput="protRascunho.nome=this.value">
+        <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div>
+        <small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small></div></div>
+    <div class="pc-abas"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button></div>
+    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : ident}</div>
     ${msg ? `<div class="pc-erro">${msg}</div>` : ''}
     <div class="row pc-acoes"><button class="btn" onclick="cancelarCriacaoProtagonista()">${editando ? 'Cancelar' : 'Agora não'}</button>
       <button class="btn gold" onclick="confirmarCriacaoProtagonista()">${editando ? 'Salvar' : 'Confirmar'}</button></div></div>`);
-  const i = $('pcNome'); if (i && !editando && !r.nome && innerWidth > 700) i.focus();
+  montarPrevia3D();
+  const i = $('pcNome'); if (i && !editando && !r.nome && r.aba === 'id' && innerWidth > 700) i.focus();
 }
 function confirmarCriacaoProtagonista(){
   const r = protRascunho; if (!r) return;
   let res;
-  if (S.protagonista){   /* edição: troca atômica (nome, classe, elemento) */
+  if (S.protagonista){   /* edição: troca atômica (nome, classe, elemento, aparência) */
     const v = validarNomeProtagonista(r.nome); if (!v.ok){ desenharCriacaoProtagonista(v.msg); return; }
     if (typeof BT !== 'undefined' && BT && !BT.over){ desenharCriacaoProtagonista('Não é possível trocar durante uma batalha.'); return; }
-    S.protagonista.nome = v.nome;
+    const el0 = S.protagonista.el;
     res = trocarProtagonista('el', r.el); if (res.ok) res = trocarProtagonista('cls', r.cls);
+    if (res.ok){ S.protagonista.nome = v.nome; S.protagonista.aparencia = limparAparencia(r.ap); }   /* tudo ou nada */
+    else if (S.protagonista.el !== el0) trocarProtagonista('el', el0);
   } else {
-    res = criarProtagonista(r);
+    res = criarProtagonista({nome:r.nome, cls:r.cls, el:r.el, aparencia:r.ap});
     if (res.ok){ const e = colocarProtagonistaNaEquipe(); if (e.saiu) setTimeout(() => toast(`${C(e.saiu).n} saiu da equipe para abrir vaga`), 400); }
   }
   if (!res.ok){ desenharCriacaoProtagonista(res.msg); return; }

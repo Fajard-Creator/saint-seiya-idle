@@ -45,3 +45,55 @@
   .pc-cria>:not(.kicker):not(.pc-topo){grid-column:2}
   .pc-op{min-height:34px}
 }
+/* v0.50 — etapa C: prévia 3D real + editor de aparência (abas Identidade / Aparência) */
+.pc-prev{position:relative;overflow:hidden}
+.pc-prev.com3d{touch-action:none}
+.pc-prev canvas.pc-3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.pc-prev canvas.pc-3d:active{cursor:grabbing}
+.pc-carrega{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:var(--txt-dim);text-shadow:0 1px 2px #000}
+.pc-topo{grid-template-columns:150px 1fr}
+.pc-prev{height:210px}
+.pc-cria.aba-ap .pc-topo{grid-template-columns:1fr}
+.pc-cria.aba-ap .pc-id{display:none}
+.pc-cria.aba-ap .pc-prev{height:min(44vh,380px)}
+.pc-gesto{text-align:left;opacity:.75}
+.pc-abas{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc-abas button{min-height:42px;border-radius:10px;border:1px solid rgba(198,155,103,.35);background:rgba(20,14,10,.55);color:#e9dcc0;
+  font:700 13px var(--serif);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.pc-abas button.on{border-color:var(--gold);background:linear-gradient(rgba(230,184,79,.28),rgba(120,80,30,.3));color:#fff6dc;box-shadow:0 0 0 1px var(--gold) inset}
+.pc-corpo{display:flex;flex-direction:column;gap:8px}
+.pc-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 1px 3px}
+.pc-cats::-webkit-scrollbar{display:none}
+.pc-cat{flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(198,155,103,.35);background:rgba(20,14,10,.55);
+  color:#e9dcc0;font-weight:700;font-size:12.5px;cursor:pointer}
+.pc-cat.on{border-color:var(--gold);color:#fff6dc;background:rgba(230,184,79,.22)}
+.pc-painel{display:flex;flex-direction:column;gap:9px;min-height:100px;justify-content:center}
+.pc-2{grid-template-columns:1fr 1fr}.pc-3{grid-template-columns:repeat(3,1fr)}.pc-4{grid-template-columns:repeat(4,1fr)}.pc-5{grid-template-columns:repeat(5,1fr)}
+.pc-sws{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.pc-sw{width:40px;height:40px;border-radius:50%;background:var(--sw);border:2px solid rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(198,155,103,.45);cursor:pointer;padding:0}
+.pc-sw.on{box-shadow:0 0 0 3px var(--gold),0 0 12px rgba(230,184,79,.5)}
+.pc-faixa{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;font-size:13px;color:#e9dcc0}
+.pc-faixa input{width:100%;min-height:34px;accent-color:var(--gold)}
+.pc-rest{align-self:center;background:none;border:none;color:var(--gold-2);font-size:12.5px;min-height:38px;padding:0 12px;cursor:pointer}
+.pc-dica{font-size:11.5px;color:var(--txt-dim);text-align:center}
+@media (max-width:420px){
+  .pc-topo{grid-template-columns:120px 1fr}
+  .pc-prev{height:170px}
+  .pc-cria.aba-ap .pc-prev{height:min(40vh,320px)}
+  .pc-4{grid-template-columns:repeat(2,1fr)}
+  .pc-sw{width:36px;height:36px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .pc-cria{grid-template-columns:minmax(200px,36%) 1fr}
+  .pc-prev,.pc-cria.aba-ap .pc-prev{height:calc(100vh - 150px);min-height:180px}
+  .pc-cria.aba-ap .pc-id{display:none}
+  .pc-gesto{display:none}
+  .pc-sw{width:34px;height:34px}
+  .pc-painel{min-height:0}
+}
+/* Ágora: botão "Seu protagonista" na coluna da direita — em telas baixas (celular deitado) a coluna compacta para caber os 5 */
+@media (max-height:430px) and (orientation:landscape){
+  #app .hud.side-right .pill-btn small{display:none}
+  #app .hud.side-right{gap:4px}
+  #app .side-right .pill-btn{min-height:38px;height:clamp(38px,10.4dvh,56px)}
+}
