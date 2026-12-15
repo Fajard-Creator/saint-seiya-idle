@@ -180,8 +180,22 @@ function painelArmadura(){
       ${ck.ok ? '' : `<small class="pc-dica">${ck.msg}</small>`}`}
     <details class="pc-info"><summary>Visual das peças (transmog)</summary>
       <div class="pa-pecas">${PROT_CFG.pecas.map(linha).join('')}</div>
-      <p class="pc-prov">Cada peça pode mostrar qualquer estágio já liberado, ou ficar oculta. O bônus é sempre o do estágio atual.</p></details>`;
+      <p class="pc-prov">Cada peça pode mostrar qualquer estágio já liberado, ou ficar oculta. O bônus é sempre o do estágio atual.</p></details>
+    ${painelAprimorar()}`;
 }
+/* etapa F: aprimoramento individual — cada peça tem nível próprio, separado do estágio e da aparência */
+function painelAprimorar(){
+  const lim = limitePeca(), nomes = {hp:'vida', atk:'ataque', def:'defesa'};
+  const linha = pc => { const n = nivelPeca(pc.id), ef = PROT_APRIMORA.efeito[pc.id], ck = checarAprimoramento(pc.id);
+    const efx = Object.entries(ef).map(([k, v]) => `+${(v * 100).toFixed(1).replace('.0', '')}% ${nomes[k]}`).join(', ');
+    const custo = ck.max ? '<small>Limite do estágio</small>' : `<small class="pa-custo">${(S.gold || 0) >= ck.c.gold ? '' : '<span class="falta">'}${fmt(ck.c.gold)} dracmas${(S.gold || 0) >= ck.c.gold ? '' : '</span>'} · ${Object.entries(ck.c.mats).map(([m, q]) => `<span class="${(S.inv[m] || 0) >= q ? '' : 'falta'}">${MATERIAIS[m].n} ${fmt(S.inv[m] || 0)}/${q}</span>`).join('')}</small>`;
+    return `<div class="pa-apr"><span class="pa-apr-n"><b>${pc.n}</b> <small>+${n}/${lim}</small><small class="pa-apr-ef">${efx} por nível</small></span>
+      ${custo}<button class="btn sm" ${ck.ok ? '' : 'disabled'} title="${ck.msg || 'Aprimorar'}" onclick="protAprimorar('${pc.id}')">+</button></div>`; };
+  return `<details class="pc-info"><summary>Aprimorar peças</summary>
+    <div class="pa-aprs">${PROT_CFG.pecas.map(linha).join('')}</div>
+    <p class="pc-prov">Cada peça sobe de nível sozinha, até +${lim} neste estágio (o teto sobe ao forjar). Valores provisórios.</p></details>`;
+}
+function protAprimorar(id){ const r = aprimorarPeca(id); if (!r.ok){ toast(r.msg); return; } save(); toast(`⬆ Peça aprimorada: +${r.n}`); desenharCriacaoProtagonista(); }
 function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
 function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 /* atributos do protagonista agora e com o estágio seguinte (simulado sem gravar nada) */

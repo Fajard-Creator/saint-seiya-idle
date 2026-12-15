@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.56 · Cada peça da armadura sobe sozinha
+
+Na aba **Armadura** do protagonista há uma nova seção recolhida, **Aprimorar peças**. Cada uma das 8 peças tem nível próprio e reforça um atributo: arma e manoplas dão ataque; elmo, ombreiras e botas dão defesa; peitoral, cinto e capa dão vida. O teto sobe com o estágio: +2 no Comum, até +12 no Mítico. Cada nível custa dracmas e um material, que muda a cada 3 níveis (Lingote Divino, Brasa Eterna, Pedra de Refino, Pó Estelar e Centelha do Despertar). Se faltar algo, nada é cobrado. Forjar o próximo estágio não zera as peças nem muda a aparência que você escolheu. Os números ainda são provisórios.
+
 ## v0.55 · Cada classe se move do seu jeito
 
 O protagonista agora tem postura própria em cada classe. Parado, o guerreiro fica firme com a espada baixa; o tanque abre a base e deixa o escudo à frente; o assassino fica agachado e leve; o arqueiro fica de lado com o arco pronto; o mago faz um gesto arcano; o curandeiro ergue a mão em bênção. Corrida, esquiva, reação ao golpe e pose de vitória também mudam por classe (o tanque, por exemplo, bloqueia com o escudo em vez de rolar). O editor mostra a mesma animação da luta. Na **forja**, cada custo mostra quanto você tem e quanto precisa, e os atributos aparecem antes → depois. Com gráficos em **Baixa**, a armadura sai sem os ornamentos do elemento, para aparelhos mais fracos.

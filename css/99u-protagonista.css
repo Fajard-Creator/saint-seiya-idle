@@ -159,3 +159,10 @@
   .pc-cria.aba-ar .pc-id{display:none}
   .pa-pecas{grid-template-columns:repeat(4,1fr)}
 }
+/* etapa F: aprimorar peças */
+.pa-aprs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pa-apr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n b" "c b";align-items:center;gap:2px 8px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.22)}
+.pa-apr-n{grid-area:n;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.pa-apr-ef{color:var(--txt-dim);flex-basis:100%}
+.pa-apr .pa-custo{grid-area:c;justify-content:flex-start;text-align:left}
+.pa-apr .btn{grid-area:b;min-width:40px;min-height:40px;font-size:18px}

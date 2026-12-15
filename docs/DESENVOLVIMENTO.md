@@ -2147,3 +2147,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Visor do editor**: com a classe definida, usa `poseHades` em estado livre (a mesma animação do combate) em vez do balanço simples.
 - **Forja** (`js/ui/protagonista.js`): custo item a item (`tem/precisa`, em vermelho o que falta) e `protComparaForja`, que simula o estágio seguinte, calcula vida/ataque/defesa e devolve o estágio original (try/finally). `checarForjaEstagio` cita só a diferença que falta.
 - **Gráficos Baixa**: `criarProtagonista3DLuta` lê `a3NivelGrafico()` e pede a armadura com `op.leve`, que pula `paMotivo`.
+
+## 89. Aprimoramento individual por peça (v0.56, Adendo V3.1 — etapa F)
+
+- **Dados** (`js/data/protagonista.js`): `PROT_APRIMORA` (provisório) define o bônus por nível de cada uma das 8 peças, o custo em dracmas (`gold × nível`) e o material da faixa, que muda a cada 3 níveis. `nivelPeca`, `limitePeca` (`porEstagio × (estágio + 1)`: +2 no Comum, +12 no Mítico), `custoAprimoraPeca`, `checarAprimoramento` e `aprimorarPeca` (atômico, bloqueado com batalha em andamento).
+- **Atributos**: `bonusProtagonista` soma os efeitos das peças às frações de vida/ataque/defesa, junto com o estágio.
+- **Separação pedida pelo PDF**: aprimoramento (nível da peça), estágio geral (forja) e aparência (transmog) são independentes. `forjarEstagio` não apaga mais `armadura.visual`, e as peças mantêm o nível.
+- **Migração**: `armadura.pecas` só guarda ids conhecidos, inteiros > 0, limitados a 60.
+- **Interface** (`js/ui/protagonista.js`): `painelAprimorar`, um `<details>` recolhido abaixo do transmog; cada linha mostra peça, `+n/teto`, efeito por nível, custo (em vermelho o que falta) e botão "+" de 40 px. Captura 390×844 sem erros.
+- **Correção**: o primeiro nome, `custoPeca`, sobrescrevia a função global das Atividades (`js/core/atividades.js`); renomeado para `custoAprimoraPeca`. O relatório de testes agora inclui a pilha do erro.
+- Teste novo "Protagonista · aprimoramento por peça…"; 227/227.

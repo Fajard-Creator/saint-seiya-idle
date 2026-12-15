@@ -83,7 +83,8 @@ function migrarProtagonista(p){
   a.liberados = Array.isArray(a.liberados) ? a.liberados.filter(x => ids.includes(x)) : [];
   if (!a.liberados.includes('comum')) a.liberados.unshift('comum');
   if (!a.liberados.includes(a.estagio)) a.liberados.push(a.estagio);
-  a.pecas = a.pecas || {}; a.visual = a.visual || {};
+  a.pecas = a.pecas && typeof a.pecas === 'object' ? a.pecas : {}; a.visual = a.visual || {};
+  for (const k of Object.keys(a.pecas)){ const n = Math.floor(+a.pecas[k]); if (!PROT_CFG.pecas.some(x => x.id === k) || !(n > 0)) delete a.pecas[k]; else a.pecas[k] = Math.min(60, n); }   /* aprimoramento por peça (etapa F) */
   if (!p.criado) p.criado = 0;
   p.id = PROT_ID; p.v = PROT_VERSAO;
   return p;
@@ -245,6 +246,7 @@ function bonusProtagonista(s){
   const f = {hp:mc * M.cls.hp, atk:mc * M.cls.atk + me * M.el.atk, def:me * M.el.def, crit:0, spd:0};
   const eb = (PROT_ESTAGIO[p.armadura.estagio] || {}).bonus || 0; f.hp += eb; f.atk += eb; f.def += eb;   /* Estágio da Armadura (etapa E, provisório) */
   p.habilidades.abertas.forEach(id => { const n = protNo(id); if (n) for (const k in n.ef) f[k] += n.ef[k]; });
+  if (typeof PROT_APRIMORA === 'object') for (const id in PROT_APRIMORA.efeito){ const n = p.armadura.pecas[id] | 0; for (const k in PROT_APRIMORA.efeito[id]) f[k] += n * PROT_APRIMORA.efeito[id][k]; }   /* aprimoramento das peças */
   return Object.assign({}, s, {hp:s.hp * (1 + f.hp), atk:s.atk * (1 + f.atk), def:s.def * (1 + f.def), crit:s.crit + f.crit, spd:s.spd + f.spd});
 }
 
@@ -281,7 +283,7 @@ function forjarEstagio(){
   const ck = checarForjaEstagio(); if (!ck.ok) return ck;
   S.gold -= ck.R.gold; for (const m in ck.R.mats) S.inv[m] -= ck.R.mats[m];
   const a = S.protagonista.armadura; a.estagio = ck.id; if (!a.liberados.includes(ck.id)) a.liberados.push(ck.id);
-  a.visual = {};   /* volta a mostrar o estágio novo em todas as peças */
+  /* o transmog escolhido fica: peças em "atual" já passam a mostrar o estágio novo; as outras mantêm a preferência */
   return {ok:true, id:ck.id};
 }
 /* transmog: cada peça mostra um estágio LIBERADO ou fica oculta ('oculto'); sem valor = estágio atual */
@@ -299,4 +301,34 @@ function visualArmadura(p){
   PROT_CFG.pecas.forEach(({id}) => { const v = a.visual && a.visual[id];
     vis[id] = v === 'oculto' ? -1 : ids.indexOf(v && a.liberados.includes(v) ? v : a.estagio); });
   return vis;
+}
+
+/* ---------- etapa F: aprimoramento individual de cada peça — separado do estágio e da aparência; números PROVISÓRIOS ----------
+   Nível máximo da peça = porEstagio × (estágio + 1): Comum +2 … Mítico +12. Forjar o estágio não zera as peças. */
+const PROT_APRIMORA = {
+  porEstagio:2,
+  efeito:{arma:{atk:.008}, elmo:{def:.006}, peitoral:{hp:.008}, ombreiras:{def:.006}, manoplas:{atk:.005}, cinto:{hp:.005}, botas:{def:.004, hp:.002}, capa:{hp:.004}},
+  gold:900, mats:['lingote', 'brasa', 'refino', 'estelar', 'centelha'],   /* o material muda a cada 3 níveis */
+};
+const nivelPeca = id => temProtagonista() ? (S.protagonista.armadura.pecas[id] | 0) : 0;
+const limitePeca = () => PROT_APRIMORA.porEstagio * (PROT_EST_IDS().indexOf(S.protagonista.armadura.estagio) + 1);
+function custoAprimoraPeca(id){
+  const n = nivelPeca(id) + 1, m = PROT_APRIMORA.mats[Math.min(PROT_APRIMORA.mats.length - 1, Math.floor((n - 1) / 3))];
+  return {n, gold:PROT_APRIMORA.gold * n, mats:{[m]:1 + Math.floor(n / 2)}};
+}
+function checarAprimoramento(id){
+  if (!temProtagonista() || !PROT_APRIMORA.efeito[id]) return {ok:false, msg:'Peça inválida.'};
+  const lim = limitePeca(); if (nivelPeca(id) >= lim) return {ok:false, max:true, msg:`Limite do estágio atual (+${lim}). Forje o próximo estágio para continuar.`};
+  const c = custoAprimoraPeca(id), falta = [];
+  if ((S.gold || 0) < c.gold) falta.push(`${fmt(c.gold - (S.gold || 0))} dracmas`);
+  for (const m in c.mats) if ((S.inv[m] || 0) < c.mats[m]) falta.push(`${c.mats[m] - (S.inv[m] || 0)} ${MATERIAIS[m].n}`);
+  return {ok:!falta.length, c, msg:falta.length ? 'Falta: ' + falta.join(', ') + '.' : ''};
+}
+/* atômico: confere tudo antes de cobrar; bloqueado em batalha */
+function aprimorarPeca(id){
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível aprimorar durante uma batalha.'};
+  const ck = checarAprimoramento(id); if (!ck.ok) return ck;
+  S.gold -= ck.c.gold; for (const m in ck.c.mats) S.inv[m] -= ck.c.mats[m];
+  S.protagonista.armadura.pecas[id] = ck.c.n;
+  return {ok:true, n:ck.c.n};
 }

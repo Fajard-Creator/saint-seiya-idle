@@ -2916,6 +2916,21 @@
     ok(trocarVisualPeca('elmo', 'atual').ok); eq(visualArmadura().elmo, 1);
     const m = migrarProtagonista(JSON.parse(JSON.stringify(S.protagonista))); eq(m.armadura.estagio, 'incomum'); eq(m.armadura.visual.capa, 'oculto');
   });
+  test('Protagonista · aprimoramento por peça: atômico, teto pelo estágio, bônus próprio, bloqueado em batalha; forjar mantém peças e transmog', () => {
+    fresh(); comProt(); S.gold = 0; S.inv.lingote = 0;
+    eq(limitePeca(), 2); const ck = checarAprimoramento('peitoral'); eq(ck.ok, false); ok(/dracmas/.test(ck.msg) && /Lingote/.test(ck.msg), ck.msg);
+    eq(aprimorarPeca('peitoral').ok, false); eq(nivelPeca('peitoral'), 0); eq(aprimorarPeca('asa').ok, false);
+    S.gold = 1e6; S.inv.lingote = 50; const h0 = heroStats(PROT_ID), g0 = S.gold, c = custoAprimoraPeca('peitoral');
+    ok(aprimorarPeca('peitoral').ok); eq(nivelPeca('peitoral'), 1); eq(S.gold, g0 - c.gold); eq(S.inv.lingote, 50 - c.mats.lingote);
+    ok(heroStats(PROT_ID).hp > h0.hp, 'peitoral não deu vida'); eq(heroStats(PROT_ID).atk, h0.atk, 'peitoral não deveria dar ataque');
+    ok(aprimorarPeca('peitoral').ok); const r = aprimorarPeca('peitoral'); eq(r.ok, false); ok(r.max, 'deveria parar no teto do Comum');
+    BT = {over:false}; eq(aprimorarPeca('arma').ok, false); eq(nivelPeca('arma'), 0); BT = null;
+    ok(/Aprimorar peças/.test(painelArmadura()) && /\+2\/2/.test(painelArmadura()), 'painel sem a seção de aprimorar');
+    trocarVisualPeca('capa', 'oculto'); S.owned[PROT_ID].lvl = 10; S.inv.lingote = 50; ok(forjarEstagio().ok);
+    eq(nivelPeca('peitoral'), 2, 'forjar zerou a peça'); eq(S.protagonista.armadura.visual.capa, 'oculto', 'forjar desfez o transmog'); eq(limitePeca(), 4);
+    const p = JSON.parse(JSON.stringify(S.protagonista)); p.armadura.pecas = {peitoral:3.7, asa:5, elmo:-2, capa:'x', botas:999};
+    eq(JSON.stringify(migrarProtagonista(p).armadura.pecas), JSON.stringify({peitoral:3, botas:60}));
+  });
   test('Protagonista · P-E3: entra no grupo da Ascensão 3D com a malha, a armadura, a arma e o kit da classe', async () => {
     fresh(); eq(heroi3dPronto(PROT_ID), false, 'sem protagonista não pode entrar'); eq(await carregarHeroi3D(PROT_ID), false);
     comProt({cls:'tanque', el:'agua'});
@@ -2974,7 +2989,7 @@
     const out = [];
     for (const t of T){
       try { await t.fn(); out.push({nome:t.nome, ok:true}); }
-      catch (e){ out.push({nome:t.nome, ok:false, erro:e.message}); }
+      catch (e){ out.push({nome:t.nome, ok:false, erro:e.message + (e.stack ? " | " + e.stack.split("\n").slice(1,4).join(" ") : "")}); }
     }
     try { if (backup != null) localStorage.setItem(SAVE_KEY, backup); else localStorage.removeItem(SAVE_KEY); } catch (_){}
     load(); closeScreens();
