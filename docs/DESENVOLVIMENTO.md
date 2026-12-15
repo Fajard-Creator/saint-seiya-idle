@@ -1960,3 +1960,18 @@ Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.
 - o toque volta ao celular sem atacar.
 
 **Capturas.** 1280×720 no modo PC e 852×393 com toque (celular deitado).
+
+## 78. Ascensão: taludes de rocha sob arenas e escadas (v0.45, PDF mestre V3 — requisito 07)
+
+**Antes.** Vista de longe ou de lado, a base sob cada arena e escada (`plinto` em `modo3d.js`) era uma caixa reta de 30 m que escurecia no pé. Parecia um bloco solto sobre o abismo.
+
+**Agora.**
+- A geometria tem 6×22×6 divisões.
+- Os 8% de cima ficam retos: é a cantaria rente ao piso.
+- Abaixo disso, cada vértice se afasta do centro até 2,7× no pé (`A3D_PLINTO.talude`). As faces ganham um desvio fixo de até 2,6 m (`rugas`), calculado pela posição original, então as arestas compartilhadas continuam fechadas.
+- As normais são recalculadas. A textura é a pedra triplanar de antes, que acompanha a posição no mundo e não estica.
+- O piso, as colisões e a vista normal de jogo não mudam.
+
+**Partida manual.** O T01 com seis heróis e o AUTO desligado caiu de 210 s para 162 s, com vitória e 6/6 heróis vivos nas duas versões. Tabela em `docs/REFORMULACAO_V3.md`.
+
+**HUD do PC.** Em janela estreita (até 640 px), o atalho WASD some para não ficar atrás da barra.

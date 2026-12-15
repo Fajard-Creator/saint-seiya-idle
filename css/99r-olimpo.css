@@ -118,3 +118,4 @@
 #a3.pc .a3-teclas small{font-size:11px;color:#ffe8b9;letter-spacing:.04em}
 #a3.pc.cinema .a3-teclas{opacity:.2}
 #a3:has(.a3-tita.on) .a3-teclas{visibility:hidden}
+@media(max-width:640px){#a3.pc .a3-teclas{display:none}}   /* janela de PC estreita: a barra ocupa a largura toda */

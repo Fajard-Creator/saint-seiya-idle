@@ -191,12 +191,19 @@ function a3dMontar(J, imgs){
   /* v0.41 (PDF 14/12, item 7: nada de laje flutuando): a base das escadas e das arenas era uma caixa cinza lisa de 3–4 m,
      que de lado parecia uma laje solta no ar. Agora é um embasamento de cantaria com a pedra fotográfica (projeção
      triplanar, a mesma do templo), que escurece para o pé e desce fundo até sumir na encosta e na névoa. */
-  const A3D_PLINTO = {fundo:30, tom:0x5a5049, pe:.1, curva:1.6};   /* metros abaixo do piso; tom do topo; fração do tom no pé; quanto antes escurece */
+  const A3D_PLINTO = {fundo:30, tom:0x5a5049, pe:.1, curva:1.6,   /* metros abaixo do piso; tom do topo; fração do tom no pé; quanto antes escurece */
+    /* v0.44 (PDF V3, req. 07): de longe a base era um bloco reto e escuro. Agora vira talude de rocha: abaixo da faixa de
+       cantaria (topo) ela se alarga e as faces ficam irregulares, como uma encosta que nasce da montanha. */
+    cantaria:.08, talude:1.7, expoente:1.15, rugas:2.6};   /* fração lisa do topo; alargamento no pé; forma do alargamento; desvio (m) das faces */
   const matPlinto = J.matPlinto || (J.matPlinto = (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));
-  const plinto = (w, h, d) => { const g = new T.BoxGeometry(w, h, d, 1, 10, 1), P = g.attributes.position, c = new Float32Array(P.count * 3), tom = new T.Color(A3D_PLINTO.tom);
+  const plinto = (w, h, d) => { const g = new T.BoxGeometry(w, h, d, 6, 22, 6), P = g.attributes.position, c = new Float32Array(P.count * 3), tom = new T.Color(A3D_PLINTO.tom);
+    const L = A3D_PLINTO, ruido = (a, b, k) => { const v = Math.sin(a * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v) - .5; };
+    for (let i = 0; i < P.count; i++){ const x = P.getX(i), y = P.getY(i), z = P.getZ(i), t = Math.max(0, ((h / 2 - y) / h - L.cantaria) / (1 - L.cantaria));
+      if (t > 0){ const abre = 1 + L.talude * t ** L.expoente, r = L.rugas * Math.min(1, t * 4), qx = Math.round(x * 4), qy = Math.round(y * 4), qz = Math.round(z * 4);
+        P.setX(i, x * abre + Math.sign(x) * r * ruido(qy, qz, 1)); P.setZ(i, z * abre + Math.sign(z) * r * ruido(qx, qy, 2)); } }
     for (let i = 0; i < P.count; i++){ const k = A3D_PLINTO.pe + (1 - A3D_PLINTO.pe) * Math.min(1, Math.max(0, (P.getY(i) + h / 2) / h)) ** A3D_PLINTO.curva; c[i * 3] = tom.r * k; c[i * 3 + 1] = tom.g * k; c[i * 3 + 2] = tom.b * k; }
     if (typeof a3dLinear === 'function') a3dLinear(c);   /* cor por vértice em linear, como as outras peças de pedra */
-    g.setAttribute('color', new T.BufferAttribute(c, 3)); return new T.Mesh(g, matPlinto); };
+    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals(); return new T.Mesh(g, matPlinto); };
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
     if(s.t==='via'){a3ConstruirVia(J,s,T);continue;}

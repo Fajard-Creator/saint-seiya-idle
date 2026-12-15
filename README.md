@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.45 · Encostas de rocha
+
+As arenas e escadarias da Ascensão não parecem mais blocos soltos sobre o abismo. Vistas de longe, as bases viraram esporões de rocha irregulares que se alargam para baixo, como se nascessem da montanha.
+
 ## v0.44 · HUD do PC
 
 No computador, a Ascensão deixou de usar o layout de celular. Ao jogar com teclado ou mouse, o joystick de toque some e os botões de ação viram uma barra com a tecla de cada um: Espaço, K, U e J. O clique do mouse ataca e o botão direito esquiva. Basta tocar na tela para voltar ao layout de celular.

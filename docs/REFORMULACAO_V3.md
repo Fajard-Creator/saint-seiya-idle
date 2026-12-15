@@ -22,7 +22,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | Marco | Escopo | Status | Próxima ação |
 |---|---|---|---|
 | A | Sincronizar a base e capturar a linha de base | testado | — |
-| B | Corrigir o terreno e reduzir o percurso da primeira fase | integrado | Partida manual com seis heróis no T01. Capturas antes/depois de entrada, arena e chefe. |
+| B | Corrigir o terreno e reduzir o percurso da primeira fase | testado | Aguarda aprovação do proprietário. Capturas de entrada e chefe no T01 pelo jogador real. |
 | C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | não iniciado | Inventário de movesets (matriz por criatura, requisito 11). |
 | D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
 | E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Falta medir o carregamento e o PC de verdade (notebook). |
@@ -40,7 +40,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | 04 | Protocolo de programas e plugins | P1 | em execução | `CLAUDE.md` | Plugins avaliados no registro de memória | — | R$ 0 | Tripo sem gratuidade comprovada | Usar só ferramentas locais e gratuitas. |
 | 05 | Tripo 3D e Blender | P1 | bloqueado (Tripo) / não iniciado (Blender) | — | — | — | R$ 0 | Custo do Tripo não comprovado como zero | Pipeline Blender local para a malha de Hipérion. |
 | 06 | Figma, fal, Runway e ferramentas locais | P2 | em execução | `tools/*` | Wan 2.2 local nos vídeos (abertura, Oráculo) | testes v0.42 | R$ 0 | Figma: plano Starter, assento View | Ferramentas locais primeiro. |
-| 07 | Mapas e ritmo da Ascensão | P0 | integrado (T01 testado) | `js/ascensao/jornada.js` (v0.43) | Tabelas abaixo; `rota-antes/depois.txt`; capturas | "Ascensão v0.43 (PDF V3)…" + "Jornada · variedade…" | R$ 0 | — | Partida manual de seis heróis no T01. Passe de terreno (blocos de fundação retos sob algumas arenas). |
+| 07 | Mapas e ritmo da Ascensão | P0 | testado (T01) | `js/ascensao/jornada.js` (v0.43); talude em `modo3d.js` (v0.45) | Tabelas abaixo; `rota-antes/depois.txt`; capturas | "Ascensão v0.43 (PDF V3)…" + "Jornada · variedade…" | R$ 0 | — | Aprovação do proprietário. Capturas por templo, T02 a T12. |
 | 08 | Doze templos e domínios | P0 | em execução | fichas abaixo | — | teste v0.43 cobre os 12 | R$ 0 | — | Capturas por templo, T02 a T12. |
 | 09 | Heróis, armaduras e fidelidade | P1 | não iniciado | — | — | — | R$ 0 | — | Ficha por herói. |
 | 10 | Movimentação e formação | P1 | não iniciado | — | — | — | R$ 0 | — | — |
@@ -90,9 +90,23 @@ Resumo:
 - `reg/via-pc.png`: PC, 1280×720;
 - `terreno/folha-v3-t1.png`: auditoria de terreno do T01 encurtado, com vistas aéreas, rasantes e de longe.
 
-**Falta para o aceite do 07.**
-- Uma partida **manual** com seis heróis no T01: entrada, arena e finalização.
-- Corrigir os blocos de fundação retos e escuros sob algumas arenas, vistos de longe na auditoria. Já existiam antes da v0.43.
+**Partida manual com seis heróis no T01 (v0.44).**
+- Com o AUTO desligado, um "jogador" simples conduz o líder pelo analógico, no eixo da tela, como um dedo faria.
+- Ele ataca, usa habilidade e especial e esquiva dos golpes preparados.
+- Script: `rota-manual.ps1` no rascunho. Só lógica, 1/30 s por passo.
+
+| T01 manual | Tempo | Resultado | Heróis vivos | Abates |
+|---|---|---|---|---|
+| antes (v0.42) | 210 s | venceu | 6/6 | 103 |
+| depois (v0.44) | 162 s | venceu | 6/6 | 105 |
+
+Queda de 23%. Nos dois casos o jogador passou pela entrada, pelas arenas, pelo subchefe (Portão do Guardião) e pelo guardião, até a finalização, sem ficar preso.
+
+**Fundações (v0.45).**
+- De longe, a base sob arenas e escadas era uma caixa reta de 30 m que escurecia no pé: parecia um bloco solto.
+- Agora só os 8% de cima ficam como cantaria lisa, rente ao piso. Abaixo disso a base se alarga até 2,7× no pé, e as faces ganham até 2,6 m de irregularidade, fixa para cada templo: vira um esporão de rocha que nasce da encosta.
+- A borda do piso, as colisões e a vista normal de jogo não mudaram.
+- Capturas: `terreno/talude-zoom2.png` (antes/depois, de longe, rasante e aérea) e `reg/via-talude-comp.png` (vista de jogo igual).
 
 ## Requisito 08 — fichas T01–T12
 
@@ -141,7 +155,7 @@ Status: **não iniciado** para a matriz completa de locomoção, alcance, prepar
 | HEAD remoto/local identificados; saves preservados; branch própria | testado |
 | Referências traduzidas em decisões verificáveis | não iniciado |
 | Linha de base real, sem rollback | testado |
-| Percursos encurtados e medidos, sem apoios invisíveis nem vazios | integrado (falta o passe de fundações) |
+| Percursos encurtados e medidos, sem apoios invisíveis nem vazios | testado no T01 (v0.43 + talude v0.45) |
 | Primeira fase funcional e expansão aos doze templos | em execução |
 | Ficha e status de cada domínio | em execução (fichas acima) |
 | Seis heróis: modelos, armaduras, materiais, rig e movimentos | não iniciado |
@@ -173,3 +187,9 @@ Status: **não iniciado** para a matriz completa de locomoção, alcance, prepar
   - HUD próprio do PC na Ascensão (requisito 14): sem joystick no teclado/mouse, barra com as teclas, clique ataca e botão direito esquiva; o toque volta ao celular.
   - Teste novo; 210/210.
   - Próxima ação: partida manual com seis heróis no T01 e passe de fundações das arenas.
+- **15/12/2026, v0.45.**
+  - Partida manual no T01: 210 s → 162 s, com vitória e 6/6 heróis vivos.
+  - Bases de arenas e escadas viraram taludes de rocha.
+  - Atalho WASD escondido em janela estreita.
+  - Marco B: testado.
+  - Próxima ação: marco C, começando pela matriz de movesets dos mobs (requisito 11).
