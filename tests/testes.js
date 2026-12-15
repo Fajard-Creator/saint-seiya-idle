@@ -2878,6 +2878,28 @@
     BT = {over:false}; confirmarCriacaoProtagonista(); eq(S.protagonista.nome, 'Teste'); eq(S.protagonista.aparencia.pele, 6); BT = null;
     confirmarCriacaoProtagonista(); eq(S.protagonista.nome, 'Outro'); eq(S.protagonista.aparencia.pele, 0); closeModal();
   });
+  test('Protagonista · maestrias: XP por luta na classe e no elemento atuais, sobe de nível e nada se perde na troca', () => {
+    fresh(); comProt({cls:'mago', el:'gelo'});
+    const sub = ganharMaestria(250), M = S.protagonista.maestrias;
+    eq(M.cls.mago.n, 2); eq(M.cls.mago.xp, 150); eq(M.el.gelo.n, 2); eq(sub.length, 2); eq(M.cls.guerreiro.n, 1, 'XP foi para a classe errada');
+    const a0 = heroStats(PROT_ID).atk; ganharMaestria(5000); ok(heroStats(PROT_ID).atk > a0, 'maestria não deu bônus');
+    ok(trocarProtagonista('cls', 'tanque').ok); eq(M.cls.mago.n > 2, true, 'troca apagou a maestria');
+    const antes = M.cls.tanque.xp; eq(protagonistaPosLuta({fast:false, heroes:[{cid:PROT_ID}]}, true).length >= 0, true);
+    eq(M.cls.tanque.xp, antes + PROT_MAESTRIA.xpVitoria); eq(protagonistaPosLuta({fast:true, heroes:[{cid:PROT_ID}]}, true).length, 0);
+    const x = M.cls.tanque.xp; protagonistaPosLuta({fast:false, heroes:[{cid:'hades'}]}, true); eq(M.cls.tanque.xp, x, 'XP sem o protagonista em campo');
+  });
+  test('Protagonista · árvore de habilidades: pré-requisitos, pontos, bloqueio em luta e redistribuição grátis', () => {
+    fresh(); comProt(); S.owned[PROT_ID].lvl = 6;   /* 3 pontos (1 a cada 2 níveis, provisório) */
+    eq(pontosProtagonista().livres, 3);
+    eq(abrirNoProtagonista('for2').ok, false, 'abriu sem o pré-requisito');
+    const a0 = heroStats(PROT_ID).atk;
+    ok(abrirNoProtagonista('for1').ok); ok(abrirNoProtagonista('for2').ok); ok(heroStats(PROT_ID).atk > a0);
+    eq(abrirNoProtagonista('for3').ok, false, 'abriu sem pontos (custa 2)'); eq(pontosProtagonista().livres, 1);
+    BT = {over:false}; eq(abrirNoProtagonista('vig1').ok, false); eq(redistribuirProtagonista().ok, false); BT = null;
+    ok(redistribuirProtagonista().ok); eq(pontosProtagonista().livres, 3); eq(heroStats(PROT_ID).atk, a0);
+    eq(migrarProtagonista(JSON.parse(JSON.stringify(S.protagonista))).habilidades.abertas.length, 0);
+    ok(PROT_ARVORE.every(n => n.req.every(r => protNo(r))), 'pré-requisito inexistente');
+  });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();
     ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));

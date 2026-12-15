@@ -170,14 +170,14 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | P-B4 | Obrigatório só na História: bloqueia, explica e oferece a correção | testado | `startStoryBattle` (`historia.js`) | Sem protagonista: "Criar protagonista"; fora da equipe: "Colocar e lutar" (entra na linha da classe; sai o aliado mais fraco dessa linha). Desafios e outros modos seguem livres | "Protagonista · obrigatório SÓ na História…" | — |
 | P-B5 | Opcional nos demais modos, ocupando 1 das 6 vagas | testado | Equipe comum (`S.team`) | Aparece no banco da Equipe como qualquer herói possuído | "…as 48 combinações…" (linha correta em toda classe) | — |
 | P-C | Editor de aparência com modelo 3D real (girar, zoom, restaurar, confirmar, cancelar), editável na Ágora sem custo | testado | `tools/protagonista-blender.py` → `js/data/protagonista3d.js`; `js/personagens/protagonista3d.js`; `js/ui/protagonista.js`; botão "Seu protagonista" na Ágora | Corpo humano real (MakeHuman CC0) com os ossos do Hades: 2 tipos de corpo, altura e porte contínuos, 10 rostos, 8 tons de pele, 6 cores de olho, 7 penteados + raspado, 8 cores de cabelo, 5 barbas, 5 marcas místicas (brilham na cor do elemento); arrastar gira, pinça/roda aproxima, toque duplo volta; Restaurar / Confirmar / Cancelar. Roupa-base provisória até a armadura (P-E) | "Protagonista · aparência…" + capturas 390×844 e 844×390 | Ligar a mesma malha às lutas 3D (P-E3) |
-| P-D1 | Troca de classe/elemento grátis, fora de combate, atômica, sem perder progresso | em execução | `trocarProtagonista`, botão "Seu protagonista" na Ágora | Regra pronta e acessível pela Ágora; a edição agora é tudo ou nada (nome, classe, elemento, aparência) | "Protagonista · troca grátis fora de combate…" | Tela do protagonista na Ágora |
-| P-D2 | Nível permanente + 6 maestrias de classe + 8 de elemento | em execução | Estrutura em `S.protagonista.maestrias` | Só a estrutura; ganho de XP ainda não ligado | migração | Ligar XP de maestria às lutas (valores provisórios) |
-| P-D3 | Árvore de habilidades com pré-requisitos | não iniciado | `S.protagonista.habilidades` reservado | — | — | — |
+| P-D1 | Troca de classe/elemento grátis, fora de combate, atômica, sem perder progresso | testado | `trocarProtagonista`; tela do protagonista (Identidade / Aparência / Progresso) pelo botão "Seu protagonista" na Ágora | Edição tudo ou nada (nome, classe, elemento, aparência), bloqueada em luta; maestrias ficam guardadas por classe e elemento | "Protagonista · troca grátis fora de combate…" | — |
+| P-D2 | Nível permanente + 6 maestrias de classe + 8 de elemento | testado | `ganharMaestria`, `protagonistaPosLuta` (`finish` em `logica.js`), `bonusProtagonista` (`heroStats`) | Cada luta com o protagonista em campo dá XP à classe e ao elemento atuais (vitória 20, derrota 6; curva 100 × nível; até 20); cada nível dá bônus pequeno. Tudo em `PROT_MAESTRIA` / `PROT_CFG.maestria`, provisório. Simulações não contam | "Protagonista · maestrias…" | Curva definitiva com o balanceamento |
+| P-D3 | Árvore de habilidades com pré-requisitos | testado | `PROT_ARVORE`, `abrirNoProtagonista`, `redistribuirProtagonista`; aba Progresso | 14 nós em 5 ramos (Vigor, Força, Guarda, Precisão, Domínio) com pré-requisitos e custo; pontos = 1 a cada 2 níveis (provisório); redistribuição grátis; bloqueado em luta | "Protagonista · árvore de habilidades…" | Habilidades ativas por classe com os golpes (P-E3) |
 | P-E1 | Seis Estágios da Armadura (Comum → Mítico), não raridade, com troca real de modelo 3D | não iniciado | `PROT_CFG.estagios`, `armadura.estagio/liberados` | Hoje os atributos usam uma referência interna fixa (`raridadeCalculo`, provisória) | — | Ligar estágio → atributos e modelo |
 | P-E2 | Peças (arma, elmo, peitoral, ombreiras, manoplas, cinto, botas, capa) e transmog | não iniciado | `PROT_CFG.pecas`, `armadura.pecas/visual` | — | — | — |
 | P-E3 | Movesets por classe com malha e rig reais; validar ao lado do Hipérion | não iniciado | — | — | — | — |
 | P-F | Refinar | não iniciado | — | — | — | — |
-| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 7 testes do protagonista; 220/220 | — | — |
+| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 9 testes do protagonista; 222/222 | — | — |
 
 **Decisão em aberto (proprietário):** o adendo chama um elemento de "Pedra"; o jogo usa "Terra" (mesma chave `terra`). Mantido "Terra" até a decisão.
 **Ferramentas usadas:** etapas A e B — nenhuma externa (código local). Etapa C (v0.50) — Blender 4.5.17 LTS (download oficial, sha256 conferido), extensão MPFB 2.0.18 (GPLv3, extensions.blender.org; usada só como ferramenta, nada do código vai para o jogo) e "MakeHuman system assets" (CC0: corpo, olhos, sobrancelhas, 7 cabelos e texturas). Tudo local e gratuito; custo R$ 0,00. Gerador reprodutível: `tools/protagonista-blender.py`.
@@ -251,3 +251,9 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
   - Altura passou a ser escala no jogo (o macro de altura do MPFB torcia os braços).
   - Teste novo; 220/220.
   - Próxima ação: etapa D (maestrias com XP e árvore de habilidades), depois E (armadura e golpes no 3D).
+- **15/12/2026, v0.51 (Adendo V3.1, etapa D).**
+  - Maestrias ligadas às lutas: XP para a classe e o elemento em uso, níveis até 20, bônus pequeno por nível (provisório).
+  - Árvore de habilidades com 14 nós, pré-requisitos, custo em pontos e redistribuição grátis.
+  - Aba "Progresso" na tela do protagonista (Ágora), em pé e deitado.
+  - 2 testes novos; 222/222.
+  - Próxima ação: etapa E (Estágio da Armadura com troca real de modelo, peças, transmog, golpes por classe).

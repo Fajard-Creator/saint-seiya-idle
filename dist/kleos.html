@@ -4017,6 +4017,43 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
   #app .hud.side-right{gap:4px}
   #app .side-right .pill-btn{min-height:38px;height:clamp(38px,10.4dvh,56px)}
 }
+
+/* v0.51 — etapa D: aba Progresso (maestrias e árvore de habilidades) */
+.pc-abas.tres{grid-template-columns:repeat(3,1fr)}
+.pm-ms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm-m{border:1px solid rgba(198,155,103,.35);border-radius:10px;padding:7px 9px;background:rgba(20,14,10,.5)}
+.pm-mt{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#e9dcc0}
+.pm-mt span{color:var(--gold-2);white-space:nowrap}
+.pm-bar{height:7px;border-radius:4px;background:rgba(0,0,0,.45);margin:5px 0 3px;overflow:hidden}
+.pm-bar i{display:block;height:100%;background:linear-gradient(90deg,#9a6a2c,var(--gold));border-radius:4px}
+.pm-m small{font-size:11px;color:var(--txt-dim)}
+.pm-todas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin-top:6px;font-size:12px}
+.pm-todas b{color:var(--gold-2)}
+.pm-pts{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#e9dcc0}
+.pm-pts b{color:var(--gold)}
+.pm-arv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pm-ramo{display:flex;flex-direction:column;gap:5px}
+.pm-ramo>small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);text-align:center}
+.pm-no{min-height:56px;padding:5px 4px;border-radius:9px;border:1px solid rgba(198,155,103,.3);background:rgba(20,14,10,.55);color:#cdbf9f;
+  display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-size:11.5px;line-height:1.2}
+.pm-no b{font-size:12px;color:#e9dcc0}
+.pm-no small{font-size:11px;color:var(--txt-dim);text-align:center}
+.pm-no em{font-style:normal;font-size:11px;color:var(--gold-2)}
+.pm-no.on{border-color:var(--gold);background:linear-gradient(rgba(230,184,79,.28),rgba(120,80,30,.3));cursor:default}
+.pm-no.on b{color:#fff6dc}
+.pm-no.pode{border-color:var(--gold);box-shadow:0 0 10px rgba(230,184,79,.35)}
+.pm-no.bloq{opacity:.5}
+@media (max-width:520px){
+  .pm-arv{grid-template-columns:repeat(2,1fr)}
+  .pm-ramo{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/-1}
+  .pm-ramo>small{grid-column:1/-1;text-align:left}
+}
+.pc-cria.aba-pr .pc-topo{display:none}
+.pc-abas.tres button{font-size:12px;letter-spacing:.04em}
+@media (max-height:520px) and (orientation:landscape){
+  .pc-cria.aba-pr{grid-template-columns:1fr}
+  .pc-cria.aba-pr>:not(.kicker):not(.pc-topo){grid-column:1}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -5096,6 +5133,81 @@ function checarProtagonistaHistoria(){
   if (!temProtagonista()) return {ok:false, motivo:'criar'};
   if (!protagonistaNaEquipe()) return {ok:false, motivo:'equipe'};
   return {ok:true};
+}
+
+/* ---------- etapa D: maestrias com XP e árvore de habilidades (TODOS os números são provisórios) ---------- */
+/* XP por luta para a maestria da classe E do elemento atuais; a curva é xpBase × nível. */
+const PROT_MAESTRIA = {xpVitoria:20, xpDerrota:6, porNivel:{cls:{atk:.005, hp:.005}, el:{atk:.004, def:.004}}};
+/* árvore: 4 ramos de 3 nós + 2 nós de cruzamento; custo em pontos; req = nós que precisam estar abertos.
+   Os pontos vêm do nível do protagonista (1 a cada 2 níveis — provisório). Nomes são de interface, não de história. */
+const PROT_ARVORE = [
+  {id:'vig1', ramo:'Vigor', n:'Vigor I', ef:{hp:.03}, req:[]},
+  {id:'vig2', ramo:'Vigor', n:'Vigor II', ef:{hp:.04}, req:['vig1']},
+  {id:'vig3', ramo:'Vigor', n:'Vigor III', ef:{hp:.05}, req:['vig2'], custo:2},
+  {id:'for1', ramo:'Força', n:'Força I', ef:{atk:.03}, req:[]},
+  {id:'for2', ramo:'Força', n:'Força II', ef:{atk:.04}, req:['for1']},
+  {id:'for3', ramo:'Força', n:'Força III', ef:{atk:.05}, req:['for2'], custo:2},
+  {id:'gua1', ramo:'Guarda', n:'Guarda I', ef:{def:.03}, req:[]},
+  {id:'gua2', ramo:'Guarda', n:'Guarda II', ef:{def:.04}, req:['gua1']},
+  {id:'gua3', ramo:'Guarda', n:'Guarda III', ef:{def:.05}, req:['gua2'], custo:2},
+  {id:'pre1', ramo:'Precisão', n:'Precisão I', ef:{crit:.01}, req:[]},
+  {id:'pre2', ramo:'Precisão', n:'Precisão II', ef:{crit:.015}, req:['pre1']},
+  {id:'pre3', ramo:'Precisão', n:'Precisão III', ef:{spd:3}, req:['pre2'], custo:2},
+  {id:'mes1', ramo:'Domínio', n:'Domínio da Luta', ef:{atk:.04, hp:.04}, req:['for2', 'vig2'], custo:2},
+  {id:'mes2', ramo:'Domínio', n:'Domínio da Defesa', ef:{def:.05, crit:.01}, req:['gua2', 'pre2'], custo:2},
+];
+const protNo = id => PROT_ARVORE.find(n => n.id === id);
+const custoNo = n => n.custo || 1;
+function pontosProtagonista(){
+  if (!temProtagonista()) return {total:0, gastos:0, livres:0};
+  const lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : 1, total = Math.floor(lvl / 2);
+  const gastos = S.protagonista.habilidades.abertas.reduce((a, id) => a + (protNo(id) ? custoNo(protNo(id)) : 0), 0);
+  return {total, gastos, livres:Math.max(0, total - gastos)};
+}
+/* abre um nó: pré-requisitos, pontos e fora de luta; tudo ou nada */
+function abrirNoProtagonista(id){
+  if (!temProtagonista()) return {ok:false, msg:'Crie o protagonista primeiro.'};
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível mudar durante uma batalha.'};
+  const n = protNo(id), h = S.protagonista.habilidades; if (!n) return {ok:false, msg:'Habilidade desconhecida.'};
+  if (h.abertas.includes(id)) return {ok:false, msg:'Já aberta.'};
+  const falta = n.req.filter(r => !h.abertas.includes(r)); if (falta.length) return {ok:false, msg:'Abra antes: ' + falta.map(r => protNo(r).n).join(', ') + '.'};
+  if (pontosProtagonista().livres < custoNo(n)) return {ok:false, msg:'Pontos insuficientes.'};
+  h.abertas.push(id); return {ok:true};
+}
+/* devolve todos os pontos (grátis, fora de luta) */
+function redistribuirProtagonista(){
+  if (!temProtagonista()) return {ok:false};
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível mudar durante uma batalha.'};
+  S.protagonista.habilidades.abertas = []; return {ok:true};
+}
+const xpMaestria = n => PROT_CFG.maestria.xpBase * n;
+/* XP para as maestrias da classe e do elemento ATUAIS; devolve as que subiram */
+function ganharMaestria(xp){
+  if (!temProtagonista() || !(xp > 0)) return [];
+  const p = S.protagonista, sub = [];
+  [['cls', p.cls], ['el', p.el]].forEach(([t, k]) => {
+    const m = p.maestrias[t][k];
+    if (m.n >= PROT_CFG.maestria.nivelMax) return;
+    m.xp += xp;
+    while (m.n < PROT_CFG.maestria.nivelMax && m.xp >= xpMaestria(m.n)){ m.xp -= xpMaestria(m.n); m.n++; sub.push({t, k, n:m.n}); }
+    if (m.n >= PROT_CFG.maestria.nivelMax) m.xp = 0;
+  });
+  return sub;
+}
+/* depois de cada luta com o protagonista em campo (não conta simulação) */
+function protagonistaPosLuta(b, win){
+  if (!temProtagonista() || !b || b.fast || !b.heroes.some(u => u.cid === PROT_ID)) return [];
+  const sub = ganharMaestria(win ? PROT_MAESTRIA.xpVitoria : PROT_MAESTRIA.xpDerrota);
+  if (sub.length && typeof toast === 'function') setTimeout(() => sub.forEach(s => toast(`✦ Maestria de ${s.t === 'cls' ? CLASSES[s.k] : ELEM[s.k].n}: nível ${s.n}`)), 900);
+  return sub;
+}
+/* bônus nos atributos: maestria da classe e do elemento atuais + nós abertos */
+function bonusProtagonista(s){
+  if (!temProtagonista()) return s;
+  const p = S.protagonista, mc = p.maestrias.cls[p.cls].n - 1, me = p.maestrias.el[p.el].n - 1, M = PROT_MAESTRIA.porNivel;
+  const f = {hp:mc * M.cls.hp, atk:mc * M.cls.atk + me * M.el.atk, def:me * M.el.def, crit:0, spd:0};
+  p.habilidades.abertas.forEach(id => { const n = protNo(id); if (n) for (const k in n.ef) f[k] += n.ef[k]; });
+  return Object.assign({}, s, {hp:s.hp * (1 + f.hp), atk:s.atk * (1 + f.atk), def:s.def * (1 + f.def), crit:s.crit + f.crit, spd:s.spd + f.spd});
 }
 </script>
 <script>/* js/data/historia-mapa.js */
@@ -10580,7 +10692,8 @@ function heroStats(cid){
     if (sl === 'anel'){ crit += p * .0012; atk += p * .4; }
     if (sl === 'amuleto'){ atk += p * .5; hp += p * 4; }
   }
-  const s = aplicarProgressao(cid, {hp, atk, def, spd, crit}); /* estrelas e cartas (cálculo central v0.9) */
+  let s = aplicarProgressao(cid, {hp, atk, def, spd, crit}); /* estrelas e cartas (cálculo central v0.9) */
+  if (cid === PROT_ID && typeof bonusProtagonista === 'function') s = bonusProtagonista(s);   /* Adendo V3.1 etapa D: maestrias e árvore (provisório) */
   return {hp:Math.round(s.hp), atk:Math.round(s.atk), def:Math.round(s.def), spd:Math.round(s.spd), crit:Math.min(.6, s.crit), roubo:s.roubo, hab:s.hab, cura:s.cura};
 }
 function charPower(cid){ const s = heroStats(cid); return Math.round(s.hp/8 + s.atk*2.2 + s.def*1.5 + s.spd*3 + s.crit*800); }
@@ -11053,6 +11166,7 @@ function finish(b, win){
   b.result = res;
   /* v0.17.1 (§07): quem venceu comemora no corpo (só visual, depois do resultado já calculado) */
   if (!b.fast) (win ? b.heroes : b.enemies).forEach(u => { if (u.alive && u.sp) u.sp.acao('vitoria'); });
+  if (typeof protagonistaPosLuta === 'function') res.maestria = protagonistaPosLuta(b, win);   /* XP das maestrias (etapa D) */
   if (b.onEnd) b.onEnd(res);
 }
 
@@ -12560,7 +12674,7 @@ function abrirCriacaoProtagonista(depois, aba){
   protDepois = typeof depois === 'function' ? depois : null;
   const p = S.protagonista, ap = limparAparencia(p ? p.aparencia : aparenciaPadrao());
   protRascunho = {nome:p ? p.nome : '', cls:p ? p.cls : PROT_CFG.classePadrao, el:p ? p.el : PROT_CFG.elementoPadrao,
-    ap, ap0:Object.assign({}, ap), aba:aba === 'ap' ? 'ap' : 'id', cat:'corpo', estado3d:'carregando'};
+    ap, ap0:Object.assign({}, ap), aba:['ap', 'pr'].includes(aba) && (aba !== 'pr' || p) ? aba : 'id', cat:'corpo', estado3d:'carregando'};
   desenharCriacaoProtagonista();
   carregarProt3D().then(ok => { if (!protRascunho) return; protRascunho.estado3d = ok && visorProtagonista() ? 'ok' : 'erro'; montarPrevia3D(); });
 }
@@ -12612,7 +12726,7 @@ function desenharCriacaoProtagonista(msg){
     <details class="pc-info"><summary>Como funciona</summary>
       <p>Seu protagonista não sai em invocações e não ocupa um 7º lugar: na <b>História</b> ele é obrigatório e luta com mais 5 aliados.
       Nos outros modos é opcional. Classe, elemento e aparência podem ser trocados depois, de graça e fora de combate (pela Ágora), sem perder progresso.</p>
-      <p class="pc-prov">Provisório: as maestrias, a árvore de habilidades e o Estágio da Armadura chegam nas próximas etapas.</p></details>`;
+      <p class="pc-prov">Provisório: o Estágio da Armadura, as peças e os golpes próprios de cada classe chegam na próxima etapa. Os números de maestria e habilidades ainda serão balanceados.</p></details>`;
   modal(`<div class="pc-cria aba-${r.aba}" style="--ec:${ELEM[r.el].c}">
     <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
     <div class="pc-topo"><div class="pc-prev" id="pcPrev">${prev}</div>
@@ -12621,8 +12735,8 @@ function desenharCriacaoProtagonista(msg){
           oninput="protRascunho.nome=this.value">
         <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div>
         <small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small></div></div>
-    <div class="pc-abas"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button></div>
-    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : ident}</div>
+    <div class="pc-abas ${editando ? 'tres' : ''}"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button>${editando ? `<button class="${r.aba === 'pr' ? 'on' : ''}" onclick="protAba('pr')">Progresso</button>` : ''}</div>
+    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : r.aba === 'pr' ? painelProgresso() : ident}</div>
     ${msg ? `<div class="pc-erro">${msg}</div>` : ''}
     <div class="row pc-acoes"><button class="btn" onclick="cancelarCriacaoProtagonista()">${editando ? 'Cancelar' : 'Agora não'}</button>
       <button class="btn gold" onclick="confirmarCriacaoProtagonista()">${editando ? 'Salvar' : 'Confirmar'}</button></div></div>`);
@@ -12674,6 +12788,35 @@ function colocarProtagonistaUI(){
   save(); closeModal(); if (r.saiu) toast(`${C(r.saiu).n} saiu da equipe para abrir vaga`);
   const f = protContinuar; protContinuar = null; if (f) f();
 }
+
+/* ---------- etapa D: aba Progresso (maestrias e árvore de habilidades) ---------- */
+const PROT_EF_TXT = {hp:v => `+${(v * 100).toFixed(0)}% vida`, atk:v => `+${(v * 100).toFixed(0)}% ataque`, def:v => `+${(v * 100).toFixed(0)}% defesa`,
+  crit:v => `+${(v * 100).toFixed(1).replace('.0', '')}% crítico`, spd:v => `+${v} velocidade`};
+const efTxt = ef => Object.entries(ef).map(([k, v]) => PROT_EF_TXT[k](v)).join(' · ');
+function barraMaestria(rot, m){
+  const max = m.n >= PROT_CFG.maestria.nivelMax, need = xpMaestria(m.n), pc = max ? 100 : Math.round(m.xp / need * 100);
+  return `<div class="pm-m"><div class="pm-mt"><b>${rot}</b><span>Nível ${m.n}${max ? ' (máx.)' : ''}</span></div>
+    <div class="pm-bar"><i style="width:${pc}%"></i></div><small>${max ? 'Maestria completa' : `${m.xp} / ${need} XP`}</small></div>`;
+}
+function painelProgresso(){
+  const p = S.protagonista; if (!p) return '<p class="pc-dica">Crie o protagonista para ganhar maestrias e abrir habilidades.</p>';
+  const M = p.maestrias, pt = pontosProtagonista(), ab = p.habilidades.abertas;
+  const ramos = [...new Set(PROT_ARVORE.map(n => n.ramo))];
+  const no = n => { const aberto = ab.includes(n.id), pode = !aberto && n.req.every(r => ab.includes(r)) && pt.livres >= custoNo(n);
+    const bloq = !aberto && !n.req.every(r => ab.includes(r));
+    return `<button class="pm-no ${aberto ? 'on' : pode ? 'pode' : bloq ? 'bloq' : ''}" ${aberto ? 'disabled' : ''} onclick="protAbrirNo('${n.id}')"
+      title="${n.req.length ? 'Requer: ' + n.req.map(r => protNo(r).n).join(', ') : ''}"><b>${n.n}</b><small>${efTxt(n.ef)}</small><em>${aberto ? 'aberta' : custoNo(n) + ' pt'}</em></button>`; };
+  return `<div class="pm-ms">${barraMaestria('Classe · ' + CLASSES[p.cls], M.cls[p.cls])}${barraMaestria('Elemento · ' + ELEM[p.el].n, M.el[p.el])}</div>
+    <details class="pc-info"><summary>Todas as maestrias</summary><div class="pm-todas">
+      ${Object.keys(CLASSES).map(k => `<span>${CLASSES[k]} <b>${M.cls[k].n}</b></span>`).join('')}${Object.keys(ELEM).map(k => `<span>${ELEM[k].n} <b>${M.el[k].n}</b></span>`).join('')}</div>
+      <p class="pc-prov">Provisório: cada luta com o protagonista dá XP à classe e ao elemento que ele usa; cada nível dá um pequeno bônus. Trocar de classe ou elemento não apaga nada.</p></details>
+    <div class="pm-pts"><span>Habilidades · <b>${pt.livres}</b> ponto${pt.livres === 1 ? '' : 's'} livre${pt.livres === 1 ? '' : 's'}</span>
+      <button class="pc-rest" onclick="protRedistribuir()" ${ab.length ? '' : 'disabled'}>↺ Redistribuir (grátis)</button></div>
+    <div class="pm-arv">${ramos.map(r => `<div class="pm-ramo"><small>${r}</small>${PROT_ARVORE.filter(n => n.ramo === r).map(no).join('')}</div>`).join('')}</div>
+    <small class="pc-dica">Pontos: 1 a cada 2 níveis do protagonista (provisório). Valem na hora, fora de luta.</small>`;
+}
+function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
+function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 </script>
 <script>/* js/ui/inventario.js */
 /* ---------------- INVENTÁRIO ---------------- */
@@ -27165,7 +27308,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.50 · Aparência do protagonista</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.51 · Progresso do protagonista</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();

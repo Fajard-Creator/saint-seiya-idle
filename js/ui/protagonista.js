@@ -14,7 +14,7 @@ function abrirCriacaoProtagonista(depois, aba){
   protDepois = typeof depois === 'function' ? depois : null;
   const p = S.protagonista, ap = limparAparencia(p ? p.aparencia : aparenciaPadrao());
   protRascunho = {nome:p ? p.nome : '', cls:p ? p.cls : PROT_CFG.classePadrao, el:p ? p.el : PROT_CFG.elementoPadrao,
-    ap, ap0:Object.assign({}, ap), aba:aba === 'ap' ? 'ap' : 'id', cat:'corpo', estado3d:'carregando'};
+    ap, ap0:Object.assign({}, ap), aba:['ap', 'pr'].includes(aba) && (aba !== 'pr' || p) ? aba : 'id', cat:'corpo', estado3d:'carregando'};
   desenharCriacaoProtagonista();
   carregarProt3D().then(ok => { if (!protRascunho) return; protRascunho.estado3d = ok && visorProtagonista() ? 'ok' : 'erro'; montarPrevia3D(); });
 }
@@ -66,7 +66,7 @@ function desenharCriacaoProtagonista(msg){
     <details class="pc-info"><summary>Como funciona</summary>
       <p>Seu protagonista não sai em invocações e não ocupa um 7º lugar: na <b>História</b> ele é obrigatório e luta com mais 5 aliados.
       Nos outros modos é opcional. Classe, elemento e aparência podem ser trocados depois, de graça e fora de combate (pela Ágora), sem perder progresso.</p>
-      <p class="pc-prov">Provisório: as maestrias, a árvore de habilidades e o Estágio da Armadura chegam nas próximas etapas.</p></details>`;
+      <p class="pc-prov">Provisório: o Estágio da Armadura, as peças e os golpes próprios de cada classe chegam na próxima etapa. Os números de maestria e habilidades ainda serão balanceados.</p></details>`;
   modal(`<div class="pc-cria aba-${r.aba}" style="--ec:${ELEM[r.el].c}">
     <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
     <div class="pc-topo"><div class="pc-prev" id="pcPrev">${prev}</div>
@@ -75,8 +75,8 @@ function desenharCriacaoProtagonista(msg){
           oninput="protRascunho.nome=this.value">
         <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div>
         <small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small></div></div>
-    <div class="pc-abas"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button></div>
-    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : ident}</div>
+    <div class="pc-abas ${editando ? 'tres' : ''}"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button>${editando ? `<button class="${r.aba === 'pr' ? 'on' : ''}" onclick="protAba('pr')">Progresso</button>` : ''}</div>
+    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : r.aba === 'pr' ? painelProgresso() : ident}</div>
     ${msg ? `<div class="pc-erro">${msg}</div>` : ''}
     <div class="row pc-acoes"><button class="btn" onclick="cancelarCriacaoProtagonista()">${editando ? 'Cancelar' : 'Agora não'}</button>
       <button class="btn gold" onclick="confirmarCriacaoProtagonista()">${editando ? 'Salvar' : 'Confirmar'}</button></div></div>`);
@@ -128,3 +128,32 @@ function colocarProtagonistaUI(){
   save(); closeModal(); if (r.saiu) toast(`${C(r.saiu).n} saiu da equipe para abrir vaga`);
   const f = protContinuar; protContinuar = null; if (f) f();
 }
+
+/* ---------- etapa D: aba Progresso (maestrias e árvore de habilidades) ---------- */
+const PROT_EF_TXT = {hp:v => `+${(v * 100).toFixed(0)}% vida`, atk:v => `+${(v * 100).toFixed(0)}% ataque`, def:v => `+${(v * 100).toFixed(0)}% defesa`,
+  crit:v => `+${(v * 100).toFixed(1).replace('.0', '')}% crítico`, spd:v => `+${v} velocidade`};
+const efTxt = ef => Object.entries(ef).map(([k, v]) => PROT_EF_TXT[k](v)).join(' · ');
+function barraMaestria(rot, m){
+  const max = m.n >= PROT_CFG.maestria.nivelMax, need = xpMaestria(m.n), pc = max ? 100 : Math.round(m.xp / need * 100);
+  return `<div class="pm-m"><div class="pm-mt"><b>${rot}</b><span>Nível ${m.n}${max ? ' (máx.)' : ''}</span></div>
+    <div class="pm-bar"><i style="width:${pc}%"></i></div><small>${max ? 'Maestria completa' : `${m.xp} / ${need} XP`}</small></div>`;
+}
+function painelProgresso(){
+  const p = S.protagonista; if (!p) return '<p class="pc-dica">Crie o protagonista para ganhar maestrias e abrir habilidades.</p>';
+  const M = p.maestrias, pt = pontosProtagonista(), ab = p.habilidades.abertas;
+  const ramos = [...new Set(PROT_ARVORE.map(n => n.ramo))];
+  const no = n => { const aberto = ab.includes(n.id), pode = !aberto && n.req.every(r => ab.includes(r)) && pt.livres >= custoNo(n);
+    const bloq = !aberto && !n.req.every(r => ab.includes(r));
+    return `<button class="pm-no ${aberto ? 'on' : pode ? 'pode' : bloq ? 'bloq' : ''}" ${aberto ? 'disabled' : ''} onclick="protAbrirNo('${n.id}')"
+      title="${n.req.length ? 'Requer: ' + n.req.map(r => protNo(r).n).join(', ') : ''}"><b>${n.n}</b><small>${efTxt(n.ef)}</small><em>${aberto ? 'aberta' : custoNo(n) + ' pt'}</em></button>`; };
+  return `<div class="pm-ms">${barraMaestria('Classe · ' + CLASSES[p.cls], M.cls[p.cls])}${barraMaestria('Elemento · ' + ELEM[p.el].n, M.el[p.el])}</div>
+    <details class="pc-info"><summary>Todas as maestrias</summary><div class="pm-todas">
+      ${Object.keys(CLASSES).map(k => `<span>${CLASSES[k]} <b>${M.cls[k].n}</b></span>`).join('')}${Object.keys(ELEM).map(k => `<span>${ELEM[k].n} <b>${M.el[k].n}</b></span>`).join('')}</div>
+      <p class="pc-prov">Provisório: cada luta com o protagonista dá XP à classe e ao elemento que ele usa; cada nível dá um pequeno bônus. Trocar de classe ou elemento não apaga nada.</p></details>
+    <div class="pm-pts"><span>Habilidades · <b>${pt.livres}</b> ponto${pt.livres === 1 ? '' : 's'} livre${pt.livres === 1 ? '' : 's'}</span>
+      <button class="pc-rest" onclick="protRedistribuir()" ${ab.length ? '' : 'disabled'}>↺ Redistribuir (grátis)</button></div>
+    <div class="pm-arv">${ramos.map(r => `<div class="pm-ramo"><small>${r}</small>${PROT_ARVORE.filter(n => n.ramo === r).map(no).join('')}</div>`).join('')}</div>
+    <small class="pc-dica">Pontos: 1 a cada 2 níveis do protagonista (provisório). Valem na hora, fora de luta.</small>`;
+}
+function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
+function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }

@@ -97,3 +97,40 @@
   #app .hud.side-right{gap:4px}
   #app .side-right .pill-btn{min-height:38px;height:clamp(38px,10.4dvh,56px)}
 }
+
+/* v0.51 — etapa D: aba Progresso (maestrias e árvore de habilidades) */
+.pc-abas.tres{grid-template-columns:repeat(3,1fr)}
+.pm-ms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm-m{border:1px solid rgba(198,155,103,.35);border-radius:10px;padding:7px 9px;background:rgba(20,14,10,.5)}
+.pm-mt{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#e9dcc0}
+.pm-mt span{color:var(--gold-2);white-space:nowrap}
+.pm-bar{height:7px;border-radius:4px;background:rgba(0,0,0,.45);margin:5px 0 3px;overflow:hidden}
+.pm-bar i{display:block;height:100%;background:linear-gradient(90deg,#9a6a2c,var(--gold));border-radius:4px}
+.pm-m small{font-size:11px;color:var(--txt-dim)}
+.pm-todas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin-top:6px;font-size:12px}
+.pm-todas b{color:var(--gold-2)}
+.pm-pts{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#e9dcc0}
+.pm-pts b{color:var(--gold)}
+.pm-arv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pm-ramo{display:flex;flex-direction:column;gap:5px}
+.pm-ramo>small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);text-align:center}
+.pm-no{min-height:56px;padding:5px 4px;border-radius:9px;border:1px solid rgba(198,155,103,.3);background:rgba(20,14,10,.55);color:#cdbf9f;
+  display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-size:11.5px;line-height:1.2}
+.pm-no b{font-size:12px;color:#e9dcc0}
+.pm-no small{font-size:11px;color:var(--txt-dim);text-align:center}
+.pm-no em{font-style:normal;font-size:11px;color:var(--gold-2)}
+.pm-no.on{border-color:var(--gold);background:linear-gradient(rgba(230,184,79,.28),rgba(120,80,30,.3));cursor:default}
+.pm-no.on b{color:#fff6dc}
+.pm-no.pode{border-color:var(--gold);box-shadow:0 0 10px rgba(230,184,79,.35)}
+.pm-no.bloq{opacity:.5}
+@media (max-width:520px){
+  .pm-arv{grid-template-columns:repeat(2,1fr)}
+  .pm-ramo{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/-1}
+  .pm-ramo>small{grid-column:1/-1;text-align:left}
+}
+.pc-cria.aba-pr .pc-topo{display:none}
+.pc-abas.tres button{font-size:12px;letter-spacing:.04em}
+@media (max-height:520px) and (orientation:landscape){
+  .pc-cria.aba-pr{grid-template-columns:1fr}
+  .pc-cria.aba-pr>:not(.kicker):not(.pc-topo){grid-column:1}
+}

@@ -2108,3 +2108,10 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 **Interface (`js/ui/protagonista.js`):** abas Identidade / Aparência; categorias Corpo, Rosto, Pele, Olhos, Cabelo, Barba, Marca; Restaurar aparência; Confirmar/Cancelar. A edição é **tudo ou nada** (nome, classe, elemento e aparência só mudam se tudo der certo e fora de luta). `limparAparencia` mantém qualquer valor dentro das opções (save antigo ou editado à mão). Botão **Seu protagonista** na coluna da direita da Ágora; deitado, a coluna compacta para caber os 5 botões.
 
 **Licenças e custo:** Blender (GPL, ferramenta), MPFB (GPLv3, ferramenta: nenhum código dele no jogo), MakeHuman system assets (CC0: malhas, pesos, alvos e texturas usados). Tudo local, R$ 0,00.
+
+## 84. Protagonista: maestrias e árvore de habilidades (v0.51, Adendo V3.1 — etapa D)
+
+- **Maestrias** (`js/data/protagonista.js`): `ganharMaestria(xp)` soma à maestria da classe e à do elemento ATUAIS; curva `xpBase × nível` (100), máximo 20. `protagonistaPosLuta(b, win)` roda em `finish()` (`logica.js`) só se o protagonista lutou e a luta não é simulação (`b.fast`): vitória 20, derrota 6. Bônus por nível em `PROT_MAESTRIA.porNivel` (classe: +0,5% ataque e vida; elemento: +0,4% ataque e defesa). Tudo provisório.
+- **Árvore** (`PROT_ARVORE`): 14 nós (3 por ramo em Vigor, Força, Guarda, Precisão; 2 de Domínio que exigem dois ramos). Pontos = `floor(nível / 2)` menos os gastos (provisório). `abrirNoProtagonista` confere pré-requisitos, pontos e luta em andamento; `redistribuirProtagonista` devolve tudo, grátis.
+- **Atributos**: `heroStats` aplica `bonusProtagonista` depois de estrelas e cartas, só para o protagonista.
+- **Interface**: aba Progresso (só com o protagonista criado): as duas maestrias em uso com barra, lista das 14, pontos livres, árvore por ramo (aberta / disponível / bloqueada). Em pé, os ramos viram linhas; deitado, 5 colunas. Mudanças valem na hora e são gravadas.

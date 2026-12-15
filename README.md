@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.51 · Progresso do protagonista
+
+A tela do protagonista ganhou a aba **Progresso**. Cada luta com ele em campo dá experiência à maestria da classe e à do elemento que ele está usando. As maestrias sobem até o nível 20, cada nível dá um pequeno bônus, e trocar de classe ou elemento não apaga nada. A **árvore de habilidades** tem 14 nós em 5 ramos (Vigor, Força, Guarda, Precisão e Domínio), com pré-requisitos e pontos ganhos com o nível do protagonista. Dá para redistribuir os pontos de graça, fora de luta. Todos os números são provisórios até o balanceamento.
+
 ## v0.50 · Aparência do protagonista
 
 O seu protagonista agora tem corpo 3D de verdade. Na criação (e depois, de graça, pelo botão **Seu protagonista** na Ágora), a aba **Aparência** mostra o guerreiro em 3D: arraste para girar, use a pinça ou a roda para aproximar e toque duas vezes para voltar. Dá para escolher entre 2 tipos de corpo, ajustar altura e porte, e escolher entre 10 rostos, 8 tons de pele, 6 cores de olho, 8 penteados (incluindo raspado), 8 cores de cabelo, barbas e marcas místicas que brilham na cor do elemento. **Restaurar aparência** desfaz o que você mexeu; **Cancelar** não grava nada.

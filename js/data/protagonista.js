@@ -168,3 +168,78 @@ function checarProtagonistaHistoria(){
   if (!protagonistaNaEquipe()) return {ok:false, motivo:'equipe'};
   return {ok:true};
 }
+
+/* ---------- etapa D: maestrias com XP e árvore de habilidades (TODOS os números são provisórios) ---------- */
+/* XP por luta para a maestria da classe E do elemento atuais; a curva é xpBase × nível. */
+const PROT_MAESTRIA = {xpVitoria:20, xpDerrota:6, porNivel:{cls:{atk:.005, hp:.005}, el:{atk:.004, def:.004}}};
+/* árvore: 4 ramos de 3 nós + 2 nós de cruzamento; custo em pontos; req = nós que precisam estar abertos.
+   Os pontos vêm do nível do protagonista (1 a cada 2 níveis — provisório). Nomes são de interface, não de história. */
+const PROT_ARVORE = [
+  {id:'vig1', ramo:'Vigor', n:'Vigor I', ef:{hp:.03}, req:[]},
+  {id:'vig2', ramo:'Vigor', n:'Vigor II', ef:{hp:.04}, req:['vig1']},
+  {id:'vig3', ramo:'Vigor', n:'Vigor III', ef:{hp:.05}, req:['vig2'], custo:2},
+  {id:'for1', ramo:'Força', n:'Força I', ef:{atk:.03}, req:[]},
+  {id:'for2', ramo:'Força', n:'Força II', ef:{atk:.04}, req:['for1']},
+  {id:'for3', ramo:'Força', n:'Força III', ef:{atk:.05}, req:['for2'], custo:2},
+  {id:'gua1', ramo:'Guarda', n:'Guarda I', ef:{def:.03}, req:[]},
+  {id:'gua2', ramo:'Guarda', n:'Guarda II', ef:{def:.04}, req:['gua1']},
+  {id:'gua3', ramo:'Guarda', n:'Guarda III', ef:{def:.05}, req:['gua2'], custo:2},
+  {id:'pre1', ramo:'Precisão', n:'Precisão I', ef:{crit:.01}, req:[]},
+  {id:'pre2', ramo:'Precisão', n:'Precisão II', ef:{crit:.015}, req:['pre1']},
+  {id:'pre3', ramo:'Precisão', n:'Precisão III', ef:{spd:3}, req:['pre2'], custo:2},
+  {id:'mes1', ramo:'Domínio', n:'Domínio da Luta', ef:{atk:.04, hp:.04}, req:['for2', 'vig2'], custo:2},
+  {id:'mes2', ramo:'Domínio', n:'Domínio da Defesa', ef:{def:.05, crit:.01}, req:['gua2', 'pre2'], custo:2},
+];
+const protNo = id => PROT_ARVORE.find(n => n.id === id);
+const custoNo = n => n.custo || 1;
+function pontosProtagonista(){
+  if (!temProtagonista()) return {total:0, gastos:0, livres:0};
+  const lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : 1, total = Math.floor(lvl / 2);
+  const gastos = S.protagonista.habilidades.abertas.reduce((a, id) => a + (protNo(id) ? custoNo(protNo(id)) : 0), 0);
+  return {total, gastos, livres:Math.max(0, total - gastos)};
+}
+/* abre um nó: pré-requisitos, pontos e fora de luta; tudo ou nada */
+function abrirNoProtagonista(id){
+  if (!temProtagonista()) return {ok:false, msg:'Crie o protagonista primeiro.'};
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível mudar durante uma batalha.'};
+  const n = protNo(id), h = S.protagonista.habilidades; if (!n) return {ok:false, msg:'Habilidade desconhecida.'};
+  if (h.abertas.includes(id)) return {ok:false, msg:'Já aberta.'};
+  const falta = n.req.filter(r => !h.abertas.includes(r)); if (falta.length) return {ok:false, msg:'Abra antes: ' + falta.map(r => protNo(r).n).join(', ') + '.'};
+  if (pontosProtagonista().livres < custoNo(n)) return {ok:false, msg:'Pontos insuficientes.'};
+  h.abertas.push(id); return {ok:true};
+}
+/* devolve todos os pontos (grátis, fora de luta) */
+function redistribuirProtagonista(){
+  if (!temProtagonista()) return {ok:false};
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível mudar durante uma batalha.'};
+  S.protagonista.habilidades.abertas = []; return {ok:true};
+}
+const xpMaestria = n => PROT_CFG.maestria.xpBase * n;
+/* XP para as maestrias da classe e do elemento ATUAIS; devolve as que subiram */
+function ganharMaestria(xp){
+  if (!temProtagonista() || !(xp > 0)) return [];
+  const p = S.protagonista, sub = [];
+  [['cls', p.cls], ['el', p.el]].forEach(([t, k]) => {
+    const m = p.maestrias[t][k];
+    if (m.n >= PROT_CFG.maestria.nivelMax) return;
+    m.xp += xp;
+    while (m.n < PROT_CFG.maestria.nivelMax && m.xp >= xpMaestria(m.n)){ m.xp -= xpMaestria(m.n); m.n++; sub.push({t, k, n:m.n}); }
+    if (m.n >= PROT_CFG.maestria.nivelMax) m.xp = 0;
+  });
+  return sub;
+}
+/* depois de cada luta com o protagonista em campo (não conta simulação) */
+function protagonistaPosLuta(b, win){
+  if (!temProtagonista() || !b || b.fast || !b.heroes.some(u => u.cid === PROT_ID)) return [];
+  const sub = ganharMaestria(win ? PROT_MAESTRIA.xpVitoria : PROT_MAESTRIA.xpDerrota);
+  if (sub.length && typeof toast === 'function') setTimeout(() => sub.forEach(s => toast(`✦ Maestria de ${s.t === 'cls' ? CLASSES[s.k] : ELEM[s.k].n}: nível ${s.n}`)), 900);
+  return sub;
+}
+/* bônus nos atributos: maestria da classe e do elemento atuais + nós abertos */
+function bonusProtagonista(s){
+  if (!temProtagonista()) return s;
+  const p = S.protagonista, mc = p.maestrias.cls[p.cls].n - 1, me = p.maestrias.el[p.el].n - 1, M = PROT_MAESTRIA.porNivel;
+  const f = {hp:mc * M.cls.hp, atk:mc * M.cls.atk + me * M.el.atk, def:me * M.el.def, crit:0, spd:0};
+  p.habilidades.abertas.forEach(id => { const n = protNo(id); if (n) for (const k in n.ef) f[k] += n.ef[k]; });
+  return Object.assign({}, s, {hp:s.hp * (1 + f.hp), atk:s.atk * (1 + f.atk), def:s.def * (1 + f.def), crit:s.crit + f.crit, spd:s.spd + f.spd});
+}
