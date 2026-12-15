@@ -1886,3 +1886,24 @@ Memória: cerca de 254 geometrias e 160 texturas em todos os níveis, com 150 a 
 - a sombra, a névoa e o teto do canvas de cada nível, em ordem crescente;
 - os quatro botões do painel e a troca pelo toque.
 
+## 75. Abertura viva (v0.42, PDF mestre 14/12 — item 12)
+
+**Antes.** A tela de título era a pintura da acrópole, parada. Tinha só a aproximação lenta (Ken Burns), as brasas em CSS e a trilha `abertura.mp3`.
+
+**Agora.** A pintura ganha vida: as cachoeiras correm, a névoa e as nuvens passam e as tochas tremulam. As estátuas e os templos ficam firmes.
+- **Origem.** Dois vídeos gerados pelo Wan 2.2 TI2V 5B no ComfyUI local, de graça, a partir das pinturas brutas (`assets/gerados/abertura/fundo-*-bruto.png`):
+  - deitado: 1248×704, 81 quadros, semente 11;
+  - em pé: 704×1248, 81 quadros, semente 11.
+- **Conversão.** Laço por fusão em `tita_webm2.py` e prompts `abertura.txt` e `abertura.neg.txt` no rascunho. Resultado: `assets/abertura/deitado-vivo.webm` (537 KB, 1024×578) e `empe-vivo.webm` (359 KB, 576×1020), com 65 quadros cada.
+- **Conferência.** Tiras de seis quadros de cada vídeo: sem manchas nem deformação; estátuas e prédios estáveis.
+- **Enquadramento.** O vídeo é um recorte central da pintura (16:9 ou 9:16). Com `object-fit: cover`, telas mais largas que 16:9 e mais estreitas que 9:16 mostram exatamente a mesma faixa da pintura, por isso a passagem da pintura para o vídeo (1,2 s) não dá salto.
+- **Quando fica parada.** Sem o vídeo, com "reduzir efeitos" ligado ou com movimento reduzido no sistema, fica a pintura parada, como antes.
+- **Build.** `tools/build.ps1` copia `assets/abertura/*.webm` ao lado de `dist/kleos.html`.
+
+**Teste.** "Abertura v0.42: pintura viva…" confere:
+- o vídeo da orientação certa, mudo, em laço e sem tela cheia;
+- que ele começa a tocar, na velocidade 0,9;
+- que, com efeitos reduzidos, não há vídeo.
+
+**Som.** A abertura já tinha trilha própria (`assets/audio/trilhas/abertura.mp3`, cena `abertura` do `SOM.musica`) e o sino de "invocar" ao tocar na tela. A identidade sonora não mudou nesta rodada.
+

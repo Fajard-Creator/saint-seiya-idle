@@ -1347,6 +1347,21 @@
       A._causar(g, 1); const p0 = g.post; for (let k = 0; k < 30 * 3; k++) A._passo(1 / 30); ok(g.post < p0, 'a barra não esvaziou');
     } finally { escFechar(true); closeScreens(); S.settings.escAuto = true; }
   });
+  test('Abertura v0.42: pintura viva (vídeo por cima, na orientação da tela) e parada com "reduzir efeitos"', async () => {
+    const fx0 = S.settings.fxReduz;
+    try {
+      S.settings.fxReduz = false; mostrarAbertura(() => {}, true);
+      const v = document.querySelector('#abertura .ab-vivo'); ok(v, 'sem vídeo na abertura');
+      ok(v.getAttribute('src').endsWith((innerHeight > innerWidth ? 'empe' : 'deitado') + '-vivo.webm'), 'vídeo da orientação errada');
+      ok(v.muted && v.loop && v.hasAttribute('playsinline'), 'vídeo deve ser mudo, em laço e sem tela cheia');
+      const tocou = await new Promise(r => { const t0 = Date.now(), f = () => { if (v.parentNode && v.parentNode.classList.contains('vivo')) r(true); else if (Date.now() - t0 > 15000) r(false); else setTimeout(f, 100); }; f(); });
+      ok(tocou, 'o vídeo da abertura não tocou');
+      ok(Math.abs(v.playbackRate - AB_VIVO.taxa) < .01, 'velocidade');
+      document.getElementById('abertura').remove(); ABERTURA = null;
+      S.settings.fxReduz = true; mostrarAbertura(() => {}, true);
+      ok(!document.querySelector('#abertura .ab-vivo'), 'com efeitos reduzidos a pintura fica parada');
+    } finally { const a = document.getElementById('abertura'); if (a) a.remove(); ABERTURA = null; S.settings.fxReduz = fx0; }
+  });
   test('Abertura 0.11.3: título → criar conta (local) → nickname válido → entra; convidado e "bem-vindo de volta"', () => {
     fresh(); delete S.perfil.conta; let fechou = 0;
     mostrarAbertura(() => fechou++, true); ok($('abertura'), 'sem tela de abertura'); eq(SOM.musica.cenaDaTela(), 'abertura');

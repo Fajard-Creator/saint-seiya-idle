@@ -10,6 +10,8 @@ Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, manten
 
 ## v0.42 · Queda de Hipérion
 
+A tela de título ganhou vida: as cachoeiras da acrópole correm, a névoa passa e as tochas tremulam, tanto com o celular em pé quanto deitado.
+
 Quando a postura de Hipérion quebra, ele desaba: o tronco baixa, a cabeça pende, os olhos e as fendas de brasa apagam e a mão do golpe se apoia no chão da arena. Ele se ergue quando o atordoamento acaba, junto com a volta dos ataques. Antes, essa reação só aparecia depois que ele já tinha voltado a atacar.
 
 A derrota agora tem três tempos. Primeiro, ele urra com o braço erguido e as fendas em brasa. Depois, tomba para trás com o rosto voltado para o eclipse. Por fim, afunda devagar no abismo. A tela de vitória espera a queda terminar.

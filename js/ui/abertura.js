@@ -7,14 +7,23 @@
 const ABERTURA_SUGESTOES = ['Leônidas', 'Atalanta', 'Teseu', 'Perseu', 'Hipólita', 'Cassandra', 'Orion', 'Electra', 'Ájax', 'Pentesileia', 'Belerofonte', 'Ariadne'];
 const ABERTURA_AVATARES = ['hades', 'kallias', 'ianthe', 'phaedra', 'theron', 'leandros'];
 let ABERTURA = null;
+/* v0.42 (PDF 14/12, item 12): a pintura da abertura ganha vida — cachoeiras, névoa, nuvens e tochas (Wan 2.2 local,
+   grátis). O vídeo entra por cima da pintura só quando começa a tocar; sem ele, com "reduzir efeitos" ou com
+   movimento reduzido no sistema, fica a pintura parada. */
+const AB_VIVO = {taxa:.9};
+function aberturaVivo(empe){
+  if (S.settings && S.settings.fxReduz) return '';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
+  return `<video class="ab-vivo" muted loop playsinline autoplay preload="auto" src="assets/abertura/${empe ? 'empe' : 'deitado'}-vivo.webm" onloadeddata="this.playbackRate=AB_VIVO.taxa" onplaying="this.parentNode.classList.add('vivo')" onerror="this.remove()"></video>`;
+}
 function mostrarAbertura(aoFechar, forcar){
   if (!forcar && /[?&]semAbertura=1/.test(location.search)){ aoFechar && aoFechar(); return; }
   /* arte própria da abertura (em pé / deitado); sem ela, a Acrópole do lobby */
   const A = typeof ASSETS_IMG === 'object' ? ASSETS_IMG : {}, empe = innerHeight > innerWidth;
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
-  el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}"></div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.42 · Queda de Hipérion</div>`;
+  el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.42 · Abertura viva</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();
