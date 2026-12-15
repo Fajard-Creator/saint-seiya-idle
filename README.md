@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.53 · O protagonista na Ascensão
+
+O seu protagonista agora sobe a **Ascensão 3D**. Na escolha do grupo ele aparece primeiro e pode ser o líder ou um aliado. Ele entra com o corpo que você criou, a armadura do estágio atual (ou a aparência que você escolheu para cada peça) e a arma da classe. Os golpes acompanham a arma: espada, clava, adagas, arco, cetro ou cajado. O botão do especial mostra o golpe dele (Golpe, Muralha, Lâmina, Flecha, Arcano ou Prece do Escolhido). Ele foi testado no Templo 12, contra o Hipérion. As habilidades ainda são as do kit de cada classe, por enquanto.
+
 ## v0.52 · Armadura do protagonista
 
 A tela do protagonista ganhou a aba **Armadura**. A armadura tem 6 estágios: Comum, Incomum, Raro, Épico, Lendário e Mítico. Estágio não é raridade. Cada um muda de verdade o modelo 3D: começa em couro, passa por bronze e aço com elmo de crista, e chega ao dourado e ao Mítico, que tem um halo na cor do elemento. As peças são moldadas sobre o corpo que você criou. Para **forjar** o próximo estágio você precisa de nível, dracmas e materiais. Se faltar algo, nada é cobrado. Cada estágio dá um bônus de vida, ataque e defesa.

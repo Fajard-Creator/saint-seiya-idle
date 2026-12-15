@@ -228,6 +228,8 @@ function paArma(B, M, cls, e){
   const cor = PA_COR[e], tipo = PA_ARMA[cls] || 'espada', V = B.T.Vector3;
   const mao = L => { const a = M.V('mao' + L), b = M.ponta('mao' + L); return {o:M.bi('mao' + L), g:a.clone().lerp(b, .55), d:b.clone().sub(a).normalize()}; };
   const metal = e >= 2 ? 'metal' : 'couro', cm = e >= 2 ? cor.metal : 0x8a8a8e;
+  /* devolve o osso da mão e o vetor empunhadura → ponta (no espaço do osso, que em repouso não gira) para o rastro do golpe */
+  let info = null; const ponta = (L, p) => { if (!info) info = {osso:'mao' + L, tipo, lamina:p.clone().sub(M.V('mao' + L)).toArray()}; };
   if (tipo === 'espada' || tipo === 'adagas'){
     const lados = tipo === 'adagas' ? ['D', 'E'] : ['D'];
     lados.forEach(L => { const m = mao(L), eixo = m.d.clone().multiplyScalar(.75).add(new V(0, 0, .65)).normalize(), lado = new V(1, 0, 0);
@@ -235,12 +237,14 @@ function paArma(B, M, cls, e){
       paCilindro(B, m.g.clone().addScaledVector(eixo, -.08), m.g.clone().addScaledVector(eixo, .04), .016, .016, m.o, cor.couro, 'couro', 8);
       paCilindro(B, m.g.clone().addScaledVector(eixo, .04), m.g.clone().addScaledVector(eixo, .055), .02 + e * .006, .02 + e * .006, m.o, e >= 3 ? cor.friso : cm, e >= 3 ? 'friso' : metal, 8);
       paLamina(B, m.g.clone().addScaledVector(eixo, .05), eixo, lado.clone().multiplyScalar(1), comp, larg, .008, m.o, e >= 5 ? 0xf4f0ff : cm, e >= 2 ? 'metal' : 'friso');
+      ponta(L, m.g.clone().addScaledVector(eixo, .05 + comp));
       if (e >= 5) paLamina(B, m.g.clone().addScaledVector(eixo, .1), eixo, lado, comp * .7, larg * .25, .01, m.o, 0xffffff, 'brilho');
       paCilindro(B, m.g.clone().addScaledVector(eixo, -.1), m.g.clone().addScaledVector(eixo, -.08), .02, .012, m.o, cor.friso, 'friso', 8); });
   } else if (tipo === 'clava'){
     const m = mao('D'), eixo = m.d.clone().multiplyScalar(.8).add(new V(0, 0, .5)).normalize();
     paCilindro(B, m.g.clone().addScaledVector(eixo, -.1), m.g.clone().addScaledVector(eixo, .45), .02, .028, m.o, cor.couro, 'couro', 8);
     const cab = m.g.clone().addScaledVector(eixo, .5), r = .06 + e * .008;
+    ponta('D', cab.clone().addScaledVector(eixo, .1));
     paCilindro(B, cab.clone().addScaledVector(eixo, -.08), cab.clone().addScaledVector(eixo, .1), r * .7, r, m.o, cm, metal, 10);
     if (e >= 2) for (let i = 0; i < 4 + e; i++){ const a = PA_V * i / (4 + e), out = new V(Math.cos(a), 0, Math.sin(a)); const lado = out.clone().cross(eixo).normalize();
       paLamina(B, cab.clone().addScaledVector(out, r * .8), out, lado, .05 + e * .008, .04, .006, m.o, e >= 4 ? cor.friso : cm, e >= 4 ? 'friso' : 'metal'); }
@@ -249,6 +253,7 @@ function paArma(B, M, cls, e){
     const m = mao('E'), up = new V(0, 1, 0), fr = new V(0, 0, 1), alto = .55 + e * .03, curva = .1 + e * .012;
     const pts = []; for (let i = 0; i <= 10; i++){ const t = i / 10 * 2 - 1; pts.push(m.g.clone().addScaledVector(up, t * alto).addScaledVector(fr, curva * (1 - t * t) - curva * .3)); }
     for (let i = 0; i < 10; i++) paCilindro(B, pts[i], pts[i + 1], .014 + .008 * (1 - Math.abs(i - 4.5) / 5), .014 + .008 * (1 - Math.abs(i - 5.5) / 5), m.o, i === 4 || i === 5 ? cor.couro : (e >= 2 ? cor.metal : 0x6a4a2c), i === 4 || i === 5 ? 'couro' : (e >= 2 ? 'metal' : 'couro'), 7);
+    ponta('E', pts[10]);
     paCilindro(B, pts[0], pts[10], .003, .003, m.o, e >= 5 ? 0xffffff : 0xd8d0b8, e >= 5 ? 'brilho' : 'friso', 4);
   } else {   /* cetro (mago) e cajado (curandeiro): em pé na mão direita */
     const m = mao('D'), up = new V(0, 1, 0), longo = tipo === 'cajado', cima = longo ? .95 : .42, baixo = longo ? m.g.y - .03 : .3;
@@ -256,8 +261,10 @@ function paArma(B, M, cls, e){
     const topo = m.g.clone().addScaledVector(up, cima);
     [[.0, .045], [.03, .06], [.07, .045]].forEach(([dy, r], i) => paCilindro(B, topo.clone().addScaledVector(up, dy), topo.clone().addScaledVector(up, dy + .03), r * (1 + e * .08), r * (1 + e * .08) * .8, m.o, cor.friso, 'friso', 10));
     const orbe = topo.clone().addScaledVector(up, .13 + e * .01), r = .035 + e * .006;
+    ponta('D', orbe);
     B.faixa([-1, -.6, 0, .6, 1].map(f => paAnel(B.T, {c:orbe.clone().addScaledVector(up, f * r), e1:new V(1, 0, 0), e2:new V(0, 0, 1), r1:r * Math.sqrt(1 - f * f) + .001, r2:r * Math.sqrt(1 - f * f) + .001}, 1, 0, PA_V, 12)), m.o, 0xffffff, e >= 1 ? 'brilho' : 'friso', true);
   }
+  return info;
 }
 /* ---------- montagem: devolve um SkinnedMesh (ou null) preso ao esqueleto do protagonista ---------- */
 function paMateriais(T){
@@ -278,7 +285,7 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   if (e('ombreiras') >= 0){ paOmbreiras(B, M, 'E', e('ombreiras')); paOmbreiras(B, M, 'D', e('ombreiras')); }
   if (e('elmo') >= 0) paElmo(B, M, e('elmo'), ap);
   if (e('capa') >= 0) paCapa(B, M, e('capa'));
-  if (e('arma') >= 0) paArma(B, M, cls, e('arma'));
+  const arma = e('arma') >= 0 ? paArma(B, M, cls, e('arma')) : null;
   if (!B.pos.length) return null;
   const g = new T.BufferGeometry(), n = B.pos.length / 3, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++){ si[i * 4] = B.osso[i]; sw[i * 4] = 1; }
@@ -291,5 +298,6 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   Mt.brilho.emissive.copy(cEl); Mt.brilho.color.copy(cEl);
   const a = new T.SkinnedMesh(g, ordem.map(k => Mt[k])); a.name = 'armadura-protagonista';
   a.bind(mesh.userData.rig.esq, mesh.bindMatrix); a.frustumCulled = false; a.castShadow = true;
+  a.userData.arma = arma;
   return a;
 }

@@ -206,6 +206,7 @@ function criarProtagonista3D(T, ap, el){
     const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo]); if (k === armChave) return; armChave = k;
     if (arm){ mesh.remove(arm); arm.geometry.dispose(); [].concat(arm.material).forEach(m => m.dispose()); arm = null; }
     if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual); if (arm) mesh.add(arm); }
+    mesh.userData.arma = arm && arm.userData.arma || null;   /* osso e lâmina da arma, para o rastro do golpe na Ascensão */
     const cobre = !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
   }
   function aplicar(a, elem){
@@ -294,4 +295,17 @@ function visorProtagonista(){
   cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim);
   cv.addEventListener('wheel', e => { e.preventDefault(); V.alvoZoom = Math.max(0, Math.min(1, V.alvoZoom - e.deltaY / 900)); }, {passive:false});
   return (protVisor = V);
+}
+
+/* ---------- P-E3: o protagonista na Ascensão 3D ----------
+   Mesma malha do editor, com a armadura do estágio atual (ou o transmog) e a arma da classe. Os ossos são os do Hades,
+   então correr, esquivar, apanhar e cair vêm de hades-anim.js, e os golpes vêm de POSE_ARMA (a arma da classe). */
+function criarProtagonista3DLuta(T){
+  if (typeof temProtagonista !== 'function' || !temProtagonista() || !window.PROT3D || !PROT3D.imgs) return null;
+  const p = S.protagonista, m = criarProtagonista3D(T, p.aparencia || aparenciaPadrao(), p.el);
+  if (!m) return null;
+  m.userData.prot.armadura(visualArmadura(p), p.cls, p.el);
+  m.userData.rig.abaixa = (HEROIS3D[PROT_ID] || {}).bracos || 0;   /* braços junto ao corpo em pé (o mesmo ângulo do editor) */
+  m.userData.heroi = PROT_ID;
+  return m;
 }

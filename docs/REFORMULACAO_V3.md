@@ -175,9 +175,9 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | P-D3 | Árvore de habilidades com pré-requisitos | testado | `PROT_ARVORE`, `abrirNoProtagonista`, `redistribuirProtagonista`; aba Progresso | 14 nós em 5 ramos (Vigor, Força, Guarda, Precisão, Domínio) com pré-requisitos e custo; pontos = 1 a cada 2 níveis (provisório); redistribuição grátis; bloqueado em luta | "Protagonista · árvore de habilidades…" | Habilidades ativas por classe com os golpes (P-E3) |
 | P-E1 | Seis Estágios da Armadura (Comum → Mítico), não raridade, com troca real de modelo 3D | testado | `PROT_ESTAGIO`, `forjarEstagio`, `checarForjaEstagio` (`js/data/protagonista.js`); `js/personagens/protagonista-armadura.js` | Cada estágio tem forma 3D própria (couro → bronze → aço com friso → elmo com crista → dourado → mítico com halo), medida sobre o corpo de cada jogador. Forja na aba Armadura: nível + dracmas + materiais, tudo ou nada, bloqueada em luta. Bônus de vida/ataque/defesa por estágio (provisório) | "Protagonista · Estágio da Armadura…" + capturas 390×844 | Valores definitivos no balanceamento |
 | P-E2 | Peças (arma, elmo, peitoral, ombreiras, manoplas, cinto, botas, capa) e transmog | testado | `trocarVisualPeca`, `visualArmadura`; aba Armadura | 8 peças; cada uma pode mostrar o estágio atual, qualquer estágio já forjado, ou ficar oculta (transmog só visual). Elmo esconde o cabelo. Arma por classe: espada, clava, adagas, arco, cetro, cajado | idem | — |
-| P-E3 | Movesets por classe com malha e rig reais; validar ao lado do Hipérion | não iniciado | — | — | — | — |
+| P-E3 | Movesets por classe com malha e rig reais; validar ao lado do Hipérion | testado | `criarProtagonista3DLuta` (`js/personagens/protagonista3d.js`); `HEROIS3D.protagonista`, `carregarHeroi3D`/`criarHeroi3D` (`herois3d.js`); `a3Tintas` (`modo3d.js`) | O protagonista entra na escolha do grupo da Ascensão (como líder ou aliado) com a malha do editor, a armadura do estágio (ou transmog) e a arma da classe. Usa os golpes da arma (POSE_ARMA) e o kit da classe (A3D_KITS); o rastro do corte segue a lâmina dele; o botão do especial mostra o nome do especial dele. Pisca de dano, cura e pedra em todos os materiais | "Protagonista · P-E3…" + capturas no Templo 12 (Hipérion), 412×915 e 915×412: guerreiro épico, arqueiro mítico, mago lendário | Habilidades próprias do protagonista (hoje usa as do kit da classe; os nomes de algumas citam o herói de origem, provisório) |
 | P-F | Refinar | não iniciado | — | — | — | — |
-| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 10 testes do protagonista; 223/223 | — | — |
+| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 11 testes do protagonista; 224/224 | — | — |
 
 **Decisão em aberto (proprietário):** o adendo chama um elemento de "Pedra"; o jogo usa "Terra" (mesma chave `terra`). Mantido "Terra" até a decisão.
 **Ferramentas usadas:** etapas A e B — nenhuma externa (código local). Etapa C (v0.50) — Blender 4.5.17 LTS (download oficial, sha256 conferido), extensão MPFB 2.0.18 (GPLv3, extensions.blender.org; usada só como ferramenta, nada do código vai para o jogo) e "MakeHuman system assets" (CC0: corpo, olhos, sobrancelhas, 7 cabelos e texturas). Tudo local e gratuito; custo R$ 0,00. Gerador reprodutível: `tools/protagonista-blender.py`.
@@ -263,3 +263,9 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
   - Transmog por peça (estágio atual, outro já forjado ou oculto). Arma por classe.
   - Teste novo; 223/223.
   - Próxima ação: P-E3 (protagonista com essa malha e os golpes da classe na Ascensão, ao lado do Hipérion).
+- **15/12/2026, v0.53 (Adendo V3.1, etapa E, parte 3 — P-E3).**
+  - O protagonista entra no grupo da Ascensão 3D, como líder ou aliado, com o corpo, a armadura e a arma que você montou.
+  - Golpes da arma da classe, rastro do corte na lâmina dele, botão do especial com o nome dele.
+  - Validado no Templo 12, ao lado do Hipérion, em pé e deitado, com três classes e três estágios. Sem erros na página.
+  - Teste novo; 224/224.
+  - Próxima ação: etapa F (refinar) e G (validar tudo, capturas do protagonista).

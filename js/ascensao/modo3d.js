@@ -313,12 +313,13 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   h.scale.setScalar(cfg.escala || .82); h.castShadow = true;
   const grp = new T.Group(); grp.add(h); J.cena.add(grp);
   // As placas finas e as dobras continuam visíveis durante a passada.
-  h.material.side=T.DoubleSide;h.frustumCulled=false;
+  if(!Array.isArray(h.material))h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
   const pos=J.grupoIds.length===6 ? (i?a3FormacaoSeis(i-1):{x:0,z:0}) : null;
   const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:pos?pos.x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:pos?2.62+pos.z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
     hp:Math.round(st.hp * (al ? al.vida : 1)), max:Math.round(st.hp * (al ? al.vida : 1)), atk:Math.round(st.atk * (al ? al.dano : 1)), crit:st.crit, poder:st.poder,
     energia:0, cdHab:0, cdEsq:0, inv:0, estado:'livre', t:0, combo:0, comboT:0, fila:false, fase0:i * 1.7};   /* fase0: cada um respira no seu tempo */
+  H.tintas = a3Tintas(h);
   /* aura sob os pés: verde-água no Hades (fogo das almas); nos outros, a cor do elemento */
   const cor = k === 'hades' ? 0x66d6c2 : new T.Color(ELEM[(C(k) || {}).el] ? ELEM[C(k).el].c : '#e6b84f').getHex();
   const aura = new T.Mesh(new T.RingGeometry(.55, .9, 40), new T.MeshBasicMaterial({color:cor, transparent:true, opacity:.35, blending:T.AdditiveBlending, depthWrite:false}));
@@ -327,6 +328,14 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   H.rastro = typeof criarRastroEspada !== 'function' ? null : k === 'hades' ? criarRastroEspada(T, J.cena, rig)
     : ar && !H.kit.tiro && rig && rig.por[ar.osso] ? criarRastroEspada(T, J.cena, rig, ar.osso, ar.lamina) : null;
   return H;
+}
+/* materiais que piscam ao apanhar, curar ou petrificar; o protagonista tem vários (pele, olhos, cabelo, armadura) e cores
+   próprias, então cada um guarda a cor de partida. Peças que já brilham (runas) ficam de fora. */
+function a3Tintas(h){
+  const L = [], ver = m => { if (!m || L.some(t => t.m === m)) return; if (m.emissive && m.emissive.getHex()) return;
+    if (!m.emissive) m.emissive = new THREE.Color(0); L.push({m, cor:m.color ? m.color.clone() : null}); };
+  if (h.userData.prot) h.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(ver); }); else ver(h.material);
+  return L;
 }
 const a3dSeg = (J, z) => J.seg.find(s => z >= s.z0 - 1e-6 && z <= s.z1 + 1e-6) || (z < 0 ? J.seg[0] : J.seg[J.seg.length - 1]);
 function a3dChao(J, z){ const s = a3dSeg(J, z); if (s.t === 'arena') return s.y; const k = Math.max(0, Math.min(1, (z - s.z0) / (s.z1 - s.z0))); return s.y0 + (s.y1 - s.y0) * k; }
@@ -988,18 +997,19 @@ function a3dAtor(J, H, ent, dt){
   if (H.estado === 'golpe' && !H.zuniu && kG > (G.zune != null ? G.zune : .22)){ H.zuniu = true; if (typeof som === 'function' && !K.tiro) som('golpe', {intervalo:70, vol:lider ? 1 : .5}); }
   H.aura.position.set(H.x, H.y + .03, H.z); H.auraBrilho = Math.max(0, (H.auraBrilho || 0) - dt * 2.5);
   H.aura.material.opacity = H.caido ? .05 : (lider ? .14 : .1) + Math.sin(J.tempo * 3) * .05 + H.auraBrilho * .5 + (H.contra > 0 ? .35 + Math.sin(J.tempo * 14) * .12 : 0) + (H.escudoT > 0 ? .3 : 0);   /* brilha ao receber uma alma */
-  H.malha.material.emissive = H.malha.material.emissive || new THREE.Color(0);
-  if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); H.malha.material.emissive.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); }
-  else if (H.curaFx > 0){ H.curaFx = Math.max(0, H.curaFx - dt * 1.6); H.malha.material.emissive.setRGB(H.curaFx * .35, H.curaFx * .3, H.curaFx * .1); }
-  else H.malha.material.emissive.setRGB(0, 0, 0);
+  const em = H.em || (H.em = new THREE.Color(0));
+  if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); em.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); }
+  else if (H.curaFx > 0){ H.curaFx = Math.max(0, H.curaFx - dt * 1.6); em.setRGB(H.curaFx * .35, H.curaFx * .3, H.curaFx * .1); }
+  else em.setRGB(0, 0, 0);
   /* petrificado: o corpo vai a cinza-pedra e volta aos poucos */
-  const pk = Math.min(1, (H.petra || 0) / .6); H.malha.material.color.setRGB(1 - .38 * pk, 1 - .4 * pk, 1 - .36 * pk);
+  const pk = Math.min(1, (H.petra || 0) / .6);
   // Na esquiva só o rastro é translúcido. Corpo e grevas permanecem sólidos.
   if(lider && H.estado==='esq' && !J.sutil){
     const luz=.24*Math.sin(Math.PI*Math.min(1,H.t/.32));
-    H.malha.material.emissive.g+=luz*.72;
-    H.malha.material.emissive.b+=luz;
+    em.g+=luz*.72;
+    em.b+=luz;
   }
+  for (const t of H.tintas || []){ t.m.emissive.copy(em); if (t.cor) t.m.color.setRGB(t.cor.r * (1 - .38 * pk), t.cor.g * (1 - .4 * pk), t.cor.b * (1 - .36 * pk)); }
 }
 
 function a3dIniciarGolpe(J, H = J.h){ H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }

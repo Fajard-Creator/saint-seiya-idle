@@ -20,10 +20,17 @@ const HEROIS3D = {
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
 const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
+/* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
+   Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
+Object.defineProperty(HEROIS3D, 'protagonista', {enumerable:false, get(){
+  const p = typeof temProtagonista === 'function' && temProtagonista() ? S.protagonista : null;
+  return p ? {cls:p.cls, arma:typeof PA_ARMA === 'object' && PA_ARMA[p.cls] || 'espada', escala:.82, bracos:.12} : undefined; }});
+HEROIS3D_PRONTOS.unshift('protagonista');
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
 function carregarHeroi3D(k){
   if (k === 'hades') return Promise.resolve(typeof MODELO_HADES === 'object');
+  if (k === 'protagonista') return typeof carregarProt3D === 'function' && heroi3dPronto(k) ? carregarProt3D().then(ok => !!ok) : Promise.resolve(false);   /* P-E3 */
   if (!heroi3dPronto(k)) return Promise.resolve(false);
   const D0 = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k];
   return (D0 ? Promise.resolve() : loadScript('js/data/herois3d/' + k + '.js')).then(() => {
@@ -37,6 +44,7 @@ function carregarHeroi3D(k){
 /* malha animada do herói (SkinnedMesh com a pintura projetada); imgsHades só para o Hades */
 function criarHeroi3D(T, k, imgsHades){
   if (k === 'hades') return typeof criarHadesIA === 'function' ? criarHadesIA(T, imgsHades) : null;
+  if (k === 'protagonista') return typeof criarProtagonista3DLuta === 'function' ? criarProtagonista3DLuta(T) : null;   /* P-E3 */
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;
   const g = decodificarModeloIA(T, D.modelo), tex = {}, cx = {};
   for (const v of ['frente', 'costas', 'esq', 'dir']){

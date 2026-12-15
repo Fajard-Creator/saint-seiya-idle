@@ -19355,10 +19355,17 @@ const HEROIS3D = {
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
 const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
+/* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
+   Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
+Object.defineProperty(HEROIS3D, 'protagonista', {enumerable:false, get(){
+  const p = typeof temProtagonista === 'function' && temProtagonista() ? S.protagonista : null;
+  return p ? {cls:p.cls, arma:typeof PA_ARMA === 'object' && PA_ARMA[p.cls] || 'espada', escala:.82, bracos:.12} : undefined; }});
+HEROIS3D_PRONTOS.unshift('protagonista');
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
 function carregarHeroi3D(k){
   if (k === 'hades') return Promise.resolve(typeof MODELO_HADES === 'object');
+  if (k === 'protagonista') return typeof carregarProt3D === 'function' && heroi3dPronto(k) ? carregarProt3D().then(ok => !!ok) : Promise.resolve(false);   /* P-E3 */
   if (!heroi3dPronto(k)) return Promise.resolve(false);
   const D0 = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k];
   return (D0 ? Promise.resolve() : loadScript('js/data/herois3d/' + k + '.js')).then(() => {
@@ -19372,6 +19379,7 @@ function carregarHeroi3D(k){
 /* malha animada do herói (SkinnedMesh com a pintura projetada); imgsHades só para o Hades */
 function criarHeroi3D(T, k, imgsHades){
   if (k === 'hades') return typeof criarHadesIA === 'function' ? criarHadesIA(T, imgsHades) : null;
+  if (k === 'protagonista') return typeof criarProtagonista3DLuta === 'function' ? criarProtagonista3DLuta(T) : null;   /* P-E3 */
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;
   const g = decodificarModeloIA(T, D.modelo), tex = {}, cx = {};
   for (const v of ['frente', 'costas', 'esq', 'dir']){
@@ -19734,6 +19742,7 @@ function criarProtagonista3D(T, ap, el){
     const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo]); if (k === armChave) return; armChave = k;
     if (arm){ mesh.remove(arm); arm.geometry.dispose(); [].concat(arm.material).forEach(m => m.dispose()); arm = null; }
     if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual); if (arm) mesh.add(arm); }
+    mesh.userData.arma = arm && arm.userData.arma || null;   /* osso e lâmina da arma, para o rastro do golpe na Ascensão */
     const cobre = !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
   }
   function aplicar(a, elem){
@@ -19822,6 +19831,19 @@ function visorProtagonista(){
   cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim);
   cv.addEventListener('wheel', e => { e.preventDefault(); V.alvoZoom = Math.max(0, Math.min(1, V.alvoZoom - e.deltaY / 900)); }, {passive:false});
   return (protVisor = V);
+}
+
+/* ---------- P-E3: o protagonista na Ascensão 3D ----------
+   Mesma malha do editor, com a armadura do estágio atual (ou o transmog) e a arma da classe. Os ossos são os do Hades,
+   então correr, esquivar, apanhar e cair vêm de hades-anim.js, e os golpes vêm de POSE_ARMA (a arma da classe). */
+function criarProtagonista3DLuta(T){
+  if (typeof temProtagonista !== 'function' || !temProtagonista() || !window.PROT3D || !PROT3D.imgs) return null;
+  const p = S.protagonista, m = criarProtagonista3D(T, p.aparencia || aparenciaPadrao(), p.el);
+  if (!m) return null;
+  m.userData.prot.armadura(visualArmadura(p), p.cls, p.el);
+  m.userData.rig.abaixa = (HEROIS3D[PROT_ID] || {}).bracos || 0;   /* braços junto ao corpo em pé (o mesmo ângulo do editor) */
+  m.userData.heroi = PROT_ID;
+  return m;
 }
 </script>
 <script>/* js/personagens/protagonista-armadura.js */
@@ -20055,6 +20077,8 @@ function paArma(B, M, cls, e){
   const cor = PA_COR[e], tipo = PA_ARMA[cls] || 'espada', V = B.T.Vector3;
   const mao = L => { const a = M.V('mao' + L), b = M.ponta('mao' + L); return {o:M.bi('mao' + L), g:a.clone().lerp(b, .55), d:b.clone().sub(a).normalize()}; };
   const metal = e >= 2 ? 'metal' : 'couro', cm = e >= 2 ? cor.metal : 0x8a8a8e;
+  /* devolve o osso da mão e o vetor empunhadura → ponta (no espaço do osso, que em repouso não gira) para o rastro do golpe */
+  let info = null; const ponta = (L, p) => { if (!info) info = {osso:'mao' + L, tipo, lamina:p.clone().sub(M.V('mao' + L)).toArray()}; };
   if (tipo === 'espada' || tipo === 'adagas'){
     const lados = tipo === 'adagas' ? ['D', 'E'] : ['D'];
     lados.forEach(L => { const m = mao(L), eixo = m.d.clone().multiplyScalar(.75).add(new V(0, 0, .65)).normalize(), lado = new V(1, 0, 0);
@@ -20062,12 +20086,14 @@ function paArma(B, M, cls, e){
       paCilindro(B, m.g.clone().addScaledVector(eixo, -.08), m.g.clone().addScaledVector(eixo, .04), .016, .016, m.o, cor.couro, 'couro', 8);
       paCilindro(B, m.g.clone().addScaledVector(eixo, .04), m.g.clone().addScaledVector(eixo, .055), .02 + e * .006, .02 + e * .006, m.o, e >= 3 ? cor.friso : cm, e >= 3 ? 'friso' : metal, 8);
       paLamina(B, m.g.clone().addScaledVector(eixo, .05), eixo, lado.clone().multiplyScalar(1), comp, larg, .008, m.o, e >= 5 ? 0xf4f0ff : cm, e >= 2 ? 'metal' : 'friso');
+      ponta(L, m.g.clone().addScaledVector(eixo, .05 + comp));
       if (e >= 5) paLamina(B, m.g.clone().addScaledVector(eixo, .1), eixo, lado, comp * .7, larg * .25, .01, m.o, 0xffffff, 'brilho');
       paCilindro(B, m.g.clone().addScaledVector(eixo, -.1), m.g.clone().addScaledVector(eixo, -.08), .02, .012, m.o, cor.friso, 'friso', 8); });
   } else if (tipo === 'clava'){
     const m = mao('D'), eixo = m.d.clone().multiplyScalar(.8).add(new V(0, 0, .5)).normalize();
     paCilindro(B, m.g.clone().addScaledVector(eixo, -.1), m.g.clone().addScaledVector(eixo, .45), .02, .028, m.o, cor.couro, 'couro', 8);
     const cab = m.g.clone().addScaledVector(eixo, .5), r = .06 + e * .008;
+    ponta('D', cab.clone().addScaledVector(eixo, .1));
     paCilindro(B, cab.clone().addScaledVector(eixo, -.08), cab.clone().addScaledVector(eixo, .1), r * .7, r, m.o, cm, metal, 10);
     if (e >= 2) for (let i = 0; i < 4 + e; i++){ const a = PA_V * i / (4 + e), out = new V(Math.cos(a), 0, Math.sin(a)); const lado = out.clone().cross(eixo).normalize();
       paLamina(B, cab.clone().addScaledVector(out, r * .8), out, lado, .05 + e * .008, .04, .006, m.o, e >= 4 ? cor.friso : cm, e >= 4 ? 'friso' : 'metal'); }
@@ -20076,6 +20102,7 @@ function paArma(B, M, cls, e){
     const m = mao('E'), up = new V(0, 1, 0), fr = new V(0, 0, 1), alto = .55 + e * .03, curva = .1 + e * .012;
     const pts = []; for (let i = 0; i <= 10; i++){ const t = i / 10 * 2 - 1; pts.push(m.g.clone().addScaledVector(up, t * alto).addScaledVector(fr, curva * (1 - t * t) - curva * .3)); }
     for (let i = 0; i < 10; i++) paCilindro(B, pts[i], pts[i + 1], .014 + .008 * (1 - Math.abs(i - 4.5) / 5), .014 + .008 * (1 - Math.abs(i - 5.5) / 5), m.o, i === 4 || i === 5 ? cor.couro : (e >= 2 ? cor.metal : 0x6a4a2c), i === 4 || i === 5 ? 'couro' : (e >= 2 ? 'metal' : 'couro'), 7);
+    ponta('E', pts[10]);
     paCilindro(B, pts[0], pts[10], .003, .003, m.o, e >= 5 ? 0xffffff : 0xd8d0b8, e >= 5 ? 'brilho' : 'friso', 4);
   } else {   /* cetro (mago) e cajado (curandeiro): em pé na mão direita */
     const m = mao('D'), up = new V(0, 1, 0), longo = tipo === 'cajado', cima = longo ? .95 : .42, baixo = longo ? m.g.y - .03 : .3;
@@ -20083,8 +20110,10 @@ function paArma(B, M, cls, e){
     const topo = m.g.clone().addScaledVector(up, cima);
     [[.0, .045], [.03, .06], [.07, .045]].forEach(([dy, r], i) => paCilindro(B, topo.clone().addScaledVector(up, dy), topo.clone().addScaledVector(up, dy + .03), r * (1 + e * .08), r * (1 + e * .08) * .8, m.o, cor.friso, 'friso', 10));
     const orbe = topo.clone().addScaledVector(up, .13 + e * .01), r = .035 + e * .006;
+    ponta('D', orbe);
     B.faixa([-1, -.6, 0, .6, 1].map(f => paAnel(B.T, {c:orbe.clone().addScaledVector(up, f * r), e1:new V(1, 0, 0), e2:new V(0, 0, 1), r1:r * Math.sqrt(1 - f * f) + .001, r2:r * Math.sqrt(1 - f * f) + .001}, 1, 0, PA_V, 12)), m.o, 0xffffff, e >= 1 ? 'brilho' : 'friso', true);
   }
+  return info;
 }
 /* ---------- montagem: devolve um SkinnedMesh (ou null) preso ao esqueleto do protagonista ---------- */
 function paMateriais(T){
@@ -20105,7 +20134,7 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   if (e('ombreiras') >= 0){ paOmbreiras(B, M, 'E', e('ombreiras')); paOmbreiras(B, M, 'D', e('ombreiras')); }
   if (e('elmo') >= 0) paElmo(B, M, e('elmo'), ap);
   if (e('capa') >= 0) paCapa(B, M, e('capa'));
-  if (e('arma') >= 0) paArma(B, M, cls, e('arma'));
+  const arma = e('arma') >= 0 ? paArma(B, M, cls, e('arma')) : null;
   if (!B.pos.length) return null;
   const g = new T.BufferGeometry(), n = B.pos.length / 3, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++){ si[i * 4] = B.osso[i]; sw[i * 4] = 1; }
@@ -20118,6 +20147,7 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   Mt.brilho.emissive.copy(cEl); Mt.brilho.color.copy(cEl);
   const a = new T.SkinnedMesh(g, ordem.map(k => Mt[k])); a.name = 'armadura-protagonista';
   a.bind(mesh.userData.rig.esq, mesh.bindMatrix); a.frustumCulled = false; a.castShadow = true;
+  a.userData.arma = arma;
   return a;
 }
 </script>
@@ -20742,12 +20772,13 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   h.scale.setScalar(cfg.escala || .82); h.castShadow = true;
   const grp = new T.Group(); grp.add(h); J.cena.add(grp);
   // As placas finas e as dobras continuam visíveis durante a passada.
-  h.material.side=T.DoubleSide;h.frustumCulled=false;
+  if(!Array.isArray(h.material))h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
   const pos=J.grupoIds.length===6 ? (i?a3FormacaoSeis(i-1):{x:0,z:0}) : null;
   const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:pos?pos.x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:pos?2.62+pos.z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
     hp:Math.round(st.hp * (al ? al.vida : 1)), max:Math.round(st.hp * (al ? al.vida : 1)), atk:Math.round(st.atk * (al ? al.dano : 1)), crit:st.crit, poder:st.poder,
     energia:0, cdHab:0, cdEsq:0, inv:0, estado:'livre', t:0, combo:0, comboT:0, fila:false, fase0:i * 1.7};   /* fase0: cada um respira no seu tempo */
+  H.tintas = a3Tintas(h);
   /* aura sob os pés: verde-água no Hades (fogo das almas); nos outros, a cor do elemento */
   const cor = k === 'hades' ? 0x66d6c2 : new T.Color(ELEM[(C(k) || {}).el] ? ELEM[C(k).el].c : '#e6b84f').getHex();
   const aura = new T.Mesh(new T.RingGeometry(.55, .9, 40), new T.MeshBasicMaterial({color:cor, transparent:true, opacity:.35, blending:T.AdditiveBlending, depthWrite:false}));
@@ -20756,6 +20787,14 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   H.rastro = typeof criarRastroEspada !== 'function' ? null : k === 'hades' ? criarRastroEspada(T, J.cena, rig)
     : ar && !H.kit.tiro && rig && rig.por[ar.osso] ? criarRastroEspada(T, J.cena, rig, ar.osso, ar.lamina) : null;
   return H;
+}
+/* materiais que piscam ao apanhar, curar ou petrificar; o protagonista tem vários (pele, olhos, cabelo, armadura) e cores
+   próprias, então cada um guarda a cor de partida. Peças que já brilham (runas) ficam de fora. */
+function a3Tintas(h){
+  const L = [], ver = m => { if (!m || L.some(t => t.m === m)) return; if (m.emissive && m.emissive.getHex()) return;
+    if (!m.emissive) m.emissive = new THREE.Color(0); L.push({m, cor:m.color ? m.color.clone() : null}); };
+  if (h.userData.prot) h.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(ver); }); else ver(h.material);
+  return L;
 }
 const a3dSeg = (J, z) => J.seg.find(s => z >= s.z0 - 1e-6 && z <= s.z1 + 1e-6) || (z < 0 ? J.seg[0] : J.seg[J.seg.length - 1]);
 function a3dChao(J, z){ const s = a3dSeg(J, z); if (s.t === 'arena') return s.y; const k = Math.max(0, Math.min(1, (z - s.z0) / (s.z1 - s.z0))); return s.y0 + (s.y1 - s.y0) * k; }
@@ -21417,18 +21456,19 @@ function a3dAtor(J, H, ent, dt){
   if (H.estado === 'golpe' && !H.zuniu && kG > (G.zune != null ? G.zune : .22)){ H.zuniu = true; if (typeof som === 'function' && !K.tiro) som('golpe', {intervalo:70, vol:lider ? 1 : .5}); }
   H.aura.position.set(H.x, H.y + .03, H.z); H.auraBrilho = Math.max(0, (H.auraBrilho || 0) - dt * 2.5);
   H.aura.material.opacity = H.caido ? .05 : (lider ? .14 : .1) + Math.sin(J.tempo * 3) * .05 + H.auraBrilho * .5 + (H.contra > 0 ? .35 + Math.sin(J.tempo * 14) * .12 : 0) + (H.escudoT > 0 ? .3 : 0);   /* brilha ao receber uma alma */
-  H.malha.material.emissive = H.malha.material.emissive || new THREE.Color(0);
-  if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); H.malha.material.emissive.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); }
-  else if (H.curaFx > 0){ H.curaFx = Math.max(0, H.curaFx - dt * 1.6); H.malha.material.emissive.setRGB(H.curaFx * .35, H.curaFx * .3, H.curaFx * .1); }
-  else H.malha.material.emissive.setRGB(0, 0, 0);
+  const em = H.em || (H.em = new THREE.Color(0));
+  if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); em.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); }
+  else if (H.curaFx > 0){ H.curaFx = Math.max(0, H.curaFx - dt * 1.6); em.setRGB(H.curaFx * .35, H.curaFx * .3, H.curaFx * .1); }
+  else em.setRGB(0, 0, 0);
   /* petrificado: o corpo vai a cinza-pedra e volta aos poucos */
-  const pk = Math.min(1, (H.petra || 0) / .6); H.malha.material.color.setRGB(1 - .38 * pk, 1 - .4 * pk, 1 - .36 * pk);
+  const pk = Math.min(1, (H.petra || 0) / .6);
   // Na esquiva só o rastro é translúcido. Corpo e grevas permanecem sólidos.
   if(lider && H.estado==='esq' && !J.sutil){
     const luz=.24*Math.sin(Math.PI*Math.min(1,H.t/.32));
-    H.malha.material.emissive.g+=luz*.72;
-    H.malha.material.emissive.b+=luz;
+    em.g+=luz*.72;
+    em.b+=luz;
   }
+  for (const t of H.tintas || []){ t.m.emissive.copy(em); if (t.cor) t.m.color.setRGB(t.cor.r * (1 - .38 * pk), t.cor.g * (1 - .4 * pk), t.cor.b * (1 - .36 * pk)); }
 }
 
 function a3dIniciarGolpe(J, H = J.h){ H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
@@ -22443,7 +22483,8 @@ function a3dHudLider(J){
   const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
   /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Mirror of the Gorgon → Gorgon) */
   const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
-  const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
+  /* o protagonista usa o kit da classe, mas o nome é o especial dele (Golpe, Muralha, Flecha… do Escolhido) */
+  const eb = $('a3EspN'); if (eb) eb.textContent = H.k === 'protagonista' && sk ? sk.split(' ')[0] : K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
   J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }
@@ -22496,7 +22537,7 @@ function a3dAtualizarGrupo(){
   $('mbox').scrollTop = rolagem;
 }
 function a3dMenuGrupo(n){
-  const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : ['hades'];
+  const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS.filter(heroi3dPronto) : ['hades'];
   const chips = lista.map(k => { const c = C(k); if (!c) return ''; const st = a3dStatsHeroi(k), i = g.indexOf(k);
     return `<div class="a3-gchip${i >= 0 ? ' on' : ''}${i === 0 ? ' lider' : ''}" role="button" tabindex="0" onkeydown="if(event.target===this && ['Enter',' '].includes(event.key)){event.preventDefault();this.click()}" onclick="a3dGrupoAlternar('${k}')">
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
@@ -27717,7 +27758,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.52 · Armadura do protagonista</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.53 · O protagonista na Ascensão</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();

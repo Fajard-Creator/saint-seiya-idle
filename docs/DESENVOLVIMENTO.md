@@ -2122,3 +2122,12 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Transmog**: `armadura.visual[peca]` vale `'atual'`, `'oculto'` ou o id de um estágio já forjado. `trocarVisualPeca` recusa peça desconhecida e estágio não liberado. `visualArmadura()` devolve, para as 8 peças, o índice do estágio a desenhar, ou -1 se a peça estiver oculta.
 - **Modelo 3D** (`js/personagens/protagonista-armadura.js`): `paMedidor` mede a malha do corpo (seções do tronco, da cabeça e dos membros) e as peças são montadas em anéis sobre essas medidas. Assim a armadura serve em qualquer corpo, altura e porte. Cada estágio muda a forma, não só a cor (couro com tiras; bronze; aço com friso e elmo de crista; dourado; mítico com halo emissivo). Tudo vira uma SkinnedMesh presa aos mesmos ossos do corpo, com 4 materiais (couro, metal, friso, brilho). O elmo esconde o cabelo. As armas por classe (`PA_ARMA`) vão presas ao osso `arma`.
 - **Interface**: aba Armadura com a trilha dos 6 estágios, o botão Forjar (com o custo e o que falta) e a lista de peças dentro de um `<details>` fechado.
+
+## 86. Protagonista na Ascensão 3D (v0.53, Adendo V3.1 — P-E3)
+
+- **Entrada no grupo** (`js/personagens/herois3d.js`): `HEROIS3D.protagonista` é um getter (não enumerável) que devolve a classe, a arma da classe (`PA_ARMA`), escala .82 e braços .12, ou `undefined` sem protagonista. Ele fica no começo de `HEROIS3D_PRONTOS`; `heroi3dPronto` o esconde enquanto não houver protagonista. `carregarHeroi3D` usa `carregarProt3D`; `criarHeroi3D` usa `criarProtagonista3DLuta`.
+- **Malha** (`js/personagens/protagonista3d.js`): `criarProtagonista3DLuta` cria a mesma malha do editor e aplica `visualArmadura` (estágio ou transmog). `paArma` devolve o osso da mão e o vetor empunhadura → ponta; `mesh.userData.arma` alimenta o rastro do corte. Com a arma oculta não há rastro.
+- **Golpes**: o kit vem de `A3D_KITS[classe]` (`a3dKit`) e as poses de `POSE_ARMA[arma]`; a espada usa os golpes do Hades. Os ossos são os mesmos do Hades, então correr, esquivar, apanhar e cair já funcionam.
+- **Efeitos** (`js/ascensao/modo3d.js`): `a3Tintas` junta os materiais que piscam (pele, olhos, sobrancelha, cabelo e peças da armadura; as runas que já brilham ficam de fora) e guarda a cor de partida. Assim a pedra escurece a pele sem perder o tom escolhido.
+- **Interface**: o botão do especial do protagonista mostra a primeira palavra do especial dele.
+- **Validação**: Templo 12 (Hipérion), 412×915 e 915×412, guerreiro épico, arqueiro mítico e mago lendário; nenhum erro na página.

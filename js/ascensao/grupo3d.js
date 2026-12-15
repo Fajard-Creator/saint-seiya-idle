@@ -416,7 +416,8 @@ function a3dHudLider(J){
   const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
   /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Mirror of the Gorgon → Gorgon) */
   const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
-  const eb = $('a3EspN'); if (eb) eb.textContent = K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
+  /* o protagonista usa o kit da classe, mas o nome é o especial dele (Golpe, Muralha, Flecha… do Escolhido) */
+  const eb = $('a3EspN'); if (eb) eb.textContent = H.k === 'protagonista' && sk ? sk.split(' ')[0] : K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
   J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }
@@ -469,7 +470,7 @@ function a3dAtualizarGrupo(){
   $('mbox').scrollTop = rolagem;
 }
 function a3dMenuGrupo(n){
-  const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : ['hades'];
+  const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS.filter(heroi3dPronto) : ['hades'];
   const chips = lista.map(k => { const c = C(k); if (!c) return ''; const st = a3dStatsHeroi(k), i = g.indexOf(k);
     return `<div class="a3-gchip${i >= 0 ? ' on' : ''}${i === 0 ? ' lider' : ''}" role="button" tabindex="0" onkeydown="if(event.target===this && ['Enter',' '].includes(event.key)){event.preventDefault();this.click()}" onclick="a3dGrupoAlternar('${k}')">
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>

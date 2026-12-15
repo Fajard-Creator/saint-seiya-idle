@@ -2146,7 +2146,7 @@
     fresh(); S.settings.a3Auto = false;
     /* menu: um retrato por herói pronto, 3 escolhidos, o 1º é o líder */
     abrirAscensao3D(); const chips = document.querySelectorAll('.a3-gchip');
-    eq(chips.length, HEROIS3D_PRONTOS.length, 'retratos no menu'); eq(document.querySelectorAll('.a3-gchip.on').length, 3, 'grupo padrão'); closeModal();
+    eq(chips.length, HEROIS3D_PRONTOS.filter(heroi3dPronto).length, 'retratos no menu'); eq(heroi3dPronto(PROT_ID), false, 'sem protagonista criado'); eq(document.querySelectorAll('.a3-gchip.on').length, 3, 'grupo padrão'); closeModal();
     const morto = x => { x.vivo = false; x.estado = 'morto'; x.t = 9; };
     try {
       await iniciarAscensao3D(1, ['hades', 'hercules', 'panaceia']);
@@ -2913,6 +2913,20 @@
     const v = visualArmadura(); eq(v.elmo, 0); eq(v.capa, -1); eq(v.peitoral, 1); eq(Object.keys(v).length, 8);
     ok(trocarVisualPeca('elmo', 'atual').ok); eq(visualArmadura().elmo, 1);
     const m = migrarProtagonista(JSON.parse(JSON.stringify(S.protagonista))); eq(m.armadura.estagio, 'incomum'); eq(m.armadura.visual.capa, 'oculto');
+  });
+  test('Protagonista · P-E3: entra no grupo da Ascensão 3D com a malha, a armadura, a arma e o kit da classe', async () => {
+    fresh(); eq(heroi3dPronto(PROT_ID), false, 'sem protagonista não pode entrar'); eq(await carregarHeroi3D(PROT_ID), false);
+    comProt({cls:'tanque', el:'agua'});
+    ok(heroi3dPronto(PROT_ID)); eq(HEROIS3D[PROT_ID].arma, 'clava'); eq(a3dKit(PROT_ID), A3D_KITS.tanque); eq(a3dStatsHeroi(PROT_ID).previa, false);
+    ok(!Object.keys(HEROIS3D).includes(PROT_ID), 'não deve aparecer nas listas fixas de heróis');
+    S.protagonista.armadura.estagio = 'epico'; S.protagonista.armadura.liberados = ['comum', 'incomum', 'raro', 'epico'];
+    await loadThree(); ok(await carregarHeroi3D(PROT_ID), 'modelo do protagonista não carregou');
+    const m = criarHeroi3D(THREE, PROT_ID); ok(m && m.isSkinnedMesh, 'sem malha');
+    ok(m.children.some(c => c.name === 'armadura-protagonista'), 'sem armadura'); eq(m.userData.rig.abaixa, .12);
+    const a = m.userData.arma; ok(a && a.osso === 'maoD' && a.tipo === 'clava' && a.lamina.every(isFinite) && Math.hypot(...a.lamina) > .3, 'arma sem lâmina');
+    ok(m.userData.rig.por[a.osso], 'osso da arma ausente');
+    const t = a3Tintas(m); ok(t.length >= 6, 'materiais que piscam: ' + t.length); ok(t.every(x => x.m.emissive.getHex() === 0));
+    S.protagonista.armadura.visual.arma = 'oculto'; eq(criarHeroi3D(THREE, PROT_ID).userData.arma, null, 'arma oculta não deixa rastro');
   });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();
