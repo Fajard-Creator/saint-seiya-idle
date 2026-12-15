@@ -144,12 +144,12 @@ function trocarProtagonista(campo, valor){
 let _protC = null, _protChave = '';
 function protagonistaC(){
   const p = S && S.protagonista; if (!p) return null;
-  const ap = p.aparencia || aparenciaPadrao(), chave = [p.nome, p.cls, p.el, ap.pele, ap.corCabelo].join('|');
+  const ap = p.aparencia || aparenciaPadrao(), art = typeof prot2dArte === 'function' ? prot2dArte() : null, chave = [p.nome, p.cls, p.el, ap.pele, ap.corCabelo, art].join('|');
   if (_protC && _protChave === chave) return _protC;
   _protChave = chave;
   return _protC = {id:PROT_ID, n:p.nome || 'Protagonista', cls:p.cls, el:p.el, r:PROT_CFG.raridadeCalculo, prot:true,
     hair:PROT_APARENCIA.cabelos[ap.corCabelo] || PROT_APARENCIA.cabelos[1], skin:PROT_APARENCIA.peles[ap.pele] || PROT_APARENCIA.peles[2],
-    art:null, skill:PROT_CFG.especial[p.cls], lore:'(Texto provisório) O guerreiro criado por você.'};
+    art, skill:PROT_CFG.especial[p.cls], lore:'(Texto provisório) O guerreiro criado por você.'};
 }
 /* ---------- formação: obrigatório SOMENTE na História ---------- */
 const protagonistaNaEquipe = () => S.team.includes(PROT_ID);

@@ -105,7 +105,7 @@ function confirmarCriacaoProtagonista(){
     if (res.ok){ const e = colocarProtagonistaNaEquipe(); if (e.saiu) setTimeout(() => toast(`${C(e.saiu).n} saiu da equipe para abrir vaga`), 400); }
   }
   if (!res.ok){ desenharCriacaoProtagonista(res.msg); return; }
-  save(); closeModal(); if (typeof renderAll === 'function') renderAll();
+  save(); closeModal(); if (typeof renderAll === 'function') renderAll(); if (typeof prot2dAtualizar === 'function') prot2dAtualizar();
   toast(`✦ ${C(PROT_ID).n} pronto para a batalha`);
   const f = protDepois; protDepois = null; protRascunho = null; if (f) f();
 }
@@ -203,8 +203,8 @@ function painelAprimorar(){
     <p class="pc-prov">Cada peça sobe de nível sozinha, até +${lim} neste estágio (o teto sobe ao forjar). Valores provisórios.</p></details>`;
 }
 function protAprimorar(id){ const r = aprimorarPeca(id); if (!r.ok){ toast(r.msg); return; } save(); toast(`⬆ Peça aprimorada: +${r.n}`); desenharCriacaoProtagonista(); }
-function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
-function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
+function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); prot2dAtualizar(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
+function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); prot2dAtualizar(); desenharCriacaoProtagonista(); }
 /* atributos do protagonista agora e com o estágio seguinte (simulado sem gravar nada) */
 function protComparaForja(id){
   const a = S.protagonista.armadura, ant = a.estagio, h0 = heroStats(PROT_ID); let h1;

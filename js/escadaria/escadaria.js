@@ -116,7 +116,7 @@ function prepararEscadaria(s){
 }
 /* disponível: herói que você tem (inclusive os liberados para teste), um dos 3 deuses ou um mítico novo (prévia), com arte pintada */
 const escDisponivel = cid => { const c = C(cid); return !!c && (!!S.owned[cid] || ESC.deuses.includes(cid) || ESC.previas.includes(cid)) && typeof sprite2dDisponivel === 'function' && !!SPRITES_2D[c.art] && sprite2dDisponivel(c.art); };
-const escCandidatos = () => ROSTER.map(c => c.id).filter(escDisponivel).sort((a, b) => escPoder([b]) - escPoder([a]));
+const escCandidatos = () => ROSTER.map(c => c.id).concat(typeof temProtagonista === 'function' && temProtagonista() ? [PROT_ID] : []).filter(escDisponivel).sort((a, b) => escPoder([b]) - escPoder([a]));   /* o protagonista entra quando a folha 2D dele já foi gerada */
 function escNivel(cid){
   const o = S.owned[cid];
   if (o) return {lvl:o.lvl, stars:o.stars || 1, previa:false};

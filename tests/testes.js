@@ -2994,6 +2994,31 @@
       eq(assin(poseHadesAlvo(R, Object.assign({tempo:2}, s0))), base, 'heróis comuns (sem classe) não mudam');
     }
   });
+  test('Protagonista · etapa G: luta de verdade na História, Caçada, Torre, Forja, Provação, Defesa e Conquista, sem erro e com XP de maestria', async () => {
+    freshA(); forte(); comProt({cls:'mago', el:'luz'}); S.owned[PROT_ID].lvl = 90; S.plevel = 60; S.chapter = Math.max(S.chapter, 6); prepararEscadaria(S);
+    const tem = b => b.heroes.some(h => h.cid === PROT_ID);
+    try {
+      const st = newBattle({mode:'story', fast:true, chapter:1, stage:1}); ok(tem(st), 'História sem o protagonista'); await battleLoop(st); ok(st.result, 'História sem resultado');
+      ok(st.result.maestria, 'luta da História não deu XP de maestria');
+      for (const [id, p] of [['titas', {}], ['torre', {andar:1}], ['forja', {linha:0, fase:1}], ['equipe', {dif:0}]]){
+        if (!atividadeLiberada(id)) continue;
+        const pr = MODOS[id].preparar(p); ok(pr.ok, id + ': ' + pr.msg);
+        const cfg = Object.assign({}, pr.cfg, {equipe:pr.cfg.equipe || S.team}); if (!cfg.equipe.includes(PROT_ID)) cfg.equipe = [PROT_ID].concat(cfg.equipe.filter(c => c && c !== PROT_ID)).slice(0, 6);
+        const b = newBattle(Object.assign(opcoesBatalha(id, cfg), {fast:true})); ok(tem(b), id + ' sem o protagonista'); await battleLoop(b); ok(b.result, id + ' sem resultado');
+      }
+      const d = MODOS.defesa.preparar(); ok(d.ok, d.msg); const cd = Object.assign({}, d.cfg); if (cd.equipe && !cd.equipe.includes(PROT_ID)) cd.equipe = [PROT_ID].concat(cd.equipe).slice(0, 6);
+      const bd = newBattle(Object.assign(opcoesBatalha('defesa', cd), {fast:true})); bd.ondas.max = 2; ok(tem(bd), 'Defesa sem o protagonista'); await battleLoop(bd); ok(bd.result, 'Defesa sem resultado');
+      /* Conquista (estilo musou): o protagonista como único herói da equipe */
+      ok(atividadeLiberada('conquista'), 'Conquista bloqueada no teste: ' + faltasAtividade('conquista').join(', ')); {
+        ok(await gerarProt2D(), 'folha 2D do protagonista não foi gerada'); const art = C(PROT_ID).art; ok(art && sprite2dDisponivel(art), 'sem arte 2D'); ok(escCandidatos().includes(PROT_ID), 'protagonista fora da lista da Conquista');
+        ok(Object.keys(SPRITES_2D[art].poses).length >= 6, 'poucas poses'); ok(/^data:image\/png/.test(ASSETS_IMG[SPRITES_2D[art].poses.idle.k]));
+        estadoModo('conquista').hist.equipe = [PROT_ID]; conqIniciar();
+        try { const E = ESCJ; ok(E && E._herois && E._herois.length, 'Conquista não abriu'); ok(E._herois.some(h => h.cid === PROT_ID || h.id === PROT_ID || h.k === PROT_ID), 'Conquista sem o protagonista');
+          const H = E._herois[0]; H.hp = H.max = 1e9; for (let i = 0; i < 300; i++){ H.cdHab = 99; E._passo(1 / 30); } ok(isFinite(H.u.x), 'herói da Conquista quebrou'); }
+        finally { escFechar(true); closeScreens(); }
+      }
+    } finally { fim(); }
+  });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();
     ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));

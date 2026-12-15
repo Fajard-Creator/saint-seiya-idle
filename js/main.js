@@ -29,3 +29,4 @@ if (innerWidth < 640 || (innerHeight < 520 && innerWidth > innerHeight)) toggleM
 setInterval(() => { renderAfk(); renderAfkPanel(); }, 5000);
 /* arte dos personagens com modelo 3D: gerada do próprio modelo (uma vez; depois vem do cache) */
 setTimeout(prepararArte3D, 300);
+setTimeout(() => { if (typeof prot2dAtualizar === "function") prot2dAtualizar(); }, 1800);   /* poses 2D do protagonista, geradas do modelo 3D (etapa G) */
