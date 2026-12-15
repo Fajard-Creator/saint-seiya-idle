@@ -2172,3 +2172,12 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Capa** (`paCapa`, `js/personagens/protagonista-armadura.js`): malha de 10 × 17 (era 8 × 11); cada coluna recua `0,028 · f · cos(2,5πu)` (dobras que crescem para baixo), a largura ondula levemente e as pontas da barra sobem `0,07 · f² · u²` (barra arredondada). Friso e brilho da barra seguem a nova linha.
 - **Validação em jogo**: script de captura que entra na Ascensão (Templo 1) com cada classe, segura "para frente", aperta a esquiva e fotografa (corrida, esquiva, parado). As 6 classes mostram postura própria na corrida; a esquiva funciona em todas; sem erros na página.
 - Etapa F marcada como testada; 228/228.
+
+## 92. Percurso menor e recuo reduzido (v0.60, pedido do proprietário)
+
+- `js/ascensao/jornada.js`: 4 travessias (2 comuns + as 2 pontes, alternadas) e 4 provas (3 sorteadas + Portão do Guardião); `A3_TRAJETO.vias = .5`, `meta = 420`. Rota medida: 378–400 m nos 12 templos (era ~650 m).
+- `js/ascensao/guardioes.js`: marcos laterais só nas arenas que existem (o índice fixo 7 quebrava a abertura do 3D).
+- `js/ascensao/modo3d.js`: `A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03}` (antes 1 / .5 / – / .4 / .2).
+- `js/escadaria/escadaria.js`: na Conquista, chefe/general/elite .04, pesado .2, comum .55.
+- `tools/testar.ps1 -Filtro "nome|outro"` roda só os testes cujo nome contém o trecho.
+- Testes: 229/229.

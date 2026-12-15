@@ -8,6 +8,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.60 · Subida mais curta, chefes firmes
+- **Ascensão com cerca de metade do caminho:** 4 travessias e 4 arenas antes do chefe (eram 7 e 7). A rota de cada templo caiu de ~650 m para ~390 m.
+- **Menos recuo ao apanhar:** inimigos comuns recuam metade do que recuavam; elites e escudeiros ~30%; pesados ~15%; chefes e subchefes quase nada (3%). Na Conquista, generais e chefes recuam 4%.
+
+## v0.59 · O protagonista em todos os modos
+- Etapa G do Adendo: o protagonista luta na História, Caçada, Torre, Forja, Provação, Defesa e Conquista (arte 2D gerada do próprio modelo 3D).
+
 ## v0.58 · Capa com caimento
 
 A capa do protagonista ganhou caimento: dobras que se abrem para baixo e barra arredondada, em vez de um retângulo liso. Na Ascensão, onde você o vê de costas o tempo todo, a diferença aparece logo. Também conferimos, dentro do jogo, a corrida e a esquiva das 6 classes; cada uma se move do seu jeito.

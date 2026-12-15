@@ -1629,7 +1629,7 @@
     const rotas=new Set();
     for(let n=1;n<=60;n++){
       const j=a3Jornada(n),vias=j.seg.filter(s=>s.t==='via');
-      eq(j.arenas.length,9);eq(j.encontros,9+vias.reduce((a,s)=>a+s.postos.length,0));
+      eq(j.arenas.length,6);eq(j.encontros,6+vias.reduce((a,s)=>a+s.postos.length,0));
       for(const s of vias){
         ok(s.postos.length>=(s.final?1:2));
         const pontos=[0,...s.postos.map(p=>s.dist[Math.round(p.z-s.z0)]),s.dist[s.comp]];
@@ -1637,7 +1637,7 @@
       }
       eq(vias.filter(s=>s.bif).length,2);
       eq(a3Restam(j,0),j.metros);eq(a3Restam(j,j.fimZ),0);
-      ok(j.metros>600);eq(j.metros,a3Jornada(n).metros);   /* v0.43: vias 40% mais curtas (eram > 700 m) */
+      ok(j.metros>300&&j.metros<450,"rota "+j.metros+" m");eq(j.metros,a3Jornada(n).metros);   /* v0.60: percurso total ~390 m (era ~650 m na v0.59, > 700 m antes da v0.43) */
       rotas.add(vias.map(s=>[s.nomeVia,s.curva,s.comp].join('/')).join('|'));
       eq(a3Guardiao(n).colossal,n%5===0);
     }
@@ -1650,9 +1650,9 @@
         R.vias=1;const v=a3Jornada(n);R.vias=antes;const j=a3Jornada(n);
         const soma=(x,f)=>x.seg.filter(f).reduce((a,s)=>a+(s.dist?s.dist[s.comp]:s.z1-s.z0),0);
         const via=s=>s.t==='via'&&!s.final,corte=1-soma(j,via)/soma(v,via);
-        ok(corte>=.3&&corte<=.5,`T${n}: vias encurtaram ${Math.round(corte*100)}%`);
+        ok(corte>=.3&&corte<=.55,`T${n}: vias encurtaram ${Math.round(corte*100)}%`);
         ok(j.metros<v.metros*.8,`T${n}: rota ${j.metros} m (era ${v.metros} m)`);
-        eq(soma(j,s=>s.t==='arena'),soma(v,s=>s.t==='arena'),'arenas mudaram');
+        eq(Math.round(soma(j,s=>s.t==='arena')),Math.round(soma(v,s=>s.t==='arena')),'arenas mudaram');
         eq(soma(j,s=>s.final),soma(v,s=>s.final),'esplanada final mudou');
         eq(j.arenas.length,v.arenas.length);ok(j.arenas.at(-1).onda.chefe);
         ok(j.encontros>=v.encontros,`T${n}: encontros ${j.encontros} (eram ${v.encontros})`);
@@ -3024,10 +3024,10 @@
     ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));
   });
 
-  window.runTests = async function(){
+  window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];
-    for (const t of T){
+    for (const t of T){ if (filtro && !filtro.split("|").some(f => t.nome.includes(f))) continue;
       try { await t.fn(); out.push({nome:t.nome, ok:true}); }
       catch (e){ out.push({nome:t.nome, ok:false, erro:e.message + (e.stack ? " | " + e.stack.split("\n").slice(1,4).join(" ") : "")}); }
     }

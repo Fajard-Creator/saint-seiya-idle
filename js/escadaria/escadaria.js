@@ -518,7 +518,7 @@ function escCriar(templo, equipe, modo){
     if (alvo.chefe) postura(alvo, mult, o);
     const pesado = alvo.chefe || alvo.elite || alvo.base.pesado;
     if (!pesado || o.forte){ alvo.stun = Math.max(alvo.stun, o.stun || .22); if (alvo.estado === 'preparo'){ alvo.estado = 'andar'; alvo.pulo = 0; if (alvo.marca){ alvo.marca.remove(); alvo.marca = null; } limparMarcas(alvo); } }
-    alvo.vx += (o.empurrao || 60) * (alvo.x >= H.u.x ? 1 : -1) * (alvo.chefe ? .25 : alvo.base.pesado ? .45 : 1);
+    alvo.vx += (o.empurrao || 60) * (alvo.x >= H.u.x ? 1 : -1) * (alvo.chefe || alvo.papel === 'general' || alvo.elite ? .04 : alvo.base.pesado ? .2 : .55)   /* v0.60: recuo menor; quase nenhum em chefe, general e subchefe */;
     H.energia = Math.min(100, H.energia + (o.energia != null ? o.energia : 6));
     if (alvo.hp <= 0) morrer(alvo);
     return v;

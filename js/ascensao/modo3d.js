@@ -592,6 +592,8 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 /* ---------- dano ---------- */
 /* v0.24: batida do último abate de uma arena comum (s reais de câmera lenta, aproximação 0–1, raio da onda em m, tremor) */
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
+/* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
+const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
   /* v0.21: o.de = quem bateu (padrão: o líder); a sequência de golpes e o contra-ataque são só do líder */
@@ -611,7 +613,8 @@ function a3dFerir(J, e, mult, o = {}){
     e.cd=Math.min(e.cd,.21);e.revidar=true;
   }
   a3dPostura(J, e, mult, o);
-  const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? .2 : pesado ? .4 : bloq ? .5 : 1);
+  /* v0.60 (pedido do proprietário): recuo menor ao apanhar; quase nenhum em chefe e subchefe */
+  const R = A3D_RECUO, dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? R.chefe : pesado ? R.pesado : e.elite ? R.elite : bloq ? R.bloq : R.comum);
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if(o.etapa!=null && !bloq && v>0)a3Sequencia(J,H,e,o.etapa);

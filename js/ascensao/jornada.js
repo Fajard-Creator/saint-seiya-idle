@@ -6,7 +6,7 @@
    de cada via é calculado pelo comprimento antigo (um posto a cada 34 m), então
    o grupo enfrenta os mesmos encontros em menos caminho vazio.
    meta: tempo da 3ª estrela, provisório até o playtest (era 540 s). */
-const A3_TRAJETO={vias:.6,posto:34,meta:480};
+const A3_TRAJETO={vias:.5,posto:34,meta:420};   /* v0.60: pedido do proprietário — percurso menor no geral: 4 travessias e 4 arenas (eram 7 e 7), vias 50% mais curtas */
 function a3Jornada(n){
   const seg=[], ar=[],vias=[];
   let y=0,z=0,metros=0;
@@ -44,11 +44,13 @@ function a3Jornada(n){
     ['Bastião dos Sinos',['automato','gorgona','satiro','ciclope','lobo','esqueleto','harpia']],
     ['Última Vigília',['ciclope','gorgona','automato','esqueleto','harpia','lobo']]
   ]);
-  provas.splice(2+sorte(3),0,['Portão do Guardião',['esqueleto','harpia'],{sub:true}]);
+  provas.length=3;   /* v0.60: 3 provas + o Portão do Guardião */
+  provas.splice(1+sorte(2),0,['Portão do Guardião',['esqueleto','harpia'],{sub:true}]);
   // A ordem, os lados, os comprimentos, o relevo e os adversários ficam
   // estáveis numa revanche. As duas pontes nunca são consecutivas.
-  const pistas=misturar(['vale','ecos','trilha','arcos','planicie']);
-  pistas.splice(sorte(3),0,'fonte');pistas.splice(4+sorte(3),0,'raio');
+  const comuns=misturar(['vale','ecos','trilha','arcos','planicie']).slice(0,2), pontes=sorte(2)?['fonte','raio']:['raio','fonte'];
+  /* v0.60: 4 travessias — duas comuns e as duas pontes, alternadas (as pontes nunca ficam seguidas) */
+  const pistas=sorte(2)?[comuns[0],pontes[0],comuns[1],pontes[1]]:[pontes[0],comuns[0],pontes[1],comuns[1]];
   escada(10+(n-1)%3*2);
   arena(a3Sol(n)?'Pátio da Aurora':'Pátio das Sombras',14,['esqueleto','lobo','satiro','harpia']);
   for(const [i,tipo] of pistas.entries()){

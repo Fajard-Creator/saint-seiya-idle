@@ -245,7 +245,7 @@ function a3Caminho(J,T){
   const lados=[{x:1.5,cor:0x4bffc0},{x:-1.5,cor:0xffb63d}];
   for(const lado of lados){
     const material=new T.MeshBasicMaterial({color:lado.cor});
-    for(const i of [1,3,5,7]){
+    for(const i of [1,3,5,7].filter(i=>J.arenas[i])){   /* v0.60: com o percurso menor há menos arenas */
       const s=J.arenas[i],z=s.z0-3.25,y=a3dChao(J,z)+1.07;
       const grupo=new T.Group(),gema=new T.Mesh(modelos[0],material),aro=new T.Mesh(modelos[1],material);
       gema.scale.set(.63,1.28,.7);grupo.add(gema,aro);grupo.position.set(lado.x,y,z);

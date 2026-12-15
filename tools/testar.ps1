@@ -4,7 +4,7 @@
          powershell -ExecutionPolicy Bypass -File tools\testar.ps1 -Capturas  (testes + capturas de tela em tests\capturas)
   Código de saída: 0 = tudo passou; 1 = alguma falha ou erro na página.
 #>
-param([switch]$Capturas)
+param([switch]$Capturas, [string]$Filtro = "")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'cdp.ps1')
@@ -16,7 +16,7 @@ try {
   if (-not (Wait-Js "typeof depoisDaAbertura === 'function' && typeof S === 'object' && !!S" 40000)){ throw 'A página não terminou de carregar.' }
   $boot = Js "JSON.stringify(__erros)"
   Js ([IO.File]::ReadAllText((Join-Path $root 'tests\testes.js'), $enc)) | Out-Null
-  $res = (Js "runTests().then(r => JSON.stringify(r))") | ConvertFrom-Json
+  $res = (Js ("runTests(" + (ConvertTo-Json $Filtro) + ").then(r => JSON.stringify(r))")) | ConvertFrom-Json
   ""
   "  TESTES: $($res.passou)/$($res.total) passaram"
   "  " + ('-' * 60)
