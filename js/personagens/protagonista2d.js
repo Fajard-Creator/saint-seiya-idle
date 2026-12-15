@@ -16,11 +16,32 @@ const PROT2D_POSES = {
 const PROT2D_PX = 300, PROT2D_TELA = [1000, 1000], PROT2D_CHAO = 940;   /* px por unidade do modelo, tamanho do quadro e linha do chão */
 const prot2dChave = () => { const p = typeof temProtagonista === 'function' && temProtagonista() ? S.protagonista : null;
   return p ? JSON.stringify([p.cls, p.el, p.aparencia, p.armadura && p.armadura.estagio, p.armadura && p.armadura.visual]) : ''; };   /* barato: C() chama isto muitas vezes */
+/* v0.62: ARTE PINTADA por classe e tipo de corpo (assets/gerados/prot2d, gerada no ComfyUI local), no mesmo padrão
+   dos outros heróis. Quando existe, substitui a pose renderizada do modelo 3D (o boneco destoava do elenco pintado).
+   rosto = [x, y] do centro do rosto em px da textura recortada (medido na imagem). */
+const PROT2D_PINTADA = {'guerreiro-a':[256, 74], 'guerreiro-b':[204, 68], 'tanque-a':[107, 72], 'tanque-b':[193, 99], 'assassino-a':[171, 75], 'assassino-b':[186, 73],
+  'arqueiro-a':[158, 77], 'arqueiro-b':[180, 82], 'mago-a':[247, 211], 'mago-b':[199, 122], 'curandeiro-a':[186, 75], 'curandeiro-b':[178, 112]};
+const prot2dPintadaChave = (cls, corpo) => 'prot-' + cls + '-' + (corpo === 'b' ? 'b' : 'a');
+function prot2dRegistrarPintadas(){
+  if (typeof ASSETS_IMG !== 'object' || typeof SPRITES_2D !== 'object') return;
+  for (const [ck, [rx, ry]] of Object.entries(PROT2D_PINTADA)){
+    const k = 'prot2d/' + ck; if (!ASSETS_IMG[k]) continue;
+    SPRITES_2D['prot-' + ck] = {escala:.47, rosto:[rx, ry, 165], poses:{idle:{k}}, prot:true};
+  }
+}
+/* arte pintada da classe/corpo atuais (null se não houver imagem para essa combinação) */
+function prot2dPintada(cls, corpo){
+  const k = prot2dPintadaChave(cls, corpo);
+  return SPRITES_2D[k] && typeof sprite2dDisponivel === 'function' && sprite2dDisponivel(k) ? k : null;
+}
+const prot2dPintadaAtual = () => { const p = typeof temProtagonista === 'function' && temProtagonista() ? S.protagonista : null;
+  return p ? prot2dPintada(p.cls, p.aparencia && p.aparencia.corpo) : null; };
 /* chave da arte atual (null enquanto não houver folha para a aparência de agora) */
-const prot2dArte = () => PROT2D.art && PROT2D.chave === prot2dChave() ? PROT2D.art : null;
+const prot2dArte = () => prot2dPintadaAtual() || (PROT2D.art && PROT2D.chave === prot2dChave() ? PROT2D.art : null);
 
 function gerarProt2D(){
   const chave = prot2dChave(); if (!chave) return Promise.resolve(false);
+  if (prot2dPintadaAtual()) return Promise.resolve(true);
   if (PROT2D.art && PROT2D.chave === chave) return Promise.resolve(true);
   if (PROT2D.gerando) return PROT2D.gerando.then(() => gerarProt2D());
   PROT2D.gerando = (async () => {
@@ -91,6 +112,8 @@ function prot2dEstiloRosto(k){
 }
 /* chamada depois de criar/editar o protagonista ou mexer na armadura: gera em segundo plano e redesenha */
 function prot2dAtualizar(){
-  if (!prot2dChave() || prot2dArte()) return;
+  if (!prot2dChave()) return;
+  if (prot2dArte()){ if (typeof renderHeroes === 'function') try { renderHeroes(); } catch (e){} return; }
   setTimeout(() => gerarProt2D().then(ok => { if (ok && typeof renderHeroes === 'function') try { renderHeroes(); } catch (e){} }), 60);
 }
+prot2dRegistrarPintadas();

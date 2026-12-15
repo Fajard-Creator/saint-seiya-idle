@@ -243,7 +243,7 @@ const I18N_EN = {
 "Patamar de Bronze":"Bronze Landing","Patrulhar a muralha norte":"Patrol the north wall","Pedra de Afiar":"Whetstone","Pedra de Afiar (":"Whetstone (","Pedra de Refino":"Refining Stone",
 "Pele de Bronze":"Bronze Skin","Pena da Harpia":"Harpy Feather","Pentesileia":"Penthesilea","Percurso":"Trail","Percurso · Nível":"Trail · Level","Perfil do jogador":"Player profile",
 "Pergaminho de XP ×{n}":"XP Scroll ×{n}","Perigo":"Danger","Perseu":"Perseus","Personagem":"Character",
-"Personagem Mítico da categoria Lendária. Experimente o Judgment of the Underworld na Ascensão {n}D.":"Mythic character of the Legendary category. Try Judgment of the Underworld in the {n}D Ascension.",
+"Personagem Mítico da categoria Lendária. Experimente o Julgamento do Submundo na Ascensão {n}D.":"Mythic character of the Legendary category. Try Judgment of the Underworld in the {n}D Ascension.",
 "Personagem derrotado fica exausto até o fim da rodada (troque por outros).":"A defeated character is exhausted until the end of the round (swap in others).",
 "Personagem fora do catálogo autorizado":"Character outside the authorized catalog","Personagem inválido":"Invalid character","Personagem não obtido":"Character not obtained","Personagens":"Characters",
 "Personagens (✦":"Characters (✦","Personagens conquistados":"Characters obtained","Personagens de teste":"Trial characters","Personagens de teste nunca entram na coleção.":"Trial characters never join the collection.",
@@ -646,4 +646,7 @@ const I18N_EN = {
 "Desfazer":"Undo","Coletar tudo ({n})":"Collect all ({n})","Mensagens coletadas · {n}":"Messages collected · {n}",
 "Cheio · colete agora":"Full · claim now","As frações de XP, minério e diamantes ficam guardadas para a próxima coleta.":"Partial XP, ore and diamonds carry over to your next collection.",
 "saldo após a compra":"balance after purchase","Nv. inimigo":"Enemy level",
+/* v0.62: nomes de especial passaram para o português; o modo English mostra o nome original */
+"Égide de Micenas":"Aegis of Mycenae","Corte do Sol Nascente":"Rising Sun Slash","Bênção das Águas Vivas":"Blessing of the Living Waters","Flechas do Bosque Sagrado":"Arrows of the Sacred Grove","Lâmina do Crepúsculo":"Twilight Blade","Nevasca Eterna":"Eternal Blizzard","Gládio da Legião":"Gladius of the Legion","Chuva de Brasas":"Rain of Embers","Bastião de Ferro":"Iron Bastion","Lótus da Renovação":"Lotus of Renewal","Presas da Nevasca":"Fangs of the Blizzard","Flecha da Maré Alta":"High Tide Arrow","Golpe do Sol Dourado":"Golden Sun Strike","Vórtice do Abismo":"Vortex of the Abyss","Julgamento Dourado":"Golden Judgment","Eclipse de Obsidiana":"Obsidian Eclipse","Julgamento do Submundo":"Judgment of the Underworld","Ira dos Doze Trabalhos":"Wrath of the Twelve Labors","Ira do Trovão":"Wrath of Thunder","Fúria das Marés":"Fury of the Tides","Espelho da Górgona":"Mirror of the Gorgon","Elixir de Todas as Curas":"Elixir of All Cures","Inferno Ancestral":"Ancestral Inferno","Maré Sagrada":"Sacred Tide","Inverno sem Fim":"Endless Winter","Ira da Floresta":"Wrath of the Forest","Fúria da Montanha":"Mountain's Fury","Tempestade de Bronze":"Bronze Tempest","Veredito Solar":"Solar Verdict","Eclipse Abissal":"Abyssal Eclipse",
+"Trabalhos":"Labors","Crepúsculo":"Twilight","Maré Alta":"High Tide","Trovão":"Thunder","Julgamento":"Judgment",
 };

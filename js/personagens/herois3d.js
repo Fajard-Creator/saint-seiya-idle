@@ -13,7 +13,7 @@ const HEROIS3D = {
   perseu:{cls:'guerreiro', arma:'espada', escala:.8, bracos:.25},
   hercules:{cls:'tanque', arma:'clava', escala:.88, bracos:.25},
   panaceia:{cls:'curandeiro', arma:'cajado', escala:.78, bracos:.25},
-  phaedra:{cls:'assassino', arma:'adagas', escala:.78, bracos:.25},
+  phaedra:{cls:'assassino', arma:'adagas', escala:.62, bracos:.25},   /* v0.62: o modelo é agachado e vem normalizado à mesma altura dos de pé; .62 ≈ .78 × .8 (como o tam .76 do 2D) */
   thalassa:{cls:'arqueiro', arma:'arco', escala:.79, bracos:.25},
   zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
 };

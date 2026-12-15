@@ -80,7 +80,7 @@ foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\habs') -Filter *.
 # v0.17: Mercado da Agora (produtos, pacotes, molduras com transparencia e previas de cosmeticos)
 foreach ($i in (Get-ChildItem (Join-Path $root 'assets\gerados\mercado') -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*-bruto.png' })) {
   $webp += @{ k = 'mercado/' + $i.BaseName; src = "assets\gerados\mercado\$($i.Name)"; q = 0.84; w = $(if ($i.Name -like 'moldura-*') { 200 } else { 160 }) } }
-foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria') {
+foreach ($pasta in 'hades2d', 'zeus2d', 'poseidon2d', 'herois2d', 'inimigos2d', 'escadaria', 'prot2d') {
   $dir = Join-Path $root "assets\gerados\$pasta"; if (-not (Test-Path $dir)) { continue }
   Get-ChildItem $dir -Filter *.png | Where-Object { $_.Name -notlike '*-bruto.png' } | ForEach-Object {
     $webp += @{ k = "$pasta/$($_.BaseName)"; src = "assets\gerados\$pasta\$($_.Name)"; q = 0.88 } }

@@ -8,6 +8,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.62 · Protagonista pintado
+- **Protagonista com arte pintada:** 12 artes (6 classes × 2 tipos de corpo), adultas e no estilo do elenco, substituem o boneco 3D na tela de criação e nas lutas 2D (História, Atividades, Conquista). Geradas no ComfyUI local (Wan 2.2, pesos abertos), sem custo. O modelo 3D continua na aba Aparência e na Ascensão.
+- **Tipo de corpo na aba Identidade**, ao lado de classe e elemento (troca a arte na hora).
+- **Nomes de especial em português** nos cartões e na Ascensão (ex.: Lâmina do Crepúsculo, Ira do Trovão, Julgamento do Submundo); o modo English mostra os nomes originais.
+- **Phaedra na Ascensão 3D** com a altura de quem está agachada (1,40 contra 1,78–1,98 dos heróis em pé).
+- Incorpora a v0.61 "Alvorada" do ChatGPT Work (Forja de Hefesto, hierarquia divina, Hades permanente, Mítico à escolha, 84 fases): suíte completa 236/236.
+
 ## v0.60 · Subida mais curta, chefes firmes
 - **Ascensão com cerca de metade do caminho:** 4 travessias e 4 arenas antes do chefe (eram 7 e 7). A rota de cada templo caiu de ~650 m para ~390 m.
 - **Menos recuo ao apanhar:** inimigos comuns recuam metade do que recuavam; elites e escudeiros ~30%; pesados ~15%; chefes e subchefes quase nada (3%). Na Conquista, generais e chefes recuam 4%.

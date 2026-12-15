@@ -130,7 +130,7 @@ async function iniciarAscensao3D(nivel, grupo){
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div><div class="a3-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover</small></div>
     <div class="a3-bts"><button class="a3-b esq" data-b="esq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h8L7 5l13 7-13 7 3-4H2m0-3h12"/></svg><span>Esquiva</span><kbd>Espaço</kbd><i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 13 5 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 11l3-3a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4M8 16l8-8"/></svg><span id="a3HabN">Correntes</span><kbd>K</kbd><i class="cd" id="a3HabCd"></i></button>
-      <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Judgment</span><kbd>U</kbd><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span><kbd>J</kbd></button></div>
+      <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Julgamento</span><kbd>U</kbd><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span><kbd>J</kbd></button></div>
     <output hidden id="a3Fps"></output><div class="a3-passo" id="a3Passo"></div><div class="a3-res" id="a3Intervalo"></div>
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…<button class="btn" onclick="sairAscensao3D()">Cancelar</button></div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
@@ -750,7 +750,7 @@ function a3dEspecial(J, H = J.h){
   const lider = H === J.h, pula = especialSemAnimacao() || !lider; H.energia = 0; H.estado = 'esp'; H.t = pula ? .78 : 0; H.inv = 2; H.espFeito = false;
   if (lider){ J.cine = pula ? .28 : 1.1; J.camZoom = pula ? 0 : 1.2; }   /* v0.21: o especial de um aliado não para a luta */
   if (typeof som === 'function') som('especial'); if (typeof SOM === 'object'){ SOM.ataque('heroi:hades', 'especial'); SOM.falar('hades', {atraso:.1}); }
-  a3dAviso('<small>Hades</small>Judgment of the Underworld', pula ? 900 : 1600, pula ? 'hab' : 'esp');
+  a3dAviso('<small>Hades</small>Julgamento do Submundo', pula ? 900 : 1600, pula ? 'hab' : 'esp');
 }
 function a3dJulgamento(J, H = J.h){
   const g = new THREE.PlaneGeometry(16, 16), src = vfxSrc('vfx/hades-selo-julgamento');

@@ -2181,3 +2181,12 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - `js/escadaria/escadaria.js`: na Conquista, chefe/general/elite .04, pesado .2, comum .55.
 - `tools/testar.ps1 -Filtro "nome|outro"` roda só os testes cujo nome contém o trecho.
 - Testes: 229/229.
+
+## 93. Protagonista pintado, nomes em português e escala da Phaedra (v0.62, KLEOS_Work_Final p.6 e pedido do proprietário)
+
+- Base: v0.61 "Alvorada" do ChatGPT Work (7db31ef) sincronizada na pasta; suíte completa 236/236 antes das mudanças.
+- Arte: a cota do Astra acabou (volta 20/12); as 12 artes foram geradas no ComfyUI local com o Wan 2.2 TI2V 5B (1 quadro, 704×1056, sementes 37/53, escolha visual). Recorte `recortar-sprite.ps1 -Escala .684` (mago-a .77 para igualar a altura do corpo) e remoção dos bolsões verdes cercados pela figura. Origem em `assets/gerados/ORIGEM.md`.
+- `js/personagens/protagonista2d.js`: `PROT2D_PINTADA` (centro do rosto por arte), `prot2dRegistrarPintadas`, `prot2dPintada(cls, corpo)`; `prot2dArte()` prefere a arte pintada e só cai na pose renderizada do 3D se faltar a imagem.
+- `js/ui/protagonista.js`: prévia pintada nas abas Identidade/Armadura/Progresso (`pcPintada`), modelo 3D na aba Aparência; escolha de corpo na Identidade. `tools/embutir-assets.ps1` inclui `prot2d`.
+- Textos: 30 nomes de especial (catálogo e Conquista) e rótulos curtos da Ascensão em português; pares PT→EN em `js/data/i18n-en.js`.
+- `js/personagens/herois3d.js`: escala da Phaedra .78 → .62 (altura medida 1,40; Thalassa 1,78; Hércules 1,98).

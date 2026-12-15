@@ -29,23 +29,23 @@ const A3D_KITS = {
     golpes:[{dur:.62, imp:.31, mult:1.15, alc:2.9, ang:1.4, rastro:[.36, .6], zune:.3, avanco:2}, {dur:.56, imp:.28, mult:1.2, alc:3.1, ang:2.2, rastro:[.36, .6], zune:.3, avanco:2},
             {dur:.8, imp:.42, mult:2.4, alc:3.6, ang:2.6, forte:true, salto:.6, rastro:[.4, .6], zune:.42, avanco:3}],
     hab:{nome:'Tremor de Héracles', curto:'Tremor', cd:9, imp:.4, fim:.95, rastro:[.34, .48], iniciar:(J, H) => a3dGHab(J, H), fazer:(J, H) => a3dTremorHeracles(J, H)},
-    esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], pulo:.78, cine:1.1, curto:'Labors', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dFuriaHeracles(J, H)}},
+    esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], pulo:.78, cine:1.1, curto:'Trabalhos', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dFuriaHeracles(J, H)}},
   /* adagas (Phaedra): rápida, crítica; o Passo do Crepúsculo atravessa a linha de inimigos */
   assassino:{vel:6, alc:1.9, corCorte:'#b48cff', corImpacto:'#b48cff', rastroCor:{cor:[.24, .04, .42], fio:[.86, .72, 1]},
     golpes:[{dur:.3, imp:.12, mult:.8, alc:2.3, ang:1.3, rastro:[.25, .55], zune:.2, avanco:3.2, crit:.12}, {dur:.3, imp:.12, mult:.85, alc:2.3, ang:1.3, rastro:[.25, .55], zune:.2, avanco:3.2, crit:.12},
             {dur:.44, imp:.2, mult:1.7, alc:2.6, ang:1.8, forte:true, salto:.35, rastro:[.3, .55], zune:.26, avanco:4}],
     hab:{nome:'Passo do Crepúsculo', curto:'Passo', cd:6, imp:.2, fim:.5, gira:.4, rastro:[.05, .4], iniciar:(J, H) => a3dGHab(J, H, a3dPassoInicio), fazer:(J, H) => a3dPassoCrepusculo(J, H)},
-    esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], pulo:.78, cine:1.1, curto:'Twilight', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dLaminaCrepusculo(J, H)}},
+    esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], pulo:.78, cine:1.1, curto:'Crepúsculo', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dLaminaCrepusculo(J, H)}},
   /* arco (Thalassa): flechas de longe; o 3º golpe solta três em leque */
   arqueiro:{vel:5, alc:9, alcance:11, tiro:'flecha',
     golpes:[{dur:.5, imp:.29, mult:1.05, avanco:-.6}, {dur:.5, imp:.29, mult:1.1, avanco:-.6}, {dur:.62, imp:.36, mult:1.5, forte:true, leque:3, avanco:-1.2}],
     hab:{nome:'Chuva da Maré', curto:'Chuva', cd:8, imp:.52, fim:1, iniciar:(J, H) => a3dGHab(J, H), fazer:(J, H) => a3dChuvaMare(J, H)},
-    esp:{imp:.74, fim:1.25, pulo:.45, cine:.85, curto:'High Tide', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dFlechaMare(J, H)}},
+    esp:{imp:.74, fim:1.25, pulo:.45, cine:.85, curto:'Maré Alta', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dFlechaMare(J, H)}},
   /* cetro (Zeus): raios; o 3º explode em área */
   mago:{vel:4.9, alc:8, alcance:10, tiro:'raio',
     golpes:[{dur:.5, imp:.18, mult:1.1, avanco:0}, {dur:.5, imp:.18, mult:1.15, avanco:0}, {dur:.6, imp:.22, mult:1.9, forte:true, area:2.4, avanco:-.6}],
     hab:{nome:'Raio Encadeado', curto:'Raios', cd:7, imp:.32, fim:.9, iniciar:(J, H) => a3dGHab(J, H), fazer:(J, H) => a3dRaioEncadeado(J, H)},
-    esp:{imp:.6, fim:1.3, pulo:.3, cine:.75, curto:'Thunder', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dIraTrovao(J, H)}},
+    esp:{imp:.6, fim:1.3, pulo:.3, cine:.75, curto:'Trovão', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dIraTrovao(J, H)}},
   /* cajado (Panaceia): orbe de luz que persegue; cura o grupo; o especial levanta quem caiu */
   curandeiro:{vel:4.9, alc:8, alcance:10, tiro:'luz',
     golpes:[{dur:.5, imp:.2, mult:.9, avanco:0}, {dur:.5, imp:.2, mult:.9, avanco:0}, {dur:.6, imp:.24, mult:1.5, forte:true, area:2.2, cura:.04, avanco:0}],
@@ -220,7 +220,7 @@ function a3dPassoCrepusculo(J, H){
     a3dFerir(J, e, 2.6, {de:H, crit:true, stun:.6, forte:true, empurra:1.2}); a3dFx(J, 'vfx/hades-corte', '#b48cff', a3dV(e.x, e.y + e.b.alt * .5, e.z), 2.6, .3, {prop:.32, rot:Math.random() * 3}); }
   a3dFantasma(J, H); if (typeof som === 'function') som('golpe', {vol:.7});
 }
-/* Phaedra — especial (Twilight Blade): duas ondas de cortes em volta, a 1ª sempre crítica */
+/* Phaedra — especial (Lâmina do Crepúsculo): duas ondas de cortes em volta, a 1ª sempre crítica */
 function a3dLaminaCrepusculo(J, H){
   const corta = (mult, crit) => { for (const e of a3dEmVolta(J, H.x, H.z, 6.5)){ a3dFerir(J, e, mult, {de:H, crit, stun:.8, forte:true, empurra:1.5, energia:0, postura:25});
     a3dFx(J, 'vfx/hades-corte', '#b48cff', a3dV(e.x, e.y + e.b.alt * .5, e.z), 3, .3, {prop:.32, rot:Math.random() * 3}); } };
@@ -239,7 +239,7 @@ function a3dChuvaMare(J, H){
       for (const e of a3dEmVolta(J, p.x, p.z, 2)) a3dFerir(J, e, 1.7, {de:H, stun:.4, forte:true, empurra:1});
       if (typeof som === 'function') som('agua', {intervalo:90, vol:.6}); }); });
 }
-/* Thalassa — especial (High Tide Arrow): uma flecha enorme que atravessa a fila inteira */
+/* Thalassa — especial (Flecha da Maré Alta): uma flecha enorme que atravessa a fila inteira */
 function a3dFlechaMare(J, H){
   const a = a3dMaisPerto(J, 14, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z);
   a3dNovoTiro(J, H, {tipo:'flecha', ang:H.rot, mult:5, forte:true, perfura:true, raio:1.3, escala:2.6, vel:22, alc:17});
@@ -258,7 +258,7 @@ function a3dRaioEncadeado(J, H){
   }
   if (pts.length > 1) a3dRaioLinha(J, pts); if (typeof som === 'function') som('magia', {intervalo:120});
 }
-/* Zeus — especial (Wrath of Thunder): sete raios do céu sobre os inimigos, um atrás do outro */
+/* Zeus — especial (Ira do Trovão): sete raios do céu sobre os inimigos, um atrás do outro */
 function a3dIraTrovao(J, H){
   for (let i = 0; i < 7; i++) a3dDepois(J, i * .12, () => {
     const vivos = a3dEmVolta(J, H.x, H.z, 12), e = vivos.length ? vivos[Math.floor(Math.random() * vivos.length)] : null;
@@ -275,7 +275,7 @@ function a3dBencao(J, H){
   a3dOnda(J, H.x, H.z, 0x8fe0a0, 10, .7);
   if (typeof som === 'function') som('magia', {intervalo:150});
 }
-/* Panaceia — especial (Elixir of All Cures): levanta quem caiu, cura muito e protege; a luz queima quem está perto */
+/* Panaceia — especial (Elixir de Todas as Curas): levanta quem caiu, cura muito e protege; a luz queima quem está perto */
 function a3dElixir(J, H){
   const todos = [J.h, ...(J.aliados || [])];
   for (const A of todos){ if (A.caido) a3dLevantar(J, A, .4); else a3dCurar(J, A, .4); A.escudoT = Math.max(A.escudoT || 0, 3); }
@@ -415,10 +415,10 @@ function a3dHudLider(J){
   if (arte && typeof heroSVG === 'function' && C(H.k)) arte.innerHTML = heroSVG(C(H.k),{head:true});
   const n = $('a3Nome'); if (n) n.textContent = a3dNome(H);
   const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
-  /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Mirror of the Gorgon → Gorgon) */
+  /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Espelho da Górgona → Gorgon) */
   const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
   /* o protagonista usa o kit da classe, mas o nome é o especial dele (Golpe, Muralha, Flecha… do Escolhido) */
-  const eb = $('a3EspN'); if (eb) eb.textContent = H.k === 'protagonista' && sk ? sk.split(' ')[0] : K.esp.curto || (H.k === 'hades' || !sk ? 'Judgment' : sk.split(' ').pop());
+  const eb = $('a3EspN'); if (eb) eb.textContent = H.k === 'protagonista' && sk ? sk.split(' ')[0] : K.esp.curto || (H.k === 'hades' || !sk ? 'Julgamento' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
   J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }

@@ -166,3 +166,6 @@
 .pa-apr-ef{color:var(--txt-dim);flex-basis:100%}
 .pa-apr .pa-custo{grid-area:c;justify-content:flex-start;text-align:left}
 .pa-apr .btn{grid-area:b;min-width:40px;min-height:40px;font-size:18px}
+/* v0.62: arte pintada do protagonista na prévia (Identidade/Armadura/Progresso) */
+.pc-prev.pint{align-items:flex-end}
+.pc-prev.pint .pc-pint{height:96%;max-width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}

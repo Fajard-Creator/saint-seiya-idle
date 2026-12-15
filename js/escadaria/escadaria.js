@@ -69,9 +69,9 @@ function escGuardiao(t, tipo){
   return Object.assign({}, base, {n:g.n, tipo:g.tipo, golpes:g.golpes, d:g.d, alt:ESC.altGuardiao[g.tipo] || base.alt});
 }
 const ESC_KITS = {
-  hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#66d6c2', hab:{n:'Correntes do Estige', cd:6}, esp:'Judgment of the Underworld', som:'corte', somEsp:'sombra', hp:1, atk:1},
-  zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Wrath of Thunder', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
-  poseidon:{tipo:'onda', alcance:270, combo:[1, 1.1, 1.8], cor:'#3fe0d0', cor2:'#e8fbff', hab:{n:'Onda Quebrante', cd:6}, esp:'Fury of the Tides', som:'agua', somEsp:'agua', hp:1.25, atk:.92},
+  hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#66d6c2', hab:{n:'Correntes do Estige', cd:6}, esp:'Julgamento do Submundo', som:'corte', somEsp:'sombra', hp:1, atk:1},
+  zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Ira do Trovão', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
+  poseidon:{tipo:'onda', alcance:270, combo:[1, 1.1, 1.8], cor:'#3fe0d0', cor2:'#e8fbff', hab:{n:'Onda Quebrante', cd:6}, esp:'Fúria das Marés', som:'agua', somEsp:'agua', hp:1.25, atk:.92},
 };
 /* v0.11.1: qualquer herói com arte pintada sobe a Escadaria. Os 3 deuses têm kit próprio; os demais
    ganham golpes pela CLASSE (alcance, combo, habilidade) e efeitos/sons pelo ELEMENTO. Números PROVISÓRIOS. */
@@ -84,9 +84,9 @@ const ESC_CLASSE = {
   curandeiro:{tipo:'orbe', alcance:500, combo:[.9, .9, 1.4], hab:{id:'bencao', n:'Bênção Curativa', cd:7}, hp:1, atk:.9},
 };
 const ESC_ELEM = {   /* especial e som de impacto de cada elemento */
-  fogo:{esp:'Ancestral Inferno', som:'fogo'}, agua:{esp:'Sacred Tide', som:'agua'}, gelo:{esp:'Endless Winter', som:'gelo'},
-  natureza:{esp:'Wrath of the Forest', som:'natureza'}, terra:{esp:'Mountain\'s Fury', som:'terra'}, metal:{esp:'Bronze Tempest', som:'metal'},
-  luz:{esp:'Solar Verdict', som:'luz'}, sombra:{esp:'Abyssal Eclipse', som:'sombra'},
+  fogo:{esp:'Inferno Ancestral', som:'fogo'}, agua:{esp:'Maré Sagrada', som:'agua'}, gelo:{esp:'Inverno sem Fim', som:'gelo'},
+  natureza:{esp:'Ira da Floresta', som:'natureza'}, terra:{esp:'Fúria da Montanha', som:'terra'}, metal:{esp:'Tempestade de Bronze', som:'metal'},
+  luz:{esp:'Veredito Solar', som:'luz'}, sombra:{esp:'Eclipse Abissal', som:'sombra'},
 };
 [['hades', 'sombra'], ['zeus', 'luz'], ['poseidon', 'agua']].forEach(([k, el]) => { ESC_KITS[k].el = el; });
 const ESC_KITS_GER = {};

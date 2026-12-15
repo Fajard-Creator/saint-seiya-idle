@@ -20,9 +20,12 @@ function abrirCriacaoProtagonista(depois, aba){
   desenharCriacaoProtagonista();
   carregarProt3D().then(ok => { if (!protRascunho) return; protRascunho.estado3d = ok && visorProtagonista() ? 'ok' : 'erro'; montarPrevia3D(); });
 }
+/* v0.62: arte pintada da classe e do corpo escolhidos (Identidade, Armadura e Progresso); a aba Aparência mostra o modelo 3D */
+const pcPintada = r => r.aba !== 'ap' && typeof prot2dPintada === 'function' ? prot2dPintada(r.cls, r.ap.corpo) : null;
 /* o canvas 3D é sempre o mesmo: a cada redesenho do modal ele volta para a moldura nova */
 function montarPrevia3D(){
   const r = protRascunho, el = $('pcPrev'); if (!r || !el) return;
+  if (pcPintada(r)) return;   /* v0.62: a arte pintada ocupa a prévia (o 3D fica para a aba Aparência) */
   if (r.estado3d === 'ok'){ const V = visorProtagonista(); el.classList.add('com3d'); el.querySelectorAll('svg,.pc-carrega').forEach(x => x.remove());
     if (V.cv.parentElement !== el) V.montar(el); V.atualizar(r.ap, r.el, r.cls, visualArmadura(S.protagonista)); }
   else if (r.estado3d === 'erro'){ const c = el.querySelector('.pc-carrega'); if (c) c.textContent = 'Prévia 3D indisponível neste aparelho'; }
@@ -65,8 +68,11 @@ function desenharCriacaoProtagonista(msg){
   const r = protRascunho, c = {id:'', n:r.nome || 'Protagonista', cls:r.cls, el:r.el, r:PROT_CFG.raridadeCalculo,
     hair:PROT_APARENCIA.cabelos[r.ap.corCabelo], skin:PROT_APARENCIA.peles[r.ap.pele], art:null};
   const editando = !!S.protagonista;
-  const prev = r.estado3d === 'ok' ? '' : `${heroSVG(c)}<span class="pc-carrega">${r.estado3d === 'erro' ? 'Prévia 3D indisponível neste aparelho' : 'Carregando o modelo 3D…'}</span>`;
-  const ident = `<div class="pc-l">Classe</div>
+  const pint = pcPintada(r);
+  const prev = pint ? `<img class="pc-pint" src="${ASSETS_IMG[SPRITES_2D[pint].poses.idle.k]}" alt="">` : r.estado3d === 'ok' ? '' : `${heroSVG(c)}<span class="pc-carrega">${r.estado3d === 'erro' ? 'Prévia 3D indisponível neste aparelho' : 'Carregando o modelo 3D…'}</span>`;
+  const ident = `<div class="pc-l">Corpo</div>
+    <div class="pc-grade pc-2">${pcBt('Tipo 1', r.ap.corpo === 'a', "protAp('corpo','a')")}${pcBt('Tipo 2', r.ap.corpo === 'b', "protAp('corpo','b')")}</div>
+    <div class="pc-l">Classe</div>
     <div class="pc-grade pc-cls">${Object.keys(CLASSES).map(k => `<button class="pc-op ${k === r.cls ? 'on' : ''}" onclick="protRascunho.cls='${k}';desenharCriacaoProtagonista()">${CLASSES[k]}</button>`).join('')}</div>
     <div class="pc-l">Elemento</div>
     <div class="pc-grade pc-el">${Object.keys(ELEM).map(k => `<button class="pc-op ${k === r.el ? 'on' : ''}" style="--oc:${ELEM[k].c}" onclick="protRascunho.el='${k}';desenharCriacaoProtagonista()">${emblemIcon(k, 14)} ${ELEM[k].n}</button>`).join('')}</div>
@@ -76,12 +82,12 @@ function desenharCriacaoProtagonista(msg){
       <p class="pc-prov">Provisório: o Estágio da Armadura, as peças e os golpes próprios de cada classe chegam na próxima etapa. Os números de maestria e habilidades ainda serão balanceados.</p></details>`;
   modal(`<div class="pc-cria aba-${r.aba}" style="--ec:${ELEM[r.el].c}">
     <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
-    <div class="pc-topo"><div class="pc-prev" id="pcPrev">${prev}</div>
+    <div class="pc-topo"><div class="pc-prev${pint ? ' pint' : ''}" id="pcPrev">${prev}</div>
       <div class="pc-id"><label class="pc-l" for="pcNome">Nome</label>
         <input id="pcNome" class="pc-nome" maxlength="${PROT_CFG.nomeMax}" value="${r.nome.replace(/"/g, '')}" placeholder="Nome do guerreiro" autocomplete="off"
           oninput="protRascunho.nome=this.value">
         <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div>
-        <small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small></div></div>
+        ${pint ? '' : '<small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small>'}</div></div>
     <div class="pc-abas ${editando ? 'quatro' : ''}"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button>${editando ? `<button class="${r.aba === 'ar' ? 'on' : ''}" onclick="protAba('ar')">Armadura</button><button class="${r.aba === 'pr' ? 'on' : ''}" onclick="protAba('pr')">Progresso</button>` : ''}</div>
     <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : r.aba === 'pr' ? painelProgresso() : r.aba === 'ar' ? painelArmadura() : ident}</div>
     ${msg ? `<div class="pc-erro">${msg}</div>` : ''}

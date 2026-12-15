@@ -3065,7 +3065,8 @@
       /* Conquista (estilo musou): o protagonista como único herói da equipe */
       ok(atividadeLiberada('conquista'), 'Conquista bloqueada no teste: ' + faltasAtividade('conquista').join(', ')); {
         ok(await gerarProt2D(), 'folha 2D do protagonista não foi gerada'); const art = C(PROT_ID).art; ok(art && sprite2dDisponivel(art), 'sem arte 2D'); ok(escCandidatos().includes(PROT_ID), 'protagonista fora da lista da Conquista');
-        ok(Object.keys(SPRITES_2D[art].poses).length >= 6, 'poucas poses'); ok(/^data:image\/png/.test(ASSETS_IMG[SPRITES_2D[art].poses.idle.k]));
+        /* v0.62: arte pintada (1 pose, como os heróis da v0.11) ou, sem ela, a folha renderizada do 3D (7 poses) */
+        ok(art === prot2dPintada(S.protagonista.cls, (S.protagonista.aparencia || {}).corpo) || Object.keys(SPRITES_2D[art].poses).length >= 6, 'poucas poses'); ok(/^data:image\/(png|webp)/.test(ASSETS_IMG[SPRITES_2D[art].poses.idle.k]));
         estadoModo('conquista').hist.equipe = [PROT_ID]; conqIniciar();
         try { const E = ESCJ; ok(E && E._herois && E._herois.length, 'Conquista não abriu'); ok(E._herois.some(h => h.cid === PROT_ID || h.id === PROT_ID || h.k === PROT_ID), 'Conquista sem o protagonista');
           const H = E._herois[0]; H.hp = H.max = 1e9; for (let i = 0; i < 300; i++){ H.cdHab = 99; E._passo(1 / 30); } ok(isFinite(H.u.x), 'herói da Conquista quebrou'); }
@@ -3209,6 +3210,18 @@
         }
       }
     }finally{sairAscensao3D(true);fresh();}
+  });
+  test('v0.62 · protagonista pintado nas 12 combinações e especiais em português',()=>{
+    for(const cls of Object.keys(CLASSES))for(const corpo of ['a','b']){
+      const k=prot2dPintada(cls,corpo);ok(k===prot2dPintadaChave(cls,corpo),'sem arte pintada: '+cls+'-'+corpo);
+      const d=SPRITES_2D[k],P=sprite2dPose(d,'idle');ok(P&&d.escala>.6&&d.rosto[0]>0&&d.rosto[1]>0,'arte incompleta: '+k);
+      const alt=(P.ancora[1]-P.recorte[1])*d.escala;ok(alt>560&&alt<820,'altura fora do elenco: '+k+' '+alt);
+    }
+    ok(!/\b(of|the|Wrath|Judgment|Blade|Strike)\b/.test(ROSTER.map(c=>c.skill||'').join('|')),'especial em inglês no catálogo');
+    const velhos=['Ancestral Inferno','Sacred Tide','Endless Winter','Wrath of the Forest',"Mountain's Fury",'Bronze Tempest','Solar Verdict','Abyssal Eclipse'];
+    ok(Object.values(ESC_ELEM).every(e=>!velhos.includes(e.esp))&&!Object.values(ESC_KITS).some(k=>k.esp&&/ of /.test(k.esp)),'especial da Conquista em inglês');
+    ok(I18N_EN['Lâmina do Crepúsculo']==='Twilight Blade'&&I18N_EN['Julgamento do Submundo']==='Judgment of the Underworld','English sem o nome original');
+    ok(HEROIS3D.phaedra.escala<.7,'Phaedra agachada com altura de quem está em pé');
   });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
