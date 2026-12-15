@@ -1833,3 +1833,13 @@ O corpo do titã continua em cena até o fim da queda: tanto a limpeza dos inimi
 
 **Próximos passos do item 5.** O PDF também pede locomoção pesada e transições de fase. Hipérion é um busto que emerge do abismo, sem pernas; o deslocamento dele é a deriva lateral que segue o herói. As trocas de fase já têm rugido, tremor e onda (`a3dFases`).
 
+## 73. Ascensão: vistas de celular, portão aberto e aviso circular (v0.42, PDF mestre 14/12 — itens 7 e 9)
+
+**Vistas do jogador.** O AUTO percorreu os templos 3, 6 e 9 em celular deitado (852×393), e a arena de Hipérion foi fotografada em celular em pé (412×915), com fotos aos 2, 18, 45 e 90 s (`tour2.ps1` no rascunho). O terreno ficou firme em todas: sem buracos, sem lajes soltas e sem fundo vazio à vista. Os botões e a barra do chefe não cobrem o combate. Dois problemas apareceram:
+- **Portão aberto tapando a tela.** Aberta, cada folha de bronze fica ao lado do vão, apontando para a frente. Quando a câmera cruzava o vão, a folha do lado dela ocupava um quarto da tela. Agora as duas folhas somem enquanto a câmera está entre 4,6 m antes do portão e o fim das folhas (`A3D_PORTAO.folhaAntes` e `folhaDepois`). O material de bronze é um só para todos os portões, por isso as folhas somem em vez de ficarem transparentes. O pórtico continua com o desvanecimento que já tinha.
+- **Aviso do soco de Hipérion difícil de ler.** O círculo vermelho de perigo, sobre o disco dourado da Coroa do Sol, virava uma mancha rosada. Agora todo círculo de perigo tem uma faixa externa de 10% do raio sobreposta na mesma malha, com o dobro da opacidade (`a3dAnelComBorda`, `A3D_BORDA_AVISO`). Isso vale para todos os chefes e mobs. O custo é uma única malha, como antes.
+
+**Teste.** "Ascensão v0.42: portão aberto não tapa a câmera; aviso circular com borda".
+
+**Pendências do item 7.** Repetir em celular em pé nas regiões 2 a 6 e conferir o templo 12 deitado.
+

@@ -9,7 +9,7 @@
    - Colunas e muros barram o Hades (círculos e limite simples, sem física).
    Pedra numa malha só (uma chamada de desenho para todos os portões); cada folha de bronze é uma malha que gira.
    ========================================================= */
-const A3D_PORTAO = {vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2,
+const A3D_PORTAO = {folhaAntes:4.6, folhaDepois:.6, vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2,
   argamassa:0x7a6e5c, fiadas:5, junta:.05,   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
   reflexo:.55};   /* v0.22.1: quanto o bronze das folhas reflete o ambiente pintado */
 /* ruído fixo em [0, 1) — mesmo resultado a cada partida (sem Math.random) */
@@ -248,6 +248,10 @@ function a3dPortoesPasso(J, dt){
     const fechada = J.arenaFechada === p.s, base = p.abrindo ? Math.max(0, 1 - p.t * 2.5) : fechada ? .75 + .25 * Math.sin(J.tempo * 5) : .35 + .1 * Math.sin(J.tempo * 2);
     p.brilho.material.opacity = base; p.runa.material.opacity = base * .9; p.runa.rotation.z += dt * (fechada ? 1.2 : .3);
     p.brilho.visible = p.runa.visible = base > .01;
+    /* v0.42: aberta, cada folha fica ao lado do vão, apontando para a frente. Quando a câmera cruza o vão,
+       a folha do lado dela tapava um quarto da tela no celular. As folhas somem só nesse trecho. */
+    if (cam && p.k > .5){ const dz = p.grp.position.z - cam.z, perto = dz < P.folhaAntes && dz > -(P.vao + P.folhaDepois) && Math.abs(cam.x) < P.vao + 1.2;
+      p.fE.visible = p.fD.visible = !perto; }
   }
 }
 /* colunas e muros barram o Hades. Entrada: cada coluna é um círculo (empurra para fora). Saída: fora do vão, uma

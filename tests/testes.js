@@ -1539,6 +1539,23 @@
       J.r.render(J.cena,J.cam);
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('Ascensão v0.42: portão aberto não tapa a câmera; aviso circular com borda',async()=>{
+    fresh();S.settings.a3Auto=false;
+    try{
+      await iniciarAscensao3D(1,['hades']);
+      const J=A3;cancelAnimationFrame(J.raf);
+      const p=J.portoes[0],gz=p.grp.position.z;p.k=1;p.abrindo=true;p.s.feita=true;p.t=9;
+      J.cam.position.set(0,J.cam.position.y,gz-12);a3dPortoesPasso(J,0);ok(p.fE.visible&&p.fD.visible,'longe: folhas à vista');
+      J.cam.position.set(-.6,J.cam.position.y,gz-2);a3dPortoesPasso(J,0);ok(!p.fE.visible&&!p.fD.visible,'cruzando o vão: folhas somem');
+      J.cam.position.set(0,J.cam.position.y,gz+6);a3dPortoesPasso(J,0);ok(p.fE.visible,'depois do vão: voltam');
+      const d=a3dDecal(J,J.h.x,J.h.z,3,0xff3d39,1);
+      const pos=d.geometry.attributes.position;ok(pos.count>40*2+64*2,'anel com borda');
+      ok(d.geometry.index.array.every(i=>i<pos.count));
+      let borda=0;for(let i=0;i<pos.count;i++){const r=Math.hypot(pos.getX(i),pos.getY(i));if(r>=3*A3D_BORDA_AVISO-1e-6)borda++;}
+      ok(borda>=128,'a borda fica na faixa externa');
+      J.r.render(J.cena,J.cam);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('Jornada · variedade entre templos, distâncias e bifurcações',()=>{
     const rotas=new Set();
     for(let n=1;n<=60;n++){

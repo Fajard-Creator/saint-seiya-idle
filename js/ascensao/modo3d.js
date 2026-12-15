@@ -404,8 +404,17 @@ function a3dFx(J, chave, cor, pos, tam, dur, o = {}){
   sp.position.copy(pos); sp.scale.set(tam * (o.prop ? 1 : 1), tam * (o.prop || 1), 1); sp.material.rotation = o.rot || 0; J.cena.add(sp);
   J.efeitos.push({o:sp, t:0, dur, cresce:o.cresce || 1.25, base:tam, prop:o.prop || 1, gira:o.gira || 0});
 }
+/* v0.42: o círculo de perigo ganha uma borda (faixa sobreposta na mesma malha, o dobro da opacidade).
+   Sobre pisos claros, como o disco dourado da Coroa do Sol, só o preenchimento ficava rosado e difícil de ler. */
+const A3D_BORDA_AVISO = .9;
+function a3dAnelComBorda(raio){
+  const a = new THREE.RingGeometry(raio * .08, raio, 40), b = new THREE.RingGeometry(raio * A3D_BORDA_AVISO, raio, 64), g = new THREE.BufferGeometry(), n = a.attributes.position.count;
+  for (const k of ['position', 'normal', 'uv']){ const A = a.attributes[k], B = b.attributes[k], v = new Float32Array(A.array.length + B.array.length); v.set(A.array); v.set(B.array, A.array.length); g.setAttribute(k, new THREE.BufferAttribute(v, A.itemSize)); }
+  const ia = a.index.array, ib = b.index.array, idx = new Uint16Array(ia.length + ib.length); idx.set(ia); for (let i = 0; i < ib.length; i++) idx[ia.length + i] = ib[i] + n;
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); a.dispose(); b.dispose(); return g;
+}
 function a3dDecal(J, x, z, raio, cor, dur, o = {}){
-  const g = o.cone ? new THREE.CircleGeometry(raio, 32, -o.cone / 2, o.cone) : new THREE.RingGeometry(raio * .08, raio, 40);
+  const g = o.cone ? new THREE.CircleGeometry(raio, 32, -o.cone / 2, o.cone) : a3dAnelComBorda(raio);
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.0, depthWrite:false, side:THREE.DoubleSide}));
   m.rotation.x = -Math.PI / 2; if (o.rot != null) m.rotation.z = o.rot; m.position.set(x, a3dChao(J, z) + .04, z); J.cena.add(m);
   J.efeitos.push({o:m, t:0, dur, decal:true, enche:o.enche !== false});
