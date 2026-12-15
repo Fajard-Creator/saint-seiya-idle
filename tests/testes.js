@@ -2410,6 +2410,40 @@
       J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão v0.46 (PDF V3 req. 11): o Lobo com esqueleto — trote em pares diagonais, bote de patas esticadas, recuo depois do bote e queda de lado', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      const lb = a3dCriarInimigo(J, 'lobo', 0, J.h.z + 9); lb.entra = 0; lb.estado = 'andar';
+      a3dVisualInimigo(J, lb, 1 / 30);
+      const M = lb.m3; ok(M && M.rig, 'o Lobo ficou sem esqueleto'); ok(M.m1.isSkinnedMesh && M.m1.material.skinning, 'malha sem pele');
+      eq(M.rig.ossos.length, 20); eq(M.m1.geometry.attributes.skinIndex.count, M.m1.geometry.attributes.position.count);
+      /* trote: a pata dianteira direita anda junto com a traseira esquerda e oposta à dianteira esquerda */
+      let diag = false;
+      for (let i = 0; i < 40; i++){ lb.passo = (lb.passo || 0) + .25; a3dVisualInimigo(J, lb, 1 / 30);
+        const a = M.rig.ang; if (a.bracoD[0] * a.coxaE[0] > .01 && a.bracoD[0] * a.bracoE[0] < -.01) diag = true; }
+      ok(diag, 'o trote não usou pares diagonais');
+      /* preparo: mandíbula arreganhada e patas de trás recolhidas como mola */
+      lb.cd = 0; a3dPreparar(J, lb, 0, -1); eq(lb.estado, 'prep');
+      for (let i = 0; i < Math.round(lb.golpe.prep * 30 * .95); i++){ lb.t += 1 / 30; a3dVisualInimigo(J, lb, 1 / 30); }
+      ok(M.rig.ang.mandib[0] < -.3 && M.rig.ang.coxaD[0] > .25, 'o preparo do bote não abriu a boca nem recolheu as patas');
+      /* bote: as patas da frente esticam */
+      lb.estado = 'atq'; lb.t = 0; for (let i = 0; i < 3; i++){ lb.t += 1 / 30; a3dVisualInimigo(J, lb, 1 / 30); }
+      ok(M.rig.ang.bracoD[0] > .5 && M.rig.ang.bracoE[0] > .5, 'as patas da frente não esticaram no bote');
+      /* recuo: depois do bote ele se afasta do herói de cabeça baixa */
+      lb.estado = 'andar'; a3dLoboRecuar(lb); ok(lb.recuo > 0, 'não entrou em recuo');
+      const d0 = Math.hypot(lb.x - J.h.x, lb.z - J.h.z);
+      for (let i = 0; i < 10; i++){ a3dLoboRecuo(lb, J.h, 1 / 30); a3dVisualInimigo(J, lb, 1 / 30); }
+      ok(Math.hypot(lb.x - J.h.x, lb.z - J.h.z) > d0 + .5, 'o recuo não afastou o lobo');
+      ok(M.rig.ang.pescoco[0] < -.12, 'recuou sem baixar a cabeça');
+      /* derrota: tomba de lado */
+      lb.recuo = 0; lb.estado = 'morto'; lb.t = 0; for (let i = 0; i < 40; i++){ lb.t += 1 / 30; a3dVisualInimigo(J, lb, 1 / 30); }
+      ok(M.rig.ang.raiz[2] > .6, 'não tombou de lado');
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

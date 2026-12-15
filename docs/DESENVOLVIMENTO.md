@@ -1975,3 +1975,27 @@ Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.
 **Partida manual.** O T01 com seis heróis e o AUTO desligado caiu de 210 s para 162 s, com vitória e 6/6 heróis vivos nas duas versões. Tabela em `docs/REFORMULACAO_V3.md`.
 
 **HUD do PC.** Em janela estreita (até 640 px), o atalho WASD some para não ficar atrás da barra.
+
+## 79. Ascensão: lobo com esqueleto próprio (v0.46, PDF mestre V3 — requisito 11)
+
+**Forma.** É a mesma do Hunyuan3D, com a pintura projetada. `tools/rigar-lobo.py` faz o rig por calor (sementes por região, pesos harmônicos, limite de distância, suavização, 4 ossos por vértice) e grava `js/data/rig-lobo.js` com 20 ossos.
+
+**Movimento.** Fica em `js/ascensao/lobo3d.js` (`a3dLoboPose`), com ângulos no referencial do corpo e todos os valores em `A3D_LB`:
+- trote em pares diagonais;
+- parada com respiração, farejo e cauda;
+- preparo do bote com mola nas patas de trás e mandíbula aberta;
+- bote com as patas da frente esticadas;
+- recuo, reação, atordoado e queda de lado.
+
+**Recuo.** Ao sair do ataque, `a3dLoboRecuar` marca 0,55 s de recuo. No ramo `andar` de `modo3d.js`, `a3dLoboRecuo` afasta o lobo do herói, e ele não prepara outro bote enquanto recua. Só o lobo comum usa o recuo; chefe e subchefe não.
+
+**Shader.** `a3dLoboAquecer` compila o programa de 20 ossos antes da primeira matilha.
+
+**Teste.** "Ascensão v0.46 (PDF V3 req. 11): o Lobo com esqueleto…" confere:
+- 20 ossos e pele em todos os vértices;
+- trote em pares diagonais;
+- boca aberta e patas recolhidas no preparo;
+- patas esticadas no bote;
+- recuo que afasta e baixa a cabeça;
+- queda de lado;
+- nenhum erro do WebGL.

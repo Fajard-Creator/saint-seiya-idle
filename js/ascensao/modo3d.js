@@ -562,7 +562,8 @@ async function a3dAquecer(J){
     if (!J.r.initTexture) texs.forEach(t => mats.push(new THREE.SpriteMaterial({map:t, transparent:true, alphaTest:.2})));
     const m3 = typeof a3dAquecer3D === 'function' ? a3dAquecer3D(J) : null; if (m3) mats.push(m3);   /* v0.18: shader dos monstros 3D (e a sombra deles) */
     mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); if (m === m3) o.castShadow = true; grupo.add(o); });
-    if (J.qmAquecer){ J.qmAquecer.position.copy(fr); grupo.add(J.qmAquecer); mats.push(J.qmAquecer.material); }   /* v0.26: Quimera com esqueleto */
+    if (J.qmAquecer){ J.qmAquecer.position.copy(fr); grupo.add(J.qmAquecer); mats.push(J.qmAquecer.material); }
+    if (J.lbAquecer){ J.lbAquecer.position.copy(fr); grupo.add(J.lbAquecer); mats.push(J.lbAquecer.material); }   /* v0.46 */   /* v0.26: Quimera com esqueleto */
     J.cena.add(grupo);
     /* e um quadro do cenário inteiro sem descarte por câmera: sobe toda malha e textura (antes, a 1ª vista de cada
        trecho da subida travava ~1-2 s no navegador de teste) */
@@ -1054,9 +1055,12 @@ function a3dInimigos(J, dt){
         const perto = d < b.alc * .9;
         let sx = 0, sz = 0; for (const o of J.inimigos){ if (o === e || !o.vivo) continue; const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if (od < 1.4 && od > 0){ sx += ox / od; sz += oz / od; } }
         const recua = b.distancia && d < b.distancia - .6;   /* górgona e sacerdote mantêm distância */
-        if (recua){ e.x += (-fx * b.vel * .8 + sx * 1.5) * dt; e.z += (-fz * b.vel * .8 + sz * 1.5) * dt; }
+        /* v0.46 (PDF V3): o lobo recua alguns passos depois do bote, de frente para o alvo, antes de voltar a cercar */
+        const recuando = e.recuo > 0 && typeof a3dLoboRecuo === 'function' && a3dLoboRecuo(e, H, dt);
+        if (recuando){ e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
+        else if (recua){ e.x += (-fx * b.vel * .8 + sx * 1.5) * dt; e.z += (-fz * b.vel * .8 + sz * 1.5) * dt; }
         else if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
-        if (perto && e.cd <= 0) a3dPreparar(J, e, fx, fz);
+        if (!recuando && perto && e.cd <= 0) a3dPreparar(J, e, fx, fz);
       } else if (e.estado === 'prep'){
         if (e.salto){   /* chefe: agacha, salta em arco e cai sobre a marca */
           const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
@@ -1077,6 +1081,7 @@ function a3dInimigos(J, dt){
           if (g.decal) g.decal.material.opacity = 0;
         }
       } else if (e.estado === 'atq'){ if (e.t > .4){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
+        if (typeof a3dLoboRecuar === 'function') a3dLoboRecuar(e);
         /* v0.14: da 2ª fase em diante o Minotauro emenda uma segunda investida (65%, provisório) */
         if (e.sub && e.fase >= 2 && ant && ant.tipo === 'linha' && !ant.encadeada && e.stun <= 0 && Math.random() < .65){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; a3dPreparar(J, e, dx / d, dz / d, true); } } }
       if (e.chefe || e.sub){ a3dFases(J, e); a3dPosturaTempo(J, e, dt); }

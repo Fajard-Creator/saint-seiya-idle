@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.46 · Lobo de verdade
+
+O lobo da Ascensão ganhou esqueleto próprio de quadrúpede, com 20 ossos: tronco, pescoço, cabeça, mandíbula, quatro patas e cauda. Ele trota em pares diagonais e, parado, respira de boca entreaberta, fareja e abana a cauda. Antes do bote, abaixa o peito, recolhe as patas de trás como mola e arreganha a mandíbula. No bote, estica as patas da frente e fecha a boca no contato. Depois de atacar, recua alguns passos de cabeça baixa, rosnando, em vez de ficar colado no herói. Na derrota, tomba de lado. O dano e o tempo do golpe continuam os mesmos.
+
 ## v0.45 · Encostas de rocha
 
 As arenas e escadarias da Ascensão não parecem mais blocos soltos sobre o abismo. Vistas de longe, as bases viraram esporões de rocha irregulares que se alargam para baixo, como se nascessem da montanha.
