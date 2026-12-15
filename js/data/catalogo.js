@@ -36,27 +36,27 @@ const ROSTER = [
   {id:'erebos', n:'Érebo', cls:'mago', el:'sombra', r:'epico', hair:'#120d1a', skin:'#c7a088', art:'erebos', skill:'Vortex of the Abyss'},
   {id:'aurelios', n:'Aurélios', cls:'guerreiro', el:'luz', r:'mitico', hair:'#fff2c0', skin:'#f4d6b8', cat:'lendaria', art:'aurelios', skill:'Golden Judgment'},
   {id:'nyxara', n:'Nyxara', cls:'mago', el:'sombra', r:'mitico', hair:'#1a0f2e', skin:'#e0b9a0', cat:'lendaria', art:'nyxara', skill:'Obsidian Eclipse'},
-  {id:'hades', n:'Hades', cls:'guerreiro', el:'sombra', r:'mitico', hair:'#120d1c', skin:'#efe4ec', cat:'lendaria', art:'hades',
+  {id:'hades', n:'Hades', cls:'guerreiro', el:'sombra', r:'mitico', hair:'#120d1c', skin:'#efe4ec', natureza:'divindade', cat:'lendaria', art:'hades',
    skill:'Judgment of the Underworld', title:'Senhor do Submundo',
    /* texto provisório: a identidade narrativa definitiva ainda não foi aprovada */
    lore:'Rei do mundo dos mortos. Veste a Regalia do Eclipse Eterno, empunha a Lâmina do Último Eclipse e comanda as almas que atravessam o Estige. Seu cão de três cabeças, Cérbero, guarda os portões.'},
   /* deuses da Escadaria do Olimpo (arte pintada pelo Astra). Ainda fora dos banners: jogáveis como
      "prévia" na Escadaria; a forma de obtenção é decisão pendente (textos provisórios) */
-  {id:'zeus', n:'Zeus', cls:'mago', el:'luz', r:'mitico', hair:'#e8e8f0', skin:'#e2b48e', cat:'lendaria', art:'zeus',
+  {id:'zeus', n:'Zeus', cls:'mago', el:'luz', r:'mitico', hair:'#e8e8f0', skin:'#e2b48e', natureza:'divindade', cat:'lendaria', art:'zeus',
    skill:'Wrath of Thunder', title:'Rei do Olimpo',
    lore:'Senhor do céu e do trovão. Empunha a Lança do Relâmpago, forjada no coração de uma tempestade, e julga do alto do Olimpo quem ousa subir a Escadaria.'},
-  {id:'poseidon', n:'Poseidon', cls:'tanque', el:'agua', r:'mitico', hair:'#13324a', skin:'#c99568', cat:'lendaria', art:'poseidon',
+  {id:'poseidon', n:'Poseidon', cls:'tanque', el:'agua', r:'mitico', hair:'#13324a', skin:'#c99568', natureza:'divindade', cat:'lendaria', art:'poseidon',
    skill:'Fury of the Tides', title:'Senhor dos Mares',
    lore:'Soberano dos oceanos. Seu tridente ergue ondas do tamanho de montanhas e acalma tempestades com um só gesto.'},
   /* v0.19: heróis míticos pedidos pelo usuário (arte pintada pelo Astra). Raridade, atributos e forma de obtenção
      são PROVISÓRIOS: ficam fora dos banners (como os deuses) e jogáveis como "prévia" até a aprovação */
-  {id:'perseu', n:'Perseu', cls:'guerreiro', el:'metal', r:'mitico', hair:'#2a1a10', skin:'#c98f62', cat:'lendaria', art:'perseu',
+  {id:'perseu', n:'Perseu', cls:'guerreiro', el:'metal', r:'lendario', hair:'#2a1a10', skin:'#c98f62', natureza:'semideus', art:'perseu',
    skill:'Mirror of the Gorgon', title:'O Matador da Górgona',
    lore:'Filho de Zeus criado longe do Olimpo. Com a harpe curva, o escudo polido como espelho e as sandálias aladas, venceu a Górgona sem nunca olhar para ela.'},
-  {id:'hercules', n:'Hércules', cls:'tanque', el:'fogo', r:'mitico', hair:'#1e140c', skin:'#b97a4e', cat:'lendaria', art:'hercules',
+  {id:'hercules', n:'Hércules', cls:'tanque', el:'fogo', r:'lendario', hair:'#1e140c', skin:'#b97a4e', natureza:'semideus', art:'hercules',
    skill:'Wrath of the Twelve Labors', title:'O Herói dos Doze Trabalhos',
    lore:'O mais forte dos mortais. Veste a pele do leão que nenhuma arma feria e carrega uma clava de oliveira; cumpriu doze trabalhos impossíveis para lavar uma culpa antiga.'},
-  {id:'panaceia', n:'Panaceia', cls:'curandeiro', el:'luz', r:'mitico', hair:'#9a4a22', skin:'#f0caa4', cat:'lendaria', art:'panaceia',
+  {id:'panaceia', n:'Panaceia', cls:'curandeiro', el:'luz', r:'mitico', hair:'#9a4a22', skin:'#f0caa4', natureza:'divindade', cat:'lendaria', art:'panaceia',
    skill:'Elixir of All Cures', title:'A Cura de Todos os Males',
    lore:'Filha do deus da medicina. Carrega o cajado da serpente e a taça do remédio universal; dizem que nenhuma ferida resiste a uma gota dela.'},
 ];

@@ -84,13 +84,15 @@ const ECO = {
     duracaoSazonal:14,            /* [v0.9] */
     permanentes:[
       {id:'perm-geral', n:'Altar Eterno', tipo:'personagem', familia:'permanente'},
+      // Conservar ID e família mantém a garantia do destaque e a compartilhada.
+      {id:'saz-submundo', n:'Senhor do Submundo', tipo:'personagem',familia:'sazonal',destaque:['hades','phaedra'],superior:true},
       {id:'perm-fogo', n:'Chama Eterna', tipo:'personagem', familia:'permanente-fogo', elemento:'fogo'},
       {id:'cartas-geral', n:'Arcanos do Oráculo', tipo:'carta', familia:'cartas'},
     ],
     /* sazonais em rotação (exemplos para validar o sistema; personagens de estreia ficam fora do permanente até a transferência) */
     sazonais:[
-      {id:'saz-submundo', n:'Senhor do Submundo', destaque:['hades', 'phaedra'], estreias:[], superior:true},
-      {id:'saz-mares', n:'Marés de Poseidônia', destaque:['thalassa', 'ianthe'], estreias:['thalassa']},
+      {id:'saz-olimpico', n:'Trono do Trovão', destaque:['zeus','perseu'], estreias:[], superior:true},
+      {id:'saz-mares', n:'Marés de Poseidônia', destaque:['poseidon','thalassa','ianthe'], superior:true, estreias:['thalassa']},
       {id:'saz-aurora', n:'Aurora Dourada', destaque:['aurelios', 'helion'], estreias:['helion'], superior:true},
       {id:'saz-noite', n:'Noite Sem Fim', destaque:['nyxara', 'erebos'], estreias:['erebos'], superior:true},
     ],
@@ -101,8 +103,9 @@ const ECO = {
     comum:[5, 8], incomum:[15, 22], raro:[40, 60], epico:[100, 150], lendario:[260, 380], primevo:[600, 900],
   },
   lojaPersonagens:{
+    escolhaMitica:{preco:1200,ids:['hades','zeus','poseidon','panaceia','aurelios','nyxara']},
     fragAleatorio:12, fragEspecifico:18, bauFragmentos:30,   /* escolha > sorteio equivalente */
-    personagem:{incomum:[40, 60], raro:[70, 105], epico:[140, 210], lendario:[320, 480]}, /* [aleatório, à escolha]; Mítico/superior fora (elegibilidade pendente) */
+    personagem:{incomum:[40, 60], raro:[70, 105], epico:[140, 210], lendario:[320, 480]}, /* [aleatório, à escolha] */
   },
   /* pacote inicial para o protótipo (provisório) */
   inicial:{bilhetePers:5, bilheteCarta:10, cartas:['c-bronze-vigor', 'c-pena-harpia', 'c-olho-ciclope', 'c-chama-hestia'], fragAleat:2, bauFrag:1, seletorFrag:1},

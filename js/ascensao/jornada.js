@@ -35,7 +35,7 @@ function a3Jornada(n){
     ['Jardins de Névoa',0x334e47,0x78bab1],['Passo das Cinzas',0x492f39,0xe35931],
     ['Ilhas do Trovão',0x363553,0xa08dd2],['Ruínas do Alvorecer',0x815a50,0xeeae5a]
   ];
-  const [regiao,nevoa,metal]=A3_AURORA[n-1]||temas[(n-1)%temas.length];
+  let [regiao,nevoa,metal]=A3_AURORA[n-1]||temas[(n-1)%temas.length];
   const provas=misturar([
     ['Ruínas da Vigília',['automato','esqueleto','harpia','lobo','satiro','gorgona']],
     ['Terraço do Colosso',['ciclope','satiro','lobo','harpia','esqueleto']],
@@ -88,6 +88,19 @@ function a3Jornada(n){
     encontros+=total;
   }
   if(A3_AURORA[n-1])a3SolDominio(n,vias,ar);
+  const d=a3Dominio(n);
+  if(d&&d.inicio>1){
+    nevoa=d.nevoa;metal=d.metal;
+    for(const [i,v] of vias.entries()){
+      for(const [j,p] of v.postos.entries()){
+        if(p.bando?.length)p.bando[0]=d.tropa[(i+j+n)%3];
+      }
+    }
+    for(const [i,a] of ar.entries()){
+      const mobs=a.onda.mobs;
+      if(mobs?.length>1&&!a.onda.chefe&&!a.onda.sub)mobs[0]=d.tropa[(i+n)%3];
+    }
+  }
   let resta=0;
   for(let i=seg.length-1;i>=0;i--){
     const s=seg[i];s.depois=resta;

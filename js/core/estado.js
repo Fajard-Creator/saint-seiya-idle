@@ -2,7 +2,7 @@
    ESTADO
    ========================================================= */
 const SAVE_KEY = 'agora-herois-v07';   /* chave mantida para não perder saves existentes */
-const SAVE_VERSION = 5;
+const SAVE_VERSION = 6;
 /* v0.9: estruturas de estrelas/cópias, cartas, bilhetes, pontos, pity, benefícios diários e Provação.
    Só acrescenta o que falta; nada existente é apagado (fragmentos antigos continuam valendo). */
 function prepararV09(s){
@@ -17,6 +17,16 @@ function prepararV09(s){
 }
 /* migrações: MIGRATIONS[n] leva um save da versão n para n+1 */
 const MIGRATIONS = {
+  5: s => {
+    // Raridade vem do catálogo. Somente normalizar caches das fichas,
+    // nunca o histórico, os contadores, as cópias ou o equipamento.
+    for(const id of ['hercules','perseu']){
+      const ficha=s.owned?.[id];
+      if(ficha?.r==='mitico')ficha.r='lendario';
+      if(ficha?.cat==='lendaria')delete ficha.cat;
+    }
+    return s;
+  },
   1: s => { /* v1 → v2: grafia Primevo [v0.7] e versão registrada */
     (s.storage || []).forEach(it => { if (it.r === 'primervo') it.r = 'primevo'; });
     return s; },
@@ -40,8 +50,8 @@ function validateData(){
     if (!CLASSES[c.cls]) err.push(`${c.id}: classe inválida`);
     if (!ELEM[c.el]) err.push(`${c.id}: elemento inválido`);
     if (!CHAR_RAR.includes(c.r)) err.push(`${c.id}: raridade inválida`);
-    if (c.r === 'mitico' && !isLendaria(c)) err.push(`${c.id}: Mítico só para a categoria Lendária [v0.6]`);
-    if (isLendaria(c) && c.r !== 'mitico') err.push(`${c.id}: categoria Lendária deveria ser Mítico`);
+    if(c.natureza==='semideus' && (c.r!=='lendario'||isLendaria(c)))err.push(c.id+' deve ser Lendário sem coringa');
+    if(['zeus','poseidon','hades'].includes(c.id)&&c.r!=='mitico')err.push(c.id+' deve ser Mítico');
     if (c.cat && !CATEGORIAS[c.cat]) err.push(`${c.id}: categoria desconhecida`);
   });
   if (EQ_RAR.includes('mitico')) err.push('equipamento não pode ser Mítico [v0.6]');
@@ -54,7 +64,7 @@ const today = () => new Date().toISOString().slice(0,10);
 let uid = 1;
 function newItem(slot, rarity, lvl = 0){
   const name = rarity === 'primevo' ? PRIMEVO_NAMES[slot] : pick(EQ_NAMES[slot]);
-  return {id:'i' + Date.now().toString(36) + (uid++), slot, r:rarity, name, lvl, base:Math.round((20 + Math.random() * 10) * RAR[rarity].m)};
+  return hfCriar({id:'i' + Date.now().toString(36) + (uid++), slot, r:rarity, name, lvl, base:Math.round((20 + Math.random() * 10) * RAR[rarity].m)});
 }
 function freshDaily(){ return {date:today(), p:{afk:0,battle:0,challenge:0,levelup:0,enhance:0}, claimed:{}, mclaimed:{}}; }
 function defaultState(){
@@ -83,7 +93,7 @@ function defaultState(){
   give('leandros','peitoral','epico'); give('leandros','elmo','raro');
   give('kallias','arma','raro'); give('phaedra','arma','lendario'); give('theron','amuleto','epico');
   [['arma','comum'],['arma','epico'],['elmo','incomum'],['elmo','lendario'],['peitoral','raro'],['grevas','incomum'],['grevas','raro'],
-   ['anel','comum'],['anel','epico'],['amuleto','raro'],['arma','primevo'],['peitoral','incomum']].forEach(([sl,r])=>s.storage.push(newItem(sl,r)));
+   ['anel','comum'],['anel','epico'],['amuleto','raro'],['arma','raro'],['peitoral','incomum']].forEach(([sl,r])=>s.storage.push(newItem(sl,r)));
   return s;
 }
 let S, PRIMEIRO_ACESSO = false;

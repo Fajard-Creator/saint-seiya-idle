@@ -49,7 +49,7 @@ const bannerPorId = (id, t) => bannersAtivos(t).find(b => b.id === id);
 function poolBanner(b, t){
   if (b.tipo === 'carta') return CARTAS.map(c => c.id);
   const base = poolPermanente(b.elemento, t);
-  return b.sazonal ? [...new Set([...base, ...b.destaque.filter(cid => C(cid).r !== RAR_SUPERIOR() || b.superior)])] : base;
+  return b.destaque ? [...new Set([...base, ...b.destaque.filter(cid => C(cid).r !== RAR_SUPERIOR() || b.superior)])] : base;
 }
 const raridadeDe = (b, id) => b.tipo === 'carta' ? CARTA(id).r : C(id).r;
 function taxasBanner(b, t){
@@ -69,7 +69,7 @@ function bannerPendencia(b, t){
 }
 const ofereceSuperior = (b, t) => { const P = pityCfg(b); return !!P.superior && poolBanner(b, t).some(id => raridadeDe(b, id) === P.raridadeSuperior); };
 /* v0.26: o Mítico em destaque do banner (Hades no Senhor do Submundo...) e o contador da garantia dele, por banner */
-const miticoDestaque = (b, t) => { const P = pityCfg(b); if (!b || !b.sazonal || !P.destaqueMitico || !b.destaque) return null; const pool = poolBanner(b, t); return b.destaque.find(id => C(id).r === P.raridadeSuperior && pool.includes(id)) || null; };
+const miticoDestaque = (b, t) => { const P = pityCfg(b); if (!b || !P.destaqueMitico || !b.destaque) return null; const pool = poolBanner(b, t); return b.destaque.find(id => C(id).r === P.raridadeSuperior && pool.includes(id)) || null; };
 const contDestaque = b => ((S.pityDestaque || {})[b.id] || 0);
 function estadoPity(fam){ S.pity = S.pity || {}; return S.pity[fam] = S.pity[fam] || {lend:0, sup:0}; }
 function estadoDiaBanner(id){ S.bannerDia = S.bannerDia || {}; const d = diaChave(); let e = S.bannerDia[id]; if (!e || e.dia !== d) e = S.bannerDia[id] = {dia:d, gratis:false, multi:false}; return e; }
@@ -83,7 +83,7 @@ const bilheteDe = b => b.tipo === 'carta' ? 'bilheteCarta' : 'bilhetePers';
 const ordemRar = (b, r) => (b.tipo === 'carta' ? ECO.cartas.raridades : CHAR_RAR).indexOf(r);
 function escolherDaRaridade(b, r, t){
   const pool = poolBanner(b, t).filter(id => raridadeDe(b, id) === r);
-  if (b.sazonal){ const dest = pool.filter(id => b.destaque.includes(id)); if (dest.length && Math.random() < ECO.banners.destaqueChance) return pick(dest); }
+  if (b.destaque){ const dest = pool.filter(id => b.destaque.includes(id)); if (dest.length && Math.random() < ECO.banners.destaqueChance) return pick(dest); }
   return pool.length ? pick(pool) : null;
 }
 /* sorteia um resultado aplicando as garantias. forcarMin = raridade mínima (última da múltipla sem Épico+) */
@@ -159,12 +159,18 @@ function itensLojaPersonagens(){
     {id:'bauFragmentos', n:'Baú de fragmentos', preco:L.bauFragmentos}];
   for (const r in L.personagem){ it.push({id:'pers-' + r + '-aleatorio', n:`Personagem ${RAR[r].n} aleatório`, preco:L.personagem[r][0], r});
     it.push({id:'pers-' + r + '-escolha', n:`Personagem ${RAR[r].n} à escolha`, preco:L.personagem[r][1], r, escolha:true}); }
+  const preco=L.escolhaMitica.preco;
+  if(Number.isSafeInteger(preco)&&preco>0)it.push({id:'pers-mitico-escolha',n:'Personagem Mítico à escolha',preco,r:'mitico',escolha:true});
   return it;
+}
+function catalogoItemLoja(it){
+  if(it.r==='mitico')return [...new Set(ECO.lojaPersonagens.escolhaMitica.ids)].filter(id=>ROSTER.some(c=>c.id===id&&c.r==='mitico'));
+  return personagensElegiveisLoja().filter(id=>!it.r||C(id).r===it.r);
 }
 function comprarLojaPersonagem(itemId, cid, txId){
   return transacao(txId, () => {
     const it = itensLojaPersonagens().find(x => x.id === itemId); if (!it) return {ok:false, msg:'Item inválido'};
-    const eleg = personagensElegiveisLoja(); S.pontos = S.pontos || {personagem:0, carta:0};
+    const eleg = catalogoItemLoja(it); S.pontos = S.pontos || {personagem:0, carta:0};
     if (it.escolha && !eleg.includes(cid)) return {ok:false, msg:'Personagem fora do catálogo autorizado'};
     if (it.r && it.escolha && C(cid).r !== it.r) return {ok:false, msg:'Raridade não corresponde'};
     const poolR = it.r ? eleg.filter(x => C(x).r === it.r) : eleg; if (!poolR.length) return {ok:false, msg:'Sem personagens elegíveis'};

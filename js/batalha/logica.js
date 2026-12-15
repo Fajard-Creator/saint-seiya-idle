@@ -37,6 +37,13 @@ function heroStats(cid){
   let spd = m.spd + RAR[c.r].m * 2, crit = m.crit;
   for (const sl in o.eq){
     const it = itemById(o.eq[sl]); if (!it) continue; const p = itemPower(it);
+    for(const l of it.sub||[]){
+      if(l.k==='hp')hp+=l.v;
+      if(l.k==='def')def+=l.v;
+      if(l.k==='atk')atk+=l.v;
+      if(l.k==='spd')spd+=l.v;
+      if(l.k==='crit')crit+=l.v;
+    }
     if (sl === 'arma') atk += p * 1.2;
     if (sl === 'elmo') hp += p * 8;
     if (sl === 'peitoral'){ def += p * .6; hp += p * 5; }

@@ -60,8 +60,34 @@ function a3dGeoPedra(J){
 }
 function a3dMatPedra(J){ return J.matPedra || (J.matPedra = new THREE.MeshLambertMaterial({color:0x5e544e, flatShading:true})); }
 /* no instante do golpe: o que é próprio de cada tipo (orbe, pedra, salto pequeno) */
+// Um traço curto acompanha o contato. Os demais ataques já têm efeitos
+// próprios (orbe, aterrissagem, pedra, olhar e pisada).
+function a3dRastroMob(J,e,g){
+  if(!e.m3?.gesto || J.sutil || g.fx==null)return;
+  const reta=g.tipo==='linha';
+  if((!reta && g.tipo!=='cone') || g.petrifica)return;
+  const T=THREE,p=[],idx=[],lanca=e.tipo==='hoplita';
+  const r=reta?g.comp:g.r, altura=e.voa?1.17:g.cauda ? .48 : e.b.alt*.53;
+  const n=12;
+  for(let i=0;i<=n;i++){
+    const t=i/n, a=(t-.5)*(g.ang||0),w=Math.sin(t*Math.PI)*.068;
+    const y=altura+(g.cauda ? .07 : .25)*(1-t*2);
+    const x=reta?-.16*(1-t):Math.sin(a)*r*.87;
+    const z=reta ? .32+(r-.32)*t:Math.cos(a)*r*.87;
+    p.push(x-w,y-w,z-w,x+w,y+w,z+w);
+    if(i){const k=i*2;idx.push(k-2,k-1,k,k,k-1,k+1);}
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);
+  const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:lanca?0xffe3a2:g.cauda?0xb6da78:0xffc58d,
+    side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+  o.position.set(g.x,e.y,g.z);o.rotation.y=Math.atan2(g.fx,g.fz);
+  J.cena.add(o);J.efeitos.push({o,t:0,dur:.15,rastroMob:true});
+}
+
 function a3dAtaqueIA(J, e){
   const g = e.golpe; if (!g) return;
+  a3dRastroMob(J,e,g);
   if (g.tipo === 'orbe'){ if (g.carga) g.carga.visible = false; a3dDisparar(J, e); }
   if (g.tipo === 'chuva'){ if (g.carga) g.carga.visible = false; a3dChuvaBrasas(J, e, g); }
   if (g.pedraObj){ J.cena.remove(g.pedraObj); g.pedraObj = null;

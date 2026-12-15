@@ -407,7 +407,7 @@
     ok(!comprarLojaPersonagem('pers-raro-escolha', 'hades', 'tx6').ok, 'superior no catálogo');
     S.pontos.carta = 0; ok(!comprarCartaLoja('comum', 'aleatoria', null, 'tx7').ok); eq(S.pontos.carta, 0, 'saldo negativo'); save(); load(); eq(S.pontos.personagem, antes - ECO.lojaPersonagens.personagem.raro[1]); });
   test('Simulação econômica executa com as regras reais (estimativa)', () => { const r = simularEconomia({dias:60, jogadores:3});
-    ok(r.premissas && r.medianaDias); eq(r.premissas.gratisPorDia, 3); ok(r.medianaDias.invocacoes40 <= 41, 'grátis diárias não chegam a 40 em ~40 dias'); });
+    ok(r.premissas && r.medianaDias); eq(r.premissas.gratisPorDia, 4); ok(r.medianaDias.invocacoes40 <= 41, 'grátis diárias não chegam a 40 em ~40 dias'); });
 
   /* ---------- equipamentos ---------- */
   test('Melhor equipamento: nenhuma peça fica em dois heróis', () => {
@@ -437,9 +437,13 @@
   const VENCEU = {win:true, hp:1, deaths:0, conds:[true, true, true], stars:3, actions:10, stats:{dealt:1, taken:0, specials:0}};
   test('Correção: banner sem catálogo para as garantias fica "em breve" e não cobra', () => noDia(1, () => {
     fresh9(); const t0 = S.inv.bilhetePers, p0 = JSON.stringify(S.pity);
-    ok(bannerPendencia(bannerPorId('perm-fogo')), 'Chama Eterna deveria estar pendente');
+    eq(bannerPendencia(bannerPorId('perm-fogo')), null);
+    const fogo=ECO.banners.permanentes.find(x=>x.id==='perm-fogo');
+    const antigo=fogo.elemento;try{fogo.elemento='ausente';
+    ok(bannerPendencia(bannerPorId('perm-fogo')));
     ok(!invocar('perm-fogo', 10).ok); ok(!invocar('perm-fogo', 1).ok);
     eq(S.inv.bilhetePers, t0, 'cobrou'); eq(JSON.stringify(S.pity), p0, 'mexeu no pity');
+    }finally{fogo.elemento=antigo;}
     ['perm-geral', 'cartas-geral'].forEach(id => eq(bannerPendencia(bannerPorId(id)), null, id));
     for (let d = 0; d < 112; d += 14) noDia(d + 1, () => { const s = bannersAtivos().find(b => b.sazonal); eq(bannerPendencia(s), null, s.id); }); }));
   test('Correção: prévia do cenário não altera o capítulo salvo', () => {
@@ -598,19 +602,19 @@
     for (const id of [...P.herois.map(k => 'heroi:' + k), ...P.monstros.map(k => 'monstro:' + k)]) for (const a of (id.startsWith('monstro') ? ['golpe', 'acerto', 'especial', 'morte'] : ['golpe', 'acerto', 'forte', 'ativa', 'especial'])){
       const r = await SOM.renderizar('ataque', id + '|' + a, a === 'especial' ? 2.5 : 1.5); ok(r.pico > .002, id + ' ' + a + ' mudo'); ok(r.pico < 1, id + ' ' + a + ' estourou: ' + r.pico); }
   });
-  test('Zeus e Poseidon: Míticos da categoria Lendária, fora dos banners, com arte pintada', () => {
+  test('Zeus e Poseidon: Míticos da categoria Lendária, em destaque sazonal, com arte pintada', () => {
     ['zeus', 'poseidon'].forEach(cid => { const c = C(cid); eq(c.r, 'mitico'); ok(isLendaria(c)); ok(retratoPintadoSVG(cid), 'sem arte pintada: ' + cid);
-      ok(!poolPermanente().includes(cid), 'no permanente: ' + cid); ok(!ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'em banner: ' + cid); });
+      ok(!poolPermanente().includes(cid), 'no permanente: ' + cid); ok(ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'sem banner: ' + cid); });
     ok(!validateData().length, validateData().join('; ')); });
   test('Heróis v0.19: Perseu, Hércules e Panaceia completos (arte em 5 poses, rosto, armadura, som, biografia) e jogáveis como prévia', () => {
     const P = SOM.perfis().herois, exp = {perseu:['guerreiro', 'metal'], hercules:['tanque', 'fogo'], panaceia:['curandeiro', 'luz']};
-    Object.entries(exp).forEach(([cid, [cls, el]]) => { const c = C(cid); ok(c, 'fora do elenco: ' + cid); eq(c.cls, cls); eq(c.el, el); eq(c.r, 'mitico'); ok(isLendaria(c));
+    Object.entries(exp).forEach(([cid, [cls, el]]) => { const c = C(cid); ok(c, 'fora do elenco: ' + cid); eq(c.cls, cls); eq(c.el, el); eq(c.r,cid==='panaceia'?'mitico':'lendario'); eq(!!isLendaria(c),cid==='panaceia');
       const d = SPRITES_2D[cid]; ok(d && sprite2dDisponivel(cid), 'sem arte: ' + cid);
       ['idle', 'impacto', 'avanco', 'vitoria', 'derrota'].forEach(p => ok(ASSETS_IMG[d.poses[p].k] && sprite2dPose(d, p), cid + ' sem a pose ' + p));
       ok(retratoPintadoSVG(cid, {head:true}), 'sem retrato: ' + cid); ok(d.rosto[0] > 150 && d.rosto[0] < 330 && d.rosto[1] > 40 && d.rosto[1] < 140, 'rosto fora da cabeça: ' + cid);
       const av = sprite2dPose(d, 'avanco'); ok(av.ancora[0] > av.recorte[0] + 200 && av.ancora[0] < av.recorte[2] - 200, 'quadril da corrida na ponta: ' + cid);
       ok(ARMADURA_EXCLUSIVA.personagens[cid], 'sem armadura: ' + cid); ok(P.includes(cid), 'sem som próprio: ' + cid); ok(BIOS[cid] && BIOS_MAIS[cid], 'sem biografia: ' + cid);
-      ok(!poolPermanente().includes(cid) && !ECO.banners.sazonais.some(b => b.destaque.includes(cid)), 'obtenção ainda não aprovada, mas está em banner: ' + cid);
+      eq(poolPermanente().includes(cid),cid!=='panaceia');
       const tinha = S.owned[cid]; delete S.owned[cid]; try { ok(escDisponivel(cid), 'não aparece como prévia na Escadaria: ' + cid); } finally { if (tinha) S.owned[cid] = tinha; } });
     ok(SPRITES_2D.panaceia.poses.habilidade || movDe('panaceia').golpe.ergue > 0, 'Panaceia deveria conjurar'); });
   test('Escadaria: mapa, bloqueio, cena com heróis e ondas, 1ª conquista paga uma vez', async () => {
@@ -1456,6 +1460,56 @@
         if(n>5)ok(a3TipoGuardiao(n-1)!==a3TipoGuardiao(n+4));
       }
     }finally{closeModal();A3=null;fresh();}
+  });
+  test('Trilha · contato, recuo direcional e recuperação dos nove mobs', async()=>{
+    fresh();
+    try{
+      await iniciarAscensao3D(1,['hades']);
+      const J=A3;cancelAnimationFrame(J.raf);J.auto=false;
+      for(const tipo of Object.keys(A3D.mobs)){
+        const e=a3dCriarInimigo(J,tipo,0,J.h.z+3);
+        e.entra=0;e.alvo=J.h;
+        const M=e.m3;
+        ok(M?.gesto && !M.m2,tipo+' troca de corpo');
+        const g=e.golpe=a3dGolpeMob(J,e,0,-1,3);
+        e.estado='prep';e.t=g.pedra ? .19 : g.prep*.55;
+        a3dVisualInimigo(J,e,1/30);
+        ok(M.acao.x>.45,tipo+' sem antecipação');
+        e.stun=-.001; // o último passo do atordoamento pode passar de zero
+        e.estado=g.pedra?'prep':'atq';e.t=g.pedra ? .40 : 0;
+        a3dVisualInimigo(J,e,1/30);
+        eq(M.acao.y,1,tipo+' contato');
+        e.estado='atq';e.t=.4;
+        a3dVisualInimigo(J,e,1/30);
+        eq(M.acao.y,0,tipo+' recuperação');
+        e.estado='andar';e.golpe=null;
+        a3dRegistrarImpacto(e,1,0,false,false,false);
+        a3dVisualInimigo(J,e,1/30);
+        const t=M.tranco.clone();
+        a3dRegistrarImpacto(e,-1,0,false,false,false);
+        a3dVisualInimigo(J,e,1/30);
+        ok(t.x*M.tranco.x+t.y*M.tranco.y<0,tipo+' não inverteu o recuo');
+        for(let i=0;i<16;i++)a3dVisualInimigo(J,e,1/30);
+        eq(M.tranco.z,0,tipo+' ficou inclinado');
+        if(tipo==='hoplita'){
+          a3dFerir(J,e,.01,{});
+          ok(M.impacto.bloqueio && e.stun<=0,'defesa não deve atordoar');
+        }
+        if(tipo==='esqueleto'){
+          J.sutil=false;
+          a3dRastroMob(J,e,g);
+          ok(J.efeitos.some(f=>f.rastroMob),'sem traço de contato');
+          for(let i=0;i<6;i++)a3dEfeitos(J,1/30);
+          ok(!J.efeitos.some(f=>f.rastroMob),'traço residual');
+        }
+        e.hp=0;a3dRegistrarImpacto(e,-1,0,true,false,false);
+        e.vivo=false;e.estado='morto';e.t=.42;
+        a3dVisualInimigo(J,e,1/30);
+        const eixo=new THREE.Vector3(0,1,0).applyQuaternion(M.grp.quaternion);
+        ok(eixo.x<-.8 && Number.isFinite(M.grp.position.y),tipo+' caiu na direção errada');
+      }
+      J.r.render(J.cena,J.cam);
+    }finally{sairAscensao3D(true);fresh();}
   });
   test('Seis heróis · formação, troca e orçamento móvel',async()=>{
     fresh();S.settings.a3Auto=false;a3dEstado().max=12;
@@ -2820,7 +2874,7 @@
   /* ---------- Adendo V3.1 · protagonista (etapa B) ---------- */
   test('Protagonista · save v4 → v5: campo novo com padrão seguro, migração idempotente e nada apagado', () => {
     const m = migrateSave({v:4, nick:'x', gold:77, team:['kallias'], owned:{kallias:{lvl:9, stars:2, eq:{}}}});
-    eq(m.v, SAVE_VERSION); eq(SAVE_VERSION, 5); eq(m.protagonista, null); eq(m.gold, 77); eq(m.owned.kallias.lvl, 9);
+    eq(m.v, SAVE_VERSION); eq(SAVE_VERSION, 6); eq(m.protagonista, null); eq(m.gold, 77); eq(m.owned.kallias.lvl, 9);
     const m2 = migrateSave(JSON.parse(JSON.stringify(m))); eq(JSON.stringify(m2), JSON.stringify(m), 'migrar de novo mudou o save');
     const s = {owned:{protagonista:{lvl:5}}, protagonista:null}; prepararProtagonista(s); ok(!s.owned.protagonista, 'registro órfão ficou');
     const p = {nome:'Ária', cls:'xx', el:'yy', maestrias:{cls:{mago:{n:4, xp:30}}}, armadura:{estagio:'lendario', liberados:['comum']}};

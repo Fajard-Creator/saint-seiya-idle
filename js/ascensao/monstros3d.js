@@ -56,7 +56,7 @@ function m3Simplificar(T, g, div){
 }
 function m3GeometriaLonge(J, nome){
   J.geo3dL = J.geo3dL || {};
-  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, J.movel?23:A3D_LOD.div) : null; }
+  if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, A3D_LOD.div) : null; }
   return J.geo3dL[nome];
 }
 function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img); if (!c){ c = caixaDaVista(img); J.cx3d.set(img, c); } return c; }
@@ -64,7 +64,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
+  const U = {uMob:{value:0}, uBracos:{value:new T.Vector4()}, uTranco:{value:new T.Vector4()}, tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -72,7 +72,7 @@ function materialMonstro(T, tex, caixa, bb){
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
     /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
-    sh.vertexShader = 'uniform vec4 uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uMob; uniform vec4 uBracos,uTranco,uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
@@ -87,13 +87,15 @@ function materialMonstro(T, tex, caixa, bb){
   // Armado, avanço e recuo. A pintura continua ancorada na posição de repouso.
   float tronco = smoothstep(0.18, 0.84, sN.y);
   vec2 centro = (bMin.xz + bMax.xz) * 0.5;
+  if(uMob<.5){
   float ang = tronco * (dot(uAcao,vec3(-0.45,0.56,-0.22)) + sin(uPasso)*uAnda*0.11);
   transformed.xz = centro + mat2(cos(ang),sin(ang),-sin(ang),cos(ang)) * (transformed.xz-centro);
   transformed.z += tronco * hT * dot(uAcao, vec3(-0.095,0.18,-0.13));
   transformed.y -= tronco * hT * (0.06*uAcao.x + 0.04*uAcao.y);
+  }
   float fora = max(0.0, abs(sN.x - 0.5) - 0.16), asa = smoothstep(0.3, 0.55, sN.y);
   // Gigantes apoiam o peso e baixam os ombros no impacto.
-  float peso = uForma.y * tronco * hT;
+  float peso = uForma.y * tronco * hT * (1.-uMob);
   transformed.y += peso*(0.12*uAcao.x-0.16*uAcao.y-0.025*abs(sin(uPasso))*uAnda);
   transformed.x += peso*(0.08*uAcao.x-0.075*uAcao.y);
   // Na harpia a ponta das penas segue a raiz com atraso e fecha no mergulho.
@@ -107,8 +109,47 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.x+=sin(uT*3.75-sN.y*9.0)*cauda*hT*(.028+.039*uAnda);
   transformed.z+=cos(uT*3.75-sN.y*9.0)*cauda*hT*.02;
   float ombros=smoothstep(.36,.62,sN.y)*smoothstep(.12,.31,abs(sN.x-.5));
-  transformed.y+=ombros*hT*(uForma.w+.48*uForma.y)*(.173*uAcao.x-.139*uAcao.y);
+  transformed.y+=ombros*hT*((1.-uMob)*(uForma.w+.48*uForma.y))*(.173*uAcao.x-.139*uAcao.y);
   transformed.z+=ombros*hT*uForma.w*(.076*uAcao.x+.085*uAcao.y);
+  if(uMob>.5){
+    // Peso de cada região em coordenadas normalizadas da malha de repouso.
+    float alto=smoothstep(.16,.65,sN.y);
+    float cabeca=smoothstep(.72,.97,sN.y);
+    float lateral=smoothstep(.085,.26,abs(sN.x-.5));
+    float mao=lateral*smoothstep(.26,.49,sN.y)*(1.-smoothstep(.79,.97,sN.y));
+    float guarda=smoothstep(.52,.69,sN.x);
+    float armado=1.-smoothstep(.34,.51,sN.x);
+    float eleva=uBracos.x, estende=uBracos.y;
+    if(uBracos.w==1. || uBracos.w==2.){
+      // O braço da frente cobre o peito. O outro cruza em corte ou estoca.
+      float ataque=mao*armado;
+      transformed.y+=hT*ataque*(.39*eleva+.32*estende);
+      transformed.z+=hT*(ataque*(estende-.31*eleva)+mao*guarda*(.07*uAcao.x+.18*uTranco.w));
+      transformed.x+=hT*ataque*estende*(uBracos.w==2.?.64:.24);
+    }else if(uBracos.w==3.){
+      transformed.y+=hT*mao*eleva*.45;
+      transformed.z+=hT*mao*estende*(.45+guarda);
+    }else{
+      // Palmas em arco ao redor da linha dos ombros.
+      float arco=mao*(eleva-.21*estende);
+      vec2 pivo=vec2(bMin.y+.72*hT,centro.y);
+      transformed.yz=pivo+mat2(cos(arco),-sin(arco),sin(arco),cos(arco))*(transformed.yz-pivo);
+      transformed.z+=hT*mao*estende*.61;
+    }
+    // Braços em oposição às pernas, passada curta no retorno à guarda.
+    transformed.z-=hT*mao*f*uAnda*.057*(1.-uVoo)*(1.-uForma.x);
+    // Pisada, flexão dos joelhos e cauda em varredura.
+    transformed.y+=hT*uForma.w*pe*lado*.16*uAcao.x;
+    transformed.x+=hT*cauda*uBracos.z*.39;
+    float golpe=uAcao.y-.61*uAcao.x;
+    transformed.y-=hT*tronco*(.05*uAcao.x+.044*uAcao.y);
+    transformed.z+=hT*alto*golpe*.085;
+    float torcao=smoothstep(.08,.56,sN.y)*(uBracos.z+.082*sin(uPasso)*uAnda);
+    transformed.xz=centro+mat2(cos(torcao),-sin(torcao),sin(torcao),cos(torcao))*(transformed.xz-centro);
+    // A raiz fica no piso. A cabeça recua mais que a caixa torácica.
+    transformed.xz+=hT*(.126*alto+.058*cabeca)*uTranco.xy;
+    transformed.y-=hT*(.041*tronco+.02*mao)*uTranco.z;
+  }
   float pano = smoothstep(0.04, 0.14, sN.y) * (1.0 - smoothstep(0.22, 0.55, sN.y)) * uPano * (1.0 + 1.2 * uAnda);
   transformed.x += sin(uT * 3.1 + sN.y * 9.0 + sN.x * 4.0) * 0.018 * hT * pano;
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
@@ -131,6 +172,82 @@ function materialMonstro(T, tex, caixa, bb){
   };
   return m;
 }
+// O último trecho do aviso já é o movimento de ataque. O quadro zero
+// de "atq" coincide com o dano, lançamento ou aterrissagem da lógica.
+const A3D_GESTOS = {
+  corte:    {disparo:.145, volta:.29, giro:.39, passo:.092, ergue:.34, alcance:.18},
+  lanca:    {disparo:.12,  volta:.32, giro:.12, passo:.095, ergue:.12, alcance:.24},
+  bote:     {disparo:.13,  volta:.23, giro:.04, passo:.18,  ergue:0,   alcance:0},
+  pisao:    {disparo:.205, volta:.39, giro:.16, passo:.035, ergue:.36, alcance:.08},
+  pulo:     {disparo:.19,  volta:.34, giro:.26, passo:0,    ergue:.51, alcance:.14},
+  mergulho: {disparo:.17,  volta:.25, giro:.13, passo:.13,  ergue:0,   alcance:0},
+  olhar:    {disparo:.14,  volta:.32, giro:.06, passo:0,    ergue:.14, alcance:.04},
+  cauda:    {disparo:.16,  volta:.35, giro:.43, passo:.04,  ergue:.06, alcance:.09},
+  orbe:     {disparo:.145, volta:.36, giro:.23, passo:.02,  ergue:.21, alcance:.13},
+  pedra:    {disparo:.24,  volta:.4,  giro:.21, passo:.04,  ergue:.48, alcance:.13}
+};
+function a3dRegistrarImpacto(e, dx, dz, forte, crit, bloqueio){
+  const M=e.m3;
+  if(!M?.gesto)return;
+  const imp=M.impacto, d=Math.hypot(dx,dz);
+  const peso=e.b.pesado ? .52 : 1;
+  const forca=bloqueio ? .22 : peso*(forte?1.25:crit?1:.76);
+  // Em uma rajada dos aliados, um toque não apaga um impacto forte.
+  if(e.hp>0 && imp.t<.062 && imp.forca>forca)return;
+  imp.t=0; imp.forca=forca; imp.bloqueio=bloqueio;
+  imp.dur=bloqueio ? .145 : forte ? .34 : crit ? .265 : .21;
+  imp.x=d>.001?dx/d:-Math.sin(M.giro||0);
+  imp.z=d>.001?dz/d:-Math.cos(M.giro||0);
+}
+function a3dGestoPasso(e,M,dt,g,prepara,tempo){
+  const p=g?.cauda?A3D_GESTOS.cauda:M.gesto;
+  const suave=THREE.MathUtils.smoothstep;
+  const ativo=e.estado==='atq' && !(e.stun>0);
+  const fim=ativo?suave(e.t,.048,p.volta):0;
+  const soltou=!!g?.pedra;
+  let golpe=soltou ? suave(e.t,.22,.40)*(1-suave(e.t,.49,.83))*(ativo?0:1)
+    : ativo ? 1-fim : prepara ? suave(e.t,g.prep-p.disparo,g.prep) : 0;
+  let arma=soltou ? (ativo?0:suave(e.t,0,.23)*(1-suave(e.t,.22,.40)))
+    : suave(prepara,0,.62)*(1-golpe);
+  // Quando a IA cancela um golpe, solta os braços ao longo do recuo.
+  // A animação interrompida não volta a ganhar força quando termina o stun.
+  if(!e.vivo || e.stun>0 || (!g && e.estado==='andar')){
+    const solta=Math.exp(-dt*28);
+    arma=M.acao.x*solta; golpe=M.acao.y*solta;
+  }
+  const imp=M.impacto;
+  const fase=Math.min(1,imp.t/imp.dur);
+  const choque=imp.forca*(.60+.4*suave(fase,0,.16))*(1-suave(fase,.24,1));
+  // Os modelos foram esculpidos em três quartos. Compensa a direção
+  // da cabeça sem girar o vetor do ataque ou sua área de dano.
+  const rumo=M.giro-M.perfil;
+  const c=Math.cos(rumo),s=Math.sin(rumo);
+  const lado=imp.x*c-imp.z*s, frente=imp.x*s+imp.z*c;
+  M.tranco.set(lado*choque,frente*choque,choque,imp.bloqueio?choque:0);
+  imp.t+=dt;
+  // O tronco absorve o choque. O deslocamento físico continua a cargo da IA.
+  const gesto=golpe-.73*arma;
+  const avanco=p.passo*e.b.alt*gesto;
+  M.grp.position.x+=Math.sin(M.giro)*avanco;
+  M.grp.position.z+=Math.cos(M.giro)*avanco;
+  const queda=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
+  const pouso=e.voa && g?.sobe ? -.48*golpe : 0;
+  M.grp.rotation.set(-.54*queda+.065*gesto+pouso,rumo,0);
+  if(!e.vivo){
+    // A rotação de queda se dá em torno dos pés, no plano do último impacto.
+    const t=suave(e.t,.038,.39), rebote=Math.sin(Math.PI*suave(e.t,.39,.55));
+    const angulo=1.43*t-.087*rebote;
+    M.eixo.set(imp.z,0,-imp.x);
+    if(M.eixo.lengthSq()<.01)M.eixo.set(-c,0,s);
+    M.grp.quaternion.premultiply(M.tombo.setFromAxisAngle(M.eixo,angulo));
+    M.grp.position.y+=e.b.alt*(.14*t+.031*rebote);
+    if(e.voa)M.grp.position.y-=(1.2+.15*Math.sin(tempo*3+e.x))*t;
+  }
+  M.acao.set(arma,golpe,choque);
+  M.bracos.set(p.ergue*arma,p.alcance*golpe,p.giro*gesto,
+    e.tipo==='hoplita'?1:e.tipo==='esqueleto'?2:e.tipo==='sacerdote'?3:0);
+}
+
 /* corpo 3D de um inimigo (parado + ataque); devolve null sem modelo — aí o cartão continua */
 function a3dCorpo3D(J, e){
   if(e.tipo==='hidra') return a3CriarHidra(J,e);
@@ -144,7 +261,9 @@ function a3dCorpo3D(J, e){
   const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, tex, m3Caixa(J, img), bb), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); grp.add(m); return m; };
   const m1 = corpo(g1, e.t1, im1, rig);
-  const g2 = rig ? null : m3Geometria(J, nome + '-ataque'), im2 = J.imgs[e.b.img + '-ataque'];
+  const gesto=!e.sub && !e.chefe && A3D_GESTOS[e.b.ia];
+  // Corpo único também na versão simplificada. Evita trocar a silhueta ao atacar.
+  const g2 = rig || gesto ? null : m3Geometria(J, nome + '-ataque'), im2 = J.imgs[e.b.img + '-ataque'];
   const m2 = g2 && im2 && e.t2 ? corpo(g2, e.t2, im2) : null; if (m2) m2.visible = false;
   /* v0.24: as formas de longe dividem o material (e a sombra) com as de perto */
   const lod = (m, n) => { const gL = m && m3GeometriaLonge(J, n); if (!gL) return null;
@@ -152,7 +271,11 @@ function a3dCorpo3D(J, e){
   const l1 = rig ? null : lod(m1, nome), l2 = m2 ? lod(m2, nome + '-ataque') : null;   /* com esqueleto, sem forma de longe (ela ficaria parada) */
   J.cena.add(grp);
   e.sp.visible = false;
-  return {grp, acao:new THREE.Vector3(), m1, m2, l1, l2, rig, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, giro:null, pano:A3D_M3.pano[nome] || 0};
+  const perfil=gesto ? ({lobo:.77,harpia:.52,hoplita:.48,esqueleto:.46,ciclope:.45,
+    satiro:.27,automato:.36,sacerdote:.34,gorgona:.41}[e.tipo]||0) : 0;
+  return {grp, gesto, perfil, bracos:new THREE.Vector4(),tranco:new THREE.Vector4(),
+    eixo:new THREE.Vector3(),tombo:new THREE.Quaternion(),
+    impacto:{x:0,z:0,t:1,dur:1,forca:0,bloqueio:false}, acao:new THREE.Vector3(), m1, m2, l1, l2, rig, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, giro:null, pano:A3D_M3.pano[nome] || 0};
 }
 /* aplica no corpo 3D o que a3dVisualInimigo calculou para o cartão (posição, inclinação, escala, opacidade e cor) */
 function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
@@ -163,7 +286,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const golpe = (e.estado === 'prep' || e.estado === 'atq') && e.golpe;
   const rumo = golpe && golpe.fx != null ? Math.atan2(golpe.fx,golpe.fz) : Math.atan2(alvo.x-e.x,alvo.z-e.z);
   if (M.giro == null) M.giro = rumo;
-  if (e.estado !== 'morto' && !e.stun){
+  if (e.estado !== 'morto' && !(e.stun>0)){
     const d = rumo - M.giro;
     M.giro += Math.atan2(Math.sin(d),Math.cos(d)) * (1-Math.exp(-dt*(e.chefe ? 5 : 10)));
   }
@@ -174,17 +297,22 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const t=e.estado==='atq'?Math.min(1,e.t/tempo):1;
   const bote=Math.sin(Math.PI*(t**.55));
   const carga=golpe?.revide?prepara:prepara*prepara;
-  const avanco=(e.voa?.38:e.tipo==='lobo'?.29:pesado?.105:.16)*e.b.alt;
-  const desloca=avanco*(bote-.36*carga-.46*(e.reage||0));
-  M.grp.position.x+=Math.sin(M.giro)*desloca;
-  M.grp.position.z+=Math.cos(M.giro)*desloca;
   const recuo = Math.min(1,e.reage || 0);
-  const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
-  const giro=golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
-  const aereo=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
-  M.grp.rotation.set(-.54*aereo+.13*bote-.12*carga-(pesado?.1:.21)*recuo,
-    M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
-  if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}
+  if(M.gesto){
+    a3dGestoPasso(e,M,dt,golpe,prepara,J.tempo);
+    sx=sy=1;
+  }else{
+    const avanco=(e.voa?.38:e.tipo==='lobo'?.29:pesado?.105:.16)*e.b.alt;
+    const desloca=avanco*(bote-.36*carga-.46*(e.reage||0));
+    M.grp.position.x+=Math.sin(M.giro)*desloca;
+    M.grp.position.z+=Math.cos(M.giro)*desloca;
+    const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
+    const giro=golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
+    const aereo=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
+    M.grp.rotation.set(-.54*aereo+.13*bote-.12*carga-(pesado?.1:.21)*recuo,
+      M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
+    if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}
+  }
   M.grp.scale.set(k*sx, k*sy, k*sx);
   if(M.cabecas){
     const m=M.m1.material;m.color.setRGB(r,g,b);m.opacity=op;
@@ -197,12 +325,15 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   M.m1.visible = !atk && !L; if (M.l1) M.l1.visible = !atk && L;
   if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
   /* passo nas pernas: só andando no chão (a harpia voa) */
-  const anda = !e.voa && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
+  const anda = !e.voa && !(e.stun>0) && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
   M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
   if (M.rig) M.rig.pose(J, e, M, dt);   /* v0.26/v0.41: o corpo todo pelo esqueleto (o passo do shader fica desligado) */
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
-    if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
+    u.uMob.value=M.gesto && !M.rig ? 1 : 0;
+    if(u.uMob.value){
+      u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);
+    }else if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
     u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0,e.tipo==="gorgona"?1:0,e.tipo==="automato"?1:0);
     u.uVoo.value = e.voa && e.estado !== 'morto' && !M.rig ? 1 : 0;   /* v0.48: com esqueleto as asas batem pelos ossos */ u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;

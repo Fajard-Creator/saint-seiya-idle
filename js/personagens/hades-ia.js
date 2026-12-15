@@ -81,8 +81,9 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
       float sol=dot(normal,vec3(-.46,.74,.49));
       float perfil=abs(dot(normal,normalize(vViewPosition)));
       float luz=.52+.53*smoothstep(-.12,-.045,sol)+.24*smoothstep(.48,.54,sol);
-      vec3 pintura=diffuseColor.rgb*luz+totalEmissiveRadiance;
-      vec3 lit=mix(gl_FragColor.rgb,pintura,.65*zona);
+      vec3 pintura=diffuseColor.rgb*luz+min(totalEmissiveRadiance,vec3(.23));
+      vec3 lit=mix(gl_FragColor.rgb,pintura,.72*zona);
+      lit/=1.+.45*max(0.,max(lit.r,max(lit.g,lit.b))-.74);
       float metal=smoothstep(.19,.48,valor)*zona;
       float reflexo=smoothstep(.72,.78,sol)*(1.-smoothstep(.8,.87,sol));
       lit+=vec3(.68,.82,1.)*(.32*reflexo*metal+.19*(1.-smoothstep(.15,.34,perfil))*zona);
@@ -124,10 +125,14 @@ function a3Armadura(T,mesh,k){
   const [base,metal,friso,joia]={
     poseidon:[0x091825,0x126277,0xb4ced2,0x20dad3],
     zeus:[0x231a30,0xa56c29,0xffda88,0xdcefff],
+    perseu:[0x211623,0x794333,0xf7bf76,0xc33938],
+    panaceia:[0x1a3440,0x518579,0xead99e,0x62edbd],
+    hercules:[0x251509,0x864824,0xd3944f,0xffb636],
     hades:[0x0c0715,0x37213e,0xa99aaf,0xb41d47]
   }[k];
   const pos=[],cores=[],ids=[],pesos=[],idx=[],v=new T.Vector3(),c=new T.Color();
-  const N=12;
+  const N=20;
+  const perfil={hades:[1,3],zeus:[1,3],poseidon:[1,3],panaceia:[.63,0],perseu:[.87,2],hercules:[1.12,0]}[k];
   function placa(osso,aneis){
     const b=ossos.indexOf(osso),ini=pos.length/3;
     aneis.forEach(([x,y,z,rx,rz,cor,pico=0],j)=>{
@@ -135,7 +140,7 @@ function a3Armadura(T,mesh,k){
         const a=2*Math.PI*i/N,f=Math.cos(a),l=Math.sin(a);
         const ombro=osso.name.startsWith('braco'),h=k==='hades';
         const centro=h?0:ombro?-.095:osso.name.startsWith('coxa')?-.09+y*(-.08):-.059;
-        const r=ombro?.87:.77;
+        const r=ombro ? .87*perfil[0] : .77*perfil[0];
         v.set(x+r*rx*l,y+pico*Math.max(0,f)**5+(ombro&&j>0?.042*Math.pow(Math.abs(l),5):0),z+centro+r*rz*f).applyMatrix4(osso.matrixWorld);
         pos.push(v.x,v.y,v.z);ids.push(b,0,0,0);pesos.push(1,0,0,0);
         c.setHex(cor).convertSRGBToLinear().multiplyScalar(.76+.24*f);
@@ -166,7 +171,7 @@ function a3Armadura(T,mesh,k){
     }
     // Nervuras da concha, penas do céu e lâminas das asas acompanham o ombro.
     const mar=k==='poseidon',ceu=k==='zeus';
-    for(let j=0;j<3;j++){
+    for(let j=0;j<perfil[1];j++){
       const z=(j-1)*.065;
       const ponta=mar?.19+.034*j:ceu?.26-.027*j:.23+.02*j;
       const topo=mar?.146-.035*j:ceu?.078-.044*j:.205-.043*j;
@@ -185,7 +190,11 @@ function a3Armadura(T,mesh,k){
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
   g.setAttribute('skinWeight',new T.Float32BufferAttribute(pesos,4));
   g.setIndex(idx);g.computeVertexNormals();
-  const m=new T.MeshPhongMaterial({skinning:true,vertexColors:true,side:T.DoubleSide,specular:0x191925,shininess:38});
+  const uv=[];
+  for(let i=0;i<pos.length;i+=3)uv.push(pos[i]*1.8+pos[i+2]*1.2,pos[i+1]*1.6);
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const m=new T.MeshStandardMaterial({skinning:true,vertexColors:true,side:T.DoubleSide,roughness:.34,metalness:.47,
+    normalMap:auroraRelevo(T),normalScale:new T.Vector2(.42,.42)});
   // Sombras frias e brilho em lâmina nas ombreiras e grevas.
   m.onBeforeCompile=sh=>{
     sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`

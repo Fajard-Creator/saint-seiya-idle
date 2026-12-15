@@ -105,7 +105,7 @@ function darRecompensas(rw, origem, o = {}){
     for (let i = 0; i < arred(rw.cartas); i++){ const r = pickRarity(rars, pesos); const k = ganharCarta(pick(CARTAS.filter(c => c.r === r)).id); if (k) out.push(`<span style="color:${RAR[r].hex}">🃏 ${CARTA(k.id).n}</span>`); }
   }
   if (rw.equip){
-    const P = o.pesosEquip || [30, 34, 24, 10, 2, 0];
+    const P = o.pesosEquip || hfPesos();
     for (let i = 0; i < arred(rw.equip); i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, P)); S.storage.push(it);
       if (['epico', 'lendario', 'primevo'].includes(it.r)) S.side.epicGot = 1;
       out.push(`<span style="color:${RAR[it.r].hex}">${itemSVG(it.slot, it.r)} ${it.name}</span>`); }
@@ -706,7 +706,8 @@ function usarPergaminho(cid){
 function usarPedraAfiar(itemId){
   const it = itemById(itemId); if (!it) return erro('Peça inválida');
   if (!(S.inv.afiar > 0)) return erro('Sem pedras de afiar');
-  S.inv.afiar--; it.lvl++; addDaily('enhance'); save(); return {ok:true};
+  if(!hfMelhorar(it))return erro('Esta peça atingiu o limite de refino');
+  S.inv.afiar--; addDaily('enhance'); save(); return {ok:true};
 }
 function usarSeloArcano(uid){
   const k = cartaPorUid(uid); if (!k) return erro('Carta inválida');

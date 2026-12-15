@@ -38,13 +38,14 @@ const TEMA_BANNER = {
   'perm-geral':{fundo:'templo', cor:'#e6b84f', lema:'No santuário eterno do Oráculo, todo o panteão permanente responde ao chamado.'},
   'perm-fogo':{fundo:'chama', cor:'#ff6a3a', lema:'Só os heróis do fogo respondem a esta chama.'},
   'cartas-geral':{fundo:'arcanos', cor:'#a88bff', lema:'As cartas do destino giram no observatório do Oráculo.'},
-  'saz-submundo':{fundo:'submundo', cor:'#66d6c2', lema:'O Senhor do Submundo deixa o trono por tempo limitado.'},
-  'saz-mares':{fundo:'mares', cor:'#3fb6c8', lema:'As marés trazem heroínas do fundo do mar.'},
+  'saz-submundo':{fundo:'submundo', cor:'#66d6c2', lema:'O chamado de Hades está sempre disponível.'},
+  'saz-olimpico':{fundo:'olimpo',cor:'#b4dfff',lema:'O trovão de Zeus ecoa sobre a Acrópole.'},
+  'saz-mares':{fundo:'mares', cor:'#3fb6c8', lema:'Poseidon e Thalassa emergem das profundezas.'},
   'saz-aurora':{fundo:'aurora', cor:'#ffd27a', lema:'A luz da aurora chama os campeões do sol.'},
   'saz-noite':{fundo:'noite', cor:'#8f7bff', lema:'Na noite sem fim, a rainha da obsidiana desperta.'},
 };
 const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#a88bff', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
-const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 'object' && ASSETS_IMG['oraculo/' + temaBanner(b).fundo];
+const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 'object' && ASSETS_IMG[temaBanner(b).fundo==='olimpo'?'lobby/acropole':'oraculo/' + temaBanner(b).fundo];
   return u ? `background-image:linear-gradient(180deg,#0000 30%,${esc} 100%),url(${u})` : ''; };
 /* v0.25: FUNDO VIVO — vídeo em laço feito no computador com o Wan 2.2 (grátis) a partir da própria pintura do fundo:
    fogo, névoa, luz e partículas se mexem; a câmera fica parada. Mudo, só no banner aberto, um pouco mais lento que o
@@ -58,7 +59,7 @@ function fundoVivo(f){
 }
 const ORD_RAR_TODAS = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico', 'primevo'];
 const porRaridade = (ids, r) => [...ids].sort((a, b) => ORD_RAR_TODAS.indexOf(r(b)) - ORD_RAR_TODAS.indexOf(r(a)));
-function heroisVitrine(b){ return b.sazonal ? b.destaque.slice(0, 2) : porRaridade(poolBanner(b), id => C(id).r).slice(0, 3); }
+function heroisVitrine(b){ return b.destaque ? b.destaque.slice(0, 2) : porRaridade(poolBanner(b), id => C(id).r).slice(0, 3); }
 function vitrineBanner(b){
   if (b.tipo === 'carta'){
     const cs = porRaridade(CARTAS.map(c => c.id), id => CARTA(id).r).slice(0, 5), ordem = [cs[3], cs[1], cs[0], cs[2], cs[4]].filter(Boolean);
@@ -68,7 +69,7 @@ function vitrineBanner(b){
   /* v0.20: os heróis da vitrine são o sprite pintado animado (orvHeroi); sem WebGL, o retrato de antes */
   const H = (id, cls) => typeof orvHeroi === 'function' ? orvHeroi(id, cls) : `<div class="or-h ${cls}">${heroSVG(C(id))}</div>`;
   const aura = `<div class="or-aura" style="--ec:${ELEM[C(ids[0]).el].c}"></div>`;
-  if (b.sazonal) return `<div class="or-herois saz">${aura}${H(ids[0], 'princ')}${ids[1] ? H(ids[1], 'seg') : ''}</div>`;
+  if (b.destaque) return `<div class="or-herois saz">${aura}${H(ids[0], 'princ')}${ids[1] ? H(ids[1], 'seg') : ''}</div>`;
   return `<div class="or-herois">${aura}${[ids[1], ids[0], ids[2]].filter(Boolean).map(id => H(id, id === ids[0] ? 'princ' : 'lado')).join('')}</div>`;
 }
 function palcoBanner(b){
@@ -76,11 +77,11 @@ function palcoBanner(b){
   const kicker = carta ? 'Permanente · Cartas' : b.sazonal ? 'Sazonal · Personagens' : 'Permanente · Personagens' + (b.elemento ? ' de ' + ELEM[b.elemento].n : '');
   const bio = d && typeof bioDe === 'function' && bioDe(d), est = b.sazonal && (b.estreias || []).includes(d);
   /* v0.22: o destaque do sazonal tem chance própria (ECO.banners.destaqueChance): a faixa diz isso */
-  const up = b.sazonal && ECO.banners.destaqueChance ? '<span class="or-up">Chance aumentada</span>' : '';
-  const placa = b.sazonal && d ? `<div class="or-placa">${up}<small>Em destaque${est ? ' · Estreia' : ''}</small><b class="serif">${C(d).n}</b>${bio ? `<i>${bio.t}</i>` : ''}<span>${rbadge(C(d).r)}${ids[1] ? ` <em>com ${C(ids[1]).n}</em>` : ''}</span></div>`
+  const up = b.destaque && ECO.banners.destaqueChance ? '<span class="or-up">Chance aumentada</span>' : '';
+  const placa = b.destaque && d ? `<div class="or-placa">${up}<small>Em destaque${est ? ' · Estreia' : ''}</small><b class="serif">${C(d).n}</b>${bio ? `<i>${bio.t}</i>` : ''}<span>${rbadge(C(d).r)}${ids[1] ? ` <em>com ${C(ids[1]).n}</em>` : ''}</span></div>`
     : `<div class="or-placa"><b class="serif">${b.n}</b><i>${t.lema}</i></div>`;
   const ar = typeof OFX_AR === 'object' && OFX_AR[t.fundo] || '';   /* v0.24: o "ar" do banner (partículas próprias) */
-  return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.sazonal ? 'saz' : ''}" id="altar" style="--tc:${t.cor}" data-ar="${ar}">
+  return `<div class="or-palco ${carta ? 'carta' : 'pers'} ${b.destaque ? 'saz' : ''}" id="altar" style="--tc:${t.cor}" data-ar="${ar}">
     <div class="or-fundo" style="${fundoBanner(b)}">${fundoVivo(t.fundo)}</div><div class="or-raios"><i></i><i></i><i></i></div><div class="or-luz"></div><div class="or-entrada"></div>
     ${!carta && typeof ofxRunasSVG === 'function' ? `<div class="or-chao">${ofxRunasSVG()}</div>` : ''}${vitrineBanner(b)}
     <div class="or-nevoa"></div><canvas class="or-fx" aria-hidden="true"></canvas>
@@ -95,7 +96,7 @@ function htmlInvocar(){
   const b = bs.find(x => x.id === bannerSel), P = pityCfg(b), st = estadoPity(b.familia), rs = taxasBanner(b), tot = rs.reduce((a, x) => a + x.w, 0);
   const sup = ofereceSuperior(b), c1 = custoInvocacao(b, 1), c10 = custoInvocacao(b, 10), tk = S.inv[bilheteDe(b)] || 0, tkIco = b.tipo === 'carta' ? '🃏' : '🎟';
   const pend = bannerPendencia(b), trava = pend || summoning ? 'disabled' : '';
-  const lista = bs.map(x => { const px = bannerPendencia(x); return `<button class="or-ban ${x.tipo === 'carta' ? 'carta' : 'pers'} ${x.id === bannerSel ? 'on' : ''} ${x.sazonal ? 'saz' : ''} ${px ? 'breve' : ''}" style="--tc:${temaBanner(x).cor};${fundoBanner(x, '#05070ff2')}" onclick="escolherBanner('${x.id}')">
+  const lista = bs.map(x => { const px = bannerPendencia(x); return `<button class="or-ban ${x.tipo === 'carta' ? 'carta' : 'pers'} ${x.id === bannerSel ? 'on' : ''} ${x.destaque ? 'saz' : ''} ${px ? 'breve' : ''}" style="--tc:${temaBanner(x).cor};${fundoBanner(x, '#05070ff2')}" onclick="escolherBanner('${x.id}')">
     <span class="or-mini">${miniBanner(x)}</span><span class="or-bt"><b>${x.n}</b>
     <small>${x.tipo === 'carta' ? 'Cartas · permanente' : x.sazonal ? 'Sazonal · termina em ' + tempoRestante(x.fim) : 'Permanente' + (x.elemento ? ' · ' + ELEM[x.elemento].n : '')}</small>
     ${px ? '<span class="or-free or-breve">Em breve</span>' : !estadoDiaBanner(x.id).gratis ? '<span class="or-free">Grátis hoje</span>' : ''}</span></button>`; }).join('');
@@ -115,6 +116,7 @@ function htmlInvocar(){
     <div class="results" id="gres"></div>
     <details class="or-info"><summary>Detalhes, taxas e garantias</summary>
       ${b.sazonal ? `<div class="note">Rotação a cada ${ECO.banners.duracaoSazonal} dias. Termina em <b>${tempoRestante(b.fim)}</b>. Estreias entram no permanente após dois banners sazonais (exceto a categoria superior).</div>` : ''}
+      ${b.id==='saz-submundo'?'<p>Hades está disponível por tempo indeterminado. A garantia de Hades é exclusiva deste banner. As garantias de raridade acompanham a família sazonal.</p>':''}
       ${pool}
       <div class="or-taxas"><b>Taxas (provisórias):</b> ${rs.filter(x => x.w).map(x => `<span style="color:${RAR[x.r].hex}">${RAR[x.r].n} ${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</span>`).join(' · ')}</div>
       <div class="or-gar"><div>Múltipla ×10: ao menos 1 ${b.tipo === 'carta' ? 'carta' : 'personagem completo'} <b>${RAR[P.multiplaMinimo].n}</b> ou superior</div>
@@ -199,7 +201,7 @@ function confirmarLoja(tipo, a, b, c){
   else { const it = itensLojaPersonagens().find(x => x.id === a); preco = it.preco; saldo = S.pontos.personagem; sim = '✦';
     nome = b ? `${it.n}: <b>${C(b).n}</b>` : `<b>${it.n}</b>`; exec = `comprarPersUI('${a}'${b ? `,'${b}'` : ''})`; }
   const ok = saldo >= preco;
-  modal(`<h3>Confirmar compra</h3><p>Trocar <b>${sim} ${fmt(preco)}</b> por ${nome}?</p>
+  modal(`<h3>Confirmar compra</h3>${tipo==='pers' && b && C(b)?`<div class="loja-res"><div class="or-port sm">${heroSVG(C(b),{head:true})}</div>${rbadge(C(b).r)}<small>${S.owned[b]?'Cópia +1 para estrelas':'Novo herói'}</small></div>`:''}<p>Trocar <b>${sim} ${fmt(preco)}</b> por ${nome}?</p>
     <p class="note">Saldo de ${tipo === 'carta' ? 'pontos de cartas' : 'pontos de personagens'}: ${sim} ${fmt(saldo)} → <b>${sim} ${fmt(Math.max(0, saldo - preco))}</b>.${ok ? '' : ` Faltam ${sim} ${fmt(preco - saldo)}.`} Pontos de cartas e de personagens são moedas separadas.</p>
     <div class="row" style="justify-content:center"><button class="btn gold" ${ok ? '' : 'disabled'} onclick="${exec}">Confirmar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
 }
@@ -213,8 +215,8 @@ function htmlLoja(){
       return `<div class="loja-it" style="--rc:${RAR[r].hex}">${molduraLoja(r, m === 'escolha' ? '★' : '?')}<b>Carta ${RAR[r].n} ${m === 'escolha' ? 'à escolha' : 'aleatória'}</b><small>${CARTAS.filter(c => c.r === r).length} cartas elegíveis${m === 'escolha' ? ' · você escolhe' : ' · sorteada'}</small>
         <button class="btn ${S.pontos.carta >= p ? 'gold' : ''}" ${S.pontos.carta < p ? 'disabled' : ''} onclick="${m === 'escolha' ? `escolherCartaLoja('${r}')` : `confirmarLoja('carta','${r}','aleatoria')`}">✧ ${fmt(p)}</button>${faltaPontos(S.pontos.carta, p)}</div>`; }).join('')).join('')}</div>`;
   const eleg = personagensElegiveisLoja();
-  return sub + `<p class="note">Pontos de personagens vêm de cada invocação de personagens. Catálogo: personagens do permanente e estreias já transferidas (a categoria superior não entra; elegibilidade pendente).</p>
-    <div class="loja-grade">${itensLojaPersonagens().map(it => `<div class="loja-it" style="--rc:${it.r ? RAR[it.r].hex : 'var(--gold)'}"><b>${it.n}</b><small>${it.r ? eleg.filter(c => C(c).r === it.r).length + ' elegíveis' : eleg.length + ' personagens no catálogo'}</small>
+  return sub + `<p class="note">Pontos de personagens vêm de cada invocação de personagens. A escolha Mítica tem catálogo próprio. Se já possui o herói, recebe uma cópia para evoluir estrelas.</p>
+    <div class="loja-grade">${itensLojaPersonagens().map(it => `<div class="loja-it" style="--rc:${it.r ? RAR[it.r].hex : 'var(--gold)'}"><b>${it.n}</b><small>${it.r ? catalogoItemLoja(it).length + ' elegíveis' : eleg.length + ' personagens no catálogo'}</small>
       <button class="btn ${S.pontos.personagem >= it.preco ? 'gold' : ''}" ${S.pontos.personagem < it.preco ? 'disabled' : ''} onclick="${it.escolha ? `escolherPersLoja('${it.id}')` : `confirmarLoja('pers','${it.id}')`}">✦ ${fmt(it.preco)}</button>${faltaPontos(S.pontos.personagem, it.preco)}</div>`).join('')}</div>`;
 }
 function comprarCartaUI(r, modo, id){ const tx = novaTx(), x = comprarCartaLoja(r, modo, id, tx); closeModal();
@@ -225,7 +227,7 @@ function comprarPersUI(item, cid){ const x = comprarLojaPersonagem(item, cid, no
   if (!x.ok){ toast(x.msg); return; }
   const txt = x.frag ? `${x.frag} fragmentos de <b>${C(x.cid).n}</b>` : x.bau ? 'Baú de fragmentos (abra no Inventário)' : `<b>${C(x.cid).n}</b> — ${x.entrega === 'novo' ? 'novo personagem!' : 'cópia +1 para estrelas'}`;
   modal(`<h3>Compra concluída</h3><p>${txt}</p><button class="btn gold" onclick="closeModal()">Ok</button>`); renderHud(); render_gacha(); }
-function escolherPersLoja(item){ const it = itensLojaPersonagens().find(x => x.id === item), eleg = personagensElegiveisLoja().filter(c => !it.r || C(c).r === it.r);
+function escolherPersLoja(item){ const it = itensLojaPersonagens().find(x => x.id === item), eleg = catalogoItemLoja(it);
   modal(`<h3>${it.n}</h3><div class="loja-esc">${eleg.map(c => `<button class="loja-op" onclick="confirmarLoja('pers','${item}','${c}')"><div class="or-port sm">${heroSVG(C(c), {head:true})}</div><b>${C(c).n}</b>${rbadge(C(c).r)}<small>${S.owned[c] ? `${S.owned[c].stars}★ · cópias ${S.owned[c].copias || 0}` : 'Não obtido'}</small></button>`).join('')}</div>
   <p class="note">Custo: ✦ ${fmt(it.preco)}</p><button class="btn" onclick="closeModal()">Cancelar</button>`); }
 function htmlHistorico(){

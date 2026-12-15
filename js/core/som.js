@@ -267,6 +267,21 @@ const SOM = (() => {
     /* v0.23.1: o som de subir de nível (tambor + acorde de metais, ~-14 dB, 16 a 35 dB acima dos sons de menu) foi retirado
        a pedido do usuário: soava como um gongo alto e estranho; a subida de nível fica com o sino suave do diamante */
     /* golpe no ar: deslocamento de ar em duas faixas (sobe e morre), sem o "tum" eletrônico */
+    greva: (t,d,e) => {
+      ruidoEm(t,d,.081,{f:455,fim:162,q:1.6,vol:.11});
+      tomEm(t+.017,e,1539,.09,{fim:1497,vol:.026});
+      estalos(t+.01,d,2,.021,{f:2230,ms:6,vol:.047});
+    },
+    bronze: (t,d,e) => {
+      for(const f of [423,833,1297,2013])tomEm(t,e,f,.32,{fim:f*.965,vol:27/f});
+      ruidoEm(t,d,.105,{f:1920,fim:500,q:1.4,vol:.16});
+    },
+    fraturaSolar: (t,d,e) => {
+      const s=saturador(d,2.5);
+      tomEm(t,s,102,.92,{fim:31,vol:.44});
+      rugido(t+.08,e,1.42,{f:393,fim:54,vol:.42,ataque:.02});
+      estalos(t+.05,d,9,.058,{f:740,ms:24,vol:.14});
+    },
     golpe:    (t, d) => { ruidoEm(t, d, .22, {f:420, fim:1600, q:2.2, vol:.15, ataque:.12}); ruidoEm(t + .02, d, .17, {f:900, fim:3000, q:3, vol:.05, ataque:.1}); },
     /* lâmina que acerta: corte + baque abafado com saturação + brilho metálico curto */
     corte:    (t, d, e) => { const s = saturador(d, 2.5); ruidoEm(t, d, .12, {f:2600, fim:900, q:1.1, vol:.15, ataque:.004}); ruidoEm(t + .005, s, .1, {filtro:'lowpass', f:1200, fim:250, vol:.42, ataque:.001}); tomEm(t + .005, s, 110, .13, {fim:52, vol:.28}); metalEm(t + .01, e, 3150, .2, [1, 1.38, 2.11, 2.93], .01); },
@@ -599,7 +614,9 @@ const SOM = (() => {
   const TRILHA_DE = {misterio:'oraculo', central:'oraculo', ruinas:'oraculo', fendas:'oraculo', provacao:'combate', torre:'combate', forja:'sala',
     defesa:'acao', infinito:'acao', titas:'chefe', guardioes:'chefe'};
   const gravadaLigada = () => cfg('trilhaGravada', true) !== false;
-  const arqTrilha = n => 'assets/audio/trilhas/' + n + '.mp3';
+  // Mesma harmonia em dois andamentos. Partituras em tools/aurora/partitura.py.
+  const arquivosVale = {abertura:'alvorada',ascensao:'marcha'};
+  const arqTrilha = n => 'assets/audio/trilhas/' + (arquivosVale[n] || n) + '.mp3';
   const GRAV = {nome:null, decks:[], ativo:0, falhou:{}, viaAudio:/^https?:$/.test(location.protocol), CRUZA:5, ganho:2, t:0};   /* ganho 2 (+6 dB): medido para ficar no nível da sintetizada (~-21 dB na saída) */
   function trilhaPara(cena){
     if (!cena || !gravadaLigada() || typeof Audio === 'undefined') return null;

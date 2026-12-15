@@ -204,6 +204,7 @@ function a3dLonge(J){
     if(s.degraus)s.degraus.visible=s.base.visible=ver;
     if(s.patamar)s.patamar.visible=s.borda.visible=ver;
   }
+  J.atualizaVale?.(cam.z);
   if(J.terreno)for(const m of J.terreno){
     const {zA,passo,nz,linha}=m.userData.faixas;
     const ini=Math.max(0,Math.floor((cam.z-zA-36)/passo));

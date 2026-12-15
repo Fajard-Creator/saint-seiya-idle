@@ -103,6 +103,7 @@ function abrirAscensao3D(){
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
     <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} combates</div>
+    ${a3MapaDominios(E,n)}
     <div class="a3-pag">${base?ir(base,'‹') : ''}<b>Templos ${base+1}–${base+12}</b>${base+12<prox?ir(base+13,'›'):''}${n!==prox?ir(prox,'Atual · '+prox):''}</div>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => base + i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > prox ? 'disabled' : ''} data-colossal="${k%5===0}" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
     <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(rota.meta)}</span><span>${E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*Math.min(n,12)) + ' 💎' : 'Templo concluído'}</span></div>
@@ -124,7 +125,7 @@ async function iniciarAscensao3D(nivel, grupo){
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
     <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
-      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">Ⅱ</button></div></div>
+      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">❚❚</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div><div class="a3-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover</small></div>
@@ -146,7 +147,10 @@ async function iniciarAscensao3D(nivel, grupo){
     J.atlasSolar=atlas;
     if (pedraHD) await pedraHD;
     if (!J.vivo) return;
+    const estatuas=auroraLer(THREE);
     a3dMontar(J, imgs);
+    auroraInstalar(J,THREE,await estatuas);
+    if(!J.vivo)return;
     await a3dAquecer(J);
     if (!J.vivo) return;
     $('a3Carr').remove();
@@ -266,6 +270,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   for(const o of J.salaOculta)J.cena.remove(o);
   if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* v0.21: o GRUPO — o 1º é o líder (você controla); os outros lutam sozinhos (js/ascensao/grupo3d.js) */
+  auroraVale(J,T);
   if(a3Sol(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
@@ -607,14 +612,25 @@ function a3dFerir(J, e, mult, o = {}){
   a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
-  if (!bloq && !e.b.tita && (!pesado || o.forte)){ e.stun = Math.max(e.stun, o.stun || .25); if (e.estado === 'prep') a3dCancelarGolpe(J, e); }
+  // Um golpe comum abre uma janela de resposta. Golpes fortes ainda
+  // interrompem o revide, mas não indefinidamente. Quebra de postura é separada.
+  const resistente=e.firme>0 && !o.forte || e.tenaz>0;
+  if (v>0 && !bloq && !e.b.tita && !resistente && (!pesado || o.forte)){
+    const dur=Math.min(o.stun || .25,pesado?.32:.55);
+    e.stun=Math.max(e.stun,dur);
+    e.firme=dur+1.18;
+    if(o.forte)e.tenaz=dur+(pesado?1.46:.87);
+    if(e.estado==='prep')a3dCancelarGolpe(J,e);
+  }
   // Resposta após o recuo, sem alterar o dano nem encurtar o aviso do golpe.
-  if(!pesado && e.hp>0 && e.estado==='andar' && !o.forte && !bloq){
+  if(v>0 && !pesado && e.hp>0 && e.estado==='andar' && !o.forte && !bloq){
     e.cd=Math.min(e.cd,.21);e.revidar=true;
   }
   a3dPostura(J, e, mult, o);
   /* v0.60 (pedido do proprietário): recuo menor ao apanhar; quase nenhum em chefe e subchefe */
   const R = A3D_RECUO, dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? R.chefe : pesado ? R.pesado : e.elite ? R.elite : bloq ? R.bloq : R.comum);
+  if(lider&&v>0&&!bloq&&(e.tipo==='hoplita'||e.tipo==='esqueleto')&&typeof som==='function')som('bronze',{intervalo:105,vol:o.forte?.85:.53});
+  if(v>0 && e.m3?.gesto)a3dRegistrarImpacto(e,dx,dz,o.forte,crit,bloq);
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if(o.etapa!=null && !bloq && v>0)a3Sequencia(J,H,e,o.etapa);
@@ -967,7 +983,10 @@ function a3dAtor(J, H, ent, dt){
     /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
     const perto = H.estado === 'livre' && J.inimigos.some(e => e.vivo && e.entra <= 0 && Math.abs(e.x - H.x) + Math.abs(e.z - H.z) < 11);
     H.guarda = (H.guarda || 0) + ((perto ? 1 : 0) - (H.guarda || 0)) * Math.min(1, dt * 5); H.dano = Math.max(0, (H.dano || 0) - dt * 3.2);
-    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
+    const deslocamento=H.passoX==null?0:Math.hypot(H.x-H.passoX,H.z-H.passoZ);
+    H.passoX=H.x;H.passoZ=H.z;
+    const passo=({hercules:1.62,panaceia:1.27,perseu:1.36,poseidon:1.54,zeus:1.5})[H.k]||1.48;
+    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
@@ -982,6 +1001,7 @@ function a3dAtor(J, H, ent, dt){
      levanta um sopro baixo de poeira sob o pé, alternando os lados */
   if (rig){ const p = Math.floor(rig.fase / Math.PI);
     if (H.pisada != null && p !== H.pisada && andando && velH > A3D_PISADA.velMin){ const lado = p % 2 ? 1 : -1, P = A3D_PISADA;
+      if(lider&&typeof som==='function')som('greva',{intervalo:149,vol:.52});
       a3dPoeira(J, H.x + Math.cos(H.rot) * P.lado * lado - Math.sin(H.rot) * P.atras, H.z - Math.sin(H.rot) * P.lado * lado - Math.cos(H.rot) * P.atras, P.n, P.forca, {tam:P.tam, op:lider ? P.op : P.op * .7, sobe:P.sobe, dur:P.dur, cor:P.cor}); }
     H.pisada = p; }
   if (H.caido) salto = -.1;
@@ -1001,8 +1021,8 @@ function a3dAtor(J, H, ent, dt){
   H.aura.position.set(H.x, H.y + .03, H.z); H.auraBrilho = Math.max(0, (H.auraBrilho || 0) - dt * 2.5);
   H.aura.material.opacity = H.caido ? .05 : (lider ? .14 : .1) + Math.sin(J.tempo * 3) * .05 + H.auraBrilho * .5 + (H.contra > 0 ? .35 + Math.sin(J.tempo * 14) * .12 : 0) + (H.escudoT > 0 ? .3 : 0);   /* brilha ao receber uma alma */
   const em = H.em || (H.em = new THREE.Color(0));
-  if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); em.setRGB(H.flash * .6, H.flash * .1, H.flash * .1); }
-  else if (H.curaFx > 0){ H.curaFx = Math.max(0, H.curaFx - dt * 1.6); em.setRGB(H.curaFx * .35, H.curaFx * .3, H.curaFx * .1); }
+  if (H.flash > 0){ H.flash = Math.max(0, H.flash - dt * 5); em.setRGB(H.flash * .37, H.flash * .1, H.flash * .1); }
+  else if (H.curaFx > 0){ H.curaFx = Math.max(0, H.curaFx - dt * 1.6); em.setRGB(H.curaFx * .13, H.curaFx * .3, H.curaFx * .1); }
   else em.setRGB(0, 0, 0);
   /* petrificado: o corpo vai a cinza-pedra e volta aos poucos */
   const pk = Math.min(1, (H.petra || 0) / .6);
@@ -1059,6 +1079,8 @@ function a3dInimigos(J, dt){
     e.t += dt; if (e.entra > 0){ e.entra -= dt; e.sp.material.opacity = 1 - Math.max(0, e.entra) / .5; }
     if (e.estado === 'morto'){ if (e.hpEl) e.hpEl.style.display = 'none'; a3dVisualInimigo(J, e, dt); continue; }
     e.vx *= Math.pow(.02, dt); e.vz *= Math.pow(.02, dt); e.x += e.vx * dt; e.z += e.vz * dt;
+    if(e.firme>0)e.firme-=dt;
+    if(e.tenaz>0)e.tenaz-=dt;
     if (e.invul > 0) e.invul -= dt;
     if (e.stun > 0){ e.stun -= dt; a3dPose(e, false); }
     else if (!J.acabou){
@@ -1075,7 +1097,13 @@ function a3dInimigos(J, dt){
         if (recuando){ e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
         else if (recua){ e.x += (-fx * b.vel * .8 + sx * 1.5) * dt; e.z += (-fz * b.vel * .8 + sz * 1.5) * dt; }
         else if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
-        if (!recuando && perto && e.cd <= 0) a3dPreparar(J, e, fx, fz);
+        if (!recuando && perto && e.cd <= 0){
+          // Espaça os avisos dirigidos à mesma vítima sem travar alvos diferentes.
+          if(e.chefe || e.sub || J.tempo>=(H.proximoAviso||0)){
+            a3dPreparar(J,e,fx,fz);
+            H.proximoAviso=J.tempo+.15;
+          }
+        }
       } else if (e.estado === 'prep'){
         if (e.salto){   /* chefe: agacha, salta em arco e cai sobre a marca */
           const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
@@ -1151,7 +1179,7 @@ function a3dVisualInimigo(J, e, dt){
   const rosto = e.rosto || 1;
   const vel = dt > 0 ? Math.hypot(e.x - (e.px != null ? e.px : e.x), e.z - (e.pz != null ? e.pz : e.z)) / dt : 0; e.px = e.x; e.pz = e.z;
   let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0, tremor = 0;   /* tremor: fica fora da mola (aviso nítido) */
-  if (e.estado === 'andar' && vel > .4 && vel < 12){
+  if (e.estado === 'andar' && vel > .4 && vel < 12 && !(e.m3?.gesto && e.stun>0)){
     const G = A3D_PISADA_GIG, gig = A >= G.desde && !e.voa, p0 = e.passo || 0;
     e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A)*(e.b.colossal?.69:1) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
     alt += Math.abs(Math.sin(e.passo)) * (e.m3 ? .024 : .09) * A * peso; rot += Math.sin(e.passo) * .05 * peso;
@@ -1179,7 +1207,10 @@ function a3dVisualInimigo(J, e, dt){
   /* v0.14: surgir — os de chão sobem de dentro do piso (o mármore esconde o que ainda está embaixo); a harpia desce do alto */
   if (e.entra > 0){ const q = Math.min(1, e.entra / .5); if (e.voa) voo += q * q * 4; else alt -= q * q * A * 1.05;
     if (!e.surgiu && q < 1){ e.surgiu = true; if (!e.voa) a3dPoeira(J, e.x, e.z, e.chefe || e.sub ? 12 : 6, e.chefe || e.sub ? .9 : .45, {cor:0x2b2326, sobe:1.3}); } }
-  if (e.voa && e.estado === 'prep' && e.golpe && e.golpe.sobe) voo += Math.min(1, e.t / e.golpe.prep) * .9;
+  if (e.voa && e.estado === 'prep' && e.golpe && e.golpe.sobe){
+    const p=e.golpe.prep;
+    voo+=.9*THREE.MathUtils.smoothstep(e.t,0,p*.62)*(1-THREE.MathUtils.smoothstep(e.t,p-.17,p));
+  }
   if (e.quebra > 0){ sy *= .9; rot += Math.sin(J.tempo * 7) * .06; }
   const mm = a3dMolaMob(e, dt, rot, sx, sy); rot = mm.r + tremor; sx = mm.x; sy = mm.y;   /* v0.24: o corpo balança em vez de pular de pose */
   e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
@@ -1194,7 +1225,10 @@ function a3dVisualInimigo(J, e, dt){
     if (e.aura){ e.aura.position.set(e.x, e.y + .05, e.z); e.aura.material.opacity = e.estado === 'morto' ? Math.max(0, .5 - e.t) : (.55 + .2 * Math.sin(J.tempo * 4 + e.x)) * Math.max(0, Math.min(1, op)); e.aura.rotation.z += dt * .6; } }
   if (e.estado === 'prep'){ r *= 1.25; g *= .85; b *= .8; }
   if (e.ruge > 0){ const p = .5 + .5 * Math.sin(J.tempo * 20); r *= 1 + .5 * p; g *= 1 - .25 * p; b *= 1 - .3 * p; }
-  if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3; }
+  if (e.flash > 0){ e.flash = Math.max(0, e.flash - dt * 6); if(e.m3?.gesto){
+      const luz=e.flash*e.flash;
+      r+=luz*.85;g+=luz*.64;b+=luz*.43;
+    }else{r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3;} }
   if (brasaM > 0){ g *= 1 - .28 * brasaM; b *= 1 - .55 * brasaM; }   /* brasa por dentro (morte do chefe) */
   e.sp.material.color.setRGB(r, g, b);
   if(e.b.tita)a3SolVisual(J,e,op);
@@ -1256,7 +1290,7 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   } else g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
   if(e.revidar){
     e.revidar=false;
-    g.revide=true;
+    g.revide=true;e.firme=Math.max(e.firme||0,g.prep+.06);
   }
   e.golpe = g;
   const cor = g.corDecal || 0xff3d39;
@@ -1349,6 +1383,7 @@ function a3dEfeitos(J, dt){
       f.o.scale.set(r,.2+.88*Math.sin(t*1.86),r);
       f.o.material.opacity=.84*Math.min(1,t*6,(1-t)*5);
     }
+    else if(f.rastroMob) f.o.material.opacity=.74*Math.max(0,1-k);
     else if(f.raios){
       f.o.scale.setScalar(f.raios*(.28+Math.sqrt(k)));
       f.o.material.opacity=Math.max(0,1-k*k);

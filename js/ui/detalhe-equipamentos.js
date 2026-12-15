@@ -83,13 +83,13 @@ function render_detalhe(){
        return it ? `<button class="slot filled ${it.r === 'primevo' ? 'primevo' : ''} ${selSlot === sl.id ? 'sel' : ''}" style="--rc:${RAR[it.r].hex}" onclick="selectSlot('${sl.id}')">${itemSVG(sl.id, it.r)}<span class="lv">+${it.lvl}</span><span>${it.name}</span></button>`
        : `<button class="slot ${selSlot === sl.id ? 'sel' : ''}" onclick="selectSlot('${sl.id}')"><span style="font-size:24px;opacity:.4">+</span>${sl.n}<br><small>vazio</small></button>`; }).join('')}</div>
      <div class="sel-info">${sel ? `<h4 style="color:${RAR[sel.r].hex}">${sel.name} +${sel.lvl}</h4>
-        <div>${rbadge(sel.r)} · ${SLOTS.find(s => s.id === sel.slot).n} · Poder <b>${itemPower(sel)}</b>
+        <div>${rbadge(sel.r)} · ${SLOTS.find(s => s.id === sel.slot).n} · Poder <b>${itemPower(sel)}</b> · +${sel.lvl} ${sel.lvl>=HEFESTO.max?"(máximo)":""}<small> ${(sel.sub||[]).map(hfTexto).join(" · ")}</small>
         ${!isEquipped && cur ? ` <span style="color:${itemPower(sel) >= itemPower(cur) ? 'var(--ok)' : 'var(--alert)'}">(${itemPower(sel) >= itemPower(cur) ? '+' : ''}${itemPower(sel) - itemPower(cur)} vs. equipado)</span>` : ''}</div>
         ${sel.r === 'primevo' ? '<div style="color:#f87171;font-size:12px;margin-top:4px">Relíquia Primeva — forjada antes dos deuses.</div>' : ''}
         <div class="row" style="margin-top:8px">
           ${isEquipped ? `<button class="btn" onclick="unequip('${sel.slot}')">Remover</button>` : `<button class="btn gold" onclick="equip('${sel.id}')">Equipar</button>`}
-          <button class="btn" ${S.gold < enhCost(sel) ? 'disabled' : ''} onclick="enhance('${sel.id}')">Aprimorar · ${fmt(enhCost(sel))}</button>
-          <button class="btn" onclick="usarAfiarUI('${sel.id}')" title="Aprimora +1 sem dracmas">${iconeMaterial('afiar')} Pedra de Afiar (${S.inv.afiar || 0})</button>
+          <button class="btn" ${sel.lvl>=HEFESTO.max || S.gold < enhCost(sel) ? 'disabled' : ''} onclick="enhance('${sel.id}')">Aprimorar · ${fmt(enhCost(sel))}</button>
+          <button class="btn" ${sel.lvl>=HEFESTO.max?'disabled':''} onclick="usarAfiarUI('${sel.id}')" title="Aprimora +1 sem dracmas">${iconeMaterial('afiar')} Pedra de Afiar (${S.inv.afiar || 0})</button>
         </div>`
        : selSlot ? `<h4>${SLOTS.find(s => s.id === selSlot).n}</h4><div style="color:var(--txt-dim)">Escolha uma peça disponível ao lado para equipar.</div>`
        : `<div style="color:var(--txt-dim)">Toque em um espaço ou em uma peça para ver detalhes. Use “Melhor equipamento” para equipar automaticamente.</div>`}</div>
@@ -112,7 +112,7 @@ function equip(id){ const it = itemById(id);
 function unequip(slot){ delete S.owned[detCid].eq[slot]; selItem = null; save(); render_detalhe(); }
 function unequipAll(){ S.owned[detCid].eq = {}; save(); render_detalhe(); }
 function autoEquip(){ let n = 0; SLOTS.forEach(sl => { const b = bestFor(sl.id, detCid); if (b && S.owned[detCid].eq[sl.id] !== b.id){ S.owned[detCid].eq[sl.id] = b.id; n++; } }); save(); render_detalhe(); toast(n ? `${n} peça(s) trocada(s) pelo melhor equipamento` : 'Já está com o melhor equipamento disponível'); }
-function enhance(id){ const it = itemById(id); if (!it) return; const c = enhCost(it); if (S.gold < c) return; S.gold -= c; it.lvl++; addDaily('enhance'); save(); renderHud(); render_detalhe(); toast(`${it.name} +${it.lvl}`); }
+function enhance(id,forja=false){ const it = itemById(id); if (!it) return; const c = enhCost(it); if (S.gold < c || !hfMelhorar(it)) return; S.gold -= c; addDaily('enhance'); save(); renderHud(); if(!forja)render_detalhe(); toast(`${it.name} +${it.lvl}`); }
 function levelUp(){
   const o = S.owned[detCid], cost = o.lvl * CONFIG.progressao.custoNivelPorNivel; if (S.gold < cost) return;
   if (!canLevel(o)) return;

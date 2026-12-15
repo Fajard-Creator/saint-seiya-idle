@@ -358,7 +358,7 @@ const HA_MOLA = {ganho:1.25, passos:240};   /* ω = rapidez do estado × ganho; 
 function poseHades(R, s){
   if (!R) return;
   const dt = Math.min(.05, s.dt ?? .016);
-  R.fase += dt * (s.vel || 0) * 11;   /* passos acompanham a velocidade */
+  R.fase += s.avanco ?? (dt * (s.vel || 0) * 11);   /* passos acompanham a velocidade */
   const P = poseHadesAlvo(R, s);
   const M = molasHades(R, s, P, dt);
   const forte = (s.dano || 0) > .5;

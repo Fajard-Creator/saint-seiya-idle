@@ -66,7 +66,7 @@ function criarHeroi3D(T, k, imgsHades){
   else mesh = new T.Mesh(g, mat);
   mesh.castShadow = true; mesh.userData.heroi = k; mesh.userData.arma = D.arma;
   if(rig && (k==='zeus'||k==='poseidon')) fisionomia(T,mesh,k);
-  if(rig && (k==='zeus'||k==='poseidon'))a3Armadura(T,mesh,k);
+  if(rig && ['zeus','poseidon','perseu','panaceia','hercules'].includes(k))a3Armadura(T,mesh,k);
   if(k==='poseidon' && rig) a3OrnamentosMar(T,rig);
   return mesh;
 }

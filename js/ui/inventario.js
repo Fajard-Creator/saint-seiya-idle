@@ -116,7 +116,7 @@ function render_inventario_lista(){
   el.innerHTML = L.map((x,i)=>(invOrdem==='raridade'&&!invBusca?titulo(x,i):'')+tileItem(x)).join('') || `<div class="note">${invBusca ? 'Nenhum item com esse nome.' : 'Nada nesta categoria ainda.'}</div>`;
 }
 /* chances de raridade de CADA uma das 3 peças do Baú de equipamentos (o Mercado mostra as mesmas) */
-const PESOS_BAU_EQ = [25, 30, 25, 13, 6, 1];
+
 /* =========================================================
    v0.23.1: "Abrir todos". Abrir um baú virou lógica (abrirUmBau: tira do inventário e SOMA o conteúdo em T) + tela
    (abrirBauUI), para abrir um, todos de um tipo, ou todos os baús de uma vez com UM resumo somado.
@@ -130,7 +130,7 @@ function abrirUmBau(k, T){
   if (k === 'bauFrag'){ const r = abrirBauFragmentos(); if (!r) return false; r.forEach(x => { T.frag[x.cid] = (T.frag[x.cid] || 0) + x.n; }); T.n++; T.tipos[k] = (T.tipos[k] || 0) + 1; return true; }
   S.inv[k]--;
   if (k === 'bauMat') T.rw = somarRw(T.rw, {mats:sorteioBauMat()});
-  else if (k === 'bau_eq'){ for (let i = 0; i < 3; i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, PESOS_BAU_EQ)); S.storage.push(it); T.itens.push(it); if (RAR_ALTA.includes(it.r)) S.side.epicGot = 1; } }
+  else if (k === 'bau_eq'){ for (let i = 0; i < 3; i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, hfPesos())); S.storage.push(it); T.itens.push(it); if (RAR_ALTA.includes(it.r)) S.side.epicGot = 1; } }
   else if (k === 'bau_rec') T.rw = somarRw(T.rw, {gold:5000, gems:50, mats:{minerio:15}});
   else { T.rw = somarRw(T.rw, {gems:150, mats:{pergaminho:2}}); const it = newItem('amuleto', 'epico'); S.storage.push(it); S.side.epicGot = 1; T.itens.push(it); }
   T.n++; T.tipos[k] = (T.tipos[k] || 0) + 1; return true;
@@ -181,9 +181,14 @@ function invArsenal(){
   return `<div class="ars-filtros">${menu('Comparar com',ids.map(id=>[id,C(id).n]),arsenalHeroi,'arsenalHeroi')}
     ${menu('Tipo',[['','Todos'],...SLOTS.map(s=>[s.id,s.n])],arsenalSlot,'arsenalSlot')}</div>
     <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} peças livres</small></label>
-    <div class="inv2-grade">${lista.map(({it,p,delta})=>`<button class="inv2-it" style="--rc:${RAR[it.r].hex}" onclick="invExaminar('${it.id}')">
+    <details class="hf-taxas"><summary>Forja de Hefesto · chances e custos</summary>
+    <p>Capítulo ${S.chapter} · distribuição dos drops comuns de equipamento</p>
+    ${EQ_RAR.map((r,i)=>`<div>${RAR[r].n} · ${hfPesos()[i]}% ${i<5?` · Fusão ×${HEFESTO.quantidades[i]} · ${HEFESTO.chances[i]}% · ${HEFESTO.custos[i]} dracmas · cap. ${HEFESTO.capitulos[i]}`:''}</div>`).join('')}
+    <p>As chances de fusão são independentes. Proteja peças para evitar consumo. Os bônus têm o mesmo peso entre os atributos disponíveis, sem repetir o principal.</p></details>
+    <div class="inv2-grade">${lista.map(({it,p,delta})=>`<div class="hf-item"><button class="inv2-it" style="--rc:${RAR[it.r].hex}" onclick="invExaminar('${it.id}')">
     <span class="inv2-ic">${itemSVG(it.slot,it.r)}</span><b>${it.name}</b><small>${RAR[it.r].n}</small>
-    <span class="ars-dif">Poder ${fmt(p)} <strong class="${delta>0?'sobe':'desce'}">${delta>0?'+':''}${delta}</strong></span></button>`).join('')||'<p class="ars-vazio">Nenhuma peça livre com esse filtro.</p>'}</div>`;
+    <span class="ars-dif">Poder ${fmt(p)} <strong class="${delta>0?'sobe':'desce'}">${delta>0?'+':''}${delta}</strong></span></button>
+    <button class="hf-abrir" onclick="hfOficina('${it.id}')">${it.proposta?'Decidir reforja':it.protegido?'Protegida':'Forja'} · +${it.lvl}</button></div>`).join('')||'<p class="ars-vazio">Nenhuma peça livre com esse filtro.</p>'}</div>`;
 }
 function invExaminar(id){
   if(!itemById(id)||equippedBy(id)||!S.owned[arsenalHeroi])return;

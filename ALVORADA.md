@@ -1,0 +1,17 @@
+# KLEOS 0.61 · Alvorada
+
+Base auditada em 23be930, v0.60 de Claude. Mantidos o editor de protagonista, perfis de qualidade, percurso encurtado, recuo de chefes, abertura animada e rigs preexistentes. A rodada adiciona cenário contínuo, GLB em instâncias, material de armadura, passada por distância, reação direcional, janela de revide e espaçamento entre avisos. Hipérion mantém a escala do elenco. O editor e os rigs ainda exigem revisão individual.
+
+| Entrega | Estado e evidência |
+|---|---|
+| Templo 1 | Vitória automática em 92,32 s de simulação com 62 abates e seis vivos no ensaio anterior ao ajuste da Forja. |
+| Testes | 41 de 41 verificações selecionadas passaram após ajustes, incluindo os 84 percursos, migração v6, Forja e Oráculo. Suíte integral da versão final pendente. |
+| Toque | Pausa, quatro perfis e Hades → Poseidon em Chromium emulado, 960 × 540. |
+| Desempenho | SwiftShader por CPU, 16 quadros por perfil com leitura síncrona após quatro de aquecimento. Baixa 2,62 FPS e alta 2,09 FPS em trechos consecutivos. Medição diagnóstica. Falta hardware real, memória e estabilidade. |
+| Elenco e loja | Semideuses Lendários sem coringa. Hades permanente com o mesmo ID. Escolha Mítica por 1200 pontos provisórios. Conferir saldo e economia no longo prazo. |
+| Forja | Fusão, proteção, refino garantido até +15, reforja, subatributos e tabelas de drops por capítulo. Custos experimentais. Falta calibrar 30 dias e fontes especiais. |
+| Domínios | 7 grupos de 12, com seleção, estrelas, cores e patrulhas. Guardiões posteriores ainda usam o sistema anterior. Pendem seis finais próprios. Encéfalo e Encélado são distintos. |
+| Arte e som | Emblema e árvore em Blender, trilhas por síntese local. HUD e formação orientados pelo Figma. Faltam revisão global de telas, Phaedra, outros modos e expansão mitológica. |
+| Ferramentas | Tripo sem exportação disponível, fal sem saldo útil, Runway sem geração compatível no plano. Nenhuma compra externa nova. Saldo financeiro não verificado. |
+
+Vídeo de validação em passos de 1/30 s, captura a 15 quadros por segundo simulado. Primeiro trecho em AUTO, segundo com câmera de teste e ataque de Hades reduzido a 35%, terceiro com entrada direta no encontro do templo 12. Música Marcha dos Seis adicionada ao vídeo. Repetir os ensaios de interrupção e dificuldade em diferentes formações antes do lançamento.

@@ -122,7 +122,7 @@ function aplicarResultadoHistoria(n, res, kind){
     if (typeof pontuarEvento === 'function') pontuarEvento('historia');   /* v0.15: eventos */
     const gold = kind === 'story' ? 400 + n * 40 : 1500; S.gold += gold; gainXp(30); rw.push(`🪙 ${fmt(gold)} dracmas`, '✦ 30 XP');
     if (kind === 'story'){
-      const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [35,30,20,10,4.6,.4])); S.storage.push(it);
+      const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, hfPesos())); S.storage.push(it);
       if (['epico','lendario','primevo'].includes(it.r)) S.side.epicGot = 1;
       rw.push(`<span style="color:${RAR[it.r].hex}">${itemSVG(it.slot, it.r)} ${it.name}</span>`);
       /* Duas estrelas não identificam quais condições foram cumpridas. Guarde o conjunto da melhor vitória. */

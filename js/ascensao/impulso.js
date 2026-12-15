@@ -3,7 +3,7 @@
 function a3Sequencia(J,H,e,etapa){
   if(H!==J.h || !['hades','poseidon','zeus'].includes(H.k))return;
   const pesado=e.chefe||e.sub||e.b.pesado||e.voa||e.elite;
-  if(etapa===1 && !pesado && e.hp>0 && e.vivo){
+  if(etapa===1 && !pesado && e.hp>0 && e.vivo && !(e.golpe?.revide || e.tenaz>0)){
     e.vooCombo={t:0,dur:.76,h:H.k==='zeus'?1.25:1.56};
     e.vx*=.24;e.vz*=.24;e.stun=Math.max(e.stun,.69);
     if(e.estado==='prep')a3dCancelarGolpe(J,e);
