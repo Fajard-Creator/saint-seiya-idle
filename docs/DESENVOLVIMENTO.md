@@ -1841,7 +1841,9 @@ O corpo do titã continua em cena até o fim da queda: tanto a limpeza dos inimi
 
 - **Pórtico fantasma no celular em pé.** Na primeira rodada em pé (templos 3 e 6), um pórtico de pedra semitransparente cobriu a tela inteira do templo 6. Com o celular em pé, a câmera fica alta (9 m, acima da viga), e o pórtico usava a transição longa da câmera alta: ia de 8 m a 1,5 m e ficava entre 25% e 90% de opacidade durante vários passos. Agora ele some entre 7,5 m e 5,5 m. Medido em pé: a 5,6 m a opacidade é 0,03; a 4,1 m o pórtico não aparece. Na foto de confirmação, o grupo atravessa sem placa na tela.
 
+- **Herói na borda da tela em pé.** Templos 2, 4 e 5 fotografados em pé. Numa arena do templo 4, o grupo lutava junto ao muro e o herói ficou cortado na borda esquerda. A câmera seguia só 55% do deslocamento lateral, o que funciona deitado, mas não na tela estreita em pé. Agora segue 100% em pé (`A3D_CAM_SEGUE`). Medição na arena do templo 4, com o herói a 5 m do centro: com 82% ele ficava a 0,62 da metade da tela; com 100%, a 0,29. Deitado, nada mudou.
+
 **Teste.** "Ascensão v0.42: portão aberto não tapa a câmera; aviso circular com borda" (inclui o pórtico com câmera alta).
 
-**Pendências do item 7.** Repetir em pé e deitado as regiões que ainda não foram fotografadas (templos 2, 4, 5, 7, 8, 10 e 11) e conferir o templo 12 deitado.
+**Pendências do item 7.** Repetir em pé e deitado as regiões que ainda não foram fotografadas (templos 7, 8, 10 e 11) e conferir o templo 12 deitado.
 

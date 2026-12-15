@@ -1349,6 +1349,7 @@ function a3dTremorCam(J, dt, tr){
   const t = J.tremT;
   return {x:a3dRuidoTremor(t, 0) * tr * A3D_TREMOR.amp, y:a3dRuidoTremor(t, 1.9) * tr * A3D_TREMOR.amp, giro:a3dRuidoTremor(t, 3.7) * tr * A3D_TREMOR.giro};
 }
+const A3D_CAM_SEGUE = {deitado:.55, retrato:1};
 function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
   /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
@@ -1363,10 +1364,12 @@ function a3dCamera(J, dt){
   const zoom=1-.135*J.lente, dist=Math.max(ret ? 9.1 : 7.95, ((ret ? 11.5 : (J.chefeAtual?11.2:9.8)) - J.trilho*(ret ? 1.44 : 2.1) - especial*.88) * zoom),
     alt = ((ret ? 4.2 : 2.4) - J.trilho*(ret ? .56 : .9) + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
   if (J.camZoom){ J.camZoom = Math.max(0, J.camZoom - dt * .8); }
-  let fx = H.x * .55, fz = H.z, fy = H.y, afasta = 1;
+  /* v0.42: em pé a tela é estreita; seguindo só 55% do lado, numa arena larga o Hades ia para a borda. */
+  const segue = ret ? A3D_CAM_SEGUE.retrato : A3D_CAM_SEGUE.deitado;
+  let fx = H.x * segue, fz = H.z, fy = H.y, afasta = 1;
   /* com chefe: a câmera continua no Hades, só inclina um pouco para o chefe e recua para caber os dois */
   if (J.chefeAtual && J.chefeAtual.vivo){ const C3 = J.chefeAtual, dx = C3.x - H.x, dz = C3.z - H.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ret ? 1.4 : .8, d * .2);
-    fz = H.z + dz / d * k; fx = (H.x + dx / d * k) * .55; afasta = ret ? 1.18 : 1.1;
+    fz = H.z + dz / d * k; fx = (H.x + dx / d * k) * segue; afasta = ret ? 1.18 : 1.1;
     if(C3.b.colossal){afasta*=ret?1.19:1.24;fy+=.82;} }
   /* v0.22.1: entrada do chefe — o alvo da câmera vai até ele (ida rápida, pausa, volta) e aproxima um pouco */
   if (J.intro){ const I = J.intro; I.t += dt; const q = I.t / I.dur;
