@@ -1845,7 +1845,9 @@ O corpo do titã continua em cena até o fim da queda: tanto a limpeza dos inimi
 
 **Teste.** "Ascensão v0.42: portão aberto não tapa a câmera; aviso circular com borda" (inclui o pórtico com câmera alta).
 
-**Pendências do item 7.** Repetir em pé e deitado as regiões que ainda não foram fotografadas (templos 7, 8, 10 e 11) e conferir o templo 12 deitado.
+- **Cipreste na frente da luta.** Templos 7 e 8 foram fotografados em pé, e 10 e 11 deitados. No templo 10, um cipreste pintado (cartão ao lado da escada, junto à boca da arena) ficou entre a câmera e o herói, que lutava rente ao muro, e escondeu a luta. Agora cada cipreste some em dois casos: quando está no corredor entre a câmera e o herói (a largura do cartão mais 0,7 m) ou quando está a menos de 2,5 m à frente da lente (`a3dCiprestes`, `A3D_CIPRESTE_VAO`). Fora disso volta a aparecer. O teste do portão também cobre esse caso.
+
+**Situação do item 7.** Todos os templos de 1 a 12 foram fotografados em celular, em pé ou deitado. Os problemas encontrados (portão, pórtico, câmera em pé e cipreste) estão corrigidos. Os quadros vêm de lutas no AUTO e mudam a cada execução, por isso cada correção tem um teste com a posição exata do problema.
 
 ## 74. Ascensão: gráficos Baixa, Média, Alta e Ultra (v0.42, PDF mestre 14/12 — item 13)
 

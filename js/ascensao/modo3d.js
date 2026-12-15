@@ -241,7 +241,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
         if (!((k === 1 && i > 0) || s.z1 - zz < 1)){
           if (ad3){ cols3.push({x:-s.meia - .75, y:yy, z:zz, s:i}, {x:s.meia + .75, y:yy, z:zz, s:i}); }
           else { cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz); } }
-        if (k % 8 === 1){ cartao(imgs['escadaria/cipreste'], 5.5, -s.meia - 2.4, yy - .6, zz + .8); cartao(imgs['escadaria/cipreste'], 5.5, s.meia + 2.4, yy - .6, zz + .8); } } }
+        if (k % 8 === 1){ for (const lado of [-1, 1]){ const c = cartao(imgs['escadaria/cipreste'], 5.5, lado * (s.meia + 2.4), yy - .6, zz + .8); if (c) (J.ciprestes || (J.ciprestes = [])).push(c); } } } }
     else {
       const cs = [[-s.meia + .6, s.z0 + .8], [s.meia - .6, s.z0 + .8], [-s.meia + .6, s.z1 - .8], [s.meia - .6, s.z1 - .8]];
       cs.forEach(([x, zz]) => { const b = ad3 ? bras3.push({x, y:s.y, z:zz, s:i}) : cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b) J.posFogos.push(new T.Vector3(x, s.y + 1.7, zz)); });
@@ -734,7 +734,7 @@ function a3dPasso(J, real){
     J.solar.tempoEntrada=(J.solar.tempoEntrada||0)+real;
     a3SolVisual(J,J.chefeAtual,1);
   }
-  a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
+  a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dCiprestes(J); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }
@@ -1350,6 +1350,21 @@ function a3dTremorCam(J, dt, tr){
   return {x:a3dRuidoTremor(t, 0) * tr * A3D_TREMOR.amp, y:a3dRuidoTremor(t, 1.9) * tr * A3D_TREMOR.amp, giro:a3dRuidoTremor(t, 3.7) * tr * A3D_TREMOR.giro};
 }
 const A3D_CAM_SEGUE = {deitado:.55, retrato:1};
+/* v0.42: o cipreste pintado fica fora da escada, mas junto à boca da arena. Lutando rente ao muro, ele entrava
+   entre a câmera e o herói e escondia a luta (templo 10, celular deitado). Só nesse corredor ele some. */
+const A3D_CIPRESTE_VAO = {margem:.7, atras:.6, perto:2.5};
+function a3dCiprestes(J){
+  const L = J.ciprestes; if (!L || !J.cam) return;
+  const c = J.cam.position, H = J.h, V = A3D_CIPRESTE_VAO;
+  for (const sp of L){
+    const dz = H.z - c.z, t = dz > .01 ? (sp.position.z - c.z) / dz : -1;
+    let tapa = false;
+    if (t > 0 && sp.position.z < H.z - V.atras){ const x = c.x + (H.x - c.x) * t; tapa = Math.abs(sp.position.x - x) < sp.scale.x / 2 + V.margem; }
+    const frente = sp.position.z - c.z;
+    if (frente > 0 && frente < V.perto && Math.abs(sp.position.x - c.x) < V.perto) tapa = true;   /* colado na lente */
+    sp.visible = !tapa;
+  }
+}
 function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
   /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
