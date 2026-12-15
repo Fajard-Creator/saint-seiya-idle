@@ -99,13 +99,13 @@ function p3Relativo(sh){
 }
 function p3Materiais(T){
   const I = PROT3D.imgs;
-  const U = {uBarba:{value:0}, uMarca:{value:0}, uCorCab:{value:new T.Color()}, uCorMarca:{value:new T.Color()}, uRaspado:{value:0},
+  const U = {uBarba:{value:0}, uMarca:{value:0}, uSardas:{value:0}, uCicatriz:{value:0}, uCorCab:{value:new T.Color()}, uCorMarca:{value:new T.Color()}, uRaspado:{value:0},
     uLab:{value:new T.Vector3()}, uOE:{value:new T.Vector3()}, uOD:{value:new T.Vector3()}, uOlhos:{value:.07}, uBrE:{value:new T.Vector4()}, uBrD:{value:new T.Vector4()}, uT:{value:0}, uRoupa:{value:new T.Vector4()}, uLarg:{value:new T.Vector2()}, uCorpoB:{value:0}};
   const pele = new T.MeshStandardMaterial({map:p3Tex(T, I.pele), roughness:.62, metalness:0, skinning:true});
   pele.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute vec2 reg;\nvarying vec2 vReg;\nvarying vec3 vP0;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvReg = reg; vP0 = position;');
-    sh.fragmentShader = `uniform float uBarba, uMarca, uRaspado, uOlhos, uT, uCorpoB; uniform vec3 uCorCab, uCorMarca, uLab, uOE, uOD; uniform vec4 uBrE, uBrD, uRoupa; uniform vec2 uLarg;
+    sh.fragmentShader = `uniform float uBarba, uMarca, uSardas, uCicatriz, uRaspado, uOlhos, uT, uCorpoB; uniform vec3 uCorCab, uCorMarca, uLab, uOE, uOD; uniform vec4 uBrE, uBrD, uRoupa; uniform vec2 uLarg;
 varying vec2 vReg; varying vec3 vP0;
 float p3h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float p3ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -121,17 +121,25 @@ float roupa(){
   r = max(r, uCorpoB * faixa(y, uRoupa.z, uRoupa.w, .008) * (1. - smoothstep(uLarg.y - .02, uLarg.y, ax)));
   return r;
 }
-/* barba: 1 rala, 2 cavanhaque, 3 bigode, 4 curta, 5 cheia — em unidades da distância entre os olhos (e) */
+/* costeleta: faixa de pelo à frente da orelha, do cabelo até o meio da orelha; afina embaixo e tem borda irregular */
+float costeleta(vec3 q){ float t = clamp((q.y - .3) / 1.4, 0., 1.), z = q.z + (p3ruido(vP0.yz * 150.) - .5) * .12;
+  return .88 * smoothstep(.95, 1.1, abs(q.x)) * faixa(q.y, .34, 1.85, .14) * faixa(z, -1.52, mix(-1.3, -.96, t), .09); }   /* medido no visor com faixas: a orelha ocupa z ≈ −2 a −1,5 e, y ≈ 0,1 a 1,1 e */
+/* bigode: linha central que desce até os cantos da boca e afina nas pontas, com leve vão sob o nariz */
+float bigode(vec3 q){ float ax = abs(q.x), yc = .4 - .5 * ax * ax, h = .14 * (1. - .5 * ax / .7);
+  return (1. - smoothstep(h * .6, h, abs(q.y - yc))) * (1. - smoothstep(.6, .72, ax)) * (1. - .35 * (1. - smoothstep(.03, .09, ax))); }
+/* barba: 1 rala, 2 cavanhaque, 3 bigode, 4 curta, 5 cheia, 6 costeletas, 7 bigode e costeletas — em unidades da distância entre os olhos (e) */
 float barba(){
   if (uBarba < .5) return 0.;
   vec3 q = (vP0 - uLab) / uOlhos; float frente = smoothstep(-1.9, -1.1, q.z), sl = 1. - smoothstep(.3, .7, vReg.y);
   float lado = 1. - smoothstep(1.35, 1.75, abs(q.x)), m = 0.;
   if (uBarba < 1.5) m = .45 * faixa(q.y, -1.95, .62, .12) * lado * frente;
   else if (uBarba < 2.5) m = faixa(q.y, -1.7, .58, .1) * (1. - smoothstep(.45, .62, abs(q.x))) * frente + faixa(q.y, .12, .58, .06) * (1. - smoothstep(.62, .78, abs(q.x)));
-  else if (uBarba < 3.5) m = faixa(q.y, .14, .6, .06) * (1. - smoothstep(.62, .82, abs(q.x))) * frente;
+  else if (uBarba < 3.5) m = bigode(q) * frente;
   else if (uBarba < 4.5) m = .82 * faixa(q.y, -1.95, .62, .1) * lado * frente;
-  else m = faixa(q.y, -2.1, .64, .12) * (1. - smoothstep(1.45, 1.85, abs(q.x))) * smoothstep(-1.75, -1.05, q.z);
+  else if (uBarba < 5.5) m = faixa(q.y, -2.1, .64, .12) * (1. - smoothstep(1.45, 1.85, abs(q.x))) * smoothstep(-1.75, -1.05, q.z);
+  else if (uBarba > 6.5) m = bigode(q) * frente;
   m *= sl * (1. - smoothstep(.9, 1.3, q.y - abs(q.x) * .35));      /* não sobe às bochechas altas */
+  if (uBarba > 5.5) m = max(m, costeleta(q));
   return clamp(m, 0., 1.);
 }
 /* marca mística (brilha na cor do elemento): 1 risco no olho, 2 selo na testa, 3 riscos nas faces, 4 faixas nos braços, 5 linha do queixo */
@@ -149,21 +157,45 @@ float marca(){
   else { vec3 d = vP0 - uLab; m = (1. - smoothstep(.035 * e, .065 * e, abs(d.x))) * faixa(d.y, -1.85 * e, -.42 * e, .05 * e) * step(uLab.z - .8 * e, vP0.z); }
   return clamp(m, 0., 1.);
 }
+/* etapa F: sardas (1 leves, 2 marcadas) no nariz e nas maçãs do rosto, em pontinhos irregulares */
+float sardas(){
+  if (uSardas < .5) return 0.;
+  float e = uOlhos; vec3 c = (uOE + uOD) * .5; vec3 d = (vP0 - c) / e;
+  float zona = faixa(d.y, -.82, -.12, .1) * (1. - smoothstep(.8, 1.05, abs(d.x))) * step(-.9, d.z);
+  vec2 p = d.xy * 21., i = floor(p), f = fract(p) - .5; vec2 o = vec2(p3h(i + 3.1), p3h(i + 7.7)) - .5;
+  float r = .16 + .14 * p3h(i + 11.3), lim = uSardas > 1.5 ? .38 : .62;
+  return zona * step(lim, p3h(i)) * (1. - smoothstep(r * .6, r, length(f - o * .5)));
+}
+/* etapa F: cicatriz (1 sobrancelha, 2 bochecha, 3 lábio, 4 nariz) — núcleo claro e liso com borda mais escura (relevo) */
+float segm(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
+vec2 cicatriz(){
+  if (uCicatriz < .5) return vec2(0.);
+  float e = uOlhos, d = 9., w = .055 * e; vec3 c = (uOE + uOD) * .5, ref = c;
+  if (uCicatriz < 1.5){ ref = uOE; d = segm(vP0.xy, uOE.xy + vec2(.02, .08) * e, uOE.xy + vec2(.22, .78) * e); }
+  else if (uCicatriz < 2.5){ ref = uOD; d = segm(vP0.xy, uOD.xy + vec2(-.42, -.26) * e, uOD.xy + vec2(-.02, -1.02) * e); w = .065 * e; }
+  else if (uCicatriz < 3.5){ ref = uLab; d = segm(vP0.xy, uLab.xy + vec2(.15, -.2) * e, uLab.xy + vec2(.3, .48) * e); }
+  else { d = segm(vP0.xy, c.xy + vec2(-.36, -.3) * e, c.xy + vec2(.32, -.12) * e); }
+  float z = step(ref.z - .75 * e, vP0.z);
+  return vec2(1. - smoothstep(w * .45, w * .7, d), faixa(d, w * .55, w * 1.25, w * .2)) * z;
+}
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   float bb = barba(); diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * (.8 + .2 * p3ruido(vP0.xy * 90.)), bb * .9);
   float rp = roupa(); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.032, .019, .011) * (.85 + .3 * p3ruido(vP0.xy * 22.)) + vec3(.12, .075, .03) * cinto, rp);
   diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * .7, vReg.x * (uRaspado > .5 ? .42 : .88));
+  float sd = sardas(); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.66, .52, .42), sd * .8);
+  vec2 cz = cicatriz(); diffuseColor.rgb *= 1. - .28 * cz.y; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.24, 1.05, 1.03) + vec3(.03, .006, .006), cz.x * .72);
   float mk = marca(); diffuseColor.rgb = mix(diffuseColor.rgb, uCorMarca, mk * .85);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   totalEmissiveRadiance += uCorMarca * mk * (1.1 + .35 * sin(uT * 2.2));`);
     p3Relativo(sh);   /* depois: a troca acima usa o ponto do map_fragment */
   };
   const olho = new T.MeshStandardMaterial({map:p3Tex(T, I.olho), roughness:.25, metalness:0, skinning:true});
-  const UO = {uIris:{value:new T.Color()}};
+  const UO = {uIris:{value:new T.Color()}, uIris2:{value:new T.Color()}};   /* uIris2: olho esquerdo (heterocromia) */
   olho.onBeforeCompile = sh => { Object.assign(sh.uniforms, UO);
-    sh.fragmentShader = 'uniform vec3 uIris;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+    sh.vertexShader = 'varying float vLadoO;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLadoO = position.x;');
+    sh.fragmentShader = 'uniform vec3 uIris, uIris2;\nvarying float vLadoO;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
   float g = texture2D( map, vUv ).r; float es = smoothstep(.52, .7, g);
-  diffuseColor.rgb = mix(uIris * g * 2.2, vec3(.86, .84, .8) * g * 1.05, es);
+  diffuseColor.rgb = mix((vLadoO > 0. ? uIris2 : uIris) * g * 2.2, vec3(.86, .84, .8) * g * 1.05, es);
 #endif`); };
   const fios = (map, alfa) => { const m = new T.MeshStandardMaterial({map, alphaMap:alfa, alphaTest:.42, side:T.DoubleSide, roughness:.55, metalness:.05, skinning:true});
     m.onBeforeCompile = p3Relativo; return m; };
@@ -216,9 +248,9 @@ function criarProtagonista3D(T, ap, el){
       const i = a.cabelo; if (i >= 0 && i < X.penteados.length){ M.cab.map = p3Tex(T, X.imgs['cab' + i]); M.cab.alphaMap = p3Tex(T, X.imgs['cabA' + i]); M.cab.needsUpdate = true; } }
     const A = PROT_APARENCIA, cc = p3Cor(T, A.cabelos[a.corCabelo]);
     M.pele.color.copy(p3Cor(T, A.peles[a.pele])); M.cab.color.copy(cc); M.sobr.color.copy(cc).multiplyScalar(.85);
-    M.UO.uIris.value.copy(p3Cor(T, A.olhos[a.olhos]));
+    M.UO.uIris.value.copy(p3Cor(T, A.olhos[a.olhos])); M.UO.uIris2.value.copy(p3Cor(T, A.olhos[a.olho2 >= 0 ? a.olho2 : a.olhos]));
     const mk = p3Marcos(F.P), U = M.U;
-    U.uCorCab.value.copy(cc); U.uBarba.value = a.barba; U.uMarca.value = a.marca; U.uRaspado.value = a.cabelo >= X.penteados.length ? 1 : 0;
+    U.uCorCab.value.copy(cc); U.uBarba.value = a.barba; U.uMarca.value = a.marca; U.uSardas.value = a.sardas | 0; U.uCicatriz.value = a.cicatriz | 0; U.uRaspado.value = a.cabelo >= X.penteados.length ? 1 : 0;
     U.uLab.value.set(...mk.lab); U.uOE.value.set(...mk.oE); U.uOD.value.set(...mk.oD); U.uOlhos.value = Math.max(.04, Math.hypot(mk.oE[0] - mk.oD[0], mk.oE[1] - mk.oD[1]));
     const bi = n => X.ossos.findIndex(o => o.n === n), ab = (L) => { const p = F.B[bi('antebraco' + L)], q = F.B[bi('mao' + L)]; return [q[0], q[1], p[2], p[1] - q[1]]; };
     U.uBrE.value.set(...ab('E')); U.uBrD.value.set(...ab('D'));

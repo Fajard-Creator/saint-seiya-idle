@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.57 · Sardas, cicatrizes e costeletas
+
+O editor do protagonista ganhou a aba **Detalhes**: sardas (leves ou marcadas) no nariz e nas maçãs do rosto, e uma cicatriz à escolha, na sobrancelha, na bochecha, no lábio ou no nariz. Na aba **Olhos** dá para escolher uma cor diferente para o olho esquerdo (heterocromia). A barba ganhou **Costeletas** e **Bigode e costeletas**, e o bigode foi redesenhado: agora afina nas pontas e desce até os cantos da boca. Protagonistas já criados continuam iguais até você mudar algo.
+
 ## v0.56 · Cada peça da armadura sobe sozinha
 
 Na aba **Armadura** do protagonista há uma nova seção recolhida, **Aprimorar peças**. Cada uma das 8 peças tem nível próprio e reforça um atributo: arma e manoplas dão ataque; elmo, ombreiras e botas dão defesa; peitoral, cinto e capa dão vida. O teto sobe com o estágio: +2 no Comum, até +12 no Mítico. Cada nível custa dracmas e um material, que muda a cada 3 níveis (Lingote Divino, Brasa Eterna, Pedra de Refino, Pó Estelar e Centelha do Despertar). Se faltar algo, nada é cobrado. Forjar o próximo estágio não zera as peças nem muda a aparência que você escolheu. Os números ainda são provisórios.

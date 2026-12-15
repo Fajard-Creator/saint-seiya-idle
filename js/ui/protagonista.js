@@ -5,9 +5,11 @@
    destino); o que for provisório aparece marcado como tal. */
 let protRascunho = null, protDepois = null;
 const PROT_NOMES_AP = {
-  cats:[['corpo', 'Corpo'], ['rosto', 'Rosto'], ['pele', 'Pele'], ['olhos', 'Olhos'], ['cabelo', 'Cabelo'], ['barba', 'Barba'], ['marca', 'Marca']],
+  cats:[['corpo', 'Corpo'], ['rosto', 'Rosto'], ['pele', 'Pele'], ['olhos', 'Olhos'], ['cabelo', 'Cabelo'], ['barba', 'Barba'], ['detalhes', 'Detalhes'], ['marca', 'Marca']],
   penteados:['Curto', 'Repartido', 'Rente', 'Rabo de cavalo', 'Longo', 'Tranças', 'Volumoso', 'Raspado'],
-  barbas:['Nenhuma', 'Rala', 'Cavanhaque', 'Bigode', 'Curta', 'Cheia'],
+  barbas:['Nenhuma', 'Rala', 'Cavanhaque', 'Bigode', 'Curta', 'Cheia', 'Costeletas', 'Bigode e costeletas'],
+  sardas:['Sem sardas', 'Sardas leves', 'Sardas marcadas'],
+  cicatrizes:['Nenhuma', 'Na sobrancelha', 'Na bochecha', 'No lábio', 'No nariz'],
   marcas:['Nenhuma', 'Risco no olho', 'Selo na testa', 'Riscos nas faces', 'Faixas nos braços', 'Linha do queixo'],
 };
 function abrirCriacaoProtagonista(depois, aba){
@@ -32,7 +34,7 @@ function protAp(campo, valor, redesenha){
   if (redesenha !== false) desenharCriacaoProtagonista();
 }
 function protAba(a){ protRascunho.aba = a; desenharCriacaoProtagonista(); if (protVisor) protVisor.foco(0); }
-function protCat(c){ protRascunho.cat = c; desenharCriacaoProtagonista(); if (protVisor) protVisor.foco(['rosto', 'olhos', 'barba', 'marca'].includes(c) ? .85 : ['cabelo', 'pele'].includes(c) ? .45 : 0); }
+function protCat(c){ protRascunho.cat = c; desenharCriacaoProtagonista(); if (protVisor) protVisor.foco(['rosto', 'olhos', 'barba', 'detalhes', 'marca'].includes(c) ? .85 : ['cabelo', 'pele'].includes(c) ? .45 : 0); }
 function protRestaurar(){ protRascunho.ap = Object.assign({}, protRascunho.ap0); protAp('corpo', protRascunho.ap.corpo); if (protVisor) protVisor.restaurar(); }
 const pcSw = (cor, on, js, rot) => `<button class="pc-sw ${on ? 'on' : ''}" style="--sw:${cor}" onclick="${js}" aria-label="${rot}" title="${rot}"></button>`;
 const pcBt = (txt, on, js) => `<button class="pc-op ${on ? 'on' : ''}" onclick="${js}">${txt}</button>`;
@@ -45,7 +47,12 @@ function painelAparencia(){
     <label class="pc-faixa">Porte <input type="range" min="0" max="1" step=".01" value="${a.porte}" oninput="protAp('porte',+this.value,false)"></label>`;
   else if (r.cat === 'rosto') c = `<div class="pc-grade pc-5">${Array.from({length:A.rostos}, (_, i) => pcBt(i + 1, a.rosto === i, `protAp('rosto',${i})`)).join('')}</div>`;
   else if (r.cat === 'pele') c = `<div class="pc-sws">${A.peles.map((x, i) => pcSw(x, a.pele === i, `protAp('pele',${i})`, 'Tom ' + (i + 1))).join('')}</div>`;
-  else if (r.cat === 'olhos') c = `<div class="pc-sws">${A.olhos.map((x, i) => pcSw(x, a.olhos === i, `protAp('olhos',${i})`, 'Cor ' + (i + 1))).join('')}</div>`;
+  else if (r.cat === 'olhos') c = `<div class="pc-sws">${A.olhos.map((x, i) => pcSw(x, a.olhos === i, `protAp('olhos',${i})`, 'Cor ' + (i + 1))).join('')}</div>
+    <small class="pc-l">Olho esquerdo (heterocromia)</small>
+    <div class="pc-sws">${pcBt('Igual', a.olho2 < 0, "protAp('olho2',-1)")}${A.olhos.map((x, i) => pcSw(x, a.olho2 === i, `protAp('olho2',${i})`, 'Cor ' + (i + 1) + ' no olho esquerdo')).join('')}</div>`;
+  else if (r.cat === 'detalhes') c = `<div class="pc-grade pc-3">${N.sardas.map((n, i) => pcBt(n, a.sardas === i, `protAp('sardas',${i})`)).join('')}</div>
+    <small class="pc-l">Cicatriz</small>
+    <div class="pc-grade pc-3">${N.cicatrizes.map((n, i) => pcBt(n, a.cicatriz === i, `protAp('cicatriz',${i})`)).join('')}</div>`;
   else if (r.cat === 'cabelo') c = `<div class="pc-grade pc-4">${N.penteados.map((n, i) => pcBt(n, a.cabelo === i, `protAp('cabelo',${i})`)).join('')}</div>
     <div class="pc-sws">${A.cabelos.map((x, i) => pcSw(x, a.corCabelo === i, `protAp('corCabelo',${i})`, 'Cor ' + (i + 1))).join('')}</div>`;
   else if (r.cat === 'barba') c = `<div class="pc-grade pc-3">${N.barbas.map((n, i) => pcBt(n, a.barba === i, `protAp('barba',${i})`)).join('')}</div>

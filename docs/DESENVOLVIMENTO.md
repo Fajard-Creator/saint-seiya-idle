@@ -2157,3 +2157,12 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Interface** (`js/ui/protagonista.js`): `painelAprimorar`, um `<details>` recolhido abaixo do transmog; cada linha mostra peça, `+n/teto`, efeito por nível, custo (em vermelho o que falta) e botão "+" de 40 px. Captura 390×844 sem erros.
 - **Correção**: o primeiro nome, `custoPeca`, sobrescrevia a função global das Atividades (`js/core/atividades.js`); renomeado para `custoAprimoraPeca`. O relatório de testes agora inclui a pilha do erro.
 - Teste novo "Protagonista · aprimoramento por peça…"; 227/227.
+
+## 90. Aparência complementar: sardas, cicatriz, heterocromia e costeletas (v0.57, Adendo V3.1 — etapa F)
+
+- **Dados** (`js/data/protagonista.js`): `PROT_APARENCIA` ganhou `barbas:8`, `sardas:3` e `cicatrizes:5`; `aparenciaPadrao` ganhou `olho2:-1` (olhos iguais), `sardas:0` e `cicatriz:0`. `limparAparencia` valida os três; saves antigos recebem os padrões.
+- **Pele** (`js/personagens/protagonista3d.js`): no mesmo shader da barba e das marcas. `sardas()` faz pontinhos irregulares por célula de ruído no nariz e nas maçãs; `cicatriz()` devolve núcleo claro e borda escura (relevo) por distância a um segmento, em 4 posições relativas aos olhos e à boca; `costeleta()` pinta a faixa à frente da orelha, afinando embaixo, com borda irregular; `bigode()` virou uma curva que afina nas pontas (vale para "Bigode" e "Bigode e costeletas").
+- **Medição**: os limites da costeleta foram medidos no próprio visor, pintando faixas de profundidade e altura em unidades da distância entre os olhos. A orelha ocupa z ≈ −2 a −1,5 e y ≈ 0,1 a 1,1 a partir da boca. A primeira estimativa, feita pelos vértices em JS, errou o lugar da orelha.
+- **Olhos**: o material dos olhos ganhou `uIris2` e a varying `vLadoO` (x do vértice); o olho esquerdo (x > 0) usa a segunda cor.
+- **Editor** (`js/ui/protagonista.js`): aba "Detalhes" (sardas e cicatriz) e linha "Olho esquerdo (heterocromia)" na aba "Olhos", com "Igual" como padrão.
+- Teste novo "Protagonista · aparência complementar…"; 228/228.

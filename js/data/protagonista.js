@@ -41,9 +41,9 @@ const PROT_APARENCIA = {
   peles:['#f3d3b4', '#e8bf98', '#d9a878', '#c99568', '#a87048', '#7d4f2e', '#5a3820', '#3e2614'],
   cabelos:['#151010', '#2a1a10', '#4a2c16', '#7a4a22', '#a8743a', '#d9b46a', '#c9c2b8', '#8a2a1a'],
   olhos:['#3a2414', '#5a3a1a', '#2f5a3a', '#2f4a6a', '#6a6a72', '#8a6a1a'],
-  rostos:10, penteados:8, barbas:6, marcas:6,   /* penteado 7 = raspado; os outros vêm do modelo 3D (js/data/protagonista3d.js) */
+  rostos:10, penteados:8, barbas:8, marcas:6, sardas:3, cicatrizes:5,   /* penteado 7 = raspado; os outros vêm do modelo 3D (js/data/protagonista3d.js) */
 };
-function aparenciaPadrao(){ return {corpo:'a', altura:.5, porte:.5, rosto:0, pele:2, olhos:0, cabelo:0, corCabelo:1, barba:0, marca:0}; }
+function aparenciaPadrao(){ return {corpo:'a', altura:.5, porte:.5, rosto:0, pele:2, olhos:0, cabelo:0, corCabelo:1, barba:0, marca:0, olho2:-1, sardas:0, cicatriz:0}; }
 /* aparência sempre dentro das opções (save antigo, valor estranho ou editado à mão não quebra o modelo 3D) */
 function limparAparencia(a){
   const A = PROT_APARENCIA, o = Object.assign(aparenciaPadrao(), a && typeof a === 'object' ? a : {}), d = aparenciaPadrao();
@@ -52,7 +52,8 @@ function limparAparencia(a){
   return {corpo:A.corpo.includes(o.corpo) ? o.corpo : d.corpo, altura:fr(o.altura, d.altura), porte:fr(o.porte, d.porte),
     rosto:int(o.rosto, A.rostos, d.rosto), pele:int(o.pele, A.peles.length, d.pele), olhos:int(o.olhos, A.olhos.length, d.olhos),
     cabelo:int(o.cabelo, A.penteados, d.cabelo), corCabelo:int(o.corCabelo, A.cabelos.length, d.corCabelo),
-    barba:int(o.barba, A.barbas, d.barba), marca:int(o.marca, A.marcas, d.marca)};
+    barba:int(o.barba, A.barbas, d.barba), marca:int(o.marca, A.marcas, d.marca),
+    olho2:o.olho2 === -1 ? -1 : int(o.olho2, A.olhos.length, d.olho2), sardas:int(o.sardas, A.sardas, d.sardas), cicatriz:int(o.cicatriz, A.cicatrizes, d.cicatriz)};   /* etapa F: heterocromia (-1 = olhos iguais), sardas, cicatriz */
 }
 function maestriasPadrao(){
   const m = {cls:{}, el:{}};

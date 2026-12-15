@@ -2878,6 +2878,21 @@
     BT = {over:false}; confirmarCriacaoProtagonista(); eq(S.protagonista.nome, 'Teste'); eq(S.protagonista.aparencia.pele, 6); BT = null;
     confirmarCriacaoProtagonista(); eq(S.protagonista.nome, 'Outro'); eq(S.protagonista.aparencia.pele, 0); closeModal();
   });
+  test('Protagonista · aparência complementar: sardas, cicatriz, heterocromia e costeletas validadas e levadas ao modelo 3D', async () => {
+    const a = limparAparencia({olho2:9, sardas:3, cicatriz:-1, barba:8}); eq(a.olho2, -1); eq(a.sardas, 0); eq(a.cicatriz, 0); eq(a.barba, 0);
+    const b = limparAparencia({olho2:3, sardas:2, cicatriz:4, barba:7}); eq(b.olho2, 3); eq(b.sardas, 2); eq(b.cicatriz, 4); eq(b.barba, 7);
+    eq(limparAparencia({olho2:-1}).olho2, -1); eq(limparAparencia({olho2:'2'}).olho2, -1);
+    eq(PROT_NOMES_AP.barbas.length, PROT_APARENCIA.barbas); eq(PROT_NOMES_AP.sardas.length, PROT_APARENCIA.sardas); eq(PROT_NOMES_AP.cicatrizes.length, PROT_APARENCIA.cicatrizes);
+    const velho = {corpo:'a', altura:.5, porte:.5, rosto:2, pele:3, olhos:1, cabelo:2, corCabelo:4, barba:3, marca:1};   /* save anterior à v0.57 */
+    const m = limparAparencia(velho); eq(m.olho2, -1); eq(m.sardas, 0); eq(m.cicatriz, 0); eq(m.rosto, 2);
+    await loadThree(); ok(await carregarProt3D(), 'modelo do protagonista não carregou');
+    const h = criarProtagonista3D(THREE, Object.assign(aparenciaPadrao(), {olhos:1, olho2:3, sardas:2, cicatriz:2, barba:6}), 'fogo'), M = h.userData.prot.mat;
+    eq(M.U.uSardas.value, 2); eq(M.U.uCicatriz.value, 2); eq(M.U.uBarba.value, 6);
+    ok(!M.UO.uIris.value.equals(M.UO.uIris2.value), 'heterocromia não chegou ao olho');
+    h.userData.prot.aplicar(Object.assign(aparenciaPadrao(), {olhos:1}), 'fogo'); ok(M.UO.uIris.value.equals(M.UO.uIris2.value), 'olhos iguais deveriam ter a mesma cor');
+    fresh(); comProt(); abrirCriacaoProtagonista(null, 'ap'); protCat('detalhes'); ok(/Sardas marcadas/.test(painelAparencia()) && /No nariz/.test(painelAparencia()), 'aba Detalhes');
+    protCat('olhos'); ok(/heterocromia/.test(painelAparencia()), 'opção de heterocromia'); closeModal();
+  });
   test('Protagonista · maestrias: XP por luta na classe e no elemento atuais, sobe de nível e nada se perde na troca', () => {
     fresh(); comProt({cls:'mago', el:'gelo'});
     const sub = ganharMaestria(250), M = S.protagonista.maestrias;
