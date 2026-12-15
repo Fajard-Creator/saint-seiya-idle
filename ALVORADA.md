@@ -5,7 +5,7 @@ Base auditada em 23be930, v0.60 de Claude. Mantidos o editor de protagonista, pe
 | Entrega | Estado e evidência |
 |---|---|
 | Templo 1 | Vitória automática em 92,32 s de simulação com 62 abates e seis vivos no ensaio anterior ao ajuste da Forja. |
-| Testes | 41 de 41 verificações selecionadas passaram após ajustes, incluindo os 84 percursos, migração v6, Forja e Oráculo. Suíte integral da versão final pendente. |
+| Testes | 41 de 41 verificações selecionadas passaram após ajustes. Outra execução passou em cinco casos, incluindo os 84 percursos, migração v6, Forja e Oráculo. Suíte integral da versão final pendente. |
 | Toque | Pausa, quatro perfis e Hades → Poseidon em Chromium emulado, 960 × 540. |
 | Desempenho | SwiftShader por CPU, 16 quadros por perfil com leitura síncrona após quatro de aquecimento. Baixa 2,62 FPS e alta 2,09 FPS em trechos consecutivos. Medição diagnóstica. Falta hardware real, memória e estabilidade. |
 | Elenco e loja | Semideuses Lendários sem coringa. Hades permanente com o mesmo ID. Escolha Mítica por 1200 pontos provisórios. Conferir saldo e economia no longo prazo. |

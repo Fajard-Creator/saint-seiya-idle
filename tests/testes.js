@@ -3078,7 +3078,49 @@
     ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));
   });
 
-  window.runTests = async function(filtro){
+    test('Hefesto · fusão, falha, proteção, reforja e limite das duas vias de refino',()=>{
+    fresh(); S.gold=1000000;S.chapter=7;
+    for(let i=0;i<5;i++){
+      const grupo=Array.from({length:5+i},()=>newItem('elmo',EQ_RAR[i]));
+      S.storage.push(...grupo);const ids=grupo.map(x=>x.id),saldo=S.gold;
+      grupo[0].protegido=true;ok(!hfFundir(ids));grupo[0].protegido=false;
+      ok(!hfFundir([...ids.slice(1),ids[1]]));eq(S.gold,saldo);
+      const falha=withRandom(.99,()=>hfFundir(ids));ok(falha&&!falha.novo);ok(ids.every(itemById));
+      eq(S.gold,saldo-HEFESTO.custos[i]);
+      const f=withRandom(.001,()=>hfFundir(ids));eq(f.novo.r,EQ_RAR[i+1]);ok(!ids.some(itemById));
+      const it=f.novo;eq(new Set(it.sub.map(l=>l.k)).size,it.sub.length);
+      ok(hfSortear(it.id,0));const antes=JSON.stringify(it.sub);ok(!hfSortear(it.id,0));ok(hfAceitar(it.id,false));eq(JSON.stringify(it.sub),antes);
+      ok(hfSortear(it.id,0));ok(hfAceitar(it.id,true));
+      it.lvl=14;S.inv.afiar=2;ok(usarPedraAfiar(it.id).ok);ok(!usarPedraAfiar(it.id).ok);eq(S.inv.afiar,1);enhance(it.id,true);eq(it.lvl,15);
+    }
+    for(const c of [1,2,4,7]){S.chapter=c;ok(Math.abs(hfPesos().reduce((a,b)=>a+b,0)-100)<.001);}
+  });
+  test('Alvorada · 84 percursos e sete limites de domínio',()=>{
+    fresh();const nomes=['Hipérion','Cronos','Tifão','Kraken','Encéfalo','Équidna','Hecatonquiro'];
+    for(let n=1;n<=84;n++){
+      const j=a3Jornada(n),d=a3Dominio(n);eq(d.nome,nomes[Math.floor((n-1)/12)]);
+      ok(d.fim>=n&&d.inicio<=n);eq(j.arenas.length,6);eq(j.metros,a3Restam(j,0));
+      ok(j.metros>300&&j.metros<450);
+      for(const v of j.seg)for(const p of v.postos||[])for(const id of p.bando||[])ok(A3D.mobs[id],id);
+    }
+    ok(!a3Dominio(85));eq(a3Dominio(60).id,'encefalo');
+  });
+  test('Alvorada · Hades permanente, salvamento legado e escolha Mítica',()=>{
+    fresh9();
+    for(const dia of [-20,1,15,40,89,300])noDia(dia,()=>{
+      const b=bannerPorId('saz-submundo');ok(b.permanente&&!b.fim);eq(miticoDestaque(b),'hades');
+      eq(bannersAtivos().filter(x=>x.id===b.id).length,1);
+    });
+    const m=migrateSave({v:5,owned:{hercules:{r:'mitico',lvl:29,copias:4,stars:3}},pontos:{personagem:91},pityDestaque:{'saz-submundo':72}});
+    eq(m.owned.hercules.r,'lendario');eq(m.owned.hercules.lvl,29);eq(m.owned.hercules.copias,4);eq(m.owned.hercules.stars,3);eq(m.pontos.personagem,91);eq(m.pityDestaque['saz-submundo'],72);
+    const id='pers-mitico-escolha',p=ECO.lojaPersonagens.escolhaMitica.preco;
+    delete S.owned.zeus;S.pontos.personagem=p*2;
+    ok(!comprarLojaPersonagem(id,'perseu',novaTx()).ok);eq(S.pontos.personagem,p*2);
+    ok(comprarLojaPersonagem(id,'zeus',novaTx()).ok);eq(S.pontos.personagem,p);
+    ok(comprarLojaPersonagem(id,'zeus',novaTx()).ok);eq(S.owned.zeus.copias,1);
+    ok(!comprarLojaPersonagem(id,'zeus',novaTx()).ok);eq(S.pontos.personagem,0);
+  });
+window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];
     for (const t of T){ if (filtro && !filtro.split("|").some(f => t.nome.includes(f))) continue;
