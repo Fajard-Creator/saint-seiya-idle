@@ -25,7 +25,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | B | Corrigir o terreno e reduzir o percurso da primeira fase | integrado | Partida manual com seis heróis no T01. Capturas antes/depois de entrada, arena e chefe. |
 | C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | não iniciado | Inventário de movesets (matriz por criatura, requisito 11). |
 | D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
-| E | Paridade PC/celular e desempenho | em execução | Os presets já foram medidos (v0.42). Falta o HUD próprio do PC, sem o joystick no teclado/mouse. |
+| E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Falta medir o carregamento e o PC de verdade (notebook). |
 | F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Falta fazer as capturas por templo. |
 | G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Falta o áudio. |
 | H | QA final e documentação | não iniciado | — |
@@ -47,7 +47,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | 11 | Inimigos, IA e movesets | P1 | não iniciado | `js/ascensao/modo3d.js` (`A3D.mobs`) | Cada espécie já tem uma IA própria (lista abaixo) | — | R$ 0 | — | Matriz por criatura: locomoção, alcance, preparo, golpe, recuperação. |
 | 12 | Hipérion: reformulação artística | P0 | em execução | `js/ascensao/hiperion.js` (v0.42) | Reações e queda em três tempos | "Ascensão v0.42: Hipérion…" | R$ 0 | Escala aprovada: não mexer | Malha e materiais (Blender local). |
 | 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera) | — | testes v0.42 | R$ 0 | — | — |
-| 14 | PC, notebook e celular | P0 | em execução | v0.42 (vistas de celular nos 12 templos) | Capturas v0.42 | testes v0.42 | R$ 0 | — | HUD próprio do PC: esconder o joystick quando houver teclado/mouse. |
+| 14 | PC, notebook e celular | P0 | testado (HUD do PC) / em execução (resto) | v0.42 (vistas de celular nos 12 templos); `modo3d.js` `a3dEntradaPC` + `99r-olimpo.css` (v0.44) | Capturas 1280×720 (PC) e 852×393 (toque) | "Ascensão v0.44 (PDF V3): HUD do PC…" | R$ 0 | — | Teste num notebook real com touchpad. HUD do PC nos outros modos (Escadaria 2D). |
 | 15 | Abertura, Noite do Oráculo e interfaces | P1 | integrado | `js/ui/abertura.js`, `js/ui/gacha.js` (v0.42) | Vídeos `assets/abertura/*.webm`, `noite-vivo.webm` | "Abertura v0.42…" | R$ 0 | — | HUD e menus (marco G). |
 | 16 | Trilha sonora e efeitos sonoros | P2 | não iniciado | — | — | — | R$ 0 | — | Dois estados musicais (exploração/combate). |
 | 17 | Desempenho, carregamento e qualidade | P1 | testado | `js/ascensao/ritmo.js` (v0.42) | Iris Xe, celular emulado: 60/60/84–104/62–81 FPS | "gráficos Baixa/Média/Alta/Ultra" | R$ 0 | — | Medir o carregamento. |
@@ -150,7 +150,7 @@ Status: **não iniciado** para a matriz completa de locomoção, alcance, prepar
 | Demais chefes e guardiões avaliados | não iniciado |
 | Combos, impactos, reações, esquiva, hitboxes, VFX, câmera e som sincronizados | não iniciado |
 | Manual/AUTO, troca de líder, colisões, transições, vitória e derrota | em execução (AUTO medido no T01) |
-| PC com controles e HUD próprios; mobile responsivo; paridade | em execução |
+| PC com controles e HUD próprios; mobile responsivo; paridade | em execução (HUD do PC na Ascensão testado, v0.44) |
 | Presets, carregamento e desempenho medidos | em execução (presets medidos) |
 | Progressão, estrelas, recompensas, classes, gacha, equipamentos, saves e modo Dynasty Warriors preservados | testado (suíte completa) |
 | Abertura viva, Noite do Oráculo, interfaces e HUD | em execução |
@@ -169,3 +169,7 @@ Status: **não iniciado** para a matriz completa de locomoção, alcance, prepar
   - As vias ficaram 40% mais curtas nos 12 templos, com as mesmas arenas, encontros e chefes; a meta passou de 540 s para 480 s (provisória).
   - Teste novo; 209/209.
   - Próxima ação: partida manual com seis heróis no T01, passe de fundações das arenas e HUD do PC.
+- **15/12/2026, v0.44.**
+  - HUD próprio do PC na Ascensão (requisito 14): sem joystick no teclado/mouse, barra com as teclas, clique ataca e botão direito esquiva; o toque volta ao celular.
+  - Teste novo; 210/210.
+  - Próxima ação: partida manual com seis heróis no T01 e passe de fundações das arenas.

@@ -101,3 +101,20 @@
 .a3-graficos button.on{background:linear-gradient(#d9b45a,#9c7a2e);color:#1a1208;border-color:#f0d78a;font-weight:700}
 #a3Fps{position:absolute;z-index:4;top:max(55px,calc(env(safe-area-inset-top) + 45px));right:14px;padding:4px 8px;background:#080c14d9;color:#9efadd;font:600 12px monospace;pointer-events:none;border-radius:4px}
 .a3 .a3-b.hab span{font-size:8px;letter-spacing:0}
+
+/* v0.44 (PDF V3, requisito 14): HUD do PC. Sem joystick; barra horizontal com a tecla de cada ação; WASD no canto. */
+.a3 .a3-b kbd,.a3-teclas{display:none}
+#a3.pc .a3-joy{display:none}
+#a3.pc .a3-bts{display:flex;align-items:flex-end;gap:12px;width:auto;height:auto;transform:none;right:max(22px, env(safe-area-inset-right));bottom:max(22px, env(safe-area-inset-bottom))}
+#a3.pc .a3-b{position:relative;inset:auto;overflow:visible;width:66px;height:66px;border-radius:16px;font-size:11px}
+#a3.pc .a3-b.atk{width:84px;height:84px;border-radius:20px}
+#a3.pc .a3-b.esp{width:72px;height:72px}
+#a3.pc .a3-b .cd,#a3.pc .a3-b .en{border-radius:inherit}
+#a3.pc .a3-b kbd{display:block;position:absolute;z-index:2;top:-9px;left:50%;transform:translateX(-50%);min-width:20px;padding:1px 6px;border-radius:5px;
+  background:#1b1220;border:1px solid #c9a25c;color:#ffe8b9;font:600 10px/16px var(--fonte-ui, inherit);white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0008}
+#a3.pc .a3-teclas{display:grid;justify-items:center;gap:3px;position:absolute;z-index:3;left:max(26px, env(safe-area-inset-left));bottom:max(26px, env(safe-area-inset-bottom));opacity:.6;pointer-events:none}
+#a3.pc .a3-teclas span{display:flex;gap:3px}
+#a3.pc .a3-teclas kbd{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;background:#140d18cc;border:1px solid #c9a25c99;color:#ffe8b9;font:600 11px/1 inherit}
+#a3.pc .a3-teclas small{font-size:11px;color:#ffe8b9;letter-spacing:.04em}
+#a3.pc.cinema .a3-teclas{opacity:.2}
+#a3:has(.a3-tita.on) .a3-teclas{visibility:hidden}

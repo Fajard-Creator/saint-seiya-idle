@@ -1936,3 +1936,27 @@ Memória: cerca de 254 geometrias e 160 texturas em todos os níveis, com 150 a 
 - O teste "Jornada · variedade" passou a exigir rota acima de 600 m (antes, 700 m).
 
 Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.
+
+## 77. Ascensão: HUD próprio do PC (v0.44, PDF mestre V3 — requisito 14, marco E)
+
+**Antes.** No PC aparecia o layout de celular esticado, com o joystick de toque no canto, mesmo para quem jogava com WASD.
+
+**Agora.** `a3dEntradaPC` (em `modo3d.js`) escolhe o layout pela forma de jogar.
+- **Teclado ou mouse.** Uma tecla de jogo ou um clique do mouse no cenário ligam o modo PC (classe `pc`):
+  - o joystick some;
+  - os quatro botões viram uma barra horizontal no canto inferior direito, cada um com a etiqueta da tecla (Espaço, K, U, J);
+  - um atalho discreto "WASD · mover" fica onde estava o joystick.
+- **Mouse em combate.** O clique ataca e o botão direito esquiva, sem abrir o menu do navegador. Os botões da barra continuam clicáveis.
+- **Toque.** Qualquer toque na tela volta na hora ao layout de celular, com joystick e botões redondos. Um toque no cenário não ataca.
+- **Começo da partida.** Abre no modo PC quando o aparelho tem mouse (`hover: hover` e `pointer: fine`) e não tem tela de toque.
+- **Joystick.** Ao entrar no modo PC, o joystick para de empurrar o herói.
+- **Cena do titã.** O atalho WASD some junto com o resto do HUD.
+
+**Teste.** "Ascensão v0.44 (PDF V3): HUD do PC…" confere:
+- toque → celular; tecla → PC;
+- joystick escondido no PC; etiquetas na ordem certa;
+- a barra numa linha e dentro da tela;
+- clique ataca e botão direito esquiva, sem menu do navegador;
+- o toque volta ao celular sem atacar.
+
+**Capturas.** 1280×720 no modo PC e 852×393 com toque (celular deitado).

@@ -127,9 +127,9 @@ async function iniciarAscensao3D(nivel, grupo){
       <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">Ⅱ</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
-    <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div>
-    <div class="a3-bts"><button class="a3-b esq" data-b="esq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h8L7 5l13 7-13 7 3-4H2m0-3h12"/></svg><span>Esquiva</span><i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 13 5 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 11l3-3a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4M8 16l8-8"/></svg><span id="a3HabN">Correntes</span><i class="cd" id="a3HabCd"></i></button>
-      <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Judgment</span><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span></button></div>
+    <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div><div class="a3-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover</small></div>
+    <div class="a3-bts"><button class="a3-b esq" data-b="esq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h8L7 5l13 7-13 7 3-4H2m0-3h12"/></svg><span>Esquiva</span><kbd>Espaço</kbd><i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 13 5 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 11l3-3a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4M8 16l8-8"/></svg><span id="a3HabN">Correntes</span><kbd>K</kbd><i class="cd" id="a3HabCd"></i></button>
+      <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Judgment</span><kbd>U</kbd><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span><kbd>J</kbd></button></div>
     <output hidden id="a3Fps"></output><div class="a3-passo" id="a3Passo"></div><div class="a3-res" id="a3Intervalo"></div>
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…<button class="btn" onclick="sairAscensao3D()">Cancelar</button></div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
@@ -356,6 +356,7 @@ function a3dControles(J){
     const m = {KeyJ:'atk', KeyK:'hab', KeyU:'esp', Space:'esq', ShiftLeft:'esq'}[c]; if (m){ if(c==='KeyJ') J.tecla.KeyJ=true; J.apertos[m] = true; e.preventDefault(); }
     if (c === 'KeyT') J.alternarAuto(); };
   addEventListener('keydown', J.onKey); addEventListener('keyup', J.onKey);
+  a3dEntradaPC(J);
   J.ov.querySelectorAll('.a3-b').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       e.preventDefault(); if(J.pausado||J.acabou)return;
@@ -377,6 +378,26 @@ function a3dControles(J){
   /* trocar de aba/app com o dedo ou uma tecla apertada não deixa o Hades andando sozinho */
   J.onBlur = () => { J.dedoAtk=null; J.filaManual=null; J.ov.querySelectorAll('.a3-b.ap').forEach(b=>b.classList.remove('ap')); J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
   addEventListener('blur', J.onBlur);
+}
+/* v0.44 (PDF V3, requisito 14): HUD próprio do PC. Com teclado ou mouse, o joystick de toque some, os botões viram uma
+   barra horizontal com a tecla de cada ação e o mouse luta: clique ataca, botão direito esquiva. Um toque na tela
+   volta ao layout de celular na hora. Começa no modo PC quando o aparelho tem mouse e não tem tela de toque. */
+const A3D_PC = {teclas:['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyU','Space','ShiftLeft','KeyT'], botao:{0:'atk', 2:'esq'}};
+function a3dModoPC(J, pc){ J.pc = !!pc; J.ov.classList.toggle('pc', J.pc);
+  if (J.pc && J.toque){ J.toque.mx = J.toque.mz = 0; const jb = J.ov.querySelector('.a3-joy i'); if (jb) jb.style.transform = ''; } }
+function a3dEntradaPC(J){
+  const fino = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  a3dModoPC(J, fino && !(navigator.maxTouchPoints > 0));
+  J.onTeclaPC = e => { if (!J.pc && e.type === 'keydown' && A3D_PC.teclas.includes(e.code)) a3dModoPC(J, true); };
+  addEventListener('keydown', J.onTeclaPC, true);
+  J.ov.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen'){ if (J.pc) a3dModoPC(J, false); return; }
+    if (e.pointerType !== 'mouse' || e.target !== J.r?.domElement) return;
+    if (!J.pc) a3dModoPC(J, true);
+    const m = A3D_PC.botao[e.button]; if (!m || J.pausado || J.acabou) return;
+    e.preventDefault(); J.apertos[m] = true;
+  }, true);
+  J.ov.addEventListener('contextmenu', e => { if (e.target === J.r?.domElement) e.preventDefault(); });
 }
 const A3D_ZONA_MORTA = .15;
 function a3dZonaMorta(x, y){ const m = Math.hypot(x, y); if (m < A3D_ZONA_MORTA) return {x:0, y:0};
@@ -1553,7 +1574,7 @@ function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
   J.vivo = false; cancelAnimationFrame(J.raf);
   if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(1, .3);   /* v0.23.1: o resto do jogo volta à acústica de sempre */
-  removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
+  removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onTeclaPC) removeEventListener('keydown', J.onTeclaPC, true); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
   try { if (J.r){ J.r.dispose(); J.r.forceContextLoss(); } } catch (e){}
   J.ov.remove(); A3 = null;

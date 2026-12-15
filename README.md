@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.44 · HUD do PC
+
+No computador, a Ascensão deixou de usar o layout de celular. Ao jogar com teclado ou mouse, o joystick de toque some e os botões de ação viram uma barra com a tecla de cada um: Espaço, K, U e J. O clique do mouse ataca e o botão direito esquiva. Basta tocar na tela para voltar ao layout de celular.
+
 ## v0.43 · Rotas mais curtas
 
 A subida de cada templo da Ascensão ficou mais curta. As vias de travessia têm 40% menos caminho, e a rota inteira, 28%. As emboscadas, as arenas, as pontes de escolha e o guardião continuam todos lá, só com menos corrida vazia entre eles. Os heróis correm na mesma velocidade de antes.

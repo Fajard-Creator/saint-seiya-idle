@@ -1575,6 +1575,29 @@
       J.r.render(J.cena,J.cam);
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('Ascensão v0.44 (PDF V3): HUD do PC — teclado/mouse escondem o joystick, barra com teclas, toque volta ao celular',async()=>{
+    fresh();S.settings.a3Auto=false;
+    try{
+      await iniciarAscensao3D(1,['hades']);
+      const J=A3;cancelAnimationFrame(J.raf);
+      const joy=J.ov.querySelector('.a3-joy'),cv=J.r.domElement,vis=el=>getComputedStyle(el).display!=='none';
+      const toque=()=>cv.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',button:0,bubbles:true}));
+      toque();ok(!J.pc&&!J.ov.classList.contains('pc')&&vis(joy),'toque não deixou o layout de celular');
+      ok(!vis(J.ov.querySelector('.a3-b kbd'))&&!vis(J.ov.querySelector('.a3-teclas')),'teclas aparecendo no celular');
+      J.toque.mx=.5;
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true}));dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',bubbles:true}));
+      ok(J.pc&&J.ov.classList.contains('pc'),'teclado não ligou o modo PC');eq(J.toque.mx,0,'joystick continuou empurrando');
+      ok(!vis(joy),'joystick visível no PC');ok(vis(J.ov.querySelector('.a3-teclas')),'sem o atalho WASD');
+      const bts=[...J.ov.querySelectorAll('.a3-b')];eq(bts.map(b=>b.querySelector('kbd').textContent).join(','),'Espaço,K,U,J');
+      const r=bts.map(b=>b.getBoundingClientRect());
+      for(let i=1;i<r.length;i++)ok(r[i].left>=r[i-1].right&&Math.abs(r[i].bottom-r[0].bottom)<2,'barra não está em linha');
+      ok(r.at(-1).right<=innerWidth&&r[0].bottom<=innerHeight,'barra fora da tela');
+      J.apertos={};cv.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button:0,bubbles:true,cancelable:true}));ok(J.apertos.atk,'clique não atacou');
+      J.apertos={};cv.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button:2,bubbles:true,cancelable:true}));ok(J.apertos.esq,'botão direito não esquivou');
+      const menu=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});cv.dispatchEvent(menu);ok(menu.defaultPrevented,'menu do navegador abriu');
+      J.apertos={};toque();ok(!J.pc&&vis(joy),'toque não voltou ao celular');ok(!J.apertos.atk,'toque no cenário atacou');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('Ascensão v0.42: gráficos Baixa/Média/Alta/Ultra — sombra, névoa, resolução e preferência antiga',async()=>{
     fresh();S.settings.a3Auto=false;const antes={g:S.settings.a3Graf,l:S.settings.a3Leve,h:S.settings.a3HD};
     try{
