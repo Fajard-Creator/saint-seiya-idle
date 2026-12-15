@@ -21397,7 +21397,7 @@ function a3dFerir(J, e, mult, o = {}){
   // Um golpe comum abre uma janela de resposta. Golpes fortes ainda
   // interrompem o revide, mas não indefinidamente. Quebra de postura é separada.
   const resistente=e.firme>0 && !o.forte || e.tenaz>0;
-  if (v>0 && !bloq && !e.b.tita && !resistente && (!pesado || o.forte)){
+  if (v>0 && !bloq && !e.b.tita && !resistente && (!pesado || o.forte) && e.estado!=='atq'){
     const dur=Math.min(o.stun || .25,pesado?.32:.55);
     e.stun=Math.max(e.stun,dur);
     e.firme=dur+1.18;
@@ -21406,7 +21406,8 @@ function a3dFerir(J, e, mult, o = {}){
   }
   // Resposta após o recuo, sem alterar o dano nem encurtar o aviso do golpe.
   if(v>0 && !pesado && e.hp>0 && e.estado==='andar' && !o.forte && !bloq){
-    e.cd=Math.min(e.cd,.21);e.revidar=true;
+    // Apenas a primeira resposta encurta a espera. Respeita o intervalo depois de atacar.
+    if(!(e.descanso>0)){e.cd=Math.min(e.cd,.21);e.revidar=true;}
   }
   a3dPostura(J, e, mult, o);
   /* v0.60 (pedido do proprietário): recuo menor ao apanhar; quase nenhum em chefe e subchefe */
@@ -21858,9 +21859,12 @@ function a3dAlvo(J, e, dt = 0){
 }
 function a3dInimigos(J, dt){
   for (const e of J.inimigos){
-    e.t += dt; if (e.entra > 0){ e.entra -= dt; e.sp.material.opacity = 1 - Math.max(0, e.entra) / .5; }
+    // A preparação e a recuperação não avançam enquanto o corpo está atordoado.
+    if(e.estado==='morto'||!(e.stun>0))e.t+=dt;
+    if (e.entra > 0){ e.entra -= dt; e.sp.material.opacity = 1 - Math.max(0, e.entra) / .5; }
     if (e.estado === 'morto'){ if (e.hpEl) e.hpEl.style.display = 'none'; a3dVisualInimigo(J, e, dt); continue; }
     e.vx *= Math.pow(.02, dt); e.vz *= Math.pow(.02, dt); e.x += e.vx * dt; e.z += e.vz * dt;
+    if(e.descanso>0)e.descanso-=dt;
     if(e.firme>0)e.firme-=dt;
     if(e.tenaz>0)e.tenaz-=dt;
     if (e.invul > 0) e.invul -= dt;
@@ -21872,14 +21876,22 @@ function a3dInimigos(J, dt){
       if (e.estado === 'andar'){
         a3dPose(e, false);
         const perto = d < b.alc * .9;
-        let sx = 0, sz = 0; for (const o of J.inimigos){ if (o === e || !o.vivo) continue; const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if (od < 1.4 && od > 0){ sx += ox / od; sz += oz / od; } }
+        // Se dois corpos nascerem no mesmo ponto, o vetor normalizado é nulo.
+        // Separação tangencial determinística evita a pilha sem mudar o recuo.
+        const indice=J.inimigos.indexOf(e);
+        let sx = 0, sz = 0; for (const o of J.inimigos){ if (o === e || !o.vivo) continue; const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if(od===0){sx+=indice<J.inimigos.indexOf(o)?-1:1;}else if (od < 1.4 && od > 0){ sx += ox / od; sz += oz / od; } }
         const recua = b.distancia && d < b.distancia - .6;   /* górgona e sacerdote mantêm distância */
         /* v0.46 (PDF V3): o lobo recua alguns passos depois do bote, de frente para o alvo, antes de voltar a cercar */
         const recuando = e.recuo > 0 && typeof a3dLoboRecuo === 'function' && a3dLoboRecuo(e, H, dt);
-        if (recuando){ e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
+        const trava = !e.chefe&&!e.sub&&!b.distancia&&!recuando&&d<Math.min(1.12,b.alc*.58);
+        if(trava){
+          const dir=indice%2?1:-1,passo=Math.min(.9*dt,1.12-d);
+          e.x-=passo*(d?fx:dir);e.z-=passo*fz;
+        }
+        else if (recuando){ e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
         else if (recua){ e.x += (-fx * b.vel * .8 + sx * 1.5) * dt; e.z += (-fz * b.vel * .8 + sz * 1.5) * dt; }
         else if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
-        if (!recuando && perto && e.cd <= 0){
+        if (!recuando && perto && d>.04 && e.cd <= 0){
           // Espaça os avisos dirigidos à mesma vítima sem travar alvos diferentes.
           if(e.chefe || e.sub || J.tempo>=(H.proximoAviso||0)){
             a3dPreparar(J,e,fx,fz);
@@ -21891,7 +21903,9 @@ function a3dInimigos(J, dt){
           const k = Math.min(1, e.t / e.golpe.prep), kk = k < .3 ? 0 : (k - .3) / .7, S2 = e.salto;
           e.x = S2.x0 + (S2.x1 - S2.x0) * kk; e.z = S2.z0 + (S2.z1 - S2.z0) * kk; e.vx = e.vz = 0; e.altSalto = Math.sin(kk * Math.PI) * (S2.alt || 3.2); }
         a3dPrepIA(J, e);
-        if (e.t >= e.golpe.prep){ e.estado = 'atq'; e.t = 0; a3dPose(e, true);
+        if (e.t >= e.golpe.prep){
+          e.descanso=.4+e.b.cd*.65;
+          e.estado = 'atq'; e.t = 0; a3dPose(e, true);
           if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
           if(e.b.tita)a3SolImpacto(J,e);
           a3dAtaqueIA(J, e);

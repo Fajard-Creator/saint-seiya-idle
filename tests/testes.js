@@ -3120,6 +3120,28 @@
     ok(comprarLojaPersonagem(id,'zeus',novaTx()).ok);eq(S.owned.zeus.copias,1);
     ok(!comprarLojaPersonagem(id,'zeus',novaTx()).ok);eq(S.pontos.personagem,0);
   });
+  test('Alvorada · patrulha separa corpos e revida sob pressão sem encurtar o próximo intervalo',async()=>{
+    fresh();
+    try{
+      await iniciarAscensao3D(1,['hades']);const J=A3;cancelAnimationFrame(J.raf);J.auto=false;
+      const h=J.h,a=a3dCriarInimigo(J,'esqueleto',h.x,h.z),b=a3dCriarInimigo(J,'esqueleto',h.x,h.z);
+      a.entra=b.entra=0;a.cd=b.cd=0;
+      let ataques=0,avisos=0,anterior=-1;
+      const vida=h.hp;
+      for(let i=0;i<100;i++){
+        const estado=a.estado;
+        if(i%5===0)a3dFerir(J,a,.01,{});
+        J.tempo+=1/30;a3dInimigos(J,1/30);
+        if(a.estado==='prep'&&estado!=='prep')avisos++;
+        if(a.estado==='atq'&&estado!=='atq'){
+          if(anterior>=0)ok(i-anterior>30,'intervalo curto');
+          anterior=i;ataques++;
+        }
+      }
+      ok(Math.hypot(a.x-b.x,a.z-b.z)>.5,'corpos sobrepostos');
+      ok(ataques>0&&avisos>=ataques,'sem resposta');ok(h.hp<vida,'sem dano');
+    }finally{sairAscensao3D(true);fresh();}
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];
