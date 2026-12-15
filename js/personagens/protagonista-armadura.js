@@ -441,7 +441,7 @@ function paMateriais(T){
     brilho:new T.MeshStandardMaterial(Object.assign({roughness:.4, metalness:0, emissive:0xffffff, emissiveIntensity:1.6}, base))};
 }
 /* vis = {peca: índice do estágio (0..5) ou -1 = oculta}; cls dá a estrutura e a arma; el dá os tecidos, o ornamento e a cor das runas */
-function criarArmaduraProt(T, mesh, vis, cls, el, ap){
+function criarArmaduraProt(T, mesh, vis, cls, el, ap, op){
   const F = mesh.userData.prot.forma(), M = Object.assign(paMedidor(T, F.P, F.B), {P:F.P}), B = paConstrutor(T), P = paPerfil(cls, el);
   const e = k => (vis[k] ?? -1);
   if (e('botas') >= 0){ paBotas(B, M, 'E', e('botas'), P); paBotas(B, M, 'D', e('botas'), P); }
@@ -454,7 +454,7 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   /* peça da classe: escudo e aljava acompanham a arma; gola e faixa acompanham o peitoral (a máscara vem com o capuz) */
   const eX = P.C.extra === 'escudo' || P.C.extra === 'aljava' ? e('arma') : e('peitoral'); if (eX >= 0) paExtra(B, M, eX, P);
   /* ornamento do elemento: louros com o elmo, raios com o peitoral, o resto com as ombreiras (os farrapos vêm na capa) */
-  const eM = {folhas:e('elmo'), raios:e('peitoral')}[P.E.motivo] ?? e('ombreiras'); if (eM >= 0) paMotivo(B, M, eM, P);
+  const eM = {folhas:e('elmo'), raios:e('peitoral')}[P.E.motivo] ?? e('ombreiras'); if (eM >= 0 && !(op && op.leve)) paMotivo(B, M, eM, P);   /* op.leve: gráficos Baixa */
   const arma = e('arma') >= 0 ? paArma(B, M, cls, e('arma')) : null;
   if (!B.pos.length) return null;
   const g = new T.BufferGeometry(), n = B.pos.length / 3, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);

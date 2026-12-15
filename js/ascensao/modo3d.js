@@ -782,7 +782,7 @@ function a3dPasso(J, real){
 function a3dPoseFinal(J, dt, H = J.h){
   const lider = H === J.h, rig = H.malha.userData.rig; H.t += dt; if (lider) J.tempoFinal = (J.tempoFinal || J.tempo) + dt;
   const gp = H.grp.position;
-  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:(J.tempoFinal || J.tempo) + (H.fase0 || 0), dt, vel:0, arma:H.arma, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
+  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:(J.tempoFinal || J.tempo) + (H.fase0 || 0), dt, vel:0, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
   if (H.rastro) H.rastro.atualizar(false, dt);
   H.grp.position.y += ((H.estado === 'derrota' ? -.12 : 0) + a3dChao(J, H.z) - H.grp.position.y) * Math.min(1, dt * 6);
   H.grp.rotation.x *= Math.pow(.02, dt);
@@ -964,7 +964,7 @@ function a3dAtor(J, H, ent, dt){
     /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
     const perto = H.estado === 'livre' && J.inimigos.some(e => e.vivo && e.entra <= 0 && Math.abs(e.x - H.x) + Math.abs(e.z - H.z) < 11);
     H.guarda = (H.guarda || 0) + ((perto ? 1 : 0) - (H.guarda || 0)) * Math.min(1, dt * 5); H.dano = Math.max(0, (H.dano || 0) - dt * 3.2);
-    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, curva:H.banco,
+    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */

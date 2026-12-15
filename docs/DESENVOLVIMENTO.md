@@ -2140,3 +2140,10 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Cabelo**: `paCobreCabelo` — elmo, elmo leve e capuz escondem o cabelo; o diadema não.
 - **Nomes**: `PROT_CFG.habilidade` dá à habilidade do protagonista na Ascensão um nome próprio (provisório); o efeito continua o do kit da classe.
 - **Teste**: as 36 combinações geram malhas diferentes e válidas; os 8 elementos geram malhas diferentes; todo elemento do jogo tem tratamento.
+
+## 88. Movimento por classe, forja comparada e gráficos leves (v0.55, Adendo V3.1 — etapa F)
+
+- **Postura por classe** (`js/personagens/protagonista-movimento.js`): `POSTURA_CLASSE[cls](add, c)` soma ângulos à pose comum, com `c = {parado, v (corrida), esq, vit, dn (golpe recebido), t}`. `poseHadesAlvo` chama `posturaClasse` no fim quando `s.classe` existe; a Ascensão passa `classe` só para o protagonista, então os heróis comuns não mudam (o teste confere).
+- **Visor do editor**: com a classe definida, usa `poseHades` em estado livre (a mesma animação do combate) em vez do balanço simples.
+- **Forja** (`js/ui/protagonista.js`): custo item a item (`tem/precisa`, em vermelho o que falta) e `protComparaForja`, que simula o estágio seguinte, calcula vida/ataque/defesa e devolve o estágio original (try/finally). `checarForjaEstagio` cita só a diferença que falta.
+- **Gráficos Baixa**: `criarProtagonista3DLuta` lê `a3NivelGrafico()` e pede a armadura com `op.leve`, que pula `paMotivo`.

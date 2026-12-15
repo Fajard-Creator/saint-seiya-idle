@@ -9,12 +9,14 @@
 const PM_S = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* c = {parado (0–1), v (corrida 0–1), esq (0–1 no meio da esquiva), vit (0–1), dn (0–1 golpe recebido), t (tempo)} */
 const POSTURA_CLASSE = {
-  /* firme e marcial: peito aberto, espada baixa à frente; vitória com a espada ao alto (a da arma) */
+  /* firme e marcial: peito aberto, espada baixa à frente; esquiva em guarda; vitória com a espada ao alto e o punho no peito */
   guerreiro(add, c){
     const p = c.parado;
     add('coluna', -.04 * p); add('cabeca', -.03 * p); add('coxaE', -.06 * p, 0, .05 * p); add('coxaD', .04 * p, 0, -.05 * p);
     add('bracoD', -.22 * p, 0, .06 * p); add('antebracoD', -.32 * p);
     add('bracoD', -.25 * c.v); add('antebracoD', -.2 * c.v); add('coluna', .04 * c.v);
+    add('coluna', .3 * c.esq); add('bracoD', -.6 * c.esq); add('antebracoD', -.7 * c.esq); add('coxaE', -.4 * c.esq); add('canelaE', .5 * c.esq);   /* esquiva em guarda */
+    add('bracoE', -1.05 * c.vit, 0, -.45 * c.vit); add('antebracoE', -1.65 * c.vit);   /* punho no peito, saudação */
   },
   /* peso e proteção: base larga, joelhos dobrados, escudo à frente; corre curvado atrás do escudo; esquiva = bloqueio */
   tanque(add, c){

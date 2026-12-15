@@ -270,8 +270,8 @@ function checarForjaEstagio(){
   const id = proximoEstagio(); if (!id) return {ok:false, fim:true, msg:'A armadura já está no último estágio.'};
   const R = PROT_ESTAGIO[id], lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : 1, falta = [];
   if (lvl < R.nivel) falta.push(`nível ${R.nivel}`);
-  if ((S.gold || 0) < R.gold) falta.push(`${fmt(R.gold)} dracmas`);
-  for (const m in R.mats) if ((S.inv[m] || 0) < R.mats[m]) falta.push(`${R.mats[m]} ${MATERIAIS[m].n}`);
+  if ((S.gold || 0) < R.gold) falta.push(`${fmt(R.gold - (S.gold || 0))} dracmas`);   /* só o que falta, não o total */
+  for (const m in R.mats) if ((S.inv[m] || 0) < R.mats[m]) falta.push(`${R.mats[m] - (S.inv[m] || 0)} ${MATERIAIS[m].n}`);
   return {ok:!falta.length, id, R, falta, msg:falta.length ? 'Falta: ' + falta.join(', ') + '.' : ''};
 }
 /* forja atômica: confere tudo, desconta tudo e libera o estágio; o visual das peças passa para o novo estágio */

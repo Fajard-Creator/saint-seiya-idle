@@ -199,13 +199,13 @@ function criarProtagonista3D(T, ap, el){
     mesh.updateMatrixWorld(true); rig.esq.calculateInverses(); mesh.bind(rig.esq, mesh.matrixWorld);
   }
   /* etapa E: armadura gerada sob medida (refeita quando a forma, o visual ou a classe mudam); o elmo esconde o cabelo */
-  let arm = null, armChave = '', armVis = null, armCls = null, elmoCobre = false;
+  let arm = null, armChave = '', armVis = null, armCls = null, armOp = null, elmoCobre = false;
   const cabeloVisivel = () => elmoCobre ? -1 : atual.cabelo;
-  function armadura(vis, cls, elem){
-    armVis = vis; armCls = cls;
-    const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo]); if (k === armChave) return; armChave = k;
+  function armadura(vis, cls, elem, op){
+    armVis = vis; armCls = cls; armOp = op;
+    const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo, !!(op && op.leve)]); if (k === armChave) return; armChave = k;
     if (arm){ mesh.remove(arm); arm.geometry.dispose(); [].concat(arm.material).forEach(m => m.dispose()); arm = null; }
-    if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual); if (arm) mesh.add(arm); }
+    if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual, op); if (arm) mesh.add(arm); }
     mesh.userData.arma = arm && arm.userData.arma || null;   /* osso e lâmina da arma, para o rastro do golpe na Ascensão */
     const cobre = typeof paCobreCabelo === 'function' ? paCobreCabelo(vis, cls) : !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
   }
@@ -226,7 +226,7 @@ function criarProtagonista3D(T, ap, el){
     U.uRoupa.value.set(y('coluna') + .03, y('coxaE') - .3, y('peito') + .02, y('peito') + .25); U.uLarg.value.set(xb('coxaE') + .17, xb('bracoE') - .045); U.uCorpoB.value = a.corpo === 'b' ? 1 : 0;
     U.uCorMarca.value.copy(p3Cor(T, elem && typeof ELEM === 'object' && ELEM[elem] ? ELEM[elem].c : '#e6b84f'));
     atual = Object.assign({}, a);
-    if (armVis) armadura(armVis, armCls, elem);   /* forma nova: a armadura é medida de novo */
+    if (armVis) armadura(armVis, armCls, elem, armOp);   /* forma nova: a armadura é medida de novo */
   }
   aplicar(ap, el);
   mesh.userData.prot = {aplicar, armadura, mat:M, forma:() => F};
@@ -261,9 +261,11 @@ function visorProtagonista(){
     ajusta();
     if (V.mesh){
       const R = V.mesh.userData.rig, b = R.por, s = Math.sin(V.t * 1.6);
-      R.ossos.forEach(o => o.rotation.set(0, 0, 0));
+      /* v0.55: com a classe definida, o visor usa a MESMA animação do combate (postura da classe), parado */
+      if (V.cls && typeof poseHades === 'function' && typeof PA_ARMA === 'object'){ R.abaixa = .12; poseHades(R, {estado:'livre', t:V.t, tempo:V.t, dt, vel:0, arma:PA_ARMA[V.cls], classe:V.cls}); }
+      else { R.ossos.forEach(o => o.rotation.set(0, 0, 0));
       b.peito.rotation.x = .02 * s; b.coluna.rotation.x = -.01 * s; b.cabeca.rotation.y = .1 * Math.sin(V.t * .45); b.cabeca.rotation.x = .02 * s;
-      b.bracoE.rotation.z = -.12 + .02 * s; b.bracoD.rotation.z = .12 - .02 * s; b.antebracoE.rotation.x = -.12; b.antebracoD.rotation.x = -.12;
+      b.bracoE.rotation.z = -.12 + .02 * s; b.bracoD.rotation.z = .12 - .02 * s; b.antebracoE.rotation.x = -.12; b.antebracoD.rotation.x = -.12; }
       V.mesh.rotation.y = V.giro;
       V.mesh.userData.prot.mat.U.uT.value = V.t;
     }
@@ -274,7 +276,7 @@ function visorProtagonista(){
   }
   V.montar = el => { el.appendChild(cv); if (!V.vivo){ V.vivo = true; requestAnimationFrame(quadro); } };
   V.atualizar = (ap, elem, cls, vis) => {
-    V.ap = ap; V.el = elem;
+    V.ap = ap; V.el = elem; if (cls) V.cls = cls;
     if (!V.mesh){ V.mesh = criarProtagonista3D(T, ap, elem); if (V.mesh) cena.add(V.mesh); }
     else V.mesh.userData.prot.aplicar(ap, elem);
     if (V.mesh && vis) V.mesh.userData.prot.armadura(vis, cls, elem);
@@ -304,7 +306,9 @@ function criarProtagonista3DLuta(T){
   if (typeof temProtagonista !== 'function' || !temProtagonista() || !window.PROT3D || !PROT3D.imgs) return null;
   const p = S.protagonista, m = criarProtagonista3D(T, p.aparencia || aparenciaPadrao(), p.el);
   if (!m) return null;
-  m.userData.prot.armadura(visualArmadura(p), p.cls, p.el);
+  /* gráficos "Baixa": a armadura sai sem os ornamentos do elemento (menos malha para aparelho fraco) */
+  const leve = typeof a3NivelGrafico === 'function' && typeof A3_GRAFICOS === 'object' && !!(A3_GRAFICOS[a3NivelGrafico()] || {}).leve;
+  m.userData.prot.armadura(visualArmadura(p), p.cls, p.el, {leve});
   m.userData.rig.abaixa = (HEROIS3D[PROT_ID] || {}).bracos || 0;   /* braços junto ao corpo em pé (o mesmo ângulo do editor) */
   m.userData.heroi = PROT_ID;
   return m;

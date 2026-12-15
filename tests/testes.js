@@ -2904,6 +2904,8 @@
     fresh(); comProt(); S.owned[PROT_ID].lvl = 5; S.gold = 1e6; S.inv.lingote = 0;
     const ck = checarForjaEstagio(); eq(ck.ok, false); eq(ck.id, 'incomum'); ok(/nível 8/.test(ck.msg) && /Lingote/.test(ck.msg), ck.msg);
     const g0 = S.gold; eq(forjarEstagio().ok, false); eq(S.gold, g0, 'cobrou sem forjar'); eq(S.protagonista.armadura.estagio, 'comum');
+    const cmp = protComparaForja('incomum'); eq(S.protagonista.armadura.estagio, 'comum', 'a comparação mudou o estágio'); const nums = [...cmp.matchAll(/<b[^>]*>([^<]+)<\/b>/g)].map(x => +x[1].replace(/\D/g, '')); ok(nums.length === 6 && nums[1] > nums[0] && nums[3] > nums[2], 'comparação sem aumento: ' + nums);
+    S.inv.lingote = 1; ok(/2 Lingote/.test(checarForjaEstagio().msg), 'deve citar só o que falta: ' + checarForjaEstagio().msg);
     S.owned[PROT_ID].lvl = 10; S.inv.lingote = 5; const h0 = heroStats(PROT_ID).hp;
     ok(forjarEstagio().ok); eq(S.protagonista.armadura.estagio, 'incomum'); eq(S.gold, g0 - PROT_ESTAGIO.incomum.gold); eq(S.inv.lingote, 5 - PROT_ESTAGIO.incomum.mats.lingote);
     ok(heroStats(PROT_ID).hp > h0, 'estágio sem bônus'); ok(S.protagonista.armadura.liberados.includes('incomum'));
@@ -2923,6 +2925,8 @@
     S.protagonista.armadura.estagio = 'epico'; S.protagonista.armadura.liberados = ['comum', 'incomum', 'raro', 'epico'];
     await loadThree(); ok(await carregarHeroi3D(PROT_ID), 'modelo do protagonista não carregou');
     const m = criarHeroi3D(THREE, PROT_ID); ok(m && m.isSkinnedMesh, 'sem malha');
+    { const g0 = S.settings.a3Graf; S.settings.a3Graf = 'baixa'; const lv = criarHeroi3D(THREE, PROT_ID); S.settings.a3Graf = 'ultra'; const ul = criarHeroi3D(THREE, PROT_ID); S.settings.a3Graf = g0;
+      const nv = x => x.children.find(c => c.name === 'armadura-protagonista').geometry.attributes.position.count; ok(nv(lv) < nv(ul), 'gráficos Baixa deveriam ter armadura mais leve'); }
     ok(m.children.some(c => c.name === 'armadura-protagonista'), 'sem armadura'); eq(m.userData.rig.abaixa, .12);
     const a = m.userData.arma; ok(a && a.osso === 'maoD' && a.tipo === 'clava' && a.lamina.every(isFinite) && Math.hypot(...a.lamina) > .3, 'arma sem lâmina');
     ok(m.userData.rig.por[a.osso], 'osso da arma ausente');
@@ -2942,6 +2946,23 @@
     const els = new Set(Object.keys(ELEM).map(el => assin(criarArmaduraProt(THREE, m, todas(4), 'guerreiro', el, aparenciaPadrao()))));
     eq(Object.keys(PA_ELEM).sort().join(), Object.keys(ELEM).sort().join(), 'todo elemento do jogo tem tratamento'); eq(els.size, 8, 'elementos sem diferença');
     ok(paCobreCabelo(todas(2), 'assassino') && paCobreCabelo(todas(2), 'guerreiro')); ok(!paCobreCabelo(todas(2), 'mago')); ok(!paCobreCabelo(todas(0), 'guerreiro'));
+  });
+  test('Protagonista · movimento por classe: parado, corrida, esquiva e vitória diferentes nas 6 classes, só em ossos do rig', () => {
+    const ossos = new Set(['raiz', 'coluna', 'peito', 'pescoco', 'cabeca', 'ombroE', 'bracoE', 'antebracoE', 'maoE', 'coxaE', 'canelaE', 'peE', 'ombroD', 'bracoD', 'antebracoD', 'maoD', 'coxaD', 'canelaD', 'peD', 'arma']);
+    const R = {fase:0, mola:{}}, assin = P => Object.keys(P).sort().map(k => k + P[k].map(x => x.toFixed(3)).join(',')).join(';');
+    const estados = [{estado:'livre', vel:0}, {estado:'livre', vel:1}, {estado:'esq', t:.18}, {estado:'vitoria', t:1}];
+    for (const s0 of estados){
+      const base = assin(poseHadesAlvo(R, Object.assign({tempo:2}, s0))), vistos = new Set();
+      for (const cls of Object.keys(POSTURA_CLASSE)){
+        const dif = {}, add = (n, x = 0, y = 0, z = 0) => { const v = dif[n] || (dif[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
+        posturaClasse(add, Object.assign({tempo:2, classe:cls}, s0), Math.min(1, s0.vel || 0), 0);
+        Object.keys(dif).forEach(b => { ok(ossos.has(b), cls + ': osso inexistente ' + b); dif[b].forEach(x => ok(isFinite(x) && Math.abs(x) < 3, cls + ': ângulo ruim em ' + b)); });
+        if (s0.estado !== 'livre' || !s0.vel) ok(Object.values(dif).some(v => v.some(x => Math.abs(x) > .05)), cls + ' sem postura própria em ' + s0.estado);
+        vistos.add(assin(dif));
+      }
+      eq(vistos.size, 6, 'classes com o mesmo movimento em ' + s0.estado + (s0.vel ? ' (correndo)' : ''));
+      eq(assin(poseHadesAlvo(R, Object.assign({tempo:2}, s0))), base, 'heróis comuns (sem classe) não mudam');
+    }
   });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();

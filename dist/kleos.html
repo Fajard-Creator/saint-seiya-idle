@@ -4068,7 +4068,10 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 .pa-est.lib{color:#e9dcc0;border-color:rgba(198,155,103,.55)}
 .pa-est.on{color:#fff6dc;border-color:var(--gold);background:rgba(230,184,79,.25);box-shadow:0 0 0 1px var(--gold) inset}
 .pa-forjar{align-self:center;min-width:200px;min-height:44px}
-.pa-custo{font-size:11.5px;color:var(--txt-dim);text-align:center}
+.pa-custo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11.5px;color:var(--txt-dim);text-align:center}
+.pa-custo .falta{color:#f08a7a}
+.pa-comp{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:var(--txt-dim)}
+.pa-comp b{color:var(--txt)}.pa-comp .pa-mais{color:#9be27a}
 .pa-pecas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .pa-peca{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#e9dcc0}
 .pa-peca select{min-height:36px;border-radius:8px;border:1px solid rgba(198,155,103,.4);background:rgba(10,8,6,.7);color:#f5ead2;font-size:12.5px;padding:0 6px}
@@ -5258,8 +5261,8 @@ function checarForjaEstagio(){
   const id = proximoEstagio(); if (!id) return {ok:false, fim:true, msg:'A armadura já está no último estágio.'};
   const R = PROT_ESTAGIO[id], lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : 1, falta = [];
   if (lvl < R.nivel) falta.push(`nível ${R.nivel}`);
-  if ((S.gold || 0) < R.gold) falta.push(`${fmt(R.gold)} dracmas`);
-  for (const m in R.mats) if ((S.inv[m] || 0) < R.mats[m]) falta.push(`${R.mats[m]} ${MATERIAIS[m].n}`);
+  if ((S.gold || 0) < R.gold) falta.push(`${fmt(R.gold - (S.gold || 0))} dracmas`);   /* só o que falta, não o total */
+  for (const m in R.mats) if ((S.inv[m] || 0) < R.mats[m]) falta.push(`${R.mats[m] - (S.inv[m] || 0)} ${MATERIAIS[m].n}`);
   return {ok:!falta.length, id, R, falta, msg:falta.length ? 'Falta: ' + falta.join(', ') + '.' : ''};
 }
 /* forja atômica: confere tudo, desconta tudo e libera o estágio; o visual das peças passa para o novo estágio */
@@ -12902,7 +12905,10 @@ function painelArmadura(){
   const p = S.protagonista; if (!p) return '<p class="pc-dica">Crie o protagonista para forjar a armadura.</p>';
   const a = p.armadura, ids = PROT_EST_IDS(), i = ids.indexOf(a.estagio), bon = PROT_ESTAGIO[a.estagio].bonus, ck = checarForjaEstagio();
   const trilha = PROT_CFG.estagios.map((e, k) => `<span class="pa-est ${k === i ? 'on' : a.liberados.includes(e.id) ? 'lib' : ''}">${e.n}</span>`).join('');
-  const custo = ck.fim ? '' : `<div class="pa-custo">Nível ${ck.R.nivel} · ${fmt(ck.R.gold)} dracmas · ${Object.entries(ck.R.mats).map(([m, q]) => `${q} ${MATERIAIS[m].n}`).join(' · ')}</div>`;
+  const tem = (ok, txt) => `<span class="${ok ? '' : 'falta'}">${txt}</span>`, lvl = (S.owned[PROT_ID] || {}).lvl || 1;
+  /* custo item a item (tem / precisa) e comparação dos atributos antes → depois da forja */
+  const custo = ck.fim ? '' : `<div class="pa-custo">${tem(lvl >= ck.R.nivel, `Nível ${lvl}/${ck.R.nivel}`)}${tem(S.gold >= ck.R.gold, `${fmt(ck.R.gold)} dracmas`)}${Object.entries(ck.R.mats).map(([m, q]) => tem((S.inv[m] || 0) >= q, `${MATERIAIS[m].n} ${fmt(S.inv[m] || 0)}/${q}`)).join('')}</div>
+    <div class="pa-comp">${protComparaForja(ck.id)}</div>`;
   const vis = a.visual || {};
   const linha = pc => { const v = vis[pc.id] || 'atual';
     return `<label class="pa-peca"><span>${pc.n}</span><select onchange="protVisual('${pc.id}',this.value)">
@@ -12920,6 +12926,12 @@ function painelArmadura(){
 }
 function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
 function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
+/* atributos do protagonista agora e com o estágio seguinte (simulado sem gravar nada) */
+function protComparaForja(id){
+  const a = S.protagonista.armadura, ant = a.estagio, h0 = heroStats(PROT_ID); let h1;
+  try { a.estagio = id; h1 = heroStats(PROT_ID); } finally { a.estagio = ant; }
+  return [['Vida', 'hp'], ['Ataque', 'atk'], ['Defesa', 'def']].map(([n, k]) => `<span>${n} <b>${fmt(h0[k])}</b> → <b class="pa-mais">${fmt(h1[k])}</b></span>`).join('');
+}
 </script>
 <script>/* js/ui/inventario.js */
 /* ---------------- INVENTÁRIO ---------------- */
@@ -18810,6 +18822,8 @@ function poseHadesAlvo(R, s){
     add('asaE1', 0, 0, .18 * q); add('asaD1', 0, 0, -.18 * q);
     ['E', 'D'].forEach((l, j) => { add('capa' + l + '1', .35 * q + .12 * Math.sin(t * 40 + j)); add('capa' + l + '2', .15 * q); });
   }
+  /* v0.55: o protagonista soma a postura da classe (parado, corrida, esquiva, golpe recebido, vitória) — protagonista-movimento.js */
+  if (s.classe && typeof posturaClasse === 'function') posturaClasse(add, s, v, gd);
   return P;
 }
 /* ---- rastro da lâmina ----  fita presa ao osso da espada (do fio perto da guarda até a ponta), em coordenadas
@@ -19738,13 +19752,13 @@ function criarProtagonista3D(T, ap, el){
     mesh.updateMatrixWorld(true); rig.esq.calculateInverses(); mesh.bind(rig.esq, mesh.matrixWorld);
   }
   /* etapa E: armadura gerada sob medida (refeita quando a forma, o visual ou a classe mudam); o elmo esconde o cabelo */
-  let arm = null, armChave = '', armVis = null, armCls = null, elmoCobre = false;
+  let arm = null, armChave = '', armVis = null, armCls = null, armOp = null, elmoCobre = false;
   const cabeloVisivel = () => elmoCobre ? -1 : atual.cabelo;
-  function armadura(vis, cls, elem){
-    armVis = vis; armCls = cls;
-    const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo]); if (k === armChave) return; armChave = k;
+  function armadura(vis, cls, elem, op){
+    armVis = vis; armCls = cls; armOp = op;
+    const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo, !!(op && op.leve)]); if (k === armChave) return; armChave = k;
     if (arm){ mesh.remove(arm); arm.geometry.dispose(); [].concat(arm.material).forEach(m => m.dispose()); arm = null; }
-    if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual); if (arm) mesh.add(arm); }
+    if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual, op); if (arm) mesh.add(arm); }
     mesh.userData.arma = arm && arm.userData.arma || null;   /* osso e lâmina da arma, para o rastro do golpe na Ascensão */
     const cobre = typeof paCobreCabelo === 'function' ? paCobreCabelo(vis, cls) : !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
   }
@@ -19765,7 +19779,7 @@ function criarProtagonista3D(T, ap, el){
     U.uRoupa.value.set(y('coluna') + .03, y('coxaE') - .3, y('peito') + .02, y('peito') + .25); U.uLarg.value.set(xb('coxaE') + .17, xb('bracoE') - .045); U.uCorpoB.value = a.corpo === 'b' ? 1 : 0;
     U.uCorMarca.value.copy(p3Cor(T, elem && typeof ELEM === 'object' && ELEM[elem] ? ELEM[elem].c : '#e6b84f'));
     atual = Object.assign({}, a);
-    if (armVis) armadura(armVis, armCls, elem);   /* forma nova: a armadura é medida de novo */
+    if (armVis) armadura(armVis, armCls, elem, armOp);   /* forma nova: a armadura é medida de novo */
   }
   aplicar(ap, el);
   mesh.userData.prot = {aplicar, armadura, mat:M, forma:() => F};
@@ -19800,9 +19814,11 @@ function visorProtagonista(){
     ajusta();
     if (V.mesh){
       const R = V.mesh.userData.rig, b = R.por, s = Math.sin(V.t * 1.6);
-      R.ossos.forEach(o => o.rotation.set(0, 0, 0));
+      /* v0.55: com a classe definida, o visor usa a MESMA animação do combate (postura da classe), parado */
+      if (V.cls && typeof poseHades === 'function' && typeof PA_ARMA === 'object'){ R.abaixa = .12; poseHades(R, {estado:'livre', t:V.t, tempo:V.t, dt, vel:0, arma:PA_ARMA[V.cls], classe:V.cls}); }
+      else { R.ossos.forEach(o => o.rotation.set(0, 0, 0));
       b.peito.rotation.x = .02 * s; b.coluna.rotation.x = -.01 * s; b.cabeca.rotation.y = .1 * Math.sin(V.t * .45); b.cabeca.rotation.x = .02 * s;
-      b.bracoE.rotation.z = -.12 + .02 * s; b.bracoD.rotation.z = .12 - .02 * s; b.antebracoE.rotation.x = -.12; b.antebracoD.rotation.x = -.12;
+      b.bracoE.rotation.z = -.12 + .02 * s; b.bracoD.rotation.z = .12 - .02 * s; b.antebracoE.rotation.x = -.12; b.antebracoD.rotation.x = -.12; }
       V.mesh.rotation.y = V.giro;
       V.mesh.userData.prot.mat.U.uT.value = V.t;
     }
@@ -19813,7 +19829,7 @@ function visorProtagonista(){
   }
   V.montar = el => { el.appendChild(cv); if (!V.vivo){ V.vivo = true; requestAnimationFrame(quadro); } };
   V.atualizar = (ap, elem, cls, vis) => {
-    V.ap = ap; V.el = elem;
+    V.ap = ap; V.el = elem; if (cls) V.cls = cls;
     if (!V.mesh){ V.mesh = criarProtagonista3D(T, ap, elem); if (V.mesh) cena.add(V.mesh); }
     else V.mesh.userData.prot.aplicar(ap, elem);
     if (V.mesh && vis) V.mesh.userData.prot.armadura(vis, cls, elem);
@@ -19843,7 +19859,9 @@ function criarProtagonista3DLuta(T){
   if (typeof temProtagonista !== 'function' || !temProtagonista() || !window.PROT3D || !PROT3D.imgs) return null;
   const p = S.protagonista, m = criarProtagonista3D(T, p.aparencia || aparenciaPadrao(), p.el);
   if (!m) return null;
-  m.userData.prot.armadura(visualArmadura(p), p.cls, p.el);
+  /* gráficos "Baixa": a armadura sai sem os ornamentos do elemento (menos malha para aparelho fraco) */
+  const leve = typeof a3NivelGrafico === 'function' && typeof A3_GRAFICOS === 'object' && !!(A3_GRAFICOS[a3NivelGrafico()] || {}).leve;
+  m.userData.prot.armadura(visualArmadura(p), p.cls, p.el, {leve});
   m.userData.rig.abaixa = (HEROIS3D[PROT_ID] || {}).bracos || 0;   /* braços junto ao corpo em pé (o mesmo ângulo do editor) */
   m.userData.heroi = PROT_ID;
   return m;
@@ -20293,7 +20311,7 @@ function paMateriais(T){
     brilho:new T.MeshStandardMaterial(Object.assign({roughness:.4, metalness:0, emissive:0xffffff, emissiveIntensity:1.6}, base))};
 }
 /* vis = {peca: índice do estágio (0..5) ou -1 = oculta}; cls dá a estrutura e a arma; el dá os tecidos, o ornamento e a cor das runas */
-function criarArmaduraProt(T, mesh, vis, cls, el, ap){
+function criarArmaduraProt(T, mesh, vis, cls, el, ap, op){
   const F = mesh.userData.prot.forma(), M = Object.assign(paMedidor(T, F.P, F.B), {P:F.P}), B = paConstrutor(T), P = paPerfil(cls, el);
   const e = k => (vis[k] ?? -1);
   if (e('botas') >= 0){ paBotas(B, M, 'E', e('botas'), P); paBotas(B, M, 'D', e('botas'), P); }
@@ -20306,7 +20324,7 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   /* peça da classe: escudo e aljava acompanham a arma; gola e faixa acompanham o peitoral (a máscara vem com o capuz) */
   const eX = P.C.extra === 'escudo' || P.C.extra === 'aljava' ? e('arma') : e('peitoral'); if (eX >= 0) paExtra(B, M, eX, P);
   /* ornamento do elemento: louros com o elmo, raios com o peitoral, o resto com as ombreiras (os farrapos vêm na capa) */
-  const eM = {folhas:e('elmo'), raios:e('peitoral')}[P.E.motivo] ?? e('ombreiras'); if (eM >= 0) paMotivo(B, M, eM, P);
+  const eM = {folhas:e('elmo'), raios:e('peitoral')}[P.E.motivo] ?? e('ombreiras'); if (eM >= 0 && !(op && op.leve)) paMotivo(B, M, eM, P);   /* op.leve: gráficos Baixa */
   const arma = e('arma') >= 0 ? paArma(B, M, cls, e('arma')) : null;
   if (!B.pos.length) return null;
   const g = new T.BufferGeometry(), n = B.pos.length / 3, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
@@ -20322,6 +20340,87 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap){
   a.bind(mesh.userData.rig.esq, mesh.bindMatrix); a.frustumCulled = false; a.castShadow = true;
   a.userData.arma = arma;
   return a;
+}
+</script>
+<script>/* js/personagens/protagonista-movimento.js */
+/* =========================================================
+   MOVIMENTO POR CLASSE DO PROTAGONISTA (v0.55 — Adendo V3.1, etapa F)
+   Os golpes e as habilidades já vêm da arma (POSE_ARMA) e do kit da classe. Aqui fica o que faltava para que as seis
+   classes não se movam igual: postura parada, corrida, esquiva, reação ao golpe e vitória. É uma camada SOMADA à
+   animação comum (hades-anim.js), aplicada só ao protagonista (s.classe). Ângulos em radianos, de ajuste visual.
+   Convenção (hades-anim.js): braço/perna x < 0 leva a ponta para a frente; z > 0 para o lado esquerdo do herói;
+   coluna/cabeça x > 0 inclina para a frente, y > 0 gira para a esquerda.
+   ========================================================= */
+const PM_S = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* c = {parado (0–1), v (corrida 0–1), esq (0–1 no meio da esquiva), vit (0–1), dn (0–1 golpe recebido), t (tempo)} */
+const POSTURA_CLASSE = {
+  /* firme e marcial: peito aberto, espada baixa à frente; esquiva em guarda; vitória com a espada ao alto e o punho no peito */
+  guerreiro(add, c){
+    const p = c.parado;
+    add('coluna', -.04 * p); add('cabeca', -.03 * p); add('coxaE', -.06 * p, 0, .05 * p); add('coxaD', .04 * p, 0, -.05 * p);
+    add('bracoD', -.22 * p, 0, .06 * p); add('antebracoD', -.32 * p);
+    add('bracoD', -.25 * c.v); add('antebracoD', -.2 * c.v); add('coluna', .04 * c.v);
+    add('coluna', .3 * c.esq); add('bracoD', -.6 * c.esq); add('antebracoD', -.7 * c.esq); add('coxaE', -.4 * c.esq); add('canelaE', .5 * c.esq);   /* esquiva em guarda */
+    add('bracoE', -1.05 * c.vit, 0, -.45 * c.vit); add('antebracoE', -1.65 * c.vit);   /* punho no peito, saudação */
+  },
+  /* peso e proteção: base larga, joelhos dobrados, escudo à frente; corre curvado atrás do escudo; esquiva = bloqueio */
+  tanque(add, c){
+    const p = c.parado, r = .02 * Math.sin(c.t * 1.1);
+    add('coxaE', -.1 * p, 0, .14 * p); add('coxaD', -.06 * p, 0, -.14 * p); add('canelaE', .2 * p); add('canelaD', .16 * p);
+    add('coluna', (.1 + r) * p); add('cabeca', -.08 * p); add('raiz', 0, -.12 * p);
+    add('bracoE', -.5 * p, 0, -.05 * p); add('antebracoE', -.95 * p); add('bracoD', -.1 * p, 0, -.08 * p);
+    add('coluna', .1 * c.v); add('bracoE', -.45 * c.v); add('antebracoE', -.85 * c.v);
+    add('bracoE', -1.15 * c.esq, 0, -.2 * c.esq); add('antebracoE', -1.2 * c.esq); add('coluna', .25 * c.esq); add('coxaE', -.35 * c.esq); add('canelaE', .5 * c.esq);
+    add('coluna', .2 * c.dn); add('cabeca', .12 * c.dn);   /* cede menos ao apanhar */
+    add('bracoE', -1.5 * c.vit, 0, .45 * c.vit); add('antebracoE', -.4 * c.vit);
+  },
+  /* leve e ágil: agachado, balanço curto, lâminas à frente; corre inclinado com os braços para trás; esquiva encolhida */
+  assassino(add, c){
+    const p = c.parado, b = Math.sin(c.t * 4.2);
+    add('coxaE', -.28 * p); add('coxaD', -.18 * p); add('canelaE', .5 * p + .04 * b * p); add('canelaD', .4 * p + .04 * b * p); add('peE', -.18 * p); add('peD', -.16 * p);
+    add('coluna', .24 * p); add('cabeca', -.18 * p); add('raiz', 0, .2 * p);
+    add('bracoE', -.45 * p, 0, -.1 * p); add('antebracoE', -.95 * p); add('bracoD', -.5 * p, 0, .1 * p); add('antebracoD', -.9 * p);
+    add('coluna', .24 * c.v); add('cabeca', -.2 * c.v); add('bracoE', .75 * c.v); add('bracoD', .75 * c.v); add('antebracoE', .25 * c.v); add('antebracoD', .25 * c.v);
+    add('coluna', .55 * c.esq); add('coxaE', -.8 * c.esq); add('coxaD', -.7 * c.esq); add('canelaE', 1.1 * c.esq); add('canelaD', 1.05 * c.esq); add('cabeca', .3 * c.esq);
+    add('coxaE', -.9 * c.vit); add('canelaE', 1.2 * c.vit); add('canelaD', .4 * c.vit); add('coluna', .25 * c.vit);
+    add('bracoE', -1.15 * c.vit, 0, -.55 * c.vit); add('bracoD', -1.15 * c.vit, 0, .55 * c.vit); add('antebracoE', -.9 * c.vit); add('antebracoD', -.9 * c.vit);
+  },
+  /* tiro: corpo de lado, arco baixo e pronto, olhar à frente; corre com o arco firme; vitória com o arco ao alto */
+  arqueiro(add, c){
+    const p = c.parado;
+    add('raiz', 0, .32 * p); add('coluna', .02 * p, -.14 * p); add('cabeca', 0, -.2 * p);
+    add('coxaE', -.12 * p, 0, .06 * p); add('coxaD', .1 * p, 0, -.04 * p); add('canelaE', .12 * p);
+    add('bracoE', -.35 * p, 0, .18 * p); add('antebracoE', -.2 * p); add('bracoD', -.15 * p, 0, -.06 * p); add('antebracoD', -.55 * p);
+    add('bracoE', -.25 * c.v); add('coluna', .1 * c.v);
+    add('raiz', 0, .5 * c.esq); add('coluna', .3 * c.esq); add('coxaE', -.5 * c.esq); add('canelaE', .7 * c.esq);
+    add('bracoE', -2.55 * c.vit, 0, .25 * c.vit); add('antebracoE', -.1 * c.vit); add('cabeca', -.25 * c.vit);
+  },
+  /* conjuração: mão esquerda em gesto arcano diante do peito (gira devagar), postura ereta; esquiva com os braços abertos */
+  mago(add, c){
+    const p = c.parado, g = Math.sin(c.t * 1.7);
+    add('coluna', -.05 * p); add('cabeca', -.06 * p);
+    add('bracoE', (-.85 + .05 * g) * p, 0, -.25 * p); add('antebracoE', -1.15 * p); add('maoE', .3 * p, .4 * g * p);
+    add('bracoE', -.35 * c.v, 0, .25 * c.v); add('antebracoE', -.6 * c.v); add('coluna', -.04 * c.v);
+    add('bracoE', 0, 0, .95 * c.esq); add('bracoD', 0, 0, -.95 * c.esq); add('coluna', -.2 * c.esq); add('cabeca', -.2 * c.esq);
+    add('bracoE', -2.4 * c.vit, 0, .4 * c.vit); add('antebracoE', -.2 * c.vit); add('cabeca', -.3 * c.vit); add('coluna', -.15 * c.vit);
+  },
+  /* suporte: calma, cabeça um pouco baixa, mão esquerda junto ao peito; corre com a mão no peito; vitória com a mão aberta */
+  curandeiro(add, c){
+    const p = c.parado, r = .03 * Math.sin(c.t * .9);
+    add('cabeca', (.12 + r) * p); add('coluna', .03 * p);
+    add('bracoE', -.55 * p, 0, -.32 * p); add('antebracoE', -1.45 * p); add('maoE', .2 * p);
+    add('bracoE', -.4 * c.v, 0, -.25 * c.v); add('antebracoE', -1.2 * c.v);
+    add('coluna', .15 * c.esq); add('bracoE', -.6 * c.esq, 0, -.3 * c.esq); add('antebracoE', -1.1 * c.esq);
+    add('bracoE', -1.6 * c.vit, 0, .9 * c.vit); add('antebracoE', -.15 * c.vit);
+  },
+};
+/* chamada no fim de poseHadesAlvo: s = estado da animação, v = corrida, gd = guarda */
+function posturaClasse(add, s, v, gd){
+  const f = s.classe && POSTURA_CLASSE[s.classe]; if (!f) return;
+  const livre = s.estado === 'livre', t = s.t || 0;
+  const c = {t:s.tempo || 0, v:livre ? v : 0, parado:livre ? (1 - Math.min(1, v * 3)) * (1 - .6 * (gd || 0)) : 0,
+    esq:s.estado === 'esq' ? Math.sin(Math.PI * Math.min(1, t / .36)) : 0, vit:s.estado === 'vitoria' ? PM_S(0, .5, t) : 0, dn:Math.min(1, s.dano || 0)};
+  f(add, c);
 }
 </script>
 <script>/* js/personagens/poseidon.js */
@@ -21414,7 +21513,7 @@ function a3dPasso(J, real){
 function a3dPoseFinal(J, dt, H = J.h){
   const lider = H === J.h, rig = H.malha.userData.rig; H.t += dt; if (lider) J.tempoFinal = (J.tempoFinal || J.tempo) + dt;
   const gp = H.grp.position;
-  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:(J.tempoFinal || J.tempo) + (H.fase0 || 0), dt, vel:0, arma:H.arma, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
+  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:(J.tempoFinal || J.tempo) + (H.fase0 || 0), dt, vel:0, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
   if (H.rastro) H.rastro.atualizar(false, dt);
   H.grp.position.y += ((H.estado === 'derrota' ? -.12 : 0) + a3dChao(J, H.z) - H.grp.position.y) * Math.min(1, dt * 6);
   H.grp.rotation.x *= Math.pow(.02, dt);
@@ -21596,7 +21695,7 @@ function a3dAtor(J, H, ent, dt){
     /* guarda: parado com inimigo a menos de 9 m; dano: reação ao golpe recebido (some em ~0,3 s) */
     const perto = H.estado === 'livre' && J.inimigos.some(e => e.vivo && e.entra <= 0 && Math.abs(e.x - H.x) + Math.abs(e.z - H.z) < 11);
     H.guarda = (H.guarda || 0) + ((perto ? 1 : 0) - (H.guarda || 0)) * Math.min(1, dt * 5); H.dano = Math.max(0, (H.dano || 0) - dt * 3.2);
-    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, curva:H.banco,
+    poseHades(rig, {estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
@@ -27932,7 +28031,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.54 · Armadura por classe e elemento</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.55 · Cada classe se move do seu jeito</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();

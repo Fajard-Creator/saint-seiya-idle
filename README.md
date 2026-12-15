@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.55 · Cada classe se move do seu jeito
+
+O protagonista agora tem postura própria em cada classe. Parado, o guerreiro fica firme com a espada baixa; o tanque abre a base e deixa o escudo à frente; o assassino fica agachado e leve; o arqueiro fica de lado com o arco pronto; o mago faz um gesto arcano; o curandeiro ergue a mão em bênção. Corrida, esquiva, reação ao golpe e pose de vitória também mudam por classe (o tanque, por exemplo, bloqueia com o escudo em vez de rolar). O editor mostra a mesma animação da luta. Na **forja**, cada custo mostra quanto você tem e quanto precisa, e os atributos aparecem antes → depois. Com gráficos em **Baixa**, a armadura sai sem os ornamentos do elemento, para aparelhos mais fracos.
+
 ## v0.54 · Armadura por classe e por elemento
 
 A armadura do protagonista agora muda de forma conforme a **classe**: o tanque usa placas grossas, escudo e elmo fechado; o assassino veste couro leve, capuz e máscara; o arqueiro tem uma só ombreira (no braço do arco) e aljava nas costas; o mago usa túnica longa, gola alta e diadema; o curandeiro usa túnica clara, capuz e faixa no peito; o guerreiro segue equilibrado. São 36 combinações de classe e estágio. O **elemento** tinge capa e tecidos e, a partir do Raro, acrescenta um ornamento: chamas (fogo), ondas (água), cristais (gelo), louros (natureza), placas de pedra (terra), cravos (metal), raios de sol (luz) ou farrapos (sombra). Na Ascensão, as habilidades dele também ganharam nome próprio (provisório).

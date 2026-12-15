@@ -163,7 +163,10 @@ function painelArmadura(){
   const p = S.protagonista; if (!p) return '<p class="pc-dica">Crie o protagonista para forjar a armadura.</p>';
   const a = p.armadura, ids = PROT_EST_IDS(), i = ids.indexOf(a.estagio), bon = PROT_ESTAGIO[a.estagio].bonus, ck = checarForjaEstagio();
   const trilha = PROT_CFG.estagios.map((e, k) => `<span class="pa-est ${k === i ? 'on' : a.liberados.includes(e.id) ? 'lib' : ''}">${e.n}</span>`).join('');
-  const custo = ck.fim ? '' : `<div class="pa-custo">Nível ${ck.R.nivel} · ${fmt(ck.R.gold)} dracmas · ${Object.entries(ck.R.mats).map(([m, q]) => `${q} ${MATERIAIS[m].n}`).join(' · ')}</div>`;
+  const tem = (ok, txt) => `<span class="${ok ? '' : 'falta'}">${txt}</span>`, lvl = (S.owned[PROT_ID] || {}).lvl || 1;
+  /* custo item a item (tem / precisa) e comparação dos atributos antes → depois da forja */
+  const custo = ck.fim ? '' : `<div class="pa-custo">${tem(lvl >= ck.R.nivel, `Nível ${lvl}/${ck.R.nivel}`)}${tem(S.gold >= ck.R.gold, `${fmt(ck.R.gold)} dracmas`)}${Object.entries(ck.R.mats).map(([m, q]) => tem((S.inv[m] || 0) >= q, `${MATERIAIS[m].n} ${fmt(S.inv[m] || 0)}/${q}`)).join('')}</div>
+    <div class="pa-comp">${protComparaForja(ck.id)}</div>`;
   const vis = a.visual || {};
   const linha = pc => { const v = vis[pc.id] || 'atual';
     return `<label class="pa-peca"><span>${pc.n}</span><select onchange="protVisual('${pc.id}',this.value)">
@@ -181,3 +184,9 @@ function painelArmadura(){
 }
 function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
 function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
+/* atributos do protagonista agora e com o estágio seguinte (simulado sem gravar nada) */
+function protComparaForja(id){
+  const a = S.protagonista.armadura, ant = a.estagio, h0 = heroStats(PROT_ID); let h1;
+  try { a.estagio = id; h1 = heroStats(PROT_ID); } finally { a.estagio = ant; }
+  return [['Vida', 'hp'], ['Ataque', 'atk'], ['Defesa', 'def']].map(([n, k]) => `<span>${n} <b>${fmt(h0[k])}</b> → <b class="pa-mais">${fmt(h1[k])}</b></span>`).join('');
+}

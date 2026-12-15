@@ -287,6 +287,8 @@ function poseHadesAlvo(R, s){
     add('asaE1', 0, 0, .18 * q); add('asaD1', 0, 0, -.18 * q);
     ['E', 'D'].forEach((l, j) => { add('capa' + l + '1', .35 * q + .12 * Math.sin(t * 40 + j)); add('capa' + l + '2', .15 * q); });
   }
+  /* v0.55: o protagonista soma a postura da classe (parado, corrida, esquiva, golpe recebido, vitória) — protagonista-movimento.js */
+  if (s.classe && typeof posturaClasse === 'function') posturaClasse(add, s, v, gd);
   return P;
 }
 /* ---- rastro da lâmina ----  fita presa ao osso da espada (do fio perto da guarda até a ponta), em coordenadas

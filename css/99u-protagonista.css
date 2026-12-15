@@ -148,7 +148,10 @@
 .pa-est.lib{color:#e9dcc0;border-color:rgba(198,155,103,.55)}
 .pa-est.on{color:#fff6dc;border-color:var(--gold);background:rgba(230,184,79,.25);box-shadow:0 0 0 1px var(--gold) inset}
 .pa-forjar{align-self:center;min-width:200px;min-height:44px}
-.pa-custo{font-size:11.5px;color:var(--txt-dim);text-align:center}
+.pa-custo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11.5px;color:var(--txt-dim);text-align:center}
+.pa-custo .falta{color:#f08a7a}
+.pa-comp{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:var(--txt-dim)}
+.pa-comp b{color:var(--txt)}.pa-comp .pa-mais{color:#9be27a}
 .pa-pecas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .pa-peca{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#e9dcc0}
 .pa-peca select{min-height:36px;border-radius:8px;border:1px solid rgba(198,155,103,.4);background:rgba(10,8,6,.7);color:#f5ead2;font-size:12.5px;padding:0 6px}
