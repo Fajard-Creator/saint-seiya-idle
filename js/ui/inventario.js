@@ -12,7 +12,7 @@ const RAR_ORD = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'primevo'];
 /* fontes: {ativ:'id'} (Central), {tela:'mercado'|'oraculo'|'loja'|'personagens'|'historia'}, {evento:'id'}, {t:'texto'} */
 const INV_ITENS = {
   bau_eq:{cat:'baus', r:'raro', ic:'🎁', n:'Baú de equipamentos', d:'Baú de bronze reforçado com peças de equipamento convencionais.',
-    uso:'Abra para receber 3 peças de equipamento (Comum a Primevo; Primevo é raríssimo e nunca garantido).', acao:['Abrir', "openChest('bau_eq')"],
+    uso:hfChancesBau, acao:['Abrir', "openChest('bau_eq')"],
     fontes:[{ativ:'ruinas'}, {tela:'mercado'}, {evento:'tartaro'}]},
   bau_rec:{cat:'baus', r:'epico', ic:'🧧', n:'Baú de recompensas', d:'Cofre lacrado com moedas, diamantes e minério.',
     uso:'Abra para receber 5.000 dracmas, 50 diamantes e 15 minérios de bronze.', acao:['Abrir', "openChest('bau_rec')"],

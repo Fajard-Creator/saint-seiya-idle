@@ -1135,7 +1135,7 @@
       if (p.rw && p.rw.mats) Object.keys(p.rw.mats).forEach(k => ok(MATERIAIS[k], 'material inexistente ' + k));
       ok(mkDispTxt(p).length > 3);
     });
-    ['r-bau-eq', 'r-baumat'].forEach(id => { const ch = mercadoChances(mercadoProduto(id)); ok(ch && ch.l.length >= 3); ok(Math.abs(ch.l.reduce((a, x) => a + x[1], 0) - 1) < 1e-9, 'chances não somam 100%: ' + id); });
+    ['r-bau-eq', 'r-baumat'].forEach(id => { const ch = mercadoChances(mercadoProduto(id)); ok(ch && ch.l.length >= (id==='r-bau-eq'?6:3)); ok(Math.abs(ch.l.reduce((a, x) => a + x[1], 0) - 1) < 1e-9, 'chances não somam 100%: ' + id); });
     openScreen('mercado');
     try { MERCADO.secoes.forEach(s => { mkAbrir(s.id); const b = $('b-mercado');
         eq(b.querySelectorAll('.mk-p').length, MERCADO.produtos.filter(p => p.sec === s.id).length, 'cartões da seção ' + s.id);
@@ -3141,6 +3141,21 @@
       ok(Math.hypot(a.x-b.x,a.z-b.z)>.5,'corpos sobrepostos');
       ok(ataques>0&&avisos>=ataques,'sem resposta');ok(h.hp<vida,'sem dano');
     }finally{sairAscensao3D(true);fresh();}
+  });
+  test('Hefesto · chances do mercado, baús e Ruínas respeitam os quatro capítulos',()=>{
+    fresh();
+    for(const c of [1,2,4,7]){
+      S.chapter=c;
+      const p=hfPesos(),m=mercadoChances(mercadoProduto('r-bau-eq'));
+      for(const [i,r] of EQ_RAR.entries())ok(Math.abs((m.l.find(x=>x[0]===RAR[r].n)?.[1]||0)*100-p[i])<.00001);
+      for(const d of ATIV.ruinas.dificuldades){
+        const t=hfDistribuicao(d.pesosEquip);
+        ok(t.every((x,i)=>x>=0&&(!i||x<=p[i])));ok(Math.abs(t.reduce((a,b)=>a+b)-100)<.001);
+      }
+      S.inv.bau_eq=1;
+      const b=withRandom(.999999,()=>abrirBaus(['bau_eq'],false));
+      eq(b.itens.length,3);ok(b.itens.every(x=>x.r===EQ_RAR[p.findLastIndex(n=>n>0)]));
+    }
   });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}

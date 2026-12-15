@@ -41,7 +41,7 @@ function collectAfk(){
   S.team.forEach(cid => { if (!cid) return; const o = S.owned[cid];
     if (Math.random() < Math.min(CONFIG.afk.chanceNivelMax, a.mins * CONFIG.afk.chanceNivelPorMin)){ if (canLevel(o)){ o.lvl++; lv.push(C(cid).n); } else capped.push(C(cid).n); } });
   let drop = '';
-  if (a.mins > 60){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [40,30,18,8,3.5,.5])); S.storage.push(it); drop = `<br>+ ${it.name} <span style="color:${RAR[it.r].hex}">(${RAR[it.r].n})</span>`; }
+  if (a.mins > 60){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, hfPesos())); S.storage.push(it); drop = `<br>+ ${it.name} <span style="color:${RAR[it.r].hex}">(${RAR[it.r].n})</span>`; }
   addDaily('afk'); save(); som('moeda');
   modal(`<h3>Recompensas AFK</h3><p>A equipe treinou por ${hm(a.mins)}.</p>
     <p>+${fmt(a.gold)} dracmas<br>${a.gems ? `+${a.gems} diamantes<br>` : ''}+${a.xp} XP de conta<br>+${a.mat} minério de bronze${drop}</p>

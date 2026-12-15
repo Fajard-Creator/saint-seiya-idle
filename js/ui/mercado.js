@@ -68,7 +68,7 @@ function mkTrilhaHTML(){
 function mkFicha(id){
   const p = mercadoProduto(id); if (!p) return;
   const ch = mercadoChances(p), real = mercadoReal(p);
-  const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(1)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
+  const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(2)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
   modal(`<div class="mk-ficha">${real ? `<div class="mk-sim-faixa">${mkFaixaSim(p)}</div>` : ''}
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
     ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}

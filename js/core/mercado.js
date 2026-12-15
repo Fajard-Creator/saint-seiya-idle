@@ -78,7 +78,7 @@ function mercadoConteudo(p){
 const mercadoPara = p => p.para && p.para.startsWith('mat:') ? MATERIAIS[p.para.slice(4)].uso : p.para || '';
 /* chances do que é sorteado (PDF §18: mostrar probabilidades) */
 function mercadoChances(p){
-  if (p.sorte === 'bau_eq'){ const t = PESOS_BAU_EQ.reduce((a, b) => a + b, 0); return {t:'Raridade de cada uma das 3 peças', l:EQ_RAR.map((r, i) => [RAR[r].n, PESOS_BAU_EQ[i] / t, 0]).filter(x => x[1] > 0)}; }
+  if (p.sorte === 'bau_eq'){ const pesos=hfPesos(), t = pesos.reduce((a, b) => a + b, 0); return {t:'Raridade de cada uma das 3 peças', l:EQ_RAR.map((r, i) => [RAR[r].n, pesos[i] / t, 0])}; }
   if (p.sorte === 'bauMat'){ const T = BAU_MATERIAIS.tabela, t = T.reduce((a, x) => a + x[2], 0); return {t:`Cada um dos ${BAU_MATERIAIS.sorteios} sorteios`, l:T.map(([k, q, w]) => [MATERIAIS[k].n, w / t, q])}; }
   return null;
 }

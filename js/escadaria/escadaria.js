@@ -1277,7 +1277,7 @@ function escCriar(templo, equipe, modo){
       if (!E.pago[templo]){ E.pago[templo] = 1; gems += D.base + D.porTemplo * templo; }
       if (J.quedas === 0 && !E.pago['sb' + templo]){ E.pago['sb' + templo] = 1; gems += D.semBaixas; }
       if (gems) linhas.push(`💎 ${ganharDiamantes(gems, 'Escadaria: Templo de ' + ESC.templos[templo - 1].n)} diamantes${primeira ? ' (1ª conquista)' : ''}`);
-      item = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [30 - templo, 30, 22, 12 + templo * .6, 4 + templo * .3, .4 + templo * .05])); S.storage.push(item);
+      item = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, hfPesos())); S.storage.push(item);
       if (['epico', 'lendario', 'primevo'].includes(item.r)) S.side.epicGot = 1;
       linhas.push(`<span style="color:${RAR[item.r].hex}">${itemSVG(item.slot, item.r)} ${item.name}</span>`);
       E.max = Math.max(E.max, templo); E.estrelas[templo] = Math.max(E.estrelas[templo] || 0, est);

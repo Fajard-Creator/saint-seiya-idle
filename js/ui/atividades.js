@@ -210,7 +210,7 @@ const UI_ATIV = {
           <div class="at-nos">${R.nos.map((t, i) => `<span class="at-no ${r.nos[i] ? 'feito' : i === k ? 'prox' : ''}" title="${t}">${ic[t]}</span>`).join('<i></i>')}</div>
           <div class="row">${k < 0 ? '<span class="note">Explorada neste ciclo ✔</span>' : `<button class="btn gold sm" onclick="explorarRuinaUI(${ri})">${R.nos[k] === 'bau' ? '🎁 Abrir baú' : R.nos[k] === 'chefe' ? '☠ Enfrentar o guardião' : '⚔ Limpar grupo'}</button>
             ${limpa ? `<button class="btn sm" onclick="rapidaUI('ruinas',{r:${ri}})">⚡ Rápida</button>` : ''}`}</div></div>`; }).join('')}</div>
-        <div class="at-nota">Chances de raridade (Comum→Primevo) por dificuldade: ${R.dificuldades.map(D => `${D.n}: ${D.pesosEquip.map(x => x + '%').join('/')}`).join(' · ')}</div>`;
+        <div class="at-nota">Chances de raridade (Comum→Primevo) por dificuldade: ${R.dificuldades.map(D => `${D.n}: ${hfDistribuicao(D.pesosEquip).map(x => x + '%').join('/')}`).join(' · ')}</div>`;
     },
   },
   fendas:{
@@ -397,7 +397,7 @@ function regrasAtividade(id){
   const M = ATIV.modos[id];
   let extra = '';
   if (id === 'equipe') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${ECO.cartas.raridades.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${difsProvacao().map((E, i) => { const P = ATIV.equipe.pesos[i], t = Object.values(P).reduce((a, b) => a + b, 0); return `<tr><td>${E.n}</td>${ECO.cartas.raridades.map(r => `<td>${(P[r] / t * 100).toFixed(1)}%</td>`).join('')}</tr>`; }).join('')}</table>`;
-  if (id === 'ruinas') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${EQ_RAR.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${ATIV.ruinas.dificuldades.map(D => `<tr><td>${D.n}</td>${D.pesosEquip.map(x => `<td>${x}%</td>`).join('')}</tr>`).join('')}</table>`;
+  if (id === 'ruinas') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${EQ_RAR.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${ATIV.ruinas.dificuldades.map(D => `<tr><td>${D.n}</td>${hfDistribuicao(D.pesosEquip).map(x => `<td>${x}%</td>`).join('')}</tr>`).join('')}</table>`;
   if (id === 'titas') extra = `<table class="at-tab"><tr><th>Faixa</th><th>Dano no titã</th><th>Recompensa</th></tr>${ATIV.titas.faixas.map(x => `<tr><td>${x.n}</td><td>${Math.round(x.f * 100)}%</td><td>${textoRw(x.rw)}</td></tr>`).join('')}</table><p class="note">Cartas da Caçada: ${ECO.cartas.raridades.map(r => `${RAR[r].n} ${ATIV.titas.pesosCartas[r]}%`).join(' · ')}</p>`;
   if (id === 'fendas') extra = `<p><b>Modificadores possíveis:</b> ${Object.values(MODIFICADORES).map(m => m.n).join(' · ')}</p>`;
   modal(`<h3>${M.n}</h3><p>${M.foco}</p><ul class="at-regras">${M.regras.map(r => `<li>${r}</li>`).join('')}</ul>${extra}

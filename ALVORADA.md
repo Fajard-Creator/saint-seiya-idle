@@ -15,3 +15,18 @@ Base auditada em 23be930, v0.60 de Claude. Mantidos o editor de protagonista, pe
 | Ferramentas | Tripo sem exportação disponível, fal sem saldo útil, Runway sem geração compatível no plano. Nenhuma compra externa nova. Saldo financeiro não verificado. |
 
 Vídeo de validação em passos de 1/30 s, captura a 15 quadros por segundo simulado. Primeiro trecho em AUTO, segundo com câmera de teste e ataque de Hades reduzido a 35%, terceiro com entrada direta no encontro do templo 12. Música Marcha dos Seis adicionada ao vídeo. Repetir os ensaios de interrupção e dificuldade em diferentes formações antes do lançamento.
+
+## Segunda rodada · 15 de dezembro
+
+Conferência do documento mestre com 106 páginas. As páginas 1–9 prevalecem sobre os anexos. As imagens das páginas 31 e 32 mostram as repetidas travessias e a escala original do titã. Nesta rodada não houve geração de mídia ou despesa externa.
+
+| Páginas | Situação e próximo aceite |
+|---|---|
+| 1–9, 10–29, 30–41, 102–106 | Parcial. Em b9df37c os inimigos se separam e respeitam o intervalo de recuperação. Cinco testes selecionados passaram, incluindo pressão contínua e os nove gestos. Faltam telemetria por dificuldade, modelos e finais individuais, otimização e testes físicos. |
+| 42–52 | Parcial. Preservado o editor de Claude. Verificar as 48 combinações, 14 maestrias e persistência visual entre modos. |
+| 53–61 | Parcial. Mercado, AFK, Escadaria e Ruínas passaram a seguir as faixas de campanha. O mercado mostra inclusive chances de 0%, com precisão de duas casas. Passaram 15 testes selecionados de economia e interface. Baús comuns usam o capítulo na abertura, inclusive os antigos. O amuleto fixo do kit do Festival continua garantido. Pendente separar estoque legado e medir a mediana do primeiro Primevo. |
+| 62–74 | Parcial. Rever escala da Phaedra, filtros e acessibilidade em telas pequenas, Conquista e demais modos. |
+| 75–89 | Parcial. Manter garantia e histórico. Medir impacto de quatro invocações gratuitas de personagens na economia. |
+| 90–101 | Base histórica. Revalidar lobby, revives, mercado, campanhas e AFK sem substituir decisões posteriores. |
+
+As baterias são parciais e têm casos em comum. Não houve execução integral da suíte final.

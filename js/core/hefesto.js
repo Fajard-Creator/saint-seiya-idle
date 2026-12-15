@@ -12,6 +12,18 @@ const HEFESTO={
 function hfPesos(){
   return HEFESTO.pesos[Math.max(0,HEFESTO.niveis.filter(c=>S.chapter>=c).length-1)];
 }
+// Um modo pode limitar ainda mais o drop, nunca antecipar uma raridade.
+// A parte excedente volta às raridades inferiores da mesma faixa.
+function hfDistribuicao(pesos){
+  const faixa=hfPesos();
+  if(!pesos)return faixa.slice();
+  const p=faixa.map((v,i)=>Math.min(v,Math.max(0,Number(pesos[i])||0)));
+  p[0]+=100-p.reduce((s,v)=>s+v,0);
+  return p.map(x=>+x.toFixed(4));
+}
+function hfChancesBau(){
+  return 'Três peças. Chance por peça no capítulo '+S.chapter+' · '+hfPesos().map((x,i)=>x?RAR[EQ_RAR[i]].n+' '+x.toLocaleString('pt-BR')+'%':'').filter(Boolean).join(' · ')+'. Cada tipo tem chance de 1 em 6.';
+}
 function hfTexto(l){
   return HEFESTO.nomes[l.k]+' +'+(l.k==='crit'?(l.v*100).toFixed(1)+'%':l.v);
 }

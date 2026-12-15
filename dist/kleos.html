@@ -5680,6 +5680,18 @@ const HEFESTO={
 function hfPesos(){
   return HEFESTO.pesos[Math.max(0,HEFESTO.niveis.filter(c=>S.chapter>=c).length-1)];
 }
+// Um modo pode limitar ainda mais o drop, nunca antecipar uma raridade.
+// A parte excedente volta às raridades inferiores da mesma faixa.
+function hfDistribuicao(pesos){
+  const faixa=hfPesos();
+  if(!pesos)return faixa.slice();
+  const p=faixa.map((v,i)=>Math.min(v,Math.max(0,Number(pesos[i])||0)));
+  p[0]+=100-p.reduce((s,v)=>s+v,0);
+  return p.map(x=>+x.toFixed(4));
+}
+function hfChancesBau(){
+  return 'Três peças. Chance por peça no capítulo '+S.chapter+' · '+hfPesos().map((x,i)=>x?RAR[EQ_RAR[i]].n+' '+x.toLocaleString('pt-BR')+'%':'').filter(Boolean).join(' · ')+'. Cada tipo tem chance de 1 em 6.';
+}
 function hfTexto(l){
   return HEFESTO.nomes[l.k]+' +'+(l.k==='crit'?(l.v*100).toFixed(1)+'%':l.v);
 }
@@ -7214,7 +7226,7 @@ function mercadoConteudo(p){
 const mercadoPara = p => p.para && p.para.startsWith('mat:') ? MATERIAIS[p.para.slice(4)].uso : p.para || '';
 /* chances do que é sorteado (PDF §18: mostrar probabilidades) */
 function mercadoChances(p){
-  if (p.sorte === 'bau_eq'){ const t = PESOS_BAU_EQ.reduce((a, b) => a + b, 0); return {t:'Raridade de cada uma das 3 peças', l:EQ_RAR.map((r, i) => [RAR[r].n, PESOS_BAU_EQ[i] / t, 0]).filter(x => x[1] > 0)}; }
+  if (p.sorte === 'bau_eq'){ const pesos=hfPesos(), t = pesos.reduce((a, b) => a + b, 0); return {t:'Raridade de cada uma das 3 peças', l:EQ_RAR.map((r, i) => [RAR[r].n, pesos[i] / t, 0])}; }
   if (p.sorte === 'bauMat'){ const T = BAU_MATERIAIS.tabela, t = T.reduce((a, x) => a + x[2], 0); return {t:`Cada um dos ${BAU_MATERIAIS.sorteios} sorteios`, l:T.map(([k, q, w]) => [MATERIAIS[k].n, w / t, q])}; }
   return null;
 }
@@ -8384,7 +8396,7 @@ function darRecompensas(rw, origem, o = {}){
     for (let i = 0; i < arred(rw.cartas); i++){ const r = pickRarity(rars, pesos); const k = ganharCarta(pick(CARTAS.filter(c => c.r === r)).id); if (k) out.push(`<span style="color:${RAR[r].hex}">🃏 ${CARTA(k.id).n}</span>`); }
   }
   if (rw.equip){
-    const P = o.pesosEquip || hfPesos();
+    const P = hfDistribuicao(o.pesosEquip);
     for (let i = 0; i < arred(rw.equip); i++){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, P)); S.storage.push(it);
       if (['epico', 'lendario', 'primevo'].includes(it.r)) S.side.epicGot = 1;
       out.push(`<span style="color:${RAR[it.r].hex}">${itemSVG(it.slot, it.r)} ${it.name}</span>`); }
@@ -11945,7 +11957,7 @@ function collectAfk(){
   S.team.forEach(cid => { if (!cid) return; const o = S.owned[cid];
     if (Math.random() < Math.min(CONFIG.afk.chanceNivelMax, a.mins * CONFIG.afk.chanceNivelPorMin)){ if (canLevel(o)){ o.lvl++; lv.push(C(cid).n); } else capped.push(C(cid).n); } });
   let drop = '';
-  if (a.mins > 60){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [40,30,18,8,3.5,.5])); S.storage.push(it); drop = `<br>+ ${it.name} <span style="color:${RAR[it.r].hex}">(${RAR[it.r].n})</span>`; }
+  if (a.mins > 60){ const it = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, hfPesos())); S.storage.push(it); drop = `<br>+ ${it.name} <span style="color:${RAR[it.r].hex}">(${RAR[it.r].n})</span>`; }
   addDaily('afk'); save(); som('moeda');
   modal(`<h3>Recompensas AFK</h3><p>A equipe treinou por ${hm(a.mins)}.</p>
     <p>+${fmt(a.gold)} dracmas<br>${a.gems ? `+${a.gems} diamantes<br>` : ''}+${a.xp} XP de conta<br>+${a.mat} minério de bronze${drop}</p>
@@ -12711,7 +12723,7 @@ const RAR_ORD = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'primevo'];
 /* fontes: {ativ:'id'} (Central), {tela:'mercado'|'oraculo'|'loja'|'personagens'|'historia'}, {evento:'id'}, {t:'texto'} */
 const INV_ITENS = {
   bau_eq:{cat:'baus', r:'raro', ic:'🎁', n:'Baú de equipamentos', d:'Baú de bronze reforçado com peças de equipamento convencionais.',
-    uso:'Abra para receber 3 peças de equipamento (Comum a Primevo; Primevo é raríssimo e nunca garantido).', acao:['Abrir', "openChest('bau_eq')"],
+    uso:hfChancesBau, acao:['Abrir', "openChest('bau_eq')"],
     fontes:[{ativ:'ruinas'}, {tela:'mercado'}, {evento:'tartaro'}]},
   bau_rec:{cat:'baus', r:'epico', ic:'🧧', n:'Baú de recompensas', d:'Cofre lacrado com moedas, diamantes e minério.',
     uso:'Abra para receber 5.000 dracmas, 50 diamantes e 15 minérios de bronze.', acao:['Abrir', "openChest('bau_rec')"],
@@ -14028,7 +14040,7 @@ function mkTrilhaHTML(){
 function mkFicha(id){
   const p = mercadoProduto(id); if (!p) return;
   const ch = mercadoChances(p), real = mercadoReal(p);
-  const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(1)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
+  const chances = ch ? `<div class="mk-ch"><b>Chances</b><small>${ch.t}</small>${ch.l.map(([n, v, q]) => `<span><em>${n}</em>${q ? ` ×${q}` : ''}<i>${String(+(v * 100).toFixed(2)).replace('.', ',')}%</i></span>`).join('')}</div>` : '';
   modal(`<div class="mk-ficha">${real ? `<div class="mk-sim-faixa">${mkFaixaSim(p)}</div>` : ''}
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
     ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
@@ -14421,7 +14433,7 @@ const UI_ATIV = {
           <div class="at-nos">${R.nos.map((t, i) => `<span class="at-no ${r.nos[i] ? 'feito' : i === k ? 'prox' : ''}" title="${t}">${ic[t]}</span>`).join('<i></i>')}</div>
           <div class="row">${k < 0 ? '<span class="note">Explorada neste ciclo ✔</span>' : `<button class="btn gold sm" onclick="explorarRuinaUI(${ri})">${R.nos[k] === 'bau' ? '🎁 Abrir baú' : R.nos[k] === 'chefe' ? '☠ Enfrentar o guardião' : '⚔ Limpar grupo'}</button>
             ${limpa ? `<button class="btn sm" onclick="rapidaUI('ruinas',{r:${ri}})">⚡ Rápida</button>` : ''}`}</div></div>`; }).join('')}</div>
-        <div class="at-nota">Chances de raridade (Comum→Primevo) por dificuldade: ${R.dificuldades.map(D => `${D.n}: ${D.pesosEquip.map(x => x + '%').join('/')}`).join(' · ')}</div>`;
+        <div class="at-nota">Chances de raridade (Comum→Primevo) por dificuldade: ${R.dificuldades.map(D => `${D.n}: ${hfDistribuicao(D.pesosEquip).map(x => x + '%').join('/')}`).join(' · ')}</div>`;
     },
   },
   fendas:{
@@ -14608,7 +14620,7 @@ function regrasAtividade(id){
   const M = ATIV.modos[id];
   let extra = '';
   if (id === 'equipe') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${ECO.cartas.raridades.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${difsProvacao().map((E, i) => { const P = ATIV.equipe.pesos[i], t = Object.values(P).reduce((a, b) => a + b, 0); return `<tr><td>${E.n}</td>${ECO.cartas.raridades.map(r => `<td>${(P[r] / t * 100).toFixed(1)}%</td>`).join('')}</tr>`; }).join('')}</table>`;
-  if (id === 'ruinas') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${EQ_RAR.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${ATIV.ruinas.dificuldades.map(D => `<tr><td>${D.n}</td>${D.pesosEquip.map(x => `<td>${x}%</td>`).join('')}</tr>`).join('')}</table>`;
+  if (id === 'ruinas') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${EQ_RAR.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${ATIV.ruinas.dificuldades.map(D => `<tr><td>${D.n}</td>${hfDistribuicao(D.pesosEquip).map(x => `<td>${x}%</td>`).join('')}</tr>`).join('')}</table>`;
   if (id === 'titas') extra = `<table class="at-tab"><tr><th>Faixa</th><th>Dano no titã</th><th>Recompensa</th></tr>${ATIV.titas.faixas.map(x => `<tr><td>${x.n}</td><td>${Math.round(x.f * 100)}%</td><td>${textoRw(x.rw)}</td></tr>`).join('')}</table><p class="note">Cartas da Caçada: ${ECO.cartas.raridades.map(r => `${RAR[r].n} ${ATIV.titas.pesosCartas[r]}%`).join(' · ')}</p>`;
   if (id === 'fendas') extra = `<p><b>Modificadores possíveis:</b> ${Object.values(MODIFICADORES).map(m => m.n).join(' · ')}</p>`;
   modal(`<h3>${M.n}</h3><p>${M.foco}</p><ul class="at-regras">${M.regras.map(r => `<li>${r}</li>`).join('')}</ul>${extra}
@@ -16977,7 +16989,7 @@ function escCriar(templo, equipe, modo){
       if (!E.pago[templo]){ E.pago[templo] = 1; gems += D.base + D.porTemplo * templo; }
       if (J.quedas === 0 && !E.pago['sb' + templo]){ E.pago['sb' + templo] = 1; gems += D.semBaixas; }
       if (gems) linhas.push(`💎 ${ganharDiamantes(gems, 'Escadaria: Templo de ' + ESC.templos[templo - 1].n)} diamantes${primeira ? ' (1ª conquista)' : ''}`);
-      item = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, [30 - templo, 30, 22, 12 + templo * .6, 4 + templo * .3, .4 + templo * .05])); S.storage.push(item);
+      item = newItem(pick(SLOTS).id, pickRarity(EQ_RAR, hfPesos())); S.storage.push(item);
       if (['epico', 'lendario', 'primevo'].includes(item.r)) S.side.epicGot = 1;
       linhas.push(`<span style="color:${RAR[item.r].hex}">${itemSVG(item.slot, item.r)} ${item.name}</span>`);
       E.max = Math.max(E.max, templo); E.estrelas[templo] = Math.max(E.estrelas[templo] || 0, est);
