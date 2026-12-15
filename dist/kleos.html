@@ -20259,12 +20259,13 @@ function paCapa(B, M, e, P){
   if (e === 0) return;
   const cor = PA_COR[e], op = M.bi('peito'), yt = M.V('pescoco').y - .06;
   const yb0 = [0, M.V('coluna').y - .05, M.V('canelaE').y + .05, M.V('canelaE').y - .05, .32, .26][e], yb = Math.max(.2, yt + (yb0 - yt) * P.C.capa);
-  const rows = 8, cols = 11, s0 = M.tronco(M.V('peito').y + .1), ombro = Math.abs(M.V('bracoE').x) + .03;
+  const rows = 10, cols = 17, s0 = M.tronco(M.V('peito').y + .1), ombro = Math.abs(M.V('bracoE').x) + .03;
   const pano = P.E.pano;
   const linhas = [];
   for (let j = 0; j < rows; j++){ const f = j / (rows - 1), y = yt + (yb - yt) * f, larg = ombro * (1 + .45 * f * Math.min(1, P.C.capa)), atras = s0.c.z - s0.r2 * (1.12 + .35 * f) - .03 - (P.C.extra === 'aljava' ? .05 : 0);
     const l = [];
-    for (let i = 0; i < cols; i++){ const u = i / (cols - 1) * 2 - 1; l.push(new B.T.Vector3(u * larg, y, atras + .1 * (1 - u * u) * (j ? -.3 : .4) + .08 * u * u)); }
+    for (let i = 0; i < cols; i++){ const u = i / (cols - 1) * 2 - 1, dobra = .028 * f * Math.cos(u * Math.PI * 2.5) * (1 - .4 * u * u);   /* dobras que se abrem para baixo e barra arredondada (as pontas sobem) */
+      l.push(new B.T.Vector3(u * larg * (1 - .05 * f * Math.sin(u * Math.PI * 5) ** 2), y + .07 * f * f * u * u * Math.min(1, P.C.capa), atras + .1 * (1 - u * u) * (j ? -.3 : .4) + .08 * u * u - dobra)); }
     linhas.push(l); }
   B.faixa(linhas, op, pano, 'couro', false);
   const fim = linhas[rows - 1];
@@ -28124,7 +28125,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.57 · Sardas, cicatrizes e costeletas</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.58 · Capa com caimento</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();

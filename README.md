@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.58 · Capa com caimento
+
+A capa do protagonista ganhou caimento: dobras que se abrem para baixo e barra arredondada, em vez de um retângulo liso. Na Ascensão, onde você o vê de costas o tempo todo, a diferença aparece logo. Também conferimos, dentro do jogo, a corrida e a esquiva das 6 classes; cada uma se move do seu jeito.
+
 ## v0.57 · Sardas, cicatrizes e costeletas
 
 O editor do protagonista ganhou a aba **Detalhes**: sardas (leves ou marcadas) no nariz e nas maçãs do rosto, e uma cicatriz à escolha, na sobrancelha, na bochecha, no lábio ou no nariz. Na aba **Olhos** dá para escolher uma cor diferente para o olho esquerdo (heterocromia). A barba ganhou **Costeletas** e **Bigode e costeletas**, e o bigode foi redesenhado: agora afina nas pontas e desce até os cantos da boca. Protagonistas já criados continuam iguais até você mudar algo.

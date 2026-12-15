@@ -2166,3 +2166,9 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Olhos**: o material dos olhos ganhou `uIris2` e a varying `vLadoO` (x do vértice); o olho esquerdo (x > 0) usa a segunda cor.
 - **Editor** (`js/ui/protagonista.js`): aba "Detalhes" (sardas e cicatriz) e linha "Olho esquerdo (heterocromia)" na aba "Olhos", com "Igual" como padrão.
 - Teste novo "Protagonista · aparência complementar…"; 228/228.
+
+## 91. Capa com dobras e validação do movimento em jogo (v0.58, Adendo V3.1 — etapa F concluída)
+
+- **Capa** (`paCapa`, `js/personagens/protagonista-armadura.js`): malha de 10 × 17 (era 8 × 11); cada coluna recua `0,028 · f · cos(2,5πu)` (dobras que crescem para baixo), a largura ondula levemente e as pontas da barra sobem `0,07 · f² · u²` (barra arredondada). Friso e brilho da barra seguem a nova linha.
+- **Validação em jogo**: script de captura que entra na Ascensão (Templo 1) com cada classe, segura "para frente", aperta a esquiva e fotografa (corrida, esquiva, parado). As 6 classes mostram postura própria na corrida; a esquiva funciona em todas; sem erros na página.
+- Etapa F marcada como testada; 228/228.
