@@ -58,7 +58,8 @@ function a3dGHab(J, H, antes){
   const A = H.kit.hab, lider = H === J.h;
   H.cdHab = H.cdHabMax = A.cd || 7; H.estado = 'hab'; H.t = 0; H.habFeito = false;
   if (antes) antes(J, H);
-  if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${A.nome}`, 900, 'hab');
+  const nomeH = H.k === 'protagonista' && typeof PROT_CFG === 'object' && PROT_CFG.habilidade[H.cls] || A.nome;   /* o protagonista tem nome próprio */
+  if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${nomeH}`, 900, 'hab');
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, 'ativa', {vol:lider ? 1 : .6});
 }
 function a3dGEsp(J, H){

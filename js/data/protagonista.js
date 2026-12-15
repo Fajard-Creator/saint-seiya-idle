@@ -31,6 +31,9 @@ const PROT_CFG = {
   /* nome do especial enquanto não houver os definitivos (marcado como provisório na interface) */
   especial:{tanque:'Muralha do Escolhido', guerreiro:'Golpe do Escolhido', assassino:'Lâmina do Escolhido',
             arqueiro:'Flecha do Escolhido', mago:'Arcano do Escolhido', curandeiro:'Prece do Escolhido'},
+  /* nome da habilidade na Ascensão 3D (o efeito é o do kit da classe); provisório, como o especial */
+  habilidade:{tanque:'Tremor do Escolhido', guerreiro:'Giro do Escolhido', assassino:'Passo do Escolhido',
+            arqueiro:'Chuva do Escolhido', mago:'Raio do Escolhido', curandeiro:'Bênção do Escolhido'},
 };
 /* aparência: parâmetros do editor (etapa C). Os valores são índices/escalas, não arte. */
 const PROT_APARENCIA = {

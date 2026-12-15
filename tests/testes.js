@@ -2919,6 +2919,7 @@
     comProt({cls:'tanque', el:'agua'});
     ok(heroi3dPronto(PROT_ID)); eq(HEROIS3D[PROT_ID].arma, 'clava'); eq(a3dKit(PROT_ID), A3D_KITS.tanque); eq(a3dStatsHeroi(PROT_ID).previa, false);
     ok(!Object.keys(HEROIS3D).includes(PROT_ID), 'não deve aparecer nas listas fixas de heróis');
+    Object.keys(PA_CLASSE).forEach(c => ok(PROT_CFG.habilidade[c] && PROT_CFG.especial[c], 'nome de habilidade/especial faltando: ' + c));
     S.protagonista.armadura.estagio = 'epico'; S.protagonista.armadura.liberados = ['comum', 'incomum', 'raro', 'epico'];
     await loadThree(); ok(await carregarHeroi3D(PROT_ID), 'modelo do protagonista não carregou');
     const m = criarHeroi3D(THREE, PROT_ID); ok(m && m.isSkinnedMesh, 'sem malha');
@@ -2927,6 +2928,20 @@
     ok(m.userData.rig.por[a.osso], 'osso da arma ausente');
     const t = a3Tintas(m); ok(t.length >= 6, 'materiais que piscam: ' + t.length); ok(t.every(x => x.m.emissive.getHex() === 0));
     S.protagonista.armadura.visual.arma = 'oculto'; eq(criarHeroi3D(THREE, PROT_ID).userData.arma, null, 'arma oculta não deixa rastro');
+  });
+  test('Protagonista · armadura: 36 estruturas (classe × estágio) distintas e 8 tratamentos de elemento; capuz e elmo escondem o cabelo, o diadema não', async () => {
+    await loadThree(); ok(await carregarProt3D(), 'modelo do protagonista não carregou');
+    const m = criarProtagonista3D(THREE, aparenciaPadrao(), 'fogo'), todas = i => Object.fromEntries(PROT_CFG.pecas.map(p => [p.id, i]));
+    const assin = a => { const p = a.geometry.attributes.position.array, c = a.geometry.attributes.color.array; let h = 0; for (let i = 0; i < p.length; i++) h += p[i] * ((i % 7) + 1) + c[i] * ((i % 5) + 2); return p.length + ':' + h.toFixed(3); };
+    const vistos = new Set();
+    for (const cls of Object.keys(PA_CLASSE)) for (let e = 0; e < 6; e++){
+      const a = criarArmaduraProt(THREE, m, todas(e), cls, 'fogo', aparenciaPadrao()); ok(a && a.geometry.attributes.position.count > 100, cls + ' estágio ' + e);
+      const p = a.geometry.attributes.position.array; for (let i = 0; i < p.length; i++) if (!isFinite(p[i])) throw new Error('vértice inválido em ' + cls + ' ' + e);
+      vistos.add(assin(a)); }
+    eq(vistos.size, 36, 'combinações de classe × estágio repetidas');
+    const els = new Set(Object.keys(ELEM).map(el => assin(criarArmaduraProt(THREE, m, todas(4), 'guerreiro', el, aparenciaPadrao()))));
+    eq(Object.keys(PA_ELEM).sort().join(), Object.keys(ELEM).sort().join(), 'todo elemento do jogo tem tratamento'); eq(els.size, 8, 'elementos sem diferença');
+    ok(paCobreCabelo(todas(2), 'assassino') && paCobreCabelo(todas(2), 'guerreiro')); ok(!paCobreCabelo(todas(2), 'mago')); ok(!paCobreCabelo(todas(0), 'guerreiro'));
   });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();

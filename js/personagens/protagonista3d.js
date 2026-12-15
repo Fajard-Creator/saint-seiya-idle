@@ -207,7 +207,7 @@ function criarProtagonista3D(T, ap, el){
     if (arm){ mesh.remove(arm); arm.geometry.dispose(); [].concat(arm.material).forEach(m => m.dispose()); arm = null; }
     if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual); if (arm) mesh.add(arm); }
     mesh.userData.arma = arm && arm.userData.arma || null;   /* osso e lâmina da arma, para o rastro do golpe na Ascensão */
-    const cobre = !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
+    const cobre = typeof paCobreCabelo === 'function' ? paCobreCabelo(vis, cls) : !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
   }
   function aplicar(a, elem){
     a = typeof limparAparencia === 'function' ? limparAparencia(a) : a;

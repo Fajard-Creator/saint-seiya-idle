@@ -2131,3 +2131,12 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - **Efeitos** (`js/ascensao/modo3d.js`): `a3Tintas` junta os materiais que piscam (pele, olhos, sobrancelha, cabelo e peças da armadura; as runas que já brilham ficam de fora) e guarda a cor de partida. Assim a pedra escurece a pele sem perder o tom escolhido.
 - **Interface**: o botão do especial do protagonista mostra a primeira palavra do especial dele.
 - **Validação**: Templo 12 (Hipérion), 412×915 e 915×412, guerreiro épico, arqueiro mítico e mago lendário; nenhum erro na página.
+
+## 87. Armadura por classe e por elemento (v0.54, Adendo V3.1 — etapa E)
+
+- **Classe** (`PA_CLASSE` em `js/personagens/protagonista-armadura.js`): `metal` (estágio em que peito, botas e braçadeiras viram metal; 9 = nunca, nas túnicas), `grosso` (espessura), `ombro` (escala de cada ombreira; 0 = sem), `cabeca` (elmo, elmoLeve, capuz, diadema), `saia` (abas, curta, tunica), `capa` (comprimento) e `extra` (escudo, máscara, aljava, gola, faixa). Todas as peças recebem o perfil `P = paPerfil(cls, el)`.
+- **Túnica**: quadril no osso da raiz; a saia é medida pela largura das coxas e dividida ao meio, cada metade no osso de uma coxa (abre em fenda ao correr).
+- **Elemento** (`PA_ELEM`): cor dos tecidos (`pano`), da crina e do ornamento; `paMotivo` desenha o ornamento a partir do Raro, crescendo com o estágio. Louros acompanham o elmo, raios o peitoral, farrapos a capa e o resto as ombreiras.
+- **Cabelo**: `paCobreCabelo` — elmo, elmo leve e capuz escondem o cabelo; o diadema não.
+- **Nomes**: `PROT_CFG.habilidade` dá à habilidade do protagonista na Ascensão um nome próprio (provisório); o efeito continua o do kit da classe.
+- **Teste**: as 36 combinações geram malhas diferentes e válidas; os 8 elementos geram malhas diferentes; todo elemento do jogo tem tratamento.
