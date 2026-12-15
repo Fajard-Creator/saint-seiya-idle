@@ -173,11 +173,11 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | P-D1 | Troca de classe/elemento grátis, fora de combate, atômica, sem perder progresso | testado | `trocarProtagonista`; tela do protagonista (Identidade / Aparência / Progresso) pelo botão "Seu protagonista" na Ágora | Edição tudo ou nada (nome, classe, elemento, aparência), bloqueada em luta; maestrias ficam guardadas por classe e elemento | "Protagonista · troca grátis fora de combate…" | — |
 | P-D2 | Nível permanente + 6 maestrias de classe + 8 de elemento | testado | `ganharMaestria`, `protagonistaPosLuta` (`finish` em `logica.js`), `bonusProtagonista` (`heroStats`) | Cada luta com o protagonista em campo dá XP à classe e ao elemento atuais (vitória 20, derrota 6; curva 100 × nível; até 20); cada nível dá bônus pequeno. Tudo em `PROT_MAESTRIA` / `PROT_CFG.maestria`, provisório. Simulações não contam | "Protagonista · maestrias…" | Curva definitiva com o balanceamento |
 | P-D3 | Árvore de habilidades com pré-requisitos | testado | `PROT_ARVORE`, `abrirNoProtagonista`, `redistribuirProtagonista`; aba Progresso | 14 nós em 5 ramos (Vigor, Força, Guarda, Precisão, Domínio) com pré-requisitos e custo; pontos = 1 a cada 2 níveis (provisório); redistribuição grátis; bloqueado em luta | "Protagonista · árvore de habilidades…" | Habilidades ativas por classe com os golpes (P-E3) |
-| P-E1 | Seis Estágios da Armadura (Comum → Mítico), não raridade, com troca real de modelo 3D | não iniciado | `PROT_CFG.estagios`, `armadura.estagio/liberados` | Hoje os atributos usam uma referência interna fixa (`raridadeCalculo`, provisória) | — | Ligar estágio → atributos e modelo |
-| P-E2 | Peças (arma, elmo, peitoral, ombreiras, manoplas, cinto, botas, capa) e transmog | não iniciado | `PROT_CFG.pecas`, `armadura.pecas/visual` | — | — | — |
+| P-E1 | Seis Estágios da Armadura (Comum → Mítico), não raridade, com troca real de modelo 3D | testado | `PROT_ESTAGIO`, `forjarEstagio`, `checarForjaEstagio` (`js/data/protagonista.js`); `js/personagens/protagonista-armadura.js` | Cada estágio tem forma 3D própria (couro → bronze → aço com friso → elmo com crista → dourado → mítico com halo), medida sobre o corpo de cada jogador. Forja na aba Armadura: nível + dracmas + materiais, tudo ou nada, bloqueada em luta. Bônus de vida/ataque/defesa por estágio (provisório) | "Protagonista · Estágio da Armadura…" + capturas 390×844 | Valores definitivos no balanceamento |
+| P-E2 | Peças (arma, elmo, peitoral, ombreiras, manoplas, cinto, botas, capa) e transmog | testado | `trocarVisualPeca`, `visualArmadura`; aba Armadura | 8 peças; cada uma pode mostrar o estágio atual, qualquer estágio já forjado, ou ficar oculta (transmog só visual). Elmo esconde o cabelo. Arma por classe: espada, clava, adagas, arco, cetro, cajado | idem | — |
 | P-E3 | Movesets por classe com malha e rig reais; validar ao lado do Hipérion | não iniciado | — | — | — | — |
 | P-F | Refinar | não iniciado | — | — | — | — |
-| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 9 testes do protagonista; 222/222 | — | — |
+| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 10 testes do protagonista; 223/223 | — | — |
 
 **Decisão em aberto (proprietário):** o adendo chama um elemento de "Pedra"; o jogo usa "Terra" (mesma chave `terra`). Mantido "Terra" até a decisão.
 **Ferramentas usadas:** etapas A e B — nenhuma externa (código local). Etapa C (v0.50) — Blender 4.5.17 LTS (download oficial, sha256 conferido), extensão MPFB 2.0.18 (GPLv3, extensions.blender.org; usada só como ferramenta, nada do código vai para o jogo) e "MakeHuman system assets" (CC0: corpo, olhos, sobrancelhas, 7 cabelos e texturas). Tudo local e gratuito; custo R$ 0,00. Gerador reprodutível: `tools/protagonista-blender.py`.
@@ -257,3 +257,9 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
   - Aba "Progresso" na tela do protagonista (Ágora), em pé e deitado.
   - 2 testes novos; 222/222.
   - Próxima ação: etapa E (Estágio da Armadura com troca real de modelo, peças, transmog, golpes por classe).
+- **15/12/2026, v0.52 (Adendo V3.1, etapa E, partes 1 e 2).**
+  - Estágio da Armadura: 6 estágios com forma 3D própria, montada sobre o corpo de cada jogador.
+  - Forja na aba "Armadura" (nível, dracmas e materiais; tudo ou nada; bloqueada em luta). Bônus por estágio provisório.
+  - Transmog por peça (estágio atual, outro já forjado ou oculto). Arma por classe.
+  - Teste novo; 223/223.
+  - Próxima ação: P-E3 (protagonista com essa malha e os golpes da classe na Ascensão, ao lado do Hipérion).

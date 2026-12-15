@@ -198,10 +198,20 @@ function criarProtagonista3D(T, ap, el){
       b.position.set(p[0] - (o.pai >= 0 ? q[0] : 0), p[1] - (o.pai >= 0 ? q[1] : 0), p[2] - (o.pai >= 0 ? q[2] : 0)); b.quaternion.identity(); });
     mesh.updateMatrixWorld(true); rig.esq.calculateInverses(); mesh.bind(rig.esq, mesh.matrixWorld);
   }
+  /* etapa E: armadura gerada sob medida (refeita quando a forma, o visual ou a classe mudam); o elmo esconde o cabelo */
+  let arm = null, armChave = '', armVis = null, armCls = null, elmoCobre = false;
+  const cabeloVisivel = () => elmoCobre ? -1 : atual.cabelo;
+  function armadura(vis, cls, elem){
+    armVis = vis; armCls = cls;
+    const k = JSON.stringify([vis, cls, elem, formaChave(atual), atual.cabelo]); if (k === armChave) return; armChave = k;
+    if (arm){ mesh.remove(arm); arm.geometry.dispose(); [].concat(arm.material).forEach(m => m.dispose()); arm = null; }
+    if (vis && typeof criarArmaduraProt === 'function'){ arm = criarArmaduraProt(T, mesh, vis, cls, elem, atual); if (arm) mesh.add(arm); }
+    const cobre = !!(vis && vis.elmo >= 1); if (cobre !== elmoCobre){ elmoCobre = cobre; p3Indice(T, g, cabeloVisivel()); }
+  }
   function aplicar(a, elem){
     a = typeof limparAparencia === 'function' ? limparAparencia(a) : a;
     if (formaChave(a) !== formaChave(atual)) forma(a);
-    if (a.cabelo !== atual.cabelo){ p3Indice(T, g, a.cabelo);
+    if (a.cabelo !== atual.cabelo){ p3Indice(T, g, elmoCobre ? -1 : a.cabelo);
       const i = a.cabelo; if (i >= 0 && i < X.penteados.length){ M.cab.map = p3Tex(T, X.imgs['cab' + i]); M.cab.alphaMap = p3Tex(T, X.imgs['cabA' + i]); M.cab.needsUpdate = true; } }
     const A = PROT_APARENCIA, cc = p3Cor(T, A.cabelos[a.corCabelo]);
     M.pele.color.copy(p3Cor(T, A.peles[a.pele])); M.cab.color.copy(cc); M.sobr.color.copy(cc).multiplyScalar(.85);
@@ -215,9 +225,10 @@ function criarProtagonista3D(T, ap, el){
     U.uRoupa.value.set(y('coluna') + .03, y('coxaE') - .3, y('peito') + .02, y('peito') + .25); U.uLarg.value.set(xb('coxaE') + .17, xb('bracoE') - .045); U.uCorpoB.value = a.corpo === 'b' ? 1 : 0;
     U.uCorMarca.value.copy(p3Cor(T, elem && typeof ELEM === 'object' && ELEM[elem] ? ELEM[elem].c : '#e6b84f'));
     atual = Object.assign({}, a);
+    if (armVis) armadura(armVis, armCls, elem);   /* forma nova: a armadura é medida de novo */
   }
   aplicar(ap, el);
-  mesh.userData.prot = {aplicar, mat:M, forma:() => F};
+  mesh.userData.prot = {aplicar, armadura, mat:M, forma:() => F};
   return mesh;
 }
 
@@ -261,10 +272,11 @@ function visorProtagonista(){
     rd.render(cena, cam);
   }
   V.montar = el => { el.appendChild(cv); if (!V.vivo){ V.vivo = true; requestAnimationFrame(quadro); } };
-  V.atualizar = (ap, elem) => {
+  V.atualizar = (ap, elem, cls, vis) => {
     V.ap = ap; V.el = elem;
     if (!V.mesh){ V.mesh = criarProtagonista3D(T, ap, elem); if (V.mesh) cena.add(V.mesh); }
     else V.mesh.userData.prot.aplicar(ap, elem);
+    if (V.mesh && vis) V.mesh.userData.prot.armadura(vis, cls, elem);
     if (elem && ELEM[elem]){ elLuz.color.set(ELEM[elem].c); elLuz.intensity = .9; }
   };
   V.restaurar = () => { V.alvoGiro = .35; V.alvoZoom = 0; };

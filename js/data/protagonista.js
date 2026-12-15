@@ -240,6 +240,60 @@ function bonusProtagonista(s){
   if (!temProtagonista()) return s;
   const p = S.protagonista, mc = p.maestrias.cls[p.cls].n - 1, me = p.maestrias.el[p.el].n - 1, M = PROT_MAESTRIA.porNivel;
   const f = {hp:mc * M.cls.hp, atk:mc * M.cls.atk + me * M.el.atk, def:me * M.el.def, crit:0, spd:0};
+  const eb = (PROT_ESTAGIO[p.armadura.estagio] || {}).bonus || 0; f.hp += eb; f.atk += eb; f.def += eb;   /* Estágio da Armadura (etapa E, provisório) */
   p.habilidades.abertas.forEach(id => { const n = protNo(id); if (n) for (const k in n.ef) f[k] += n.ef[k]; });
   return Object.assign({}, s, {hp:s.hp * (1 + f.hp), atk:s.atk * (1 + f.atk), def:s.def * (1 + f.def), crit:s.crit + f.crit, spd:s.spd + f.spd});
+}
+
+/* ---------- etapa E: Estágio da Armadura (NÃO é raridade), forja e transmog — TODOS os números são provisórios ---------- */
+/* bônus sobre vida, ataque e defesa do protagonista; requisito de nível e custo de forja de cada estágio */
+const PROT_ESTAGIO = {
+  comum:   {bonus:0},
+  incomum: {bonus:.04, nivel:8,  gold:6000,   mats:{lingote:3}},
+  raro:    {bonus:.09, nivel:18, gold:15000,  mats:{lingote:6, brasa:6}},
+  epico:   {bonus:.15, nivel:30, gold:35000,  mats:{lingote:10, brasa:10, refino:6}},
+  lendario:{bonus:.22, nivel:45, gold:80000,  mats:{refino:12, estelar:10, centelha:3}},
+  mitico:  {bonus:.30, nivel:60, gold:160000, mats:{estelar:20, centelha:8}},
+};
+const PROT_EST_IDS = () => PROT_CFG.estagios.map(e => e.id);
+const estagioN = id => PROT_CFG.estagios.find(e => e.id === id)?.n || id;
+function proximoEstagio(){
+  if (!temProtagonista()) return null;
+  const ids = PROT_EST_IDS(), i = ids.indexOf(S.protagonista.armadura.estagio);
+  return i >= 0 && i < ids.length - 1 ? ids[i + 1] : null;
+}
+/* pode forjar o próximo estágio? devolve o que falta (nível, dracmas, materiais) */
+function checarForjaEstagio(){
+  const id = proximoEstagio(); if (!id) return {ok:false, fim:true, msg:'A armadura já está no último estágio.'};
+  const R = PROT_ESTAGIO[id], lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : 1, falta = [];
+  if (lvl < R.nivel) falta.push(`nível ${R.nivel}`);
+  if ((S.gold || 0) < R.gold) falta.push(`${fmt(R.gold)} dracmas`);
+  for (const m in R.mats) if ((S.inv[m] || 0) < R.mats[m]) falta.push(`${R.mats[m]} ${MATERIAIS[m].n}`);
+  return {ok:!falta.length, id, R, falta, msg:falta.length ? 'Falta: ' + falta.join(', ') + '.' : ''};
+}
+/* forja atômica: confere tudo, desconta tudo e libera o estágio; o visual das peças passa para o novo estágio */
+function forjarEstagio(){
+  if (!temProtagonista()) return {ok:false, msg:'Crie o protagonista primeiro.'};
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível forjar durante uma batalha.'};
+  const ck = checarForjaEstagio(); if (!ck.ok) return ck;
+  S.gold -= ck.R.gold; for (const m in ck.R.mats) S.inv[m] -= ck.R.mats[m];
+  const a = S.protagonista.armadura; a.estagio = ck.id; if (!a.liberados.includes(ck.id)) a.liberados.push(ck.id);
+  a.visual = {};   /* volta a mostrar o estágio novo em todas as peças */
+  return {ok:true, id:ck.id};
+}
+/* transmog: cada peça mostra um estágio LIBERADO ou fica oculta ('oculto'); sem valor = estágio atual */
+function trocarVisualPeca(peca, valor){
+  if (!temProtagonista() || !PROT_CFG.pecas.some(p => p.id === peca)) return {ok:false, msg:'Peça inválida.'};
+  const a = S.protagonista.armadura;
+  if (valor !== 'oculto' && valor !== 'atual' && !a.liberados.includes(valor)) return {ok:false, msg:'Estágio ainda não liberado.'};
+  if (valor === 'atual') delete a.visual[peca]; else a.visual[peca] = valor;
+  return {ok:true};
+}
+/* o que o modelo 3D mostra: {peca: índice do estágio 0..5, ou -1 oculta} */
+function visualArmadura(p){
+  p = p || S.protagonista; const ids = PROT_EST_IDS(), vis = {};
+  const a = p ? p.armadura : {estagio:'comum', liberados:['comum'], visual:{}};
+  PROT_CFG.pecas.forEach(({id}) => { const v = a.visual && a.visual[id];
+    vis[id] = v === 'oculto' ? -1 : ids.indexOf(v && a.liberados.includes(v) ? v : a.estagio); });
+  return vis;
 }

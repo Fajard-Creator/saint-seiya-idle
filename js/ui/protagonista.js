@@ -14,7 +14,7 @@ function abrirCriacaoProtagonista(depois, aba){
   protDepois = typeof depois === 'function' ? depois : null;
   const p = S.protagonista, ap = limparAparencia(p ? p.aparencia : aparenciaPadrao());
   protRascunho = {nome:p ? p.nome : '', cls:p ? p.cls : PROT_CFG.classePadrao, el:p ? p.el : PROT_CFG.elementoPadrao,
-    ap, ap0:Object.assign({}, ap), aba:['ap', 'pr'].includes(aba) && (aba !== 'pr' || p) ? aba : 'id', cat:'corpo', estado3d:'carregando'};
+    ap, ap0:Object.assign({}, ap), aba:['ap', 'pr', 'ar'].includes(aba) && (aba === 'ap' || p) ? aba : 'id', cat:'corpo', estado3d:'carregando'};
   desenharCriacaoProtagonista();
   carregarProt3D().then(ok => { if (!protRascunho) return; protRascunho.estado3d = ok && visorProtagonista() ? 'ok' : 'erro'; montarPrevia3D(); });
 }
@@ -22,13 +22,13 @@ function abrirCriacaoProtagonista(depois, aba){
 function montarPrevia3D(){
   const r = protRascunho, el = $('pcPrev'); if (!r || !el) return;
   if (r.estado3d === 'ok'){ const V = visorProtagonista(); el.classList.add('com3d'); el.querySelectorAll('svg,.pc-carrega').forEach(x => x.remove());
-    if (V.cv.parentElement !== el) V.montar(el); V.atualizar(r.ap, r.el); }
+    if (V.cv.parentElement !== el) V.montar(el); V.atualizar(r.ap, r.el, r.cls, visualArmadura(S.protagonista)); }
   else if (r.estado3d === 'erro'){ const c = el.querySelector('.pc-carrega'); if (c) c.textContent = 'Prévia 3D indisponível neste aparelho'; }
 }
 function protAp(campo, valor, redesenha){
   const r = protRascunho; if (!r) return;
   r.ap[campo] = valor; r.ap = limparAparencia(r.ap);
-  if (protVisor && r.estado3d === 'ok') protVisor.atualizar(r.ap, r.el);
+  if (protVisor && r.estado3d === 'ok') protVisor.atualizar(r.ap, r.el, r.cls, visualArmadura(S.protagonista));
   if (redesenha !== false) desenharCriacaoProtagonista();
 }
 function protAba(a){ protRascunho.aba = a; desenharCriacaoProtagonista(); if (protVisor) protVisor.foco(0); }
@@ -75,8 +75,8 @@ function desenharCriacaoProtagonista(msg){
           oninput="protRascunho.nome=this.value">
         <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div>
         <small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small></div></div>
-    <div class="pc-abas ${editando ? 'tres' : ''}"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button>${editando ? `<button class="${r.aba === 'pr' ? 'on' : ''}" onclick="protAba('pr')">Progresso</button>` : ''}</div>
-    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : r.aba === 'pr' ? painelProgresso() : ident}</div>
+    <div class="pc-abas ${editando ? 'quatro' : ''}"><button class="${r.aba === 'id' ? 'on' : ''}" onclick="protAba('id')">Identidade</button><button class="${r.aba === 'ap' ? 'on' : ''}" onclick="protAba('ap')">Aparência</button>${editando ? `<button class="${r.aba === 'ar' ? 'on' : ''}" onclick="protAba('ar')">Armadura</button><button class="${r.aba === 'pr' ? 'on' : ''}" onclick="protAba('pr')">Progresso</button>` : ''}</div>
+    <div class="pc-corpo">${r.aba === 'ap' ? painelAparencia() : r.aba === 'pr' ? painelProgresso() : r.aba === 'ar' ? painelArmadura() : ident}</div>
     ${msg ? `<div class="pc-erro">${msg}</div>` : ''}
     <div class="row pc-acoes"><button class="btn" onclick="cancelarCriacaoProtagonista()">${editando ? 'Cancelar' : 'Agora não'}</button>
       <button class="btn gold" onclick="confirmarCriacaoProtagonista()">${editando ? 'Salvar' : 'Confirmar'}</button></div></div>`);
@@ -157,3 +157,27 @@ function painelProgresso(){
 }
 function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
+
+/* ---------- etapa E: aba Armadura (Estágio da Armadura, forja e transmog) ---------- */
+function painelArmadura(){
+  const p = S.protagonista; if (!p) return '<p class="pc-dica">Crie o protagonista para forjar a armadura.</p>';
+  const a = p.armadura, ids = PROT_EST_IDS(), i = ids.indexOf(a.estagio), bon = PROT_ESTAGIO[a.estagio].bonus, ck = checarForjaEstagio();
+  const trilha = PROT_CFG.estagios.map((e, k) => `<span class="pa-est ${k === i ? 'on' : a.liberados.includes(e.id) ? 'lib' : ''}">${e.n}</span>`).join('');
+  const custo = ck.fim ? '' : `<div class="pa-custo">Nível ${ck.R.nivel} · ${fmt(ck.R.gold)} dracmas · ${Object.entries(ck.R.mats).map(([m, q]) => `${q} ${MATERIAIS[m].n}`).join(' · ')}</div>`;
+  const vis = a.visual || {};
+  const linha = pc => { const v = vis[pc.id] || 'atual';
+    return `<label class="pa-peca"><span>${pc.n}</span><select onchange="protVisual('${pc.id}',this.value)">
+      <option value="atual" ${v === 'atual' ? 'selected' : ''}>Atual (${estagioN(a.estagio)})</option>
+      ${a.liberados.filter(x => x !== a.estagio).map(x => `<option value="${x}" ${v === x ? 'selected' : ''}>${estagioN(x)}</option>`).join('')}
+      <option value="oculto" ${v === 'oculto' ? 'selected' : ''}>Oculta</option></select></label>`; };
+  return `<div class="pa-topo"><small class="pc-l">Estágio da Armadura</small><b>${estagioN(a.estagio)}</b>
+      <small>${bon ? `+${Math.round(bon * 100)}% vida, ataque e defesa` : 'Sem bônus'} <i class="pc-prov">(provisório)</i></small></div>
+    <div class="pa-trilha">${trilha}</div>
+    ${ck.fim ? '<p class="pc-dica">A armadura chegou ao último estágio.</p>' : `<button class="btn gold pa-forjar" ${ck.ok ? '' : 'disabled'} onclick="protForjar()">⚒ Forjar ${estagioN(ck.id)}</button>${custo}
+      ${ck.ok ? '' : `<small class="pc-dica">${ck.msg}</small>`}`}
+    <details class="pc-info"><summary>Visual das peças (transmog)</summary>
+      <div class="pa-pecas">${PROT_CFG.pecas.map(linha).join('')}</div>
+      <p class="pc-prov">Cada peça pode mostrar qualquer estágio já liberado, ou ficar oculta. O bônus é sempre o do estágio atual.</p></details>`;
+}
+function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
+function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }

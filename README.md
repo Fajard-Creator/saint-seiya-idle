@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.52 · Armadura do protagonista
+
+A tela do protagonista ganhou a aba **Armadura**. A armadura tem 6 estágios: Comum, Incomum, Raro, Épico, Lendário e Mítico. Estágio não é raridade. Cada um muda de verdade o modelo 3D: começa em couro, passa por bronze e aço com elmo de crista, e chega ao dourado e ao Mítico, que tem um halo na cor do elemento. As peças são moldadas sobre o corpo que você criou. Para **forjar** o próximo estágio você precisa de nível, dracmas e materiais. Se faltar algo, nada é cobrado. Cada estágio dá um bônus de vida, ataque e defesa.
+
+Em **Aparência das peças** dá para mostrar cada peça (arma, elmo, peitoral, ombreiras, manoplas, cinto, botas, capa) no estágio atual, em qualquer estágio já forjado, ou escondê-la. Isso não muda os atributos. A arma acompanha a classe: espada, clava, adagas, arco, cetro ou cajado. Custos e bônus são provisórios até o balanceamento.
+
 ## v0.51 · Progresso do protagonista
 
 A tela do protagonista ganhou a aba **Progresso**. Cada luta com ele em campo dá experiência à maestria da classe e à do elemento que ele está usando. As maestrias sobem até o nível 20, cada nível dá um pequeno bônus, e trocar de classe ou elemento não apaga nada. A **árvore de habilidades** tem 14 nós em 5 ramos (Vigor, Força, Guarda, Precisão e Domínio), com pré-requisitos e pontos ganhos com o nível do protagonista. Dá para redistribuir os pontos de graça, fora de luta. Todos os números são provisórios até o balanceamento.

@@ -134,3 +134,25 @@
   .pc-cria.aba-pr{grid-template-columns:1fr}
   .pc-cria.aba-pr>:not(.kicker):not(.pc-topo){grid-column:1}
 }
+/* v0.52 — etapa E: aba Armadura (Estágio da Armadura, forja, transmog) */
+.pc-abas.quatro{grid-template-columns:repeat(4,1fr);gap:4px}
+.pc-abas.quatro button{font-size:11px;letter-spacing:.02em;padding:0 2px}
+.pc-cria.aba-ar .pc-topo{grid-template-columns:1fr}
+.pc-cria.aba-ar .pc-id{display:none}
+.pc-cria.aba-ar .pc-prev{height:min(38vh,330px)}
+.pa-topo{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.pa-topo b{font:700 20px var(--serif);color:#fff1cf;letter-spacing:.04em}
+.pa-topo small{font-size:12px;color:var(--txt-dim)}
+.pa-trilha{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.pa-est{font-size:11px;text-align:center;padding:5px 1px;border-radius:7px;border:1px solid rgba(198,155,103,.25);color:#8f8170;background:rgba(0,0,0,.25)}
+.pa-est.lib{color:#e9dcc0;border-color:rgba(198,155,103,.55)}
+.pa-est.on{color:#fff6dc;border-color:var(--gold);background:rgba(230,184,79,.25);box-shadow:0 0 0 1px var(--gold) inset}
+.pa-forjar{align-self:center;min-width:200px;min-height:44px}
+.pa-custo{font-size:11.5px;color:var(--txt-dim);text-align:center}
+.pa-pecas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.pa-peca{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#e9dcc0}
+.pa-peca select{min-height:36px;border-radius:8px;border:1px solid rgba(198,155,103,.4);background:rgba(10,8,6,.7);color:#f5ead2;font-size:12.5px;padding:0 6px}
+@media (max-height:520px) and (orientation:landscape){
+  .pc-cria.aba-ar .pc-id{display:none}
+  .pa-pecas{grid-template-columns:repeat(4,1fr)}
+}

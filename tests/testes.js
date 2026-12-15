@@ -2900,6 +2900,20 @@
     eq(migrarProtagonista(JSON.parse(JSON.stringify(S.protagonista))).habilidades.abertas.length, 0);
     ok(PROT_ARVORE.every(n => n.req.every(r => protNo(r))), 'pré-requisito inexistente');
   });
+  test('Protagonista · Estágio da Armadura: forja atômica (nível, dracmas, materiais), bônus e transmog só com estágio liberado', () => {
+    fresh(); comProt(); S.owned[PROT_ID].lvl = 5; S.gold = 1e6; S.inv.lingote = 0;
+    const ck = checarForjaEstagio(); eq(ck.ok, false); eq(ck.id, 'incomum'); ok(/nível 8/.test(ck.msg) && /Lingote/.test(ck.msg), ck.msg);
+    const g0 = S.gold; eq(forjarEstagio().ok, false); eq(S.gold, g0, 'cobrou sem forjar'); eq(S.protagonista.armadura.estagio, 'comum');
+    S.owned[PROT_ID].lvl = 10; S.inv.lingote = 5; const h0 = heroStats(PROT_ID).hp;
+    ok(forjarEstagio().ok); eq(S.protagonista.armadura.estagio, 'incomum'); eq(S.gold, g0 - PROT_ESTAGIO.incomum.gold); eq(S.inv.lingote, 5 - PROT_ESTAGIO.incomum.mats.lingote);
+    ok(heroStats(PROT_ID).hp > h0, 'estágio sem bônus'); ok(S.protagonista.armadura.liberados.includes('incomum'));
+    BT = {over:false}; eq(forjarEstagio().ok, false); BT = null;
+    eq(trocarVisualPeca('elmo', 'mitico').ok, false, 'transmog de estágio não liberado');
+    ok(trocarVisualPeca('elmo', 'comum').ok); ok(trocarVisualPeca('capa', 'oculto').ok); eq(trocarVisualPeca('asa', 'comum').ok, false);
+    const v = visualArmadura(); eq(v.elmo, 0); eq(v.capa, -1); eq(v.peitoral, 1); eq(Object.keys(v).length, 8);
+    ok(trocarVisualPeca('elmo', 'atual').ok); eq(visualArmadura().elmo, 1);
+    const m = migrarProtagonista(JSON.parse(JSON.stringify(S.protagonista))); eq(m.armadura.estagio, 'incomum'); eq(m.armadura.visual.capa, 'oculto');
+  });
   test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
     fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();
     ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));
