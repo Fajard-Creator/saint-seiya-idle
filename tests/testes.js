@@ -11,6 +11,7 @@
   const ok = (v, msg) => { if (!v) throw new Error(msg || 'condição falsa'); };
   const fresh = () => { S = defaultState(); S.showHades = false; };
   const withRandom = (val, fn) => { const r = Math.random; Math.random = () => val; try { return fn(); } finally { Math.random = r; } };
+  const comProt = (o = {}) => { const r = criarProtagonista(Object.assign({nome:"Teste", cls:"guerreiro", el:"fogo"}, o)); if (!r.ok) throw new Error(r.msg); colocarProtagonistaNaEquipe(); };   /* Adendo V3.1: a História exige o protagonista */
 
   /* ---------- dados e regras do documento ---------- */
   test('Dados consistentes (classe, elemento, raridade, categoria, formações)', () => { const e = validateData(); eq(e.length, 0, e.join('; ')); });
@@ -448,10 +449,10 @@
     fresh(); S.daily.p.challenge = 0; const g0 = S.gold; aplicarResultadoHistoria(1, VENCEU, 'daily'); ok(S.gold > g0, 'primeira vez não pagou'); ok(S.daily.p.challenge);
     const g1 = S.gold, e1 = S.inv.essencia; aplicarResultadoHistoria(1, VENCEU, 'daily'); eq(S.gold, g1, 'pagou de novo'); eq(S.inv.essencia, e1); });
   test('Correção: sair logo após vencer não perde a recompensa da fase', () => {
-    fresh(); autoTeam(); S.stage = 0; startStoryBattle(1); const b = BT; ok(b, 'luta não abriu');
+    fresh(); autoTeam(); comProt(); S.stage = 0; startStoryBattle(1); const b = BT; ok(b, 'luta não abriu');
     b.onEnd(VENCEU); closeBattle(); eq(S.stage, 1, 'fase não registrada'); closeScreens(); });
   test('Correção: tocar fora do aviso de abandono retoma a luta', () => {
-    fresh(); autoTeam(); startStoryBattle(1); exitBattle(); ok(BT.paused); $('modal').dispatchEvent(new MouseEvent('click', {bubbles:true}));
+    fresh(); autoTeam(); comProt(); startStoryBattle(1); exitBattle(); ok(BT.paused); $('modal').dispatchEvent(new MouseEvent('click', {bubbles:true}));
     ok(!BT.paused, 'continuou pausada'); closeBattle(); closeScreens(); });
   test('Correção: número de dano contínuo (queimadura/veneno) fica visível', () => {
     const d = document.createElement('div'); d.className = 'num dano-periodico veneno'; $('field').appendChild(d);
@@ -635,7 +636,7 @@
         const P = $('escChaoP'), F = $('escChao'), cp = ESCJ._j.chaoP;
         ok(/perspective\(\d+px\) rotateX\(56deg\)/.test(P.style.transform), 'chão sem perspectiva: ' + P.style.transform);
         ok(cp && cp.P > 500 && isFinite(cp.P), 'distância da perspectiva inválida');
-        ok(/repeat/.test(F.style.background) && !F.querySelector('.esc-tile.esp'), 'chão ainda em ladrilhos espelhados');
+        ok(/url\(/.test(F.style.background) && /repeat/.test(getComputedStyle(F).backgroundRepeat) && !F.querySelector('.esc-tile.esp'), 'chão ainda em ladrilhos espelhados');   /* Chrome 159 deixou de escrever o 'repeat' padrão no atalho background */
         ok(P.getBoundingClientRect().width > innerWidth * 1.5, 'plano estreito: o fundo aparece nos cantos');
         const sp = ESCJ._herois[0].u.sp; eq(sp.luzAtual(), ESC_LUZ[R], 'luz da região ' + R);
         escFechar(true);
@@ -2814,6 +2815,60 @@
     aplicarResultadoHistoria(1,resV({stars:2,conds:[true,false,true]}),'story');
     ok(fichaFase(1).includes('☆ Vencer com mais')); ok(fichaFase(1).includes('★ Nenhum'));
     const ids = S.team.join(); clearTeam(); desfazerEquipe(); eq(S.team.join(),ids);
+  });
+
+  /* ---------- Adendo V3.1 · protagonista (etapa B) ---------- */
+  test('Protagonista · save v4 → v5: campo novo com padrão seguro, migração idempotente e nada apagado', () => {
+    const m = migrateSave({v:4, nick:'x', gold:77, team:['kallias'], owned:{kallias:{lvl:9, stars:2, eq:{}}}});
+    eq(m.v, SAVE_VERSION); eq(SAVE_VERSION, 5); eq(m.protagonista, null); eq(m.gold, 77); eq(m.owned.kallias.lvl, 9);
+    const m2 = migrateSave(JSON.parse(JSON.stringify(m))); eq(JSON.stringify(m2), JSON.stringify(m), 'migrar de novo mudou o save');
+    const s = {owned:{protagonista:{lvl:5}}, protagonista:null}; prepararProtagonista(s); ok(!s.owned.protagonista, 'registro órfão ficou');
+    const p = {nome:'Ária', cls:'xx', el:'yy', maestrias:{cls:{mago:{n:4, xp:30}}}, armadura:{estagio:'lendario', liberados:['comum']}};
+    const s2 = {owned:{}, protagonista:p}; prepararProtagonista(s2); const q = s2.protagonista;
+    eq(q.cls, PROT_CFG.classePadrao); eq(q.el, PROT_CFG.elementoPadrao); eq(q.maestrias.cls.mago.n, 4, 'maestria perdida'); eq(q.maestrias.cls.tanque.n, 1);
+    eq(Object.keys(q.maestrias.cls).length, 6); eq(Object.keys(q.maestrias.el).length, 8); ok(q.armadura.liberados.includes('lendario')); ok(s2.owned.protagonista);
+    const antes = JSON.stringify(s2); prepararProtagonista(s2); eq(JSON.stringify(s2), antes, 'preparar não é idempotente');
+  });
+  test('Protagonista · não é herói do gacha e a criação é atômica', () => {
+    fresh(); ok(!ROSTER.some(c => c.id === PROT_ID), 'está no ROSTER'); eq(C(PROT_ID), null); ok(!temProtagonista());
+    eq(criarProtagonista({nome:'A'}).ok, false); eq(criarProtagonista({nome:'Leandros'}).ok, false, 'aceitou nome de herói');
+    eq(criarProtagonista({nome:'Ária', cls:'dragao'}).ok, false); eq(criarProtagonista({nome:'Ária', el:'raio'}).ok, false);
+    eq(S.protagonista, null, 'criação inválida gravou algo'); ok(!S.owned[PROT_ID]);
+    ok(criarProtagonista({nome:'  Ária   da  Costa ', cls:'mago', el:'gelo'}).ok); eq(S.protagonista.nome, 'Ária da Costa');
+    const c = C(PROT_ID); eq(c.cls, 'mago'); eq(c.el, 'gelo'); ok(c.prot); ok(S.owned[PROT_ID].lvl >= 1);
+    ok(!poolPermanente(null).includes(PROT_ID), 'protagonista no pool de invocação'); ok(!personagensElegiveisLoja().includes(PROT_ID), 'protagonista na loja');
+  });
+  test('Protagonista · as 48 combinações de classe × elemento funcionam (atributos, poder, linha)', () => {
+    fresh(); comProt();
+    Object.keys(CLASSES).forEach(k => Object.keys(ELEM).forEach(e => {
+      ok(trocarProtagonista('cls', k).ok && trocarProtagonista('el', e).ok, k + '/' + e);
+      const h = heroStats(PROT_ID); ok(h.hp > 0 && h.atk > 0 && isFinite(h.def), 'atributos ' + k + '/' + e); ok(charPower(PROT_ID) > 0);
+      ok(S.team.includes(PROT_ID), 'saiu da equipe ao trocar para ' + k);
+      eq(CLASS_ROW[C(PROT_ID).cls], formSlots(curForm())[S.team.indexOf(PROT_ID)], 'linha errada ' + k);
+      ok(heroSVG(C(PROT_ID)).includes('<svg'), 'retrato ' + k + '/' + e); }));
+  });
+  test('Protagonista · troca grátis fora de combate, bloqueada em luta e sem perder maestrias', () => {
+    fresh(); comProt(); S.protagonista.maestrias.cls.guerreiro = {n:7, xp:12}; const g = S.gold;
+    ok(trocarProtagonista('cls', 'arqueiro').ok); eq(S.protagonista.maestrias.cls.guerreiro.n, 7); eq(S.gold, g, 'cobrou a troca');
+    ok(trocarProtagonista('cls', 'guerreiro').ok); eq(S.protagonista.maestrias.cls.guerreiro.xp, 12);
+    const b = openBattle({mode:'story', chapter:1, stage:1, title:'Teste'});
+    try { eq(trocarProtagonista('el', 'luz').ok, false, 'trocou em luta'); eq(S.protagonista.el, 'fogo'); }
+    finally { b.cancel = true; closeBattle(); closeScreens(); }
+  });
+  test('Protagonista · obrigatório SÓ na História: bloqueia, explica e oferece a correção', () => {
+    fresh(); autoTeam(); S.stage = 0; closeModal();
+    startStoryBattle(1); ok(!BT, 'luta começou sem protagonista'); ok($('modal').classList.contains('on')); ok($('mbox').textContent.includes('Criar protagonista'));
+    closeModal(); comProt(); S.team[S.team.indexOf(PROT_ID)] = null;
+    eq(checarProtagonistaHistoria().motivo, 'equipe'); startStoryBattle(1); ok(!BT); ok($('mbox').textContent.includes('Colocar e lutar'));
+    closeModal(); autoTeam(); eq(S.team.filter(Boolean).length, 6);
+    const r = colocarProtagonistaNaEquipe(); ok(r.ok && r.saiu, 'linha cheia: ninguém saiu'); eq(S.team.filter(Boolean).length, 6, 'virou 7º membro');
+    eq(new Set(S.team.filter(Boolean)).size, 6); ok(checarProtagonistaHistoria().ok);
+    startStoryBattle(1); ok(BT, 'luta não abriu com o protagonista'); BT.cancel = true; closeBattle(); closeScreens();
+    S.team[S.team.indexOf(PROT_ID)] = null; dailyChallenge(); ok(BT || S.daily.p.challenge, 'desafio diário foi bloqueado'); if (BT){ BT.cancel = true; closeBattle(); } closeScreens(); closeModal();
+  });
+  test('Protagonista · gravar e carregar preserva identidade, classe, elemento e nível', () => {
+    fresh(); comProt({nome:'Teseia', cls:'assassino', el:'sombra'}); S.owned[PROT_ID].lvl = 23; save(); S = defaultState(); load();
+    ok(temProtagonista()); eq(S.protagonista.nome, 'Teseia'); eq(C(PROT_ID).cls, 'assassino'); eq(C(PROT_ID).el, 'sombra'); eq(S.owned[PROT_ID].lvl, 23); ok(S.team.includes(PROT_ID));
   });
 
   window.runTests = async function(){

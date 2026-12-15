@@ -23,7 +23,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 |---|---|---|---|
 | A | Sincronizar a base e capturar a linha de base | testado | — |
 | B | Corrigir o terreno e reduzir o percurso da primeira fase | testado | Aguarda aprovação do proprietário. Capturas de entrada e chefe no T01 pelo jogador real. |
-| C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | não iniciado | Inventário de movesets (matriz por criatura, requisito 11). |
+| C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | em execução | Mobs com esqueleto e moveset próprios: Lobo (v0.46), Autômato (v0.47) e Harpia (v0.48), além de Minotauro e Quimera. Falta o herói de referência e os seis integrantes. |
 | D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
 | E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Falta medir o carregamento e o PC de verdade (notebook). |
 | F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Falta fazer as capturas por templo. |
@@ -156,6 +156,32 @@ Status: **em execução**. Matriz por espécie, começando pelas que já têm es
 | Autômato (v0.47) | marcha de joelho firme, pé plano, tranco a cada pisada | 2,7 m em volta (pisão) | joelho direito e machado acima da cabeça, trava e treme | pé e machado batem juntos, quadril afunda | volta devagar, como peso morto | tranco seco; falha de servo; desliga de joelhos | integrado e testado |
 | Harpia (v0.48) | voo parado: asas batendo com a ponta atrasada, corpo sobe na batida, pernas pendem | garras em cone (perto) ou mergulho em linha | asas no alto, garras recolhidas, cabeça mirando, tremor | corpo deitado, asas varridas para trás, garras esticadas que fecham no contato | volta a bater as asas | encolhe as asas; atordoada com batida torta; asas murcham e tomba | integrado e testado |
 
+
+## Adendo V3.1 — Sistema do Protagonista (PDF de 15/12/2026)
+
+O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. Narrativa (origem, linhagem, destino, nome canônico, falas finais) **não** foi inventada: só infraestrutura, e os textos provisórios aparecem marcados. Números de balanceamento ficam em `PROT_CFG` (`js/data/protagonista.js`), todos provisórios.
+
+| ID | Tarefa (ordem do adendo) | Status | Arquivo / commit | Evidência | Teste | Próximo passo |
+|---|---|---|---|---|---|---|
+| P-A | Auditoria: V3, branch, saves, heróis e assets | testado | `estado.js`, `catalogo.js`, `logica.js`, `util.js`, `historia.js`, `equipe.js` | O jogo já tem as 6 classes e os 8 elementos; `C(id)` lia só o ROSTER; a luta da História começa em `startStoryBattle`; o gacha sorteia só do ROSTER (`poolPermanente`) | — | — |
+| P-B1 | Dados versionados do protagonista no save | testado | `js/data/protagonista.js`; save v4 → v5 (`MIGRATIONS[4]`) | `S.protagonista` (v1: identidade, classe, elemento, aparência, 6+8 maestrias, habilidades, armadura) + `S.owned.protagonista` (nível, equipamento) | "Protagonista · save v4 → v5…" (idempotente, completa dados parciais, remove registro órfão) | — |
+| P-B2 | ID permanente, fora do gacha, não é 7º membro | testado | `C()` em `util.js`; `PROT_ID = 'protagonista'` | Fora do ROSTER, do pool de invocação e da loja | "Protagonista · não é herói do gacha e a criação é atômica" | — |
+| P-B3 | Criação no 1º acesso (antes de tudo) e oferta aos saves antigos antes da próxima luta da História | testado | `js/ui/protagonista.js`, `main.js` (`depoisDaAbertura`) | Tela com nome, classe e elemento; validação de nome; "Agora não" segue o jogo | idem + capturas 390×844 e 844×390 | Etapa C troca a prévia 2D pelo modelo 3D |
+| P-B4 | Obrigatório só na História: bloqueia, explica e oferece a correção | testado | `startStoryBattle` (`historia.js`) | Sem protagonista: "Criar protagonista"; fora da equipe: "Colocar e lutar" (entra na linha da classe; sai o aliado mais fraco dessa linha). Desafios e outros modos seguem livres | "Protagonista · obrigatório SÓ na História…" | — |
+| P-B5 | Opcional nos demais modos, ocupando 1 das 6 vagas | testado | Equipe comum (`S.team`) | Aparece no banco da Equipe como qualquer herói possuído | "…as 48 combinações…" (linha correta em toda classe) | — |
+| P-C | Editor de aparência com modelo 3D real (girar, zoom, restaurar, confirmar, cancelar), editável na Ágora sem custo | não iniciado | — | Parâmetros já reservados em `PROT_APARENCIA` / `aparencia` | — | Modelo-base humano com rig (Blender local) e prévia three.js |
+| P-D1 | Troca de classe/elemento grátis, fora de combate, atômica, sem perder progresso | em execução | `trocarProtagonista` | Regra pronta; falta a tela própria (hoje pela própria tela de criação) | "Protagonista · troca grátis fora de combate…" | Tela do protagonista na Ágora |
+| P-D2 | Nível permanente + 6 maestrias de classe + 8 de elemento | em execução | Estrutura em `S.protagonista.maestrias` | Só a estrutura; ganho de XP ainda não ligado | migração | Ligar XP de maestria às lutas (valores provisórios) |
+| P-D3 | Árvore de habilidades com pré-requisitos | não iniciado | `S.protagonista.habilidades` reservado | — | — | — |
+| P-E1 | Seis Estágios da Armadura (Comum → Mítico), não raridade, com troca real de modelo 3D | não iniciado | `PROT_CFG.estagios`, `armadura.estagio/liberados` | Hoje os atributos usam uma referência interna fixa (`raridadeCalculo`, provisória) | — | Ligar estágio → atributos e modelo |
+| P-E2 | Peças (arma, elmo, peitoral, ombreiras, manoplas, cinto, botas, capa) e transmog | não iniciado | `PROT_CFG.pecas`, `armadura.pecas/visual` | — | — | — |
+| P-E3 | Movesets por classe com malha e rig reais; validar ao lado do Hipérion | não iniciado | — | — | — | — |
+| P-F | Refinar | não iniciado | — | — | — | — |
+| P-G | Validar (testes, capturas, celular/PC) | em execução | `tests/testes.js` | 6 testes novos; 219/219 | — | — |
+
+**Decisão em aberto (proprietário):** o adendo chama um elemento de "Pedra"; o jogo usa "Terra" (mesma chave `terra`). Mantido "Terra" até a decisão.
+**Ferramentas usadas nesta etapa:** nenhuma externa (código local). Custo R$ 0,00.
+
 ## Checklist de aceite (requisito 19)
 
 | Item | Status |
@@ -211,3 +237,10 @@ Status: **em execução**. Matriz por espécie, começando pelas que já têm es
 - **15/12/2026, v0.48.**
   - Harpia com esqueleto de 16 ossos; o bater de asas saiu do shader e foi para os ossos (requisito 11). Teste novo; 213/213.
   - O main passou a ser atualizado a cada envio (autorizado pelo proprietário): GitHub Pages mostra a versão nova.
+- **15/12/2026, v0.49 (Adendo V3.1, etapas A e B).**
+  - Auditoria feita; protagonista entrou no save (v5, migração idempotente), fora do gacha.
+  - Criação no 1º acesso e antes da próxima luta da História; obrigatório só na História, com explicação e correção.
+  - Marco C da V3 corrigido para "em execução" (3 espécies de mob já feitas).
+  - Teste do chão da Escadaria ajustado ao Chrome 159 (deixou de escrever o `repeat` padrão).
+  - 6 testes novos; 219/219.
+  - Próxima ação: etapa C (editor de aparência com modelo 3D real).

@@ -87,6 +87,9 @@ function fichaFase(n){
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }
 function startStoryBattle(n, kind = 'story'){
+  /* Adendo V3.1: o protagonista é obrigatório SÓ nas fases da História (desafios e outros modos seguem livres) */
+  if (kind === 'story' && typeof checarProtagonistaHistoria === 'function'){
+    const ck = checarProtagonistaHistoria(); if (!ck.ok){ avisoProtagonistaHistoria(ck.motivo, () => startStoryBattle(n, kind)); return; } }
   if (!teamReady()) return;
   BT_RETURN = 'historia';
   const opt = kind === 'daily' ? {level:6 + S.stage * .75 + (S.chapter - 1) * 18, mult:1.1, noBoss:true, seed:777}

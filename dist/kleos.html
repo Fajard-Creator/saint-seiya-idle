@@ -3918,6 +3918,53 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 @media (orientation:portrait){
   #a3 .a3-tita .a3-trav-veu{background:linear-gradient(0deg,#050207 7%,transparent 48%)}
 }
+/* Adendo V3.1 — criação do protagonista e aviso da História (celular em pé e deitado primeiro) */
+#mbox:has(.pc-cria){width:min(520px,97vw)}
+.pc-cria{display:flex;flex-direction:column;gap:8px}
+.pc-cria .kicker{text-align:center}
+.pc-topo{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center}
+.pc-prev{height:150px;display:flex;justify-content:center;align-items:flex-end;border-radius:12px;
+  background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--ec) 45%,transparent),transparent 70%),rgba(0,0,0,.25);
+  border:1px solid color-mix(in srgb,var(--ec) 55%,#6b5430)}
+.pc-prev svg{height:100%;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ec) 60%,transparent))}
+.pc-id{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pc-l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);opacity:.85}
+.pc-nome{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(10,8,6,.6);
+  color:#f5ead2;font:700 17px var(--serif);letter-spacing:.03em}
+.pc-nome:focus{outline:2px solid var(--gold);outline-offset:1px}
+.pc-res{font-size:13px;line-height:1.5}
+.pc-grade{display:grid;gap:6px}
+.pc-cls{grid-template-columns:repeat(3,1fr)}
+.pc-el{grid-template-columns:repeat(4,1fr)}
+.pc-op{min-height:40px;padding:6px 4px;border-radius:9px;border:1px solid rgba(198,155,103,.35);background:rgba(20,14,10,.55);
+  color:#e9dcc0;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.pc-el .pc-op{border-color:color-mix(in srgb,var(--oc) 45%,transparent)}
+.pc-op.on{border-color:var(--gold);background:linear-gradient(rgba(230,184,79,.28),rgba(120,80,30,.3));color:#fff6dc;box-shadow:0 0 0 1px var(--gold) inset}
+.pc-el .pc-op.on{border-color:var(--oc);background:color-mix(in srgb,var(--oc) 30%,rgba(20,14,10,.6));box-shadow:0 0 0 1px var(--oc) inset}
+.pc-info{font-size:12.5px;color:var(--txt-dim)}
+.pc-info summary{cursor:pointer;color:var(--gold-2)}
+.pc-info p{margin:6px 0;line-height:1.45}
+.pc-prov{font-style:italic;opacity:.85}
+.pc-erro{color:#ffb4a8;background:rgba(122,31,43,.35);border:1px solid rgba(255,120,100,.4);border-radius:8px;padding:6px 10px;font-size:13px}
+.pc-acoes{justify-content:center;gap:10px;margin-top:4px}
+.pc-acoes .btn{min-width:130px;min-height:44px}
+.pc-aviso{text-align:center}
+.pc-aviso p{font-size:13.5px;line-height:1.5;color:var(--txt-dim)}
+@media (max-width:420px){
+  .pc-topo{grid-template-columns:92px 1fr}
+  .pc-prev{height:122px}
+  .pc-op{font-size:11.5px}
+}
+/* celular deitado: prévia à esquerda, opções à direita, sem rolar a tela inteira */
+@media (max-height:520px) and (orientation:landscape){
+  #mbox:has(.pc-cria){width:min(760px,96vw)}
+  .pc-cria{display:grid;grid-template-columns:200px 1fr;column-gap:14px;row-gap:5px}
+  .pc-cria>.kicker{grid-column:1/-1}
+  .pc-topo{grid-row:2/span 6;grid-template-columns:1fr;align-self:start}
+  .pc-prev{height:120px}
+  .pc-cria>:not(.kicker):not(.pc-topo){grid-column:2}
+  .pc-op{min-height:34px}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -4823,6 +4870,168 @@ const ENEMY_POOLS = {
   2:['harpia','sacerdote','lamina','hoplita','satiro','automato','lobo'],
 };
 </script>
+<script>/* js/data/protagonista.js */
+/* =========================================================
+   PROTAGONISTA (Adendo V3.1 — etapa B: dados, save e formação da História)
+   O guerreiro criado pelo jogador. NÃO é herói do gacha: não está no ROSTER, não pode ser
+   invocado, não gera cópias nem fragmentos. Tem ID permanente ('protagonista') e entra no
+   save em S.protagonista (estrutura versionada) + S.owned.protagonista (nível, equipamento).
+   Narrativa: NADA de origem, linhagem, destino, nome canônico ou falas finais — só infraestrutura.
+   Todo número aqui é PROVISÓRIO e configurável (o adendo proíbe inventar valores definitivos).
+   ========================================================= */
+const PROT_ID = 'protagonista';
+const PROT_VERSAO = 1;   /* versão da estrutura S.protagonista (migração própria em migrarProtagonista) */
+const PROT_CFG = {
+  provisorio:true,
+  nomeMin:2, nomeMax:16,
+  /* o cálculo de atributos do jogo usa a raridade; o protagonista NÃO tem raridade (o adendo usa
+     "Estágio da Armadura"), então usa uma referência interna fixa até a etapa E ligar os estágios. */
+  raridadeCalculo:'epico',
+  classePadrao:'guerreiro', elementoPadrao:'fogo',
+  /* nível inicial: o da média da equipe atual (quem já joga não recebe um herói nível 1 obrigatório) */
+  nivelMinimo:1,
+  maestria:{nivelMax:20, xpBase:100},   /* provisório: a curva definitiva virá com a etapa D */
+  /* seis estágios da armadura — NÃO são raridade; cada um terá modelo 3D próprio (etapa E) */
+  estagios:[
+    {id:'comum', n:'Comum'}, {id:'incomum', n:'Incomum'}, {id:'raro', n:'Raro'},
+    {id:'epico', n:'Épico'}, {id:'lendario', n:'Lendário'}, {id:'mitico', n:'Mítico'},
+  ],
+  /* peças da armadura do protagonista (separadas dos 6 espaços de equipamento comuns) */
+  pecas:[
+    {id:'arma', n:'Arma'}, {id:'elmo', n:'Elmo'}, {id:'peitoral', n:'Peitoral'}, {id:'ombreiras', n:'Ombreiras'},
+    {id:'manoplas', n:'Manoplas'}, {id:'cinto', n:'Cinto'}, {id:'botas', n:'Botas'}, {id:'capa', n:'Capa'},
+  ],
+  /* nome do especial enquanto não houver os definitivos (marcado como provisório na interface) */
+  especial:{tanque:'Muralha do Escolhido', guerreiro:'Golpe do Escolhido', assassino:'Lâmina do Escolhido',
+            arqueiro:'Flecha do Escolhido', mago:'Arcano do Escolhido', curandeiro:'Prece do Escolhido'},
+};
+/* aparência: parâmetros do editor (etapa C). Os valores são índices/escalas, não arte. */
+const PROT_APARENCIA = {
+  corpo:['a', 'b'],
+  peles:['#f3d3b4', '#e8bf98', '#d9a878', '#c99568', '#a87048', '#7d4f2e', '#5a3820', '#3e2614'],
+  cabelos:['#151010', '#2a1a10', '#4a2c16', '#7a4a22', '#a8743a', '#d9b46a', '#c9c2b8', '#8a2a1a'],
+  olhos:['#3a2414', '#5a3a1a', '#2f5a3a', '#2f4a6a', '#6a6a72', '#8a6a1a'],
+  rostos:10, penteados:8, barbas:6, marcas:6,
+};
+function aparenciaPadrao(){ return {corpo:'a', altura:.5, porte:.5, rosto:0, pele:2, olhos:0, cabelo:0, corCabelo:1, barba:0, marca:0}; }
+function maestriasPadrao(){
+  const m = {cls:{}, el:{}};
+  Object.keys(CLASSES).forEach(k => m.cls[k] = {n:1, xp:0});
+  Object.keys(ELEM).forEach(k => m.el[k] = {n:1, xp:0});
+  return m;
+}
+/* estrutura completa com valores seguros (usada na criação e para completar saves antigos/parciais) */
+function protagonistaPadrao(){
+  return {v:PROT_VERSAO, id:PROT_ID, nome:'', criado:0, cls:PROT_CFG.classePadrao, el:PROT_CFG.elementoPadrao,
+    aparencia:aparenciaPadrao(), maestrias:maestriasPadrao(), habilidades:{pontos:0, abertas:[]},
+    armadura:{estagio:'comum', liberados:['comum'], pecas:{}, visual:{}}};
+}
+/* idempotente: completa o que faltar e corrige valores inválidos, sem apagar nada que exista */
+function migrarProtagonista(p){
+  if (!p || typeof p !== 'object') return null;
+  const d = protagonistaPadrao();
+  if (typeof p.nome !== 'string') p.nome = '';
+  if (!CLASSES[p.cls]) p.cls = d.cls;
+  if (!ELEM[p.el]) p.el = d.el;
+  p.aparencia = Object.assign(aparenciaPadrao(), p.aparencia || {});
+  const m = p.maestrias = p.maestrias || {};
+  ['cls', 'el'].forEach(t => { m[t] = m[t] || {}; Object.keys(d.maestrias[t]).forEach(k => { const x = m[t][k];
+    m[t][k] = x && typeof x === 'object' ? {n:Math.max(1, +x.n || 1), xp:Math.max(0, +x.xp || 0)} : {n:1, xp:0}; }); });
+  p.habilidades = p.habilidades || {}; if (!Array.isArray(p.habilidades.abertas)) p.habilidades.abertas = []; if (!(p.habilidades.pontos >= 0)) p.habilidades.pontos = 0;
+  const a = p.armadura = p.armadura || {}, ids = PROT_CFG.estagios.map(e => e.id);
+  if (!ids.includes(a.estagio)) a.estagio = 'comum';
+  a.liberados = Array.isArray(a.liberados) ? a.liberados.filter(x => ids.includes(x)) : [];
+  if (!a.liberados.includes('comum')) a.liberados.unshift('comum');
+  if (!a.liberados.includes(a.estagio)) a.liberados.push(a.estagio);
+  a.pecas = a.pecas || {}; a.visual = a.visual || {};
+  if (!p.criado) p.criado = 0;
+  p.id = PROT_ID; p.v = PROT_VERSAO;
+  return p;
+}
+/* chamado em todo carregamento (estado.js): S.protagonista = null significa "ainda não criado" */
+function prepararProtagonista(s){
+  if (s.protagonista === undefined) s.protagonista = null;
+  if (s.protagonista){
+    s.protagonista = migrarProtagonista(s.protagonista);
+    if (!s.owned[PROT_ID]) s.owned[PROT_ID] = {lvl:PROT_CFG.nivelMinimo, stars:1, eq:{}};
+  } else if (s.owned && s.owned[PROT_ID]) delete s.owned[PROT_ID];   /* registro órfão: sem identidade não há protagonista */
+  return s;
+}
+const temProtagonista = () => !!(S && S.protagonista && S.owned[PROT_ID]);
+function nivelInicialProtagonista(){
+  const l = (S.team || []).filter(c => c && c !== PROT_ID && S.owned[c]).map(c => S.owned[c].lvl);
+  return Math.max(PROT_CFG.nivelMinimo, l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : PROT_CFG.nivelMinimo);
+}
+function validarNomeProtagonista(nome){
+  const n = String(nome || '').replace(/\s+/g, ' ').trim();
+  if (n.length < PROT_CFG.nomeMin) return {ok:false, msg:`O nome precisa de pelo menos ${PROT_CFG.nomeMin} letras.`};
+  if (n.length > PROT_CFG.nomeMax) return {ok:false, msg:`O nome pode ter até ${PROT_CFG.nomeMax} letras.`};
+  if (/[<>"'`&]/.test(n)) return {ok:false, msg:'Use só letras, números e espaços.'};
+  if (ROSTER.some(c => c.n.toLowerCase() === n.toLowerCase())) return {ok:false, msg:'Esse nome já pertence a um herói do jogo.'};
+  return {ok:true, nome:n};
+}
+/* criação ATÔMICA: valida tudo antes; só então grava identidade + registro de nível */
+function criarProtagonista(dados = {}){
+  const v = validarNomeProtagonista(dados.nome); if (!v.ok) return v;
+  const cls = dados.cls || PROT_CFG.classePadrao, el = dados.el || PROT_CFG.elementoPadrao;
+  if (!CLASSES[cls]) return {ok:false, msg:'Classe inválida.'};
+  if (!ELEM[el]) return {ok:false, msg:'Elemento inválido.'};
+  const p = protagonistaPadrao();
+  p.nome = v.nome; p.cls = cls; p.el = el; p.criado = Date.now();
+  if (dados.aparencia) p.aparencia = Object.assign(aparenciaPadrao(), dados.aparencia);
+  const lvl = S.owned[PROT_ID] ? S.owned[PROT_ID].lvl : nivelInicialProtagonista();
+  S.protagonista = migrarProtagonista(p);
+  S.owned[PROT_ID] = S.owned[PROT_ID] || {lvl, stars:1, eq:{}, copias:0, cartas:[null, null, null, null, null]};
+  return {ok:true};
+}
+/* troca de classe/elemento: grátis fora de combate, bloqueada em luta, atômica e sem perder progresso
+   (as maestrias de cada classe/elemento ficam guardadas). A tela vem na etapa D. */
+function trocarProtagonista(campo, valor){
+  if (!temProtagonista()) return {ok:false, msg:'Crie o protagonista primeiro.'};
+  if (typeof BT !== 'undefined' && BT && !BT.over) return {ok:false, msg:'Não é possível trocar durante uma batalha.'};
+  if (campo === 'cls' ? !CLASSES[valor] : campo === 'el' ? !ELEM[valor] : true) return {ok:false, msg:'Opção inválida.'};
+  const antes = S.team.slice();
+  S.protagonista[campo] = valor;
+  if (campo === 'cls'){   /* mudou de linha: reposiciona sem tirar ninguém que caiba */
+    S.team = arrangeTeam(antes);
+    if (antes.includes(PROT_ID) && !S.team.includes(PROT_ID)) colocarProtagonistaNaEquipe();
+  }
+  return {ok:true};
+}
+/* o "personagem" que o resto do jogo lê via C('protagonista') */
+let _protC = null, _protChave = '';
+function protagonistaC(){
+  const p = S && S.protagonista; if (!p) return null;
+  const ap = p.aparencia || aparenciaPadrao(), chave = [p.nome, p.cls, p.el, ap.pele, ap.corCabelo].join('|');
+  if (_protC && _protChave === chave) return _protC;
+  _protChave = chave;
+  return _protC = {id:PROT_ID, n:p.nome || 'Protagonista', cls:p.cls, el:p.el, r:PROT_CFG.raridadeCalculo, prot:true,
+    hair:PROT_APARENCIA.cabelos[ap.corCabelo] || PROT_APARENCIA.cabelos[1], skin:PROT_APARENCIA.peles[ap.pele] || PROT_APARENCIA.peles[2],
+    art:null, skill:PROT_CFG.especial[p.cls], lore:'(Texto provisório) O guerreiro criado por você.'};
+}
+/* ---------- formação: obrigatório SOMENTE na História ---------- */
+const protagonistaNaEquipe = () => S.team.includes(PROT_ID);
+/* coloca na linha da classe dele; se a linha estiver cheia, sai o aliado mais fraco DAQUELA linha */
+function colocarProtagonistaNaEquipe(){
+  if (!temProtagonista()) return {ok:false};
+  if (protagonistaNaEquipe()) return {ok:true, saiu:null};
+  const slots = formSlots(curForm()), linha = CLASS_ROW[C(PROT_ID).cls];
+  let i = slots.findIndex((r, k) => r === linha && !S.team[k]), saiu = null;
+  if (i < 0){
+    const ocup = slots.map((r, k) => r === linha ? k : -1).filter(k => k >= 0).sort((a, b) => charPower(S.team[a]) - charPower(S.team[b]));
+    i = ocup[0]; saiu = S.team[i];
+  }
+  if (i == null || i < 0) return {ok:false};
+  S.team[i] = PROT_ID;
+  return {ok:true, saiu};
+}
+/* verificação antes de uma luta da História: {ok} ou {ok:false, motivo:'criar'|'equipe'} */
+function checarProtagonistaHistoria(){
+  if (!temProtagonista()) return {ok:false, motivo:'criar'};
+  if (!protagonistaNaEquipe()) return {ok:false, motivo:'equipe'};
+  return {ok:true};
+}
+</script>
 <script>/* js/data/historia-mapa.js */
 /* =========================================================
    HISTÓRIA EM MAPA (v0.15, §10 do Prompt Mestre)
@@ -5629,7 +5838,7 @@ const VOZES = {
    ESTADO
    ========================================================= */
 const SAVE_KEY = 'agora-herois-v07';   /* chave mantida para não perder saves existentes */
-const SAVE_VERSION = 4;
+const SAVE_VERSION = 5;
 /* v0.9: estruturas de estrelas/cópias, cartas, bilhetes, pontos, pity, benefícios diários e Provação.
    Só acrescenta o que falta; nada existente é apagado (fragmentos antigos continuam valendo). */
 function prepararV09(s){
@@ -5651,6 +5860,9 @@ const MIGRATIONS = {
     if (!s.perfil) s.perfil = perfilPadrao(s);
     return s; },
   3: s => prepararV09(s), /* v3 → v4: sistemas da v0.9 */
+  4: s => { /* v4 → v5 (Adendo V3.1): campo do protagonista; null = ainda não criado (a criação é oferecida antes da próxima luta da História) */
+    if (s.protagonista === undefined) s.protagonista = null;
+    return s; },
 };
 function migrateSave(s){
   let v = s.v || 1;
@@ -5685,7 +5897,7 @@ function defaultState(){
   const s = {
     v:SAVE_VERSION, nick:'Arconte', plevel:12, pxp:340,
     gold:18500, gems:3200,
-    owned:{}, team:['phaedra','ianthe','myron','theron','leandros','hades'], formation:'equilibrio', showHades:true,
+    owned:{}, team:['phaedra','ianthe','myron','theron','leandros','hades'], formation:'equilibrio', showHades:true, protagonista:null,
     stage:26, chapter:1, stars:{},
     storage:[], inv:{bau_eq:2,bau_rec:1,frag:{},kit_evento:1,pocao:5,elixir:2,minerio:40,essencia:12,pergaminho:3},
     lastAfk:Date.now() - 2.5 * 3600e3,
@@ -5710,7 +5922,7 @@ function defaultState(){
    ['anel','comum'],['anel','epico'],['amuleto','raro'],['arma','primevo'],['peitoral','incomum']].forEach(([sl,r])=>s.storage.push(newItem(sl,r)));
   return s;
 }
-let S;
+let S, PRIMEIRO_ACESSO = false;
 function load(){
   S = null;
   let raw = null;
@@ -5721,7 +5933,7 @@ function load(){
       try { localStorage.setItem(SAVE_KEY + '-corrompido-' + Date.now(), raw); } catch(_){}
       console.warn('save inválido, iniciando novo progresso:', e.message); S = null; }
   }
-  if (!S) S = defaultState();
+  if (!S){ S = defaultState(); PRIMEIRO_ACESSO = true; }   /* Adendo V3.1: no 1º acesso a criação do protagonista vem antes de tudo */
   if (!S.settings) S.settings = {auto:true, speed:1};
   if (S.daily.date !== today()) S.daily = freshDaily();
   if (!S.formation || !FORMATIONS.some(f => f.id === S.formation)) S.formation = 'equilibrio';
@@ -5733,6 +5945,7 @@ function load(){
     const at = empty != null ? empty : fr.sort((a, b) => charPower(S.team[a]) - charPower(S.team[b]))[0];
     if (at != null) S.team[at] = 'hades';
   }
+  if (typeof prepararProtagonista === 'function') prepararProtagonista(S);   /* Adendo V3.1: idempotente */
   S.team = arrangeTeam(S.team);
   if (!S.perfil) S.perfil = perfilPadrao(S);
   prepararV09(S); prepararDiamantes(S); prepararAtividades(S); if (typeof prepararEventos === 'function') prepararEventos(S); if (typeof prepararMercado === 'function') prepararMercado(S);   /* v0.10: só acrescenta (nada é apagado) */
@@ -5776,7 +5989,7 @@ function save(){
 const $ = id => document.getElementById(id);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1e4 ? (n/1e3).toFixed(1) + 'K' : Math.floor(n).toLocaleString('pt-BR');
-const C = id => ROSTER.find(c => c.id === id);
+const C = id => id === 'protagonista' && typeof protagonistaC === 'function' ? protagonistaC() : ROSTER.find(c => c.id === id);   /* Adendo V3.1: o protagonista não está no ROSTER (gacha) */
 function itemById(id){ return S.storage.find(i => i.id === id); }
 function itemPower(it){ return Math.round(it.base * (1 + it.lvl * 0.12)); }
 function equippedBy(itemId){ for (const cid in S.owned){ for (const sl in S.owned[cid].eq){ if (S.owned[cid].eq[sl] === itemId) return cid; } } return null; }
@@ -12179,6 +12392,9 @@ function fichaFase(n){
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }
 function startStoryBattle(n, kind = 'story'){
+  /* Adendo V3.1: o protagonista é obrigatório SÓ nas fases da História (desafios e outros modos seguem livres) */
+  if (kind === 'story' && typeof checarProtagonistaHistoria === 'function'){
+    const ck = checarProtagonistaHistoria(); if (!ck.ok){ avisoProtagonistaHistoria(ck.motivo, () => startStoryBattle(n, kind)); return; } }
   if (!teamReady()) return;
   BT_RETURN = 'historia';
   const opt = kind === 'daily' ? {level:6 + S.stage * .75 + (S.chapter - 1) * 18, mult:1.1, noBoss:true, seed:777}
@@ -12259,6 +12475,86 @@ function storyResult(n, res, kind, out){
   /* um sino por estrela, quando ela pousa (a animação dura .5 s a partir do atraso de cada uma) */
   const caixa = R.firstElementChild;
   if (res.win && story) res.conds.forEach((c, i) => c && setTimeout(() => { if (R.firstElementChild === caixa && R.classList.contains('on')) som('estrela', {intervalo:0}); }, 620 + i * 250));
+}
+</script>
+<script>/* js/ui/protagonista.js */
+/* ---------------- PROTAGONISTA — criação e regra da História (Adendo V3.1, etapa B) ----------------
+   Etapa B: nome, classe e elemento (+ prévia). O editor de aparência com modelo 3D real é a etapa C.
+   Textos narrativos ficam de fora (o adendo proíbe inventar origem/linhagem/destino); o que há aqui é
+   interface, e o que for provisório aparece marcado como tal. */
+let protRascunho = null, protDepois = null;
+function abrirCriacaoProtagonista(depois){
+  protDepois = typeof depois === 'function' ? depois : null;
+  const p = S.protagonista;
+  protRascunho = {nome:p ? p.nome : '', cls:p ? p.cls : PROT_CFG.classePadrao, el:p ? p.el : PROT_CFG.elementoPadrao};
+  desenharCriacaoProtagonista();
+}
+function desenharCriacaoProtagonista(msg){
+  const r = protRascunho, c = {id:'', n:r.nome || 'Protagonista', cls:r.cls, el:r.el, r:PROT_CFG.raridadeCalculo,
+    hair:PROT_APARENCIA.cabelos[1], skin:PROT_APARENCIA.peles[2], art:null};
+  const editando = !!S.protagonista;
+  modal(`<div class="pc-cria" style="--ec:${ELEM[r.el].c}">
+    <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
+    <div class="pc-topo"><div class="pc-prev" aria-hidden="true">${heroSVG(c)}</div>
+      <div class="pc-id"><label class="pc-l" for="pcNome">Nome</label>
+        <input id="pcNome" class="pc-nome" maxlength="${PROT_CFG.nomeMax}" value="${r.nome.replace(/"/g, '')}" placeholder="Nome do guerreiro" autocomplete="off"
+          oninput="protRascunho.nome=this.value">
+        <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div></div></div>
+    <div class="pc-l">Classe</div>
+    <div class="pc-grade pc-cls">${Object.keys(CLASSES).map(k => `<button class="pc-op ${k === r.cls ? 'on' : ''}" onclick="protRascunho.cls='${k}';desenharCriacaoProtagonista()">${CLASSES[k]}</button>`).join('')}</div>
+    <div class="pc-l">Elemento</div>
+    <div class="pc-grade pc-el">${Object.keys(ELEM).map(k => `<button class="pc-op ${k === r.el ? 'on' : ''}" style="--oc:${ELEM[k].c}" onclick="protRascunho.el='${k}';desenharCriacaoProtagonista()">${emblemIcon(k, 14)} ${ELEM[k].n}</button>`).join('')}</div>
+    <details class="pc-info"><summary>Como funciona</summary>
+      <p>Seu protagonista não sai em invocações e não ocupa um 7º lugar: na <b>História</b> ele é obrigatório e luta com mais 5 aliados.
+      Nos outros modos é opcional. Classe e elemento podem ser trocados depois, de graça e fora de combate, sem perder progresso.</p>
+      <p class="pc-prov">Provisório: a aparência (editor 3D), as maestrias, a árvore de habilidades e o Estágio da Armadura chegam nas próximas etapas.</p></details>
+    ${msg ? `<div class="pc-erro">${msg}</div>` : ''}
+    <div class="row pc-acoes"><button class="btn" onclick="cancelarCriacaoProtagonista()">${editando ? 'Cancelar' : 'Agora não'}</button>
+      <button class="btn gold" onclick="confirmarCriacaoProtagonista()">${editando ? 'Salvar' : 'Confirmar'}</button></div></div>`);
+  const i = $('pcNome'); if (i && !editando && !r.nome && innerWidth > 700) i.focus();
+}
+function confirmarCriacaoProtagonista(){
+  const r = protRascunho; if (!r) return;
+  let res;
+  if (S.protagonista){   /* edição: troca atômica (nome, classe, elemento) */
+    const v = validarNomeProtagonista(r.nome); if (!v.ok){ desenharCriacaoProtagonista(v.msg); return; }
+    if (typeof BT !== 'undefined' && BT && !BT.over){ desenharCriacaoProtagonista('Não é possível trocar durante uma batalha.'); return; }
+    S.protagonista.nome = v.nome;
+    res = trocarProtagonista('el', r.el); if (res.ok) res = trocarProtagonista('cls', r.cls);
+  } else {
+    res = criarProtagonista(r);
+    if (res.ok){ const e = colocarProtagonistaNaEquipe(); if (e.saiu) setTimeout(() => toast(`${C(e.saiu).n} saiu da equipe para abrir vaga`), 400); }
+  }
+  if (!res.ok){ desenharCriacaoProtagonista(res.msg); return; }
+  save(); closeModal(); if (typeof renderAll === 'function') renderAll();
+  toast(`✦ ${C(PROT_ID).n} pronto para a batalha`);
+  const f = protDepois; protDepois = null; protRascunho = null; if (f) f();
+}
+function cancelarCriacaoProtagonista(){   /* "Agora não" no 1º acesso segue para os avisos de sempre; vindo da História, não inicia a luta */
+  const f = typeof depoisDaAbertura === 'function' && protDepois === depoisDaAbertura ? protDepois : null;
+  protDepois = null; protRascunho = null; closeModal(); if (f) f();
+}
+/* a regra da História: sem o protagonista a luta não começa; explica o motivo e oferece a correção */
+function avisoProtagonistaHistoria(motivo, continuar){
+  if (motivo === 'criar'){
+    modal(`<div class="pc-aviso"><small class="kicker">História</small><h3>Falta o seu protagonista</h3>
+      <p>As lutas da História exigem o seu protagonista na equipe (ele + 5 aliados). Crie-o agora: leva menos de um minuto e nada do seu progresso muda.</p>
+      <div class="row pc-acoes"><button class="btn" onclick="closeModal()">Voltar</button>
+        <button class="btn gold" onclick="abrirCriacaoProtagonista(${continuar ? 'protContinuar' : 'null'})">✦ Criar protagonista</button></div></div>`);
+  } else {
+    const linha = ROW_NAME[CLASS_ROW[C(PROT_ID).cls]];
+    modal(`<div class="pc-aviso"><small class="kicker">História</small><h3>${C(PROT_ID).n} precisa estar na equipe</h3>
+      <p>Nas lutas da História o protagonista é obrigatório. Ele entra na linha <b>${linha}</b>; se ela estiver cheia, sai o aliado mais fraco dessa linha.</p>
+      <div class="row pc-acoes"><button class="btn" onclick="closeModal();BT_RETURN='historia';openScreen('equipe')">Ajustar equipe</button>
+        <button class="btn gold" onclick="colocarProtagonistaUI()">Colocar e lutar</button></div></div>`);
+  }
+  protContinuar = continuar || null;
+}
+let protContinuar = null;
+function colocarProtagonistaUI(){
+  const r = colocarProtagonistaNaEquipe(); if (!r.ok){ toast('Não foi possível colocar o protagonista nesta formação.'); return; }
+  save(); closeModal(); if (r.saiu) toast(`${C(r.saiu).n} saiu da equipe para abrir vaga`);
+  const f = protContinuar; protContinuar = null; if (f) f();
 }
 </script>
 <script>/* js/ui/inventario.js */
@@ -26464,7 +26760,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.48 · Harpia em voo</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.49 · Seu protagonista</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   aberturaTitulo();
@@ -26547,6 +26843,10 @@ function showHadesIntro(){
 }
 /* v0.11.3: primeiro a ABERTURA (título → conta → nickname); depois os avisos de sempre */
 function depoisDaAbertura(){
+  /* Adendo V3.1: jogador novo cria o protagonista primeiro (quem já jogava recebe a oferta antes da próxima luta da História) */
+  if (PRIMEIRO_ACESSO && !S.protagonista && typeof abrirCriacaoProtagonista === 'function' && !new URLSearchParams(location.search).has('semAbertura')){
+    PRIMEIRO_ACESSO = false; abrirCriacaoProtagonista(depoisDaAbertura); return; }
+  PRIMEIRO_ACESSO = false;
   if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
   /* presença diária: abre sozinha uma vez por dia, se nada mais estiver aberto */
   else setTimeout(() => { if (!$('modal').classList.contains('on') && !document.querySelector('.screen.on')) abrirPresenca(true); }, 900);

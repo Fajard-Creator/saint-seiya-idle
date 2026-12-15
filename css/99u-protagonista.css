@@ -1,0 +1,47 @@
+/* Adendo V3.1 — criação do protagonista e aviso da História (celular em pé e deitado primeiro) */
+#mbox:has(.pc-cria){width:min(520px,97vw)}
+.pc-cria{display:flex;flex-direction:column;gap:8px}
+.pc-cria .kicker{text-align:center}
+.pc-topo{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center}
+.pc-prev{height:150px;display:flex;justify-content:center;align-items:flex-end;border-radius:12px;
+  background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--ec) 45%,transparent),transparent 70%),rgba(0,0,0,.25);
+  border:1px solid color-mix(in srgb,var(--ec) 55%,#6b5430)}
+.pc-prev svg{height:100%;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ec) 60%,transparent))}
+.pc-id{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pc-l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);opacity:.85}
+.pc-nome{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(10,8,6,.6);
+  color:#f5ead2;font:700 17px var(--serif);letter-spacing:.03em}
+.pc-nome:focus{outline:2px solid var(--gold);outline-offset:1px}
+.pc-res{font-size:13px;line-height:1.5}
+.pc-grade{display:grid;gap:6px}
+.pc-cls{grid-template-columns:repeat(3,1fr)}
+.pc-el{grid-template-columns:repeat(4,1fr)}
+.pc-op{min-height:40px;padding:6px 4px;border-radius:9px;border:1px solid rgba(198,155,103,.35);background:rgba(20,14,10,.55);
+  color:#e9dcc0;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.pc-el .pc-op{border-color:color-mix(in srgb,var(--oc) 45%,transparent)}
+.pc-op.on{border-color:var(--gold);background:linear-gradient(rgba(230,184,79,.28),rgba(120,80,30,.3));color:#fff6dc;box-shadow:0 0 0 1px var(--gold) inset}
+.pc-el .pc-op.on{border-color:var(--oc);background:color-mix(in srgb,var(--oc) 30%,rgba(20,14,10,.6));box-shadow:0 0 0 1px var(--oc) inset}
+.pc-info{font-size:12.5px;color:var(--txt-dim)}
+.pc-info summary{cursor:pointer;color:var(--gold-2)}
+.pc-info p{margin:6px 0;line-height:1.45}
+.pc-prov{font-style:italic;opacity:.85}
+.pc-erro{color:#ffb4a8;background:rgba(122,31,43,.35);border:1px solid rgba(255,120,100,.4);border-radius:8px;padding:6px 10px;font-size:13px}
+.pc-acoes{justify-content:center;gap:10px;margin-top:4px}
+.pc-acoes .btn{min-width:130px;min-height:44px}
+.pc-aviso{text-align:center}
+.pc-aviso p{font-size:13.5px;line-height:1.5;color:var(--txt-dim)}
+@media (max-width:420px){
+  .pc-topo{grid-template-columns:92px 1fr}
+  .pc-prev{height:122px}
+  .pc-op{font-size:11.5px}
+}
+/* celular deitado: prévia à esquerda, opções à direita, sem rolar a tela inteira */
+@media (max-height:520px) and (orientation:landscape){
+  #mbox:has(.pc-cria){width:min(760px,96vw)}
+  .pc-cria{display:grid;grid-template-columns:200px 1fr;column-gap:14px;row-gap:5px}
+  .pc-cria>.kicker{grid-column:1/-1}
+  .pc-topo{grid-row:2/span 6;grid-template-columns:1fr;align-self:start}
+  .pc-prev{height:120px}
+  .pc-cria>:not(.kicker):not(.pc-topo){grid-column:2}
+  .pc-op{min-height:34px}
+}

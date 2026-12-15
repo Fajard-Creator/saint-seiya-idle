@@ -2045,3 +2045,50 @@ Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.
 - corpo deitado e garras esticadas no mergulho;
 - queda;
 - nenhum erro do WebGL.
+
+## 82. Protagonista criado pelo jogador: dados, save e regra da História (v0.49, Adendo V3.1 — etapas A e B)
+
+**Dados.** `js/data/protagonista.js` define `PROT_ID = 'protagonista'`, a configuração provisória (`PROT_CFG`) e os parâmetros de aparência (`PROT_APARENCIA`). A estrutura `S.protagonista` é versionada (`v:1`):
+- identidade: nome, data de criação;
+- classe e elemento ativos;
+- aparência (parâmetros do editor da etapa C);
+- 6 maestrias de classe e 8 de elemento (`{n, xp}`);
+- habilidades (`pontos`, `abertas`);
+- armadura (`estagio`, `liberados`, `pecas`, `visual`).
+
+O nível e o equipamento ficam em `S.owned.protagonista`, como os de qualquer herói, então os sistemas de nível e de forja já funcionam com ele.
+
+**Fora do gacha.** O protagonista não está no ROSTER. `C(id)` (`util.js`) devolve `protagonistaC()` para esse ID: um personagem montado a partir do save, com classe, elemento, cores e o nome do especial (provisório). O pool de invocação e a loja leem só o ROSTER.
+
+**Save.** `SAVE_VERSION` passou de 4 para 5. `MIGRATIONS[4]` cria `protagonista: null`, que significa "ainda não criado". `prepararProtagonista` roda em todo carregamento e é idempotente:
+- completa campos que faltam;
+- corrige classe e elemento inválidos;
+- preserva as maestrias existentes;
+- remove um `S.owned.protagonista` sem identidade.
+
+**Criação.** `criarProtagonista` é atômica: valida nome, classe e elemento antes de gravar qualquer coisa. O nome precisa ter de 2 a 16 caracteres e não pode ser o de um herói do jogo. O nível inicial é a média da equipe atual (provisório). Isso evita que quem já joga receba um herói obrigatório no nível 1. Depois de criado, ele entra na linha da própria classe.
+
+**História.** `startStoryBattle` chama `checarProtagonistaHistoria()` somente nas fases da campanha.
+- Sem protagonista: o aviso explica o motivo e oferece "Criar protagonista".
+- Fora da equipe: o aviso oferece "Colocar e lutar". Se a linha da classe dele estiver cheia, sai o aliado mais fraco dessa linha; a equipe continua com 6.
+- Desafios e os demais modos seguem livres.
+
+**Primeiro acesso.** Num save novo (`PRIMEIRO_ACESSO`), `depoisDaAbertura` abre a criação antes dos avisos de sempre. "Agora não" segue o jogo normalmente.
+
+**Troca.** `trocarProtagonista` troca classe ou elemento de graça, fora de combate e sem perder maestrias. Durante a luta, a troca é bloqueada. Se a classe muda de linha, ele é reposicionado na equipe.
+
+**Testes (6 novos, 219/219):**
+- migração v4 → v5 idempotente;
+- fora do gacha, e criação atômica;
+- as 48 combinações (atributos, poder, linha, retrato);
+- troca sem custo e sem perder maestria, bloqueada em luta;
+- obrigatório só na História;
+- gravar e carregar.
+
+O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo: o Chrome 159 deixou de escrever o `repeat` padrão no atalho `background`.
+
+**Provisório e em aberto:**
+- `PROT_CFG.raridadeCalculo` (referência de atributos até os Estágios da Armadura);
+- curva de maestria;
+- nomes dos especiais;
+- "Pedra" × "Terra" (decisão do proprietário).

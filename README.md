@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.49 · Seu protagonista
+
+Primeiro passo do Adendo V3.1: agora você cria o seu próprio guerreiro, escolhendo nome, classe e elemento. As 48 combinações funcionam. Ele não sai em invocações e não é um 7º membro. Na **História** ele é obrigatório e luta com mais 5 aliados. Se você tentar lutar sem ele, o jogo explica o motivo e oferece criar o protagonista ou colocá-lo na equipe com um toque. Nos outros modos ele é opcional e ocupa uma das 6 vagas.
+
+Quem já jogava não perde nada: o save passa para a versão 5 sem apagar dados, e a criação aparece antes da próxima luta da História. O editor de aparência com modelo 3D, as maestrias, a árvore de habilidades e os Estágios da Armadura vêm nas próximas etapas. Textos e números marcados como provisórios continuam provisórios.
+
 ## v0.48 · Harpia em voo
 
 A harpia da Ascensão ganhou esqueleto próprio de 16 ossos, e as asas agora batem de verdade. No voo parado, elas abrem e fecham com a ponta atrasada e as penas longas arrastando atrás. O corpo sobe a cada batida, as pernas pendem e a cabeça vigia o herói. Antes do mergulho, ela ergue as asas bem alto e recolhe as garras. No mergulho, deita o corpo de cabeça à frente, varre as asas para trás e estica as garras. Na derrota, as asas murcham e ela tomba. O dano e o tempo do golpe continuam os mesmos.

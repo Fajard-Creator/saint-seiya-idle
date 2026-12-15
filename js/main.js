@@ -14,6 +14,10 @@ function showHadesIntro(){
 }
 /* v0.11.3: primeiro a ABERTURA (título → conta → nickname); depois os avisos de sempre */
 function depoisDaAbertura(){
+  /* Adendo V3.1: jogador novo cria o protagonista primeiro (quem já jogava recebe a oferta antes da próxima luta da História) */
+  if (PRIMEIRO_ACESSO && !S.protagonista && typeof abrirCriacaoProtagonista === 'function' && !new URLSearchParams(location.search).has('semAbertura')){
+    PRIMEIRO_ACESSO = false; abrirCriacaoProtagonista(depoisDaAbertura); return; }
+  PRIMEIRO_ACESSO = false;
   if (S.showHades){ S.showHades = false; save(); showHadesIntro(); }
   /* presença diária: abre sozinha uma vez por dia, se nada mais estiver aberto */
   else setTimeout(() => { if (!$('modal').classList.contains('on') && !document.querySelector('.screen.on')) abrirPresenca(true); }, 900);

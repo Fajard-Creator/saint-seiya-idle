@@ -2,7 +2,7 @@
    ESTADO
    ========================================================= */
 const SAVE_KEY = 'agora-herois-v07';   /* chave mantida para não perder saves existentes */
-const SAVE_VERSION = 4;
+const SAVE_VERSION = 5;
 /* v0.9: estruturas de estrelas/cópias, cartas, bilhetes, pontos, pity, benefícios diários e Provação.
    Só acrescenta o que falta; nada existente é apagado (fragmentos antigos continuam valendo). */
 function prepararV09(s){
@@ -24,6 +24,9 @@ const MIGRATIONS = {
     if (!s.perfil) s.perfil = perfilPadrao(s);
     return s; },
   3: s => prepararV09(s), /* v3 → v4: sistemas da v0.9 */
+  4: s => { /* v4 → v5 (Adendo V3.1): campo do protagonista; null = ainda não criado (a criação é oferecida antes da próxima luta da História) */
+    if (s.protagonista === undefined) s.protagonista = null;
+    return s; },
 };
 function migrateSave(s){
   let v = s.v || 1;
@@ -58,7 +61,7 @@ function defaultState(){
   const s = {
     v:SAVE_VERSION, nick:'Arconte', plevel:12, pxp:340,
     gold:18500, gems:3200,
-    owned:{}, team:['phaedra','ianthe','myron','theron','leandros','hades'], formation:'equilibrio', showHades:true,
+    owned:{}, team:['phaedra','ianthe','myron','theron','leandros','hades'], formation:'equilibrio', showHades:true, protagonista:null,
     stage:26, chapter:1, stars:{},
     storage:[], inv:{bau_eq:2,bau_rec:1,frag:{},kit_evento:1,pocao:5,elixir:2,minerio:40,essencia:12,pergaminho:3},
     lastAfk:Date.now() - 2.5 * 3600e3,
@@ -83,7 +86,7 @@ function defaultState(){
    ['anel','comum'],['anel','epico'],['amuleto','raro'],['arma','primevo'],['peitoral','incomum']].forEach(([sl,r])=>s.storage.push(newItem(sl,r)));
   return s;
 }
-let S;
+let S, PRIMEIRO_ACESSO = false;
 function load(){
   S = null;
   let raw = null;
@@ -94,7 +97,7 @@ function load(){
       try { localStorage.setItem(SAVE_KEY + '-corrompido-' + Date.now(), raw); } catch(_){}
       console.warn('save inválido, iniciando novo progresso:', e.message); S = null; }
   }
-  if (!S) S = defaultState();
+  if (!S){ S = defaultState(); PRIMEIRO_ACESSO = true; }   /* Adendo V3.1: no 1º acesso a criação do protagonista vem antes de tudo */
   if (!S.settings) S.settings = {auto:true, speed:1};
   if (S.daily.date !== today()) S.daily = freshDaily();
   if (!S.formation || !FORMATIONS.some(f => f.id === S.formation)) S.formation = 'equilibrio';
@@ -106,6 +109,7 @@ function load(){
     const at = empty != null ? empty : fr.sort((a, b) => charPower(S.team[a]) - charPower(S.team[b]))[0];
     if (at != null) S.team[at] = 'hades';
   }
+  if (typeof prepararProtagonista === 'function') prepararProtagonista(S);   /* Adendo V3.1: idempotente */
   S.team = arrangeTeam(S.team);
   if (!S.perfil) S.perfil = perfilPadrao(S);
   prepararV09(S); prepararDiamantes(S); prepararAtividades(S); if (typeof prepararEventos === 'function') prepararEventos(S); if (typeof prepararMercado === 'function') prepararMercado(S);   /* v0.10: só acrescenta (nada é apagado) */
