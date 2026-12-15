@@ -1999,3 +1999,27 @@ Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.
 - recuo que afasta e baixa a cabeça;
 - queda de lado;
 - nenhum erro do WebGL.
+
+## 80. Ascensão: autômato com esqueleto próprio (v0.47, PDF mestre V3 — requisito 11)
+
+**Rig.** `tools/rigar-automato.py` deriva de `rigar-minotauro.py` e grava `js/data/rig-automato.js`: 19 ossos, com o machado de duas lâminas rígido na mão direita.
+- **Referencial.** A frente (x 0,659, z 0,752) foi medida no jogo: é a direção que encara o herói. O centro fica entre os pés, porque as pernas não estão simétricas em torno da origem do modelo.
+- **Articulações.** Medidas em fatias de 10 cm da malha.
+- **Cola.** Os triângulos de "cola" entre braço, coxa e machado saem da malha (95 de 6.304).
+
+**Movimento.** Fica em `js/ascensao/automato3d.js`, com os valores em `A3D_AT`:
+- **Parada.** A cabeça gira em degraus de servo (`a3dServo`) e o peito pulsa como pistão.
+- **Marcha.** O joelho fica firme, o pé pousa plano (coxa + canela + pé = 0) e o corpo dá um tranco a cada pisada.
+- **Pisão.** No preparo, sobem o joelho direito e o machado; no golpe, os dois descem juntos em 0,12 s e o quadril afunda.
+- **Atordoado.** Falha de servo: tremidas em degraus.
+- **Derrota.** Desliga e cai de joelhos.
+
+**Shader.** `a3dAutomatoAquecer` compila o programa de 19 ossos, que também serve ao Minotauro.
+
+**Teste.** "Ascensão v0.47 (PDF V3 req. 11): o Autômato com esqueleto…" confere:
+- cabeça em degraus;
+- pernas alternadas com o pé plano;
+- machado acima da cabeça e joelho alto no preparo;
+- pisão que desce e afunda o quadril;
+- queda de joelhos;
+- nenhum erro do WebGL.

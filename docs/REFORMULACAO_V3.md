@@ -44,7 +44,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | 08 | Doze templos e domínios | P0 | em execução | fichas abaixo | — | teste v0.43 cobre os 12 | R$ 0 | — | Capturas por templo, T02 a T12. |
 | 09 | Heróis, armaduras e fidelidade | P1 | não iniciado | — | — | — | R$ 0 | — | Ficha por herói. |
 | 10 | Movimentação e formação | P1 | não iniciado | — | — | — | R$ 0 | — | — |
-| 11 | Inimigos, IA e movesets | P1 | em execução | `js/ascensao/lobo3d.js` + `js/data/rig-lobo.js` (v0.46) | Lobo com 20 ossos: trote, bote, recuo, queda; capturas `lobo-folha.png` | "Ascensão v0.46 (PDF V3 req. 11): o Lobo…" | R$ 0 | — | Autômato e harpia com esqueleto; matriz completa. |
+| 11 | Inimigos, IA e movesets | P1 | em execução | `lobo3d.js` (v0.46), `automato3d.js` (v0.47) + `js/data/rig-*.js` | Lobo (20 ossos) e autômato (19 ossos) com moveset próprio; capturas `lobo-folha.png`, `auto-folha.png` | "Ascensão v0.46… o Lobo…", "Ascensão v0.47… o Autômato…" | R$ 0 | — | Harpia com esqueleto; matriz completa. |
 | 12 | Hipérion: reformulação artística | P0 | em execução | `js/ascensao/hiperion.js` (v0.42) | Reações e queda em três tempos; busto gerado no Tripo (créditos grátis) | "Ascensão v0.42: Hipérion…" | R$ 0 | Escala aprovada: não mexer. O plano grátis do Tripo gera o modelo, mas não permite baixá-lo (`feature_not_entitled`). | Baixar o modelo pelo site do Tripo (o proprietário) ou esculpir no Blender local. |
 | 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera) | — | testes v0.42 | R$ 0 | — | — |
 | 14 | PC, notebook e celular | P0 | testado (HUD do PC) / em execução (resto) | v0.42 (vistas de celular nos 12 templos); `modo3d.js` `a3dEntradaPC` + `99r-olimpo.css` (v0.44) | Capturas 1280×720 (PC) e 852×393 (toque) | "Ascensão v0.44 (PDF V3): HUD do PC…" | R$ 0 | — | Teste num notebook real com touchpad. HUD do PC nos outros modos (Escadaria 2D). |
@@ -153,7 +153,8 @@ Status: **em execução**. Matriz por espécie, começando pelas que já têm es
 | Lobo (v0.46) | trote em pares diagonais | 4 m, bote em linha | peito baixo, patas de trás em mola, mandíbula aberta, tremor | patas da frente esticadas, boca fecha no contato | recua 0,55 s de cabeça baixa | encolhe e vira a cabeça; atordoado de cabeça pendente; tomba de lado | integrado e testado |
 | Minotauro (v0.41) | passo alternado | machado em círculo; investida | machado acima da cabeça | machado desce com o tronco; chifres baixos | — | cai de joelhos | integrado e testado |
 | Quimera (v0.26) | passo de quadrúpede | chuva de brasas | — | — | — | — | integrado |
-| Autômato, harpia | — | — | — | — | — | — | não iniciado |
+| Autômato (v0.47) | marcha de joelho firme, pé plano, tranco a cada pisada | 2,7 m em volta (pisão) | joelho direito e machado acima da cabeça, trava e treme | pé e machado batem juntos, quadril afunda | volta devagar, como peso morto | tranco seco; falha de servo; desliga de joelhos | integrado e testado |
+| Harpia | — | — | — | — | — | — | não iniciado |
 
 ## Checklist de aceite (requisito 19)
 
@@ -204,3 +205,6 @@ Status: **em execução**. Matriz por espécie, começando pelas que já têm es
   - Lobo com esqueleto próprio (requisito 11). Teste novo; 211/211.
   - Hipérion (requisito 12): o busto foi gerado no Tripo com os créditos grátis e ficou muito bom, mas o plano grátis não deixa exportar o arquivo. Uma forma local feita com o Hunyuan3D a partir da prévia saiu pior que o colosso atual (o sol virou uma bola presa à cabeça) e foi descartada. O colosso procedural continua.
   - Próxima ação: autômato e harpia com esqueleto; Hipérion assim que o modelo do Tripo estiver baixado.
+- **15/12/2026, v0.47.**
+  - Autômato com esqueleto próprio de 19 ossos e movimento de máquina (requisito 11). Teste novo; 212/212.
+  - Próxima ação: harpia com esqueleto (voo, mergulho).

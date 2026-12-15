@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.47 · Autômato de bronze
+
+O autômato da Ascensão agora se move como uma máquina de bronze, com esqueleto próprio de 19 ossos. Ele marcha de joelho firme: a perna sobe reta, o pé bate plano e o corpo dá um tranco a cada passo. Parado, gira a cabeça em degraus, como um servo, e o peito pulsa como um pistão. No pisão, ergue o joelho e o machado de duas lâminas acima da cabeça, trava tremendo e bate os dois no chão de uma vez. Atordoado, falha como um mecanismo quebrado. Na derrota, desliga: a cabeça cai e ele desaba de joelhos. O dano e o tempo do golpe continuam os mesmos.
+
 ## v0.46 · Lobo de verdade
 
 O lobo da Ascensão ganhou esqueleto próprio de quadrúpede, com 20 ossos: tronco, pescoço, cabeça, mandíbula, quatro patas e cauda. Ele trota em pares diagonais e, parado, respira de boca entreaberta, fareja e abana a cauda. Antes do bote, abaixa o peito, recolhe as patas de trás como mola e arreganha a mandíbula. No bote, estica as patas da frente e fecha a boca no contato. Depois de atacar, recua alguns passos de cabeça baixa, rosnando, em vez de ficar colado no herói. Na derrota, tomba de lado. O dano e o tempo do golpe continuam os mesmos.

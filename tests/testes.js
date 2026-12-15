@@ -2444,6 +2444,41 @@
       J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão v0.47 (PDF V3 req. 11): o Autômato com esqueleto — cabeça de servo, marcha de joelho firme, pisão com machado e perna, desliga de joelhos', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      const at = a3dCriarInimigo(J, 'automato', 0, J.h.z + 9); at.entra = 0; at.estado = 'andar';
+      a3dVisualInimigo(J, at, 1 / 30);
+      const M = at.m3; ok(M && M.rig, 'o Autômato ficou sem esqueleto'); ok(M.m1.isSkinnedMesh && M.m1.material.skinning, 'malha sem pele');
+      ok(!M.m2 && !M.l1, 'com esqueleto não deveria trocar de forma nem ter forma de longe');
+      eq(M.rig.ossos.length, 19); eq(M.m1.geometry.attributes.skinIndex.count, M.m1.geometry.attributes.position.count);
+      const g = M.m1.geometry; ok(g.userData.cortado && g.index.count / 3 < 6304, 'a cola entre braço, coxa e machado não saiu');
+      /* parado: a cabeça gira em degraus de servo */
+      for (let i = 0; i < 20; i++) a3dVisualInimigo(J, at, 1 / 30);
+      const gy = M.rig.ang.cabeca[1] / A3D_AT.servo.passo; ok(Math.abs(gy - Math.round(gy)) < 1e-6, 'a cabeça não anda em degraus (' + gy + ')');
+      /* marcha: pernas alternam e o pé volta a ficar plano (compensa coxa + canela) */
+      let opostas = false, plano = true;
+      for (let i = 0; i < 40; i++){ at.passo = (at.passo || 0) + .25; a3dVisualInimigo(J, at, 1 / 30);
+        const a = M.rig.ang; if (a.coxaD[0] * a.coxaE[0] < -.02) opostas = true; if (Math.abs(a.coxaD[0] + a.canelaD[0] + a.peD[0]) > .05) plano = false; }
+      ok(opostas, 'as pernas não alternaram'); ok(plano, 'o pé não pousa plano');
+      /* preparo do pisão: machado acima da cabeça e joelho direito alto */
+      at.cd = 0; a3dPreparar(J, at, 0, -1); eq(at.golpe.tipo, 'circulo');
+      for (let i = 0; i < Math.round(at.golpe.prep * 30 * .95); i++){ at.t += 1 / 30; a3dVisualInimigo(J, at, 1 / 30); }
+      ok(M.rig.ang.bracoD[0] > 1.8 && M.rig.ang.coxaD[0] > .8, 'o machado ou o joelho não subiram');
+      const mao = new THREE.Vector3(), cab = new THREE.Vector3(); M.grp.updateMatrixWorld(true);
+      M.rig.por.maoD.getWorldPosition(mao); M.rig.por.cabeca.getWorldPosition(cab); ok(mao.y > cab.y, 'a mão do machado não passou da cabeça');
+      /* pisão: machado e pé descem juntos e o quadril afunda */
+      const y0 = M.rig.raizY0; at.estado = 'atq'; at.t = 0; for (let i = 0; i < 6; i++){ at.t += 1 / 30; a3dVisualInimigo(J, at, 1 / 30); }
+      ok(M.rig.ang.bracoD[0] < 1 && M.rig.ang.coxaD[0] < .6, 'o pisão não desceu'); ok(M.rig.por.raiz.position.y < y0 - .04, 'o quadril não afundou no pisão');
+      /* derrota: desliga e cai de joelhos */
+      at.estado = 'morto'; at.t = 0; for (let i = 0; i < 40; i++){ at.t += 1 / 30; a3dVisualInimigo(J, at, 1 / 30); }
+      ok(M.rig.ang.coxaD[0] > .8 && M.rig.ang.canelaD[0] < -1.2 && M.rig.ang.cabeca[0] < -.3, 'não desligou de joelhos'); ok(M.rig.por.raiz.position.y < y0 - .2, 'o quadril não desceu');
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

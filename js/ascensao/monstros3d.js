@@ -247,5 +247,6 @@ function a3dAquecer3D(J){
   });
   if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, mat);   /* v0.26: o shader com esqueleto */
   if (mat && typeof a3dLoboAquecer === 'function') J.lbAquecer = a3dLoboAquecer(J, mat);         /* v0.46: o do lobo (20 ossos) */
+  if (mat && typeof a3dAutomatoAquecer === 'function') J.atAquecer = a3dAutomatoAquecer(J, mat); /* v0.47: 19 ossos (autômato e Minotauro) */
   return mat;
 }
