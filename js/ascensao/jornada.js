@@ -1,5 +1,12 @@
 /* A jornada é calculada da mesma forma na seleção e na partida. O eixo Z mede
    o avanço, enquanto a distância de corrida também inclui as curvas e aclives. */
+/* v0.43 (PDF V3, etapa B): as vias repetitivas ficaram 40% mais curtas. A curva
+   encolhe na mesma proporção, então a inclinação das curvas não muda. Arenas,
+   escadas, a esplanada final e o chefe mantêm o tamanho. O número de emboscadas
+   de cada via é calculado pelo comprimento antigo (um posto a cada 34 m), então
+   o grupo enfrenta os mesmos encontros em menos caminho vazio.
+   meta: tempo da 3ª estrela, provisório até o playtest (era 540 s). */
+const A3_TRAJETO={vias:.6,posto:34,meta:480};
 function a3Jornada(n){
   const seg=[], ar=[],vias=[];
   let y=0,z=0,metros=0;
@@ -13,6 +20,7 @@ function a3Jornada(n){
     seg.push(s);ar.push(s);z+=tam;metros+=tam;
   };
   const via=(nomeVia,comp,curva,meia,opts={})=>{
+    if(!opts.final){comp=Math.round(comp*A3_TRAJETO.vias);curva*=A3_TRAJETO.vias;}
     const s={t:'via',nomeVia,comp,curva,meia,z0:z,z1:z+comp,y,y0:y,y1:y,...opts};
     s.dist=new Float32Array(comp+1);
     for(let i=0;i<comp;i++)s.dist[i+1]=s.dist[i]+Math.hypot(1,a3Eixo(s,z+i+1)-a3Eixo(s,z+i));
@@ -65,7 +73,7 @@ function a3Jornada(n){
   // Mede o trajeto real das curvas. Só cria as fichas, sem carregar modelos.
   let encontros=ar.length;
   for(const s of vias){
-    const d=s.dist[s.comp], total=s.final?1:Math.ceil(d/34);
+    const d=s.dist[s.comp], total=s.final?1:Math.ceil(d/A3_TRAJETO.vias/A3_TRAJETO.posto);
     s.postos=[];s.proximo=0;
     for(let i=0;i<total;i++){
       const alvo=d*(i+.5)/total;
@@ -83,7 +91,7 @@ function a3Jornada(n){
     const s=seg[i];s.depois=resta;
     resta+=s.dist?s.dist[s.comp]:Math.hypot(s.z1-s.z0,(s.y1||0)-(s.y0||0));
   }
-  return {regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:540};
+  return {regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:A3_TRAJETO.meta};
 }
 
 function a3Restam(J,z){

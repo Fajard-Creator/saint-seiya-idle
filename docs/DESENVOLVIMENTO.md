@@ -1907,3 +1907,32 @@ Memória: cerca de 254 geometrias e 160 texturas em todos os níveis, com 150 a 
 
 **Som.** A abertura já tinha trilha própria (`assets/audio/trilhas/abertura.mp3`, cena `abertura` do `SOM.musica`) e o sino de "invocar" ao tocar na tela. A identidade sonora não mudou nesta rodada.
 
+
+## 76. Ascensão: rotas 40% mais curtas (v0.43, PDF mestre V3 — requisito 07, marco B)
+
+**Antes.**
+- Rota média de 926 m, sendo 648 m (70%) de vias de travessia.
+- Cerca de 178 s só de corrida.
+- No T01, a subida no AUTO com seis heróis levava 207 s.
+
+**Agora.**
+- `A3_TRAJETO` (em `jornada.js`) encurta as sete vias de cada templo para 60% do comprimento, e a curva encolhe na mesma proporção:
+  - a inclinação das curvas é a mesma;
+  - a velocidade de corrida não mudou.
+- Arenas, escadarias, o pátio, a esplanada final e o chefe mantêm o tamanho.
+- O número de emboscadas de cada via é calculado pelo comprimento antigo, um posto a cada 34 m antigos. Os mesmos encontros acontecem em menos caminho vazio.
+- Resultado: rota média de 667 m (−28%), vias de 388 m (−40%) e 128 s de corrida.
+- No T01, a subida no AUTO caiu para 161 s.
+
+**Meta da 3ª estrela.** Passou de 540 s para 480 s (provisória). Recordes e estrelas salvos continuam valendo.
+
+**Testes.**
+- "Ascensão v0.43 (PDF V3)…" compara cada um dos 12 templos com a fórmula antiga, recalculada com `A3_TRAJETO.vias = 1`. Confere:
+  - corte entre 30% e 50% e rota abaixo de 80% da antiga;
+  - arenas, esplanada e chefe iguais;
+  - encontros iguais ou maiores;
+  - mesmos nomes de via;
+  - curvas que não ficaram mais fechadas.
+- O teste "Jornada · variedade" passou a exigir rota acima de 600 m (antes, 700 m).
+
+Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.

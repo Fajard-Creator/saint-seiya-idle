@@ -1,0 +1,171 @@
+# KLEOS — Reformulação V3 (acompanhamento do Documento Mestre V3, 15/12/2026)
+
+Registro obrigatório do requisito 18. **Leia este arquivo no início de cada sessão e continue pela "próxima ação" do primeiro item aberto.**
+
+Status possíveis:
+- **não iniciado**: nada foi feito ainda;
+- **em execução**: há trabalho começado, sem o aceite completo;
+- **integrado**: o código está no jogo, mas falta parte dos testes ou das capturas exigidos;
+- **testado**: tem teste automático e capturas reais, e aguarda a aprovação do proprietário;
+- **aprovado**: só o proprietário marca;
+- **bloqueado**: depende de algo externo ou pago, com o motivo registrado.
+
+Regras que valem para todas as linhas:
+- O custo adicional é R$ 0,00 em todas.
+- Os valores de balanceamento e as metas de tempo continuam **provisórios**.
+- Nada foi copiado de outros jogos.
+
+Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-continuacao`.
+
+## Marcos (requisito 18)
+
+| Marco | Escopo | Status | Próxima ação |
+|---|---|---|---|
+| A | Sincronizar a base e capturar a linha de base | testado | — |
+| B | Corrigir o terreno e reduzir o percurso da primeira fase | integrado | Partida manual com seis heróis no T01. Capturas antes/depois de entrada, arena e chefe. |
+| C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | não iniciado | Inventário de movesets (matriz por criatura, requisito 11). |
+| D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
+| E | Paridade PC/celular e desempenho | em execução | Os presets já foram medidos (v0.42). Falta o HUD próprio do PC, sem o joystick no teclado/mouse. |
+| F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Falta fazer as capturas por templo. |
+| G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Falta o áudio. |
+| H | QA final e documentação | não iniciado | — |
+
+## Requisitos 01–19
+
+| ID | Requisito | Prioridade | Status | Arquivo/commit | Evidência | Teste | Custo | Bloqueio | Próxima ação |
+|---|---|---|---|---|---|---|---|---|---|
+| 01 | Missão, autoridade e regras | P0 | em execução | este arquivo | — | — | R$ 0 | — | Seguir as regras a cada sessão. |
+| 02 | Sincronização e auditoria técnica | P0 | testado | `e40897b` | main = branch = e40897b no início | 208/208 | R$ 0 | — | — |
+| 03 | Referências e direção artística | P1 | não iniciado | — | — | — | R$ 0 | — | Traduzir cada referência em decisões verificáveis (tabela própria). |
+| 04 | Protocolo de programas e plugins | P1 | em execução | `CLAUDE.md` | Plugins avaliados no registro de memória | — | R$ 0 | Tripo sem gratuidade comprovada | Usar só ferramentas locais e gratuitas. |
+| 05 | Tripo 3D e Blender | P1 | bloqueado (Tripo) / não iniciado (Blender) | — | — | — | R$ 0 | Custo do Tripo não comprovado como zero | Pipeline Blender local para a malha de Hipérion. |
+| 06 | Figma, fal, Runway e ferramentas locais | P2 | em execução | `tools/*` | Wan 2.2 local nos vídeos (abertura, Oráculo) | testes v0.42 | R$ 0 | Figma: plano Starter, assento View | Ferramentas locais primeiro. |
+| 07 | Mapas e ritmo da Ascensão | P0 | integrado (T01 testado) | `js/ascensao/jornada.js` (v0.43) | Tabelas abaixo; `rota-antes/depois.txt`; capturas | "Ascensão v0.43 (PDF V3)…" + "Jornada · variedade…" | R$ 0 | — | Partida manual de seis heróis no T01. Passe de terreno (blocos de fundação retos sob algumas arenas). |
+| 08 | Doze templos e domínios | P0 | em execução | fichas abaixo | — | teste v0.43 cobre os 12 | R$ 0 | — | Capturas por templo, T02 a T12. |
+| 09 | Heróis, armaduras e fidelidade | P1 | não iniciado | — | — | — | R$ 0 | — | Ficha por herói. |
+| 10 | Movimentação e formação | P1 | não iniciado | — | — | — | R$ 0 | — | — |
+| 11 | Inimigos, IA e movesets | P1 | não iniciado | `js/ascensao/modo3d.js` (`A3D.mobs`) | Cada espécie já tem uma IA própria (lista abaixo) | — | R$ 0 | — | Matriz por criatura: locomoção, alcance, preparo, golpe, recuperação. |
+| 12 | Hipérion: reformulação artística | P0 | em execução | `js/ascensao/hiperion.js` (v0.42) | Reações e queda em três tempos | "Ascensão v0.42: Hipérion…" | R$ 0 | Escala aprovada: não mexer | Malha e materiais (Blender local). |
+| 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera) | — | testes v0.42 | R$ 0 | — | — |
+| 14 | PC, notebook e celular | P0 | em execução | v0.42 (vistas de celular nos 12 templos) | Capturas v0.42 | testes v0.42 | R$ 0 | — | HUD próprio do PC: esconder o joystick quando houver teclado/mouse. |
+| 15 | Abertura, Noite do Oráculo e interfaces | P1 | integrado | `js/ui/abertura.js`, `js/ui/gacha.js` (v0.42) | Vídeos `assets/abertura/*.webm`, `noite-vivo.webm` | "Abertura v0.42…" | R$ 0 | — | HUD e menus (marco G). |
+| 16 | Trilha sonora e efeitos sonoros | P2 | não iniciado | — | — | — | R$ 0 | — | Dois estados musicais (exploração/combate). |
+| 17 | Desempenho, carregamento e qualidade | P1 | testado | `js/ascensao/ritmo.js` (v0.42) | Iris Xe, celular emulado: 60/60/84–104/62–81 FPS | "gráficos Baixa/Média/Alta/Ultra" | R$ 0 | — | Medir o carregamento. |
+| 18 | Validação, etapas e entrega | P0 | em execução | este arquivo | — | — | R$ 0 | — | Atualizar a cada envio. |
+| 19 | Checklist de aceite | P0 | em execução | seção abaixo | — | — | R$ 0 | — | — |
+
+## Requisito 07 — percurso antes e depois (marco B)
+
+**Método.**
+- A distância vem de `a3Jornada(n)`: a corrida real ao longo das curvas e dos aclives, a mesma que o HUD mostra.
+- O tempo de corrida é a distância dividida por 5,2 m/s, a velocidade base do herói. A velocidade **não mudou**.
+- A subida real roda o AUTO com seis heróis, só a lógica, em passos de 1/30 s, com o Chrome sem janela.
+- "Antes" é o clone em `e40897b`; "depois" é a v0.43.
+
+**O que mudou.**
+- As sete vias de travessia de cada templo ficaram 40% mais curtas.
+- A curva de cada via encolheu na mesma proporção, então a inclinação das curvas é a mesma de antes (o teste confere).
+- Não mudaram de tamanho: arenas, escadarias, o pátio de entrada, a esplanada final e a arena do chefe.
+- Cada via mantém o número de emboscadas do comprimento antigo, um posto a cada 34 m antigos.
+
+| Templo | Rota (m) | Vias repetitivas (m) | Corrida sem combate | Encontros | Subida AUTO, 6 heróis (combate real) | AUTO com combate instantâneo |
+|---|---|---|---|---|---|---|
+| T01 antes | 907 | 630 | 174 s | 30 | 207 s, venceu, 6 vivos | 186 s |
+| T01 depois | 654 | 377 | 126 s | 32 | 161 s, venceu, 6 vivos | 137 s |
+| Média dos 12, antes | 926 | 648 | 178 s | 31–32 | — | — |
+| Média dos 12, depois | 667 | 388 | 128 s | 31–32 | — | — |
+
+Resumo:
+- As vias repetitivas ficaram **40%** mais curtas e a rota inteira, **28%**.
+- A corrida sem combate caiu 50 s.
+- A subida real do T01 caiu de 207 s para 161 s (−22%).
+
+**Meta de tempo (3ª estrela).**
+- Passou de 540 s para **480 s**, um valor provisório.
+- O AUTO com seis heróis leva 161 s; a meta continua folgada para grupos menores e para o modo manual.
+- Os saves não quebram: os recordes (`tempos`) e as estrelas já ganhas continuam guardados, e um recorde antigo, feito numa rota mais longa, só fica mais fácil de bater.
+
+**Capturas** (no rascunho da sessão; ainda não estão no repositório):
+- `reg/via-comparacao.png`: celular em pé, os mesmos pontos (45% da primeira via curva e da primeira ponte bifurcada), antes e depois;
+- `reg/via-pc.png`: PC, 1280×720;
+- `terreno/folha-v3-t1.png`: auditoria de terreno do T01 encurtado, com vistas aéreas, rasantes e de longe.
+
+**Falta para o aceite do 07.**
+- Uma partida **manual** com seis heróis no T01: entrada, arena e finalização.
+- Corrigir os blocos de fundação retos e escuros sob algumas arenas, vistos de longe na auditoria. Já existiam antes da v0.43.
+
+## Requisito 08 — fichas T01–T12
+
+Guardiões, regiões e nomes vêm do código (`a3Guardiao`, `A3_AURORA`), sem nada inventado. As distâncias seguem o mesmo método da seção anterior.
+
+| Templo | Região | Guardião (lugar) | Rota antes → depois (m) | Encontros | Status | Próxima ação |
+|---|---|---|---|---|---|---|
+| T01 | Vale da Alvorada | Quimera do Templo (Santuário da Quimera) | 907 → 654 | 30 → 32 | testado (AUTO) | Partida manual com seis heróis |
+| T02 | Passo das Harpias | Ciclope das Ruínas (Pedreira dos Gigantes) | 933 → 670 | 32 → 32 | integrado | Capturas e AUTO |
+| T03 | Terraços de Âmbar | Medusa (Jardim de Pedra) | 949 → 688 | 32 → 32 | integrado | Capturas e AUTO |
+| T04 | Penhascos de Cobre | Hidra de Lerna (Abismo das Sete Bocas) | 945 → 678 | 31 → 32 | integrado | Capturas e AUTO |
+| T05 | Forjas do Oriente | Talos, o Gigante de Bronze — Colossal (Bastião de Creta) | 933 → 676 | 32 → 32 | integrado | Capturas e AUTO (chefe colossal) |
+| T06 | Jardim dos Reflexos | Hidra de Lerna (Abismo das Sete Bocas) | 911 → 654 | 31 → 31 | integrado | Capturas e AUTO |
+| T07 | Aquedutos de Ouro | Talos, o Gigante de Bronze (Bastião de Creta) | 936 → 682 | 32 → 32 | integrado | Capturas e AUTO |
+| T08 | Muralhas de Bronze | Quimera do Templo (Santuário da Quimera) | 928 → 661 | 32 → 32 | integrado | Capturas e AUTO |
+| T09 | Altares da Luz | Medusa (Jardim de Pedra) | 911 → 660 | 32 → 32 | integrado | Capturas e AUTO |
+| T10 | Passagem do Eclipse | Ciclope das Ruínas — Colossal (Pedreira dos Gigantes) | 921 → 661 | 32 → 32 | integrado | Capturas e AUTO (chefe colossal) |
+| T11 | Cidadela Incandescente | Hidra de Lerna (Abismo das Sete Bocas) | 909 → 652 | 32 → 32 | integrado | Capturas e AUTO |
+| T12 | Estrada do Sol (domínio solar) | Hipérion (Coroa do Sol) | 931 → 669 | 31 → 31 | integrado | Capturas e AUTO; escala do titã intocada |
+
+**Por que o encurtamento já vale nos 12.**
+- As rotas saem de um gerador comum (`a3Jornada`). Encurtar só o T01 criaria templos com ritmos diferentes sem motivo.
+- O teste automático confere os 12: corte entre 30% e 50%, arenas, esplanada e chefe iguais, encontros iguais ou maiores e curvas que não ficam mais fechadas.
+- Só o T01 tem a subida AUTO medida e capturas antes/depois, por isso os outros estão como **integrado**, não como testado.
+- Os templos depois do 12 usam o mesmo gerador. Nenhuma amostra deles foi executada ainda.
+
+## Requisito 11 — espécies de mob (ponto de partida da matriz)
+
+Cada espécie já tem uma IA própria em `A3D.mobs`:
+- esqueleto: corte;
+- hoplita: lança com escudo;
+- lobo: bote;
+- sátiro: pulo;
+- autômato: pisão, pesado;
+- harpia: mergulho;
+- górgona: olhar, à distância;
+- sacerdote: orbe, à distância;
+- ciclope: pedra, pesado.
+
+Status: **não iniciado** para a matriz completa de locomoção, alcance, preparo, golpe, recuperação e reação.
+
+## Checklist de aceite (requisito 19)
+
+| Item | Status |
+|---|---|
+| HEAD remoto/local identificados; saves preservados; branch própria | testado |
+| Referências traduzidas em decisões verificáveis | não iniciado |
+| Linha de base real, sem rollback | testado |
+| Percursos encurtados e medidos, sem apoios invisíveis nem vazios | integrado (falta o passe de fundações) |
+| Primeira fase funcional e expansão aos doze templos | em execução |
+| Ficha e status de cada domínio | em execução (fichas acima) |
+| Seis heróis: modelos, armaduras, materiais, rig e movimentos | não iniciado |
+| Fichas de heróis e mobs, sem movesets genéricos | não iniciado |
+| Hipérion na escala aprovada: modelagem, materiais, animações, arena, selo | em execução |
+| Demais chefes e guardiões avaliados | não iniciado |
+| Combos, impactos, reações, esquiva, hitboxes, VFX, câmera e som sincronizados | não iniciado |
+| Manual/AUTO, troca de líder, colisões, transições, vitória e derrota | em execução (AUTO medido no T01) |
+| PC com controles e HUD próprios; mobile responsivo; paridade | em execução |
+| Presets, carregamento e desempenho medidos | em execução (presets medidos) |
+| Progressão, estrelas, recompensas, classes, gacha, equipamentos, saves e modo Dynasty Warriors preservados | testado (suíte completa) |
+| Abertura viva, Noite do Oráculo, interfaces e HUD | em execução |
+| Trilhas e efeitos sonoros | não iniciado |
+| Tripo, Figma, fal e Runway avaliados; Blender e ferramentas locais | em execução |
+| Licenças, assets, custo e chamadas registrados | em execução |
+| Custo adicional total R$ 0,00 | testado |
+| Testes automáticos e gameplay real, capturas, FPS com o ambiente identificado | em execução |
+| Pendências e bloqueios explícitos | em execução |
+| Commits, documentação e branch de revisão | em execução |
+
+## Histórico de sessões
+
+- **15/12/2026, v0.43.**
+  - Marco A concluído e marco B integrado.
+  - As vias ficaram 40% mais curtas nos 12 templos, com as mesmas arenas, encontros e chefes; a meta passou de 540 s para 480 s (provisória).
+  - Teste novo; 209/209.
+  - Próxima ação: partida manual com seis heróis no T01, passe de fundações das arenas e HUD do PC.

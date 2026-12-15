@@ -1613,11 +1613,30 @@
       }
       eq(vias.filter(s=>s.bif).length,2);
       eq(a3Restam(j,0),j.metros);eq(a3Restam(j,j.fimZ),0);
-      ok(j.metros>700);eq(j.metros,a3Jornada(n).metros);
+      ok(j.metros>600);eq(j.metros,a3Jornada(n).metros);   /* v0.43: vias 40% mais curtas (eram > 700 m) */
       rotas.add(vias.map(s=>[s.nomeVia,s.curva,s.comp].join('/')).join('|'));
       eq(a3Guardiao(n).colossal,n%5===0);
     }
     eq(rotas.size,60);ok(a3Guardiao(5).nome.startsWith('Talos'));
+  });
+  test('Ascensão v0.43 (PDF V3): vias 30–50% mais curtas, mesmas arenas, encontros e chefe',()=>{
+    const R=A3_TRAJETO,antes=R.vias,inclina=s=>{let m=0;for(let z=s.z0;z<s.z1;z+=.5)m=Math.max(m,Math.abs(a3Eixo(s,z+.5)-a3Eixo(s,z))/.5);return m;};
+    try{
+      for(let n=1;n<=12;n++){
+        R.vias=1;const v=a3Jornada(n);R.vias=antes;const j=a3Jornada(n);
+        const soma=(x,f)=>x.seg.filter(f).reduce((a,s)=>a+(s.dist?s.dist[s.comp]:s.z1-s.z0),0);
+        const via=s=>s.t==='via'&&!s.final,corte=1-soma(j,via)/soma(v,via);
+        ok(corte>=.3&&corte<=.5,`T${n}: vias encurtaram ${Math.round(corte*100)}%`);
+        ok(j.metros<v.metros*.8,`T${n}: rota ${j.metros} m (era ${v.metros} m)`);
+        eq(soma(j,s=>s.t==='arena'),soma(v,s=>s.t==='arena'),'arenas mudaram');
+        eq(soma(j,s=>s.final),soma(v,s=>s.final),'esplanada final mudou');
+        eq(j.arenas.length,v.arenas.length);ok(j.arenas.at(-1).onda.chefe);
+        ok(j.encontros>=v.encontros,`T${n}: encontros ${j.encontros} (eram ${v.encontros})`);
+        const vn=v.seg.filter(s=>s.t==='via'),jn=j.seg.filter(s=>s.t==='via');
+        jn.forEach((s,i)=>{eq(s.nomeVia,vn[i].nomeVia);ok(inclina(s)<=inclina(vn[i])*1.06+.02,`T${n}: curva mais fechada em ${s.nomeVia}`);});
+      }
+      ok(A3_TRAJETO.meta<540&&A3_TRAJETO.meta>=300,'meta de tempo');
+    }finally{R.vias=antes;}
   });
   test('Marés · Poseidon percorre curvas, volta ao centro e enfrenta o quinto colosso',async()=>{
     fresh();S.settings.a3Auto=true;a3dEstado().max=24;

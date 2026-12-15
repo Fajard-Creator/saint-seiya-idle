@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.43 · Rotas mais curtas
+
+A subida de cada templo da Ascensão ficou mais curta. As vias de travessia têm 40% menos caminho, e a rota inteira, 28%. As emboscadas, as arenas, as pontes de escolha e o guardião continuam todos lá, só com menos corrida vazia entre eles. Os heróis correm na mesma velocidade de antes.
+
+No Templo 1, a subida no AUTO com seis heróis caiu de 3 min 27 s para 2 min 41 s. A meta de tempo da 3ª estrela passou de 9 para 8 minutos (provisória). Recordes e estrelas já conquistados continuam salvos.
+
 ## v0.42 · Queda de Hipérion
 
 A tela de título ganhou vida: as cachoeiras da acrópole correm, a névoa passa e as tochas tremulam, tanto com o celular em pé quanto deitado.
