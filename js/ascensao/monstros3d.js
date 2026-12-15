@@ -250,6 +250,7 @@ function a3dGestoPasso(e,M,dt,g,prepara,tempo){
 
 /* corpo 3D de um inimigo (parado + ataque); devolve null sem modelo — aí o cartão continua */
 function a3dCorpo3D(J, e){
+  if(e.b.finalDominio)return a3FinalModelo(J,e);
   if(e.tipo==='hidra') return a3CriarHidra(J,e);
   if (J.sem3d) return null;
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
@@ -314,10 +315,10 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}
   }
   M.grp.scale.set(k*sx, k*sy, k*sx);
-  if(M.cabecas){
+  if(M.cabecas||M.pose){
     const m=M.m1.material;m.color.setRGB(r,g,b);m.opacity=op;
     if(m.transparent!==(op<.99)){m.transparent=op<.99;m.depthWrite=!m.transparent;m.needsUpdate=true;}
-    a3HidraPose(J,e,M,dt,prepara,bote,recuo); return;
+    if(M.pose)M.pose(J.tempo,prepara,bote,recuo);else a3HidraPose(J,e,M,dt,prepara,bote,recuo); return;
   }
   const atk = !!(e.poseAtk && M.m2);
   if (M.l1){ const dc = Math.hypot(cam.x - M.grp.position.x, cam.z - M.grp.position.z); M.longe = M.longe ? dc > (J.leve?8:J.movel&&!e.chefe&&!e.sub?10:A3D_LOD.sai) : dc > (J.leve?10:J.movel&&!e.chefe&&!e.sub?12:A3D_LOD.entra); }
@@ -343,7 +344,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
 function a3dCorpo3DRemover(J, e){
   if (!e.m3) return;
   if(e.m3.rig)e.m3.m1.skeleton?.dispose();
-  if(e.m3.cabecas){e.m3.m1.geometry.dispose();e.m3.m1.skeleton.dispose();}
+  if(e.m3.cabecas||e.m3.pose){e.m3.m1.material.normalMap?.dispose();e.m3.m1.geometry.dispose();e.m3.m1.skeleton.dispose();}
   J.cena.remove(e.m3.grp); [e.m3.m1, e.m3.m2].forEach(m => { if (m) m.material.dispose(); });   /* a forma é compartilhada pelo tipo */
   e.m3 = null;
 }

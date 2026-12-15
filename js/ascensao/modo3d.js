@@ -99,7 +99,7 @@ function abrirAscensao3D(){
   const rota=a3Jornada(n),guardiao=a3Guardiao(n),base=Math.floor((n-1)/12)*12;
   const ir=(k,label)=>`<button class="btn" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${label}</button>`;
   modal(`<div class="a3-menu"><section class="a3-rota">
-    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.tita?'assets/titas/hiperion.webp':guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
+    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.arte||(guardiao.tita?'assets/titas/hiperion.webp':guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]||'data:,')}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
     <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} combates</div>
@@ -606,6 +606,7 @@ function a3dFerir(J, e, mult, o = {}){
   let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (contra ? 1.3 : 1) * (e.quebra > 0 ? 1.5 : 1) * (lider ? a3dCadeiaMult(J) : 1));
   if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
+  if(e.b.finalDominio)v=Math.round(v*a3FinalDano(J,e,H));
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
@@ -882,6 +883,11 @@ const A3D_CORPO = {giro:16, incl:12};
 const A3D_PISADA = {velMin:3, n:3, forca:.2, tam:.5, op:.7, sobe:.35, dur:.75, lado:.2, atras:.1, esq:6, cor:0xeee2c8};   /* poeira clara: a escura sumia no mármore */
 /* um herói (líder ou aliado) num quadro: estado (golpe, esquiva, habilidade, especial, livre), movimento, limites e pose */
 function a3dAtor(J, H, ent, dt){
+  if(H.preso>0){
+    H.preso=Math.max(0,H.preso-dt);
+    if(ent)ent={mx:0,mz:0};
+    H.vx=H.vz=0;
+  }
   H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
   H.petra = Math.max(0, (H.petra || 0) - dt); H.contra = Math.max(0, (H.contra || 0) - dt); H.escudoT = Math.max(0, (H.escudoT || 0) - dt);
   const K = H.kit || A3D_KIT_HADES, lider = H === J.h, vel = (K.vel || 5.2) * (H.petra > 0 ? .45 : 1) * (ent && ent.pressa || 1);
@@ -1129,6 +1135,7 @@ function a3dInimigos(J, dt){
           a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
+          if(e.b.finalDominio)a3FinalContato(J,e,g);
           if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
           if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
@@ -1324,7 +1331,7 @@ function a3dFases(J, e){
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
     if (e.chefe){ if (J.templo) J.templo.clarao = 1;   /* v0.23.1: as runas do templo dão um clarão */
       J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x4a2a36 : 0x4e2026); if (J.entorno) J.entorno.fase(alvo);
-      if (alvo === 2 && !e.b.tita) ({gorgona:['sacerdote','esqueleto'],ciclope:['satiro','satiro'],automato:['hoplita','hoplita'],hidra:['harpia','harpia']}[e.tipo]||['lobo','lobo']).forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
+      if (alvo === 2 && !e.b.tita && !e.b.finalDominio) ({gorgona:['sacerdote','esqueleto'],ciclope:['satiro','satiro'],automato:['hoplita','hoplita'],hidra:['harpia','harpia']}[e.tipo]||['lobo','lobo']).forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
 }
 /* roteiro: subir → fechar a arena → ondas → abrir → ... → chefe */
 function a3dRoteiro(J,despertar=false){

@@ -42,3 +42,11 @@ Execute `node tools/aurora/simular-forja.cjs` na raiz. Foram 20 mil contas por c
 | 38 / 60 / 90 / 128 | 21 / 27 / 34 dias | 65,54% | 47,62 |
 
 O cenário central exige aproximadamente 324.737 dracmas por conta até o dia 30 e 4.774.683 até o dia 90. A média no dia 60 foi 7,09 Primevos diretos e 6,96 por fusão. O risco de aceleração aparece sobretudo nas fusões tardias. Medir renda e volume de peças por atividade antes de ajustar os custos. A meta de 30 dias permanece uma hipótese de balanceamento.
+
+## Ascensão · finais dos domínios
+
+As fases 24, 36, 48, 60, 72 e 84 recebem Cronos, Tifão, Kraken, Encéfalo, Équidna e Hecatonquiro. A fase 12 preserva Hipérion. Os encontros usam malhas procedurais com pesos por vértice, de 19 a 93 ossos, preparações, contato e recuperação no motor de combate. A Caçada permanece independente.
+
+No Chromium com SwiftShader e viewport de 960 × 540 passaram quatro casos selecionados de tests/testes.js (Marés, Jornada, Alvorada e Domínios). O último cria os seis chefes no mesmo mapa com seis heróis, avança o relógio até o contato de três ataques por chefe e verifica esquiva, limite de alvos, crias, fúria e resistência. As imagens de inspeção usam câmera controlada na arena do primeiro mapa.
+
+Ainda são protótipos. Tifão tem oito apêndices serpentinos e o Hecatonquiro tem doze braços e sete rostos. Faltam revisão artística das silhuetas, balanceamento de cada fase completa, teste de memória e medição em aparelhos físicos. O ensaio isolado não mede FPS em celular.

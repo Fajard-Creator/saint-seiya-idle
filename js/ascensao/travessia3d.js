@@ -29,7 +29,7 @@ function a3dTravessia(J, alvo){
   const el = document.createElement('div'); el.className = 'a3-trav'; el.id = 'a3Trav';
   if(G.tita)el.classList.add('a3-tita');
   const arte = G.tita?'':J.cargaArte ? `<div class="a3-trav-arte" style="background-image:url(${J.cargaArte})"></div>`
-    : `<div class="a3-trav-arte sem">${A[G.img] ? `<img src="${A[G.img]}" alt="">` : ''}</div>`;
+    : `<div class="a3-trav-arte sem">${G.arte||A[G.img] ? `<img src="${G.arte||A[G.img]}" alt="">` : ''}</div>`;
   el.innerHTML = `${arte}<div class="a3-trav-veu"></div>
     <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${G.nome}</b><p>${C.frase}</p>
       <div class="a3-trav-barra"><i></i></div></div>`;

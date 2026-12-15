@@ -12,6 +12,7 @@ const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
 const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
 function a3TipoGuardiao(n){
   if(a3Sol(n))return 'hiperion';
+  const d=a3Dominio(n);if(d&&n===d.fim&&A3_FINAIS[d.id])return d.id;
   const bloco=Math.floor((n-1)/5),i=(n-1)%5;
   if(!bloco)return A3_ROTA[i];
   const fim=A3_COLOSSOS[bloco%5];
@@ -28,6 +29,7 @@ function a3TipoGuardiao(n){
 }
 function a3Guardiao(n,forcar){
   const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
+  if(A3_FINAIS[tipo])return a3FinalPerfil(n,tipo);
   if(tipo==='hiperion'){
     const t=ATIV.titas.chefes.find(x=>x.cena===tipo);
     return {...A3D.chefe,tipo,nome:t.n,lugar:'Coroa do Sol',tita:true,colossal:false,
@@ -44,6 +46,7 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
   const b=e.b,t=e.tipo;
   const i=e.sequencia||0;e.sequencia=i+1;
   const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
+  if(b.finalDominio)return a3FinalAtaque(e,H,i,base);
   if(b.tita){
     if(i%3===0)return {...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+e.fase*.32,mult:1.65};
     if(i%3===1)return {...base,tipo:'cone',r:13,ang:.74+.1*e.fase,corDecal:0xff621a};

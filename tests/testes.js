@@ -1451,7 +1451,7 @@
         const g=a3Guardiao(i);
         if(i>1)ok(g.tipo!==a3Guardiao(i-1).tipo);
         eq(g.colossal,i%5===0);
-        if(g.colossal){gigantes.add(g.tipo);ok(g.alt>(A3_SENTINELAS[g.tipo].alt||A3D.chefe.alt)*1.4);}
+        if(g.colossal&&!g.finalDominio){gigantes.add(g.tipo);ok(g.alt>(A3_SENTINELAS[g.tipo].alt||A3D.chefe.alt)*1.4);}
         ok(Number.isFinite(A3D.recomendado(i)));
       }
       eq(gigantes.size,5);
@@ -3156,6 +3156,59 @@
       const b=withRandom(.999999,()=>abrirBaus(['bau_eq'],false));
       eq(b.itens.length,3);ok(b.itens.every(x=>x.r===EQ_RAR[p.findLastIndex(n=>n>0)]));
     }
+  });
+  test('Domínios · seis finais, esquiva, proteção da ninhada e resistência',async()=>{
+    fresh();
+    try{
+      await iniciarAscensao3D(1,['hades','poseidon','zeus','panaceia','perseu','hercules']);
+      const J=A3;cancelAnimationFrame(J.raf);
+      const H=J.h,grupo=a3dHerois(J);eq(grupo.length,6);
+      for(const d of A3_DOMINIOS.slice(1)){
+        J.nivel=d.fim;eq(a3TipoGuardiao(J.nivel),d.id);
+        const e=a3dCriarInimigo(J,d.id,0,H.z+5,{chefe:true});
+        e.entra=0;e.alvo=H;
+        const mesh=e.m3.m1;
+        ok(mesh.isSkinnedMesh&&mesh.skeleton.bones.length>=19);
+        ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+        a3dVisualInimigo(J,e,1/30);
+        const golpes=[];
+        for(let i=0;i<3;i++){
+          for(const a of grupo)a.inv=2;
+          a3dPreparar(J,e,0,-1);
+          golpes.push(e.golpe);
+          e.t=e.golpe.prep-.02;
+          a3dInimigos(J,1/30);
+          eq(e.estado,'atq');ok(Number.isFinite(e.x+e.y+e.z));
+        }
+        e.estado='andar';e.cd=60;
+        eq(new Set(golpes.map(g=>g.tipo)).size,3);
+        if(d.id==='cronos'){
+          e.hp=e.max*.45;ok(a3AtaqueGuardiao(J,e,H,0,-1).prep<golpes[0].prep);
+        }
+        if(d.id==='kraken'){
+          grupo.forEach(a=>{a.x=H.x;a.z=H.z;a.inv=0;});
+          e.golpe=golpes[2];e.golpe.esquivado=true;grupo[1].inv=1;
+          a3FinalContato(J,e,e.golpe);
+          ok(!H.preso&&!grupo[1].preso);eq(grupo.filter(a=>a.preso).length,2);
+          for(const a of grupo.filter(a=>a.preso)){
+            const z=a.z;a3dAtor(J,a,{mx:0,mz:1},.03);eq(a.z,z);
+          }
+        }
+        if(d.id==='equidna'||d.id==='tifao'){
+          const g=golpes.find(g=>g.crias);
+          a3FinalContato(J,e,g);a3FinalContato(J,e,g);
+          const filhas=J.inimigos.filter(a=>a.mae===e);eq(filhas.length,2);
+          filhas[0].vivo=false;eq(a3FinalDano(J,e,H),d.id==='equidna'?.5:1);
+          filhas[1].vivo=false;eq(a3FinalDano(J,e,H),1);
+        }
+        if(d.id==='hecatonquiro'){
+          for(let i=0;i<8;i++){
+            e.sequencia=i+1;a3FinalContato(J,e,golpes[0]);
+            eq(a3FinalDano(J,e,H),C(H.k).el===A3_RESISTE[i]?.5:1);
+          }
+        }
+      }
+    }finally{sairAscensao3D(true);fresh();}
   });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
