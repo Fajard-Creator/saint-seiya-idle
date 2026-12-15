@@ -30,3 +30,15 @@ Conferência do documento mestre com 106 páginas. As páginas 1–9 prevalecem 
 | 90–101 | Base histórica. Revalidar lobby, revives, mercado, campanhas e AFK sem substituir decisões posteriores. |
 
 As baterias são parciais e têm casos em comum. Não houve execução integral da suíte final.
+
+## Forja · reprodução do cenário da página 57
+
+Execute `node tools/aurora/simular-forja.cjs` na raiz. Foram 20 mil contas por cenário durante 90 dias. As faixas A/B/C/D representam os dias 1–10, 11–20, 21–30 e 31–90 apenas na simulação. Cada conta guarda um exemplar por categoria e raridade e tenta até uma fusão por etapa e categoria por dia. Custos são contabilizados sem bloquear tentativas por falta de saldo.
+
+| Peças diárias A/B/C/D | Primeiro Primevo P10 / mediana / P90 | Até o dia 30 | Média acumulada no dia 90 |
+|---|---|---|---|
+| 13 / 20 / 30 / 43 | 23 / 34 / 48 dias | 29,82% | 14,56 |
+| 25 / 40 / 60 / 85 | 22 / 30 / 37 dias | 51,72% | 31,78 |
+| 38 / 60 / 90 / 128 | 21 / 27 / 34 dias | 65,54% | 47,62 |
+
+O cenário central exige aproximadamente 324.737 dracmas por conta até o dia 30 e 4.774.683 até o dia 90. A média no dia 60 foi 7,09 Primevos diretos e 6,96 por fusão. O risco de aceleração aparece sobretudo nas fusões tardias. Medir renda e volume de peças por atividade antes de ajustar os custos. A meta de 30 dias permanece uma hipótese de balanceamento.
