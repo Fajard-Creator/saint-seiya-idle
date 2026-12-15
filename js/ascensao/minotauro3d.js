@@ -29,6 +29,7 @@ function a3dRigMonstro(T, e, nome, g){
   if (e.sub && nome === 'minotauro' && typeof a3dMinotauroRig === 'function') return a3dMinotauroRig(T, g);
   if (nome === 'lobo' && !e.chefe && !e.sub && typeof a3dLoboRig === 'function') return a3dLoboRig(T, g);   /* v0.46 (PDF V3, req. 11) */
   if (nome === 'automato' && !e.chefe && !e.sub && typeof a3dAutomatoRig === 'function') return a3dAutomatoRig(T, g);   /* v0.47 */
+  if (nome === 'harpia' && !e.chefe && !e.sub && typeof a3dHarpiaRig === 'function') return a3dHarpiaRig(T, g);   /* v0.48 */
   return null;
 }
 function a3dMinotauroRig(T, g){

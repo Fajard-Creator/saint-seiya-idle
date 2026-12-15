@@ -2023,3 +2023,25 @@ Tabelas, capturas e pendências: `docs/REFORMULACAO_V3.md`.
 - pisão que desce e afunda o quadril;
 - queda de joelhos;
 - nenhum erro do WebGL.
+
+## 81. Ascensão: harpia com esqueleto próprio (v0.48, PDF mestre V3 — requisito 11)
+
+**Rig.** `tools/rigar-harpia.py` grava `js/data/rig-harpia.js` com 16 ossos: tronco, pescoço, cabeça, três por asa (braço até o gancho do alto, gancho e penas longas que pendem) e três por perna. A frente é +z do modelo, medida no jogo.
+
+**Movimento.** Fica em `js/ascensao/harpia3d.js`, com os valores em `A3D_HP`:
+- voo parado com batida, a ponta da asa atrasada e as penas arrastando;
+- o corpo sobe quando as asas descem;
+- preparo com as asas no alto e as garras recolhidas;
+- mergulho deitado, com as asas varridas para trás e as garras esticadas;
+- reação, atordoada (batida torta) e queda.
+
+**Shader.** Com esqueleto, o bater de asas do shader (`uVoo`) fica desligado. `a3dHarpiaAquecer` compila o programa de 16 ossos.
+
+**Teste.** "Ascensão v0.48 (PDF V3 req. 11): a Harpia com esqueleto…" confere:
+- 16 ossos;
+- `uVoo` = 0;
+- asas que abrem espelhadas e batem;
+- asas no alto e garras recolhidas no preparo;
+- corpo deitado e garras esticadas no mergulho;
+- queda;
+- nenhum erro do WebGL.

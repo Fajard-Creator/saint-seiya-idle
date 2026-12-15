@@ -204,7 +204,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
     u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0,e.tipo==="gorgona"?1:0,e.tipo==="automato"?1:0);
-    u.uVoo.value = e.voa && e.estado !== 'morto' ? 1 : 0; u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
+    u.uVoo.value = e.voa && e.estado !== 'morto' && !M.rig ? 1 : 0;   /* v0.48: com esqueleto as asas batem pelos ossos */ u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
     u.uPano.value = e.estado === 'morto' ? 0 : M.pano; u.uT.value = J.tempo + e.x;
     u.uResp.value = e.estado === 'morto' || M.rig ? 0 : A3D_M3.resp;
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; } }
@@ -248,5 +248,6 @@ function a3dAquecer3D(J){
   if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, mat);   /* v0.26: o shader com esqueleto */
   if (mat && typeof a3dLoboAquecer === 'function') J.lbAquecer = a3dLoboAquecer(J, mat);         /* v0.46: o do lobo (20 ossos) */
   if (mat && typeof a3dAutomatoAquecer === 'function') J.atAquecer = a3dAutomatoAquecer(J, mat); /* v0.47: 19 ossos (autômato e Minotauro) */
+  if (mat && typeof a3dHarpiaAquecer === 'function') J.hpAquecer = a3dHarpiaAquecer(J, mat);     /* v0.48: 16 ossos (harpia) */
   return mat;
 }

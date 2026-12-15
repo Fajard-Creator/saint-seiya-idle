@@ -565,6 +565,7 @@ async function a3dAquecer(J){
     if (J.qmAquecer){ J.qmAquecer.position.copy(fr); grupo.add(J.qmAquecer); mats.push(J.qmAquecer.material); }   /* v0.26: Quimera com esqueleto */
     if (J.lbAquecer){ J.lbAquecer.position.copy(fr); grupo.add(J.lbAquecer); mats.push(J.lbAquecer.material); }   /* v0.46: lobo */
     if (J.atAquecer){ J.atAquecer.position.copy(fr); grupo.add(J.atAquecer); mats.push(J.atAquecer.material); }   /* v0.47: autômato */
+    if (J.hpAquecer){ J.hpAquecer.position.copy(fr); grupo.add(J.hpAquecer); mats.push(J.hpAquecer.material); }   /* v0.48: harpia */
     J.cena.add(grupo);
     /* e um quadro do cenário inteiro sem descarte por câmera: sobe toda malha e textura (antes, a 1ª vista de cada
        trecho da subida travava ~1-2 s no navegador de teste) */

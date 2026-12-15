@@ -2479,6 +2479,36 @@
       J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão v0.48 (PDF V3 req. 11): a Harpia com esqueleto — asas batem pelos ossos, sobe as asas no preparo, mergulha deitada com as garras à frente e cai', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; ok(J && J.h, '3D não montou'); cancelAnimationFrame(J.raf);
+      J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; });
+      const hp = a3dCriarInimigo(J, 'harpia', 0, J.h.z + 9); hp.entra = 0; hp.estado = 'andar';
+      a3dVisualInimigo(J, hp, 1 / 30);
+      const M = hp.m3; ok(M && M.rig, 'a Harpia ficou sem esqueleto'); ok(M.m1.isSkinnedMesh && M.m1.material.skinning, 'malha sem pele');
+      ok(!M.m2 && !M.l1, 'com esqueleto não deveria trocar de forma nem ter forma de longe');
+      eq(M.rig.ossos.length, 16); eq(M.m1.geometry.attributes.skinIndex.count, M.m1.geometry.attributes.position.count);
+      eq(M.m1.material.userData.U.uVoo.value, 0, 'o bater de asas do shader continua ligado junto com o dos ossos');
+      /* voo parado: as duas asas abrem espelhadas e batem (a abertura varia) */
+      let min = 9, max = -9, espelho = true;
+      for (let i = 0; i < 30; i++){ J.tempo += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); const a = M.rig.ang;
+        min = Math.min(min, a.asaD[2]); max = Math.max(max, a.asaD[2]); if (Math.abs(a.asaD[2] + a.asaE[2]) > .45) espelho = false; }
+      ok(max < -.05 && max - min > .6, 'as asas não abriram nem bateram (' + min.toFixed(2) + '..' + max.toFixed(2) + ')'); ok(espelho, 'as asas não batem espelhadas');
+      /* preparo do mergulho: asas no alto e garras recolhidas à frente */
+      hp.cd = 0; a3dPreparar(J, hp, 0, -1); eq(hp.estado, 'prep');
+      for (let i = 0; i < Math.round(hp.golpe.prep * 30 * .95); i++){ hp.t += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); }
+      ok(M.rig.ang.asaD[2] < -1 && M.rig.ang.asaE[2] > 1 && M.rig.ang.coxaD[0] > .3, 'o preparo não subiu as asas nem recolheu as garras');
+      /* mergulho: corpo deitado à frente e garras esticadas */
+      hp.estado = 'atq'; hp.t = 0; for (let i = 0; i < 4; i++){ hp.t += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); }
+      ok(M.rig.ang.raiz[0] < -.4 && M.rig.ang.coxaD[0] > .6, 'o mergulho não deitou o corpo nem esticou as garras');
+      /* derrota: tomba e fecha as garras */
+      hp.estado = 'morto'; hp.t = 0; for (let i = 0; i < 40; i++){ hp.t += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); }
+      ok(M.rig.ang.raiz[2] > .6 && M.rig.ang.canelaD[0] < -.9, 'não caiu');
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

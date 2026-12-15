@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.48 · Harpia em voo
+
+A harpia da Ascensão ganhou esqueleto próprio de 16 ossos, e as asas agora batem de verdade. No voo parado, elas abrem e fecham com a ponta atrasada e as penas longas arrastando atrás. O corpo sobe a cada batida, as pernas pendem e a cabeça vigia o herói. Antes do mergulho, ela ergue as asas bem alto e recolhe as garras. No mergulho, deita o corpo de cabeça à frente, varre as asas para trás e estica as garras. Na derrota, as asas murcham e ela tomba. O dano e o tempo do golpe continuam os mesmos.
+
 ## v0.47 · Autômato de bronze
 
 O autômato da Ascensão agora se move como uma máquina de bronze, com esqueleto próprio de 19 ossos. Ele marcha de joelho firme: a perna sobe reta, o pé bate plano e o corpo dá um tranco a cada passo. Parado, gira a cabeça em degraus, como um servo, e o peito pulsa como um pistão. No pisão, ergue o joelho e o machado de duas lâminas acima da cabeça, trava tremendo e bate os dois no chão de uma vez. Atordoado, falha como um mecanismo quebrado. Na derrota, desliga: a cabeça cai e ele desaba de joelhos. O dano e o tempo do golpe continuam os mesmos.

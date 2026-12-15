@@ -154,7 +154,7 @@ Status: **em execução**. Matriz por espécie, começando pelas que já têm es
 | Minotauro (v0.41) | passo alternado | machado em círculo; investida | machado acima da cabeça | machado desce com o tronco; chifres baixos | — | cai de joelhos | integrado e testado |
 | Quimera (v0.26) | passo de quadrúpede | chuva de brasas | — | — | — | — | integrado |
 | Autômato (v0.47) | marcha de joelho firme, pé plano, tranco a cada pisada | 2,7 m em volta (pisão) | joelho direito e machado acima da cabeça, trava e treme | pé e machado batem juntos, quadril afunda | volta devagar, como peso morto | tranco seco; falha de servo; desliga de joelhos | integrado e testado |
-| Harpia | — | — | — | — | — | — | não iniciado |
+| Harpia (v0.48) | voo parado: asas batendo com a ponta atrasada, corpo sobe na batida, pernas pendem | garras em cone (perto) ou mergulho em linha | asas no alto, garras recolhidas, cabeça mirando, tremor | corpo deitado, asas varridas para trás, garras esticadas que fecham no contato | volta a bater as asas | encolhe as asas; atordoada com batida torta; asas murcham e tomba | integrado e testado |
 
 ## Checklist de aceite (requisito 19)
 
@@ -208,3 +208,6 @@ Status: **em execução**. Matriz por espécie, começando pelas que já têm es
 - **15/12/2026, v0.47.**
   - Autômato com esqueleto próprio de 19 ossos e movimento de máquina (requisito 11). Teste novo; 212/212.
   - Próxima ação: harpia com esqueleto (voo, mergulho).
+- **15/12/2026, v0.48.**
+  - Harpia com esqueleto de 16 ossos; o bater de asas saiu do shader e foi para os ossos (requisito 11). Teste novo; 213/213.
+  - O main passou a ser atualizado a cada envio (autorizado pelo proprietário): GitHub Pages mostra a versão nova.
