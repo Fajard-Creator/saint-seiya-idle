@@ -4155,6 +4155,53 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 }
 /* Missões diárias: o baú do fim da barra (5 coletas) ficava metade para fora do painel. */
 .mbar{margin-right:22px}
+/* v0.71: Forja de Hefesto (tela própria na Ágora) — bronze, brasa e ferro, sem azul */
+.side-right .pill-btn.forja-btn .ib{color:#ffc27a;background:radial-gradient(ellipse at top,#a14a1c,#3a120c 70%)}
+.fh-topo{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:12px;border:1px solid #c0703a66;background:#1d0f0c center/cover;margin-bottom:10px}
+.fh-topo small{font-size:var(--fs-xs,11px);letter-spacing:.14em;text-transform:uppercase;color:#e9a466}
+.fh-topo b{font-family:Cinzel,serif;font-size:22px;color:#ffe2b0}
+.fh-topo span{font-size:13px;color:#f3d9b0}
+.fh-abas{margin-bottom:8px}
+.fh-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12.5px;color:#e8d3b0}
+.fh-filtros label{display:flex;align-items:center;gap:5px}
+.fh-filtros select{background:#1c1210;color:#f6e3c2;border:1px solid #a0683c88;border-radius:7px;padding:5px 6px;min-height:34px}
+.fh-corpo{display:flex;flex-direction:column;gap:7px}
+.fh-grupo,.fh-peca{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#2a1510e6,#16100ee6);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}
+.fh-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:9px;background:#0d0908;border:1px solid var(--rc)}
+.fh-ic svg{width:30px;height:30px}
+.fh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fh-info b{font-size:14px;color:#fbe6c4}
+.fh-info small{font-size:11.5px;color:#cbb592}
+.fh-barra{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden;margin-top:3px}
+.fh-barra i{display:block;height:100%;background:linear-gradient(90deg,#c0582a,#ffb14a)}
+.fh-grupo .btn,.fh-peca .btn{flex:none;min-height:38px;white-space:nowrap}
+.fh-lado{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.fh-lado small{font-size:11px;color:#d9a26a}
+.fh-max{font-family:Cinzel,serif;color:#ffcf6a;font-weight:700}
+.fh-bloco{display:flex;flex-direction:column;gap:5px;padding-bottom:6px;border-bottom:1px solid #ffffff10}
+.fh-linha,.fh-decisao{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 4px 60px;font-size:13px;color:#f0dcbc}
+.fh-decisao{background:#3a1d0e88;border-radius:8px;padding:7px 10px;flex-wrap:wrap}
+.fh-decisao b{color:#ffcf6a}
+.fh-trava{margin:0 0 0 60px;font-size:12px;color:#e08f6a}
+.fh-vazio{color:#cbb592;font-style:italic;padding:12px 4px}
+.fh-hist{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#ead6b4}
+.fh-hist div{padding:6px 9px;border-radius:8px;background:#ffffff08}
+.fh-hist small{color:#b09a78;margin-right:6px}
+.fh-regras{margin-top:12px;font-size:12.5px;color:#d9c5a2}
+.fh-regras summary{cursor:pointer;font-weight:700;color:#e6b84f}
+.fh-modal .fh-lista{display:flex;flex-direction:column;gap:4px;max-height:38vh;overflow:auto;margin:8px 0}
+.fh-modal .fh-lista label{padding:6px 8px;border-radius:8px;background:#ffffff08;font-size:13px;min-height:34px;display:flex;align-items:center;gap:6px}
+.fh-modal .fh-lista label.on{background:#5a2a1288;outline:1px solid #e0904a}
+.fh-previa{display:flex;flex-direction:column;gap:6px;font-size:12.5px;margin:8px 0}
+.fh-previa div{padding:7px 9px;border-radius:8px;background:#ffffff0a}
+.fh-previa b{display:block;color:#ffcf6a}
+.fh-acoes{display:flex;justify-content:flex-end;gap:8px}
+.fh-atalho{margin:4px 0 8px}
+@media (max-width:560px){
+  .fh-grupo,.fh-peca{flex-wrap:wrap}
+  .fh-grupo .btn{width:100%}
+  .fh-linha,.fh-decisao{padding-left:10px}.fh-trava{margin-left:10px}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -4230,6 +4277,10 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M3 10h18v10H3z'/><path d='M3 10q0-5 9-5t9 5'/><path d='M10 13h4v3h-4z'/></svg></div>
       <div><b>Inventário</b><small id="invInfo"></small></div><span class="dot" id="dotInv"></span>
     </button>
+    <button class="pill-btn orn forja-btn" onclick="openScreen('forja')">
+      <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M3 9h13q4 0 5 3H15l-2 3H8l-1-3H5q-2-1-2-3z'/><path d='M8 15l-2 5h11l-2-5'/><path d='M17 3l-3 4M20 5l-4 3'/></svg></div>
+      <div><b>Forja de Hefesto</b><small>Fusão · refino · reforja</small></div>
+    </button>
     <button class="pill-btn orn ativ-btn" onclick="abrirAtividade()">
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M7 20q-5-5-3-12M17 20q5-5 3-12'/><path d='M5 13l-2-1M5 9l-2-2M19 13l2-1M19 9l2-2'/><path d='M12 4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 12.2 8.8 13.9l.6-3.6-2.6-2.5 3.6-.5z'/></svg></div>
       <div><b>Atividades</b><small>11 modos · farm de recursos</small></div><span class="dot" id="dotAtiv"></span>
@@ -4259,6 +4310,7 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
   <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
   <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
   <section class="screen" id="s-mercado"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
+  <section class="screen" id="s-forja"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Forja de Hefesto</h2></div><div class="meander"></div><div class="sb" id="b-forja"></div></section>
   <section class="screen" id="s-inventario"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
   <section class="screen" id="s-eventos"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
   <section class="screen" id="s-correio"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
@@ -13651,6 +13703,7 @@ function invArsenal(){
   return `<div class="ars-filtros">${menu('Comparar com',ids.map(id=>[id,C(id).n]),arsenalHeroi,'arsenalHeroi')}
     ${menu('Tipo',[['','Todos'],...SLOTS.map(s=>[s.id,s.n])],arsenalSlot,'arsenalSlot')}</div>
     <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} peças livres</small></label>
+    <button class="btn fh-atalho" onclick="openScreen('forja')">Abrir a Forja de Hefesto ›</button>
     <details class="hf-taxas"><summary>Forja de Hefesto · chances e custos</summary>
     <p>Capítulo ${S.chapter} · distribuição dos drops comuns de equipamento</p>
     ${EQ_RAR.map((r,i)=>`<div>${RAR[r].n} · ${hfPesos()[i]}% ${i<5?` · Fusão ×${HEFESTO.quantidades[i]} · ${HEFESTO.chances[i]}% · ${HEFESTO.custos[i]} dracmas · cap. ${HEFESTO.capitulos[i]}`:''}</div>`).join('')}
@@ -13663,6 +13716,153 @@ function invArsenal(){
 function invExaminar(id){
   if(!itemById(id)||equippedBy(id)||!S.owned[arsenalHeroi])return;
   detailReturn='inventario';detAba='equip';openDetail(arsenalHeroi);selectItem(id);
+}
+</script>
+<script>/* js/ui/forja-hefesto.js */
+// v0.71: a Forja de Hefesto como lugar da Ágora (PDF, Anexo III, pág. 60):
+// Ágora → Forja → Fusão / Refino / Reforja, com filtros, ordenação, histórico e saldo.
+// As regras continuam em js/core/hefesto.js; esta tela só organiza e confirma.
+let fhAba = 'fusao', fhSlot = '', fhRar = '', fhOrdem = 'poder', fhSel = null, fhOcupado = false;
+
+const fhNomeSlot = id => (SLOTS.find(s => s.id === id) || {}).n || id;
+const fhDono = id => { const c = equippedBy(id); return c ? C(c).n : ''; };
+
+function fhPecas(lista){
+  const ord = {poder:(a, b) => itemPower(b) - itemPower(a), nivel:(a, b) => b.lvl - a.lvl || itemPower(b) - itemPower(a),
+    raridade:(a, b) => EQ_RAR.indexOf(b.r) - EQ_RAR.indexOf(a.r) || itemPower(b) - itemPower(a)}[fhOrdem];
+  return lista.filter(it => it && HEFESTO.principais[it.slot] && (!fhSlot || it.slot === fhSlot) && (!fhRar || it.r === fhRar)).sort(ord);
+}
+
+function fhCartao(it, corpo){
+  const dono = fhDono(it.id);
+  return `<div class="fh-peca" style="--rc:${RAR[it.r].hex}">
+    <span class="fh-ic">${itemSVG(it.slot, it.r)}</span>
+    <div class="fh-info"><b>${it.name} +${it.lvl}</b>
+      <small>${RAR[it.r].n} · ${fhNomeSlot(it.slot)} · Poder ${fmt(itemPower(it))}${dono ? ' · com ' + dono : ''}${it.protegido ? ' · protegida' : ''}</small></div>
+    ${corpo}</div>`;
+}
+
+function fhFusao(){
+  const H = HEFESTO, grupos = {};
+  for (const it of S.storage){
+    const i = EQ_RAR.indexOf(it.r);
+    if (!H.principais[it.slot] || i < 0 || i > 4) continue;
+    if ((fhSlot && it.slot !== fhSlot) || (fhRar && it.r !== fhRar)) continue;
+    const k = it.slot + '|' + it.r; (grupos[k] = grupos[k] || {slot:it.slot, r:it.r, i, livres:0, presas:0});
+    hfLivre(it) ? grupos[k].livres++ : grupos[k].presas++;
+  }
+  const lista = Object.values(grupos).sort((a, b) => (b.livres / H.quantidades[b.i]) - (a.livres / H.quantidades[a.i]) || b.i - a.i);
+  if (!lista.length) return '<p class="fh-vazio">Nenhuma peça convencional com esse filtro. Peças vêm da História, do AFK, das Atividades e dos baús.</p>';
+  return lista.map(g => {
+    const q = H.quantidades[g.i], c = H.custos[g.i], cap = H.capitulos[g.i], prox = EQ_RAR[g.i + 1];
+    const falta = S.chapter < cap ? `Libera no capítulo ${cap}` : g.livres < q ? (q - g.livres === 1 ? 'Falta 1 peça livre' : `Faltam ${q - g.livres} peças livres`) : S.gold < c ? 'Dracmas insuficientes' : '';
+    return `<div class="fh-grupo" style="--rc:${RAR[g.r].hex}">
+      <span class="fh-ic">${itemSVG(g.slot, g.r)}</span>
+      <div class="fh-info"><b>${fhNomeSlot(g.slot)} · ${RAR[g.r].n} → <span style="color:${RAR[prox].hex}">${RAR[prox].n}</span></b>
+        <small>${g.livres}/${q} livres${g.presas ? ` · ${g.presas} em uso ou protegidas (não entram)` : ''} · ${H.chances[g.i]}% · ${c.toLocaleString('pt-BR')} dracmas</small>
+        <div class="fh-barra"><i style="width:${Math.min(100, g.livres / q * 100)}%"></i></div></div>
+      <button class="btn ${falta ? '' : 'gold'}" ${falta ? 'disabled title="' + falta + '"' : ''} onclick="fhEscolher('${g.slot}','${g.r}')">${falta || 'Escolher peças'}</button></div>`;
+  }).join('');
+}
+
+// Seleção: só peças livres (nunca equipadas, protegidas ou com reforja pendente); propõe as de menor refino.
+function fhEscolher(slot, r){
+  const i = EQ_RAR.indexOf(r), q = HEFESTO.quantidades[i];
+  const livres = S.storage.filter(x => x.slot === slot && x.r === r && hfLivre(x)).sort((a, b) => a.lvl - b.lvl || itemPower(a) - itemPower(b));
+  fhSel = {slot, r, ids:new Set(livres.slice(0, q).map(x => x.id))};
+  fhSelecao();
+}
+function fhMarcar(id){
+  if (!fhSel) return; fhSel.ids.has(id) ? fhSel.ids.delete(id) : fhSel.ids.add(id); fhSelecao();
+}
+function fhSelecao(){
+  const {slot, r, ids} = fhSel, i = EQ_RAR.indexOf(r), q = HEFESTO.quantidades[i], prox = EQ_RAR[i + 1];
+  const livres = S.storage.filter(x => x.slot === slot && x.r === r && hfLivre(x)).sort((a, b) => a.lvl - b.lvl);
+  const refinos = [...ids].map(itemById).filter(Boolean).reduce((s, x) => s + x.lvl, 0);
+  modal(`<div class="fh-modal"><small>FUSÃO · ${fhNomeSlot(slot).toUpperCase()}</small>
+    <h3>${RAR[r].n} ×${q} → ${RAR[prox].n} +0</h3>
+    <p class="note">Marcadas ${ids.size} de ${q}. As de menor refino vêm marcadas; troque se quiser.</p>
+    <div class="fh-lista">${livres.map(x => `<label class="${ids.has(x.id) ? 'on' : ''}"><input type="checkbox" ${ids.has(x.id) ? 'checked' : ''} onchange="fhMarcar('${x.id}')"> ${x.name} +${x.lvl} · ${fmt(itemPower(x))} de poder</label>`).join('')}</div>
+    <div class="fh-previa"><div><b>Sucesso · ${HEFESTO.chances[i]}%</b> uma peça ${RAR[prox].n} +0 de ${fhNomeSlot(slot).toLowerCase()}, com até ${HEFESTO.linhas[i + 1]} linhas de bônus. As ${q} peças marcadas são consumidas${refinos ? `, com ${refinos} níveis de refino` : ''}.</div>
+      <div><b>Falha · ${100 - HEFESTO.chances[i]}%</b> você perde só as ${HEFESTO.custos[i].toLocaleString('pt-BR')} dracmas. As peças ficam.</div></div>
+    <div class="fh-acoes"><button class="btn" onclick="fhSel=null;closeModal()">Cancelar</button>
+    <button class="btn gold" ${ids.size !== q || S.gold < HEFESTO.custos[i] ? 'disabled' : ''} onclick="fhFundir(this)">Fundir · ${HEFESTO.custos[i].toLocaleString('pt-BR')}</button></div></div>`);
+}
+function fhFundir(bt){
+  if (fhOcupado || !fhSel) return; fhOcupado = true; if (bt) bt.disabled = true;   // um clique só, mesmo com duplo clique
+  try {
+    const f = hfFundir([...fhSel.ids]); fhSel = null; closeModal();
+    if (!f) return toast('Seleção ou saldo indisponível');
+    if (typeof somUI === 'function') try { somUI(f.novo ? 'sucesso' : 'erro'); } catch (e){}
+    toast(f.novo ? `Fusão concluída: ${f.novo.name} (${RAR[f.novo.r].n})` : 'A fusão falhou. As peças foram mantidas.');
+    renderHud(); render_forja();
+  } finally { fhOcupado = false; }
+}
+
+function fhRefino(){
+  const lista = fhPecas(S.storage);
+  if (!lista.length) return '<p class="fh-vazio">Nenhuma peça com esse filtro.</p>';
+  return lista.map(it => {
+    const c = enhCost(it), max = it.lvl >= HEFESTO.max, prox = 3 - it.lvl % 3;
+    const bt = max ? '<span class="fh-max">+15</span>'
+      : `<button class="btn gold" ${it.proposta || S.gold < c ? 'disabled' : ''} onclick="fhRefinar('${it.id}')">+1 · ${c.toLocaleString('pt-BR')}</button>`;
+    return fhCartao(it, `<div class="fh-lado"><small>${max ? 'Refino máximo' : prox === 1 ? 'próximo: bônus melhora' : `bônus em +${it.lvl + prox}`}</small>${bt}</div>`);
+  }).join('');
+}
+function fhRefinar(id){
+  const it = itemById(id); if (!it || it.proposta) return;
+  enhance(id, true); render_forja();
+}
+
+function fhReforja(){
+  const lista = fhPecas(S.storage.filter(it => it.sub && it.sub.length));
+  if (!lista.length) return '<p class="fh-vazio">Nenhuma peça com linhas de bônus. Peças Incomuns ou melhores ganham linhas; o refino também adiciona a cada três níveis.</p>';
+  return lista.map(it => {
+    const custo = HEFESTO.reforja * (1 + EQ_RAR.indexOf(it.r)), dono = equippedBy(it.id), p = it.proposta;
+    const trava = dono ? 'Tire do herói para reforjar' : it.protegido ? 'Desproteja para reforjar' : '';
+    const linhas = it.sub.map((l, j) => `<div class="fh-linha"><span>${hfTexto(l)}</span>
+      ${p ? '' : `<button class="btn" ${trava || S.gold < custo ? 'disabled' : ''} onclick="fhSortear('${it.id}',${j})">Reforjar · ${custo.toLocaleString('pt-BR')}</button>`}</div>`).join('');
+    const decisao = p ? `<div class="fh-decisao"><span>${hfTexto(it.sub[p.i])} → <b>${hfTexto(p.l)}</b></span>
+      <button class="btn" onclick="fhDecidir('${it.id}',false)">Manter</button><button class="btn gold" onclick="fhDecidir('${it.id}',true)">Aceitar</button></div>` : '';
+    return `<div class="fh-bloco">${fhCartao(it, `<button class="btn fh-cad" ${p || dono ? 'disabled' : ''} onclick="fhProteger('${it.id}')">${it.protegido ? 'Desproteger' : 'Proteger'}</button>`)}
+      ${trava ? `<p class="fh-trava">${trava}.</p>` : ''}${linhas}${decisao}</div>`;
+  }).join('') + '<p class="note">A reforja cobra ao sortear, mesmo se você mantiver a linha anterior. Não muda raridade, tipo nem refino.</p>';
+}
+function fhSortear(id, j){ if (hfSortear(id, j)) renderHud(); render_forja(); }
+function fhDecidir(id, troca){ hfAceitar(id, troca); render_forja(); }
+function fhProteger(id){ const it = itemById(id); if (!it || it.proposta) return; it.protegido = !it.protegido; save(); render_forja(); }
+
+function fhHistorico(){
+  const log = (S.hefestoLog || []).slice().reverse();
+  if (!log.length) return '<p class="fh-vazio">Nenhuma operação ainda.</p>';
+  const nome = id => { const it = itemById(id); return it ? it.name : 'peça consumida'; };
+  return `<div class="fh-hist">${log.map(l => {
+    const res = l.resultado === 'falha' ? 'falhou' : typeof l.resultado === 'object' && l.resultado ? 'sorteou ' + hfTexto(l.resultado)
+      : l.acao === 'fusão' ? 'criou ' + nome(l.resultado) : l.resultado;
+    const d = new Date(l.t);
+    return `<div><small>${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</small>
+      <b>${l.acao}</b> <span>${(l.ids || []).length > 1 ? l.ids.length + ' peças' : nome((l.ids || [])[0])} · ${res}${l.custo ? ' · ' + l.custo.toLocaleString('pt-BR') + ' dracmas' : ''}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function render_forja(){
+  const el = $('b-forja'); if (!el) return;
+  const abas = [['fusao', 'Fusão'], ['refino', 'Refino'], ['reforja', 'Reforja'], ['historico', 'Histórico']];
+  const arte = typeof ASSETS_IMG === 'object' && ASSETS_IMG['atividades/forja'];
+  const sel = (nome, opts, valor, v) => `<label>${nome}<select onchange="${v}=this.value;render_forja()">${opts.map(([id, n]) => `<option value="${id}" ${id === valor ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  const filtros = fhAba === 'historico' ? '' : `<div class="fh-filtros">
+    ${sel('Tipo', [['', 'Todos'], ...SLOTS.map(s => [s.id, s.n])], fhSlot, 'fhSlot')}
+    ${sel('Raridade', [['', 'Todas'], ...EQ_RAR.map(r => [r, RAR[r].n])], fhRar, 'fhRar')}
+    ${fhAba === 'fusao' ? '' : sel('Ordem', [['poder', 'Poder'], ['nivel', 'Refino'], ['raridade', 'Raridade']], fhOrdem, 'fhOrdem')}</div>`;
+  const corpo = {fusao:fhFusao, refino:fhRefino, reforja:fhReforja, historico:fhHistorico}[fhAba]();
+  el.innerHTML = `<div class="fh-topo" ${arte ? `style="background-image:linear-gradient(90deg,#160b0cf2 30%,#2a100c99 70%,transparent),url(${arte})"` : ''}>
+      <small>Oficina do deus ferreiro</small><b>Fusão, refino e reforja</b>
+      <span>${S.gold.toLocaleString('pt-BR')} dracmas · capítulo ${S.chapter}</span></div>
+    <div class="tabs fh-abas">${abas.map(([k, n]) => `<button class="${fhAba === k ? 'on' : ''}" onclick="fhAba='${k}';render_forja()">${n}</button>`).join('')}</div>
+    ${filtros}<div class="fh-corpo">${corpo}</div>
+    <details class="fh-regras"><summary>Chances e custos</summary>
+      ${EQ_RAR.slice(0, 5).map((r, i) => `<div>${RAR[r].n} ×${HEFESTO.quantidades[i]} → ${RAR[EQ_RAR[i + 1]].n} · ${HEFESTO.chances[i]}% · ${HEFESTO.custos[i].toLocaleString('pt-BR')} dracmas · capítulo ${HEFESTO.capitulos[i]}</div>`).join('')}
+      <p>Refino garantido até +15; a cada três níveis uma linha de bônus aparece ou melhora. Peças equipadas e protegidas nunca entram numa fusão. Valores provisórios, em calibragem.</p></details>`;
 }
 </script>
 <script>/* js/ui/gacha.js */
@@ -21849,12 +22049,9 @@ function auroraVale(J,T){
     map:auroraTrama(T,false),bumpMap:J.pedraVia||null,bumpScale:.18}));
   solo.userData.faixas={zA:-25,passo:1,nz:n,linha:N*6};
   J.cena.add(solo);J.terreno.push(solo);J.vale=solo;
-  const bosque=[],selos=[];
+  const bosque=[];
   for(const s of J.seg){
-    if(s.t==='arena'){
-      selos.push([0,s.y+5.55,s.z0+.65,.69]);
-      continue;
-    }
+    if(s.t==='arena')continue;   /* v0.70: sem o sol dourado sobre os arcos das arenas (tapava os inimigos) */
     for(let z=s.z0+2;z<s.z1-1;z+=5+3*rnd.aleat()){
       for(const lado of [-1,1]){
         const x=(s.bif?lado*Math.abs(a3Eixo(s,z)):a3Eixo(s,z))+lado*(a3Largura(s,z)+3.3+3*rnd.aleat());
@@ -21862,7 +22059,7 @@ function auroraVale(J,T){
       }
     }
   }
-  J.bosque=bosque;J.selosVale=selos;
+  J.bosque=bosque;J.selosVale=[];
   const dom=a3Dominio(J.nivel);
   if(dom&&dom.inicio>1){
     J.sol.color.setHex(dom.metal).lerp(new T.Color(0xfff3e5),.55);
@@ -21899,9 +22096,9 @@ function auroraInstalar(J,T,glb){
       m.count=i;m.instanceMatrix.needsUpdate=true;
     };
   }
-  const folhas=lote('Loureiro',J.bosque,16,false),sol=lote('Helios',J.selosVale,5,true);
+  const folhas=lote('Loureiro',J.bosque,16,false);
   let ant;
-  J.atualizaVale=z=>{const setor=Math.floor(z/3);if(setor===ant)return;ant=setor;folhas(z);sol(z);};
+  J.atualizaVale=z=>{const setor=Math.floor(z/3);if(setor===ant)return;ant=setor;folhas(z);};
   J.atualizaVale(0);
 }
 async function auroraTitulo(el){
@@ -29513,7 +29710,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.69 · Kallias e Nikias em 3D</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.71 · Forja de Hefesto na Ágora</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

@@ -67,12 +67,9 @@ function auroraVale(J,T){
     map:auroraTrama(T,false),bumpMap:J.pedraVia||null,bumpScale:.18}));
   solo.userData.faixas={zA:-25,passo:1,nz:n,linha:N*6};
   J.cena.add(solo);J.terreno.push(solo);J.vale=solo;
-  const bosque=[],selos=[];
+  const bosque=[];
   for(const s of J.seg){
-    if(s.t==='arena'){
-      selos.push([0,s.y+5.55,s.z0+.65,.69]);
-      continue;
-    }
+    if(s.t==='arena')continue;   /* v0.70: sem o sol dourado sobre os arcos das arenas (tapava os inimigos) */
     for(let z=s.z0+2;z<s.z1-1;z+=5+3*rnd.aleat()){
       for(const lado of [-1,1]){
         const x=(s.bif?lado*Math.abs(a3Eixo(s,z)):a3Eixo(s,z))+lado*(a3Largura(s,z)+3.3+3*rnd.aleat());
@@ -80,7 +77,7 @@ function auroraVale(J,T){
       }
     }
   }
-  J.bosque=bosque;J.selosVale=selos;
+  J.bosque=bosque;J.selosVale=[];
   const dom=a3Dominio(J.nivel);
   if(dom&&dom.inicio>1){
     J.sol.color.setHex(dom.metal).lerp(new T.Color(0xfff3e5),.55);
@@ -117,9 +114,9 @@ function auroraInstalar(J,T,glb){
       m.count=i;m.instanceMatrix.needsUpdate=true;
     };
   }
-  const folhas=lote('Loureiro',J.bosque,16,false),sol=lote('Helios',J.selosVale,5,true);
+  const folhas=lote('Loureiro',J.bosque,16,false);
   let ant;
-  J.atualizaVale=z=>{const setor=Math.floor(z/3);if(setor===ant)return;ant=setor;folhas(z);sol(z);};
+  J.atualizaVale=z=>{const setor=Math.floor(z/3);if(setor===ant)return;ant=setor;folhas(z);};
   J.atualizaVale(0);
 }
 async function auroraTitulo(el){

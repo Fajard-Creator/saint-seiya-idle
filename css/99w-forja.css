@@ -1,0 +1,47 @@
+/* v0.71: Forja de Hefesto (tela própria na Ágora) — bronze, brasa e ferro, sem azul */
+.side-right .pill-btn.forja-btn .ib{color:#ffc27a;background:radial-gradient(ellipse at top,#a14a1c,#3a120c 70%)}
+.fh-topo{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:12px;border:1px solid #c0703a66;background:#1d0f0c center/cover;margin-bottom:10px}
+.fh-topo small{font-size:var(--fs-xs,11px);letter-spacing:.14em;text-transform:uppercase;color:#e9a466}
+.fh-topo b{font-family:Cinzel,serif;font-size:22px;color:#ffe2b0}
+.fh-topo span{font-size:13px;color:#f3d9b0}
+.fh-abas{margin-bottom:8px}
+.fh-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12.5px;color:#e8d3b0}
+.fh-filtros label{display:flex;align-items:center;gap:5px}
+.fh-filtros select{background:#1c1210;color:#f6e3c2;border:1px solid #a0683c88;border-radius:7px;padding:5px 6px;min-height:34px}
+.fh-corpo{display:flex;flex-direction:column;gap:7px}
+.fh-grupo,.fh-peca{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#2a1510e6,#16100ee6);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}
+.fh-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:9px;background:#0d0908;border:1px solid var(--rc)}
+.fh-ic svg{width:30px;height:30px}
+.fh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fh-info b{font-size:14px;color:#fbe6c4}
+.fh-info small{font-size:11.5px;color:#cbb592}
+.fh-barra{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden;margin-top:3px}
+.fh-barra i{display:block;height:100%;background:linear-gradient(90deg,#c0582a,#ffb14a)}
+.fh-grupo .btn,.fh-peca .btn{flex:none;min-height:38px;white-space:nowrap}
+.fh-lado{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.fh-lado small{font-size:11px;color:#d9a26a}
+.fh-max{font-family:Cinzel,serif;color:#ffcf6a;font-weight:700}
+.fh-bloco{display:flex;flex-direction:column;gap:5px;padding-bottom:6px;border-bottom:1px solid #ffffff10}
+.fh-linha,.fh-decisao{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 4px 60px;font-size:13px;color:#f0dcbc}
+.fh-decisao{background:#3a1d0e88;border-radius:8px;padding:7px 10px;flex-wrap:wrap}
+.fh-decisao b{color:#ffcf6a}
+.fh-trava{margin:0 0 0 60px;font-size:12px;color:#e08f6a}
+.fh-vazio{color:#cbb592;font-style:italic;padding:12px 4px}
+.fh-hist{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#ead6b4}
+.fh-hist div{padding:6px 9px;border-radius:8px;background:#ffffff08}
+.fh-hist small{color:#b09a78;margin-right:6px}
+.fh-regras{margin-top:12px;font-size:12.5px;color:#d9c5a2}
+.fh-regras summary{cursor:pointer;font-weight:700;color:#e6b84f}
+.fh-modal .fh-lista{display:flex;flex-direction:column;gap:4px;max-height:38vh;overflow:auto;margin:8px 0}
+.fh-modal .fh-lista label{padding:6px 8px;border-radius:8px;background:#ffffff08;font-size:13px;min-height:34px;display:flex;align-items:center;gap:6px}
+.fh-modal .fh-lista label.on{background:#5a2a1288;outline:1px solid #e0904a}
+.fh-previa{display:flex;flex-direction:column;gap:6px;font-size:12.5px;margin:8px 0}
+.fh-previa div{padding:7px 9px;border-radius:8px;background:#ffffff0a}
+.fh-previa b{display:block;color:#ffcf6a}
+.fh-acoes{display:flex;justify-content:flex-end;gap:8px}
+.fh-atalho{margin:4px 0 8px}
+@media (max-width:560px){
+  .fh-grupo,.fh-peca{flex-wrap:wrap}
+  .fh-grupo .btn{width:100%}
+  .fh-linha,.fh-decisao{padding-left:10px}.fh-trava{margin-left:10px}
+}

@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="css/99t-paisagem.css">
 <link rel="stylesheet" href="css/99u-protagonista.css">
 <link rel="stylesheet" href="css/99v-revisao-ui.css">
+<link rel="stylesheet" href="css/99w-forja.css">
 </head>
 <body>
 <div id="app">
@@ -120,6 +121,10 @@
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M3 10h18v10H3z'/><path d='M3 10q0-5 9-5t9 5'/><path d='M10 13h4v3h-4z'/></svg></div>
       <div><b>Inventário</b><small id="invInfo"></small></div><span class="dot" id="dotInv"></span>
     </button>
+    <button class="pill-btn orn forja-btn" onclick="openScreen('forja')">
+      <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M3 9h13q4 0 5 3H15l-2 3H8l-1-3H5q-2-1-2-3z'/><path d='M8 15l-2 5h11l-2-5'/><path d='M17 3l-3 4M20 5l-4 3'/></svg></div>
+      <div><b>Forja de Hefesto</b><small>Fusão · refino · reforja</small></div>
+    </button>
     <button class="pill-btn orn ativ-btn" onclick="abrirAtividade()">
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M7 20q-5-5-3-12M17 20q5-5 3-12'/><path d='M5 13l-2-1M5 9l-2-2M19 13l2-1M19 9l2-2'/><path d='M12 4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 12.2 8.8 13.9l.6-3.6-2.6-2.5 3.6-.5z'/></svg></div>
       <div><b>Atividades</b><small>11 modos · farm de recursos</small></div><span class="dot" id="dotAtiv"></span>
@@ -149,6 +154,7 @@
   <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
   <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
   <section class="screen" id="s-mercado"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
+  <section class="screen" id="s-forja"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Forja de Hefesto</h2></div><div class="meander"></div><div class="sb" id="b-forja"></div></section>
   <section class="screen" id="s-inventario"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
   <section class="screen" id="s-eventos"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
   <section class="screen" id="s-correio"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
@@ -247,6 +253,7 @@
 <script src="js/ui/historia.js"></script>
 <script src="js/ui/protagonista.js"></script>
 <script src="js/ui/inventario.js"></script>
+<script src="js/ui/forja-hefesto.js"></script>
 <script src="js/ui/gacha.js"></script>
 <script src="js/ui/oraculo-fx.js"></script>
 <script src="js/ui/oraculo-vivo.js"></script>

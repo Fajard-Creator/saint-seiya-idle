@@ -8,6 +8,16 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.71 · Forja de Hefesto na Ágora
+- **A Forja agora é um lugar da Ágora,** com botão próprio ao lado do Inventário. Tem quatro abas: **Fusão**, **Refino**, **Reforja** e **Histórico**.
+- **Fusão:** mostra cada grupo de peças (tipo e raridade), quantas faltam, a chance, o custo e o capítulo. Ao escolher, as peças de menor refino já vêm marcadas. Peças equipadas, protegidas ou com reforja pendente nunca entram. Antes de fundir, a tela mostra o que acontece no sucesso e na falha.
+- **Refino:** +1 por clique até +15, com aviso de quando o próximo bônus aparece. **Reforja:** sorteia uma linha de bônus; você aceita ou mantém a antiga. Cada peça tem o botão Proteger.
+- Filtros por tipo e raridade e ordenação por poder, refino ou raridade. O Inventário ganhou um atalho para a Forja.
+- As regras e os valores são os da v0.61 (ainda provisórios, em calibragem).
+
+## v0.70 · Arenas sem o sol dourado
+- **Tirei o sol dourado com asas de cima dos portões das arenas da Ascensão.** Ele tampava os inimigos bem na hora da luta. Os portões, os louros e as tochas continuam.
+
 ## v0.69 · Kallias e Nikias em 3D
 - **Kallias agora luta em 3D:** armadura laqueada vermelha, calças de chamas e a espada curva incandescente baixa na mão direita, com golpes amplos de espada.
 - **Nikias também:** armadura de escamas de aço com pele, maça de flanges e o escudo-torre com cavalos dourados. O escudo fica firme enquanto a maça desce por cima do ombro.

@@ -3306,6 +3306,37 @@
     ok(await carregarHeroi3D('nikias'),'arquivo 3D não carregou');ok(JSON.stringify(HEROI3D_DADOS.nikias.rig).includes('escudo'),'osso do escudo');
     [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.maca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
   });
+  test('v0.70 · Ascensão sem o sol dourado sobre os arcos das arenas',async()=>{
+    const src=await (await fetch('js/ascensao/aurora.js',{cache:'no-store'})).text();
+    ok(!/lote\('Helios'/.test(src),'o sol dourado ainda é instalado no vale');
+    const J={vivo:true,bosque:[],seg:[{t:'arena',y:0,z0:0,z1:10}],cena:{add(){}},mundoSolar:[]};
+    const T=window.THREE||null;if(!T)return;
+    const nomes=[];const glb={getObjectByName:n=>{nomes.push(n);return {geometry:new T.BoxGeometry()};}};
+    auroraInstalar(J,T,glb);ok(!nomes.includes('Helios'),'Helios pedido ao modelo');
+  });
+  test('v0.71 · Forja de Hefesto: tela na Ágora com fusão, refino, reforja e histórico',()=>{
+    fresh(); S.gold=1000000; S.chapter=7;
+    ok(document.querySelector('.forja-btn'),'sem botão da Forja na Ágora'); ok($('s-forja'),'sem tela da Forja');
+    const heroi=Object.keys(S.owned)[0];
+    const grupo=Array.from({length:6},()=>newItem('elmo','comum')); S.storage.push(...grupo);
+    if(heroi){ S.owned[heroi].eq.elmo=grupo[0].id; }   // equipada: nunca entra
+    grupo[1].protegido=true;                             // protegida: nunca entra
+    openScreen('forja'); ok($('s-forja').classList.contains('on')||$('b-forja').innerHTML.length>50,'tela não abriu');
+    for(const k of ['fusao','refino','reforja','historico']){ fhAba=k; render_forja(); ok($('b-forja').querySelector('.fh-topo'),'aba '+k+' sem topo'); }
+    fhAba='fusao'; fhSlot='elmo'; fhRar='comum'; render_forja();
+    fhEscolher('elmo','comum'); const ids=[...fhSel.ids];
+    ok(heroi?!ids.includes(grupo[0].id):true,'escolheu peça equipada'); ok(!ids.includes(grupo[1].id),'escolheu peça protegida');
+    eq(ids.length, heroi?4:5); ok(ids.every(id=>hfLivre(itemById(id))));
+    // completa até 5 livres e funde; o segundo clique não faz nada
+    const extra=newItem('elmo','comum'); S.storage.push(extra); fhEscolher('elmo','comum'); eq(fhSel.ids.size,5);
+    const saldo=S.gold; withRandom(.001,()=>{ fhFundir(null); fhFundir(null); });
+    eq(S.gold, saldo-HEFESTO.custos[0]); ok(S.storage.some(x=>x.slot==='elmo'&&x.r==='incomum'),'fusão não criou a peça');
+    if(heroi) ok(itemById(grupo[0].id),'consumiu a peça equipada'); ok(itemById(grupo[1].id),'consumiu a protegida');
+    fhAba='historico'; render_forja(); ok($('b-forja').textContent.includes('fusão'),'histórico sem a fusão');
+    // refino pela tela
+    const it=newItem('arma','raro'); S.storage.push(it); const lv=it.lvl; fhRefinar(it.id); eq(it.lvl, lv+1);
+    fhSlot=''; fhRar=''; fhAba='fusao'; closeModal(); closeScreens();
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

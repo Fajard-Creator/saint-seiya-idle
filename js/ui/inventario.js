@@ -181,6 +181,7 @@ function invArsenal(){
   return `<div class="ars-filtros">${menu('Comparar com',ids.map(id=>[id,C(id).n]),arsenalHeroi,'arsenalHeroi')}
     ${menu('Tipo',[['','Todos'],...SLOTS.map(s=>[s.id,s.n])],arsenalSlot,'arsenalSlot')}</div>
     <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} peças livres</small></label>
+    <button class="btn fh-atalho" onclick="openScreen('forja')">Abrir a Forja de Hefesto ›</button>
     <details class="hf-taxas"><summary>Forja de Hefesto · chances e custos</summary>
     <p>Capítulo ${S.chapter} · distribuição dos drops comuns de equipamento</p>
     ${EQ_RAR.map((r,i)=>`<div>${RAR[r].n} · ${hfPesos()[i]}% ${i<5?` · Fusão ×${HEFESTO.quantidades[i]} · ${HEFESTO.chances[i]}% · ${HEFESTO.custos[i]} dracmas · cap. ${HEFESTO.capitulos[i]}`:''}</div>`).join('')}

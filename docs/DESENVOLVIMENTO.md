@@ -2265,3 +2265,22 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Giro semente 11 (costas 48, perfil 28). Hunyuan3D 80 s, 23 982 triângulos. O escudo-torre curvo fica ao lado esquerdo (x .2–.75, profundidade .56); peça rígida `escudo` no antebraço (raio .26, z −.15). A maça aponta à frente e para baixo, da mão (z .12) à cabeça (z .75).
 - `POSE_ARMA.maca`: maça por cima do ombro e golpe curto; o braço do escudo não se mexe (3º golpe = empurrão de escudo da lança).
 - Teste: "v0.69 · Nikias em 3D…".
+
+## 105. Arenas sem o sol dourado (v0.70, pedido do usuário)
+
+- O emblema "Helios" (sol dourado com asas, do `KLEOS_GLTF`) era instanciado sobre o portão de cada arena em `js/ascensao/aurora.js` (`selosVale` + `lote('Helios',…)`). Na câmera de luta ele ficava entre o jogador e os inimigos. Removido: as arenas não recebem mais o selo; o vale só instancia os louros.
+- O sol da tela de abertura (`auroraTitulo`) continua, porque fica fora da Ascensão.
+- Teste: "v0.70 · Ascensão sem o sol dourado…".
+- Captura: `docs/imagens/arena-sem-sol-v070.jpg` (arena do T09 no AUTO, depois da remoção).
+
+## 106. Forja de Hefesto como lugar da Ágora (v0.71, W16 / Anexo III pág. 60)
+
+- Tela nova `s-forja` (`js/ui/forja-hefesto.js`, `css/99w-forja.css`). Botão na coluna da Ágora e atalho no Inventário. Fluxo do PDF: Ágora → Forja → Fusão / Refino / Reforja, mais Histórico (`S.hefestoLog`).
+- Usa as regras existentes de `js/core/hefesto.js` (`hfFundir`, `hfSortear`, `hfAceitar`, `enhance`). A seleção da fusão só oferece peças `hfLivre` e marca primeiro as de menor refino. A confirmação mostra o resultado no sucesso e na falha. Um clique duplo não funde duas vezes (`fhOcupado`).
+- Capturas: PC 1280×720 e celular 393×852, sem erros no console.
+- Ainda falta: as atividades diárias, semanais e de chefes com recursos de Hefesto (pág. 60) e a calibragem da meta de 30 dias.
+- Teste: "v0.71 · Forja de Hefesto…".
+
+## 107. Auditoria AUTO dos templos T02–T12 (requisito 08)
+
+- Seis heróis no AUTO, sem ajuda de vida. Todos os 11 templos vencidos e nenhum erro de console. O chefe é alcançado entre 98 s (T02) e 195 s (T12); fim entre 110 s e 246 s.

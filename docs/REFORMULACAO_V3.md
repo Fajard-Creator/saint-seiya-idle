@@ -52,7 +52,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 | W13 | 6 | Escala da Phaedra | testado | Claude v0.62 | altura 1,40 × 1,78–1,98; teste v0.62 | Aprovação. |
 | W14 | 6 | Armas empunhadas e animações coerentes | testado | Claude v0.66: auditoria dos heróis 3D; golpes próprios de montante, espelho, glaive, orbe, lança e maça com escudo | `docs/imagens/auditoria-armas-v066.jpg`; testes v0.65/v0.66 | Repetir a cada herói 3D novo. |
 | W15 | 6 | Protagonista: editor bom, prévia, aparência coerente com o elenco | integrado | Claude v0.62 (arte pintada) | teste v0.62; capturas | Poses de ataque pintadas quando a cota do Astra voltar (20/12). |
-| W16 | Anexo III | Forja de Hefesto | integrado | Work v0.61 (`hefesto.js`) | 15 testes + simulação de 60 mil contas | Calibrar a meta de 30 dias. |
+| W16 | Anexo III | Forja de Hefesto | integrado | Work v0.61 (`hefesto.js`); tela na Ágora v0.71 (`forja-hefesto.js`) | 15 testes + simulação de 60 mil contas + teste v0.71 | Atividades de Hefesto (diária/semanal/chefe); calibrar a meta de 30 dias. |
 | W17 | 9 | Validação: FPS em PC e celular reais, log de evidências e custos | em execução | Work (SwiftShader), Claude (Iris Xe) | — | Medir em aparelho físico. |
 ## Requisitos 01–19
 
@@ -139,17 +139,17 @@ Guardiões, regiões e nomes vêm do código (`a3Guardiao`, `A3_AURORA`), sem na
 | Templo | Região | Guardião (lugar) | Rota antes → depois (m) | Encontros | Status | Próxima ação |
 |---|---|---|---|---|---|---|
 | T01 | Vale da Alvorada | Quimera do Templo (Santuário da Quimera) | 907 → 654 | 30 → 32 | testado (AUTO) | Partida manual com seis heróis |
-| T02 | Passo das Harpias | Ciclope das Ruínas (Pedreira dos Gigantes) | 933 → 670 | 32 → 32 | integrado | Capturas e AUTO |
-| T03 | Terraços de Âmbar | Medusa (Jardim de Pedra) | 949 → 688 | 32 → 32 | integrado | Capturas e AUTO |
-| T04 | Penhascos de Cobre | Hidra de Lerna (Abismo das Sete Bocas) | 945 → 678 | 31 → 32 | integrado | Capturas e AUTO |
-| T05 | Forjas do Oriente | Talos, o Gigante de Bronze — Colossal (Bastião de Creta) | 933 → 676 | 32 → 32 | integrado | Capturas e AUTO (chefe colossal) |
-| T06 | Jardim dos Reflexos | Hidra de Lerna (Abismo das Sete Bocas) | 911 → 654 | 31 → 31 | integrado | Capturas e AUTO |
-| T07 | Aquedutos de Ouro | Talos, o Gigante de Bronze (Bastião de Creta) | 936 → 682 | 32 → 32 | integrado | Capturas e AUTO |
-| T08 | Muralhas de Bronze | Quimera do Templo (Santuário da Quimera) | 928 → 661 | 32 → 32 | integrado | Capturas e AUTO |
-| T09 | Altares da Luz | Medusa (Jardim de Pedra) | 911 → 660 | 32 → 32 | integrado | Capturas e AUTO |
-| T10 | Passagem do Eclipse | Ciclope das Ruínas — Colossal (Pedreira dos Gigantes) | 921 → 661 | 32 → 32 | integrado | Capturas e AUTO (chefe colossal) |
-| T11 | Cidadela Incandescente | Hidra de Lerna (Abismo das Sete Bocas) | 909 → 652 | 32 → 32 | integrado | Capturas e AUTO |
-| T12 | Estrada do Sol (domínio solar) | Hipérion (Coroa do Sol) | 931 → 669 | 31 → 31 | integrado | Capturas e AUTO; escala do titã intocada |
+| T02 | Passo das Harpias | Ciclope das Ruínas (Pedreira dos Gigantes) | 933 → 670 | 32 → 32 | testado (AUTO) | Partida manual |
+| T03 | Terraços de Âmbar | Medusa (Jardim de Pedra) | 949 → 688 | 32 → 32 | testado (AUTO) | Partida manual |
+| T04 | Penhascos de Cobre | Hidra de Lerna (Abismo das Sete Bocas) | 945 → 678 | 31 → 32 | testado (AUTO) | Partida manual |
+| T05 | Forjas do Oriente | Talos, o Gigante de Bronze — Colossal (Bastião de Creta) | 933 → 676 | 32 → 32 | testado (AUTO) | Partida manual (chefe colossal) |
+| T06 | Jardim dos Reflexos | Hidra de Lerna (Abismo das Sete Bocas) | 911 → 654 | 31 → 31 | testado (AUTO) | Partida manual |
+| T07 | Aquedutos de Ouro | Talos, o Gigante de Bronze (Bastião de Creta) | 936 → 682 | 32 → 32 | testado (AUTO) | Partida manual |
+| T08 | Muralhas de Bronze | Quimera do Templo (Santuário da Quimera) | 928 → 661 | 32 → 32 | testado (AUTO) | Partida manual |
+| T09 | Altares da Luz | Medusa (Jardim de Pedra) | 911 → 660 | 32 → 32 | testado (AUTO) | Partida manual |
+| T10 | Passagem do Eclipse | Ciclope das Ruínas — Colossal (Pedreira dos Gigantes) | 921 → 661 | 32 → 32 | testado (AUTO) | Partida manual (chefe colossal) |
+| T11 | Cidadela Incandescente | Hidra de Lerna (Abismo das Sete Bocas) | 909 → 652 | 32 → 32 | testado (AUTO) | Partida manual |
+| T12 | Estrada do Sol (domínio solar) | Hipérion (Coroa do Sol) | 931 → 669 | 31 → 31 | testado (AUTO) | Partida manual; escala do titã intocada |
 
 **Por que o encurtamento já vale nos 12.**
 - As rotas saem de um gerador comum (`a3Jornada`). Encurtar só o T01 criaria templos com ritmos diferentes sem motivo.
