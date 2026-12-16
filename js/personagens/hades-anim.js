@@ -107,7 +107,7 @@ function molasHades(R, s, P, dt){
 
 /* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt,
                         guarda (0–1: parado com inimigos perto), dano (0–1: acabou de levar um golpe)} */
-const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5, espelho:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
+const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5, espelho:.5, orbe:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
 const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };

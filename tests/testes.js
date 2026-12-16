@@ -3276,6 +3276,17 @@
     const r={};POSE_ARMA.glaive.golpe((o,x=0,y=0,z=0)=>{r[o]=Math.max(r[o]||0,Math.abs(x),Math.abs(y),Math.abs(z));},{k:.45,combo:0});
     ok((r.coluna||0)>.1&&(r.coxaE||0)>.2,'o golpe vem do tronco e do passo');ok((r.bracoD||0)<.6,'braço direito contido (a capa sobre ele não estica)');
   });
+  test('v0.67 · Érebo em 3D: orbe de sombra e conjuração com o braço contido',async()=>{
+    ok(heroi3dPronto('erebos'),'Érebo fora da lista 3D');eq(HEROIS3D.erebos.arma,'orbe');
+    ok(await carregarHeroi3D('erebos'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.erebos.arma.osso,'arma');
+    const a={},b={};POSE_ARMA.espelho.golpe((o,x=0)=>{a[o]=x;},{k:.45,combo:0});POSE_ARMA.orbe.golpe((o,x=0)=>{b[o]=x;},{k:.45,combo:0});
+    ok(Math.abs(b.bracoD)<Math.abs(a.bracoD),'braço direito do Érebo mais contido que o da Nyxara');
+  });
+  test('v0.67 · Theron em 3D: cajado de gelo à frente do corpo',async()=>{
+    ok(heroi3dPronto('theron'),'Theron fora da lista 3D');eq(HEROIS3D.theron.arma,'cajado');
+    ok(await carregarHeroi3D('theron'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.theron.arma.osso,'arma');
+    ok(['frente','costas','esq','dir'].every(v=>HEROI3D_DADOS.theron.imgs[v].width>0),'vistas');
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

@@ -181,3 +181,35 @@ HEROIS['helion'] = dict(
              ('saia', lambda x, y, z: (z > .04) & (abs(x) < .2) & (y < .93) & (y > .5))],
     sem_corte={('perna', 'saia')},
 )
+
+# ---------- Érebo (mago, v0.67): orbe de sombra flutuando sobre a mão esquerda, mão direita diante do peito, túnicas longas até o chão ----------
+_e = corpo(sh=(.25, 1.74), cot=(.33, 1.45), mao={'E': ((.43, 1.52), (.48, 1.56)), 'D': ((.15, 1.42), (.08, 1.48))},
+           quadril=(.11, .95), joelho=(.13, .52), tornozelo=(.14, .1), raiz=.97, peito=1.46, pesc=1.8, cab=1.9, topo=2.22, pe_z=.12)
+_e += [('arma', 'maoE', (.48, 1.56, None), (.5, 1.96, None))]
+_e += cadeia('capa', 'peito', [(.18, 1.66, -.18), (.3, 1.15, -.26), (.36, .65, -.3), (.4, .1, -.32)])
+_e += cadeia('saia', 'raiz', [(0, .95, None), (0, .5, None), (0, .06, None)], lados=('',))
+HEROIS['erebos'] = dict(
+    ossos=_e,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.1), 'saia': (.04, 9)},
+    arma=dict(osso='arma', mao='maoE', raio=.23, raio_cabo=.06, cabo_ate=.12, lamina=[.05, 1, 0], tipo='orbe', passa_mao=True),
+    regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.68) & (y > .04)) | ((abs(x) > .34) & (y < 1.3) & (y > .04))),
+             ('saia', lambda x, y, z: (z > .04) & (abs(x) < .32) & (y < .93) & (y > .03))],
+    sem_corte={('perna', 'saia')},
+)
+
+# ---------- Theron (mago do gelo, v0.67): cajado de gelo em pé na mão direita, à frente do corpo; mão esquerda erguida conjurando; manto de pele ----------
+_t2 = corpo(sh=(.28, 1.72), cot=(.4, 1.45), mao={'E': ((.45, 1.72), (.48, 1.82)), 'D': ((.48, 1.42), (.5, 1.38))},
+            quadril=(.12, .95), joelho=(.15, .5), tornozelo=(.17, .1), raiz=.97, peito=1.45, pesc=1.78, cab=1.9, topo=2.15, pe_z=.14)
+_cot = {'D': (-.4, 1.42), 'E': (.44, 1.5)}
+_t2 = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _t2]
+_t2 += [('arma', 'maoD', (-.5, 2.22, .55), (-.5, .02, .57))]
+_t2 += cadeia('capa', 'peito', [(.2, 1.68, -.2), (.34, 1.15, -.3), (.42, .65, -.36), (.46, .2, -.4)])
+_t2 += cadeia('saia', 'raiz', [(0, .95, None), (0, .55, None)], lados=('',))
+HEROIS['theron'] = dict(
+    ossos=_t2,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.1), 'saia': (.04, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.1, raio_cabo=.07, cabo_ate=.82, lamina=[0, 1, 0], tipo='cajado', passa_mao=True),
+    regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.7) & (y > .3)) | ((abs(x) > .36) & (y < 1.25) & (y > .3) & (z < .4))),
+             ('saia', lambda x, y, z: (z > .04) & (abs(x) < .3) & (y < .93) & (y > .45))],
+    sem_corte={('perna', 'saia')},
+)

@@ -2229,3 +2229,15 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - `POSE_ARMA.glaive`: o golpe vem do tronco e das pernas (estocada com passo; 3º = varrida com a cintura) e os braços só empurram, porque a capa cai sobre o braço direito e esticava como um lençol com o golpe de espada padrão. O agachamento do 2º golpe (`hades-anim.js`) não ergue o braço direito na glaive.
 - Auditoria W14 (`docs/imagens/auditoria-armas-v066.jpg`): os 9 heróis 3D anteriores fotografados parados e no golpe (k = .25 e .45, de lado e de frente), sem erros. Arma presa à mão em todos.
 - Teste: "v0.66 · Hélion em 3D…".
+
+## 99. Érebo em 3D (v0.67, requisito 09)
+
+- Giro de meia volta (quadros 1, 41 e espelhado, 81), Hunyuan3D 80 s, 23 750 triângulos. O orbe saiu como uma esfera sólida sobre a mão esquerda (osso `arma` de (.48, 1.56) a (.50, 1.96), raio .23).
+- `POSE_ARMA.orbe`: a conjuração do espelho com braço direito ×.55 e tronco ×1.4 (mangas largas esticavam no golpe; conferido em capturas antes/depois).
+- Teste: "v0.67 · Érebo em 3D…".
+
+## 100. Theron em 3D (v0.67, requisito 09)
+
+- O giro da semente 7 só ia até o perfil e voltava. O da semente 11 chegou a três quartos de costas (quadro 55), usado como vista de costas no Hunyuan3D (80 s, 23 562 triângulos). O manto branco cobre as costas, então a diferença some na projeção.
+- O cajado fica bem à frente do corpo (z ≈ .55 na vista lateral). O osso `arma` tem esse z fixo; com o automático (centro do material na coluna), ele cairia no meio do caminho e o cajado não seria pego.
+- Usa o golpe `cajado` existente. Teste: "v0.67 · Theron em 3D…".

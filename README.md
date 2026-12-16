@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.67 · Érebo e Theron em 3D
+- **Érebo agora luta em 3D:** túnicas negras e roxas até o chão, cabelo longo e o orbe de sombra flutuando sobre a mão esquerda. A conjuração dele usa mais o tronco e menos o braço, para as mangas largas não esticarem.
+- **Theron também:** manto de pele branca, barba trançada e o cajado de gelo em pé à frente do corpo.
+- Já são 13 heróis em 3D.
+
 ## v0.66 · Nyxara e Hélion em 3D
 - **Nyxara agora luta em 3D na Ascensão:** vestido roxo, manto de penas, coroa de pontas e o espelho de obsidiana erguido na mão esquerda.
 - **Magia própria:** a mão livre lança o feitiço para a frente enquanto o espelho acompanha, e o terceiro golpe abre os dois braços acima da cabeça.

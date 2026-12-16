@@ -18,10 +18,12 @@ const HEROIS3D = {
   zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
   aurelios:{cls:'guerreiro', arma:'montante', escala:.8},
   nyxara:{cls:'mago', arma:'espelho', escala:.79, bracos:.1},   /* v0.66: mesmo caminho local do Aurélios */
-  helion:{cls:'guerreiro', arma:'glaive', escala:.8},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
+  helion:{cls:'guerreiro', arma:'glaive', escala:.8},
+  erebos:{cls:'mago', arma:'orbe', escala:.8},
+  theron:{cls:'mago', arma:'cajado', escala:.8},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
+const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion','erebos','theron'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 /* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
    Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
@@ -251,3 +253,8 @@ const POSE_ARMA = {
       add('coxaE', -.3 * k); add('canelaE', .45 * k); add('canelaD', .3 * k); add('raiz', 0, -.2 * k); add('coluna', .12 * k, .1 * k); add('cabeca', -.05 * k); },
   },
 };
+/* ORBE (Érebo, v0.67): a conjuração do espelho com o braço direito mais contido (manga larga: não esticar) e o
+   tronco entrando mais — a mão direita lança, a esquerda ergue o orbe de sombra */
+POSE_ARMA.orbe = (() => { const E = POSE_ARMA.espelho, f = (add, m) => (o, x = 0, y = 0, z = 0) => {
+  const q = o === 'bracoD' || o === 'antebracoD' ? .55 : o === 'coluna' ? 1.4 : 1; add(o, x * q * m, y * q * m, z * q * m); };
+  return {golpe:(add, s) => E.golpe(f(add, 1), s), guarda:(add, gd) => E.guarda(f(add, 1), gd), vitoria:(add, k) => E.vitoria(f(add, 1), k)}; })();
