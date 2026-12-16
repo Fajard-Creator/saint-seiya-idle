@@ -322,3 +322,5 @@ Geradas pelo GPT-6.2-Astra (Codex/ChatGPT do usuario) via tools\astra.ps1. Provi
 - 2026-12-16 | `herois3d\helion-*` | local (ComfyUI): giro Wan 2.2 TI2V 5B a partir da pintura do Hélion; malha Hunyuan3D-2mv turbo (frente + costas); vistas = quadros 1, 41 (e espelhado) e 81 | custo R$ 0
 - 2026-12-16 | `herois3d\erebos-*` | local (ComfyUI): giro Wan 2.2 TI2V 5B a partir da pintura do Érebo; malha Hunyuan3D-2mv turbo (frente + costas); vistas = quadros 1, 41 (e espelhado) e 81 | custo R$ 0
 - 2026-12-16 | `herois3d\theron-*` | local (ComfyUI): giro Wan 2.2 TI2V 5B (semente 11) a partir da pintura do Theron; malha Hunyuan3D-2mv turbo (frente + três quartos de costas); vistas = quadros 1, 41 (e espelhado) e 55 | custo R$ 0
+- 2026-12-16 | `herois3d\chloris-*` | local (ComfyUI): giro Wan 2.2 TI2V 5B (semente 11) a partir da pintura da Chloris; malha Hunyuan3D-2mv turbo (frente + costas); vistas = quadros 1, 28 (e espelhado) e 58 | custo R$ 0
+- 2026-12-16 | `herois3d\leandros-*` | local (ComfyUI): giro Wan 2.2 TI2V 5B (semente 11) a partir da pintura do Leandros; malha Hunyuan3D-2mv turbo (frente + costas); vistas = quadros 1, 34 (e espelhado) e 52 | custo R$ 0

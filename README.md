@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.68 · Chloris e Leandros em 3D
+- **Chloris agora luta em 3D:** sári rosa e creme bordado a ouro, véu dourado, trança longa e o cajado de lótus em pé à frente do corpo.
+- **Leandros também:** armadura de escamas de bronze, elmo de chifres, capa de pele e o grande escudo de couro em oito. Ele luta em parede de escudo: o escudo fica firme à frente, a estocada sai do braço da lança e do passo, e o terceiro golpe é um empurrão de escudo.
+- Já são 15 heróis em 3D.
+
 ## v0.67 · Érebo e Theron em 3D
 - **Érebo agora luta em 3D:** túnicas negras e roxas até o chão, cabelo longo e o orbe de sombra flutuando sobre a mão esquerda. A conjuração dele usa mais o tronco e menos o braço, para as mangas largas não esticarem.
 - **Theron também:** manto de pele branca, barba trançada e o cajado de gelo em pé à frente do corpo.

@@ -19925,10 +19925,12 @@ const HEROIS3D = {
   nyxara:{cls:'mago', arma:'espelho', escala:.79, bracos:.1},   /* v0.66: mesmo caminho local do Aurélios */
   helion:{cls:'guerreiro', arma:'glaive', escala:.8},
   erebos:{cls:'mago', arma:'orbe', escala:.8},
-  theron:{cls:'mago', arma:'cajado', escala:.8},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
+  theron:{cls:'mago', arma:'cajado', escala:.8},
+  chloris:{cls:'curandeiro', arma:'cajado', escala:.78},
+  leandros:{cls:'tanque', arma:'lanca', escala:.84},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion','erebos','theron'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
+const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion','erebos','theron','chloris','leandros'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 /* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
    Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
@@ -20134,6 +20136,23 @@ const POSE_ARMA = {
     },
     guarda(add, gd){ add('coxaE', -.25 * gd); add('canelaE', .35 * gd); add('canelaD', .25 * gd); add('coluna', .1 * gd, .1 * gd); add('bracoD', -.1 * gd); add('bracoE', -.1 * gd); },
     vitoria(add, k){ add('coluna', -.08 * k); add('cabeca', -.2 * k); add('bracoE', -.2 * k); },
+  },
+  /* LANÇA (Leandros, v0.68): parede de escudo — o braço do escudo fica firme diante do corpo (o escudo de couro é
+     enorme e mexê-lo rasga a malha), a estocada sai do braço direito, do ombro e do passo; o 3º é um empurrão de escudo */
+  lanca:{
+    golpe(add, s){
+      const k = s.k || 0, ida = PA_S(0, .3, k), vai = PA_S(.3, .5, k), on = 1 - PA_S(.66, 1, k), prep = ida * (1 - vai);
+      if (s.combo === 2){
+        add('coluna', (-.1 * prep + .25 * vai) * on, (-.2 * prep + .15 * vai) * on); add('raiz', 0, -.1 * vai * on);
+        add('coxaE', -.6 * vai * on); add('canelaE', .5 * vai * on); add('canelaD', .4 * vai * on);
+      } else {
+        add('bracoD', (.35 * prep - .7 * vai) * on, 0, .1 * vai * on); add('antebracoD', (-.5 * prep + .35 * vai) * on);
+        add('coluna', (-.05 * prep + .15 * vai) * on, (.18 * prep - .2 * vai) * on);
+        add('coxaE', -.4 * vai * on); add('canelaE', .35 * vai * on); add('canelaD', .25 * vai * on);
+      }
+    },
+    guarda(add, gd){ add('coxaE', -.3 * gd); add('canelaE', .4 * gd); add('canelaD', .3 * gd); add('coluna', .12 * gd); add('bracoD', .1 * gd); },
+    vitoria(add, k){ add('bracoD', -1.6 * k, 0, -.2 * k); add('antebracoD', -.4 * k); add('cabeca', -.2 * k); },
   },
   /* ADAGAS (Phaedra): cortes rápidos alternando as mãos; o 3º cruza as duas lâminas */
   adagas:{
@@ -29479,7 +29498,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.67 · Érebo e Theron em 3D</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.68 · Chloris e Leandros em 3D</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

@@ -213,3 +213,35 @@ HEROIS['theron'] = dict(
              ('saia', lambda x, y, z: (z > .04) & (abs(x) < .3) & (y < .93) & (y > .45))],
     sem_corte={('perna', 'saia')},
 )
+
+# ---------- Chloris (curandeira, v0.68): cajado de lótus em pé na mão direita, à frente do corpo; mão esquerda aberta no alto; sári e véu ----------
+_c = corpo(sh=(.24, 1.7), cot=(.4, 1.6), mao={'E': ((.55, 1.8), (.62, 1.83)), 'D': ((.45, 1.6), (.48, 1.56))},
+           quadril=(.11, .95), joelho=(.13, .52), tornozelo=(.14, .1), raiz=.97, peito=1.45, pesc=1.8, cab=1.92, topo=2.22, pe_z=.12)
+_cot = {'D': (-.36, 1.45), 'E': (.4, 1.62)}
+_c = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _c]
+_c += [('arma', 'maoD', (-.48, 2.18, .57), (-.48, .1, .57))]
+_c += cadeia('capa', 'peito', [(.18, 1.7, -.2), (.3, 1.2, -.28), (.38, .7, -.32), (.42, .15, -.34)])
+_c += cadeia('saia', 'raiz', [(0, .95, None), (0, .5, None), (0, .06, None)], lados=('',))
+HEROIS['chloris'] = dict(
+    ossos=_c,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.1), 'saia': (.04, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.12, raio_cabo=.06, cabo_ate=.8, lamina=[0, 1, 0], tipo='cajado', passa_mao=True),
+    regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.7) & (y > .04)) | ((abs(x) > .34) & (y < 1.3) & (y > .04) & (z < .4))),
+             ('saia', lambda x, y, z: (z > .04) & (abs(x) < .32) & (y < .93) & (y > .03))],
+    sem_corte={('perna', 'saia')},
+)
+
+# ---------- Leandros (tanque, v0.68): lança curta na mão direita apontada à frente, grande escudo de couro em oito no braço esquerdo, capa de pele ----------
+_d = corpo(sh=(.3, 1.72), cot=(.42, 1.35), mao={'E': ((.42, 1.12), (.42, 1.02)), 'D': ((.45, 1.05), (.47, .98))},
+           quadril=(.13, .95), joelho=(.18, .5), tornozelo=(.22, .1), raiz=.97, peito=1.45, pesc=1.8, cab=1.92, topo=2.2, pe_z=.14)
+_cot = {'D': (-.45, 1.32), 'E': (.38, 1.35)}
+_d = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _d]
+_d += [('arma', 'maoD', (-.45, 1.05, .3), (-.08, 1.25, .78)), ('escudo', 'antebracoE', (.47, 1.86, .17), (.47, .56, .17))]
+_d += cadeia('capa', 'peito', [(.2, 1.7, -.2), (.38, 1.2, -.32), (.46, .75, -.36), (.5, .35, -.38)])
+HEROIS['leandros'] = dict(
+    ossos=_d,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.12)},
+    arma=dict(osso='arma', mao='maoD', raio=.09, raio_cabo=.07, cabo_ate=.5, lamina=[.6, .33, .8], tipo='lanca', passa_mao=True),
+    armas_extra=[dict(osso='escudo', mao='antebracoE', raio=.27, raio_cabo=.27, cabo_ate=1, lamina=[0, -1, 0], tipo='escudo')],
+    regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.72) & (y > .3)) | ((x < -.4) & (y < 1.4) & (y > .3) & (z < .1)))],
+)

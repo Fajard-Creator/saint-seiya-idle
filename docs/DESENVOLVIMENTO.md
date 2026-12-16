@@ -2241,3 +2241,15 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - O giro da semente 7 só ia até o perfil e voltava. O da semente 11 chegou a três quartos de costas (quadro 55), usado como vista de costas no Hunyuan3D (80 s, 23 562 triângulos). O manto branco cobre as costas, então a diferença some na projeção.
 - O cajado fica bem à frente do corpo (z ≈ .55 na vista lateral). O osso `arma` tem esse z fixo; com o automático (centro do material na coluna), ele cairia no meio do caminho e o cajado não seria pego.
 - Usa o golpe `cajado` existente. Teste: "v0.67 · Theron em 3D…".
+
+## 101. Chloris em 3D (v0.68, requisito 09)
+
+- Giro semente 11 (a semente que chegou às costas no Theron): costas no quadro 58, perfil 28 (e espelhado). Hunyuan3D 79 s, 23 868 triângulos. Cajado com z fixo .57, como o do Theron. Golpe `cajado`.
+- Teste: "v0.68 · Chloris em 3D…".
+
+## 102. Leandros em 3D (v0.68, requisitos 09 e W14)
+
+- Giro semente 11: costas no quadro 52, perfil 34. Hunyuan3D 81 s, 22 220 triângulos. O escudo saiu inteiro e sólido; da lança sobraram o cabo atrás da mão e a ponta, que atravessa diante da barriga em diagonal até z .78.
+- O escudo é de frente (plano x–y), não de lado como o do Perseu (`escudo` em disco). Virou uma segunda peça rígida (`armas_extra`, osso `escudo` no antebraço esquerdo, raio .27, z .17), como as adagas da Phaedra.
+- `POSE_ARMA.lanca`: o braço do escudo não se mexe em nenhum golpe (com o golpe de espada padrão o escudo se afastava e rasgava a malha; capturas antes/depois); estocada pelo braço direito e passo; 3º = empurrão de escudo com o corpo.
+- Teste: "v0.68 · Leandros em 3D…" (o braço do escudo fica parado nos 3 golpes).

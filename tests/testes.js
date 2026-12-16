@@ -3287,6 +3287,16 @@
     ok(await carregarHeroi3D('theron'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.theron.arma.osso,'arma');
     ok(['frente','costas','esq','dir'].every(v=>HEROI3D_DADOS.theron.imgs[v].width>0),'vistas');
   });
+  test('v0.68 · Chloris em 3D: cajado de lótus',async()=>{
+    ok(heroi3dPronto('chloris'),'Chloris fora da lista 3D');eq(HEROIS3D.chloris.arma,'cajado');eq(HEROIS3D.chloris.cls,'curandeiro');
+    ok(await carregarHeroi3D('chloris'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.chloris.arma.osso,'arma');
+  });
+  test('v0.68 · Leandros em 3D: lança e escudo firme (parede de escudo)',async()=>{
+    ok(heroi3dPronto('leandros'),'Leandros fora da lista 3D');eq(HEROIS3D.leandros.arma,'lanca');
+    ok(await carregarHeroi3D('leandros'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.leandros.arma.osso,'arma');
+    ok(HEROI3D_DADOS.leandros.rig.ossos.some(o=>(o.nome||o.n||o[0])==='escudo')||JSON.stringify(HEROI3D_DADOS.leandros.rig).includes('escudo'),'osso do escudo');
+    [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.lanca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];
