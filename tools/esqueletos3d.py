@@ -147,3 +147,37 @@ HEROIS['aurelios'] = dict(
              ('saia', lambda x, y, z: (z > .06) & (abs(x) < .34) & (y < .98) & (y > .05))],
     sem_corte={('perna', 'saia')},   # a frente do manto cobre as pernas: acompanha o passo sem abrir
 )
+
+# ---------- Nyxara (maga, v0.66): espelho de obsidiana erguido na mão esquerda, braço direito aberto, vestido longo + manto de penas ----------
+_n = corpo(sh=(.25, 1.7), cot=(.42, 1.45), mao={'E': ((.5, 1.62), (.53, 1.72)), 'D': ((.6, 1.32), (.68, 1.28))},
+           quadril=(.11, .95), joelho=(.13, .52), tornozelo=(.14, .12), raiz=.97, peito=1.45, pesc=1.76, cab=1.86, topo=2.2, pe_z=.12)
+_cot = {'D': (-.44, 1.5), 'E': (.42, 1.45)}
+_n = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _n]
+_n += [('arma', 'maoE', (.53, 1.7, None), (.6, 2.1, None))]
+_n += cadeia('capa', 'peito', [(.18, 1.65, -.2), (.32, 1.15, -.3), (.4, .65, -.36), (.44, .15, -.4)])
+_n += cadeia('saia', 'raiz', [(0, .95, None), (0, .5, None), (0, .08, None)], lados=('',))
+HEROIS['nyxara'] = dict(
+    ossos=_n,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.1), 'saia': (.04, 9)},
+    arma=dict(osso='arma', mao='maoE', raio=.16, raio_cabo=.05, cabo_ate=.3, lamina=[.17, .98, 0], tipo='espelho', passa_mao=True),
+    regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.68) & (y > .05)) | ((abs(x) > .34) & (y < 1.2) & (y > .05))),
+             ('saia', lambda x, y, z: (z > .04) & (abs(x) < .32) & (y < .93) & (y > .03))],
+    sem_corte={('perna', 'saia')},   # o vestido cobre as pernas até o chão
+)
+
+# ---------- Hélion (guerreiro, v0.66): glaive solar em diagonal pelas duas mãos (direita embaixo, esquerda no meio), capa curta e saiote ----------
+_l = corpo(sh=(.3, 1.72), cot=(.38, 1.32), mao={'E': ((.27, 1.36), (.22, 1.32)), 'D': ((.36, .98), (.34, .9))},
+           quadril=(.12, .95), joelho=(.16, .5), tornozelo=(.2, .1), raiz=.97, peito=1.45, pesc=1.78, cab=1.9, topo=2.2, pe_z=.14)
+_cot = {'D': (-.4, 1.3), 'E': (.38, 1.46)}
+_l = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _l]
+_l += [('arma', 'maoD', (-.42, .92, .3), (.75, 2.05, .1))]
+_l += cadeia('capa', 'peito', [(.18, 1.66, -.18), (.34, 1.2, -.24), (.42, .75, -.26), (.46, .5, -.26)])
+_l += cadeia('saia', 'raiz', [(0, .95, None), (0, .55, None)], lados=('',))
+HEROIS['helion'] = dict(
+    ossos=_l,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.1), 'saia': (.04, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.15, raio_cabo=.07, cabo_ate=.45, lamina=[.72, .69, -.13], tipo='glaive', passa_mao=True),
+    regioes=[('capa', lambda x, y, z: ((z < -.12) & (y < 1.68) & (y > .45)) | ((abs(x) > .36) & (y < 1.25) & (y > .45))),
+             ('saia', lambda x, y, z: (z > .04) & (abs(x) < .2) & (y < .93) & (y > .5))],
+    sem_corte={('perna', 'saia')},
+)

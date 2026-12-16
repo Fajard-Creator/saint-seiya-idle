@@ -2214,3 +2214,18 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - `POSE_ARMA.montante` (`js/personagens/herois3d.js`): recolhe e torce, desce o espadão em diagonal pela mão esquerda; o 3º golpe é horizontal. `HEROIS3D.aurelios` sem `bracos` (o modelo não nasceu em pose "A").
 - Conferência: `aurelios-rig.png` (pose de teste no mesmo nível do Zeus) e capturas no T01 (parado, golpe, três quartos), sem erros.
 - Teste: "v0.65 · Aurélios em 3D…" (lista 3D, carregamento, vistas, ossos, golpe move a mão do espadão).
+
+## 97. Nyxara em 3D (v0.66, requisito 09)
+
+- Mesmo caminho do §96: giro Wan I2V (381 s; a figura gira mais devagar, então as vistas são os quadros 1, 28, 55 e 74), Hunyuan3D com frente + costas (82 s), 22 306 triângulos.
+- Esqueleto `HEROIS['nyxara']`: espelho rígido na mão esquerda (de (.53, 1.70) a (.60, 2.10), raio .16), braço direito aberto, manto de penas em duas correntes e o vestido como `saia` sem corte nas pernas.
+- `POSE_ARMA.espelho`: a mão direita lança para a frente, o espelho sobe junto; 3º golpe com os dois braços no alto. Torção do corpo no golpe ×.5 (`HA_PESO_ARMA`), como os cajados.
+- Teste: "v0.66 · Nyxara em 3D…".
+
+## 98. Hélion em 3D e auditoria das armas (v0.66, W14)
+
+- Hélion: giro de meia volta (quadros 1 frente, 41 perfil, 81 costas; o outro perfil é o 41 espelhado), Hunyuan3D 94 s, 23 694 triângulos.
+- A glaive passa diante do corpo, presa pelas duas mãos. O osso `arma` tem profundidade fixa (z .30 → .10, à frente do peito) e começa na mão direita; com o z automático (centro do material) ele caía dentro do corpo e prendia pedaços da capa e do saiote.
+- `POSE_ARMA.glaive`: o golpe vem do tronco e das pernas (estocada com passo; 3º = varrida com a cintura) e os braços só empurram, porque a capa cai sobre o braço direito e esticava como um lençol com o golpe de espada padrão. O agachamento do 2º golpe (`hades-anim.js`) não ergue o braço direito na glaive.
+- Auditoria W14 (`docs/imagens/auditoria-armas-v066.jpg`): os 9 heróis 3D anteriores fotografados parados e no golpe (k = .25 e .45, de lado e de frente), sem erros. Arma presa à mão em todos.
+- Teste: "v0.66 · Hélion em 3D…".

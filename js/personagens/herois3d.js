@@ -16,10 +16,12 @@ const HEROIS3D = {
   phaedra:{cls:'assassino', arma:'adagas', escala:.62, bracos:.25},   /* v0.62: o modelo é agachado e vem normalizado à mesma altura dos de pé; .62 ≈ .78 × .8 (como o tam .76 do 2D) */
   thalassa:{cls:'arqueiro', arma:'arco', escala:.79, bracos:.25},
   zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
-  aurelios:{cls:'guerreiro', arma:'montante', escala:.8},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
+  aurelios:{cls:'guerreiro', arma:'montante', escala:.8},
+  nyxara:{cls:'mago', arma:'espelho', escala:.79, bracos:.1},   /* v0.66: mesmo caminho local do Aurélios */
+  helion:{cls:'guerreiro', arma:'glaive', escala:.8},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
+const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 /* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
    Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
@@ -192,6 +194,39 @@ const POSE_ARMA = {
     },
     guarda(add, gd){ add('bracoE', -.2 * gd, 0, .1 * gd); add('antebracoE', -.3 * gd); add('bracoD', -.3 * gd, 0, -.15 * gd); add('antebracoD', -.5 * gd); add('coluna', .08 * gd); },
     vitoria(add, k){ add('bracoE', -.7 * k, 0, .4 * k); add('antebracoE', .3 * k); add('cabeca', -.15 * k); add('coluna', -.05 * k); },
+  },
+  /* ESPELHO (Nyxara, v0.66): a mão direita lança a magia para a frente enquanto a esquerda ergue o espelho de
+     obsidiana; o 3º golpe abre os dois braços acima da cabeça */
+  espelho:{
+    golpe(add, s){
+      const k = s.k || 0, ida = PA_S(0, .3, k), solta = PA_S(.3, .5, k), on = 1 - PA_S(.68, 1, k), prep = ida * (1 - solta);
+      if (s.combo === 2){
+        add('bracoD', (-2.0 * ida - .4 * solta) * on, 0, -.35 * on); add('antebracoD', -.3 * on);
+        add('bracoE', (-1.0 * ida - .3 * solta) * on, 0, .25 * on); add('maoE', .4 * on); add('coluna', (-.15 * prep + .12 * solta) * on); add('cabeca', -.25 * on);
+      } else {
+        add('bracoD', (-.5 * prep - 1.35 * solta) * on, 0, (.35 * prep - .1 * solta) * on); add('antebracoD', (-1.1 * prep + .9 * solta) * on);
+        add('bracoE', -.35 * on, 0, .1 * on); add('maoE', .3 * on); add('coluna', (-.08 * prep + .15 * solta) * on, (.2 * prep - .2 * solta) * on);
+      }
+    },
+    guarda(add, gd){ add('bracoD', -.5 * gd, 0, -.1 * gd); add('antebracoD', -.45 * gd); add('bracoE', -.2 * gd); add('maoE', .2 * gd); add('coluna', .05 * gd); },
+    vitoria(add, k){ add('bracoE', -1.1 * k, 0, .2 * k); add('maoE', .5 * k); add('bracoD', -.3 * k, 0, -.4 * k); add('cabeca', -.2 * k); },
+  },
+  /* GLAIVE (Hélion, v0.66): arma de duas mãos colada ao corpo — o golpe vem do tronco e das pernas (estocada com o
+     passo à frente; o 3º é uma varrida com a cintura), os braços só empurram; assim a capa sobre o braço não estica */
+  glaive:{
+    golpe(add, s){
+      const k = s.k || 0, ida = PA_S(0, .3, k), vai = PA_S(.3, .52, k), on = 1 - PA_S(.68, 1, k), prep = ida * (1 - vai);
+      if (s.combo === 2){
+        add('raiz', 0, (.45 * prep - .7 * vai) * on); add('coluna', .1 * on, (.3 * prep - .45 * vai) * on);
+        add('bracoD', -.3 * vai * on); add('bracoE', -.25 * vai * on); add('coxaD', -.3 * vai * on); add('canelaD', .4 * vai * on);
+      } else {
+        add('coluna', (-.12 * prep + .3 * vai) * on, (.25 * prep - .15 * vai) * on); add('raiz', 0, (.15 * prep - .1 * vai) * on);
+        add('bracoD', (.15 * prep - .45 * vai) * on); add('antebracoD', -.15 * vai * on); add('bracoE', (.1 * prep - .4 * vai) * on);
+        add('coxaE', -.55 * vai * on); add('canelaE', .45 * vai * on); add('canelaD', .35 * vai * on);
+      }
+    },
+    guarda(add, gd){ add('coxaE', -.25 * gd); add('canelaE', .35 * gd); add('canelaD', .25 * gd); add('coluna', .1 * gd, .1 * gd); add('bracoD', -.1 * gd); add('bracoE', -.1 * gd); },
+    vitoria(add, k){ add('coluna', -.08 * k); add('cabeca', -.2 * k); add('bracoE', -.2 * k); },
   },
   /* ADAGAS (Phaedra): cortes rápidos alternando as mãos; o 3º cruza as duas lâminas */
   adagas:{

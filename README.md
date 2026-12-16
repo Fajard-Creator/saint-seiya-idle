@@ -8,6 +8,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.66 · Nyxara e Hélion em 3D
+- **Nyxara agora luta em 3D na Ascensão:** vestido roxo, manto de penas, coroa de pontas e o espelho de obsidiana erguido na mão esquerda.
+- **Magia própria:** a mão livre lança o feitiço para a frente enquanto o espelho acompanha, e o terceiro golpe abre os dois braços acima da cabeça.
+- **Hélion também em 3D:** armadura solar, capa carmesim e a glaive dourada segura pelas duas mãos. O golpe vem do tronco: estocada com o passo à frente, e o terceiro golpe é uma varrida com a cintura.
+- Os dois foram feitos pelo mesmo caminho local e gratuito do Aurélios. Já são 11 heróis em 3D.
+- **Armas conferidas herói por herói:** nos 11 heróis em 3D a arma fica presa à mão, parada e no meio do golpe.
+
 ## v0.65 · Aurélios em 3D
 - **Aurélios agora luta em 3D na Ascensão:** armadura dourada, capa longa e o espadão apoiado no ombro.
 - **Golpe próprio:** o espadão desce do ombro num corte diagonal, e o terceiro golpe é um corte horizontal com o corpo inteiro.

@@ -3264,6 +3264,18 @@
     const n=D.rig.ossos?D.rig.ossos.length:(D.rig.nomes||[]).length;ok(n>=20,'ossos: '+n);
     const usados=new Set();POSE_ARMA.montante.golpe((o)=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoE')&&usados.has('antebracoE'),'o golpe move a mão do espadão');
   });
+  test('v0.66 · Nyxara em 3D: rig, vistas e magia com o espelho',async()=>{
+    ok(heroi3dPronto('nyxara'),'Nyxara fora da lista 3D');eq(HEROIS3D.nyxara.arma,'espelho');
+    ok(await carregarHeroi3D('nyxara'),'arquivo 3D não carregou');
+    const D=HEROI3D_DADOS.nyxara;eq(D.arma.osso,'arma');ok(['frente','costas','esq','dir'].every(v=>D.imgs[v]&&D.imgs[v].width>0),'vistas');
+    const usados=new Set();POSE_ARMA.espelho.golpe(o=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoD')&&usados.has('maoE'),'a mão livre lança e o espelho acompanha');
+  });
+  test('v0.66 · Hélion em 3D: glaive de duas mãos com golpe pelo tronco',async()=>{
+    ok(heroi3dPronto('helion'),'Hélion fora da lista 3D');eq(HEROIS3D.helion.arma,'glaive');
+    ok(await carregarHeroi3D('helion'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.helion.arma.osso,'arma');
+    const r={};POSE_ARMA.glaive.golpe((o,x=0,y=0,z=0)=>{r[o]=Math.max(r[o]||0,Math.abs(x),Math.abs(y),Math.abs(z));},{k:.45,combo:0});
+    ok((r.coluna||0)>.1&&(r.coxaE||0)>.2,'o golpe vem do tronco e do passo');ok((r.bracoD||0)<.6,'braço direito contido (a capa sobre ele não estica)');
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

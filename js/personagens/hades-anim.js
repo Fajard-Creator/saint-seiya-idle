@@ -107,7 +107,7 @@ function molasHades(R, s, P, dt){
 
 /* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt,
                         guarda (0–1: parado com inimigos perto), dano (0–1: acabou de levar um golpe)} */
-const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
+const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5, espelho:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
 const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
@@ -222,7 +222,7 @@ function poseHadesAlvo(R, s){
     add('coxaE',-.48*abaixa);add('canelaE',.77*abaixa);
     add('coxaD',-.32*abaixa);add('canelaD',.55*abaixa);
     add('coluna',.18*abaixa-.18*estica);add('capaD1',.48*estica);
-    if(s.arma!=='cetro')add('bracoD',.42*abaixa-.53*estica);
+    if(s.arma!=='cetro'&&s.arma!=='glaive')add('bracoD',.42*abaixa-.53*estica);
   }
   if (s.arma==='tridente' && s.estado==='livre'){
     add('arma',-.65*v,0,.17*v); add('bracoD',-.13*v);
