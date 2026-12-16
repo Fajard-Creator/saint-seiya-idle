@@ -43,6 +43,9 @@ const TEMA_BANNER = {
   'saz-mares':{fundo:'mares', cor:'#3fb6c8', lema:'Poseidon e Thalassa emergem das profundezas.'},
   'saz-aurora':{fundo:'aurora', cor:'#ffd27a', lema:'A luz da aurora chama os campeões do sol.'},
   'saz-noite':{fundo:'noite', cor:'#8f7bff', lema:'Na noite sem fim, a rainha da obsidiana desperta.'},
+  /* v0.63: panteões de outras terras */
+  'saz-norte':{fundo:'norte', cor:'#8fc4e8', lema:'Sob a aurora do norte, o Pai de Todos chama os seus.'},
+  'saz-nilo':{fundo:'nilo', cor:'#e8b14a', lema:'O sol do Nilo se ergue sobre o templo dourado.'},
 };
 const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#a88bff', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
 const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 'object' && ASSETS_IMG[temaBanner(b).fundo==='olimpo'?'lobby/acropole':'oraculo/' + temaBanner(b).fundo];

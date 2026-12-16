@@ -8,6 +8,19 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.63 · Panteões do Norte e do Nilo
+- **Seis deuses de outras mitologias**, com arte pintada, ficha, biografia, armadura exclusiva, som e movimento próprios:
+  - Nórdicos: **Odin** (Mítico, mago de gelo), **Thor** (Lendário, guerreiro de metal) e **Freyja** (Lendária, arqueira da natureza).
+  - Egípcios: **Rá** (Mítico, mago de fogo), **Anúbis** (Lendário, assassino das sombras) e **Ísis** (Lendária, curandeira da água).
+- **Dois banners novos no Oráculo**, cada um com cenário próprio:
+  - **Saga do Norte**: salão de pedra sob a aurora boreal.
+  - **Areias do Nilo**: templo dourado ao pôr do sol.
+  - Os deuses estreiam nesses banners e só depois entram no chamado permanente. No rodízio de 14 dias, a Saga do Norte abre em 26/01 e Areias do Nilo em 09/02.
+- **Odin e Rá** também podem ser escolhidos na troca de Mítico.
+- **Panteão na ficha:** a biografia mostra de qual panteão o deus vem.
+- Arte, cenários e sons dos especiais gerados no ComfyUI local (Wan 2.2 e Stable Audio 3), sem custo.
+- **Revisão de interface (1ª parte):** Configurações em duas colunas no PC, com controles deslizantes dourados no lugar do azul; o baú do fim da barra de missões diárias não fica mais cortado; a coruja ao fundo do Mercado foi redesenhada no estilo da moeda ateniense, mais séria.
+
 ## v0.62 · Protagonista pintado
 - **Protagonista com arte pintada:** 12 artes (6 classes × 2 tipos de corpo), adultas e no estilo do elenco, substituem o boneco 3D na tela de criação e nas lutas 2D (História, Atividades, Conquista). Geradas no ComfyUI local (Wan 2.2, pesos abertos), sem custo. O modelo 3D continua na aba Aparência e na Ascensão.
 - **Tipo de corpo na aba Identidade**, ao lado de classe e elemento (troca a arte na hora).

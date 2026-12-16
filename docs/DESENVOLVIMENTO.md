@@ -2190,3 +2190,11 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - `js/ui/protagonista.js`: prévia pintada nas abas Identidade/Armadura/Progresso (`pcPintada`), modelo 3D na aba Aparência; escolha de corpo na Identidade. `tools/embutir-assets.ps1` inclui `prot2d`.
 - Textos: 30 nomes de especial (catálogo e Conquista) e rótulos curtos da Ascensão em português; pares PT→EN em `js/data/i18n-en.js`.
 - `js/personagens/herois3d.js`: escala da Phaedra .78 → .62 (altura medida 1,40; Thalassa 1,78; Hércules 1,98).
+
+## 94. Panteões nórdico e egípcio (v0.63, KLEOS_Work_Final p.4, W10)
+
+- Hierarquia da p.4: deuses maiores Míticos (Odin, Rá, com `cat:'lendaria'`), os demais Lendários; todos `natureza:'divindade'` e `mito` (`nordica`/`egipcia`), com rótulo em `PANTEOES` mostrado na biografia (`js/ui/detalhe-equipamentos.js`).
+- Ficha completa por deus: catálogo (classe, elemento, especial em português), `BIOS` e `BIOS_MAIS` em PT/EN, armadura exclusiva (`js/config/atividades.js`), perfil de som (`js/core/som.js`) e assinatura de movimento (`js/personagens/sprite2d.js`).
+- Arte: ComfyUI local, Wan 2.2 TI2V 5B, 1 quadro 704×1056, 2 sementes por deus (Thor refeito com 3 sementes: a primeira saiu atarracado demais). Recorte `-Escala .684`, remoção de bolsões verdes (Odin: bolsão e sombra verde sob os pés). Centro do rosto conferido numa grade sobre cada cabeça (`DEUSES_NOVOS_2D`). Só a pose parada, animada pela malha.
+- Banners `saz-norte` (Saga do Norte) e `saz-nilo` (Areias do Nilo), `superior:true`, com `estreias` (Thor/Freyja, Anúbis/Ísis) fora do chamado permanente enquanto estreiam; Odin e Rá entram em `escolhaMitica`. Cenários `oraculo/norte` e `oraculo/nilo` gerados localmente (1280×720).
+- Teste: "v0.63 · panteões nórdico e egípcio…" (raridades, fichas, arte, som, banners, estreias e Míticos fora do permanente).

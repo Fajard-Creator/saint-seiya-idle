@@ -3223,6 +3223,23 @@
     ok(I18N_EN['Lâmina do Crepúsculo']==='Twilight Blade'&&I18N_EN['Julgamento do Submundo']==='Judgment of the Underworld','English sem o nome original');
     ok(HEROIS3D.phaedra.escala<.7,'Phaedra agachada com altura de quem está em pé');
   });
+  test('v0.63 · panteões nórdico e egípcio: hierarquia, fichas, arte, banners e estreias',()=>{
+    const novos={odin:'mitico',thor:'lendario',freyja:'lendario',ra:'mitico',anubis:'lendario',isis:'lendario'};
+    for(const [id,r] of Object.entries(novos)){
+      const c=C(id);ok(c,'fora do elenco: '+id);eq(c.r,r,'raridade de '+id);ok(PANTEOES[c.mito],'sem panteão: '+id);
+      ok(CLASSES[c.cls]&&ELEM[c.el]&&c.skill&&c.title,'ficha incompleta: '+id);
+      ok(BIOS[id]&&BIOS_MAIS[id]&&ARMADURA_EXCLUSIVA.personagens[id],'textos faltando: '+id);
+      ok(I18N_EN[c.skill]&&I18N_EN[c.title],'sem inglês: '+id);
+      ok(sprite2dDisponivel(id),'sem arte 2D: '+id);ok(SOM.perfis().herois.includes(id),'sem perfil de som: '+id);
+    }
+    const B=ECO.banners.sazonais,norte=B.find(b=>b.id==='saz-norte'),nilo=B.find(b=>b.id==='saz-nilo');
+    ok(norte&&nilo,'banners novos ausentes');eq(norte.destaque[0],'odin');eq(nilo.destaque[0],'ra');
+    ok(TEMA_BANNER['saz-norte']&&TEMA_BANNER['saz-nilo'],'banners sem identidade');
+    /* Lendários novos estreiam no próprio banner: fora do permanente enquanto a estreia não passa */
+    const t=Date.parse(ECO.banners.inicio+'T12:00:00Z');
+    ['thor','freyja','anubis','isis'].forEach(id=>ok(!poolPermanente(null,t).includes(id),id+' no permanente durante a estreia'));
+    ['odin','ra'].forEach(id=>ok(!poolPermanente(null,t).includes(id),'Mítico no permanente: '+id));
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

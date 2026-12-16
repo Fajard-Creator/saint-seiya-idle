@@ -3640,5 +3640,305 @@
    "seg": 1.19,
    "fica": false
   }
+ ],
+ "esp-odin": [
+  {
+   "tentativa": "esp-odin-8.flac",
+   "clap": 0.394,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-odin-3.flac",
+   "clap": 0.372,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-odin-4.flac",
+   "clap": 0.29,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-odin-2.flac",
+   "clap": 0.274,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-odin-1.flac",
+   "clap": 0.266,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-odin-5.flac",
+   "clap": 0.254,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-odin-7.flac",
+   "clap": 0.228,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-odin-6.flac",
+   "clap": 0.219,
+   "seg": 1.8,
+   "fica": false
+  }
+ ],
+ "esp-thor": [
+  {
+   "tentativa": "esp-thor-4.flac",
+   "clap": 0.603,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-thor-3.flac",
+   "clap": 0.55,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-thor-8.flac",
+   "clap": 0.533,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-thor-6.flac",
+   "clap": 0.504,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-thor-1.flac",
+   "clap": 0.492,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-thor-5.flac",
+   "clap": 0.492,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-thor-7.flac",
+   "clap": 0.486,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-thor-2.flac",
+   "clap": 0.482,
+   "seg": 1.8,
+   "fica": false
+  }
+ ],
+ "esp-freyja": [
+  {
+   "tentativa": "esp-freyja-3.flac",
+   "clap": 0.389,
+   "seg": 1.6,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-freyja-7.flac",
+   "clap": 0.36,
+   "seg": 1.6,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-freyja-8.flac",
+   "clap": 0.356,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-freyja-2.flac",
+   "clap": 0.346,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-freyja-4.flac",
+   "clap": 0.306,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-freyja-6.flac",
+   "clap": 0.3,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-freyja-1.flac",
+   "clap": 0.287,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-freyja-5.flac",
+   "clap": 0.272,
+   "seg": 1.6,
+   "fica": false
+  }
+ ],
+ "esp-ra": [
+  {
+   "tentativa": "esp-ra-2.flac",
+   "clap": 0.565,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-ra-3.flac",
+   "clap": 0.555,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-ra-8.flac",
+   "clap": 0.545,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-ra-4.flac",
+   "clap": 0.537,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-ra-1.flac",
+   "clap": 0.519,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-ra-5.flac",
+   "clap": 0.515,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-ra-7.flac",
+   "clap": 0.513,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-ra-6.flac",
+   "clap": 0.512,
+   "seg": 1.8,
+   "fica": false
+  }
+ ],
+ "esp-anubis": [
+  {
+   "tentativa": "esp-anubis-1.flac",
+   "clap": 0.604,
+   "seg": 1.6,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-anubis-3.flac",
+   "clap": 0.562,
+   "seg": 1.6,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-anubis-4.flac",
+   "clap": 0.549,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-anubis-2.flac",
+   "clap": 0.543,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-anubis-6.flac",
+   "clap": 0.53,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-anubis-8.flac",
+   "clap": 0.494,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-anubis-7.flac",
+   "clap": 0.464,
+   "seg": 1.6,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-anubis-5.flac",
+   "clap": 0.456,
+   "seg": 1.6,
+   "fica": false
+  }
+ ],
+ "esp-isis": [
+  {
+   "tentativa": "esp-isis-1.flac",
+   "clap": 0.21,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-isis-4.flac",
+   "clap": 0.194,
+   "seg": 1.8,
+   "fica": true
+  },
+  {
+   "tentativa": "esp-isis-5.flac",
+   "clap": 0.151,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-isis-3.flac",
+   "clap": 0.138,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-isis-6.flac",
+   "clap": 0.126,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-isis-2.flac",
+   "clap": 0.123,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-isis-7.flac",
+   "clap": 0.114,
+   "seg": 1.8,
+   "fica": false
+  },
+  {
+   "tentativa": "esp-isis-8.flac",
+   "clap": 0.097,
+   "seg": 1.8,
+   "fica": false
+  }
  ]
 }

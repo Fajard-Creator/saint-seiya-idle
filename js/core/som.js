@@ -356,6 +356,10 @@ const SOM = (() => {
     perseu:{arma:'lamina', el:'metal', tom:1.04, nota:3, voz:'a', ass:'cristal'},     /* a harpe curva e o reflexo do escudo */
     hercules:{arma:'clava', el:'fogo', tom:.82, nota:-7, voz:'o', ass:'rocha'},      /* clava pesada, voz grave */
     panaceia:{arma:'cajado', el:'luz', tom:1.26, nota:10, voz:'a', ass:'sino'},     /* a taça do remédio soa como sino */
+    /* v0.63: panteões nórdico e egípcio */
+    odin:{arma:'lanca', el:'gelo', tom:.8, nota:-6, voz:'o', ass:'uivo'}, thor:{arma:'clava', el:'metal', tom:.84, nota:-5, voz:'o', ass:'bronze'},
+    freyja:{arma:'arco', el:'natureza', tom:1.18, nota:6, voz:'a', ass:'folhas'}, ra:{arma:'cajado', el:'fogo', tom:.9, nota:-2, voz:'a', ass:'sol'},
+    anubis:{arma:'lamina', el:'sombra', tom:.88, nota:-4, voz:'u', ass:'abismo'}, isis:{arma:'cajado', el:'agua', tom:1.2, nota:8, voz:'a', ass:'mare'},
   };
   const PERFIL_MONSTRO = {
     esqueleto:{arma:'espada', el:'sombra', tom:.9, grito:'ossos'}, harpia:{arma:'garra', el:'natureza', tom:1.3, grito:'grito'},

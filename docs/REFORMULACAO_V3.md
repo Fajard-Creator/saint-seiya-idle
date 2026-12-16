@@ -30,6 +30,30 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Falta o áudio. |
 | H | QA final e documentação | não iniciado | — |
 
+
+## KLEOS_Work_Final (106 páginas, 15/12/2026) — matriz das páginas 1–9
+
+As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v0.61, `7db31ef`, ver `ALVORADA.md`); "Claude" = este registro. Custo externo nesta matriz: R$ 0,00 (nenhuma operação paga foi feita ou pedida).
+
+| ID | Página | Requisito | Status | Quem/commit | Evidência / teste | Próxima ação |
+|---|---|---|---|---|---|---|
+| W01 | 1 | Orçamento; toda operação paga só com aprovação expressa | em execução | todos | nenhum gasto; ferramentas locais (ComfyUI, Blender) | Manter. Silêncio não autoriza. |
+| W02 | 3 | Auditoria: matriz requisito × status | integrado | Claude (esta tabela) | — | Atualizar a cada envio. |
+| W03 | 7 | Combate: recuo reduzido, IA com estados, sem trava em atordoamento, risco real | em execução | Claude v0.60 (recuo); Work `b9df37c` (separação e revide) | testes "Alvorada · patrulha…" | Telemetria de derrota por dificuldade. |
+| W04 | 7 | Hipérion mais monstruoso na mesma escala | em execução | Work v0.61 (`hiperion.js`) | — | Revisão visual do titã. |
+| W05 | 7–8 | Titãs finais: Cronos, Tifão, Kraken, Encéfalo (inseto), Équidna, Hecatonquiro | integrado (protótipos) | Work `7db31ef` | teste "Domínios · seis finais…" | Revisão artística e balanceamento por fase. |
+| W06 | 8 | Ascensão 7 arcos × 12 = 84 fases | integrado | Work v0.61 (`dominios.js`) | teste dos 84 percursos | Guardiões posteriores no sistema novo. |
+| W07 | 4 | Hierarquia divina: semideuses Lendários, migração versionada | testado | Work v0.61 (SAVE_VERSION 6) | testes de migração v6 | Aprovação do proprietário. |
+| W08 | 4 | Banner permanente de Hades | testado | Work v0.61 | testes do Oráculo | — |
+| W09 | 4 | Revisão dos banners de deuses (arte, identidade, taxas, garantia) | em execução | Work v0.61; Claude v0.63 (banners novos) | — | Revisar banner a banner. |
+| W10 | 4 | Deuses e semideuses de outras mitologias, com arte, ficha, habilidades e banner | feito (1º lote) | Claude v0.63: Odin, Thor, Freyja, Rá, Anúbis, Ísis + 2 banners com cenário | teste v0.63 + capturas | Outras mitologias depois da aprovação destas. |
+| W11 | 4 | Loja de pontos: Mítico à escolha | testado | Work v0.61 (1200 pontos, provisório) | testes da loja | Conferir economia no longo prazo. |
+| W12 | 5 | Revisão de interface ponta a ponta (ícones, moedas, inventário, configurações) | em execução | Claude v0.63: Configurações (2 colunas, deslizantes dourados), baú das missões, coruja do Mercado | capturas PC e celular | Passar tela por tela no PC e no celular. |
+| W13 | 6 | Escala da Phaedra | testado | Claude v0.62 | altura 1,40 × 1,78–1,98; teste v0.62 | Aprovação. |
+| W14 | 6 | Armas empunhadas e animações coerentes | não iniciado | — | — | Auditoria herói por herói. |
+| W15 | 6 | Protagonista: editor bom, prévia, aparência coerente com o elenco | integrado | Claude v0.62 (arte pintada) | teste v0.62; capturas | Poses de ataque pintadas quando a cota do Astra voltar (20/12). |
+| W16 | Anexo III | Forja de Hefesto | integrado | Work v0.61 (`hefesto.js`) | 15 testes + simulação de 60 mil contas | Calibrar a meta de 30 dias. |
+| W17 | 9 | Validação: FPS em PC e celular reais, log de evidências e custos | em execução | Work (SwiftShader), Claude (Iris Xe) | — | Medir em aparelho físico. |
 ## Requisitos 01–19
 
 | ID | Requisito | Prioridade | Status | Arquivo/commit | Evidência | Teste | Custo | Bloqueio | Próxima ação |

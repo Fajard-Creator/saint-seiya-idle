@@ -1,0 +1,10 @@
+/* v0.64: revisão de interface (KLEOS_Work_Final p.5, W12), feita a partir de capturas no PC e no celular. */
+/* Configurações: os controles deslizantes saíam no azul padrão do navegador, agora dourados como o resto da tela;
+   no PC largo, as seções ocupam duas colunas em vez de deixar metade da tela vazia. */
+.cfg input[type=range]{accent-color:var(--gold)}
+@media (min-width:1100px){
+  .cfg{display:block;columns:2;column-gap:16px;max-width:1240px}
+  .cfg > .cfg-g{break-inside:avoid;margin-bottom:14px}
+}
+/* Missões diárias: o baú do fim da barra (5 coletas) ficava metade para fora do painel. */
+.mbar{margin-right:22px}

@@ -60,6 +60,13 @@ const ARMADURA_EXCLUSIVA = {
     perseu:{n:'Panóplia do Escudo Espelhado', cor:'#d9a34a', d:'Bronze polido como espelho, manto azul do céu e sandálias com asas; feita para lutar sem olhar o inimigo nos olhos.'},
     hercules:{n:'Pele do Leão de Nemeia', cor:'#e0902e', d:'A juba dourada do leão que nenhuma lâmina feria, presa por um cinto de bronze com a cabeça da fera.'},
     panaceia:{n:'Vestes do Remédio Universal', cor:'#f3e2a8', d:'Linho claro bordado com ervas de cura e fios de ouro; a bolsa de couro guarda raízes de todos os cantos do mundo.'},
+    /* v0.63: panteões nórdico e egípcio */
+    odin:{n:'Manto das Runas do Inverno', cor:'#9fb8d8', d:'Lã escura bordada com runas de prata e uma pele de lobo nos ombros; o frio obedece a quem a veste.'},
+    thor:{n:'Cota do Trovão de Ferro', cor:'#c0c6ce', d:'Ferro rebitado sobre couro e pele de urso; os rebites estalam como faíscas antes de cada golpe.'},
+    freyja:{n:'Manto de Penas de Falcão', cor:'#d9b46a', d:'Penas de falcão costuradas em couro dourado, com âmbar do mar do norte; leve como o voo.'},
+    ra:{n:'Colar do Disco Solar', cor:'#f2a83a', d:'Ouro, turquesa e cornalina em largas fileiras, com o disco do sol cercado pela serpente sagrada.'},
+    anubis:{n:'Vestes do Embalsamador', cor:'#c9a24a', d:'Linho negro, ouro e lápis-lazúli; cheira a mirra e à areia fria das tumbas.'},
+    isis:{n:'Asas da Senhora do Nilo', cor:'#4fb6c8', d:'Penas de turquesa e ouro presas aos braços, sobre um vestido de linho branco abençoado nas cheias do rio.'},
   },
   pecas:[
     {id:'elmo', n:'Coroa', at:{hp:.03}},

@@ -95,6 +95,9 @@ const ECO = {
       {id:'saz-mares', n:'Marés de Poseidônia', destaque:['poseidon','thalassa','ianthe'], superior:true, estreias:['thalassa']},
       {id:'saz-aurora', n:'Aurora Dourada', destaque:['aurelios', 'helion'], estreias:['helion'], superior:true},
       {id:'saz-noite', n:'Noite Sem Fim', destaque:['nyxara', 'erebos'], estreias:['erebos'], superior:true},
+      /* v0.63 (KLEOS_Work_Final p.4): panteões de outras mitologias; os Lendários estreiam no próprio banner */
+      {id:'saz-norte', n:'Saga do Norte', destaque:['odin', 'thor', 'freyja'], estreias:['thor', 'freyja'], superior:true},
+      {id:'saz-nilo', n:'Areias do Nilo', destaque:['ra', 'anubis', 'isis'], estreias:['anubis', 'isis'], superior:true},
     ],
     destaqueChance:.5,            /* provisório: ao sortear uma raridade com destaque, 50% de chance de vir o destaque */
   },
@@ -103,7 +106,7 @@ const ECO = {
     comum:[5, 8], incomum:[15, 22], raro:[40, 60], epico:[100, 150], lendario:[260, 380], primevo:[600, 900],
   },
   lojaPersonagens:{
-    escolhaMitica:{preco:1200,ids:['hades','zeus','poseidon','panaceia','aurelios','nyxara']},
+    escolhaMitica:{preco:1200,ids:['hades','zeus','poseidon','panaceia','aurelios','nyxara','odin','ra']},
     fragAleatorio:12, fragEspecifico:18, bauFragmentos:30,   /* escolha > sorteio equivalente */
     personagem:{incomum:[40, 60], raro:[70, 105], epico:[140, 210], lendario:[320, 480]}, /* [aleatório, à escolha] */
   },

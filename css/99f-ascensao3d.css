@@ -278,3 +278,5 @@
 .a3-menu .a3-gchip em,.a3-menu .a3-glider{left:50%;right:auto;translate:-50%;white-space:nowrap}
 .a3-menu .a3-glider{background:#35261a;color:#fee7ad}
 .a3-carregando{align-content:center}
+/* v0.63: panteão de origem (deuses de outras mitologias) */
+.lore.bio small.bio-mito{color:var(--gold-2,#e6c27a);letter-spacing:.16em;margin-top:2px}

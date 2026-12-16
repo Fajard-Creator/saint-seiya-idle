@@ -96,6 +96,10 @@ Object.entries({helion:600, ianthe:540, kallias:570, leandros:520, lykos:560, my
 /* v0.19: míticos novos — corrida e ataque com o quadril marcado à mão (o automático caía no pé da frente ou na clava) */
 Object.entries({perseu:[510, 480], hercules:[560, 440], panaceia:[560, 0]}).forEach(([k, [av, im]]) => {
   if (!SPRITES_2D[k]) return; SPRITES_2D[k].poses.avanco.ancoraX = av; if (im) SPRITES_2D[k].poses.impacto.ancoraX = im; });
+/* v0.63: deuses de outras mitologias (pintura local, Wan 2.2): só a pose parada, animada pela malha como os heróis da v0.11.
+   rosto = [x, y] em px da textura recortada (conferido numa grade sobre cada cabeça). */
+const DEUSES_NOVOS_2D = {odin:[185, 205], thor:[245, 95], freyja:[175, 100], ra:[90, 160], anubis:[205, 105], isis:[240, 100]};
+Object.entries(DEUSES_NOVOS_2D).forEach(([k, [rx, ry]]) => { SPRITES_2D[k] = {escala:.684, caixa:[-360, -770, 400, 80], rosto:[rx, ry, 165], poses:{idle:{k:'herois2d/' + k}}}; });
 function tamPose(def, pose){ const P = def.poses[pose]; return (P && P.tam) || def.tam || 1; }
 /* inimigos pintados (Escadaria): só "idle" e "impacto"; recorte/âncora automáticos */
 [['espartoi', 265], ['harpia', 240], ['hoplita', 285], ['ciclope', 470], ['minotauro', 480], ['gorgona', 470], ['hidra', 430, true],
@@ -196,6 +200,9 @@ const MOV_HEROI = {
   perseu:{passo:[11.8, .1, 1.25, .11], flutua:[1.8, 2], golpe:{prep:-.16, lunge:1.35}},                  /* leve: as sandálias aladas quase o tiram do chão */
   hercules:{resp:[1.3, 1.5], peso:2.1, golpe:{prep:-.24, lunge:.85, squash:1.6}},                         /* a força bruta: pisa e golpeia com o corpo todo */
   panaceia:{resp:[1.4, 1.2], bal:[.75, .9], flutua:[.9, 3]},                                             /* serena, sem pressa */
+  /* v0.63: panteões nórdico e egípcio */
+  odin:{resp:[1.5, 1.1], bal:[.7, .8]}, thor:{peso:1.9, golpe:{prep:-.2, lunge:.95, squash:1.5}}, freyja:{bal:[1, 1.2], flutua:[1.2, 2]},
+  ra:{flutua:[1, 4], resp:[1.6, 1.2]}, anubis:{agacha:.03, passo:[13, .1, .8, .2], golpe:{lunge:1.6}}, isis:{flutua:[1.1, 5], bal:[.8, 1]},
 };
 /* inimigos: pelo porte (pesados, ágeis, conjuradores e voadores) */
 const MOV_INIMIGO = {ciclope:['tanque', {peso:2}], minotauro:['tanque', {passo:[8.4, .08, 1.6, .12]}], automato:['tanque', {tremor:.15}], hoplita:['tanque'], quimera:['tanque', {peso:1.9}],

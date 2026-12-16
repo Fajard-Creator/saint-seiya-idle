@@ -59,7 +59,23 @@ const ROSTER = [
   {id:'panaceia', n:'Panaceia', cls:'curandeiro', el:'luz', r:'mitico', hair:'#9a4a22', skin:'#f0caa4', natureza:'divindade', cat:'lendaria', art:'panaceia',
    skill:'Elixir de Todas as Curas', title:'A Cura de Todos os Males',
    lore:'Filha do deus da medicina. Carrega o cajado da serpente e a taça do remédio universal; dizem que nenhuma ferida resiste a uma gota dela.'},
+  /* v0.63 (KLEOS_Work_Final p.4): deuses de outras mitologias. Soberano do panteão = Mítico; os demais deuses = Lendário.
+     Arte original pintada no ComfyUI local (Wan 2.2). Raridade, atributos e textos PROVISÓRIOS até a aprovação. */
+  {id:'odin', n:'Odin', cls:'mago', el:'gelo', r:'mitico', hair:'#d8d8dc', skin:'#e0b896', natureza:'divindade', mito:'nordica', cat:'lendaria', art:'odin',
+   skill:'Lança do Pai de Todos', title:'O Pai de Todos'},
+  {id:'thor', n:'Thor', cls:'guerreiro', el:'metal', r:'lendario', hair:'#b4471c', skin:'#e3b48c', natureza:'divindade', mito:'nordica', art:'thor',
+   skill:'Martelo da Tempestade', title:'O Trovão do Norte'},
+  {id:'freyja', n:'Freyja', cls:'arqueiro', el:'natureza', r:'lendario', hair:'#e8c66a', skin:'#f2d2b4', natureza:'divindade', mito:'nordica', art:'freyja',
+   skill:'Voo da Falcoeira', title:'Senhora dos Falcões'},
+  {id:'ra', n:'Rá', cls:'mago', el:'fogo', r:'mitico', hair:'#7a4a1e', skin:'#c88a52', natureza:'divindade', mito:'egipcia', cat:'lendaria', art:'ra',
+   skill:'Barca do Sol Ardente', title:'O Rei do Sol'},
+  {id:'anubis', n:'Anúbis', cls:'assassino', el:'sombra', r:'lendario', hair:'#111111', skin:'#3a302a', natureza:'divindade', mito:'egipcia', art:'anubis',
+   skill:'Pesagem do Coração', title:'Guardião dos Mortos'},
+  {id:'isis', n:'Ísis', cls:'curandeiro', el:'agua', r:'lendario', hair:'#14100c', skin:'#c99464', natureza:'divindade', mito:'egipcia', art:'isis',
+   skill:'Asas da Vida', title:'Senhora da Magia'},
 ];
+/* v0.63: panteão de origem dos deuses de outras mitologias (os gregos não marcam) */
+const PANTEOES = {nordica:'Panteão nórdico', egipcia:'Panteão egípcio'};
 const SLOTS = [
   {id:'arma',n:'Arma'},{id:'elmo',n:'Elmo'},{id:'peitoral',n:'Peitoral'},
   {id:'grevas',n:'Grevas'},{id:'anel',n:'Anel'},{id:'amuleto',n:'Amuleto'}

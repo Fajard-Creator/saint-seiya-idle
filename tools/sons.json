@@ -87,6 +87,12 @@
   "esp-perseu":   ["curved blade slash followed by stone cracking and rocks grinding", 3, 1.6],
   "esp-hercules": ["massive club smash on the ground, huge earth shattering impact, rocks crumbling", 3, 1.8],
   "esp-panaceia": ["magical healing potion spell, glass vial clink, bubbling liquid and bright shimmer", 3, 1.8],
+  "esp-odin":     ["icy spear thrust with a freezing wind howl and ravens cawing, cold crystalline crackle", 3, 1.8],
+  "esp-thor":     ["massive iron hammer slam with a crackling thunder clap and deep rolling thunder", 3, 1.8],
+  "esp-freyja":   ["powerful bow release with a falcon screech and rustling leaves in the wind", 3, 1.6],
+  "esp-ra":       ["blazing solar fire burst, roaring flames and a bright powerful boom", 3, 1.8],
+  "esp-anubis":   ["two fast curved blade slashes followed by a deep dark ghostly whoosh, ominous", 3, 1.6],
+  "esp-isis":     ["gentle magical water spell, flowing water, wings fluttering and a bright shimmer", 3, 1.8],
 
 
   "inv-carga":   ["magical energy charging up, rising whoosh with a deep hum and growing sparkles", 3, 2.2],
