@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.64 · Tambores de guerra na Ascensão
+- **Música em dois estados na Ascensão:** a marcha continua sem recomeçar, mas quando a arena se fecha entram tambores de guerra, caixa e metais no ritmo e no acorde da própria faixa. Quando a arena abre, eles somem aos poucos.
+- **Chefe do templo com trilha própria:** diante do guardião, a música passa para a faixa do chefe. O subchefe continua com a marcha e os tambores.
+- **Ficha do herói mais limpa:** o aviso de evolução visual agora diz só a próxima etapa (ou "Aparência máxima alcançada").
+
 ## v0.63 · Panteões do Norte e do Nilo
 - **Seis deuses de outras mitologias**, com arte pintada, ficha, biografia, armadura exclusiva, som e movimento próprios:
   - Nórdicos: **Odin** (Mítico, mago de gelo), **Thor** (Lendário, guerreiro de metal) e **Freyja** (Lendária, arqueira da natureza).

@@ -13,6 +13,7 @@ function Start-Cdp([string]$url, [string]$size = '1280,720', [int]$port = 9334, 
   $gl = if ($Gpu) { @('--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-frame-rate-limit') } else { @('--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist') }
   $cargs = @('--headless=new', "--remote-debugging-port=$port", "--user-data-dir=$script:CdpProf", '--no-first-run', '--no-default-browser-check') + $gl +
            @("--window-size=$size", '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank')   # v0.11.1: o modo 3D carrega o modelo (arquivo à parte) também a partir do disco
+  if ($env:CDP_EXTRA) { $cargs = @($env:CDP_EXTRA.Split(" ")) + $cargs }   # v0.64: opções extras do navegador para uma conferência (ex.: som sem clique)
   $script:CdpProc = Start-Process (Find-Chrome) -ArgumentList $cargs -PassThru
   $tgt = $null
   for ($i = 0; $i -lt 80 -and -not $tgt; $i++){ Start-Sleep -Milliseconds 250; try { $tgt = (Invoke-RestMethod "http://127.0.0.1:$port/json" -TimeoutSec 2) | Where-Object { $_.type -eq 'page' } | Select-Object -First 1 } catch {} }

@@ -696,11 +696,57 @@ const SOM = (() => {
     if (!nome || grav){ MUS.bus = null; return; }
     MUS.bus = G.ac.createGain(); MUS.bus.gain.setValueAtTime(0, t); MUS.bus.gain.linearRampToValueAtTime(1, t + 2.8); MUS.bus.connect(G.mus);
   }
+  /* v0.64 (PDF V3, requisito 16): dois estados musicais na Ascensão. A marcha segue sem recomeçar; com a arena fechada
+     entra por cima uma CAMADA DE COMBATE (taikos, aro e metais no acorde da vez) presa ao compasso da própria faixa:
+     a gravada tem 0,51 s por tempo e ciclo de 8 acordes, 1 por compasso (tools/aurora/partitura.py); a sintetizada
+     segue o sequenciador. Diante do chefe do templo (não do subchefe) a trilha passa à do chefe. */
+  const MARCHA = {tempo:.51, raiz:[38, 34, 41, 36, 38, 31, 34, 33]};
+  const CAM = {alvo:0, bus:null, i:-1, ate:0};
+  const a3Vivo = () => typeof A3 !== 'undefined' && A3 && A3.vivo;
+  const a3Chefe = () => a3Vivo() && !!(A3.chefeAtual && A3.chefeAtual.chefe);
+  const a3Arena = () => a3Vivo() && !!A3.arenaFechada && !a3Chefe();
+  function gradeAscensao(){   /* {t0: instante do tempo 0 da faixa, tempo: s por tempo, raiz(compasso): nota MIDI} */
+    if (GRAV.nome === 'ascensao'){
+      const D = GRAV.decks[GRAV.ativo];
+      if (!D || D.nome !== 'ascensao' || D.el.paused || !(D.el.currentTime > 0)) return null;
+      return {t0:agora() - D.el.currentTime, tempo:MARCHA.tempo, raiz:c => MARCHA.raiz[c % 8]};
+    }
+    if (MUS.cena === 'ascensao' && MUS.bus){
+      const C = CENAS.ascensao, s16 = 60 / C.bpm / 4;
+      return {t0:MUS.prox - MUS.passo * s16, tempo:s16 * 4, raiz:c => 41 + C.prog[Math.floor(c / C.barras) % C.prog.length][0]};
+    }
+    return null;
+  }
+  function camadaPasso(){
+    const t = agora(), quer = musicaLigada() && !document.hidden && a3Arena() ? 1 : 0;
+    if (quer !== CAM.alvo){
+      CAM.alvo = quer;
+      if (quer && !CAM.bus){ CAM.bus = G.ac.createGain(); CAM.bus.gain.value = 0; CAM.bus.connect(G.mus); }
+      if (CAM.bus){ const g = CAM.bus.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(quer, t + (quer ? 1.2 : 2.6)); }
+      if (!quer) CAM.ate = t + 2.8;
+    }
+    if (!CAM.bus || (!CAM.alvo && t > CAM.ate)) { CAM.i = -1; return; }
+    const g = gradeAscensao(); if (!g) { CAM.i = -1; return; }
+    const oit = g.tempo / 2;   /* grade de colcheias, contada desde o início da faixa */
+    let i = CAM.i, ti = g.t0 + i * oit;
+    if (i < 0 || ti < t - .15 || ti > t + 1) i = Math.ceil((t + .06 - g.t0) / oit);   /* começo, laço da faixa ou volta do segundo plano */
+    const passo = G.ac.createGain(); passo.connect(CAM.bus); fimRamo = t;
+    for (; g.t0 + i * oit < t + .35; i++){
+      const tt = g.t0 + i * oit, c = Math.floor(i / 8), p = i % 8, r = g.raiz(c);
+      if (p === 0) taiko(tt, passo, 50, .3);
+      else if (p === 4) taiko(tt, passo, 60, .22);
+      else if (c % 2 && (p === 6 || p === 7)) taiko(tt, passo, 72, .13);
+      if (p === 2 || p === 6) aro(tt, passo, .08);
+      if (p === 0 && c % 2 === 0) metais(tt, passo, [hz(r - 26), hz(r - 19)], g.tempo * 1.7, .045);
+    }
+    CAM.i = i;
+    if (fimRamo > t) soltarDepois([passo], fimRamo); else passo.disconnect();
+  }
   /* trilha de cada tela (verificada pelo próprio sequenciador: não depende de cada tela avisar) */
   function cenaDaTela(){
     if (document.getElementById('abertura')) return 'abertura';
-    /* Ascensão mantém a mesma faixa durante os encontros. */
-    if (typeof A3 !== 'undefined' && A3 && A3.vivo) return 'ascensao';   /* Juramento dos Três acompanha a corrida e a luta sem recomeçar. */
+    /* Ascensão: a marcha não recomeça nos encontros (a camada de combate entra por cima); só o chefe do templo tem faixa própria. */
+    if (a3Vivo()) return a3Chefe() ? 'chefe' : 'ascensao';
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';
@@ -718,7 +764,7 @@ const SOM = (() => {
   function agendar(){
     if (!G || G.ac.state !== 'running') return;
     if (++MUS.checa % 5 === 0){ ajustarMusica(); if (musicaLigada()) trocarCena(cenaDaTela()); }
-    gravPasso();
+    gravPasso(); camadaPasso();
     if (!musicaLigada() || document.hidden || !MUS.cena || !MUS.bus) return;
     const t = agora();
     if (MUS.prox < t - .2) MUS.prox = t + .05;               /* voltou de segundo plano: não despeja notas atrasadas */
@@ -828,6 +874,8 @@ const SOM = (() => {
       get cena(){ return MUS.cena; },
       cenas: () => Object.keys(CENAS).filter(k => k !== 'misterio'),
       cenaDaTela,
+      /* v0.64: camada de combate da Ascensão (para os testes) */
+      combate:{get arena(){ return a3Arena(); }, get alvo(){ return CAM.alvo; }, get ativa(){ return !!CAM.bus && CAM.i >= 0; }, grade:() => gradeAscensao(), marcha:MARCHA},
       /* v0.21.1: trilhas gravadas (para as Configurações e os testes) */
       gravada:{lista:TRILHAS_GRAV, de:TRILHA_DE, para:trilhaPara, arquivo:arqTrilha, get tocando(){ return GRAV.nome; }, get falhou(){ return {...GRAV.falhou}; },
         pertoDoFim(s){ const A = GRAV.decks[GRAV.ativo]; if (A && A.el.duration) A.el.currentTime = Math.max(0, A.el.duration - s); },   /* conferência do laço */

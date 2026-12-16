@@ -73,7 +73,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 | 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera) | — | testes v0.42 | R$ 0 | — | — |
 | 14 | PC, notebook e celular | P0 | testado (HUD do PC) / em execução (resto) | v0.42 (vistas de celular nos 12 templos); `modo3d.js` `a3dEntradaPC` + `99r-olimpo.css` (v0.44) | Capturas 1280×720 (PC) e 852×393 (toque) | "Ascensão v0.44 (PDF V3): HUD do PC…" | R$ 0 | — | Teste num notebook real com touchpad. HUD do PC nos outros modos (Escadaria 2D). |
 | 15 | Abertura, Noite do Oráculo e interfaces | P1 | integrado | `js/ui/abertura.js`, `js/ui/gacha.js` (v0.42) | Vídeos `assets/abertura/*.webm`, `noite-vivo.webm` | "Abertura v0.42…" | R$ 0 | — | HUD e menus (marco G). |
-| 16 | Trilha sonora e efeitos sonoros | P2 | não iniciado | — | — | — | R$ 0 | — | Dois estados musicais (exploração/combate). |
+| 16 | Trilha sonora e efeitos sonoros | P2 | testado | `js/core/som.js` (v0.64: `camadaPasso`, chefe com faixa própria) | Conferência no jogo: arena fechada → camada ativa na grade da marcha (0,51 s) | "v0.64 · Ascensão com dois estados musicais…" | R$ 0 | — | Ouvir no aparelho do proprietário. |
 | 17 | Desempenho, carregamento e qualidade | P1 | testado | `js/ascensao/ritmo.js` (v0.42) | Iris Xe, celular emulado: 60/60/84–104/62–81 FPS | "gráficos Baixa/Média/Alta/Ultra" | R$ 0 | — | Medir o carregamento. |
 | 18 | Validação, etapas e entrega | P0 | em execução | este arquivo | — | — | R$ 0 | — | Atualizar a cada envio. |
 | 19 | Checklist de aceite | P0 | em execução | seção abaixo | — | — | R$ 0 | — | — |

@@ -2198,3 +2198,11 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Arte: ComfyUI local, Wan 2.2 TI2V 5B, 1 quadro 704×1056, 2 sementes por deus (Thor refeito com 3 sementes: a primeira saiu atarracado demais). Recorte `-Escala .684`, remoção de bolsões verdes (Odin: bolsão e sombra verde sob os pés). Centro do rosto conferido numa grade sobre cada cabeça (`DEUSES_NOVOS_2D`). Só a pose parada, animada pela malha.
 - Banners `saz-norte` (Saga do Norte) e `saz-nilo` (Areias do Nilo), `superior:true`, com `estreias` (Thor/Freyja, Anúbis/Ísis) fora do chamado permanente enquanto estreiam; Odin e Rá entram em `escolhaMitica`. Cenários `oraculo/norte` e `oraculo/nilo` gerados localmente (1280×720).
 - Teste: "v0.63 · panteões nórdico e egípcio…" (raridades, fichas, arte, som, banners, estreias e Míticos fora do permanente).
+
+## 95. Dois estados musicais na Ascensão (v0.64, PDF V3 requisito 16)
+
+- `js/core/som.js`: `camadaPasso()` roda a cada passo do sequenciador. Com a arena fechada (e sem o chefe do templo), um barramento próprio sobe em 1,2 s e toca, em colcheias, taiko grave no tempo 1, médio no 3, dobra no fim dos compassos ímpares, caixa nos contratempos 2 e 4 e metais (fundamental + quinta) a cada 2 compassos. Ao abrir a arena, desce em 2,6 s.
+- Grade: com a trilha gravada, `t0 = agora − currentTime` do deck ativo, 0,51 s por tempo e raízes dos 8 acordes da marcha (`tools/aurora/partitura.py`, 32 compassos = 65,3 s). O laço e a volta do segundo plano recalculam o índice. Com a trilha sintetizada, a grade vem do sequenciador da cena `ascensao`.
+- `cenaDaTela()`: na Ascensão, `chefe` quando `A3.chefeAtual.chefe` (guardião do templo); senão `ascensao` (a marcha não recomeça a cada encontro).
+- Conferência no jogo real (Chrome sem clique, `CDP_EXTRA=--autoplay-policy=no-user-gesture-required`, nova opção de `tools/cdp.ps1`): marcha tocando, arena fechada → camada ativa, grade `{tempo:.51}`, sem erros.
+- Teste: "v0.64 · Ascensão com dois estados musicais…" (travessia, arena, subchefe, chefe, fim).

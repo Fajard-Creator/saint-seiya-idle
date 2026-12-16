@@ -3240,6 +3240,22 @@
     ['thor','freyja','anubis','isis'].forEach(id=>ok(!poolPermanente(null,t).includes(id),id+' no permanente durante a estreia'));
     ['odin','ra'].forEach(id=>ok(!poolPermanente(null,t).includes(id),'Mítico no permanente: '+id));
   });
+  test('v0.64 · Ascensão com dois estados musicais: camada de combate na arena e faixa do chefe',()=>{
+    const M=SOM.musica, K=M.combate, antes=A3;
+    ok(K&&typeof K.grade==='function','camada de combate ausente');
+    eq(K.marcha.raiz.length,8,'ciclo de acordes da marcha');ok(Math.abs(K.marcha.tempo-.51)<1e-9,'tempo da marcha (tools/aurora/partitura.py)');
+    try{
+      A3={vivo:true,arenaFechada:null,chefeAtual:null};
+      eq(M.cenaDaTela(),'ascensao','travessia');ok(!K.arena,'camada fora da arena');
+      A3.arenaFechada={onda:{}};
+      eq(M.cenaDaTela(),'ascensao','a marcha não recomeça na arena');ok(K.arena,'camada entra com a arena fechada');
+      A3.chefeAtual={sub:true};
+      eq(M.cenaDaTela(),'ascensao','subchefe usa a marcha');ok(K.arena,'subchefe com camada de combate');
+      A3.chefeAtual={chefe:true};
+      eq(M.cenaDaTela(),'chefe','chefe do templo com faixa própria');ok(!K.arena,'sem camada sobre a faixa do chefe');
+      A3.vivo=false;ok(!K.arena,'Ascensão encerrada');
+    }finally{A3=antes;}
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

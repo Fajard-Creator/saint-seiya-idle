@@ -388,6 +388,7 @@ const I18N_EN = {
 "Coleção ({n}/{n})":"Collection ({n}/{n})","invocação(ões)":"summon(s)","Contadores da família \"":"Counters of the \"","— preservados entre banners sazonais":"— kept between seasonal banners",
 "O Juramento do Hoplita":"The Hoplite's Oath","Os Ventos da Acrópole":"The Winds of the Acropolis",
 "{n}/{n} · toque para escolher · troque durante a luta ({n}–{n})":"{n}/{n} · tap to choose · swap during battle ({n}–{n})",
+"Próxima evolução visual: Nv {n}: capa e crina na cor da raridade.":"Next visual evolution: Lv {n}: cape and crest in the rarity color.","Próxima evolução visual: Nv {n}: aura elemental.":"Next visual evolution: Lv {n}: elemental aura.","Aparência máxima alcançada.":"Maximum appearance reached.",
 "O modelo no lobby atualiza automaticamente, mantendo a posição fixa.":"The lobby model updates automatically and keeps its fixed position.",
 "Raridade do equipamento é independente da do personagem. Equipamentos não funcionam como coringa elemental. Atributos, slots e custos são provisórios.":"Equipment rarity is independent of the character's. Equipment does not work as an elemental wildcard. Stats, slots and costs are provisional.",
 "Recompensa da vitória":"Victory reward",
