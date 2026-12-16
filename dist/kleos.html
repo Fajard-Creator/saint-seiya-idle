@@ -4155,35 +4155,79 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 }
 /* Missões diárias: o baú do fim da barra (5 coletas) ficava metade para fora do painel. */
 .mbar{margin-right:22px}
-/* v0.71: Forja de Hefesto (tela própria na Ágora) — bronze, brasa e ferro, sem azul */
+/* v0.71/v0.72: Forja de Hefesto — bancada visual (tipos à esquerda, palco com a receita, botão grande); bronze, brasa e ferro */
 .side-right .pill-btn.forja-btn .ib{color:#ffc27a;background:radial-gradient(ellipse at top,#a14a1c,#3a120c 70%)}
-.fh-topo{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:12px;border:1px solid #c0703a66;background:#1d0f0c center/cover;margin-bottom:10px}
-.fh-topo small{font-size:var(--fs-xs,11px);letter-spacing:.14em;text-transform:uppercase;color:#e9a466}
-.fh-topo b{font-family:Cinzel,serif;font-size:22px;color:#ffe2b0}
-.fh-topo span{font-size:13px;color:#f3d9b0}
-.fh-abas{margin-bottom:8px}
-.fh-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12.5px;color:#e8d3b0}
-.fh-filtros label{display:flex;align-items:center;gap:5px}
-.fh-filtros select{background:#1c1210;color:#f6e3c2;border:1px solid #a0683c88;border-radius:7px;padding:5px 6px;min-height:34px}
-.fh-corpo{display:flex;flex-direction:column;gap:7px}
-.fh-grupo,.fh-peca{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#2a1510e6,#16100ee6);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}
-.fh-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:9px;background:#0d0908;border:1px solid var(--rc)}
-.fh-ic svg{width:30px;height:30px}
-.fh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.fh-info b{font-size:14px;color:#fbe6c4}
-.fh-info small{font-size:11.5px;color:#cbb592}
-.fh-barra{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden;margin-top:3px}
-.fh-barra i{display:block;height:100%;background:linear-gradient(90deg,#c0582a,#ffb14a)}
-.fh-grupo .btn,.fh-peca .btn{flex:none;min-height:38px;white-space:nowrap}
-.fh-lado{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.fh-lado small{font-size:11px;color:#d9a26a}
-.fh-max{font-family:Cinzel,serif;color:#ffcf6a;font-weight:700}
-.fh-bloco{display:flex;flex-direction:column;gap:5px;padding-bottom:6px;border-bottom:1px solid #ffffff10}
-.fh-linha,.fh-decisao{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 4px 60px;font-size:13px;color:#f0dcbc}
-.fh-decisao{background:#3a1d0e88;border-radius:8px;padding:7px 10px;flex-wrap:wrap}
+.fh-barra-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.fh-abas{margin:0}
+.fh-saldo{padding:6px 14px;border-radius:999px;background:#1a0f0c;border:1px solid #c0884a77}
+.fh-dr{font-weight:700;color:#ffd98a;white-space:nowrap}
+.fh-dr::before{content:'';display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b0,#d8a038 55%,#7a4a14);box-shadow:0 0 0 1px #5a3410}
+.fh-bancada{display:flex;gap:10px;align-items:stretch}
+.fh-tipos{display:flex;flex-direction:column;gap:6px;flex:none}
+.fh-tipos button{position:relative;width:76px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;
+  background:linear-gradient(180deg,#2a1812,#140c0a);border:1px solid #6a4a3088;color:#d9c3a0;cursor:pointer;padding:5px}
+.fh-tipos button svg{width:34px;height:34px;opacity:.75}
+.fh-tipos button small{font-size:11px}
+.fh-tipos button.on{border-color:#ffb45a;box-shadow:0 0 0 1px #ffb45a66,0 0 14px #ff8a3a44;color:#ffe2b0}
+.fh-tipos button.on svg{opacity:1}
+.fh-tipos i{position:absolute;top:3px;right:4px;min-width:18px;height:18px;border-radius:9px;background:#8a2a14;color:#fff;font-style:normal;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
+.fh-palco{flex:1;min-width:0;min-height:330px;border-radius:14px;border:1px solid #c0703a66;background:#140b09 center/cover;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  box-shadow:inset 0 0 60px #000a}
+.fh-raridades{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.fh-raridades button{display:flex;align-items:center;gap:6px;padding:5px 11px;min-height:34px;border-radius:999px;background:#0e0807cc;border:1px solid color-mix(in srgb,var(--rc) 50%,transparent);color:var(--rc);font-weight:700;font-size:12.5px;cursor:pointer}
+.fh-raridades button.on{background:color-mix(in srgb,var(--rc) 22%,#0e0807);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 40%,transparent)}
+.fh-raridades i{font-style:normal;color:#f3e2c4;font-weight:400;font-size:11.5px}
+.fh-receita{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:auto 0}
+.fh-mats{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+.fh-mat{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--rc);background:radial-gradient(circle,#2a1712,#0c0706)}
+.fh-mat.cheio{cursor:pointer;box-shadow:0 0 10px color-mix(in srgb,var(--rc) 45%,transparent)}
+.fh-mat svg{width:38px;height:38px}
+.fh-mat em{position:absolute;bottom:-3px;right:-3px;font-style:normal;font-size:11px;font-weight:700;background:#1a0f0c;border:1px solid var(--rc);border-radius:8px;padding:0 4px;color:#ffe2b0}
+.fh-mat.vazio{border-style:dashed;opacity:.45;color:var(--rc);font-size:22px}
+.fh-seta{width:48px;color:#ffb45a;filter:drop-shadow(0 0 6px #ff7a2a)}
+.fh-result{width:118px;height:118px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:2px solid var(--rc);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 30%,#1a0d0a),#0c0706 72%);box-shadow:0 0 26px color-mix(in srgb,var(--rc) 55%,transparent)}
+.fh-result svg{width:70px;height:70px}
+.fh-result b{font-size:13px;color:var(--rc)}
+.fh-result.brilha{animation:fhBrilho 1.1s ease-out}
+.fh-result.apaga{animation:fhApaga .9s ease-out}
+@keyframes fhBrilho{0%{transform:scale(.8);filter:brightness(3)}60%{transform:scale(1.08)}100%{transform:none;filter:none}}
+@keyframes fhApaga{0%{filter:grayscale(1) brightness(.4)}100%{filter:none}}
+.fh-dados{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:13px;color:#f0dcbc}
+.fh-dados b{color:#ffd98a}
+.fh-nota{margin:0;font-size:12px;color:#e0a07a;text-align:center}
+.fh-forjar{min-width:220px;min-height:48px;padding:10px 26px;border-radius:12px;border:1px solid #ffd58a;cursor:pointer;
+  font-family:Cinzel,serif;font-weight:700;font-size:17px;letter-spacing:.05em;color:#2a1206;background:linear-gradient(180deg,#ffe29a,#e8a040 55%,#b8682a);box-shadow:0 4px 18px #ff8a3a55}
+.fh-forjar:disabled{filter:grayscale(.8) brightness(.6);cursor:default;font-size:14px}
+.fh-destaque{display:flex;align-items:center;gap:14px;width:100%;max-width:520px}
+.fh-grande{width:104px;height:104px;flex:none;border-radius:20px;display:grid;place-items:center;border:2px solid var(--rc);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 28%,#1a0d0a),#0c0706 72%);box-shadow:0 0 22px color-mix(in srgb,var(--rc) 45%,transparent)}
+.fh-grande svg{width:66px;height:66px}
+.fh-destaque>div:last-child{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.fh-destaque small{font-size:11.5px;color:var(--rc)}
+.fh-destaque b{font-size:17px;color:#fbe6c4}
+.fh-destaque span{font-size:13px;color:#e8d3b0}
+.fh-cad{margin-top:4px;padding:4px 10px;min-height:32px;border-radius:8px;background:#0e0807cc;border:1px solid #a0683c88;color:#f0d0a0;cursor:pointer;font-size:12px}
+.fh-cad:disabled{opacity:.45;cursor:default}
+.fh-pips{display:flex;gap:4px}
+.fh-pips i{width:16px;height:16px;transform:rotate(45deg);border:1px solid #a0683c;background:#0e0807}
+.fh-pips i.marco{border-color:#ffd58a}
+.fh-pips i.on{background:linear-gradient(135deg,#ffe29a,#d88a30);box-shadow:0 0 6px #ff9a3a88}
+.fh-linhas{width:100%;max-width:520px;display:flex;flex-direction:column;gap:5px}
+.fh-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:#0e0807cc;font-size:13px;color:#f0dcbc}
+.fh-linha.alvo{outline:1px solid #ffb45a}
+.fh-decisao{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#3a1d0ecc;border-radius:9px;padding:8px 10px;font-size:13px;color:#f0dcbc}
 .fh-decisao b{color:#ffcf6a}
-.fh-trava{margin:0 0 0 60px;font-size:12px;color:#e08f6a}
-.fh-vazio{color:#cbb592;font-style:italic;padding:12px 4px}
+.fh-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px;margin-top:10px}
+.fh-grade button{position:relative;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,var(--rc) 18%,#1a0d0a),#0c0706 75%);cursor:pointer;padding:0}
+.fh-grade button.on{box-shadow:0 0 0 2px #ffe2b0,0 0 14px #ffb45a88}
+.fh-grade svg{width:70%;height:70%}
+.fh-grade em{position:absolute;bottom:2px;right:4px;font-style:normal;font-size:11px;font-weight:700;color:#ffe2b0;text-shadow:0 1px 2px #000}
+.fh-grade u{position:absolute;top:2px;left:4px;text-decoration:none;font-size:11px;font-weight:700;color:#9be39b}
+.fh-grade s{position:absolute;top:2px;right:4px;text-decoration:none;font-size:11px;color:#ffd58a}
+.fh-grade s.pend{color:#ff8a5a;right:auto;left:50%}
+.fh-vazio{color:#cbb592;font-style:italic;padding:12px 4px;text-align:center}
+.fh-escolha{margin:auto}
 .fh-hist{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#ead6b4}
 .fh-hist div{padding:6px 9px;border-radius:8px;background:#ffffff08}
 .fh-hist small{color:#b09a78;margin-right:6px}
@@ -4197,10 +4241,16 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 .fh-previa b{display:block;color:#ffcf6a}
 .fh-acoes{display:flex;justify-content:flex-end;gap:8px}
 .fh-atalho{margin:4px 0 8px}
-@media (max-width:560px){
-  .fh-grupo,.fh-peca{flex-wrap:wrap}
-  .fh-grupo .btn{width:100%}
-  .fh-linha,.fh-decisao{padding-left:10px}.fh-trava{margin-left:10px}
+@media (max-width:640px){
+  .fh-bancada{flex-direction:column}
+  .fh-tipos{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .fh-tipos button{width:62px;min-height:58px;flex:none}
+  .fh-tipos button svg{width:28px;height:28px}
+  .fh-palco{min-height:0;padding:12px 8px}
+  .fh-mat{width:48px;height:48px}.fh-mat svg{width:30px;height:30px}
+  .fh-result{width:96px;height:96px}.fh-result svg{width:56px;height:56px}
+  .fh-forjar{width:100%;min-width:0}
+  .fh-grande{width:84px;height:84px}
 }
 </style>
 <div id="app">
@@ -13720,73 +13770,36 @@ function invExaminar(id){
 </script>
 <script>/* js/ui/forja-hefesto.js */
 // v0.71: a Forja de Hefesto como lugar da Ágora (PDF, Anexo III, pág. 60):
-// Ágora → Forja → Fusão / Refino / Reforja, com filtros, ordenação, histórico e saldo.
-// As regras continuam em js/core/hefesto.js; esta tela só organiza e confirma.
-let fhAba = 'fusao', fhSlot = '', fhRar = '', fhOrdem = 'poder', fhSel = null, fhOcupado = false;
+// Ágora → Forja → Fusão / Refino / Reforja, com histórico e saldo.
+// v0.72: bancada visual — tipos na lateral, palco com a receita (peças → resultado) e botão grande de forjar;
+// no refino e na reforja, grade de ícones para escolher a peça. As regras continuam em js/core/hefesto.js.
+let fhAba = 'fusao', fhSlot = 'arma', fhRarF = '', fhPeca = '', fhSel = null, fhOcupado = false;
 
 const fhNomeSlot = id => (SLOTS.find(s => s.id === id) || {}).n || id;
 const fhDono = id => { const c = equippedBy(id); return c ? C(c).n : ''; };
+const fhLivresDe = (slot, r) => S.storage.filter(x => x.slot === slot && x.r === r && hfLivre(x)).sort((a, b) => a.lvl - b.lvl || itemPower(a) - itemPower(b));
+const fhDr = n => `<span class="fh-dr">${Number(n).toLocaleString('pt-BR')}</span>`;
 
-function fhPecas(lista){
-  const ord = {poder:(a, b) => itemPower(b) - itemPower(a), nivel:(a, b) => b.lvl - a.lvl || itemPower(b) - itemPower(a),
-    raridade:(a, b) => EQ_RAR.indexOf(b.r) - EQ_RAR.indexOf(a.r) || itemPower(b) - itemPower(a)}[fhOrdem];
-  return lista.filter(it => it && HEFESTO.principais[it.slot] && (!fhSlot || it.slot === fhSlot) && (!fhRar || it.r === fhRar)).sort(ord);
-}
-
-function fhCartao(it, corpo){
-  const dono = fhDono(it.id);
-  return `<div class="fh-peca" style="--rc:${RAR[it.r].hex}">
-    <span class="fh-ic">${itemSVG(it.slot, it.r)}</span>
-    <div class="fh-info"><b>${it.name} +${it.lvl}</b>
-      <small>${RAR[it.r].n} · ${fhNomeSlot(it.slot)} · Poder ${fmt(itemPower(it))}${dono ? ' · com ' + dono : ''}${it.protegido ? ' · protegida' : ''}</small></div>
-    ${corpo}</div>`;
-}
-
-function fhFusao(){
-  const H = HEFESTO, grupos = {};
-  for (const it of S.storage){
-    const i = EQ_RAR.indexOf(it.r);
-    if (!H.principais[it.slot] || i < 0 || i > 4) continue;
-    if ((fhSlot && it.slot !== fhSlot) || (fhRar && it.r !== fhRar)) continue;
-    const k = it.slot + '|' + it.r; (grupos[k] = grupos[k] || {slot:it.slot, r:it.r, i, livres:0, presas:0});
-    hfLivre(it) ? grupos[k].livres++ : grupos[k].presas++;
-  }
-  const lista = Object.values(grupos).sort((a, b) => (b.livres / H.quantidades[b.i]) - (a.livres / H.quantidades[a.i]) || b.i - a.i);
-  if (!lista.length) return '<p class="fh-vazio">Nenhuma peça convencional com esse filtro. Peças vêm da História, do AFK, das Atividades e dos baús.</p>';
-  return lista.map(g => {
-    const q = H.quantidades[g.i], c = H.custos[g.i], cap = H.capitulos[g.i], prox = EQ_RAR[g.i + 1];
-    const falta = S.chapter < cap ? `Libera no capítulo ${cap}` : g.livres < q ? (q - g.livres === 1 ? 'Falta 1 peça livre' : `Faltam ${q - g.livres} peças livres`) : S.gold < c ? 'Dracmas insuficientes' : '';
-    return `<div class="fh-grupo" style="--rc:${RAR[g.r].hex}">
-      <span class="fh-ic">${itemSVG(g.slot, g.r)}</span>
-      <div class="fh-info"><b>${fhNomeSlot(g.slot)} · ${RAR[g.r].n} → <span style="color:${RAR[prox].hex}">${RAR[prox].n}</span></b>
-        <small>${g.livres}/${q} livres${g.presas ? ` · ${g.presas} em uso ou protegidas (não entram)` : ''} · ${H.chances[g.i]}% · ${c.toLocaleString('pt-BR')} dracmas</small>
-        <div class="fh-barra"><i style="width:${Math.min(100, g.livres / q * 100)}%"></i></div></div>
-      <button class="btn ${falta ? '' : 'gold'}" ${falta ? 'disabled title="' + falta + '"' : ''} onclick="fhEscolher('${g.slot}','${g.r}')">${falta || 'Escolher peças'}</button></div>`;
-  }).join('');
-}
-
-// Seleção: só peças livres (nunca equipadas, protegidas ou com reforja pendente); propõe as de menor refino.
-function fhEscolher(slot, r){
-  const i = EQ_RAR.indexOf(r), q = HEFESTO.quantidades[i];
-  const livres = S.storage.filter(x => x.slot === slot && x.r === r && hfLivre(x)).sort((a, b) => a.lvl - b.lvl || itemPower(a) - itemPower(b));
-  fhSel = {slot, r, ids:new Set(livres.slice(0, q).map(x => x.id))};
-  fhSelecao();
+// ---------- seleção da fusão: só peças livres (nunca equipadas, protegidas ou com reforja pendente) ----------
+function fhEscolher(slot, r, abrir = true){
+  const q = HEFESTO.quantidades[EQ_RAR.indexOf(r)];
+  fhSel = {slot, r, ids:new Set(fhLivresDe(slot, r).slice(0, q).map(x => x.id))};
+  if (abrir) fhSelecao();
 }
 function fhMarcar(id){
   if (!fhSel) return; fhSel.ids.has(id) ? fhSel.ids.delete(id) : fhSel.ids.add(id); fhSelecao();
 }
 function fhSelecao(){
   const {slot, r, ids} = fhSel, i = EQ_RAR.indexOf(r), q = HEFESTO.quantidades[i], prox = EQ_RAR[i + 1];
-  const livres = S.storage.filter(x => x.slot === slot && x.r === r && hfLivre(x)).sort((a, b) => a.lvl - b.lvl);
   const refinos = [...ids].map(itemById).filter(Boolean).reduce((s, x) => s + x.lvl, 0);
   modal(`<div class="fh-modal"><small>FUSÃO · ${fhNomeSlot(slot).toUpperCase()}</small>
     <h3>${RAR[r].n} ×${q} → ${RAR[prox].n} +0</h3>
     <p class="note">Marcadas ${ids.size} de ${q}. As de menor refino vêm marcadas; troque se quiser.</p>
-    <div class="fh-lista">${livres.map(x => `<label class="${ids.has(x.id) ? 'on' : ''}"><input type="checkbox" ${ids.has(x.id) ? 'checked' : ''} onchange="fhMarcar('${x.id}')"> ${x.name} +${x.lvl} · ${fmt(itemPower(x))} de poder</label>`).join('')}</div>
+    <div class="fh-lista">${fhLivresDe(slot, r).map(x => `<label class="${ids.has(x.id) ? 'on' : ''}"><input type="checkbox" ${ids.has(x.id) ? 'checked' : ''} onchange="fhMarcar('${x.id}')"> ${x.name} +${x.lvl} · ${fmt(itemPower(x))} de poder</label>`).join('')}</div>
     <div class="fh-previa"><div><b>Sucesso · ${HEFESTO.chances[i]}%</b> uma peça ${RAR[prox].n} +0 de ${fhNomeSlot(slot).toLowerCase()}, com até ${HEFESTO.linhas[i + 1]} linhas de bônus. As ${q} peças marcadas são consumidas${refinos ? `, com ${refinos} níveis de refino` : ''}.</div>
       <div><b>Falha · ${100 - HEFESTO.chances[i]}%</b> você perde só as ${HEFESTO.custos[i].toLocaleString('pt-BR')} dracmas. As peças ficam.</div></div>
-    <div class="fh-acoes"><button class="btn" onclick="fhSel=null;closeModal()">Cancelar</button>
-    <button class="btn gold" ${ids.size !== q || S.gold < HEFESTO.custos[i] ? 'disabled' : ''} onclick="fhFundir(this)">Fundir · ${HEFESTO.custos[i].toLocaleString('pt-BR')}</button></div></div>`);
+    <div class="fh-acoes"><button class="btn" onclick="closeModal();render_forja()">Voltar</button>
+    <button class="btn gold" ${ids.size !== q || S.gold < HEFESTO.custos[i] ? 'disabled' : ''} onclick="fhFundir(this)">Forjar · ${HEFESTO.custos[i].toLocaleString('pt-BR')}</button></div></div>`);
 }
 function fhFundir(bt){
   if (fhOcupado || !fhSel) return; fhOcupado = true; if (bt) bt.disabled = true;   // um clique só, mesmo com duplo clique
@@ -13794,43 +13807,85 @@ function fhFundir(bt){
     const f = hfFundir([...fhSel.ids]); fhSel = null; closeModal();
     if (!f) return toast('Seleção ou saldo indisponível');
     if (typeof somUI === 'function') try { somUI(f.novo ? 'sucesso' : 'erro'); } catch (e){}
+    if (f.novo){ fhPeca = f.novo.id; }
     toast(f.novo ? `Fusão concluída: ${f.novo.name} (${RAR[f.novo.r].n})` : 'A fusão falhou. As peças foram mantidas.');
     renderHud(); render_forja();
+    const r = document.querySelector('.fh-result'); if (r) r.classList.add(f.novo ? 'brilha' : 'apaga');
   } finally { fhOcupado = false; }
 }
 
-function fhRefino(){
-  const lista = fhPecas(S.storage);
-  if (!lista.length) return '<p class="fh-vazio">Nenhuma peça com esse filtro.</p>';
-  return lista.map(it => {
-    const c = enhCost(it), max = it.lvl >= HEFESTO.max, prox = 3 - it.lvl % 3;
-    const bt = max ? '<span class="fh-max">+15</span>'
-      : `<button class="btn gold" ${it.proposta || S.gold < c ? 'disabled' : ''} onclick="fhRefinar('${it.id}')">+1 · ${c.toLocaleString('pt-BR')}</button>`;
-    return fhCartao(it, `<div class="fh-lado"><small>${max ? 'Refino máximo' : prox === 1 ? 'próximo: bônus melhora' : `bônus em +${it.lvl + prox}`}</small>${bt}</div>`);
+// ---------- coluna de tipos ----------
+function fhColunaTipos(contar){
+  return `<div class="fh-tipos">${SLOTS.map(s => {
+    const n = contar(s.id);
+    return `<button class="${fhSlot === s.id ? 'on' : ''}" title="${s.n}" onclick="fhSlot='${s.id}';fhSel=null;fhPeca='';render_forja()">
+      ${itemSVG(s.id, 'comum')}<small>${s.n}</small>${n ? `<i>${n}</i>` : ''}</button>`;
+  }).join('')}</div>`;
+}
+
+// ---------- palco da fusão ----------
+function fhPalcoFusao(){
+  const H = HEFESTO, slot = fhSlot;
+  const ras = EQ_RAR.slice(0, 5);
+  const cont = r => fhLivresDe(slot, r).length;
+  if (!fhRarF || !ras.includes(fhRarF)) fhRarF = ras.find(r => cont(r) >= H.quantidades[EQ_RAR.indexOf(r)]) || ras.find(r => cont(r)) || 'comum';
+  const r = fhRarF, i = EQ_RAR.indexOf(r), q = H.quantidades[i], prox = EQ_RAR[i + 1], c = H.custos[i], cap = H.capitulos[i];
+  if (!fhSel || fhSel.slot !== slot || fhSel.r !== r) fhEscolher(slot, r, false);
+  const sel = [...fhSel.ids].map(itemById).filter(Boolean);
+  const falta = S.chapter < cap ? `Libera no capítulo ${cap}` : sel.length < q ? (q - sel.length === 1 ? 'Falta 1 peça livre' : `Faltam ${q - sel.length} peças livres`) : S.gold < c ? 'Dracmas insuficientes' : '';
+  const presas = S.storage.filter(x => x.slot === slot && x.r === r && !hfLivre(x)).length;
+  const circulos = Array.from({length:q}, (_, k) => {
+    const it = sel[k];
+    return it ? `<button class="fh-mat cheio" style="--rc:${RAR[r].hex}" onclick="fhSelecao()" title="${it.name} +${it.lvl}">${itemSVG(slot, r)}${it.lvl ? `<em>+${it.lvl}</em>` : ''}</button>`
+      : `<span class="fh-mat vazio" style="--rc:${RAR[r].hex}">+</span>`;
   }).join('');
+  return `<div class="fh-raridades">${ras.map(x => `<button class="${x === r ? 'on' : ''}" style="--rc:${RAR[x].hex}" onclick="fhRarF='${x}';fhSel=null;render_forja()">${RAR[x].n}<i>${cont(x)}</i></button>`).join('')}</div>
+    <div class="fh-receita">
+      <div class="fh-mats">${circulos}</div>
+      <svg class="fh-seta" viewBox="0 0 40 24"><path d="M2 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="fh-result" style="--rc:${RAR[prox].hex}">${itemSVG(slot, prox)}<b>${RAR[prox].n}</b></div>
+    </div>
+    <div class="fh-dados"><span><b>${H.chances[i]}%</b> de sucesso</span><span>${fhDr(c)}</span><span>na falha, só as dracmas</span></div>
+    ${presas ? `<p class="fh-nota">${presas} ${presas === 1 ? 'peça equipada ou protegida não entra' : 'peças equipadas ou protegidas não entram'}.</p>` : ''}
+    <button class="fh-forjar" ${falta ? 'disabled' : ''} onclick="fhSelecao()">${falta || 'Forjar'}</button>`;
+}
+
+// ---------- palco do refino e da reforja ----------
+function fhGrade(lista){
+  if (!lista.length) return `<p class="fh-vazio">${fhAba === 'reforja' ? 'Nenhuma peça deste tipo com linhas de bônus. Peças Incomuns ou melhores têm linhas; o refino adiciona a cada três níveis.' : 'Nenhuma peça deste tipo. Elas vêm da História, do AFK, das Atividades e dos baús.'}</p>`;
+  return `<div class="fh-grade">${lista.map(it => `<button class="${it.id === fhPeca ? 'on' : ''}" style="--rc:${RAR[it.r].hex}" onclick="fhPeca='${it.id}';render_forja()" title="${it.name}">
+    ${itemSVG(it.slot, it.r)}<em>+${it.lvl}</em>${equippedBy(it.id) ? '<u title="equipada">E</u>' : ''}${it.protegido ? '<s title="protegida">◆</s>' : ''}${it.proposta ? '<s class="pend">!</s>' : ''}</button>`).join('')}</div>`;
+}
+function fhPalcoPeca(it){
+  if (!it) return '<p class="fh-vazio fh-escolha">Escolha uma peça na grade abaixo.</p>';
+  const dono = fhDono(it.id);
+  const topo = `<div class="fh-destaque" style="--rc:${RAR[it.r].hex}"><div class="fh-grande">${itemSVG(it.slot, it.r)}</div>
+    <div><small>${RAR[it.r].n} · ${fhNomeSlot(it.slot)}${dono ? ' · com ' + dono : ''}</small><b>${it.name} +${it.lvl}</b><span>Poder ${fmt(itemPower(it))}</span>
+    <button class="fh-cad" ${it.proposta || equippedBy(it.id) ? 'disabled' : ''} onclick="fhProteger('${it.id}')">${it.protegido ? '◆ Protegida' : '◇ Proteger'}</button></div></div>`;
+  if (fhAba === 'refino'){
+    const c = enhCost(it), max = it.lvl >= HEFESTO.max;
+    const pips = Array.from({length:HEFESTO.max}, (_, k) => `<i class="${k < it.lvl ? 'on' : ''} ${(k + 1) % 3 === 0 ? 'marco' : ''}"></i>`).join('');
+    const prox = 3 - it.lvl % 3;
+    return topo + `<div class="fh-pips">${pips}</div>
+      <div class="fh-dados"><span>Poder ${fmt(itemPower(it))}${max ? '' : ` → <b>${fmt(Math.round(it.base * (1 + (it.lvl + 1) * .12)))}</b>`}</span><span>${max ? 'refino máximo' : prox === 1 ? 'no próximo nível, um bônus' : `bônus em +${it.lvl + prox}`}</span></div>
+      <button class="fh-forjar" ${max || it.proposta || S.gold < c ? 'disabled' : ''} onclick="fhRefinar('${it.id}')">${max ? 'Refino máximo' : it.proposta ? 'Decida a reforja antes' : S.gold < c ? 'Dracmas insuficientes' : `Refinar +1 · ${c.toLocaleString('pt-BR')}`}</button>`;
+  }
+  const custo = HEFESTO.reforja * (1 + EQ_RAR.indexOf(it.r)), p = it.proposta;
+  const trava = equippedBy(it.id) ? 'Tire do herói para reforjar' : it.protegido ? 'Desproteja para reforjar' : '';
+  const linhas = (it.sub || []).map((l, j) => `<div class="fh-linha ${p && p.i === j ? 'alvo' : ''}"><span>${hfTexto(l)}</span>
+    ${p ? '' : `<button class="btn" ${trava || S.gold < custo ? 'disabled' : ''} onclick="fhSortear('${it.id}',${j})">Reforjar · ${custo.toLocaleString('pt-BR')}</button>`}</div>`).join('');
+  const decisao = p ? `<div class="fh-decisao"><span>${hfTexto(it.sub[p.i])} → <b>${hfTexto(p.l)}</b></span>
+    <div><button class="btn" onclick="fhDecidir('${it.id}',false)">Manter</button><button class="btn gold" onclick="fhDecidir('${it.id}',true)">Aceitar</button></div></div>` : '';
+  return topo + `<div class="fh-linhas">${linhas || '<p class="fh-vazio">Sem linhas de bônus.</p>'}</div>${decisao}
+    ${trava ? `<p class="fh-nota">${trava}.</p>` : '<p class="fh-nota">A reforja cobra ao sortear, mesmo se você mantiver a linha anterior.</p>'}`;
 }
 function fhRefinar(id){
   const it = itemById(id); if (!it || it.proposta) return;
   enhance(id, true); render_forja();
 }
-
-function fhReforja(){
-  const lista = fhPecas(S.storage.filter(it => it.sub && it.sub.length));
-  if (!lista.length) return '<p class="fh-vazio">Nenhuma peça com linhas de bônus. Peças Incomuns ou melhores ganham linhas; o refino também adiciona a cada três níveis.</p>';
-  return lista.map(it => {
-    const custo = HEFESTO.reforja * (1 + EQ_RAR.indexOf(it.r)), dono = equippedBy(it.id), p = it.proposta;
-    const trava = dono ? 'Tire do herói para reforjar' : it.protegido ? 'Desproteja para reforjar' : '';
-    const linhas = it.sub.map((l, j) => `<div class="fh-linha"><span>${hfTexto(l)}</span>
-      ${p ? '' : `<button class="btn" ${trava || S.gold < custo ? 'disabled' : ''} onclick="fhSortear('${it.id}',${j})">Reforjar · ${custo.toLocaleString('pt-BR')}</button>`}</div>`).join('');
-    const decisao = p ? `<div class="fh-decisao"><span>${hfTexto(it.sub[p.i])} → <b>${hfTexto(p.l)}</b></span>
-      <button class="btn" onclick="fhDecidir('${it.id}',false)">Manter</button><button class="btn gold" onclick="fhDecidir('${it.id}',true)">Aceitar</button></div>` : '';
-    return `<div class="fh-bloco">${fhCartao(it, `<button class="btn fh-cad" ${p || dono ? 'disabled' : ''} onclick="fhProteger('${it.id}')">${it.protegido ? 'Desproteger' : 'Proteger'}</button>`)}
-      ${trava ? `<p class="fh-trava">${trava}.</p>` : ''}${linhas}${decisao}</div>`;
-  }).join('') + '<p class="note">A reforja cobra ao sortear, mesmo se você mantiver a linha anterior. Não muda raridade, tipo nem refino.</p>';
-}
 function fhSortear(id, j){ if (hfSortear(id, j)) renderHud(); render_forja(); }
 function fhDecidir(id, troca){ hfAceitar(id, troca); render_forja(); }
-function fhProteger(id){ const it = itemById(id); if (!it || it.proposta) return; it.protegido = !it.protegido; save(); render_forja(); }
+function fhProteger(id){ const it = itemById(id); if (!it || it.proposta || equippedBy(id)) return; it.protegido = !it.protegido; save(); render_forja(); }
 
 function fhHistorico(){
   const log = (S.hefestoLog || []).slice().reverse();
@@ -13847,19 +13902,24 @@ function fhHistorico(){
 
 function render_forja(){
   const el = $('b-forja'); if (!el) return;
+  if (!SLOTS.some(s => s.id === fhSlot)) fhSlot = 'arma';
   const abas = [['fusao', 'Fusão'], ['refino', 'Refino'], ['reforja', 'Reforja'], ['historico', 'Histórico']];
   const arte = typeof ASSETS_IMG === 'object' && ASSETS_IMG['atividades/forja'];
-  const sel = (nome, opts, valor, v) => `<label>${nome}<select onchange="${v}=this.value;render_forja()">${opts.map(([id, n]) => `<option value="${id}" ${id === valor ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
-  const filtros = fhAba === 'historico' ? '' : `<div class="fh-filtros">
-    ${sel('Tipo', [['', 'Todos'], ...SLOTS.map(s => [s.id, s.n])], fhSlot, 'fhSlot')}
-    ${sel('Raridade', [['', 'Todas'], ...EQ_RAR.map(r => [r, RAR[r].n])], fhRar, 'fhRar')}
-    ${fhAba === 'fusao' ? '' : sel('Ordem', [['poder', 'Poder'], ['nivel', 'Refino'], ['raridade', 'Raridade']], fhOrdem, 'fhOrdem')}</div>`;
-  const corpo = {fusao:fhFusao, refino:fhRefino, reforja:fhReforja, historico:fhHistorico}[fhAba]();
-  el.innerHTML = `<div class="fh-topo" ${arte ? `style="background-image:linear-gradient(90deg,#160b0cf2 30%,#2a100c99 70%,transparent),url(${arte})"` : ''}>
-      <small>Oficina do deus ferreiro</small><b>Fusão, refino e reforja</b>
-      <span>${S.gold.toLocaleString('pt-BR')} dracmas · capítulo ${S.chapter}</span></div>
-    <div class="tabs fh-abas">${abas.map(([k, n]) => `<button class="${fhAba === k ? 'on' : ''}" onclick="fhAba='${k}';render_forja()">${n}</button>`).join('')}</div>
-    ${filtros}<div class="fh-corpo">${corpo}</div>
+  const fundo = arte ? `style="background-image:radial-gradient(ellipse at 50% 45%,#2a100c55,#0c0706e8 75%),url(${arte})"` : '';
+  let corpo;
+  if (fhAba === 'historico') corpo = fhHistorico();
+  else if (fhAba === 'fusao'){
+    corpo = `<div class="fh-bancada">${fhColunaTipos(s => S.storage.filter(x => x.slot === s && EQ_RAR.indexOf(x.r) < 5 && hfLivre(x)).length)}
+      <div class="fh-palco" ${fundo}>${fhPalcoFusao()}</div></div>`;
+  } else {
+    const lista = S.storage.filter(it => it.slot === fhSlot && (fhAba === 'refino' || (it.sub && it.sub.length))).sort((a, b) => itemPower(b) - itemPower(a));
+    if (!lista.some(x => x.id === fhPeca)) fhPeca = (lista[0] || {}).id || '';
+    corpo = `<div class="fh-bancada">${fhColunaTipos(s => S.storage.filter(x => x.slot === s && (fhAba === 'refino' || (x.sub && x.sub.length))).length)}
+      <div class="fh-palco" ${fundo}>${fhPalcoPeca(itemById(fhPeca))}</div></div>${fhGrade(lista)}`;
+  }
+  el.innerHTML = `<div class="fh-barra-topo"><div class="tabs fh-abas">${abas.map(([k, n]) => `<button class="${fhAba === k ? 'on' : ''}" onclick="fhAba='${k}';render_forja()">${n}</button>`).join('')}</div>
+      <span class="fh-saldo">${fhDr(S.gold)}</span></div>
+    ${corpo}
     <details class="fh-regras"><summary>Chances e custos</summary>
       ${EQ_RAR.slice(0, 5).map((r, i) => `<div>${RAR[r].n} ×${HEFESTO.quantidades[i]} → ${RAR[EQ_RAR[i + 1]].n} · ${HEFESTO.chances[i]}% · ${HEFESTO.custos[i].toLocaleString('pt-BR')} dracmas · capítulo ${HEFESTO.capitulos[i]}</div>`).join('')}
       <p>Refino garantido até +15; a cada três níveis uma linha de bônus aparece ou melhora. Peças equipadas e protegidas nunca entram numa fusão. Valores provisórios, em calibragem.</p></details>`;
@@ -29710,7 +29770,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.71 · Forja de Hefesto na Ágora</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.72 · Forja em bancada</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

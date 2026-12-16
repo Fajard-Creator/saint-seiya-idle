@@ -3322,7 +3322,7 @@
     if(heroi){ S.owned[heroi].eq.elmo=grupo[0].id; }   // equipada: nunca entra
     grupo[1].protegido=true;                             // protegida: nunca entra
     openScreen('forja'); ok($('s-forja').classList.contains('on')||$('b-forja').innerHTML.length>50,'tela não abriu');
-    for(const k of ['fusao','refino','reforja','historico']){ fhAba=k; render_forja(); ok($('b-forja').querySelector('.fh-topo'),'aba '+k+' sem topo'); }
+    for(const k of ['fusao','refino','reforja','historico']){ fhAba=k; render_forja(); ok($('b-forja').querySelector('.fh-barra-topo'),'aba '+k+' sem topo'); }
     fhAba='fusao'; fhSlot='elmo'; fhRar='comum'; render_forja();
     fhEscolher('elmo','comum'); const ids=[...fhSel.ids];
     ok(heroi?!ids.includes(grupo[0].id):true,'escolheu peça equipada'); ok(!ids.includes(grupo[1].id),'escolheu peça protegida');

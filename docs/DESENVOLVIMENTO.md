@@ -2284,3 +2284,10 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 ## 107. Auditoria AUTO dos templos T02–T12 (requisito 08)
 
 - Seis heróis no AUTO, sem ajuda de vida. Todos os 11 templos vencidos e nenhum erro de console. O chefe é alcançado entre 98 s (T02) e 195 s (T12); fim entre 110 s e 246 s.
+
+## 108. Forja em bancada (v0.72, pedido do usuário)
+
+- O usuário pediu uma interface no estilo de bancada dos RPGs AFK. Peguei só a organização da tela, que é comum no gênero; a arte, os ícones e as cores são do KLEOS.
+- Fusão: coluna de tipos com o número de peças livres, fichas de raridade e o palco (arte `atividades/forja`) com os círculos das peças, a seta e o resultado. Botão Forjar, que abre a confirmação com a prévia de sucesso e falha.
+- Refino e Reforja: a peça em destaque, losangos de refino (um a cada três níveis marcado) e a grade de ícones.
+- Capturas no PC 1280×720 e no celular 393×852, sem erros.

@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.72 · Forja em bancada
+- **A Forja virou uma bancada visual:** os seis tipos de peça ficam na lateral, com o número de peças livres. No centro, o palco com a forja mostra a receita: as peças que serão usadas, em círculos, uma seta e a peça que pode sair, em destaque. Embaixo, a chance, o custo e um botão grande de Forjar.
+- **Refino e Reforja:** a peça escolhida aparece grande no palco, com os 15 níveis de refino em losangos. Embaixo fica a grade de ícones de todas as peças daquele tipo. "E" marca as equipadas e ◆ as protegidas.
+- No celular, os tipos viram uma faixa deslizante no topo.
+
 ## v0.71 · Forja de Hefesto na Ágora
 - **A Forja agora é um lugar da Ágora,** com botão próprio ao lado do Inventário. Tem quatro abas: **Fusão**, **Refino**, **Reforja** e **Histórico**.
 - **Fusão:** mostra cada grupo de peças (tipo e raridade), quantas faltam, a chance, o custo e o capítulo. Ao escolher, as peças de menor refino já vêm marcadas. Peças equipadas, protegidas ou com reforja pendente nunca entram. Antes de fundir, a tela mostra o que acontece no sucesso e na falha.

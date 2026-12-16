@@ -1,32 +1,76 @@
-/* v0.71: Forja de Hefesto (tela própria na Ágora) — bronze, brasa e ferro, sem azul */
+/* v0.71/v0.72: Forja de Hefesto — bancada visual (tipos à esquerda, palco com a receita, botão grande); bronze, brasa e ferro */
 .side-right .pill-btn.forja-btn .ib{color:#ffc27a;background:radial-gradient(ellipse at top,#a14a1c,#3a120c 70%)}
-.fh-topo{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:12px;border:1px solid #c0703a66;background:#1d0f0c center/cover;margin-bottom:10px}
-.fh-topo small{font-size:var(--fs-xs,11px);letter-spacing:.14em;text-transform:uppercase;color:#e9a466}
-.fh-topo b{font-family:Cinzel,serif;font-size:22px;color:#ffe2b0}
-.fh-topo span{font-size:13px;color:#f3d9b0}
-.fh-abas{margin-bottom:8px}
-.fh-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12.5px;color:#e8d3b0}
-.fh-filtros label{display:flex;align-items:center;gap:5px}
-.fh-filtros select{background:#1c1210;color:#f6e3c2;border:1px solid #a0683c88;border-radius:7px;padding:5px 6px;min-height:34px}
-.fh-corpo{display:flex;flex-direction:column;gap:7px}
-.fh-grupo,.fh-peca{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#2a1510e6,#16100ee6);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}
-.fh-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:9px;background:#0d0908;border:1px solid var(--rc)}
-.fh-ic svg{width:30px;height:30px}
-.fh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.fh-info b{font-size:14px;color:#fbe6c4}
-.fh-info small{font-size:11.5px;color:#cbb592}
-.fh-barra{height:5px;border-radius:3px;background:#ffffff14;overflow:hidden;margin-top:3px}
-.fh-barra i{display:block;height:100%;background:linear-gradient(90deg,#c0582a,#ffb14a)}
-.fh-grupo .btn,.fh-peca .btn{flex:none;min-height:38px;white-space:nowrap}
-.fh-lado{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.fh-lado small{font-size:11px;color:#d9a26a}
-.fh-max{font-family:Cinzel,serif;color:#ffcf6a;font-weight:700}
-.fh-bloco{display:flex;flex-direction:column;gap:5px;padding-bottom:6px;border-bottom:1px solid #ffffff10}
-.fh-linha,.fh-decisao{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 4px 60px;font-size:13px;color:#f0dcbc}
-.fh-decisao{background:#3a1d0e88;border-radius:8px;padding:7px 10px;flex-wrap:wrap}
+.fh-barra-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.fh-abas{margin:0}
+.fh-saldo{padding:6px 14px;border-radius:999px;background:#1a0f0c;border:1px solid #c0884a77}
+.fh-dr{font-weight:700;color:#ffd98a;white-space:nowrap}
+.fh-dr::before{content:'';display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b0,#d8a038 55%,#7a4a14);box-shadow:0 0 0 1px #5a3410}
+.fh-bancada{display:flex;gap:10px;align-items:stretch}
+.fh-tipos{display:flex;flex-direction:column;gap:6px;flex:none}
+.fh-tipos button{position:relative;width:76px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;
+  background:linear-gradient(180deg,#2a1812,#140c0a);border:1px solid #6a4a3088;color:#d9c3a0;cursor:pointer;padding:5px}
+.fh-tipos button svg{width:34px;height:34px;opacity:.75}
+.fh-tipos button small{font-size:11px}
+.fh-tipos button.on{border-color:#ffb45a;box-shadow:0 0 0 1px #ffb45a66,0 0 14px #ff8a3a44;color:#ffe2b0}
+.fh-tipos button.on svg{opacity:1}
+.fh-tipos i{position:absolute;top:3px;right:4px;min-width:18px;height:18px;border-radius:9px;background:#8a2a14;color:#fff;font-style:normal;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
+.fh-palco{flex:1;min-width:0;min-height:330px;border-radius:14px;border:1px solid #c0703a66;background:#140b09 center/cover;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  box-shadow:inset 0 0 60px #000a}
+.fh-raridades{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.fh-raridades button{display:flex;align-items:center;gap:6px;padding:5px 11px;min-height:34px;border-radius:999px;background:#0e0807cc;border:1px solid color-mix(in srgb,var(--rc) 50%,transparent);color:var(--rc);font-weight:700;font-size:12.5px;cursor:pointer}
+.fh-raridades button.on{background:color-mix(in srgb,var(--rc) 22%,#0e0807);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 40%,transparent)}
+.fh-raridades i{font-style:normal;color:#f3e2c4;font-weight:400;font-size:11.5px}
+.fh-receita{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:auto 0}
+.fh-mats{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+.fh-mat{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--rc);background:radial-gradient(circle,#2a1712,#0c0706)}
+.fh-mat.cheio{cursor:pointer;box-shadow:0 0 10px color-mix(in srgb,var(--rc) 45%,transparent)}
+.fh-mat svg{width:38px;height:38px}
+.fh-mat em{position:absolute;bottom:-3px;right:-3px;font-style:normal;font-size:11px;font-weight:700;background:#1a0f0c;border:1px solid var(--rc);border-radius:8px;padding:0 4px;color:#ffe2b0}
+.fh-mat.vazio{border-style:dashed;opacity:.45;color:var(--rc);font-size:22px}
+.fh-seta{width:48px;color:#ffb45a;filter:drop-shadow(0 0 6px #ff7a2a)}
+.fh-result{width:118px;height:118px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:2px solid var(--rc);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 30%,#1a0d0a),#0c0706 72%);box-shadow:0 0 26px color-mix(in srgb,var(--rc) 55%,transparent)}
+.fh-result svg{width:70px;height:70px}
+.fh-result b{font-size:13px;color:var(--rc)}
+.fh-result.brilha{animation:fhBrilho 1.1s ease-out}
+.fh-result.apaga{animation:fhApaga .9s ease-out}
+@keyframes fhBrilho{0%{transform:scale(.8);filter:brightness(3)}60%{transform:scale(1.08)}100%{transform:none;filter:none}}
+@keyframes fhApaga{0%{filter:grayscale(1) brightness(.4)}100%{filter:none}}
+.fh-dados{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:13px;color:#f0dcbc}
+.fh-dados b{color:#ffd98a}
+.fh-nota{margin:0;font-size:12px;color:#e0a07a;text-align:center}
+.fh-forjar{min-width:220px;min-height:48px;padding:10px 26px;border-radius:12px;border:1px solid #ffd58a;cursor:pointer;
+  font-family:Cinzel,serif;font-weight:700;font-size:17px;letter-spacing:.05em;color:#2a1206;background:linear-gradient(180deg,#ffe29a,#e8a040 55%,#b8682a);box-shadow:0 4px 18px #ff8a3a55}
+.fh-forjar:disabled{filter:grayscale(.8) brightness(.6);cursor:default;font-size:14px}
+.fh-destaque{display:flex;align-items:center;gap:14px;width:100%;max-width:520px}
+.fh-grande{width:104px;height:104px;flex:none;border-radius:20px;display:grid;place-items:center;border:2px solid var(--rc);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 28%,#1a0d0a),#0c0706 72%);box-shadow:0 0 22px color-mix(in srgb,var(--rc) 45%,transparent)}
+.fh-grande svg{width:66px;height:66px}
+.fh-destaque>div:last-child{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.fh-destaque small{font-size:11.5px;color:var(--rc)}
+.fh-destaque b{font-size:17px;color:#fbe6c4}
+.fh-destaque span{font-size:13px;color:#e8d3b0}
+.fh-cad{margin-top:4px;padding:4px 10px;min-height:32px;border-radius:8px;background:#0e0807cc;border:1px solid #a0683c88;color:#f0d0a0;cursor:pointer;font-size:12px}
+.fh-cad:disabled{opacity:.45;cursor:default}
+.fh-pips{display:flex;gap:4px}
+.fh-pips i{width:16px;height:16px;transform:rotate(45deg);border:1px solid #a0683c;background:#0e0807}
+.fh-pips i.marco{border-color:#ffd58a}
+.fh-pips i.on{background:linear-gradient(135deg,#ffe29a,#d88a30);box-shadow:0 0 6px #ff9a3a88}
+.fh-linhas{width:100%;max-width:520px;display:flex;flex-direction:column;gap:5px}
+.fh-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:#0e0807cc;font-size:13px;color:#f0dcbc}
+.fh-linha.alvo{outline:1px solid #ffb45a}
+.fh-decisao{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#3a1d0ecc;border-radius:9px;padding:8px 10px;font-size:13px;color:#f0dcbc}
 .fh-decisao b{color:#ffcf6a}
-.fh-trava{margin:0 0 0 60px;font-size:12px;color:#e08f6a}
-.fh-vazio{color:#cbb592;font-style:italic;padding:12px 4px}
+.fh-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px;margin-top:10px}
+.fh-grade button{position:relative;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,var(--rc) 18%,#1a0d0a),#0c0706 75%);cursor:pointer;padding:0}
+.fh-grade button.on{box-shadow:0 0 0 2px #ffe2b0,0 0 14px #ffb45a88}
+.fh-grade svg{width:70%;height:70%}
+.fh-grade em{position:absolute;bottom:2px;right:4px;font-style:normal;font-size:11px;font-weight:700;color:#ffe2b0;text-shadow:0 1px 2px #000}
+.fh-grade u{position:absolute;top:2px;left:4px;text-decoration:none;font-size:11px;font-weight:700;color:#9be39b}
+.fh-grade s{position:absolute;top:2px;right:4px;text-decoration:none;font-size:11px;color:#ffd58a}
+.fh-grade s.pend{color:#ff8a5a;right:auto;left:50%}
+.fh-vazio{color:#cbb592;font-style:italic;padding:12px 4px;text-align:center}
+.fh-escolha{margin:auto}
 .fh-hist{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#ead6b4}
 .fh-hist div{padding:6px 9px;border-radius:8px;background:#ffffff08}
 .fh-hist small{color:#b09a78;margin-right:6px}
@@ -40,8 +84,14 @@
 .fh-previa b{display:block;color:#ffcf6a}
 .fh-acoes{display:flex;justify-content:flex-end;gap:8px}
 .fh-atalho{margin:4px 0 8px}
-@media (max-width:560px){
-  .fh-grupo,.fh-peca{flex-wrap:wrap}
-  .fh-grupo .btn{width:100%}
-  .fh-linha,.fh-decisao{padding-left:10px}.fh-trava{margin-left:10px}
+@media (max-width:640px){
+  .fh-bancada{flex-direction:column}
+  .fh-tipos{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .fh-tipos button{width:62px;min-height:58px;flex:none}
+  .fh-tipos button svg{width:28px;height:28px}
+  .fh-palco{min-height:0;padding:12px 8px}
+  .fh-mat{width:48px;height:48px}.fh-mat svg{width:30px;height:30px}
+  .fh-result{width:96px;height:96px}.fh-result svg{width:56px;height:56px}
+  .fh-forjar{width:100%;min-width:0}
+  .fh-grande{width:84px;height:84px}
 }
