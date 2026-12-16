@@ -2253,3 +2253,15 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - O escudo é de frente (plano x–y), não de lado como o do Perseu (`escudo` em disco). Virou uma segunda peça rígida (`armas_extra`, osso `escudo` no antebraço esquerdo, raio .27, z .17), como as adagas da Phaedra.
 - `POSE_ARMA.lanca`: o braço do escudo não se mexe em nenhum golpe (com o golpe de espada padrão o escudo se afastava e rasgava a malha; capturas antes/depois); estocada pelo braço direito e passo; 3º = empurrão de escudo com o corpo.
 - Teste: "v0.68 · Leandros em 3D…" (o braço do escudo fica parado nos 3 golpes).
+
+## 103. Kallias em 3D (v0.69, requisito 09)
+
+- Giro semente 11: costas no quadro 55, perfil 34. Hunyuan3D 78 s, 23 694 triângulos, malha limpa (2 642 arestas não-manifold, contra 10–20 mil dos heróis de manto).
+- A espada cruza diante do corpo, da mão direita (z .2) à ponta (.72, .58, z .6). O osso `arma` tem os dois z fixos e pega a lâmina inteira (389 sementes). Sem capa. Golpe de espada padrão (Hades).
+- Teste: "v0.69 · Kallias em 3D…".
+
+## 104. Nikias em 3D (v0.69, requisitos 09 e W14)
+
+- Giro semente 11 (costas 48, perfil 28). Hunyuan3D 80 s, 23 982 triângulos. O escudo-torre curvo fica ao lado esquerdo (x .2–.75, profundidade .56); peça rígida `escudo` no antebraço (raio .26, z −.15). A maça aponta à frente e para baixo, da mão (z .12) à cabeça (z .75).
+- `POSE_ARMA.maca`: maça por cima do ombro e golpe curto; o braço do escudo não se mexe (3º golpe = empurrão de escudo da lança).
+- Teste: "v0.69 · Nikias em 3D…".

@@ -3297,6 +3297,15 @@
     ok(HEROI3D_DADOS.leandros.rig.ossos.some(o=>(o.nome||o.n||o[0])==='escudo')||JSON.stringify(HEROI3D_DADOS.leandros.rig).includes('escudo'),'osso do escudo');
     [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.lanca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
   });
+  test('v0.69 · Kallias em 3D: espada curva na mão direita',async()=>{
+    ok(heroi3dPronto('kallias'),'Kallias fora da lista 3D');eq(HEROIS3D.kallias.arma,'espada');
+    ok(await carregarHeroi3D('kallias'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.kallias.arma.osso,'arma');
+  });
+  test('v0.69 · Nikias em 3D: maça e escudo-torre firme',async()=>{
+    ok(heroi3dPronto('nikias'),'Nikias fora da lista 3D');eq(HEROIS3D.nikias.arma,'maca');
+    ok(await carregarHeroi3D('nikias'),'arquivo 3D não carregou');ok(JSON.stringify(HEROI3D_DADOS.nikias.rig).includes('escudo'),'osso do escudo');
+    [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.maca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

@@ -22,10 +22,12 @@ const HEROIS3D = {
   erebos:{cls:'mago', arma:'orbe', escala:.8},
   theron:{cls:'mago', arma:'cajado', escala:.8},
   chloris:{cls:'curandeiro', arma:'cajado', escala:.78},
-  leandros:{cls:'tanque', arma:'lanca', escala:.84},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
+  leandros:{cls:'tanque', arma:'lanca', escala:.84},
+  kallias:{cls:'guerreiro', arma:'espada', escala:.8},
+  nikias:{cls:'tanque', arma:'maca', escala:.84},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion','erebos','theron','chloris','leandros'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
+const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios','nyxara','helion','erebos','theron','chloris','leandros','kallias','nikias'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 /* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
    Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
@@ -248,6 +250,19 @@ const POSE_ARMA = {
     },
     guarda(add, gd){ add('coxaE', -.3 * gd); add('canelaE', .4 * gd); add('canelaD', .3 * gd); add('coluna', .12 * gd); add('bracoD', .1 * gd); },
     vitoria(add, k){ add('bracoD', -1.6 * k, 0, -.2 * k); add('antebracoD', -.4 * k); add('cabeca', -.2 * k); },
+  },
+  /* MAÇA COM ESCUDO-TORRE (Nikias, v0.69): o escudo fica firme como na lança; a maça sobe por cima do ombro e desce
+     num golpe curto e pesado; o 3º é o mesmo empurrão de escudo da lança */
+  maca:{
+    golpe(add, s){
+      if (s.combo === 2) return POSE_ARMA.lanca.golpe(add, s);
+      const k = s.k || 0, ida = PA_S(0, .32, k), cai = PA_S(.32, .5, k), on = 1 - PA_S(.66, 1, k), prep = ida * (1 - cai);
+      add('bracoD', (-1.5 * prep - .35 * cai) * on, 0, -.2 * prep * on); add('antebracoD', (-.7 * prep + .2 * cai) * on);
+      add('coluna', (-.1 * prep + .3 * cai) * on, (.2 * prep - .15 * cai) * on);
+      add('coxaE', -.35 * cai * on); add('canelaE', .35 * cai * on); add('canelaD', .3 * cai * on);
+    },
+    guarda(add, gd){ POSE_ARMA.lanca.guarda(add, gd); },
+    vitoria(add, k){ POSE_ARMA.lanca.vitoria(add, k); },
   },
   /* ADAGAS (Phaedra): cortes rápidos alternando as mãos; o 3º cruza as duas lâminas */
   adagas:{

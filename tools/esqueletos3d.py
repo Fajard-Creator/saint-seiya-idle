@@ -245,3 +245,26 @@ HEROIS['leandros'] = dict(
     armas_extra=[dict(osso='escudo', mao='antebracoE', raio=.27, raio_cabo=.27, cabo_ate=1, lamina=[0, -1, 0], tipo='escudo')],
     regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.72) & (y > .3)) | ((x < -.4) & (y < 1.4) & (y > .3) & (z < .1)))],
 )
+
+# ---------- Kallias (guerreiro, v0.69): espada curva incandescente baixa na mão direita, cruzando à frente do corpo; armadura laqueada, calças largas ----------
+_k = corpo(sh=(.27, 1.78), cot=(.42, 1.4), mao={'E': ((.45, 1.12), (.46, 1.03)), 'D': ((.45, 1.12), (.44, 1.04))},
+           quadril=(.13, .95), joelho=(.2, .48), tornozelo=(.25, .1), raiz=.97, peito=1.48, pesc=1.84, cab=1.95, topo=2.22, pe_z=.14)
+_k += [('arma', 'maoD', (-.44, 1.1, .2), (.72, .58, .6))]
+HEROIS['kallias'] = dict(
+    ossos=_k,
+    z_filtro={'*': (-.12, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.07, raio_cabo=.07, cabo_ate=.15, lamina=[.86, -.39, .32], tipo='espada', passa_mao=True),
+)
+
+# ---------- Nikias (tanque, v0.69): maça de flanges na mão direita apontando à frente, escudo-torre curvo no braço esquerdo, armadura de escamas ----------
+_k2 = corpo(sh=(.32, 1.78), cot=(.42, 1.35), mao={'E': ((.45, 1.1), (.46, 1.0)), 'D': ((.72, 1.05), (.71, .97))},
+            quadril=(.14, .95), joelho=(.2, .48), tornozelo=(.22, .1), raiz=.97, peito=1.48, pesc=1.84, cab=1.95, topo=2.2, pe_z=.16)
+_cot = {'D': (-.55, 1.4), 'E': (.42, 1.35)}
+_k2 = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _k2]
+_k2 += [('arma', 'maoD', (-.72, 1.02, .12), (-.62, .58, .75)), ('escudo', 'antebracoE', (.48, 1.68, -.15), (.48, .52, -.15))]
+HEROIS['nikias'] = dict(
+    ossos=_k2,
+    z_filtro={'*': (-.2, 9)},
+    arma=dict(osso='arma', mao='maoD', raio=.13, raio_cabo=.06, cabo_ate=.7, lamina=[.13, -.57, .81], tipo='maca', passa_mao=True),
+    armas_extra=[dict(osso='escudo', mao='antebracoE', raio=.26, raio_cabo=.26, cabo_ate=1, lamina=[0, -1, 0], tipo='escudo')],
+)
