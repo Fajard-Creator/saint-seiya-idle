@@ -60,14 +60,14 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 |---|---|---|---|---|---|---|---|---|---|
 | 01 | Missão, autoridade e regras | P0 | em execução | este arquivo | — | — | R$ 0 | — | Seguir as regras a cada sessão. |
 | 02 | Sincronização e auditoria técnica | P0 | testado | `e40897b` | main = branch = e40897b no início | 208/208 | R$ 0 | — | — |
-| 03 | Referências e direção artística | P1 | não iniciado | — | — | — | R$ 0 | — | Traduzir cada referência em decisões verificáveis (tabela própria). |
+| 03 | Referências e direção artística | P1 | integrado | quadro abaixo | Cada linha aponta o arquivo e o teste que já mostram a decisão no jogo | — | R$ 0 | Referências citadas como direção; nada copiado | Capturas comparáveis por linha quando a reformulação de malha avançar. |
 | 04 | Protocolo de programas e plugins | P1 | em execução | `CLAUDE.md` | Plugins avaliados no registro de memória | — | R$ 0 | Tripo sem gratuidade comprovada | Usar só ferramentas locais e gratuitas. |
 | 05 | Tripo 3D e Blender | P1 | bloqueado (Tripo) / não iniciado (Blender) | — | — | — | R$ 0 | Custo do Tripo não comprovado como zero | Pipeline Blender local para a malha de Hipérion. |
 | 06 | Figma, fal, Runway e ferramentas locais | P2 | em execução | `tools/*` | Wan 2.2 local nos vídeos (abertura, Oráculo) | testes v0.42 | R$ 0 | Figma: plano Starter, assento View | Ferramentas locais primeiro. |
 | 07 | Mapas e ritmo da Ascensão | P0 | testado (T01) | `js/ascensao/jornada.js` (v0.43); talude em `modo3d.js` (v0.45) | Tabelas abaixo; `rota-antes/depois.txt`; capturas | "Ascensão v0.43 (PDF V3)…" + "Jornada · variedade…" | R$ 0 | — | Aprovação do proprietário. Capturas por templo, T02 a T12. |
 | 08 | Doze templos e domínios | P0 | em execução | fichas abaixo | — | teste v0.43 cobre os 12 | R$ 0 | — | Capturas por templo, T02 a T12. |
-| 09 | Heróis, armaduras e fidelidade | P1 | não iniciado | — | — | — | R$ 0 | — | Ficha por herói. |
-| 10 | Movimentação e formação | P1 | não iniciado | — | — | — | R$ 0 | — | — |
+| 09 | Heróis, armaduras e fidelidade | P1 | em execução | ficha abaixo (gerada dos dados do jogo) | 9 de 34 heróis com modelo 3D (v0.65: Aurélios, 1º feito só com ferramentas locais: giro Wan I2V → Hunyuan3D → rig); 25 só em pintura 2D | teste v0.65 | R$ 0 | — | Repetir o caminho local herói a herói (DESENVOLVIMENTO §96). |
+| 10 | Movimentação e formação | P1 | em execução | `grupo3d.js` (formação de seis, separação .85 m, desencalhe); passada presa ao deslocamento (`modo3d.js`) | Auditoria de seis heróis no AUTO em T01, T06 e T12 (abaixo) | — | R$ 0 | — | Troca de líder no meio da luta; escadas estreitas. |
 | 11 | Inimigos, IA e movesets | P1 | em execução | `lobo3d.js` (v0.46), `automato3d.js` (v0.47) + `js/data/rig-*.js` | Lobo (20 ossos) e autômato (19 ossos) com moveset próprio; capturas `lobo-folha.png`, `auto-folha.png` | "Ascensão v0.46… o Lobo…", "Ascensão v0.47… o Autômato…" | R$ 0 | — | Harpia com esqueleto; matriz completa. |
 | 12 | Hipérion: reformulação artística | P0 | em execução | `js/ascensao/hiperion.js` (v0.42) | Reações e queda em três tempos; busto gerado no Tripo (créditos grátis) | "Ascensão v0.42: Hipérion…" | R$ 0 | Escala aprovada: não mexer. O plano grátis do Tripo gera o modelo, mas não permite baixá-lo (`feature_not_entitled`). | Baixar o modelo pelo site do Tripo (o proprietário) ou esculpir no Blender local. |
 | 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera) | — | testes v0.42 | R$ 0 | — | — |
@@ -326,3 +326,64 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 - **15/12/2026, v0.59 (Adendo V3.1, etapa G, parte 1).**
   - O protagonista nos modos 2D: as 7 poses da folha (parado, preparo, golpe, habilidade, corrida, vitória, derrota) são renderizadas do próprio modelo 3D (corpo, armadura, arma) em `js/personagens/protagonista2d.js` e registradas como sprite. Ele aparece com o próprio visual nas lutas por turnos e no retrato, e agora pode entrar na Conquista (antes era barrado por não ter arte 2D).
   - Teste da etapa G: luta real com o protagonista na História, Caçada, Torre, Forja, Provação, Defesa e Conquista. 229/229.
+
+## Auditoria da formação de seis (v0.64, requisito 10)
+
+Grupo hades, zeus, poseidon, hercules, panaceia, perseu; AUTO; lógica a 30 quadros/s, amostra a cada 0,5 s (`scratchpad/v64/auditoria-grupo.ps1`).
+
+| Templo | Tempo | Menor distância entre dois heróis | Sobrepostos (< 0,5 m) | Aliado a > 11 m do líder | Aliado parado sem luta | Erros |
+|---|---|---|---|---|---|---|
+| T01 | 94 s | 0,75 m | 0 | 0 | 3 (todos no mesmo instante: travessia para o templo do chefe) | 0 |
+| T06 | 173 s | 0,56 m | 0 | 3 amostras (mago e curandeira atacando de longe, 12–14 m, dentro da arena) | 0 | 0 |
+| T12 | 275 s | 0,66 m | 0 | 1 amostra (curandeira, 11,1 m) | 0 | 0 |
+
+## Ficha dos heróis (v0.64, requisito 09)
+
+| id | Nome | Classe | Elemento | Raridade | Arma | Modelo 3D | Poses 2D | Onde aparece |
+|---|---|---|---|---|---|---|---|---|
+| leandros | Leandros | Tanque | Terra | Épico | escudo | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| kallias | Kallias | Guerreiro | Fogo | Raro | espada | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| ianthe | Ianthe | Curandeiro | Água | Raro | cajado | não | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | modos 2D |
+| myron | Myron | Arqueiro | Natureza | Incomum | arco | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| phaedra | Phaedra | Assassino | Sombra | Lendário | adagas | sim (escala 0.62) | 5 (idle, impacto, vitoria, derrota, avanco) | Ascensão 3D + modos 2D |
+| theron | Theron | Mago | Gelo | Épico | cajado | não | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | modos 2D |
+| damon | Damon | Guerreiro | Metal | Comum | espada | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| eudora | Eudora | Mago | Fogo | Incomum | cajado | não | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | modos 2D |
+| nikias | Nikias | Tanque | Metal | Raro | escudo | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| chloris | Chloris | Curandeiro | Natureza | Épico | cajado | não | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | modos 2D |
+| lykos | Lykos | Assassino | Gelo | Raro | adagas | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| thalassa | Thalassa | Arqueiro | Água | Lendário | arco | sim (escala 0.79) | 5 (idle, impacto, vitoria, derrota, avanco) | Ascensão 3D + modos 2D |
+| helion | Hélion | Guerreiro | Luz | Lendário | espada | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| erebos | Érebo | Mago | Sombra | Épico | cajado | não | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | modos 2D |
+| aurelios | Aurélios | Guerreiro | Luz | Mítico | lamina | não | 5 (idle, impacto, vitoria, derrota, avanco) | modos 2D |
+| nyxara | Nyxara | Mago | Sombra | Mítico | cajado | não | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | modos 2D |
+| hades | Hades | Guerreiro | Sombra | Mítico | espada | sim (escala 0.82) | 7 (idle, preparo, impacto, habilidade, avanco, vitoria, derrota) | Ascensão 3D + modos 2D |
+| zeus | Zeus | Mago | Luz | Mítico | cetro | sim (escala 0.84) | 7 (idle, preparo, impacto, habilidade, avanco, vitoria, derrota) | Ascensão 3D + modos 2D |
+| poseidon | Poseidon | Tanque | Água | Mítico | tridente | sim (escala 0.85) | 7 (idle, preparo, impacto, habilidade, avanco, vitoria, derrota) | Ascensão 3D + modos 2D |
+| perseu | Perseu | Guerreiro | Metal | Lendário | espada | sim (escala 0.8) | 5 (idle, impacto, vitoria, derrota, avanco) | Ascensão 3D + modos 2D |
+| hercules | Hércules | Tanque | Fogo | Lendário | clava | sim (escala 0.88) | 5 (idle, impacto, vitoria, derrota, avanco) | Ascensão 3D + modos 2D |
+| panaceia | Panaceia | Curandeiro | Luz | Mítico | cajado | sim (escala 0.78) | 6 (idle, impacto, vitoria, derrota, avanco, habilidade) | Ascensão 3D + modos 2D |
+| odin | Odin | Mago | Gelo | Mítico | lanca | não | 1 (idle) | modos 2D |
+| thor | Thor | Guerreiro | Metal | Lendário | clava | não | 1 (idle) | modos 2D |
+| freyja | Freyja | Arqueiro | Natureza | Lendário | arco | não | 1 (idle) | modos 2D |
+| ra | Rá | Mago | Fogo | Mítico | cajado | não | 1 (idle) | modos 2D |
+| anubis | Anúbis | Assassino | Sombra | Lendário | lamina | não | 1 (idle) | modos 2D |
+| isis | Ísis | Curandeiro | Água | Lendário | cajado | não | 1 (idle) | modos 2D |
+
+## Quadro de referências (v0.64, requisito 03)
+
+Cada referência vira uma decisão concreta e verificável. Nenhum personagem, mapa, música, interface ou efeito das referências é copiado.
+
+| Referência | Característica desejada | Implementação no KLEOS | Onde conferir |
+|---|---|---|---|
+| Solo Leveling: Arise | Silhueta clara na ação, antecipação e impacto | Golpes com preparo, impacto e recuperação; molas de 2ª ordem em cadeia nos ossos (sem cara de boneco); rastro da arma por golpe | `js/personagens/hades-anim.js` (`HA_ELO`, `HA_AMORT`), `js/ascensao/grupo3d.js` (`A3D_KITS`) |
+| Solo Leveling: Arise | Habilidades com identidade | Cada classe com habilidade e especial próprios (correntes, raio encadeado, chuva da maré, bênção, tremor) | Teste "Ascensão em grupo v0.21" |
+| God of War | Escala mitológica e titãs monstruosos | Hipérion colossal na escala aprovada; pisada de gigante (passada mais lenta pela raiz da altura); tremor de câmera moderado | `js/ascensao/hiperion.js`, `modo3d.js` (pisada de gigante), testes v0.42 |
+| God of War | Peso dos ataques e trilha de combate | Recuo por peso (comum, elite, pesado, chefe); tambores de guerra que entram com a arena fechada; faixa própria do chefe | v0.60 (recuo), v0.64 (`camadaPasso`) |
+| Saint Seiya: Batalha pelo Santuário | Progressão por caminhos, escadarias e templos | 12 templos com rota curta: entrada, travessias, arenas e templo do chefe; percursos 40% menores | `js/ascensao/jornada.js`, v0.43 e v0.60 |
+| Saint Seiya: Batalha pelo Santuário | Armaduras com leitura de peça | Armadura exclusiva por herói (6 peças com nome e descrição); protagonista com 6 estágios de armadura | `js/config/atividades.js`, Adendo V3.1 etapa E |
+| Priston Tale | Andar, atacar, apanhar e morrer simples e legíveis | Estados explícitos (livre, golpe, hab, esp, esq, derrota); reação a dano aditiva; queda em três tempos dos monstros | `js/personagens/animacao.js`, `lobo3d.js`, `automato3d.js` |
+| Priston Tale | Abertura viva | Abertura com vídeo ambiental e logotipo, sem tela estática | `js/ui/abertura.js` (v0.42) |
+| Perfect World | Exploração contemplativa | Trilhas calmas na sala e no Oráculo (harpas, cordas, coro suave); dia e noite nos templos | `js/core/som.js` (`sala`, `oraculo`), v0.42 |
+| Dynasty Warriors | Preservar o modo inspirado | Conquista intacta; o especial de cada kit em português reaproveita os mesmos nomes | `js/escadaria/escadaria.js`, teste v0.62 |
+| Coerência geral | Elementos e raridades reconhecíveis | Cores de elemento e raridade fixas; símbolos mitológicos por tela; paleta grega no lugar do azul | `css/99q-mitologia.css` |

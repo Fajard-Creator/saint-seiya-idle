@@ -16,9 +16,10 @@ const HEROIS3D = {
   phaedra:{cls:'assassino', arma:'adagas', escala:.62, bracos:.25},   /* v0.62: o modelo é agachado e vem normalizado à mesma altura dos de pé; .62 ≈ .78 × .8 (como o tam .76 do 2D) */
   thalassa:{cls:'arqueiro', arma:'arco', escala:.79, bracos:.25},
   zeus:{cls:'mago', arma:'cetro', escala:.84, bracos:.25},
+  aurelios:{cls:'guerreiro', arma:'montante', escala:.8},   /* v0.65: 1º herói feito só com ferramentas locais (Wan I2V → Hunyuan3D) */
 };
 /* quem já tem o arquivo 3D pronto (o Hades vem embutido: modelo-hades.js + rig-hades.js) */
-const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
+const HEROIS3D_PRONTOS = ['hades','zeus','poseidon','perseu','hercules','panaceia','phaedra','thalassa','aurelios'];   /* perseu: capa com limite de profundidade (v0.21) — as pernas não grudam mais nela */
 const heroi3dPronto = k => HEROIS3D_PRONTOS.includes(k) && !!HEROIS3D[k];
 /* Adendo V3.1 (P-E3): o protagonista entra no grupo com a classe e a arma de agora (malha e armadura em protagonista3d.js).
    Sem protagonista criado, HEROIS3D.protagonista é undefined e ele não aparece na escolha do grupo. */
@@ -173,6 +174,24 @@ const POSE_ARMA = {
     },
     guarda(add, gd){ add('bracoE', -.5 * gd, 0, .15 * gd); add('maoE', .45 * gd); add('bracoD', -.25 * gd, 0, -.1 * gd); add('antebracoD', -.5 * gd); add('coluna', .06 * gd, -.15 * gd); },
     vitoria(add, k){ add('bracoE', -2.6 * k, 0, .2 * k); add('maoE', .9 * k); add('bracoD', .1 * k, 0, -.2 * k); add('antebracoD', -.3 * k); add('cabeca', -.2 * k); },
+  },
+  /* MONTANTE (Aurélios, v0.65): o espadão descansa no ombro esquerdo; o golpe recolhe, torce e desce em diagonal
+     de cima do ombro até a frente; o 3º golpe é um corte horizontal largo com o corpo inteiro */
+  montante:{
+    golpe(add, s){
+      const k = s.k || 0, ida = PA_S(0, .32, k), corte = PA_S(.32, .55, k), on = 1 - PA_S(.7, 1, k), prep = ida * (1 - corte);
+      if (s.combo === 2){
+        add('coluna', .1 * on, (.6 * prep - .9 * corte) * on); add('raiz', 0, (.2 * prep - .35 * corte) * on);
+        add('bracoE', (-.5 * prep - 1.0 * corte) * on, 0, (.3 * prep - .2 * corte) * on); add('antebracoE', (-.3 * prep - .9 * corte) * on);
+      } else {
+        add('coluna', (-.15 * prep + .38 * corte) * on, (.35 * prep - .3 * corte) * on);
+        add('bracoE', (.3 * prep - 1.45 * corte) * on, 0, .25 * prep * on); add('antebracoE', (.25 * prep - 1.1 * corte) * on);
+      }
+      add('bracoD', -.4 * on, 0, -.2 * on); add('antebracoD', -.5 * on);
+      add('coxaE', -.45 * corte * on); add('canelaE', .5 * corte * on); add('canelaD', .3 * corte * on);
+    },
+    guarda(add, gd){ add('bracoE', -.2 * gd, 0, .1 * gd); add('antebracoE', -.3 * gd); add('bracoD', -.3 * gd, 0, -.15 * gd); add('antebracoD', -.5 * gd); add('coluna', .08 * gd); },
+    vitoria(add, k){ add('bracoE', -.7 * k, 0, .4 * k); add('antebracoE', .3 * k); add('cabeca', -.15 * k); add('coluna', -.05 * k); },
   },
   /* ADAGAS (Phaedra): cortes rápidos alternando as mãos; o 3º cruza as duas lâminas */
   adagas:{

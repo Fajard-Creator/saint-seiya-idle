@@ -2206,3 +2206,11 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - `cenaDaTela()`: na Ascensão, `chefe` quando `A3.chefeAtual.chefe` (guardião do templo); senão `ascensao` (a marcha não recomeça a cada encontro).
 - Conferência no jogo real (Chrome sem clique, `CDP_EXTRA=--autoplay-policy=no-user-gesture-required`, nova opção de `tools/cdp.ps1`): marcha tocando, arena fechada → camada ativa, grade `{tempo:.51}`, sem erros.
 - Teste: "v0.64 · Ascensão com dois estados musicais…" (travessia, arena, subchefe, chefe, fim).
+
+## 96. Aurélios em 3D com ferramentas locais (v0.65, PDF V3 requisito 09; prompt mestre 14/12 item 1)
+
+- Caminho 100% local e gratuito: (1) a pintura do Aurélios num fundo branco → Wan 2.2 TI2V 5B no ComfyUI (`Wan22ImageToVideoLatent` com `start_image`, 512×768, 81 quadros, shift 8, ~285 s) gera um giro de 360°; (2) quadros 1 (frente), 28 (perfil esq.), 55 (costas) e 68 (perfil dir.) viram as quatro vistas; (3) `tools/hunyuan3d-local.py` (Hunyuan3D-2mv turbo) faz a malha com frente e costas; (4) `tools/preparar-modelo.ps1 -Alvo 24000` → 23 572 triângulos, altura 2,25.
+- Esqueleto em `tools/esqueletos3d.py` (`HEROIS['aurelios']`): braço esquerdo erguido segurando o espadão (osso `arma` rígido de (.6, 1.98) a (−.86, 2.24)), capa em duas correntes de 3 ossos até o chão e a frente do manto como `saia` presa às pernas sem corte (`sem_corte={('perna','saia')}`, como o vestido da Panaceia). `tools/rigar-heroi.py aurelios` → `js/data/herois3d/aurelios.js` (580 KB, carregado só ao abrir a Ascensão).
+- `POSE_ARMA.montante` (`js/personagens/herois3d.js`): recolhe e torce, desce o espadão em diagonal pela mão esquerda; o 3º golpe é horizontal. `HEROIS3D.aurelios` sem `bracos` (o modelo não nasceu em pose "A").
+- Conferência: `aurelios-rig.png` (pose de teste no mesmo nível do Zeus) e capturas no T01 (parado, golpe, três quartos), sem erros.
+- Teste: "v0.65 · Aurélios em 3D…" (lista 3D, carregamento, vistas, ossos, golpe move a mão do espadão).

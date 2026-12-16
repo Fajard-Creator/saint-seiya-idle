@@ -128,3 +128,22 @@ HEROIS['zeus'] = dict(
     # a capa: atrás do corpo e as duas abas dos lados (fora das pernas, abaixo da mão esquerda)
     regioes=[('capa', lambda x, y, z: ((z < -.11) & (y < 1.68) & (y > .18)) | ((abs(x) > .3) & (abs(x) < .52) & (y < 1.0) & (y > .18) & (z < .05)))],
 )
+
+# ---------- Aurélios (guerreiro, v0.65): espadão apoiado no ombro pela mão esquerda (lâmina atrás da cabeça), capa longa até o chão ----------
+_a = corpo(sh=(.34, 1.78), cot=(.4, 1.42), mao={'E': ((.5, 1.93), (.45, 2.05)), 'D': ((.31, 1.1), (.3, 1.0))},
+           quadril=(.13, 1.0), joelho=(.19, .55), tornozelo=(.26, .13), raiz=1.0, peito=1.5, pesc=1.86, cab=1.95, topo=2.25, pe_z=.12)
+# braço esquerdo erguido (cotovelo para fora, mão junto ao cabo acima do ombro); o direito pende ao lado da capa
+_cot = {'D': (-.4, 1.42), 'E': (.52, 1.64)}
+_a = [(n, p, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('antebraco') else a, (_cot[n[-1]][0], _cot[n[-1]][1], None) if n.startswith('braco') else b) for n, p, a, b in _a]
+_a += [('arma', 'maoE', (.6, 1.98, None), (-.86, 2.24, None))]
+_a += cadeia('capa', 'peito', [(.2, 1.7, -.22), (.36, 1.2, -.36), (.48, .7, -.48), (.56, .2, -.56)])
+_a += cadeia('saia', 'raiz', [(0, 1.0, None), (0, .55, None), (0, .1, None)], lados=('',))
+HEROIS['aurelios'] = dict(
+    ossos=_a,
+    z_filtro={'*': (-.08, 9), 'capa': (-9, -.1), 'saia': (.05, 9)},
+    arma=dict(osso='arma', mao='maoE', raio=.11, raio_cabo=.08, cabo_ate=.12, lamina=[-1, .14, 0], tipo='espada', passa_mao=True),
+    # a capa: atrás do corpo e as abas largas dos lados, fora das pernas, do ombro ao chão
+    regioes=[('capa', lambda x, y, z: ((z < -.14) & (y < 1.75) & (y > .05)) | ((abs(x) > .36) & (y < 1.3) & (y > .05))),
+             ('saia', lambda x, y, z: (z > .06) & (abs(x) < .34) & (y < .98) & (y > .05))],
+    sem_corte={('perna', 'saia')},   # a frente do manto cobre as pernas: acompanha o passo sem abrir
+)

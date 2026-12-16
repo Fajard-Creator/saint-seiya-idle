@@ -3256,6 +3256,14 @@
       A3.vivo=false;ok(!K.arena,'Ascensão encerrada');
     }finally{A3=antes;}
   });
+  test('v0.65 · Aurélios em 3D (feito só com ferramentas locais): rig, vistas e golpe de montante',async()=>{
+    ok(heroi3dPronto('aurelios'),'Aurélios fora da lista 3D');eq(HEROIS3D.aurelios.arma,'montante');
+    ok(POSE_ARMA.montante&&typeof POSE_ARMA.montante.golpe==='function','golpe de montante ausente');
+    ok(await carregarHeroi3D('aurelios'),'arquivo 3D não carregou');
+    const D=HEROI3D_DADOS.aurelios;eq(D.arma.osso,'arma');ok(['frente','costas','esq','dir'].every(v=>D.imgs[v]&&D.imgs[v].width>0),'vistas');
+    const n=D.rig.ossos?D.rig.ossos.length:(D.rig.nomes||[]).length;ok(n>=20,'ossos: '+n);
+    const usados=new Set();POSE_ARMA.montante.golpe((o)=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoE')&&usados.has('antebracoE'),'o golpe move a mão do espadão');
+  });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];

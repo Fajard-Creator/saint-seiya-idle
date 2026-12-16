@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.65 · Aurélios em 3D
+- **Aurélios agora luta em 3D na Ascensão:** armadura dourada, capa longa e o espadão apoiado no ombro.
+- **Golpe próprio:** o espadão desce do ombro num corte diagonal, e o terceiro golpe é um corte horizontal com o corpo inteiro.
+- **Primeiro herói 3D feito só no computador, sem custo:** o modelo saiu de um giro de vídeo gerado localmente e virou malha com esqueleto e animação. O mesmo caminho serve para os outros 25 heróis que ainda só têm pintura 2D.
+
 ## v0.64 · Tambores de guerra na Ascensão
 - **Música em dois estados na Ascensão:** a marcha continua sem recomeçar, mas quando a arena se fecha entram tambores de guerra, caixa e metais no ritmo e no acorde da própria faixa. Quando a arena abre, eles somem aos poucos.
 - **Chefe do templo com trilha própria:** diante do guardião, a música passa para a faixa do chefe. O subchefe continua com a marcha e os tambores.
