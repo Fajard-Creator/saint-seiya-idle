@@ -2391,6 +2391,17 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.82 · Telemetria de derrota (17/12; PDF V3, W03)
+- `js/ascensao/telemetria.js`:
+  - `a3TelDano(J, fonte, v)`, chamado em `a3dSofrer`, soma o dano por chave (tipo do mob, `chefe`, `sub` ou `perigo`);
+  - `a3TelFim(J, venceu)`, chamado em `a3dFim` uma vez por luta, grava `a3dEstado().tel[nível] = {t, v, d, a, c}`: tentativas, vitórias, derrotas, lutas no AUTO e causas;
+  - `a3TelPior(J)` e `a3TelDica(J)` montam a linha da derrota;
+  - `a3TelResumo()` agrupa por bloco de 12 templos, com taxa de derrota e causa mais comum.
+- Tudo fica no save local: não há envio de dados.
+- A tela de derrota troca o conselho genérico pela causa e a dica (CSS `.a3-tel`). Sem dano registrado, fica o texto antigo.
+- Captura: Templo 14, cercado por lobos e hoplita, sem esquiva (`docs/imagens/telemetria-derrota-v082.png`).
+- Teste: "v0.82 · Telemetria de derrota…".
+
 ## v0.81 · Carregamento da Ascensão (17/12; PDF V3, requisito 17)
 - Medição por etapa (`a3dAquecer` dividido por marcas), PC com GPU, nível 1, total sem a abertura:
   - antes: 10,1 s, sendo aquecimento 7,5 s:

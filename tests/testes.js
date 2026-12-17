@@ -3339,6 +3339,20 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.82 · Telemetria de derrota: causa por templo, dica na derrota e resumo por bloco',async()=>{
+    fresh();
+    try{
+      a3dEstado().max=60;await iniciarAscensao3D(14,['hades']);const J=A3;cancelAnimationFrame(J.raf);
+      const lobo=a3dCriarInimigo(J,'lobo',J.h.x+2,J.h.z+2),hop=a3dCriarInimigo(J,'hoplita',J.h.x-2,J.h.z+2);
+      J.h.inv=0;a3dSofrer(J,1,lobo);J.h.inv=0;a3dSofrer(J,1,lobo);J.h.inv=0;a3dSofrer(J,.2,hop);
+      const p=a3TelPior(J);eq(p.k,'lobo');ok(p.parte>.5,'parte do lobo');
+      ok(/Lobo/.test(a3TelDica(J))&&/agacha/.test(a3TelDica(J)),'dica do lobo');
+      a3dFim(J,false);a3dFim(J,false);
+      const r=a3dEstado().tel[14];eq(r.t,1);eq(r.d,1);eq(r.c.lobo,1);
+      const R=a3TelResumo().find(o=>o.bloco===2);ok(R&&R.causa==='lobo'&&R.taxaDerrota===1,'resumo do bloco 2 (Cronos)');
+      await new Promise(r=>setTimeout(r,2600));const res=$('a3Res');ok(res&&/Quem mais feriu/.test(res.innerHTML),'linha na tela de derrota');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.81 · Carregamento da Ascensão: efeitos tingidos já na entrada e texturas repetidas compartilhadas',async()=>{
     fresh();
     try{

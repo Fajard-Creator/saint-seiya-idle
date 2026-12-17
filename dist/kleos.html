@@ -2222,6 +2222,10 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3-carregando{align-content:center}
 /* v0.63: panteão de origem (deuses de outras mitologias) */
 .lore.bio small.bio-mito{color:var(--gold-2,#e6c27a);letter-spacing:.16em;margin-top:2px}
+/* v0.82 (W03): quem mais feriu na derrota e como evitar */
+.a3-tel{display:flex;flex-direction:column;gap:3px;margin:6px auto 10px;max-width:420px;font-size:13px;color:#d9c7a0}
+.a3-tel b{color:#e08a7a}
+.a3-tel small{font-size:12px;color:#a8977a;line-height:1.35}
 /* ===== v0.12: capricho no CELULAR EM PÉ =====
    Lobby: topo em duas linhas fixas (perfil + ícones / dracmas + diamantes + eventos), nada escondido atrás
    da coluna da direita; barra de baixo com os cinco nomes legíveis; heróis mais espaçados e um pouco maiores.
@@ -23138,6 +23142,7 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
   /* v0.21: tanque com o Tremor ativo leva metade (provisório) */
   const v = Math.max(1, Math.round(fonte.atk * mult * (J.dom && J.dom.defesa || 1) * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
   H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1; H.dano = o.forte ? 1 : .7; if (lider) a3dCadeiaFim(J);
+  if (typeof a3TelDano === 'function') a3TelDano(J, fonte, v);   /* v0.82: telemetria de derrota (W03) */
   if (H.hp > 0 && typeof a3EfeitoDominio === 'function') a3EfeitoDominio(J, H, fonte, v);   /* v0.78: elemento do domínio no golpe das criaturas */
   a3dNum(J, new THREE.Vector3(H.x, H.y + 2, H.z), fmt(v), lider ? 'heroi' : 'heroi aliado'); if(lider && !J.sutil){
     const gigante=fonte.b?.colossal;
@@ -24088,6 +24093,7 @@ function a3dFim(J, venceu){
   const Hf = J.h, todos = [Hf, ...(J.aliados || [])], grupo = todos.length > 1; J.camZoom = Math.max(J.camZoom || 0, venceu ? 1 : .6);
   for (const A of todos){ A.estado = venceu && !A.caido ? 'vitoria' : 'derrota'; A.t = A === Hf ? 0 : -.25 * Math.random(); A.vx = A.vz = 0; if (A.rastro) A.rastro.limpar();
     if (venceu && J.chefeAtual){ const c = J.chefeAtual; A.rot = Math.atan2(c.x - A.x, c.z - A.z); A.grp.rotation.y = A.rot; } }
+  if (typeof a3TelFim === 'function') a3TelFim(J, venceu);
   const E = a3dEstado(), n = J.nivel, primeira = venceu && n > E.max;
   const metas = a3dMetas(J), est = venceu ? 1 + Number(metas.saude) + Number(metas.tempo) : 0;
   const recorde = venceu && (!E.tempos[n] || J.tempo < E.tempos[n]);
@@ -24122,7 +24128,7 @@ function a3dFim(J, venceu){
   setTimeout(() => { if (!J.vivo || J !== A3) return; const R = $('a3Res'); if (!R) return;
     R.innerHTML = `<div class="a3-res-box ${venceu ? 'win' : 'lose'}"><small class="kicker">Ascensão · Templo ${n}</small><h2>${venceu ? 'Templo conquistado' : grupo ? 'O grupo caiu' : (Hf.k === 'hades' ? 'O ' : '') + a3dNome(Hf) + ' caiu'}</h2>
       ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
-        : `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}
+        : (typeof a3TelDica === 'function' && a3TelDica(J)) || `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}
       <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
       <div class="row">${venceu ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
     R.classList.add('on');
@@ -24757,6 +24763,76 @@ function a3dMarcaElemento(J, H, estado){
     if (H === J.h) a3dNum(J, a3dV(H.x, H.y + 2.6, H.z), M.n, 'buff');
   });
   return M.n;
+}
+</script>
+<script>/* js/ascensao/telemetria.js */
+/* v0.82 (PDF V3, W03): telemetria de derrota por dificuldade — só no save do jogador, nada sai do aparelho.
+   Por templo: tentativas, vitórias, derrotas, lutas no AUTO e quem mais feriu o grupo em cada derrota.
+   Na derrota, a tela mostra quem mais causou dano e como evitar esse golpe. O resumo por bloco de 12 templos
+   (a3TelResumo) mostra onde os jogadores travam, para calibrar a dificuldade com dados e não no chute. */
+const A3_TEL_NOMES = {esqueleto:'Esparto', hoplita:'Hoplita', lobo:'Lobo', satiro:'Sátiro', automato:'Autômato', harpia:'Harpia',
+  gorgona:'Górgona', sacerdote:'Sacerdote', ciclope:'Ciclope'};
+const A3_TEL_DICAS = {
+  esqueleto:'Ele corta logo depois de parar. Ataque quando o golpe dele terminar',
+  hoplita:'O escudo segura os golpes comuns. Feche o combo no 3º golpe ou use uma habilidade',
+  lobo:'Ele se agacha antes do bote. Esquive para o lado nesse instante',
+  satiro:'Ele pula onde você está. Saia do lugar quando ele dobrar as pernas',
+  automato:'O pisão atinge tudo em volta. Afaste-se quando ele levantar o pé',
+  harpia:'Ela sobe antes de mergulhar em linha reta. Esquive para o lado',
+  gorgona:'O olhar verde cobre um leque à frente dela. Saia do leque',
+  sacerdote:'O orbe persegue você. Corte-o ou esquive para o lado',
+  ciclope:'A pedra cai onde a marca aparece. Não fique parado',
+  chefe:'O golpe do guardião sempre vem com marca no chão. Esquive no último instante e encha a postura dele',
+  sub:'O Minotauro avança em linha reta. Esquive para o lado e ataque pelas costas',
+};
+function a3TelChave(f){
+  if (!f) return 'perigo';
+  if (f.chefe) return 'chefe';
+  if (f.sub) return 'sub';
+  return f.tipo || 'perigo';
+}
+function a3TelNome(f, k){
+  if (f && f.b && f.b.nome) return f.b.nome;
+  return A3_TEL_NOMES[k] || (k === 'perigo' ? 'Armadilhas do templo' : k);
+}
+/* chamado em a3dSofrer, depois de o dano ser calculado */
+function a3TelDano(J, fonte, v){
+  if (!J || !(v > 0)) return;
+  const k = a3TelChave(fonte), D = J.telDano || (J.telDano = {});
+  const r = D[k] || (D[k] = {v:0, nome:a3TelNome(fonte, k)}); r.v += v;
+}
+function a3TelEstado(){ const E = a3dEstado(); return E.tel || (E.tel = {}); }
+/* quem mais feriu o grupo nesta luta: {k, nome, parte (0–1)} */
+function a3TelPior(J){
+  const D = J && J.telDano; if (!D) return null;
+  const ks = Object.keys(D); if (!ks.length) return null;
+  const tot = ks.reduce((s, k) => s + D[k].v, 0), k = ks.sort((a, b) => D[b].v - D[a].v)[0];
+  return {k, nome:D[k].nome, parte:tot ? D[k].v / tot : 0};
+}
+/* chamado em a3dFim */
+function a3TelFim(J, venceu){
+  if (!J || J.telFeito) return; J.telFeito = true;
+  const T = a3TelEstado(), n = J.nivel, r = T[n] || (T[n] = {t:0, v:0, d:0, a:0, c:{}});
+  r.t++; if (venceu) r.v++; else r.d++; if (J.auto) r.a++;
+  if (!venceu){ const p = a3TelPior(J); if (p) r.c[p.k] = (r.c[p.k] || 0) + 1; }
+}
+/* linha da tela de derrota (HTML) ou '' */
+function a3TelDica(J){
+  const p = a3TelPior(J); if (!p) return '';
+  const d = A3_TEL_DICAS[p.k];
+  return `<p class="a3-tel"><span>Quem mais feriu: <b>${p.nome}</b> (${Math.round(p.parte * 100)}% do dano)</span>${d ? `<small>${d}</small>` : ''}</p>`;
+}
+/* resumo por bloco de 12 templos (a "dificuldade"): tentativas, derrotas, taxa e a causa mais comum */
+function a3TelResumo(){
+  const T = a3TelEstado(), B = {};
+  for (const n of Object.keys(T)){
+    const r = T[n], b = Math.floor((Number(n) - 1) / 12), o = B[b] || (B[b] = {bloco:b + 1, templos:`${b * 12 + 1}–${b * 12 + 12}`, t:0, v:0, d:0, a:0, c:{}});
+    o.t += r.t; o.v += r.v; o.d += r.d; o.a += r.a; for (const k in r.c) o.c[k] = (o.c[k] || 0) + r.c[k];
+  }
+  return Object.values(B).sort((x, y) => x.bloco - y.bloco).map(o => {
+    const top = Object.keys(o.c).sort((a, b) => o.c[b] - o.c[a])[0];
+    return {...o, taxaDerrota:o.t ? o.d / o.t : 0, causa:top || null};
+  });
 }
 </script>
 <script>/* js/ascensao/trindade.js */
@@ -30325,7 +30401,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.81 · Ascensão mais rápida</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.82 · Derrota com causa</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

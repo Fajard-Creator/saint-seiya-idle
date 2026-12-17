@@ -39,7 +39,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 |---|---|---|---|---|---|---|
 | W01 | 1 | Orçamento; toda operação paga só com aprovação expressa | em execução | todos | nenhum gasto; ferramentas locais (ComfyUI, Blender) | Manter. Silêncio não autoriza. |
 | W02 | 3 | Auditoria: matriz requisito × status | integrado | Claude (esta tabela) | — | Atualizar a cada envio. |
-| W03 | 7 | Combate: recuo reduzido, IA com estados, sem trava em atordoamento, risco real | em execução | Claude v0.60 (recuo); Work `b9df37c` (separação e revide) | testes "Alvorada · patrulha…" | Telemetria de derrota por dificuldade. |
+| W03 | 7 | Combate: recuo reduzido, IA com estados, sem trava em atordoamento, risco real | em execução | Claude v0.60 (recuo); Work `b9df37c` (separação e revide) | testes "Alvorada · patrulha…", "v0.82 · Telemetria de derrota…" | Telemetria local por templo e bloco feita (v0.82); falta juntar dados de jogadores reais para calibrar. |
 | W04 | 7 | Hipérion mais monstruoso na mesma escala | em execução | Work v0.61 (`hiperion.js`) | — | Revisão visual do titã. |
 | W05 | 7–8 | Titãs finais: Cronos, Tifão, Kraken, Encéfalo (inseto), Équidna, Hecatonquiro | integrado (protótipos) | Work `7db31ef` | teste "Domínios · seis finais…" | Revisão artística e balanceamento por fase. |
 | W06 | 8 | Ascensão 7 arcos × 12 = 84 fases | integrado | Work v0.61 (`dominios.js`) | teste dos 84 percursos | Guardiões posteriores no sistema novo. |

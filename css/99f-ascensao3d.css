@@ -280,3 +280,7 @@
 .a3-carregando{align-content:center}
 /* v0.63: panteão de origem (deuses de outras mitologias) */
 .lore.bio small.bio-mito{color:var(--gold-2,#e6c27a);letter-spacing:.16em;margin-top:2px}
+/* v0.82 (W03): quem mais feriu na derrota e como evitar */
+.a3-tel{display:flex;flex-direction:column;gap:3px;margin:6px auto 10px;max-width:420px;font-size:13px;color:#d9c7a0}
+.a3-tel b{color:#e08a7a}
+.a3-tel small{font-size:12px;color:#a8977a;line-height:1.35}

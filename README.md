@@ -8,6 +8,17 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.82 · Derrota com causa
+- **Ao cair na Ascensão, a tela diz quem mais feriu o grupo e como evitar esse golpe.** Exemplo: "Quem mais feriu: Lobo (100% do dano). Ele se agacha antes do bote. Esquive para o lado nesse instante."
+- **O jogo anota no save, por templo:**
+  - tentativas, vitórias e derrotas;
+  - as lutas feitas no AUTO;
+  - a causa de cada derrota.
+
+  Nada sai do aparelho. O resumo por bloco de 12 templos mostra em que chefe final os jogadores travam, para ajustar a dificuldade com dados.
+
+![Derrota com causa](docs/imagens/telemetria-derrota-v082.png)
+
 ## v0.81 · Ascensão abre mais rápido
 - **A entrada na Ascensão 3D ficou mais curta** (medida com a placa de vídeo, do clique até poder jogar):
 
