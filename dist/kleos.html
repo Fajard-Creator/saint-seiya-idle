@@ -24850,14 +24850,14 @@ const A3D_FINAL = {
   /* meia-lua de luz que corre para a frente pelo chão e corta tudo no caminho */
   guerreiro(J, H, cor){
     const fx = Math.sin(H.rot), fz = Math.cos(H.rot), r = Math.atan2(-fz, fx);
-    a3dDecal(J, H.x, H.z, 6.5, cor, .5, {cone:1.1, rot:r});
+    a3dDecal(J, H.x, H.z, 6.5, cor, .5, {cone:1.1, rot:r}); a3dDecal(J, H.x, H.z, 4.2, 0xffffff, .3, {cone:.6, rot:r}); a3dOnda(J, H.x + fx * 2, H.z + fz * 2, cor, 2.6, .3);
     a3dDepois(J, .1, () => { for (const e of a3dFinalCone(J, H, 6.5, .55)) a3dFerir(J, e, .7, {de:H, empurra:2.6, stun:.4, forte:true});
       a3dPoeira(J, H.x + fx * 3, H.z + fz * 3, 9, 1.3); });
   },
   /* golpe no chão: anel de pedra que levanta e atordoa em volta */
   tanque(J, H, cor){
     const fx = Math.sin(H.rot), fz = Math.cos(H.rot), px = H.x + fx * 1.6, pz = H.z + fz * 1.6;
-    a3dDecal(J, px, pz, 3.6, cor, .6, {enche:false});
+    a3dDecal(J, px, pz, 3.6, cor, .6, {enche:false}); a3dDecal(J, px, pz, 1.8, 0xfff0d0, .35); a3dOnda(J, px, pz, 0xfff0d0, 2.4, .3);
     a3dDepois(J, .08, () => { for (const e of a3dEmVolta(J, px, pz, 3.6)) a3dFerir(J, e, .6, {de:H, stun:.8, forte:true, empurra:1, postura:8});
       a3dOnda(J, px, pz, cor, 4.4, .45); a3dPoeira(J, px, pz, 16, 1.8); });
   },
