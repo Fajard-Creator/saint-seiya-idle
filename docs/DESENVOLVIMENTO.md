@@ -2391,6 +2391,16 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.94 · Conta = protagonista (17/12; pedido do proprietário)
+- `abertura.js`:
+  - `aberturaConta` mostra só "Criar meu guerreiro". `aberturaCriarGuerreiro` cria a conta local, liga `PRIMEIRO_ACESSO` e fecha a abertura, então a criação do protagonista abre em seguida (`depoisDaAbertura`).
+  - `definirNomeConta(nome)` valida com `validarNomeProtagonista` (inclusive nomes de heróis do jogo) e grava `S.nick` e `S.protagonista.nome`.
+  - `aberturaConfirmar` usa `definirNomeConta`. O botão do convidado saiu da tela; a função `aberturaConvidado` continua no código.
+- `protagonista.js` `confirmarCriacaoProtagonista`: na criação e na edição, `S.nick = S.protagonista.nome` e a conta local é garantida.
+- `perfil.js` `salvarNick`: passa por `definirNomeConta`.
+- `main.js`: no carregamento, um save com protagonista usa o nome dele como nome da conta.
+- Teste: "Abertura v0.94…", que substitui o "Abertura 0.11.3…".
+
 ## v0.93 · Eco do especial por classe (17/12; pedido do proprietário: capricho nos movesets)
 - `tecnicas3d.js`: `A3D_ECO_CLASSE[cls](J, H, cor)`. `A3D_TEC_ESP[cls]` passa a chamar o eco comum e, com grau > 1, a assinatura da classe 0,7 s depois. A contagem fica em `J.ecos`.
 - Sem dano extra: só decals, ondas, sprites e raios.

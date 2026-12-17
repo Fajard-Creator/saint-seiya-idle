@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.94 · A conta nasce do guerreiro
+- **O nome do seu protagonista é o nome da sua conta.** Ao abrir o jogo pela primeira vez, o único passo é "Criar meu guerreiro". O nome que você der a ele é o que os outros jogadores verão.
+- Trocar o nome no Perfil ou na tela de boas-vindas também renomeia o protagonista, e renomear o protagonista também troca o nome da conta.
+- Contas antigas que já têm protagonista passam a usar o nome dele.
+- Saiu o "Jogar como convidado": toda conta nasce do guerreiro.
+
 ## v0.93 · Eco do especial por classe
 - **Nos graus 2 e 3 da técnica, o especial do protagonista fecha com a assinatura da classe**, na cor do elemento:
   - Tanque: fendas em estrela no chão.

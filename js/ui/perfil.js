@@ -116,7 +116,7 @@ function validarNick(n){ n = String(n || '').trim().replace(/\s+/g, ' '); const 
   if (n.length > P.nickMax) return {ok:false, msg:`Máximo de ${P.nickMax} caracteres.`};
   if (/[<>]/.test(n)) return {ok:false, msg:'Caracteres < e > não são permitidos.'};
   return {ok:true, nick:n}; }
-function salvarNick(){ const r = validarNick($('nickIn').value); if (!r.ok){ toast(r.msg); return; } S.nick = r.nick; save(); renderHud(); render_perfil(); toast('Nickname salvo'); }
+function salvarNick(){ const r = typeof definirNomeConta === 'function' ? definirNomeConta($('nickIn').value) : validarNick($('nickIn').value); if (!r.ok){ toast(r.msg); return; } if (r.nick) S.nick = r.nick; save(); renderHud(); render_perfil(); toast('Nickname salvo'); }
 function escolherAvatar(cid){ if (!S.owned[cid]) return false; S.perfil.avatar = cid; save(); renderHud(); renderHeroes(); render_perfil(); return true; }
 function escolherMoldura(id){ if (!liberados('moldura').includes(id)) return false; S.perfil.moldura = id; save(); renderHud(); render_perfil(); return true; }
 function escolherTitulo(id){ if (id && !liberados('titulo').includes(id)) return false; S.perfil.titulo = id; save(); renderHud(); renderHeroes(); render_perfil(); return true; }

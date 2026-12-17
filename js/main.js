@@ -2,7 +2,8 @@
 function renderAll(){ renderHeroes(); renderHud(); }
 document.body.insertAdjacentHTML('afterbegin', buildDefs());
 applyThemeTokens();
-load(); decorateScene(); renderAll(); aplicarIdioma();   /* v0.12: English traduz a tela toda */
+load(); if (S.protagonista && S.protagonista.nome) S.nick = S.protagonista.nome;   /* v0.94: nome da conta = nome do protagonista */
+decorateScene(); renderAll(); aplicarIdioma();   /* v0.12: English traduz a tela toda */
 definirAlvoFps(); vigiarTaxaTela(); if (S.settings.mostrarFps) alternarMedidorFps(true);   /* v0.10: até 120 fps (segue a tela) */
 { const dataIssues = validateData(); if (dataIssues.length) console.warn('Dados inconsistentes:', dataIssues); }
 function showHadesIntro(){

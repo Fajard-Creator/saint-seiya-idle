@@ -23,7 +23,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.93 · Eco da classe</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.94 · Conta do guerreiro</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);
@@ -45,13 +45,26 @@ function aberturaBemVindo(){
     ${av && typeof retratoPintadoSVG === 'function' ? `<div class="ab-av-grande">${retratoPintadoSVG(av, {head:true}) || ''}</div>` : ''}
     <h2>${escHTML(S.nick)}</h2><p class="ab-nota">Conta local · salva neste aparelho</p>
     <button class="btn gold big ab-entrar" onclick="fecharAbertura()">Entrar nos Reinos</button>
-    <button class="btn ab-sec" onclick="aberturaNick(true)">Trocar nickname ou avatar</button></div>`;
+    <button class="btn ab-sec" onclick="aberturaNick(true)">Trocar nome ou avatar</button></div>`;
 }
 function aberturaConta(){
-  $('abCentro').innerHTML = `<div class="ab-painel"><small class="ab-kicker">Sua jornada começa</small><h2>Criar conta</h2>
-    <p class="ab-nota">Por enquanto a conta fica salva <b>neste aparelho</b>. O login online (para jogar em outros aparelhos) chega quando o jogo tiver servidor.</p>
-    <button class="btn gold big ab-entrar" onclick="aberturaNick(false)">Criar minha conta</button>
-    <button class="btn ab-sec" onclick="aberturaConvidado()">Jogar como convidado</button></div>`;
+  $('abCentro').innerHTML = `<div class="ab-painel"><small class="ab-kicker">Sua jornada começa</small><h2>Crie seu guerreiro</h2>
+    <p class="ab-nota">O nome do seu guerreiro é o nome da sua conta. Por enquanto a conta fica salva <b>neste aparelho</b>; o login online chega quando o jogo tiver servidor.</p>
+    <button class="btn gold big ab-entrar" onclick="aberturaCriarGuerreiro()">Criar meu guerreiro</button></div>`;
+}
+/* v0.94 (pedido do proprietário): a conta nasce do protagonista — o nome dele é o nome da conta */
+function aberturaCriarGuerreiro(){
+  S.perfil = S.perfil || {};
+  S.perfil.conta = S.perfil.conta || {tipo:'local', criada:Date.now()};
+  if (!S.protagonista) PRIMEIRO_ACESSO = true;   /* ao fechar a abertura, a criação do protagonista abre antes de tudo */
+  save(); fecharAbertura();
+}
+/* nome da conta = nome do protagonista: as duas trocas passam por aqui */
+function definirNomeConta(nome){
+  const v = typeof validarNomeProtagonista === 'function' ? validarNomeProtagonista(nome) : validarNick(nome);
+  if (!v.ok) return v;
+  const n = v.nome || v.nick; S.nick = n; if (S.protagonista) S.protagonista.nome = n;
+  return {ok:true, nome:n};
 }
 let abAvatar = 'hades';
 function aberturaNick(editando){
@@ -70,9 +83,9 @@ function aberturaNick(editando){
   setTimeout(() => { const i = $('abNick'); if (i && matchMedia('(pointer: fine)').matches) i.focus(); }, 60);
 }
 function aberturaConfirmar(){
-  const r = validarNick($('abNick').value);
+  const r = definirNomeConta($('abNick').value);
   if (!r.ok){ $('abErro').textContent = r.msg; som('erro'); return; }
-  S.nick = r.nick; S.perfil = S.perfil || {};
+  S.perfil = S.perfil || {};
   S.perfil.conta = S.perfil.conta || {tipo:'local', criada:Date.now()};
   if (S.owned[abAvatar]) S.perfil.avatar = abAvatar;
   save(); renderHud(); if (typeof renderHeroes === 'function') renderHeroes();

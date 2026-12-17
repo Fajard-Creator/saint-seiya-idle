@@ -111,6 +111,7 @@ function confirmarCriacaoProtagonista(){
     if (res.ok){ const e = colocarProtagonistaNaEquipe(); if (e.saiu) setTimeout(() => toast(`${C(e.saiu).n} saiu da equipe para abrir vaga`), 400); }
   }
   if (!res.ok){ desenharCriacaoProtagonista(res.msg); return; }
+  S.nick = S.protagonista.nome; S.perfil = S.perfil || {}; S.perfil.conta = S.perfil.conta || {tipo:'local', criada:Date.now()};   /* v0.94: o nome do protagonista é o nome da conta */
   save(); closeModal(); if (typeof renderAll === 'function') renderAll(); if (typeof prot2dAtualizar === 'function') prot2dAtualizar();
   toast(`✦ ${C(PROT_ID).n} pronto para a batalha`);
   const f = protDepois; protDepois = null; protRascunho = null; if (f) f();

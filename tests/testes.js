@@ -1368,14 +1368,19 @@
       ok(!document.querySelector('#abertura .ab-vivo'), 'com efeitos reduzidos a pintura fica parada');
     } finally { const a = document.getElementById('abertura'); if (a) a.remove(); ABERTURA = null; S.settings.fxReduz = fx0; }
   });
-  test('Abertura 0.11.3: título → criar conta (local) → nickname válido → entra; convidado e "bem-vindo de volta"', () => {
+  test('Abertura v0.94: a conta nasce do guerreiro — o nome do protagonista é o nome da conta', () => {
     fresh(); delete S.perfil.conta; let fechou = 0;
     mostrarAbertura(() => fechou++, true); ok($('abertura'), 'sem tela de abertura'); eq(SOM.musica.cenaDaTela(), 'abertura');
-    aberturaToque(); ok($('abCentro').textContent.includes('Criar conta'), 'sem passo de conta');
-    aberturaNick(false); $('abNick').value = 'x'; aberturaConfirmar(); ok($('abErro').textContent.length > 0, 'nick curto deveria dar erro');
-    $('abNick').value = 'Leônidas'; aberturaConfirmar(); eq(S.nick, 'Leônidas'); eq(S.perfil.conta.tipo, 'local'); eq(fechou, 1);
-    mostrarAbertura(null, true); aberturaToque(); ok($('abCentro').textContent.includes('Bem-vindo de volta'), 'conta existente deveria ver boas-vindas'); fecharAbertura();
-    delete S.perfil.conta; mostrarAbertura(null, true); aberturaConvidado(); eq(S.perfil.conta.tipo, 'convidado'); ok(/^Viajante \d{4}$/.test(S.nick));
+    aberturaToque(); ok($('abCentro').textContent.includes('Crie seu guerreiro'), 'sem passo do guerreiro');
+    ok(!$('abCentro').textContent.includes('convidado'), 'convidado ainda aparece');
+    aberturaCriarGuerreiro(); eq(S.perfil.conta.tipo, 'local'); eq(fechou, 1); ok(PRIMEIRO_ACESSO, 'criação do protagonista não foi pedida'); PRIMEIRO_ACESSO = false;
+    mostrarAbertura(null, true); aberturaToque(); ok($('abCentro').textContent.includes('Bem-vindo de volta'), 'conta existente deveria ver boas-vindas');
+    aberturaNick(true); $('abNick').value = 'x'; aberturaConfirmar(); ok($('abErro').textContent.length > 0, 'nome curto deveria dar erro');
+    criarProtagonista({nome:'Kastor', cls:'guerreiro'}); $('abNick').value = 'Leônidas'; aberturaConfirmar();
+    eq(S.nick, 'Leônidas'); eq(S.protagonista.nome, 'Leônidas');
+    ok(!definirNomeConta('Hades').ok, 'nome de herói do jogo não pode');
+    eq(definirNomeConta('Ariadne').nome, 'Ariadne'); eq(S.nick, 'Ariadne'); eq(S.protagonista.nome, 'Ariadne');
+    const a = document.getElementById('abertura'); if (a) a.remove(); ABERTURA = null;
   });
   test('Fendas 0.11: bênção a cada vitória, obrigatória antes de seguir, e efeito acumulado', () => {
     fresh(); S.plevel = 60; S.chapter = 3;
