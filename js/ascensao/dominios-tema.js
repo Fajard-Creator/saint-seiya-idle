@@ -139,3 +139,39 @@ function a3EfeitoDominio(J,H,fonte,v){
   if(H===J.h)a3dNum(J,new THREE.Vector3(H.x,H.y+2.7,H.z),G.n,'petra');
   return G.n;
 }
+
+/* v0.91: AURA DO ELEMENTO nas criaturas de cada domínio (pedido: "criaturas voltadas para o elemento"). Um só
+   conjunto de partículas para a cena inteira: algumas partículas sobem em volta de cada criatura comum viva
+   (brasas no fogo, bolhas na água, areia no tempo, esporos no veneno, faíscas na tempestade, cinzas no magma).
+   Valores visuais; no modo leve e no celular, menos partículas. */
+const A3_AURA={
+  cronos:{cor:0xe0a018,sobe:.9,tam:.09,raio:.55},
+  tifao:{cor:0xff4a08,sobe:1.8,tam:.12,raio:.5},
+  kraken:{cor:0x14a0e8,sobe:1.1,tam:.1,raio:.55},
+  encelado:{cor:0xe8400c,sobe:1.4,tam:.11,raio:.6},
+  equidna:{cor:0x4cd014,sobe:.6,tam:.1,raio:.6},
+  hecatonquiro:{cor:0x5a80ff,sobe:2.2,tam:.08,raio:.45}
+};
+function a3AuraDominio(J,T){
+  const tema=J.dominioTema,A=tema&&A3_AURA[tema.id];if(!A)return null;
+  const porMob=J.leve?5:J.movel?8:14,max=28*porMob,pos=new Float32Array(max*3);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setDrawRange(0,0);
+  if(!J.texPoeira&&typeof a3dPoeira==='function')a3dPoeira(J,0,0,0,0);   /* textura redonda e macia */
+  const mat=new T.PointsMaterial({color:A.cor,size:A.tam*9,map:J.texPoeira||null,transparent:true,opacity:.95,depthWrite:false,fog:false,blending:T.NormalBlending,sizeAttenuation:true});
+  const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=6;J.cena.add(pts);J.aura=pts;
+  let t=0;
+  return dt=>{
+    t+=dt;let n=0;
+    for(const e of J.inimigos){
+      if(n+porMob>max)break;
+      if(!e.vivo||e.entra>0||e.chefe||e.sub||!e.b||e.b.tita)continue;
+      const alt=e.b.alt||2,r=A.raio+.5+alt*.32;
+      for(let i=0;i<porMob;i++){
+        const f=((t*A.sobe/alt+i/porMob+e.x*.37)%1+1)%1,ang=i*2.399+t*.8+e.z,j=n*3;
+        pos[j]=e.x+Math.sin(ang)*r*(1-.4*f);pos[j+1]=(e.y||0)+.2+f*alt*1.1;pos[j+2]=e.z+Math.cos(ang)*r*(1-.4*f);n++;
+      }
+    }
+    g.setDrawRange(0,n);g.attributes.position.needsUpdate=true;
+    mat.opacity=.88+.1*Math.sin(t*5);
+  };
+}

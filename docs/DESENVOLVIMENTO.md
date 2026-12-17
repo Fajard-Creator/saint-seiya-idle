@@ -2391,6 +2391,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.91 · Aura do elemento nas criaturas (17/12; pedido do proprietário: "criaturas voltadas para o elemento")
+- `dominios-tema.js`: `A3_AURA` (cor, subida, tamanho e raio por domínio) e `a3AuraDominio(J, T)`.
+  - Um único `Points` por cena, com 14 partículas por criatura comum viva (8 no celular, 5 no modo leve) e no máximo 28 criaturas.
+  - Usa a textura macia `J.texPoeira`, mistura normal, sem névoa e cores saturadas. As cores claras com mistura aditiva sumiam no piso de mármore.
+- `modo3d.js`: `J.auraDom` é criado ao lado de `J.clima` e chamado a cada passo.
+- Teste: "v0.91 · Aura do elemento…" (sem aura no bloco do Hipérion; com aura no T25, na cor do Tifão).
+
 ## v0.90 · Finalização de classe do protagonista (17/12; pedido do proprietário: capricho nos golpes, inspiração Priston Tale)
 - `tecnicas3d.js`: `A3D_FINAL[cls](J, H, cor)` e `a3dFinalProt(J, H)`; nomes em `A3D_FINAL_NOME`; contagem em `J.finais`.
   - Chamada em `a3dGolpe` quando `H.k === 'protagonista' && H.combo === 2`, antes do tiro, então vale também para as classes que atiram.

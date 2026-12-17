@@ -22827,6 +22827,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   /* v0.21: o GRUPO — o 1º é o líder (você controla); os outros lutam sozinhos (js/ascensao/grupo3d.js) */
   auroraVale(J,T);
   J.clima=a3ClimaDominio(J,T);
+  J.auraDom=typeof a3AuraDominio==="function"?a3AuraDominio(J,T):null;   /* v0.91: aura do elemento nas criaturas */
   if(a3Colossal(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
@@ -23360,6 +23361,7 @@ function a3dPasso(J, real){
   a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dCiprestes(J); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
   if (J.clima) J.clima(real);   /* v0.73: clima do domínio */
+  if (J.auraDom) J.auraDom(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }
 /* depois do fim: o Hades segue animado (vitória ou derrota) enquanto o resultado aparece */
@@ -26285,6 +26287,42 @@ function a3EfeitoDominio(J,H,fonte,v){
       H.hp=Math.max(1,H.hp-d);a3dNum(J,new THREE.Vector3(H.x,H.y+2,H.z),fmt(d),H===J.h?'heroi':'heroi aliado');});}
   if(H===J.h)a3dNum(J,new THREE.Vector3(H.x,H.y+2.7,H.z),G.n,'petra');
   return G.n;
+}
+
+/* v0.91: AURA DO ELEMENTO nas criaturas de cada domínio (pedido: "criaturas voltadas para o elemento"). Um só
+   conjunto de partículas para a cena inteira: algumas partículas sobem em volta de cada criatura comum viva
+   (brasas no fogo, bolhas na água, areia no tempo, esporos no veneno, faíscas na tempestade, cinzas no magma).
+   Valores visuais; no modo leve e no celular, menos partículas. */
+const A3_AURA={
+  cronos:{cor:0xe0a018,sobe:.9,tam:.09,raio:.55},
+  tifao:{cor:0xff4a08,sobe:1.8,tam:.12,raio:.5},
+  kraken:{cor:0x14a0e8,sobe:1.1,tam:.1,raio:.55},
+  encelado:{cor:0xe8400c,sobe:1.4,tam:.11,raio:.6},
+  equidna:{cor:0x4cd014,sobe:.6,tam:.1,raio:.6},
+  hecatonquiro:{cor:0x5a80ff,sobe:2.2,tam:.08,raio:.45}
+};
+function a3AuraDominio(J,T){
+  const tema=J.dominioTema,A=tema&&A3_AURA[tema.id];if(!A)return null;
+  const porMob=J.leve?5:J.movel?8:14,max=28*porMob,pos=new Float32Array(max*3);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setDrawRange(0,0);
+  if(!J.texPoeira&&typeof a3dPoeira==='function')a3dPoeira(J,0,0,0,0);   /* textura redonda e macia */
+  const mat=new T.PointsMaterial({color:A.cor,size:A.tam*9,map:J.texPoeira||null,transparent:true,opacity:.95,depthWrite:false,fog:false,blending:T.NormalBlending,sizeAttenuation:true});
+  const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=6;J.cena.add(pts);J.aura=pts;
+  let t=0;
+  return dt=>{
+    t+=dt;let n=0;
+    for(const e of J.inimigos){
+      if(n+porMob>max)break;
+      if(!e.vivo||e.entra>0||e.chefe||e.sub||!e.b||e.b.tita)continue;
+      const alt=e.b.alt||2,r=A.raio+.5+alt*.32;
+      for(let i=0;i<porMob;i++){
+        const f=((t*A.sobe/alt+i/porMob+e.x*.37)%1+1)%1,ang=i*2.399+t*.8+e.z,j=n*3;
+        pos[j]=e.x+Math.sin(ang)*r*(1-.4*f);pos[j+1]=(e.y||0)+.2+f*alt*1.1;pos[j+2]=e.z+Math.cos(ang)*r*(1-.4*f);n++;
+      }
+    }
+    g.setDrawRange(0,n);g.attributes.position.needsUpdate=true;
+    mat.opacity=.88+.1*Math.sin(t*5);
+  };
 }
 </script>
 <script>/* js/ascensao/impulso.js */
@@ -30571,7 +30609,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.90 · Finalização de classe</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.91 · Aura do elemento</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

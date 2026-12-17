@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.91 · Aura do elemento nas criaturas
+- **As criaturas de cada domínio agora soltam partículas do elemento do seu chefe final:** areia dourada no de Cronos, brasas no de Tifão, bolhas no do Kraken, cinzas de magma no de Encélado, esporos no de Équidna e faíscas no do Hecatonquiro.
+- O colosso, o guardião e o subchefe ficam de fora. No celular e no modo leve, há menos partículas.
+
+![Esporos nas criaturas do domínio de Équidna](docs/imagens/aura-elemento-v091.png)
+
 ## v0.90 · Finalização de cada classe
 - **O 3º golpe do combo do protagonista agora fecha com uma finalização própria da classe,** na cor do elemento:
   - Guerreiro, **Corte do Juramento:** uma meia-lua corre pelo chão e corta quem estiver à frente.

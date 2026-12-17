@@ -3340,6 +3340,16 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.91 · Aura do elemento: criaturas de cada domínio soltam partículas do seu chefe final',async()=>{
+    for(const k of Object.keys(A3_DOMINIO_TEMA))ok(A3_AURA[k],'domínio sem aura: '+k);
+    fresh();a3dEstado().max=40;
+    try{
+      await iniciarAscensao3D(1,['hades']);ok(!A3.auraDom,'aura no bloco do Hipérion');sairAscensao3D(true);
+      await iniciarAscensao3D(25,['hades']);const J=A3;cancelAnimationFrame(J.raf);J.auto=false;ok(J.auraDom,'Tifão sem aura');
+      const e=a3dCriarInimigo(J,'lobo',J.h.x+3,J.h.z+3);e.entra=0;J.auraDom(.1);
+      ok(J.aura.geometry.drawRange.count>0,'nenhuma partícula');eq(J.aura.material.color.getHex(),A3_AURA.tifao.cor);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.90 · Finalização de classe: o 3º golpe do protagonista soma um golpe próprio de cada classe',async()=>{
     for(const c of Object.keys(A3D_TEC_COR)){ok(A3D_FINAL[c]&&A3D_FINAL_NOME[c]&&POSE_FINAL[c],'classe sem finalização: '+c);}
     for(const cls of ['guerreiro','tanque','mago']){
