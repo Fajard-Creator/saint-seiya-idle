@@ -56,6 +56,7 @@ function a3SolDisco(T,J){
   }
   const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=2;
   const m=new T.Mesh(new T.CircleGeometry(11,96),new T.MeshPhongMaterial({map:tex,shininess:26,specular:0x47222a}));
+  const amb=J.colosso&&J.colosso.q&&a3Ambiente(J);if(amb)m.material.color.setRGB(...amb.pano);   /* v0.74: piso no tema do colosso */
   m.rotation.x=-Math.PI/2;m.receiveShadow=true;return m;
 }
 function a3SolAbrir(J,s,e){
@@ -66,24 +67,25 @@ function a3SolAbrir(J,s,e){
   e.sp.visible=e.sombra.visible=false;e.z=S.z;
   S.piso=s.y; a3Colosso(J,S,T); a3Eclipse(J,S,T);
   const disco=a3SolDisco(T,J);disco.position.set(0,s.y-.01,centro);J.cena.add(disco);
-  const pecas=[];
+  const pecas=[],tm=S.tema,amb=tm&&a3Ambiente(J);
+  const cPedra=amb?amb.terra[2]:0x382436,cAro=a3TemaHex(tm,'cobre',0xffad4b),cPonta=a3TemaHex(tm,'brasa',0xaa6328),cOuro=a3TemaHex(tm,'ouro',0xffc665);
   for(const lado of [-1,1])for(let i=0;i<5;i++){
     const a=.89+i*.29,x=lado*Math.sin(a)*11.4,z=centro+Math.cos(a)*11.4,h=i%2?3.4:1.8;
     const por=(g,y,cor)=>pecas.push({g,m:new T.Matrix4().makeTranslation(x,s.y+y,z),cor:new T.Color(cor)});
-    por(new T.CylinderGeometry(.32,.75,h,5),h/2,0x382436);
-    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,5),h*k,0xffad4b);
+    por(new T.CylinderGeometry(.32,.75,h,5),h/2,cPedra);
+    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,5),h*k,cAro);
     for(let j=0;j<5;j++){
       const geo=new T.OctahedronGeometry(.37).scale(.6,j===0?3.6:2.2,.8);
       const a=j*Math.PI/2;
       geo.translate(j?.39*Math.sin(a):0,0,j?.39*Math.cos(a):0);
-      por(geo,h+.48,j?0xaa6328:0xffc665);
+      por(geo,h+.48,j?cPonta:cOuro);
     }
-    for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,5),h*.72+j*.083,0xfbbc65);
+    for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,5),h*.72+j*.083,cOuro);
   }
   J.cena.add(new T.Mesh(a3dJuntar(T,pecas),new T.MeshPhongMaterial({vertexColors:true})));
   const nucleo=S.nucleo=new T.Group();J.cena.add(nucleo);
-  const ouro=new T.MeshBasicMaterial({color:0xffb02c});
-  const estrela=S.estrela=new T.Mesh(new T.IcosahedronGeometry(.54,1),new T.MeshBasicMaterial({color:0xfff7b9}));
+  const ouro=new T.MeshBasicMaterial({color:a3TemaHex(tm,'ouro',0xffb02c)});
+  const estrela=S.estrela=new T.Mesh(new T.IcosahedronGeometry(.54,1),new T.MeshBasicMaterial({color:amb?new T.Color(amb.sol).lerp(new T.Color(0xffffff),.5):0xfff7b9}));
   nucleo.add(estrela);
   S.aneis=[.72,.92,1.14].map((r,i)=>{
     const m=new T.Mesh(new T.TorusGeometry(r,.039,5,48),ouro);
@@ -91,7 +93,7 @@ function a3SolAbrir(J,s,e){
       const pontas=[];
       for(let j=0;j<16;j++){
         const a=j*Math.PI/8;
-        pontas.push({g:new T.OctahedronGeometry(.105).scale(1,j%2?2:4,1),cor:new T.Color(0xffdd70),
+        pontas.push({g:new T.OctahedronGeometry(.105).scale(1,j%2?2:4,1),cor:new T.Color(a3TemaHex(tm,'ouro',0xffdd70)),
           m:new T.Matrix4().makeRotationZ(a).setPosition(-1.24*Math.sin(a),1.24*Math.cos(a),0)});
       }
       m.add(new T.Mesh(a3dJuntar(T,pontas),ouro));

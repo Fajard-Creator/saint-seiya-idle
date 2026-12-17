@@ -22081,6 +22081,7 @@ function auroraTrama(T,folha){
 }
 function auroraVale(J,T){
   const N=56,p=[],uv=[],cores=[],idx=[],rnd=a3dRuido(107+J.nivel),col=new T.Color();
+  const amb=a3Ambiente(J),terra=amb?amb.terra:[0xa68770,0x796953,0x445650];   /* v0.74: chão no elemento do domínio */
   const n=Math.ceil(J.fimZ+64),altura=(x,z)=>{
     const s=a3dSeg(J,z),centro=a3Eixo(s,z),w=a3Largura(s,z);
     const d=(s.bif?Math.abs(Math.abs(x)-Math.abs(centro)):Math.abs(x-centro))-w;
@@ -22097,7 +22098,7 @@ function auroraVale(J,T){
       const x=(i-N/2)*2,y=altura(x,z);
       p.push(x,y,z);uv.push(x/6,z/6);
       const tom=rnd.fbm(x*.18,z*.15);
-      col.setHex(tom>.64?0xa68770:tom>.37?0x796953:0x445650).convertSRGBToLinear();
+      col.setHex(tom>.64?terra[0]:tom>.37?terra[1]:terra[2]).convertSRGBToLinear();
       col.multiplyScalar(.65+tom*.62);cores.push(col.r,col.g,col.b);
       if(j&&i){const a=j*(N+1)+i,b=a-N-1;idx.push(b-1,a-1,b,b,a-1,a);}
     }
@@ -22123,7 +22124,7 @@ function auroraVale(J,T){
   const dom=a3Dominio(J.nivel);
   if(dom&&dom.inicio>1){
     J.sol.color.setHex(dom.metal).lerp(new T.Color(0xfff3e5),.55);
-    solo.material.color.setHex(dom.metal).lerp(new T.Color(0xffffff),.39);
+    if(!amb)solo.material.color.setHex(dom.metal).lerp(new T.Color(0xffffff),.39);
     J.cena.fog.color.setHex(dom.nevoa);
   }
   if(J.nivel===1){
@@ -22138,6 +22139,13 @@ function auroraInstalar(J,T,glb){
     const geo=glb.getObjectByName(nome).geometry.clone();
     const mat=metal?new T.MeshStandardMaterial({vertexColors:true,metalness:.47,roughness:.33,emissive:0x4e2308}):
       new T.MeshLambertMaterial({vertexColors:true,map:auroraTrama(T,true),side:T.DoubleSide});
+    const amb=a3Ambiente(J);
+    if(amb&&!metal&&geo.attributes.color){   /* v0.74: folhagem no tom do domínio, com a luz e a sombra originais */
+      const c=geo.attributes.color,f=new T.Color(amb.folhas).convertSRGBToLinear(),a=c.array,n=c.itemSize;
+      const esc=!c.normalized?1:a instanceof Uint8Array?255:a instanceof Uint16Array?65535:1,nova=new Float32Array(c.count*3);   /* r128 não desnormaliza */
+      for(let k=0;k<c.count;k++){const l=Math.min(1.6,(a[k*n]*.3+a[k*n+1]*.55+a[k*n+2]*.15)/esc*3.2);nova.set([f.r*l,f.g*l,f.b*l],k*3);}
+      geo.setAttribute('color',new T.BufferAttribute(nova,3));
+    }
     if(!metal){
       const p=geo.attributes.position,uv=[];
       for(let k=0;k<p.count;k++)uv.push((p.getX(k)+p.getZ(k)*.37)/3,(p.getY(k)+p.getZ(k)*.57)/3);
@@ -22509,7 +22517,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
   const extras=J.cena.children.length;
   a3Selo(J,T);
-  a3Horizonte(J,T); a3Caminho(J,T);
+  a3Horizonte(J,T); a3Caminho(J,T); a3AmbienteCeu(J,T);   /* v0.74: céu e névoa do domínio */
   if(J.mundoSolar)J.mundoSolar.push(...J.cena.children.slice(extras));
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
@@ -25312,6 +25320,7 @@ function a3SolDisco(T,J){
   }
   const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=2;
   const m=new T.Mesh(new T.CircleGeometry(11,96),new T.MeshPhongMaterial({map:tex,shininess:26,specular:0x47222a}));
+  const amb=J.colosso&&J.colosso.q&&a3Ambiente(J);if(amb)m.material.color.setRGB(...amb.pano);   /* v0.74: piso no tema do colosso */
   m.rotation.x=-Math.PI/2;m.receiveShadow=true;return m;
 }
 function a3SolAbrir(J,s,e){
@@ -25322,24 +25331,25 @@ function a3SolAbrir(J,s,e){
   e.sp.visible=e.sombra.visible=false;e.z=S.z;
   S.piso=s.y; a3Colosso(J,S,T); a3Eclipse(J,S,T);
   const disco=a3SolDisco(T,J);disco.position.set(0,s.y-.01,centro);J.cena.add(disco);
-  const pecas=[];
+  const pecas=[],tm=S.tema,amb=tm&&a3Ambiente(J);
+  const cPedra=amb?amb.terra[2]:0x382436,cAro=a3TemaHex(tm,'cobre',0xffad4b),cPonta=a3TemaHex(tm,'brasa',0xaa6328),cOuro=a3TemaHex(tm,'ouro',0xffc665);
   for(const lado of [-1,1])for(let i=0;i<5;i++){
     const a=.89+i*.29,x=lado*Math.sin(a)*11.4,z=centro+Math.cos(a)*11.4,h=i%2?3.4:1.8;
     const por=(g,y,cor)=>pecas.push({g,m:new T.Matrix4().makeTranslation(x,s.y+y,z),cor:new T.Color(cor)});
-    por(new T.CylinderGeometry(.32,.75,h,5),h/2,0x382436);
-    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,5),h*k,0xffad4b);
+    por(new T.CylinderGeometry(.32,.75,h,5),h/2,cPedra);
+    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,5),h*k,cAro);
     for(let j=0;j<5;j++){
       const geo=new T.OctahedronGeometry(.37).scale(.6,j===0?3.6:2.2,.8);
       const a=j*Math.PI/2;
       geo.translate(j?.39*Math.sin(a):0,0,j?.39*Math.cos(a):0);
-      por(geo,h+.48,j?0xaa6328:0xffc665);
+      por(geo,h+.48,j?cPonta:cOuro);
     }
-    for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,5),h*.72+j*.083,0xfbbc65);
+    for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,5),h*.72+j*.083,cOuro);
   }
   J.cena.add(new T.Mesh(a3dJuntar(T,pecas),new T.MeshPhongMaterial({vertexColors:true})));
   const nucleo=S.nucleo=new T.Group();J.cena.add(nucleo);
-  const ouro=new T.MeshBasicMaterial({color:0xffb02c});
-  const estrela=S.estrela=new T.Mesh(new T.IcosahedronGeometry(.54,1),new T.MeshBasicMaterial({color:0xfff7b9}));
+  const ouro=new T.MeshBasicMaterial({color:a3TemaHex(tm,'ouro',0xffb02c)});
+  const estrela=S.estrela=new T.Mesh(new T.IcosahedronGeometry(.54,1),new T.MeshBasicMaterial({color:amb?new T.Color(amb.sol).lerp(new T.Color(0xffffff),.5):0xfff7b9}));
   nucleo.add(estrela);
   S.aneis=[.72,.92,1.14].map((r,i)=>{
     const m=new T.Mesh(new T.TorusGeometry(r,.039,5,48),ouro);
@@ -25347,7 +25357,7 @@ function a3SolAbrir(J,s,e){
       const pontas=[];
       for(let j=0;j<16;j++){
         const a=j*Math.PI/8;
-        pontas.push({g:new T.OctahedronGeometry(.105).scale(1,j%2?2:4,1),cor:new T.Color(0xffdd70),
+        pontas.push({g:new T.OctahedronGeometry(.105).scale(1,j%2?2:4,1),cor:new T.Color(a3TemaHex(tm,'ouro',0xffdd70)),
           m:new T.Matrix4().makeRotationZ(a).setPosition(-1.24*Math.sin(a),1.24*Math.cos(a),0)});
       }
       m.add(new T.Mesh(a3dJuntar(T,pontas),ouro));
@@ -25638,6 +25648,35 @@ function a3ClimaDominio(J,T){
       if(raio>0){raio-=dt;J.sol.intensity=base*(1+3.2*Math.max(0,raio)/.22);}else J.sol.intensity=base;
     }
   };
+}
+
+/* v0.74: o cenário de cada bloco de 12 templos no elemento do colosso final — céu, horizonte, névoa, terra,
+   árvores, pedra e a arena do colosso. Paletas de apresentação (cores sRGB), não de balanço. */
+const A3_AMBIENTE={
+  cronos:{topo:0x1e1a2a,hor:0x9c7a4a,baixo:0x3a3040,sol:0xffd28a,nevoa:0x6a5a48,luz:0xffe2b0,
+    terra:[0xb8a27a,0x8a7a5a,0x5a5446],folhas:0xd8b860,pedra:0xc9bb98,pano:[1,.9,.7]},
+  tifao:{topo:0x1a0808,hor:0x9a2a10,baixo:0x2a1010,sol:0xff5a20,nevoa:0x4a1c14,luz:0xff9a6a,
+    terra:[0x4a3430,0x2e2220,0x1a1414],folhas:0x3a221a,pedra:0x6a5a56,pano:[1,.45,.32]},
+  kraken:{topo:0x061a24,hor:0x1f5a66,baixo:0x0c2a36,sol:0x7ff6ec,nevoa:0x1c4650,luz:0x9fe8f0,
+    terra:[0x5a6e66,0x3a4e4c,0x23363a],folhas:0x2f6f62,pedra:0x8aa8a6,pano:[.45,.8,.85]},
+  encelado:{topo:0x140a08,hor:0x7a2410,baixo:0x200e0a,sol:0xff6a2a,nevoa:0x3a1a12,luz:0xffa070,
+    terra:[0x3a3432,0x262220,0x151312],folhas:0x2a201c,pedra:0x55504c,pano:[.8,.42,.3]},
+  equidna:{topo:0x140a1c,hor:0x5a2a6a,baixo:0x1e1028,sol:0xc070ff,nevoa:0x3a2446,luz:0xd8b0ff,
+    terra:[0x4a4a3a,0x343a2c,0x22281e],folhas:0x4a2a5a,pedra:0x7a6a82,pano:[.7,.5,.85]},
+  hecatonquiro:{topo:0x0a0e1a,hor:0x3a4a6a,baixo:0x141a2a,sol:0x9cc4ff,nevoa:0x2a3248,luz:0xc8d8ff,
+    terra:[0x5a5e66,0x3e424a,0x26282e],folhas:0x3a3e46,pedra:0x8a909a,pano:[.55,.62,.85]}
+};
+function a3Ambiente(J){
+  const t=J&&J.dominioTema;return t&&A3_AMBIENTE[t.id]||null;
+}
+/* Céu, horizonte pintado, névoa e luz. Chamado depois de a3dEntorno. */
+function a3AmbienteCeu(J,T){
+  const A=a3Ambiente(J);if(!A)return;
+  if(J.ceu){const u=J.ceu.material.uniforms;u.cTopo.value.setHex(A.topo);u.cHor.value.setHex(A.hor);u.cBaixo.value.setHex(A.baixo);u.cSol.value.setHex(A.sol);}
+  if(J.panorama){const u=J.panorama.material.uniforms;if(u.tinta)u.tinta.value.set(...A.pano);u.escuro.value=.72;}
+  J.cena.background=new T.Color(A.baixo);
+  if(J.cena.fog)J.cena.fog.color.setHex(A.nevoa);
+  if(J.sol)J.sol.color.setHex(A.luz);
 }
 </script>
 <script>/* js/ascensao/impulso.js */
@@ -26628,11 +26667,11 @@ function a3dEntorno(J, T, imgs){
     const g = new T.CylinderGeometry(RP, RP, HP, 56, 1, true, -ARCO / 2, ARCO); g.translate(0, HP / 2 - HP * (1 - HOR), 0);
     const pano = new T.Mesh(g, new T.ShaderMaterial({
       side:T.BackSide, transparent:true, depthWrite:false, fog:false,
-      uniforms:{mapa:{value:tx}, escuro:{value:.9}},
+      uniforms:{mapa:{value:tx}, escuro:{value:.9}, tinta:{value:new T.Vector3(1,1,1)}},
       vertexShader:'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader:`uniform sampler2D mapa; uniform float escuro; varying vec2 vU;
+      fragmentShader:`uniform sampler2D mapa; uniform float escuro; uniform vec3 tinta; varying vec2 vU;
         void main(){ vec2 u = vec2(1.0 - vU.x, vU.y);   /* visto por dentro: desespelha */
-          vec3 c = texture2D(mapa, u).rgb * escuro;
+          vec3 c = texture2D(mapa, u).rgb * escuro; float lum = dot(c, vec3(.3,.55,.15)); c = mix(c, lum * tinta * 1.5, step(0.001, 3.0 - tinta.x - tinta.y - tinta.z) * .75);
           float a = smoothstep(0.0, 0.14, u.x) * smoothstep(1.0, 0.86, u.x) * smoothstep(1.0, 0.9, u.y);
           gl_FragColor = vec4(c, a); }`
     }));
@@ -27039,7 +27078,7 @@ function a3dEntorno(J, T, imgs){
     },
     /* fases do chefe: o céu e o abismo esquentam */
     fase(n){
-      const u2 = ceu.material.uniforms;
+      const u2 = ceu.material.uniforms; if (a3Ambiente(J)) return;   /* v0.74: o domínio mantém o próprio céu */
       if (n === 2){ u2.cHor.value.setHex(0x7a3440); u2.cSol.value.setHex(0xff7a44); J.brilhoAbismo.material.color.setRGB(1.15, .9, .85); }
       if (n === 3){ u2.cHor.value.setHex(0x84262c); u2.cSol.value.setHex(0xff5a30); u2.cTopo.value.setHex(0x1c0e18); J.brilhoAbismo.material.color.setRGB(1.35, .8, .7); }
     }
@@ -29924,7 +29963,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.73 · Colossos de domínio</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.74 · Cenário de cada domínio</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

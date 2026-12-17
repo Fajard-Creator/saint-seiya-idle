@@ -108,11 +108,11 @@ function a3dEntorno(J, T, imgs){
     const g = new T.CylinderGeometry(RP, RP, HP, 56, 1, true, -ARCO / 2, ARCO); g.translate(0, HP / 2 - HP * (1 - HOR), 0);
     const pano = new T.Mesh(g, new T.ShaderMaterial({
       side:T.BackSide, transparent:true, depthWrite:false, fog:false,
-      uniforms:{mapa:{value:tx}, escuro:{value:.9}},
+      uniforms:{mapa:{value:tx}, escuro:{value:.9}, tinta:{value:new T.Vector3(1,1,1)}},
       vertexShader:'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader:`uniform sampler2D mapa; uniform float escuro; varying vec2 vU;
+      fragmentShader:`uniform sampler2D mapa; uniform float escuro; uniform vec3 tinta; varying vec2 vU;
         void main(){ vec2 u = vec2(1.0 - vU.x, vU.y);   /* visto por dentro: desespelha */
-          vec3 c = texture2D(mapa, u).rgb * escuro;
+          vec3 c = texture2D(mapa, u).rgb * escuro; float lum = dot(c, vec3(.3,.55,.15)); c = mix(c, lum * tinta * 1.5, step(0.001, 3.0 - tinta.x - tinta.y - tinta.z) * .75);
           float a = smoothstep(0.0, 0.14, u.x) * smoothstep(1.0, 0.86, u.x) * smoothstep(1.0, 0.9, u.y);
           gl_FragColor = vec4(c, a); }`
     }));
@@ -519,7 +519,7 @@ function a3dEntorno(J, T, imgs){
     },
     /* fases do chefe: o céu e o abismo esquentam */
     fase(n){
-      const u2 = ceu.material.uniforms;
+      const u2 = ceu.material.uniforms; if (a3Ambiente(J)) return;   /* v0.74: o domínio mantém o próprio céu */
       if (n === 2){ u2.cHor.value.setHex(0x7a3440); u2.cSol.value.setHex(0xff7a44); J.brilhoAbismo.material.color.setRGB(1.15, .9, .85); }
       if (n === 3){ u2.cHor.value.setHex(0x84262c); u2.cSol.value.setHex(0xff5a30); u2.cTopo.value.setHex(0x1c0e18); J.brilhoAbismo.material.color.setRGB(1.35, .8, .7); }
     }

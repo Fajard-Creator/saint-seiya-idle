@@ -280,7 +280,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
   const extras=J.cena.children.length;
   a3Selo(J,T);
-  a3Horizonte(J,T); a3Caminho(J,T);
+  a3Horizonte(J,T); a3Caminho(J,T); a3AmbienteCeu(J,T);   /* v0.74: céu e névoa do domínio */
   if(J.mundoSolar)J.mundoSolar.push(...J.cena.children.slice(extras));
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */

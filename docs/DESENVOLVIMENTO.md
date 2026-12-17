@@ -2315,3 +2315,15 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Ainda falta trocar o cenário por domínio (chão, céu, árvores e pedra). Hoje só a névoa, o metal e o clima mudam.
 - Testes: "v0.73 · Colossos de domínio…" e "v0.73 · Blocos de 12 templos…".
 - Capturas: `docs/imagens/colossos-v073.jpg` (Encélado 60, Kraken 48, Équidna 72 e Hipérion 12, este sem mudança).
+
+## v0.74 · Cenário de cada domínio (17/12)
+- `A3_AMBIENTE` (dominios-tema.js) traz a paleta de cada domínio de 13 a 84: topo, horizonte e base do céu, sol, névoa, luz, três tons de terra, folhagem, pedra e tinta do panorama.
+- `a3AmbienteCeu` roda depois de `a3Horizonte`, que fixava a névoa lilás, e troca o céu, o panorama, o fundo, a névoa e o sol.
+- O panorama ganhou o uniforme `tinta`. Com (1,1,1) nada muda; com outra cor, a pintura vira a luminância tingida.
+- Chão do vale: `auroraVale` usa `amb.terra` no lugar dos três tons de outono.
+- Folhagem: as cores por vértice do Loureiro são normalizadas, e o three r128 não desnormaliza em `getX`/`setXYZ`. Por isso o atributo é recriado em Float32 e tingido pela luminância. A primeira tentativa deixou as copas pretas.
+- Arena do colosso (`a3SolAbrir`, `a3SolDisco`): piso tingido pela `pano` do domínio; pilares, aros, pontas, núcleo e anéis tirados de `ouro`/`cobre`/`brasa` do tema.
+- `fase()` do céu (cenario3d) não age nos domínios temáticos.
+- Mecânicas dos finais de domínio do Work agora vivem nos colossos (`a3MecanicaColosso` e `a3ColossoMecanico`, em colossos.js). O teste "Domínios · seis finais…" foi adaptado.
+- Teste: "v0.74 · Cenário por domínio…".
+- Capturas: `docs/imagens/cenario-dominio-v074.jpg` (templos 40, 50 e 64).

@@ -39,6 +39,7 @@ function auroraTrama(T,folha){
 }
 function auroraVale(J,T){
   const N=56,p=[],uv=[],cores=[],idx=[],rnd=a3dRuido(107+J.nivel),col=new T.Color();
+  const amb=a3Ambiente(J),terra=amb?amb.terra:[0xa68770,0x796953,0x445650];   /* v0.74: chão no elemento do domínio */
   const n=Math.ceil(J.fimZ+64),altura=(x,z)=>{
     const s=a3dSeg(J,z),centro=a3Eixo(s,z),w=a3Largura(s,z);
     const d=(s.bif?Math.abs(Math.abs(x)-Math.abs(centro)):Math.abs(x-centro))-w;
@@ -55,7 +56,7 @@ function auroraVale(J,T){
       const x=(i-N/2)*2,y=altura(x,z);
       p.push(x,y,z);uv.push(x/6,z/6);
       const tom=rnd.fbm(x*.18,z*.15);
-      col.setHex(tom>.64?0xa68770:tom>.37?0x796953:0x445650).convertSRGBToLinear();
+      col.setHex(tom>.64?terra[0]:tom>.37?terra[1]:terra[2]).convertSRGBToLinear();
       col.multiplyScalar(.65+tom*.62);cores.push(col.r,col.g,col.b);
       if(j&&i){const a=j*(N+1)+i,b=a-N-1;idx.push(b-1,a-1,b,b,a-1,a);}
     }
@@ -81,7 +82,7 @@ function auroraVale(J,T){
   const dom=a3Dominio(J.nivel);
   if(dom&&dom.inicio>1){
     J.sol.color.setHex(dom.metal).lerp(new T.Color(0xfff3e5),.55);
-    solo.material.color.setHex(dom.metal).lerp(new T.Color(0xffffff),.39);
+    if(!amb)solo.material.color.setHex(dom.metal).lerp(new T.Color(0xffffff),.39);
     J.cena.fog.color.setHex(dom.nevoa);
   }
   if(J.nivel===1){
@@ -96,6 +97,13 @@ function auroraInstalar(J,T,glb){
     const geo=glb.getObjectByName(nome).geometry.clone();
     const mat=metal?new T.MeshStandardMaterial({vertexColors:true,metalness:.47,roughness:.33,emissive:0x4e2308}):
       new T.MeshLambertMaterial({vertexColors:true,map:auroraTrama(T,true),side:T.DoubleSide});
+    const amb=a3Ambiente(J);
+    if(amb&&!metal&&geo.attributes.color){   /* v0.74: folhagem no tom do domínio, com a luz e a sombra originais */
+      const c=geo.attributes.color,f=new T.Color(amb.folhas).convertSRGBToLinear(),a=c.array,n=c.itemSize;
+      const esc=!c.normalized?1:a instanceof Uint8Array?255:a instanceof Uint16Array?65535:1,nova=new Float32Array(c.count*3);   /* r128 não desnormaliza */
+      for(let k=0;k<c.count;k++){const l=Math.min(1.6,(a[k*n]*.3+a[k*n+1]*.55+a[k*n+2]*.15)/esc*3.2);nova.set([f.r*l,f.g*l,f.b*l],k*3);}
+      geo.setAttribute('color',new T.BufferAttribute(nova,3));
+    }
     if(!metal){
       const p=geo.attributes.position,uv=[];
       for(let k=0;k<p.count;k++)uv.push((p.getX(k)+p.getZ(k)*.37)/3,(p.getY(k)+p.getZ(k)*.57)/3);

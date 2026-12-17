@@ -8,6 +8,17 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.74 · Cenário de cada domínio
+- **Cada bloco de 12 templos tem o seu próprio cenário, no elemento do colosso final:** céu, horizonte pintado, névoa, luz, chão e copas das árvores.
+  - Cronos: ocre e dourado. Tifão: céu de brasa. Kraken: verde-mar profundo. Encélado: basalto e árvores carbonizadas. Équidna: violeta. Hecatonquiro: aço frio.
+- **A arena de cada colosso também segue o tema:** piso, pilares, pontas e o núcleo do eclipse deixam de ser sempre dourados.
+- Do templo 13 em diante as mudanças de cor do céu nas fases do chefe deixam de valer; os templos 1 a 12 (Hipérion) ficam como estavam.
+- **Mecânicas dos finais de domínio mantidas nos colossos:**
+  - Cronos acelera abaixo de metade da vida;
+  - o círculo do Kraken agarra até dois heróis;
+  - Tifão e Équidna chamam crias;
+  - o Hecatonquiro troca a resistência a cada golpe.
+
 ## v0.73 · Colossos de domínio e blocos temáticos
 - **Todo fim de domínio é um colosso gigante, no modelo do Hipérion:** a mesma escultura, escala, arena e golpes, com pele e cores próprias. O templo 24 é o Cronos, o 36 o Tifão, o 48 o Kraken, o 60 o Encélado, o 72 a Équidna e o 84 o Hecatonquiro.
 - **O Encélado agora é um gigante de basalto com lava nas fendas,** e não mais um inseto. O nome errado "Encéfalo" foi corrigido.

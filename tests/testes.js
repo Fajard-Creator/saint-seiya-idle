@@ -3339,6 +3339,20 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.74 · Cenário por domínio: céu, névoa, terra, folhas e arena no tema do colosso',async()=>{
+    const ids=['cronos','tifao','kraken','encelado','equidna','hecatonquiro'];
+    for(const id of ids){const A=A3_AMBIENTE[id];ok(A,'sem ambiente: '+id);
+      for(const k of ['topo','hor','baixo','sol','nevoa','luz','folhas','pedra'])ok(Number.isInteger(A[k]),id+'.'+k);
+      eq(A.terra.length,3);eq(A.pano.length,3);}
+    eq(a3Ambiente({dominioTema:null}),null);eq(a3Ambiente({dominioTema:a3TemaDominio(5)}),null);
+    eq(a3Ambiente({dominioTema:a3TemaDominio(50)}),A3_AMBIENTE.encelado);
+    fresh();
+    try{
+      a3dEstado().max=60;await iniciarAscensao3D(40,['hades','zeus']);const J=A3;cancelAnimationFrame(J.raf);
+      ok(J.cena.fog.color.equals(new THREE.Color(A3_AMBIENTE.kraken.nevoa)),'névoa do Kraken');
+      ok(J.ceu.material.uniforms.cHor.value.equals(new THREE.Color(A3_AMBIENTE.kraken.hor)),'céu do Kraken');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.73 · Blocos de 12 templos no elemento do colosso final (regiões e criaturas)',()=>{
     eq(a3Jornada(5).regiao, A3_AURORA[4][0]);   // 1–12: Hipérion
     for(const [n,id] of [[13,'cronos'],[30,'tifao'],[45,'kraken'],[55,'encelado'],[66,'equidna'],[80,'hecatonquiro']]){
