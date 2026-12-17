@@ -150,7 +150,7 @@ const A3D_ECO_CLASSE = {
   /* fendas que se abrem em estrela a partir do herói */
   tanque(J, H, cor){
     for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, fx = Math.sin(a), fz = Math.cos(a);
-      a3dDecal(J, H.x, H.z, 9, cor, .8, {cone:.12, rot:Math.atan2(-fz, fx)}); }
+      a3dDecal(J, H.x, H.z, 9, cor, .8, {cone:.12, rot:Math.atan2(-fz, fx)}); a3dDecal(J, H.x, H.z, 7.5, 0xfff2c0, .6, {cone:.04, rot:Math.atan2(-fz, fx)}); }
     a3dPoeira(J, H.x, H.z, 20, 2.2);
   },
   /* três anéis de lâmina que se abrem um depois do outro */
