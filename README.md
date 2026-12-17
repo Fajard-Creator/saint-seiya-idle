@@ -8,6 +8,18 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.90 · Finalização de cada classe
+- **O 3º golpe do combo do protagonista agora fecha com uma finalização própria da classe,** na cor do elemento:
+  - Guerreiro, **Corte do Juramento:** uma meia-lua corre pelo chão e corta quem estiver à frente.
+  - Tanque, **Martelo da Terra:** golpe no chão que atordoa em volta.
+  - Assassino, **Lâminas Gêmeas:** atravessa o alvo, e o corte em X explode logo depois.
+  - Arqueiro, **Flecha Perfurante:** a última flecha atravessa a fila inteira.
+  - Mago, **Nova Arcana:** explosão no alvo mais perto.
+  - Curandeiro, **Selo Sagrado:** fere quem está no selo e cura um pouco os aliados por perto.
+- A pose do 3º golpe também ficou mais marcada em cada classe. Os valores de dano são provisórios.
+
+![Nova Arcana do mago](docs/imagens/finalizacao-mago-v090.png)
+
 ## v0.89 · Golpe na cor do elemento
 - **A arma do protagonista deixa um rastro na cor do elemento que você escolheu:** azul na água, laranja no fogo, violeta na sombra e assim por diante.
 - **A cada estágio da armadura, o rastro dura mais e o fio fica mais claro,** até 1,5 vez mais longo no Mítico. No especial, o miolo fica mais intenso.

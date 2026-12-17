@@ -2391,6 +2391,14 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.90 · Finalização de classe do protagonista (17/12; pedido do proprietário: capricho nos golpes, inspiração Priston Tale)
+- `tecnicas3d.js`: `A3D_FINAL[cls](J, H, cor)` e `a3dFinalProt(J, H)`; nomes em `A3D_FINAL_NOME`; contagem em `J.finais`.
+  - Chamada em `a3dGolpe` quando `H.k === 'protagonista' && H.combo === 2`, antes do tiro, então vale também para as classes que atiram.
+  - Soma marca no chão (`a3dDecal`), onda, poeira e um acerto extra adiado (`a3dDepois`); tremor de .3 e hit-stop de .09 s no líder.
+  - Multiplicadores (.5–.9), raios e tempos são de apresentação e provisórios.
+- `protagonista-movimento.js`: `POSE_FINAL[cls](add, e)`, envelope sen(πk) somado em `posturaClasse` durante o 3º golpe.
+- Teste: "v0.90 · Finalização de classe…" (as 6 classes têm finalização e pose; guerreiro, tanque e mago ferem um esqueleto à frente).
+
 ## v0.89 · Rastro do protagonista por elemento e estágio (17/12; pedido do proprietário)
 - `tecnicas3d.js` `a3dRastroProt(T)` calcula o rastro a partir do elemento (`S.protagonista.el`) e do estágio (f = 0–1):
   - miolo: cor do elemento × (0,45 + 0,2f);

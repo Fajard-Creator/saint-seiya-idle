@@ -696,6 +696,7 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
 /* ---------- ações do Hades (corpo inteiro: investida, giro, salto; o esqueleto vem na próxima etapa) ---------- */
 function a3dGolpe(J, H = J.h){
   const K = H.kit || A3D_KIT_HADES, G = K.golpes[H.combo], lider = H === J.h;
+  if (H.k === 'protagonista' && H.combo === 2 && typeof a3dFinalProt === 'function') a3dFinalProt(J, H);   /* v0.90: finalização da classe */
   if (K.tiro && typeof a3dTiro === 'function'){ a3dTiro(J, H, G); return; }   /* v0.21: arqueira, mago e curandeira atiram */
   const forte = !!G.forte, alc = G.alc, mult = G.mult;
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);

@@ -76,4 +76,16 @@ function posturaClasse(add, s, v, gd){
   const c = {t:s.tempo || 0, v:livre ? v : 0, parado:livre ? (1 - Math.min(1, v * 3)) * (1 - .6 * (gd || 0)) : 0,
     esq:s.estado === 'esq' ? Math.sin(Math.PI * Math.min(1, t / .36)) : 0, vit:s.estado === 'vitoria' ? PM_S(0, .5, t) : 0, dn:Math.min(1, s.dano || 0)};
   f(add, c);
+  /* v0.90: a finalização (3º golpe) exagera a pose da classe — investida funda, golpe no chão, salto para trás no tiro */
+  const fin = s.estado === 'golpe' && s.combo === 2 && POSE_FINAL[s.classe];
+  if (fin) fin(add, Math.sin(Math.PI * Math.max(0, Math.min(1, s.k || 0))));
 }
+/* e = envelope 0→1→0 ao longo do golpe. Ângulos de ajuste visual. */
+const POSE_FINAL = {
+  guerreiro(add, e){ add('coxaE', -.38 * e); add('canelaE', .32 * e); add('coxaD', .22 * e); add('coluna', .22 * e); add('raiz', 0, -.15 * e); },
+  tanque(add, e){ add('coluna', .38 * e); add('coxaE', -.32 * e, 0, .1 * e); add('coxaD', -.3 * e, 0, -.1 * e); add('canelaE', .5 * e); add('canelaD', .5 * e); add('cabeca', -.2 * e); },
+  assassino(add, e){ add('coluna', .42 * e); add('coxaE', -.45 * e); add('coxaD', -.2 * e); add('canelaE', .65 * e); add('canelaD', .45 * e); add('raiz', 0, .35 * e); },
+  arqueiro(add, e){ add('coluna', -.16 * e); add('cabeca', -.08 * e); add('raiz', 0, .3 * e); add('coxaD', .18 * e); add('canelaE', .15 * e); },
+  mago(add, e){ add('coluna', -.14 * e); add('cabeca', -.18 * e); add('bracoE', -.9 * e, 0, .35 * e); add('antebracoE', .4 * e); },
+  curandeiro(add, e){ add('coluna', -.1 * e); add('cabeca', -.2 * e); add('bracoE', -1.3 * e, 0, .2 * e); add('antebracoE', .3 * e); },
+};

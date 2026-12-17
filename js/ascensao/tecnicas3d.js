@@ -75,3 +75,71 @@ function a3dRastroProt(T){
   const mis = (a, k) => [a.r * k, a.g * k, a.b * k], bran = k => { const w = c.clone().lerp(new T.Color(1, 1, 1), k); return [w.r, w.g, w.b]; };
   return {golpe:{cor:mis(c, .45 + .2 * f), fio:bran(.45 + .35 * f)}, esp:{cor:mis(c, .8), fio:bran(.85)}, vida:1 + .5 * f, est, hex:ELEM[el] ? ELEM[el].c : null};
 }
+
+/* v0.90 (capricho dos golpes): FINALIZAÇÃO DE CLASSE no 3º golpe do combo do protagonista. Cada classe fecha a sequência
+   com um golpe próprio, na cor do elemento: marca no chão, onda, tremor e um acerto extra logo depois do golpe do kit.
+   O golpe do kit continua igual; a finalização soma por cima. Multiplicadores, raios e tempos são de apresentação e
+   PROVISÓRIOS: o balanço vem depois (não são valores definitivos). */
+const A3D_FINAL_NOME = {guerreiro:'Corte do Juramento', tanque:'Martelo da Terra', assassino:'Lâminas Gêmeas',
+  arqueiro:'Flecha Perfurante', mago:'Nova Arcana', curandeiro:'Selo Sagrado'};
+function a3dFinalCone(J, H, alc, ang){
+  const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
+  return J.inimigos.filter(e => { if (!e.vivo || e.entra > 0) return false;
+    const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1;
+    return d - a3dRaioCorpo(e, .3) <= alc && Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / d))) <= ang; });
+}
+const A3D_FINAL = {
+  /* meia-lua de luz que corre para a frente pelo chão e corta tudo no caminho */
+  guerreiro(J, H, cor){
+    const fx = Math.sin(H.rot), fz = Math.cos(H.rot), r = Math.atan2(-fz, fx);
+    a3dDecal(J, H.x, H.z, 6.5, cor, .5, {cone:1.1, rot:r});
+    a3dDepois(J, .1, () => { for (const e of a3dFinalCone(J, H, 6.5, .55)) a3dFerir(J, e, .7, {de:H, empurra:2.6, stun:.4, forte:true});
+      a3dPoeira(J, H.x + fx * 3, H.z + fz * 3, 9, 1.3); });
+  },
+  /* golpe no chão: anel de pedra que levanta e atordoa em volta */
+  tanque(J, H, cor){
+    const fx = Math.sin(H.rot), fz = Math.cos(H.rot), px = H.x + fx * 1.6, pz = H.z + fz * 1.6;
+    a3dDecal(J, px, pz, 3.6, cor, .6, {enche:false});
+    a3dDepois(J, .08, () => { for (const e of a3dEmVolta(J, px, pz, 3.6)) a3dFerir(J, e, .6, {de:H, stun:.8, forte:true, empurra:1, postura:8});
+      a3dOnda(J, px, pz, cor, 4.4, .45); a3dPoeira(J, px, pz, 16, 1.8); });
+  },
+  /* atravessa o alvo e, um instante depois, o corte em X explode em quem foi tocado */
+  assassino(J, H, cor){
+    const alvos = a3dFinalCone(J, H, 4.2, .9).slice(0, 4), fx = Math.sin(H.rot), fz = Math.cos(H.rot);
+    H.vx += fx * 7; H.vz += fz * 7;
+    a3dDepois(J, .32, () => { for (const e of alvos){ if (!e.vivo) continue;
+      a3dFerir(J, e, .8, {de:H, crit:Math.random() < .35, stun:.3});
+      a3dFx(J, 'vfx/hades-corte', cor, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 2.6, .22, {prop:.3, rot:.8});
+      a3dFx(J, 'vfx/hades-corte', cor, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 2.6, .22, {prop:.3, rot:-.8}); } });
+  },
+  /* a última flecha atravessa a fila inteira */
+  arqueiro(J, H, cor){
+    const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
+    a3dNovoTiro(J, H, {etapa:2, tipo:H.kit.tiro, ang:H.rot, mult:.9, forte:true, perfura:true, alc:16, escala:1.6, vel:34});
+    a3dDecal(J, H.x + fx * 1.2, H.z + fz * 1.2, 1.6, cor, .3, {enche:false});
+  },
+  /* explosão arcana no ponto do alvo mais perto, com anel duplo */
+  mago(J, H, cor){
+    const a = a3dMaisPerto(J, (H.kit.alcance || 10) + 2, H), x = a ? a.x : H.x + Math.sin(H.rot) * 6, z = a ? a.z : H.z + Math.cos(H.rot) * 6;
+    a3dDecal(J, x, z, 3.2, cor, .45);
+    a3dDepois(J, .38, () => { for (const e of a3dEmVolta(J, x, z, 3.2)) a3dFerir(J, e, .9, {de:H, forte:true, stun:.35, empurra:2});
+      a3dOnda(J, x, z, cor, 3.8, .4); a3dOnda(J, x, z, 0xffffff, 2, .25); });
+  },
+  /* selo de luz no chão: fere quem está dentro e cura um pouco os aliados por perto */
+  curandeiro(J, H, cor){
+    const a = a3dMaisPerto(J, (H.kit.alcance || 10) + 2, H), x = a ? a.x : H.x, z = a ? a.z : H.z;
+    a3dDecal(J, x, z, 2.8, cor, .55, {enche:false});
+    a3dDepois(J, .3, () => { for (const e of a3dEmVolta(J, x, z, 2.8)) a3dFerir(J, e, .5, {de:H, stun:.25});
+      for (const A of a3dHerois(J)) if (Math.hypot(A.x - x, A.z - z) < 5) a3dCurar(J, A, .03);
+      a3dOnda(J, x, z, 0xfff0b0, 3.2, .4); });
+  }
+};
+/* chamada por a3dGolpe quando o protagonista solta o 3º golpe do combo */
+function a3dFinalProt(J, H){
+  const f = A3D_FINAL[H.cls]; if (!f || !J.inimigos) return false;
+  const cor = (H.rastroProt && H.rastroProt.hex) || A3D_TEC_COR[H.cls] || 0xffd27a;
+  f(J, H, cor);
+  if (H === J.h){ a3dTremor(J, .3); J.parado = Math.max(J.parado || 0, .09); }
+  (J.finais = J.finais || {})[H.cls] = ((J.finais || {})[H.cls] || 0) + 1;
+  return true;
+}

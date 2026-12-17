@@ -3340,6 +3340,19 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.90 · Finalização de classe: o 3º golpe do protagonista soma um golpe próprio de cada classe',async()=>{
+    for(const c of Object.keys(A3D_TEC_COR)){ok(A3D_FINAL[c]&&A3D_FINAL_NOME[c]&&POSE_FINAL[c],'classe sem finalização: '+c);}
+    for(const cls of ['guerreiro','tanque','mago']){
+      fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls});
+      try{
+        await iniciarAscensao3D(1,['protagonista']);const J=A3;cancelAnimationFrame(J.raf);const H=J.h;
+        J.auto=false;const e=a3dCriarInimigo(J,'esqueleto',H.x+Math.sin(H.rot)*2,H.z+Math.cos(H.rot)*2);e.entra=0;e.hp=e.max=1e6;
+        const hp=e.hp;ok(a3dFinalProt(J,H),'finalização não saiu: '+cls);
+        for(let i=0;i<12&&J.agenda&&J.agenda.length;i++)a3dPasso(J,.05);
+        ok(e.hp<hp||!e.vivo,'finalização sem dano: '+cls);eq(J.finais[cls],1);
+      }finally{sairAscensao3D(true);fresh();}
+    }
+  });
   test('v0.89 · Rastro do protagonista na cor do elemento, mais longo a cada estágio',async()=>{
     await loadThree();fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});S.protagonista.el='agua';
     const a=a3dRastroProt(THREE);S.protagonista.armadura.estagio='mitico';const b=a3dRastroProt(THREE);
