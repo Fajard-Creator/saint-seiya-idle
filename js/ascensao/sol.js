@@ -112,8 +112,8 @@ function a3SolPasso(J,e,dt){
     S.cura+=10;
     if(e.quebra<=0&&e.stun<=0&&e.hp<e.max){
       e.hp=Math.min(e.max,e.hp+Math.round(.03*e.max));
-      a3dOnda(J,0,e.z,0xffcf46,5,.65);
-      a3dAviso('Luz eterna · +3%',850,'ok');
+      a3dOnda(J,0,e.z,a3TemaHex(S.tema,'ouro',0xffcf46),5,.65);
+      a3dAviso((J.colosso?J.colosso.cura:'Luz eterna')+' · +3%',850,'ok');
     }
   }
 }

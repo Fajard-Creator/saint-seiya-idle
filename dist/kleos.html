@@ -21796,14 +21796,14 @@ const A3_FINAIS={
   cronos:['Salão das Eras','Desvie da foice. Abaixo de metade da vida, Cronos acelera.',0xe2ad60,7.5,5.6,1.9],
   tifao:['Caldeira de Tifão','Saia da área em chamas. A cada terceira ação chegam serpentes.',0xff5820,7.9,7,1.6],
   kraken:['Fossa das Marés','Cruze os tentáculos. O terceiro golpe imobiliza até dois alvos na área.',0x38dfef,6.6,7.8,1.4],
-  encefalo:['Galeria da Colmeia','Desvie das pinças e saia do trajeto da investida.',0xb4ed54,5.8,6.5,2.7],
+  encelado:['Coração do Etna','Saia das fendas de lava e da linha da investida.',0xff6a2a,5.8,6.5,2.7],
   equidna:['Ninho de Équidna','Derrube a ninhada para remover a proteção da mãe.',0xba7de0,6.9,6.4,2.2],
   hecatonquiro:['Pórtico dos Cem Braços','Observe a resistência na barra e alterne o elemento do líder.',0xe5bd93,8.1,6.2,1.8]
 };
 function a3FinalPerfil(n,tipo){
   const [lugar,dica,cor,alt,alc,vel]=A3_FINAIS[tipo],d=A3_DOMINIOS.find(a=>a.id===tipo);
   return {...A3D.chefe,tipo,lugar,dica,cor,alt,alc,vel,nome:d.nome,finalDominio:true,
-    img:null,arte:tipo==='encefalo'?null:'assets/titas/'+tipo+'.webp',
+    img:null,arte:'assets/titas/'+tipo+'.webp',
     colossal:n%5===0,hp:35400,prep:1.15,cd:2.25};
 }
 const A3_RESISTE=['fogo','agua','gelo','natureza','terra','metal','luz','sombra'];
@@ -21821,7 +21821,7 @@ function a3FinalAtaque(e,H,i,base){
       return i%3===2?{...base,tipo:'chuva',n:3+e.fase,crias:true,mult:1}:i%3===1?area(3.4,H.x,H.z):arco(1.32,8.4);
     case 'kraken':
       return i%3===2?{...area(3.9,H.x,H.z),agarra:true,prep:1.5}:i%3===1?arco(2.1,8.3):linha(10,1.6,1);
-    case 'encefalo':
+    case 'encelado':
       return i%3===2?{...linha(11,1.3,21),prep:1.24}:i%3===1?{...arco(1.08,7),prep:.76}:area(3,H.x,H.z);
     case 'equidna':
       return i%4===0?{...area(4.4),crias:true}:i%2?{...base,tipo:'orbe',forte:false}:arco(2.35,7.6);
@@ -22207,7 +22207,7 @@ const A3_DOMINIOS=[
   ['Cronos','cronos',0x48405c,0xcdad79,['automato','sacerdote','hoplita']],
   ['Tifão','tifao',0x823837,0xff8945,['ciclope','harpia','automato']],
   ['Kraken','kraken',0x275663,0x7ff6ec,['gorgona','hoplita','sacerdote']],
-  ['Encéfalo','encefalo',0x495734,0xbcd571,['lobo','harpia','gorgona']],
+  ['Encélado','encelado',0x495734,0xbcd571,['lobo','harpia','gorgona']],
   ['Équidna','equidna',0x472942,0xd989b1,['gorgona','satiro','esqueleto']],
   ['Hecatonquiro','hecatonquiro',0x303041,0x95aff8,['ciclope','automato','hoplita']]
 ].map(([nome,id,nevoa,metal,tropa],i)=>({nome,id,nevoa,metal,tropa,inicio:i*12+1,fim:i*12+12}));
@@ -22372,7 +22372,9 @@ async function iniciarAscensao3D(nivel, grupo){
     if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
     if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */
     const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
-    const [imgs,atlas]=await Promise.all([a3dCarregarImagens(),a3Sol(nivel)?a3CarregarAtlasSolar():null]);
+    J.colosso=a3TemaColosso(nivel);   /* v0.73: colosso do domínio (12, 24, 36…) */
+    J.dominioTema=a3TemaDominio(nivel);   /* v0.73: cor, brilho e clima do domínio (a partir do 13) */
+    const [imgs,atlas]=await Promise.all([a3dCarregarImagens(),J.colosso?a3CarregarAtlasSolar(J.colosso):null]);
     J.atlasSolar=atlas;
     if (pedraHD) await pedraHD;
     if (!J.vivo) return;
@@ -22493,14 +22495,15 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   if (ad3){ a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
   /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
   if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
-  if (!a3Sol(J.nivel) && typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
+  if (!a3Colossal(J.nivel) && typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
   /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
   J.salaOculta=J.templo?[...J.templo3d,J.templo.poeira]:[];
   for(const o of J.salaOculta)J.cena.remove(o);
   if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* v0.21: o GRUPO — o 1º é o líder (você controla); os outros lutam sozinhos (js/ascensao/grupo3d.js) */
   auroraVale(J,T);
-  if(a3Sol(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
+  J.clima=a3ClimaDominio(J,T);
+  if(a3Colossal(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
@@ -22835,7 +22838,7 @@ function a3dFerir(J, e, mult, o = {}){
   let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (contra ? 1.3 : 1) * (e.quebra > 0 ? 1.5 : 1) * (lider ? a3dCadeiaMult(J) : 1));
   if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
-  if(e.b.finalDominio)v=Math.round(v*a3FinalDano(J,e,H));
+  if(e.b.finalDominio||a3ColossoMecanico(e))v=Math.round(v*a3FinalDano(J,e,H));
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
@@ -23026,6 +23029,7 @@ function a3dPasso(J, real){
   }
   a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dCiprestes(J); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
+  if (J.clima) J.clima(real);   /* v0.73: clima do domínio */
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }
 /* depois do fim: o Hades segue animado (vitória ou derrota) enquanto o resultado aparece */
@@ -23364,7 +23368,7 @@ function a3dInimigos(J, dt){
           a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
-          if(e.b.finalDominio)a3FinalContato(J,e,g);
+          if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
           if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
           if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
@@ -24619,17 +24623,19 @@ function a3LuzesPerto(J,H){
 // Cada segmento móvel usa uma única malha, inclusive as filigranas e as juntas.
 // O mesmo carregador local dos heróis funciona tanto no HTML avulso como no site.
 // Guarde apenas o carregamento do script. A imagem decodificada pertence à partida.
-let a3AtlasCarga;
-async function a3CarregarAtlasSolar(){
-  if(!a3AtlasCarga){
-    a3AtlasCarga=loadScript('js/data/herois3d/hiperion.js').catch(erro=>{
-      a3AtlasCarga=null;
+// v0.73: um atlas por colosso de domínio (tema.atlas); o do Hipérion continua em hiperion.js.
+const a3AtlasCarga={};
+async function a3CarregarAtlasSolar(tema){
+  const id=(tema&&tema.atlas)||'hiperion';
+  if(!a3AtlasCarga[id]){
+    a3AtlasCarga[id]=loadScript('js/data/herois3d/'+(id==='hiperion'?'hiperion':'tita-'+id)+'.js').catch(erro=>{
+      a3AtlasCarga[id]=null;
       throw erro;
     });
   }
-  await a3AtlasCarga;
+  await a3AtlasCarga[id];
   const imagem=new Image();
-  imagem.src=A3_SOL_ATLAS;
+  imagem.src=id==='hiperion'?A3_SOL_ATLAS:window.A3_ATLAS[id];
   await imagem.decode();
   return imagem;
 }
@@ -24688,7 +24694,7 @@ function a3Liga(T,S){
       float a=fract(52.982*fract(dot(floor(L.xy*123.+L.z*51.),vec2(.06711,.00584))));
       float r=dot(n,normalize(vec3(.83,.1,.53)));
       vec3 base=sqrt(co)*(.17+.76*luz+.083*a+.118*n.y);
-      vec3 fogo=mix(vec3(1.,.38,.068),vec3(1.,.105,.015),calor);
+      vec3 fogo=mix(${a3TemaVec(S.tema,'q','vec3(1.,.38,.068)')},${a3TemaVec(S.tema,'f','vec3(1.,.105,.015)')},calor);
       float brilho=pow(max(0.,dot(n,h)),31.)+pow(max(0.,r),32.)*.5;
       base+=mix(vec3(.22,.20,.26),vec3(1.,.83,.49),metal)*brilho*(.62+.45*a);
       base+=fogo*(pow(f,2.6)*(.72+metal*.85)+max(0.,-n.y)*.18+.16*golpe);
@@ -24768,18 +24774,18 @@ function a3MetalSolar(J,S,T){
           float k=dot(N,luz),r=1.-max(0.,dot(V,N));
           float metal=smoothstep(.32,.86,c.r);
           float reflexo=pow(max(0.,dot(N,normalize(luz+V))),26.);
-          vec3 sol=mix(vec3(1.,.55,.18),vec3(1.,.23,.064),calor);
+          vec3 sol=mix(${a3TemaVec(S.tema,'q','vec3(1.,.55,.18)')},${a3TemaVec(S.tema,'f','vec3(1.,.23,.064)')},calor);
           vec3 cor=c*(.68+.5*k)+vec3(.065,.082,.12)*max(0.,N.x);
           cor+=sol*(.29*r*r*r+.1*max(0.,-N.y)+.12*golpe);
           cor+=metal*(reflexo*.34*vec3(1.,.91,.76)+calor*.18*sol);
-          float fenda=smoothstep(.87,1.,c.r)*(1.-smoothstep(.39,.89,c.b));
+          float fenda=${S.tema&&S.tema.q?'smoothstep(.87,1.,max(c.r,max(c.g,c.b)))*smoothstep(.35,.7,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))':'smoothstep(.87,1.,c.r)*(1.-smoothstep(.39,.89,c.b))'};
           // Pulso de luz nos veios de pedra e reflexo frio no contorno.
           float onda=.5+.5*sin(tempoSolar*5.-st.y*29.+st.x*8.);
-          float veio=smoothstep(.2,.55,c.r-c.b)*smoothstep(.57,.89,c.r);
+          float veio=${S.tema&&S.tema.q?'smoothstep(.22,.55,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))*smoothstep(.5,.88,max(c.r,max(c.g,c.b)))':'smoothstep(.2,.55,c.r-c.b)*smoothstep(.57,.89,c.r)'};
           cor+=sol*(fenda*(.24+.76*calor)+veio*(.08*onda+carga*(.26+.53*onda)));
           cor+=vec3(.19,.24,.32)*r*r*max(0.,N.y-N.x*.5);
-          cor+=vec3(1.,.68,.28)*(.38+carga*.46)*r*r;
-          cor+=vec3(1.,.82,.43)*veio*veio*(.16+.22*onda+.44*carga);
+          cor+=${a3TemaVec(S.tema,'b','vec3(1.,.68,.28)')}*(.38+carga*.46)*r*r;
+          cor+=${a3TemaVec(S.tema,'b','vec3(1.,.82,.43)')}*veio*veio*(.16+.22*onda+.44*carga);
           cor+=sol*max(0.,-N.y)*.13*metal;
           if(garganta>.001){
             // Arcadas esculpidas na superfície interna, ancoradas nas UV da boca.
@@ -24904,7 +24910,7 @@ function a3Couraca(T,S){
   });
   S.torso=montar(S.raiz,true);
   const {aro,oval,fita,lote}=a3Forja(T);
-  for(const d of [-1,1]){
+  for(const d of S.tema?[]:[-1,1]){   /* v0.73: os sóis dos ombros são só do Hipérion */
     const x=d*4.26,y=1.39,z=-3.33;
     oval(0x482317,x,y,z,1.02,1.02,.21,0,32);
     for(let i=0;i<16;i++){
@@ -24918,7 +24924,7 @@ function a3Couraca(T,S){
     oval(0xb57230,x,y,z-.22,.556,.556,.296,0,24);
     aro(0xfccc77,x,y,z-.449,.344,.015);
   }
-  lote(S.liga,S.torso);
+  if(!S.tema)lote(S.liga,S.torso);
 }
 // Os punhos usam falanges individuais. Cada braço reaproveita os veios de
 // rocha do atlas e conserva o pivô e o alcance dos ataques existentes.
@@ -25010,13 +25016,14 @@ function a3MembroSolar(T,S,d){
   return {d,braco,ante,mao,dedos,ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
 }
 function a3Colosso(J,S,T){
+  S.tema=J.colosso&&J.colosso.q?J.colosso:null;   /* v0.73: o Hipérion usa as cores originais */
   const raiz=S.raiz=new T.Group();raiz.position.set(0,S.piso,S.centro);J.cena.add(raiz);
   a3Liga(T,S);a3MetalSolar(J,S,T);a3Couraca(T,S);a3FaceSolar(T,S);
   const lados=[-1,1];
   S.bracos=lados.map(d=>a3MembroSolar(T,S,d));
   // O calor dos olhos e das juntas se espalha nas bordas sem pós-processamento.
   const luz=a3dTexBrilho(T,[[0,'#ffffff'],[.13,'#ffb34aaf'],[.42,'#fe4b0b44'],[1,'#ff300000']]);
-  const halo=new T.SpriteMaterial({map:luz,color:0xff853d,blending:T.AdditiveBlending,depthWrite:false,transparent:true});
+  const halo=new T.SpriteMaterial({map:luz,color:a3TemaHex(S.tema,'brasa',0xff853d),blending:T.AdditiveBlending,depthWrite:false,transparent:true});
   S.olhos=lados.map(d=>{
     const olho=new T.Sprite(halo);olho.position.set(d*.694,.18,-1.575);
     S.cabeca.add(olho);return olho;
@@ -25049,28 +25056,30 @@ function a3Eclipse(J,S,T){
       float chama=abs(plasma-.49);
       float filamento=exp(-15.*chama);
       float v=.6+.25*sin(27.*a+t+n*3.)+.14*cos(71.*a-t);
-      vec3 sol=mix(vec3(1.,.43,.105),vec3(1.,.161,.025),furia);
-      vec3 c=mix(vec3(.045,.025,.068),vec3(.28,.115,.15),n);
+      vec3 sol=mix(${a3TemaVec(S.tema,'q','vec3(1.,.43,.105)')},${a3TemaVec(S.tema,'f','vec3(1.,.161,.025)')},furia);
+      vec3 c=mix(${a3TemaVec(S.tema,'n','vec3(.045,.025,.068)')},${S.tema&&S.tema.n?'vec3(.2,.2,.22)*'+a3TemaVec(S.tema,'q','')+'+'+a3TemaVec(S.tema,'n',''):'vec3(.28,.115,.15)'},n);
       c+=sol*(.19+1.4*n*n)*exp(-.059*abs(p.y+6.));
       c+=sol*(1.4*v+n)*exp(-.21*raio);
       c*=.48+.52*smoothstep(8.25,8.65,d);
       c+=sol*exp(-.46*raio)*(.46+1.65*filamento)*(.6+v);
-      c+=vec3(1.,.75,.38)*exp(-1.85*raio)*(.41+filamento);
+      c+=${a3TemaVec(S.tema,'b','vec3(1.,.75,.38)')}*exp(-1.85*raio)*(.41+filamento);
       c=mix(c,vec3(.049,.065,.105)+vec3(.31,.28,.31)*n*n,
             .82*smoothstep(11.,35.,d+7.*n));
-      c+=vec3(1.,.86,.51)*exp(-4.*raio);
+      c+=${a3TemaVec(S.tema,'b','vec3(1.,.86,.51)')}*exp(-4.*raio);
       gl_FragColor=vec4(c,1.);
     }`
   }));
   S.ceu=ceu;ceu.renderOrder=-100;ceu.position.set(0,9.4,34);S.raiz.add(ceu);
   const tau=Math.PI*2;
-  for(const r of [5.45,5.7,6.08])aro(r===5.7?0xffc674:0xad6221,0,0,0,r,.055,0,84);
+  const ouro=a3TemaHex(S.tema,'ouro',0xffc674),cobre=a3TemaHex(S.tema,'cobre',0xad6221);
+  for(const r of [5.45,5.7,6.08])aro(r===5.7?ouro:cobre,0,0,0,r,.055,0,84);
   for(let i=0;i<80;i++){
     const a=i*tau/80,r=i%5===0?9.5:i%2?6.61:7.34;
     const p=(l,w)=>[Math.cos(a)*l,Math.sin(a)*l,0,w];
-    fita(i%5?0xa8521c:0xffd489,[p(5.46,0),p(6.11,.137),p(r,0)]);
+    fita(i%5?cobre:a3TemaHex(S.tema,'ouro',0xffd489),[p(5.46,0),p(6.11,.137),p(r,0)]);
   }
   S.halo=lote(S.liga,S.raiz);S.halo.position.set(0,6.68,16);
+  if(S.tema)S.halo.visible=false;   /* v0.73: a coroa de raios é do Hipérion */
   // Fragmentos de basalto com superfície fraturada.
   for(let i=0;i<56;i++){
     const x=(i%2?1:-1)*(14+((i*37)%24)),y=-7+(i*53%23),z=6+i*31%22;
@@ -25091,21 +25100,21 @@ function a3Eclipse(J,S,T){
   const pts=new Float32Array(3*(J.leve?90:370));
   for(let i=0;i<pts.length;i+=3){pts[i]=Math.sin(i*19.91)*21;pts[i+1]=(i*13.629)%20-5;pts[i+2]=Math.cos(i*17.9)*9+11;}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pts,3));
-  S.cinzas=new T.Points(g,new T.PointsMaterial({color:0xffad47,size:.079,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+  S.cinzas=new T.Points(g,new T.PointsMaterial({color:a3TemaHex(S.tema,'brasa',0xffad47),size:.079,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
   S.raiz.add(S.cinzas);
   const raio=new T.Group();S.raiz.add(raio);S.raio=raio;
   for(let i=0;i<3;i++){
     const m=new T.Mesh(new T.CylinderGeometry(.09+i*.21,.18+i*.2,1,9),
-      new T.MeshBasicMaterial({color:i?0xff5710:0xffedaa,blending:T.AdditiveBlending,transparent:true,opacity:i?.32/i:1,depthWrite:false}));
+      new T.MeshBasicMaterial({color:i?a3TemaHex(S.tema,'brasa',0xff5710):a3TemaHex(S.tema,'ouro',0xffedaa),blending:T.AdditiveBlending,transparent:true,opacity:i?.32/i:1,depthWrite:false}));
     raio.add(m);
   }
   // Marca de fratura reutilizada a cada impacto.
   for(let i=0;i<19;i++){
     const a=i*2.4,r=1.8+i%6*.38;
     const p=(l,u,w)=>[Math.cos(a+u)*l,Math.sin(a+u)*l,0,w];
-    fita(0xffbe4c,[p(.15,0,.012),p(r*.42,.13,.07),p(r*.62,-.04,.028),p(r*.83,.05,.039),p(r,0,0)]);
+    fita(a3TemaHex(S.tema,'ouro',0xffbe4c),[p(.15,0,.012),p(r*.42,.13,.07),p(r*.62,-.04,.028),p(r*.83,.05,.039),p(r,0,0)]);
   }
-  S.fenda=lote(new T.MeshBasicMaterial({color:0xff8228,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}),S.raiz);
+  S.fenda=lote(new T.MeshBasicMaterial({color:a3TemaHex(S.tema,'brasa',0xff8228),transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}),S.raiz);
   S.fenda.rotation.x=-Math.PI/2;S.fenda.visible=false;
 }
 function a3Segmento(S,m,a,b){
@@ -25121,7 +25130,7 @@ function a3SolImpacto(J,e){
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
   a3dPoeira(J,g.x,g.z,15,1.4);
-  a3dOnda(J,g.x,g.z,0xff7925,g.r*1.45,.56);
+  a3dOnda(J,g.x,g.z,a3TemaHex(S.tema,'brasa',0xff7925),g.r*1.45,.56);
   a3dTremor(J,J.sutil?.12:.84);
 }
 // Reações do titã (metros e radianos locais; segundos do jogo). Valores de apresentação, não de balanço.
@@ -25359,8 +25368,8 @@ function a3SolPasso(J,e,dt){
     S.cura+=10;
     if(e.quebra<=0&&e.stun<=0&&e.hp<e.max){
       e.hp=Math.min(e.max,e.hp+Math.round(.03*e.max));
-      a3dOnda(J,0,e.z,0xffcf46,5,.65);
-      a3dAviso('Luz eterna · +3%',850,'ok');
+      a3dOnda(J,0,e.z,a3TemaHex(S.tema,'ouro',0xffcf46),5,.65);
+      a3dAviso((J.colosso?J.colosso.cura:'Luz eterna')+' · +3%',850,'ok');
     }
   }
 }
@@ -25487,6 +25496,148 @@ function a3SolArquitetura(J,T,s){
   if(!J.luzVia)J.luzVia=new T.PointsMaterial({map:a3dTexBrilho(T,[[0,'#fffadc'],[.11,'#ffbe58ef'],[.35,'#ff631376'],[1,'#ff411000']]),
     size:3.8,blending:T.AdditiveBlending,transparent:true,depthWrite:false});
   s.lote.add(new T.Points(pontos,J.luzVia));
+}
+</script>
+<script>/* js/ascensao/colossos.js */
+/* v0.73: cada domínio de 12 templos termina num colosso no modelo do Hipérion (mesma escultura,
+   escala, arena e golpes). O tema troca a pele (atlas pintado), as cores do brilho e os textos.
+   Cores em RGB linear 0–1, como nos shaders. Hipérion usa os valores originais (q/f/b nulos). */
+const A3_COLOSSO_TEMAS={
+  hiperion:{nome:'Hipérion',titulo:'O Senhor da Luz',lugar:'Coroa do Sol',atlas:'hiperion',cura:'Luz eterna',cor:0xffab38,
+    dica:'Acerte o selo na mão de Hipérion. Quebre a postura para impedir a regeneração.'},
+  cronos:{nome:'Cronos',titulo:'O Devorador das Eras',lugar:'Salão das Eras',atlas:'cronos',cura:'O tempo volta',cor:0xe2ad60,
+    q:[.95,.72,.3],f:[1,.42,.12],b:[1,.9,.62],n:[.06,.05,.04],ouro:0xf0d08a,cobre:0x9c7a3e,brasa:0xffd98a,
+    dica:'Acerte o selo na mão de Cronos. Quebre a postura antes que as eras o restaurem.'},
+  tifao:{nome:'Tifão',titulo:'O Pai dos Monstros',lugar:'Caldeira de Tifão',atlas:'tifao',cura:'Chama renovada',cor:0xff5820,
+    q:[1,.32,.06],f:[.95,.07,.02],b:[1,.62,.22],n:[.07,.02,.02],ouro:0xff9a3a,cobre:0x8a2a12,brasa:0xff7a2a,
+    dica:'Acerte o selo na mão de Tifão. Quebre a postura antes que o fogo o reacenda.'},
+  kraken:{nome:'Kraken',titulo:'O Destruidor dos Abismos',lugar:'Fossa das Marés',atlas:'kraken',cura:'Maré viva',cor:0x38dfef,
+    q:[.12,.78,.92],f:[.06,.38,1],b:[.62,1,.96],n:[.01,.05,.07],ouro:0x8ff6ff,cobre:0x1f6f80,brasa:0x7ff6ec,
+    dica:'Acerte o selo na mão do Kraken. Quebre a postura antes que a maré o cure.'},
+  encelado:{nome:'Encélado',titulo:'O Gigante do Etna',lugar:'Coração do Etna',atlas:'encelado',cura:'Lava viva',cor:0xff6a2a,
+    q:[1,.4,.08],f:[1,.1,.02],b:[1,.66,.3],n:[.06,.025,.02],ouro:0xff8a3a,cobre:0x5a2a1a,brasa:0xff6a1a,
+    dica:'Acerte o selo na mão de Encélado. Quebre a postura antes que a lava feche as feridas.'},
+  equidna:{nome:'Équidna',titulo:'A Mãe dos Monstros',lugar:'Ninho de Équidna',atlas:'equidna',cura:'Sangue de víbora',cor:0xba7de0,
+    q:[.86,.32,.95],f:[.5,.95,.18],b:[1,.68,1],n:[.05,.02,.06],ouro:0xe0a0ff,cobre:0x5a2a6a,brasa:0xd989ff,
+    dica:'Acerte o selo na mão de Équidna. Quebre a postura antes que o veneno a regenere.'},
+  hecatonquiro:{nome:'Hecatonquiro',titulo:'O de Cem Braços',lugar:'Pórtico dos Cem Braços',atlas:'hecatonquiro',cura:'Tempestade',cor:0x95aff8,
+    q:[.45,.68,1],f:[.86,.92,1],b:[.82,.92,1],n:[.02,.03,.07],ouro:0xc8dcff,cobre:0x3a4a6a,brasa:0xb8d0ff,
+    dica:'Acerte o selo na mão do Hecatonquiro. Quebre a postura antes que a tempestade o restaure.'}
+};
+/* O colosso do domínio guarda o último templo de cada bloco de 12 (12, 24, 36…). */
+function a3TemaColosso(n){
+  const d=typeof a3Dominio==='function'?a3Dominio(n):null;
+  return d&&n===d.fim&&A3_COLOSSO_TEMAS[d.id]?{id:d.id,...A3_COLOSSO_TEMAS[d.id]}:null;
+}
+function a3Colossal(n){return !!a3TemaColosso(n);}
+/* Literal GLSL de uma cor do tema, ou o padrão original do Hipérion. */
+function a3TemaVec(tema,k,padrao){
+  const c=tema&&tema[k];
+  return c?`vec3(${c.map(x=>(+x).toFixed(3)).join(',')})`:padrao;
+}
+function a3TemaHex(tema,k,padrao){return tema&&tema[k]!=null?tema[k]:padrao;}
+/* v0.73: as mecânicas dos finais de domínio (Work v0.61) continuam nos colossos, sobre os golpes do Hipérion:
+   Cronos acelera abaixo de metade da vida; o círculo do Kraken prende até dois; a chuva de Tifão e de Équidna
+   chama crias (Équidna fica protegida enquanto vivem); o Hecatonquiro troca a resistência a cada golpe (dominios.js). */
+function a3ColossoMecanico(e){return !!(e&&e.b&&e.b.tita&&e.tipo!=='hiperion'&&A3_COLOSSO_TEMAS[e.tipo]);}
+function a3MecanicaColosso(e,g,i){
+  switch(e.tipo){
+    case 'cronos':{const furia=e.hp<=e.max*.5;return furia?{...g,prep:g.prep*.67,mult:g.mult*1.22,furia}:g;}
+    case 'kraken':return g.tipo==='circulo'?{...g,agarra:true,prep:Math.max(g.prep,1.5)}:g;
+    case 'tifao':case 'equidna':return g.tipo==='chuva'?{...g,crias:true}:g;
+  }
+  return g;
+}
+</script>
+<script>/* js/ascensao/dominios-tema.js */
+/* v0.73: cada bloco de 12 templos é temático do seu colosso final (pedido do usuário):
+   regiões, bestiário, cor e brilho das criaturas e clima seguem o elemento do chefe.
+   O bloco 1–12 é o do Hipérion (sol), com as regiões e tropas de sol.js.
+   Papéis do bestiário: rapido (lobo, sátiro, esqueleto), voador (harpia), pesado (autômato, ciclope, hoplita),
+   distancia (górgona, sacerdote). Cada espécie genérica vira uma do domínio no mesmo papel. */
+const A3_DOMINIO_TEMA={
+  cronos:{elemento:'tempo',
+    regioes:['Portal das Areias','Escadaria das Ampulhetas','Jardim do Relógio de Sol','Galeria das Eras','Ruínas da Idade de Ouro','Campo da Colheita Eterna',
+      'Arcos do Crepúsculo','Biblioteca do Tempo','Planície da Foice','Claustro dos Ponteiros','Ponte das Horas','Salão das Eras'],
+    rapido:['esqueleto','satiro'],voador:['harpia'],pesado:['automato','hoplita'],distancia:['sacerdote'],
+    tinta:[1,.92,.72],brilho:0xffd07a,clima:{tipo:'poeira',cor:0xf3d38a,n:260,vel:-.25,tam:.07}},
+  tifao:{elemento:'fogo',
+    regioes:['Fendas Fumegantes','Garganta das Serpentes','Campos de Cinza','Rio de Brasas','Torres da Tempestade','Covil das Cem Cabeças',
+      'Ponte do Enxofre','Caldeiras Gêmeas','Montanha Uivante','Muralhas Calcinadas','Trono de Fumaça','Caldeira de Tifão'],
+    rapido:['lobo','satiro'],voador:['harpia'],pesado:['ciclope','automato'],distancia:['gorgona'],
+    tinta:[1,.62,.5],brilho:0xff4a12,clima:{tipo:'brasas',cor:0xff7a2a,n:320,vel:1.1,tam:.09}},
+  kraken:{elemento:'água',
+    regioes:['Praia dos Naufrágios','Recifes Partidos','Grutas das Marés','Cemitério de Navios','Escadaria Submersa','Jardins de Coral',
+      'Templo Afogado','Ponte das Ondas','Abismo Azul','Correntes Negras','Portal das Profundezas','Fossa das Marés'],
+    rapido:['esqueleto','lobo'],voador:['harpia'],pesado:['hoplita'],distancia:['gorgona','sacerdote'],
+    tinta:[.62,.86,.92],brilho:0x2fd8ef,clima:{tipo:'chuva',cor:0x9fdff0,n:420,vel:-9,tam:.05}},
+  encelado:{elemento:'terra',
+    regioes:['Encosta do Etna','Campos de Basalto','Rios de Lava','Pedreiras dos Gigantes','Cratera Fendida','Forjas Subterrâneas',
+      'Pilares de Obsidiana','Vale do Enxofre','Garganta Ardente','Muralhas de Magma','Câmara do Gigante','Coração do Etna'],
+    rapido:['lobo','satiro'],voador:['harpia'],pesado:['ciclope','automato'],distancia:['sacerdote'],
+    tinta:[.74,.6,.54],brilho:0xff5a1a,clima:{tipo:'cinzas',cor:0xffa050,n:300,vel:.7,tam:.08}},
+  equidna:{elemento:'veneno',
+    regioes:['Pântano das Víboras','Caverna dos Ovos','Bosque Peçonhento','Ruínas da Ninhada','Covil das Quimeras','Escamas de Pedra',
+      'Fonte Venenosa','Galeria das Serpentes','Jardim de Espinhos','Toca da Esfinge','Câmara das Crias','Ninho de Équidna'],
+    rapido:['lobo','satiro'],voador:['harpia'],pesado:['hoplita'],distancia:['gorgona'],
+    tinta:[.8,.72,.95],brilho:0x9cff4a,clima:{tipo:'esporos',cor:0xb8ff7a,n:240,vel:.18,tam:.08}},
+  hecatonquiro:{elemento:'tempestade',
+    regioes:['Portões do Tártaro','Correntes de Bronze','Escadaria dos Cem','Campo dos Raios','Muralhas Rachadas','Cárcere dos Titãs',
+      'Ponte das Tempestades','Torres de Granito','Arena dos Punhos','Fosso Trovejante','Bigorna do Céu','Pórtico dos Cem Braços'],
+    rapido:['esqueleto','satiro'],voador:['harpia'],pesado:['ciclope','automato','hoplita'],distancia:['sacerdote'],
+    tinta:[.72,.8,1],brilho:0x9cc4ff,clima:{tipo:'chuva',cor:0xc8d8ff,n:480,vel:-12,tam:.05,raios:true}}
+};
+const A3_PAPEL={lobo:'rapido',satiro:'rapido',esqueleto:'rapido',harpia:'voador',automato:'pesado',ciclope:'pesado',hoplita:'pesado',gorgona:'distancia',sacerdote:'distancia'};
+function a3TemaDominio(n){
+  const d=typeof a3Dominio==='function'?a3Dominio(n):null;
+  return d&&A3_DOMINIO_TEMA[d.id]?{id:d.id,inicio:d.inicio,...A3_DOMINIO_TEMA[d.id]}:null;
+}
+/* Troca uma espécie genérica pela do domínio no mesmo papel; k alterna entre as opções do papel. */
+function a3MobDominio(tema,tipo,k){
+  const lista=tema&&tema[A3_PAPEL[tipo]];
+  return lista&&lista.length?lista[Math.abs(k)%lista.length]:tipo;
+}
+/* Aplica o domínio a uma rota inteira: nome da região e todas as criaturas (menos guardião e subchefe). */
+function a3AplicarDominio(n,rota){
+  const tema=a3TemaDominio(n);if(!tema)return rota;
+  rota.regiao=tema.regioes[n-tema.inicio]||rota.regiao;
+  let k=n;
+  for(const s of rota.seg)for(const p of s.postos||[])if(p.bando)p.bando=p.bando.map(t=>a3MobDominio(tema,t,k++));
+  for(const a of rota.arenas){
+    const o=a.onda;if(!o||o.chefe||!o.mobs)continue;
+    o.mobs=o.mobs.map(t=>a3MobDominio(tema,t,k++));
+  }
+  rota.elemento=tema.id;
+  return rota;
+}
+/* Clima do domínio: partículas que seguem a câmera (brasas, chuva, poeira, esporos) e relâmpagos. */
+function a3ClimaDominio(J,T){
+  const tema=a3TemaDominio(J.nivel);if(!tema||!tema.clima)return null;
+  const c=tema.clima,n=Math.round(c.n*(J.leve?.4:J.movel?.65:1)),pos=new Float32Array(n*3),R=a3dRuido(J.nivel*71);
+  const W=26,H=14,D=34;
+  for(let i=0;i<n;i++){pos[i*3]=(R.aleat()-.5)*W;pos[i*3+1]=R.aleat()*H;pos[i*3+2]=(R.aleat()-.5)*D;}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
+  const chuva=c.tipo==='chuva';
+  const mat=new T.PointsMaterial({color:c.cor,size:chuva?c.tam*1.4:c.tam,transparent:true,opacity:chuva?.55:.85,depthWrite:false,
+    blending:chuva?T.NormalBlending:T.AdditiveBlending,sizeAttenuation:true});
+  const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=5;J.cena.add(pts);
+  let t=0,raio=0,prox=4+R.aleat()*5;const base=J.sol.intensity;
+  return dt=>{
+    t+=dt;const cam=J.cam.position,a=g.attributes.position.array;
+    pts.position.set(cam.x,cam.y-4,cam.z);
+    for(let i=0;i<n;i++){
+      const j=i*3;
+      a[j+1]+=c.vel*dt*(chuva?1:.6+.4*Math.sin(i));
+      if(!chuva){a[j]+=Math.sin(t*.7+i)*dt*.25;a[j+2]+=Math.cos(t*.5+i*1.3)*dt*.2;}
+      if(a[j+1]>H)a[j+1]-=H;if(a[j+1]<0)a[j+1]+=H;
+    }
+    g.attributes.position.needsUpdate=true;
+    if(c.raios&&!J.solar){
+      prox-=dt;
+      if(prox<=0){raio=.22;prox=5+Math.random()*7;if(typeof som==='function')try{som('trovao',{intervalo:3000});}catch(e){}}
+      if(raio>0){raio-=dt;J.sol.intensity=base*(1+3.2*Math.max(0,raio)/.22);}else J.sol.intensity=base;
+    }
+  };
 }
 </script>
 <script>/* js/ascensao/impulso.js */
@@ -25772,8 +25923,7 @@ const A3_SENTINELAS={
 const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
 const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
 function a3TipoGuardiao(n){
-  if(a3Sol(n))return 'hiperion';
-  const d=a3Dominio(n);if(d&&n===d.fim&&A3_FINAIS[d.id])return d.id;
+  const col=a3TemaColosso(n);if(col)return col.id;   /* v0.73: todo fim de domínio é um colosso */
   const bloco=Math.floor((n-1)/5),i=(n-1)%5;
   if(!bloco)return A3_ROTA[i];
   const fim=A3_COLOSSOS[bloco%5];
@@ -25790,13 +25940,13 @@ function a3TipoGuardiao(n){
 }
 function a3Guardiao(n,forcar){
   const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
-  if(A3_FINAIS[tipo])return a3FinalPerfil(n,tipo);
-  if(tipo==='hiperion'){
+  const tema=A3_COLOSSO_TEMAS[tipo];
+  if(tema){   /* v0.73: colossos de domínio no modelo do Hipérion (mesma escala, arena e golpes) */
     const t=ATIV.titas.chefes.find(x=>x.cena===tipo);
-    return {...A3D.chefe,tipo,nome:t.n,lugar:'Coroa do Sol',tita:true,colossal:false,
-      dica:'Acerte o selo na mão de Hipérion. Quebre a postura para impedir a regeneração.',
-      img:'inimigos2d/'+t.key,cor:0xffab38,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
+    return {...A3D.chefe,tipo,nome:tema.nome,lugar:tema.lugar,tita:true,colossal:n%5===0,dica:tema.dica,
+      img:t?'inimigos2d/'+t.key:null,cor:tema.cor,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
   }
+  if(A3_FINAIS[tipo])return a3FinalPerfil(n,tipo);
   const b={...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo,colossal:n%5===0};
   if(b.colossal){
     b.nome+=' · Colossal';b.alt*=1.46;b.hp*=1.26;b.atk*=1.1;b.prep*=1.15;
@@ -25809,9 +25959,10 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
   const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
   if(b.finalDominio)return a3FinalAtaque(e,H,i,base);
   if(b.tita){
-    if(i%3===0)return {...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+e.fase*.32,mult:1.65};
-    if(i%3===1)return {...base,tipo:'cone',r:13,ang:.74+.1*e.fase,corDecal:0xff621a};
-    return {...base,tipo:'chuva',n:3+e.fase,mult:1,forte:false};
+    const g=i%3===0?{...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+e.fase*.32,mult:1.65}:
+      i%3===1?{...base,tipo:'cone',r:13,ang:.74+.1*e.fase,corDecal:b.cor||0xff621a}:
+      {...base,tipo:'chuva',n:3+e.fase,mult:1,forte:false};
+    return a3MecanicaColosso(e,g,i);
   }
   if(t==='hidra'){
     if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
@@ -26291,7 +26442,8 @@ function a3Jornada(n){
     const s=seg[i];s.depois=resta;
     resta+=s.dist?s.dist[s.comp]:Math.hypot(s.z1-s.z0,(s.y1||0)-(s.y0||0));
   }
-  return {regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:A3_TRAJETO.meta};
+  /* v0.73: regiões e criaturas do domínio do colosso final (js/ascensao/dominios-tema.js) */
+  return a3AplicarDominio(n,{regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:A3_TRAJETO.meta});
 }
 
 function a3Restam(J,z){
@@ -27606,13 +27758,13 @@ function a3dTravessiaPasso(J, real){
   if (el){
     const op = V.t < t2 ? (V.t - t1) / P.entra : V.t < t3 ? 1 : Math.max(0, 1 - (V.t - t3) / P.sai);
     const luz=Math.min(1,Math.max(0,(V.t-t2)/.25));
-    if(a3Sol(J.nivel))el.style.backgroundColor='rgba(3,2,5,'+(1-luz)+')';
+    if(a3Colossal(J.nivel))el.style.backgroundColor='rgba(3,2,5,'+(1-luz)+')';
     el.style.filter=luz<1?'brightness('+luz+')':'';
     el.style.opacity = op.toFixed(3); el.classList.add('on');
     const barra = el.querySelector('.a3-trav-barra i'); if (barra) barra.style.width = (Math.max(0, Math.min(1, (V.t - t1) / (t3 - t1))) * 100).toFixed(1) + '%';
   }
   if (!V.levou && V.t >= t2){ V.levou = true; a3dLevarAoTemplo(J, V.alvo); }
-  if(V.t>=(a3Sol(J.nivel)?t2:t3)&&!V.abriu){
+  if(V.t>=(a3Colossal(J.nivel)?t2:t3)&&!V.abriu){
     V.abriu=true;
     a3dRoteiro(J,true);
   }
@@ -28535,8 +28687,10 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const anda = !e.voa && !(e.stun>0) && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
   M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
   if (M.rig) M.rig.pose(J, e, M, dt);   /* v0.26/v0.41: o corpo todo pelo esqueleto (o passo do shader fica desligado) */
+  const dom = !e.chefe && !e.sub && J.dominioTema;   /* v0.73: criaturas no elemento do domínio */
+  if (dom){ r *= dom.tinta[0]; g *= dom.tinta[1]; b *= dom.tinta[2]; }
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
-    mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
+    mt.color.setRGB(r, g, b); if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x)); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     u.uMob.value=M.gesto && !M.rig ? 1 : 0;
     if(u.uMob.value){
       u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);
@@ -29770,7 +29924,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.72 · Forja em bancada</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.73 · Colossos de domínio</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

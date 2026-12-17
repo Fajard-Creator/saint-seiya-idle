@@ -329,8 +329,10 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const anda = !e.voa && !(e.stun>0) && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
   M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
   if (M.rig) M.rig.pose(J, e, M, dt);   /* v0.26/v0.41: o corpo todo pelo esqueleto (o passo do shader fica desligado) */
+  const dom = !e.chefe && !e.sub && J.dominioTema;   /* v0.73: criaturas no elemento do domínio */
+  if (dom){ r *= dom.tinta[0]; g *= dom.tinta[1]; b *= dom.tinta[2]; }
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
-    mt.color.setRGB(r, g, b); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
+    mt.color.setRGB(r, g, b); if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x)); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     u.uMob.value=M.gesto && !M.rig ? 1 : 0;
     if(u.uMob.value){
       u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);

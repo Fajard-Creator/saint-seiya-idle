@@ -3,14 +3,14 @@ const A3_FINAIS={
   cronos:['Salão das Eras','Desvie da foice. Abaixo de metade da vida, Cronos acelera.',0xe2ad60,7.5,5.6,1.9],
   tifao:['Caldeira de Tifão','Saia da área em chamas. A cada terceira ação chegam serpentes.',0xff5820,7.9,7,1.6],
   kraken:['Fossa das Marés','Cruze os tentáculos. O terceiro golpe imobiliza até dois alvos na área.',0x38dfef,6.6,7.8,1.4],
-  encefalo:['Galeria da Colmeia','Desvie das pinças e saia do trajeto da investida.',0xb4ed54,5.8,6.5,2.7],
+  encelado:['Coração do Etna','Saia das fendas de lava e da linha da investida.',0xff6a2a,5.8,6.5,2.7],
   equidna:['Ninho de Équidna','Derrube a ninhada para remover a proteção da mãe.',0xba7de0,6.9,6.4,2.2],
   hecatonquiro:['Pórtico dos Cem Braços','Observe a resistência na barra e alterne o elemento do líder.',0xe5bd93,8.1,6.2,1.8]
 };
 function a3FinalPerfil(n,tipo){
   const [lugar,dica,cor,alt,alc,vel]=A3_FINAIS[tipo],d=A3_DOMINIOS.find(a=>a.id===tipo);
   return {...A3D.chefe,tipo,lugar,dica,cor,alt,alc,vel,nome:d.nome,finalDominio:true,
-    img:null,arte:tipo==='encefalo'?null:'assets/titas/'+tipo+'.webp',
+    img:null,arte:'assets/titas/'+tipo+'.webp',
     colossal:n%5===0,hp:35400,prep:1.15,cd:2.25};
 }
 const A3_RESISTE=['fogo','agua','gelo','natureza','terra','metal','luz','sombra'];
@@ -28,7 +28,7 @@ function a3FinalAtaque(e,H,i,base){
       return i%3===2?{...base,tipo:'chuva',n:3+e.fase,crias:true,mult:1}:i%3===1?area(3.4,H.x,H.z):arco(1.32,8.4);
     case 'kraken':
       return i%3===2?{...area(3.9,H.x,H.z),agarra:true,prep:1.5}:i%3===1?arco(2.1,8.3):linha(10,1.6,1);
-    case 'encefalo':
+    case 'encelado':
       return i%3===2?{...linha(11,1.3,21),prep:1.24}:i%3===1?{...arco(1.08,7),prep:.76}:area(3,H.x,H.z);
     case 'equidna':
       return i%4===0?{...area(4.4),crias:true}:i%2?{...base,tipo:'orbe',forte:false}:arco(2.35,7.6);

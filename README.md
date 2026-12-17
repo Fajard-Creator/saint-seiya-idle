@@ -8,6 +8,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.73 · Colossos de domínio e blocos temáticos
+- **Todo fim de domínio é um colosso gigante, no modelo do Hipérion:** a mesma escultura, escala, arena e golpes, com pele e cores próprias. O templo 24 é o Cronos, o 36 o Tifão, o 48 o Kraken, o 60 o Encélado, o 72 a Équidna e o 84 o Hecatonquiro.
+- **O Encélado agora é um gigante de basalto com lava nas fendas,** e não mais um inseto. O nome errado "Encéfalo" foi corrigido.
+- **Cada bloco de 12 templos segue o elemento do seu colosso:**
+  - nomes de regiões próprios, como Rios de Lava, Templo Afogado e Ponte das Horas;
+  - criaturas do domínio, que mantêm o papel de cada uma na luta (rápidas, voadoras, pesadas, de longe) e ganham a cor e o brilho do elemento;
+  - clima: brasas no Tifão, cinzas no Encélado, chuva no Kraken, poeira dourada no Cronos, esporos na Équidna, e chuva com relâmpagos no Hecatonquiro.
+- Os templos 1 a 12 continuam sendo do Hipérion (sol).
+
 ## v0.72 · Forja em bancada
 - **A Forja virou uma bancada visual:** os seis tipos de peça ficam na lateral, com o número de peças livres. No centro, o palco com a forja mostra a receita: as peças que serão usadas, em círculos, uma seta e a peça que pode sair, em destaque. Embaixo, a chance, o custo e um botão grande de Forjar.
 - **Refino e Reforja:** a peça escolhida aparece grande no palco, com os 15 níveis de refino em losangos. Embaixo fica a grade de ícones de todas as peças daquele tipo. "E" marca as equipadas e ◆ as protegidas.

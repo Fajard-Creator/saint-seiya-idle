@@ -2,17 +2,19 @@
 // Cada segmento móvel usa uma única malha, inclusive as filigranas e as juntas.
 // O mesmo carregador local dos heróis funciona tanto no HTML avulso como no site.
 // Guarde apenas o carregamento do script. A imagem decodificada pertence à partida.
-let a3AtlasCarga;
-async function a3CarregarAtlasSolar(){
-  if(!a3AtlasCarga){
-    a3AtlasCarga=loadScript('js/data/herois3d/hiperion.js').catch(erro=>{
-      a3AtlasCarga=null;
+// v0.73: um atlas por colosso de domínio (tema.atlas); o do Hipérion continua em hiperion.js.
+const a3AtlasCarga={};
+async function a3CarregarAtlasSolar(tema){
+  const id=(tema&&tema.atlas)||'hiperion';
+  if(!a3AtlasCarga[id]){
+    a3AtlasCarga[id]=loadScript('js/data/herois3d/'+(id==='hiperion'?'hiperion':'tita-'+id)+'.js').catch(erro=>{
+      a3AtlasCarga[id]=null;
       throw erro;
     });
   }
-  await a3AtlasCarga;
+  await a3AtlasCarga[id];
   const imagem=new Image();
-  imagem.src=A3_SOL_ATLAS;
+  imagem.src=id==='hiperion'?A3_SOL_ATLAS:window.A3_ATLAS[id];
   await imagem.decode();
   return imagem;
 }
@@ -71,7 +73,7 @@ function a3Liga(T,S){
       float a=fract(52.982*fract(dot(floor(L.xy*123.+L.z*51.),vec2(.06711,.00584))));
       float r=dot(n,normalize(vec3(.83,.1,.53)));
       vec3 base=sqrt(co)*(.17+.76*luz+.083*a+.118*n.y);
-      vec3 fogo=mix(vec3(1.,.38,.068),vec3(1.,.105,.015),calor);
+      vec3 fogo=mix(${a3TemaVec(S.tema,'q','vec3(1.,.38,.068)')},${a3TemaVec(S.tema,'f','vec3(1.,.105,.015)')},calor);
       float brilho=pow(max(0.,dot(n,h)),31.)+pow(max(0.,r),32.)*.5;
       base+=mix(vec3(.22,.20,.26),vec3(1.,.83,.49),metal)*brilho*(.62+.45*a);
       base+=fogo*(pow(f,2.6)*(.72+metal*.85)+max(0.,-n.y)*.18+.16*golpe);
@@ -151,18 +153,18 @@ function a3MetalSolar(J,S,T){
           float k=dot(N,luz),r=1.-max(0.,dot(V,N));
           float metal=smoothstep(.32,.86,c.r);
           float reflexo=pow(max(0.,dot(N,normalize(luz+V))),26.);
-          vec3 sol=mix(vec3(1.,.55,.18),vec3(1.,.23,.064),calor);
+          vec3 sol=mix(${a3TemaVec(S.tema,'q','vec3(1.,.55,.18)')},${a3TemaVec(S.tema,'f','vec3(1.,.23,.064)')},calor);
           vec3 cor=c*(.68+.5*k)+vec3(.065,.082,.12)*max(0.,N.x);
           cor+=sol*(.29*r*r*r+.1*max(0.,-N.y)+.12*golpe);
           cor+=metal*(reflexo*.34*vec3(1.,.91,.76)+calor*.18*sol);
-          float fenda=smoothstep(.87,1.,c.r)*(1.-smoothstep(.39,.89,c.b));
+          float fenda=${S.tema&&S.tema.q?'smoothstep(.87,1.,max(c.r,max(c.g,c.b)))*smoothstep(.35,.7,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))':'smoothstep(.87,1.,c.r)*(1.-smoothstep(.39,.89,c.b))'};
           // Pulso de luz nos veios de pedra e reflexo frio no contorno.
           float onda=.5+.5*sin(tempoSolar*5.-st.y*29.+st.x*8.);
-          float veio=smoothstep(.2,.55,c.r-c.b)*smoothstep(.57,.89,c.r);
+          float veio=${S.tema&&S.tema.q?'smoothstep(.22,.55,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))*smoothstep(.5,.88,max(c.r,max(c.g,c.b)))':'smoothstep(.2,.55,c.r-c.b)*smoothstep(.57,.89,c.r)'};
           cor+=sol*(fenda*(.24+.76*calor)+veio*(.08*onda+carga*(.26+.53*onda)));
           cor+=vec3(.19,.24,.32)*r*r*max(0.,N.y-N.x*.5);
-          cor+=vec3(1.,.68,.28)*(.38+carga*.46)*r*r;
-          cor+=vec3(1.,.82,.43)*veio*veio*(.16+.22*onda+.44*carga);
+          cor+=${a3TemaVec(S.tema,'b','vec3(1.,.68,.28)')}*(.38+carga*.46)*r*r;
+          cor+=${a3TemaVec(S.tema,'b','vec3(1.,.82,.43)')}*veio*veio*(.16+.22*onda+.44*carga);
           cor+=sol*max(0.,-N.y)*.13*metal;
           if(garganta>.001){
             // Arcadas esculpidas na superfície interna, ancoradas nas UV da boca.
@@ -287,7 +289,7 @@ function a3Couraca(T,S){
   });
   S.torso=montar(S.raiz,true);
   const {aro,oval,fita,lote}=a3Forja(T);
-  for(const d of [-1,1]){
+  for(const d of S.tema?[]:[-1,1]){   /* v0.73: os sóis dos ombros são só do Hipérion */
     const x=d*4.26,y=1.39,z=-3.33;
     oval(0x482317,x,y,z,1.02,1.02,.21,0,32);
     for(let i=0;i<16;i++){
@@ -301,7 +303,7 @@ function a3Couraca(T,S){
     oval(0xb57230,x,y,z-.22,.556,.556,.296,0,24);
     aro(0xfccc77,x,y,z-.449,.344,.015);
   }
-  lote(S.liga,S.torso);
+  if(!S.tema)lote(S.liga,S.torso);
 }
 // Os punhos usam falanges individuais. Cada braço reaproveita os veios de
 // rocha do atlas e conserva o pivô e o alcance dos ataques existentes.
@@ -393,13 +395,14 @@ function a3MembroSolar(T,S,d){
   return {d,braco,ante,mao,dedos,ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
 }
 function a3Colosso(J,S,T){
+  S.tema=J.colosso&&J.colosso.q?J.colosso:null;   /* v0.73: o Hipérion usa as cores originais */
   const raiz=S.raiz=new T.Group();raiz.position.set(0,S.piso,S.centro);J.cena.add(raiz);
   a3Liga(T,S);a3MetalSolar(J,S,T);a3Couraca(T,S);a3FaceSolar(T,S);
   const lados=[-1,1];
   S.bracos=lados.map(d=>a3MembroSolar(T,S,d));
   // O calor dos olhos e das juntas se espalha nas bordas sem pós-processamento.
   const luz=a3dTexBrilho(T,[[0,'#ffffff'],[.13,'#ffb34aaf'],[.42,'#fe4b0b44'],[1,'#ff300000']]);
-  const halo=new T.SpriteMaterial({map:luz,color:0xff853d,blending:T.AdditiveBlending,depthWrite:false,transparent:true});
+  const halo=new T.SpriteMaterial({map:luz,color:a3TemaHex(S.tema,'brasa',0xff853d),blending:T.AdditiveBlending,depthWrite:false,transparent:true});
   S.olhos=lados.map(d=>{
     const olho=new T.Sprite(halo);olho.position.set(d*.694,.18,-1.575);
     S.cabeca.add(olho);return olho;
@@ -432,28 +435,30 @@ function a3Eclipse(J,S,T){
       float chama=abs(plasma-.49);
       float filamento=exp(-15.*chama);
       float v=.6+.25*sin(27.*a+t+n*3.)+.14*cos(71.*a-t);
-      vec3 sol=mix(vec3(1.,.43,.105),vec3(1.,.161,.025),furia);
-      vec3 c=mix(vec3(.045,.025,.068),vec3(.28,.115,.15),n);
+      vec3 sol=mix(${a3TemaVec(S.tema,'q','vec3(1.,.43,.105)')},${a3TemaVec(S.tema,'f','vec3(1.,.161,.025)')},furia);
+      vec3 c=mix(${a3TemaVec(S.tema,'n','vec3(.045,.025,.068)')},${S.tema&&S.tema.n?'vec3(.2,.2,.22)*'+a3TemaVec(S.tema,'q','')+'+'+a3TemaVec(S.tema,'n',''):'vec3(.28,.115,.15)'},n);
       c+=sol*(.19+1.4*n*n)*exp(-.059*abs(p.y+6.));
       c+=sol*(1.4*v+n)*exp(-.21*raio);
       c*=.48+.52*smoothstep(8.25,8.65,d);
       c+=sol*exp(-.46*raio)*(.46+1.65*filamento)*(.6+v);
-      c+=vec3(1.,.75,.38)*exp(-1.85*raio)*(.41+filamento);
+      c+=${a3TemaVec(S.tema,'b','vec3(1.,.75,.38)')}*exp(-1.85*raio)*(.41+filamento);
       c=mix(c,vec3(.049,.065,.105)+vec3(.31,.28,.31)*n*n,
             .82*smoothstep(11.,35.,d+7.*n));
-      c+=vec3(1.,.86,.51)*exp(-4.*raio);
+      c+=${a3TemaVec(S.tema,'b','vec3(1.,.86,.51)')}*exp(-4.*raio);
       gl_FragColor=vec4(c,1.);
     }`
   }));
   S.ceu=ceu;ceu.renderOrder=-100;ceu.position.set(0,9.4,34);S.raiz.add(ceu);
   const tau=Math.PI*2;
-  for(const r of [5.45,5.7,6.08])aro(r===5.7?0xffc674:0xad6221,0,0,0,r,.055,0,84);
+  const ouro=a3TemaHex(S.tema,'ouro',0xffc674),cobre=a3TemaHex(S.tema,'cobre',0xad6221);
+  for(const r of [5.45,5.7,6.08])aro(r===5.7?ouro:cobre,0,0,0,r,.055,0,84);
   for(let i=0;i<80;i++){
     const a=i*tau/80,r=i%5===0?9.5:i%2?6.61:7.34;
     const p=(l,w)=>[Math.cos(a)*l,Math.sin(a)*l,0,w];
-    fita(i%5?0xa8521c:0xffd489,[p(5.46,0),p(6.11,.137),p(r,0)]);
+    fita(i%5?cobre:a3TemaHex(S.tema,'ouro',0xffd489),[p(5.46,0),p(6.11,.137),p(r,0)]);
   }
   S.halo=lote(S.liga,S.raiz);S.halo.position.set(0,6.68,16);
+  if(S.tema)S.halo.visible=false;   /* v0.73: a coroa de raios é do Hipérion */
   // Fragmentos de basalto com superfície fraturada.
   for(let i=0;i<56;i++){
     const x=(i%2?1:-1)*(14+((i*37)%24)),y=-7+(i*53%23),z=6+i*31%22;
@@ -474,21 +479,21 @@ function a3Eclipse(J,S,T){
   const pts=new Float32Array(3*(J.leve?90:370));
   for(let i=0;i<pts.length;i+=3){pts[i]=Math.sin(i*19.91)*21;pts[i+1]=(i*13.629)%20-5;pts[i+2]=Math.cos(i*17.9)*9+11;}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pts,3));
-  S.cinzas=new T.Points(g,new T.PointsMaterial({color:0xffad47,size:.079,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+  S.cinzas=new T.Points(g,new T.PointsMaterial({color:a3TemaHex(S.tema,'brasa',0xffad47),size:.079,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
   S.raiz.add(S.cinzas);
   const raio=new T.Group();S.raiz.add(raio);S.raio=raio;
   for(let i=0;i<3;i++){
     const m=new T.Mesh(new T.CylinderGeometry(.09+i*.21,.18+i*.2,1,9),
-      new T.MeshBasicMaterial({color:i?0xff5710:0xffedaa,blending:T.AdditiveBlending,transparent:true,opacity:i?.32/i:1,depthWrite:false}));
+      new T.MeshBasicMaterial({color:i?a3TemaHex(S.tema,'brasa',0xff5710):a3TemaHex(S.tema,'ouro',0xffedaa),blending:T.AdditiveBlending,transparent:true,opacity:i?.32/i:1,depthWrite:false}));
     raio.add(m);
   }
   // Marca de fratura reutilizada a cada impacto.
   for(let i=0;i<19;i++){
     const a=i*2.4,r=1.8+i%6*.38;
     const p=(l,u,w)=>[Math.cos(a+u)*l,Math.sin(a+u)*l,0,w];
-    fita(0xffbe4c,[p(.15,0,.012),p(r*.42,.13,.07),p(r*.62,-.04,.028),p(r*.83,.05,.039),p(r,0,0)]);
+    fita(a3TemaHex(S.tema,'ouro',0xffbe4c),[p(.15,0,.012),p(r*.42,.13,.07),p(r*.62,-.04,.028),p(r*.83,.05,.039),p(r,0,0)]);
   }
-  S.fenda=lote(new T.MeshBasicMaterial({color:0xff8228,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}),S.raiz);
+  S.fenda=lote(new T.MeshBasicMaterial({color:a3TemaHex(S.tema,'brasa',0xff8228),transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}),S.raiz);
   S.fenda.rotation.x=-Math.PI/2;S.fenda.visible=false;
 }
 function a3Segmento(S,m,a,b){
@@ -504,7 +509,7 @@ function a3SolImpacto(J,e){
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
   a3dPoeira(J,g.x,g.z,15,1.4);
-  a3dOnda(J,g.x,g.z,0xff7925,g.r*1.45,.56);
+  a3dOnda(J,g.x,g.z,a3TemaHex(S.tema,'brasa',0xff7925),g.r*1.45,.56);
   a3dTremor(J,J.sutil?.12:.84);
 }
 // Reações do titã (metros e radianos locais; segundos do jogo). Valores de apresentação, não de balanço.

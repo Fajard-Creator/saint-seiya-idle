@@ -2291,3 +2291,27 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Fusão: coluna de tipos com o número de peças livres, fichas de raridade e o palco (arte `atividades/forja`) com os círculos das peças, a seta e o resultado. Botão Forjar, que abre a confirmação com a prévia de sucesso e falha.
 - Refino e Reforja: a peça em destaque, losangos de refino (um a cada três níveis marcado) e a grade de ícones.
 - Capturas no PC 1280×720 e no celular 393×852, sem erros.
+
+## 109. Colossos de domínio e blocos temáticos (v0.73, pedido do usuário de 17/12)
+
+- O usuário pediu:
+  - chefes finais gigantes no modelo do Hipérion;
+  - o Encélado como gigante (o Work o fez inseto, com o nome errado "Encéfalo");
+  - blocos de 12 templos no elemento do chefe final.
+- `js/ascensao/colossos.js`:
+  - `A3_COLOSSO_TEMAS`, com nome, lugar, dica, texto da cura, cores do brilho (q/f/b/n) e metais;
+  - `a3TemaColosso(n)` e `a3Colossal(n)`: n é múltiplo de 12 e fim de domínio.
+- Escolha do guardião, carga do atlas, travessia, arena e cura usam `a3Colossal` no lugar de `a3Sol`.
+- `hiperion.js`:
+  - as cores fixas dos shaders viraram `a3TemaVec`;
+  - o veio passa a ser detectado por saturação nos temas não solares;
+  - os sóis dos ombros e a coroa de raios ficam só no Hipérion.
+- O Hipérion continua idêntico: o tema dele não tem cores, então os literais originais ficam.
+- Atlas: Wan 2.2 local, imagem para imagem a partir do atlas do Hipérion (a cabeça e o tronco ficam no mesmo lugar das UV). O pós-processo é `tools/atlas-tita.py`; o gerador, `tools/titas-i2i.py`.
+- `js/ascensao/dominios-tema.js`, com 12 regiões, bestiário por papel, tinta e brilho das criaturas e clima de cada domínio:
+  - `a3AplicarDominio` troca todas as criaturas das rotas (menos o guardião e o subchefe);
+  - `a3ClimaDominio` cria as partículas que seguem a câmera e os relâmpagos.
+- O modelo procedural do Work (`a3FinalModelo`) ficou sem uso nos finais.
+- Ainda falta trocar o cenário por domínio (chão, céu, árvores e pedra). Hoje só a névoa, o metal e o clima mudam.
+- Testes: "v0.73 · Colossos de domínio…" e "v0.73 · Blocos de 12 templos…".
+- Capturas: `docs/imagens/colossos-v073.jpg` (Encélado 60, Kraken 48, Équidna 72 e Hipérion 12, este sem mudança).

@@ -106,7 +106,8 @@ function a3Jornada(n){
     const s=seg[i];s.depois=resta;
     resta+=s.dist?s.dist[s.comp]:Math.hypot(s.z1-s.z0,(s.y1||0)-(s.y0||0));
   }
-  return {regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:A3_TRAJETO.meta};
+  /* v0.73: regiões e criaturas do domínio do colosso final (js/ascensao/dominios-tema.js) */
+  return a3AplicarDominio(n,{regiao,nevoa,metal,seg,arenas:ar,fimZ:z,metros:Math.round(metros),encontros,meta:A3_TRAJETO.meta});
 }
 
 function a3Restam(J,z){

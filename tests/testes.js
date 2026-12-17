@@ -1451,7 +1451,7 @@
         const g=a3Guardiao(i);
         if(i>1)ok(g.tipo!==a3Guardiao(i-1).tipo);
         eq(g.colossal,i%5===0);
-        if(g.colossal&&!g.finalDominio){gigantes.add(g.tipo);ok(g.alt>(A3_SENTINELAS[g.tipo].alt||A3D.chefe.alt)*1.4);}
+        if(g.colossal&&!g.finalDominio&&!g.tita){gigantes.add(g.tipo);ok(g.alt>(A3_SENTINELAS[g.tipo].alt||A3D.chefe.alt)*1.4);}
         ok(Number.isFinite(A3D.recomendado(i)));
       }
       eq(gigantes.size,5);
@@ -3097,14 +3097,14 @@
     for(const c of [1,2,4,7]){S.chapter=c;ok(Math.abs(hfPesos().reduce((a,b)=>a+b,0)-100)<.001);}
   });
   test('Alvorada · 84 percursos e sete limites de domínio',()=>{
-    fresh();const nomes=['Hipérion','Cronos','Tifão','Kraken','Encéfalo','Équidna','Hecatonquiro'];
+    fresh();const nomes=['Hipérion','Cronos','Tifão','Kraken','Encélado','Équidna','Hecatonquiro'];
     for(let n=1;n<=84;n++){
       const j=a3Jornada(n),d=a3Dominio(n);eq(d.nome,nomes[Math.floor((n-1)/12)]);
       ok(d.fim>=n&&d.inicio<=n);eq(j.arenas.length,6);eq(j.metros,a3Restam(j,0));
       ok(j.metros>300&&j.metros<450);
       for(const v of j.seg)for(const p of v.postos||[])for(const id of p.bando||[])ok(A3D.mobs[id],id);
     }
-    ok(!a3Dominio(85));eq(a3Dominio(60).id,'encefalo');
+    ok(!a3Dominio(85));eq(a3Dominio(60).id,'encelado');
   });
   test('Alvorada · Hades permanente, salvamento legado e escolha Mítica',()=>{
     fresh9();
@@ -3166,29 +3166,17 @@
       const H=J.h,grupo=a3dHerois(J);eq(grupo.length,6);
       for(const d of A3_DOMINIOS.slice(1)){
         J.nivel=d.fim;eq(a3TipoGuardiao(J.nivel),d.id);
-        const e=a3dCriarInimigo(J,d.id,0,H.z+5,{chefe:true});
-        e.entra=0;e.alvo=H;
-        const mesh=e.m3.m1;
-        ok(mesh.isSkinnedMesh&&mesh.skeleton.bones.length>=19);
-        ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
-        a3dVisualInimigo(J,e,1/30);
+        const e=a3dCriarInimigo(J,d.id,0,H.z+5,{chefe:true});   /* v0.73: colosso no modelo do Hipérion */
+        e.entra=0;e.alvo=H;ok(e.b.tita&&a3ColossoMecanico(e),'colosso sem mecânica: '+d.id);
         const golpes=[];
-        for(let i=0;i<3;i++){
-          for(const a of grupo)a.inv=2;
-          a3dPreparar(J,e,0,-1);
-          golpes.push(e.golpe);
-          e.t=e.golpe.prep-.02;
-          a3dInimigos(J,1/30);
-          eq(e.estado,'atq');ok(Number.isFinite(e.x+e.y+e.z));
-        }
-        e.estado='andar';e.cd=60;
+        for(let i=0;i<3;i++){const g=a3AtaqueGuardiao(J,e,H,0,-1);golpes.push(g);ok(Number.isFinite(g.prep));}
         eq(new Set(golpes.map(g=>g.tipo)).size,3);
         if(d.id==='cronos'){
-          e.hp=e.max*.45;ok(a3AtaqueGuardiao(J,e,H,0,-1).prep<golpes[0].prep);
+          e.hp=e.max*.45;e.sequencia=0;ok(a3AtaqueGuardiao(J,e,H,0,-1).prep<golpes[0].prep);
         }
         if(d.id==='kraken'){
           grupo.forEach(a=>{a.x=H.x;a.z=H.z;a.inv=0;});
-          e.golpe=golpes[2];e.golpe.esquivado=true;grupo[1].inv=1;
+          e.golpe=golpes.find(g=>g.agarra);ok(e.golpe,'Kraken sem agarrão');e.golpe.esquivado=true;grupo[1].inv=1;
           a3FinalContato(J,e,e.golpe);
           ok(!H.preso&&!grupo[1].preso);eq(grupo.filter(a=>a.preso).length,2);
           for(const a of grupo.filter(a=>a.preso)){
@@ -3336,6 +3324,29 @@
     // refino pela tela
     const it=newItem('arma','raro'); S.storage.push(it); const lv=it.lvl; fhRefinar(it.id); eq(it.lvl, lv+1);
     fhSlot=''; fhRar=''; fhAba='fusao'; closeModal(); closeScreens();
+  });
+  test('v0.73 · Colossos de domínio no modelo do Hipérion (Encélado gigante, não inseto)',async()=>{
+    for(let n=1;n<=84;n++) eq(a3Colossal(n), n%12===0, 'colosso no templo '+n);
+    ok(!A3_DOMINIOS.some(d=>d.id==='encefalo'),'domínio Encéfalo ainda existe');
+    const h=a3Guardiao(12);
+    const ids={12:'hiperion',24:'cronos',36:'tifao',48:'kraken',60:'encelado',72:'equidna',84:'hecatonquiro'};
+    for(const [n,id] of Object.entries(ids)){
+      const g=a3Guardiao(+n); eq(a3TipoGuardiao(+n),id); ok(g.tita,'colosso '+id+' sem o modelo do Hipérion');
+      eq(g.alt,h.alt); eq(g.hp,h.hp); eq(g.alc,h.alc); ok(!g.finalDominio,'ainda usa o modelo antigo: '+id);
+    }
+    eq(a3Guardiao(60).nome,'Encélado');
+    for(const id of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro']){
+      await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
+    }
+  });
+  test('v0.73 · Blocos de 12 templos no elemento do colosso final (regiões e criaturas)',()=>{
+    eq(a3Jornada(5).regiao, A3_AURORA[4][0]);   // 1–12: Hipérion
+    for(const [n,id] of [[13,'cronos'],[30,'tifao'],[45,'kraken'],[55,'encelado'],[66,'equidna'],[80,'hecatonquiro']]){
+      const r=a3Jornada(n),t=A3_DOMINIO_TEMA[id],ok_=new Set([...t.rapido,...t.voador,...t.pesado,...t.distancia]);
+      const d=a3Dominio(n); eq(r.regiao,t.regioes[n-d.inicio]); eq(r.elemento,id);
+      for(const s of r.seg)for(const p of s.postos||[])for(const m of p.bando||[])ok(ok_.has(m),id+': criatura fora do domínio '+m);
+      for(const a of r.arenas){const o=a.onda;if(o&&!o.chefe&&o.mobs)for(const m of o.mobs)ok(ok_.has(m)||o.sub,id+': arena com '+m);}
+    }
   });
 window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}

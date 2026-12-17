@@ -143,7 +143,9 @@ async function iniciarAscensao3D(nivel, grupo){
     if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
     if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */
     const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
-    const [imgs,atlas]=await Promise.all([a3dCarregarImagens(),a3Sol(nivel)?a3CarregarAtlasSolar():null]);
+    J.colosso=a3TemaColosso(nivel);   /* v0.73: colosso do domínio (12, 24, 36…) */
+    J.dominioTema=a3TemaDominio(nivel);   /* v0.73: cor, brilho e clima do domínio (a partir do 13) */
+    const [imgs,atlas]=await Promise.all([a3dCarregarImagens(),J.colosso?a3CarregarAtlasSolar(J.colosso):null]);
     J.atlasSolar=atlas;
     if (pedraHD) await pedraHD;
     if (!J.vivo) return;
@@ -264,14 +266,15 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   if (ad3){ a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
   /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
   if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
-  if (!a3Sol(J.nivel) && typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
+  if (!a3Colossal(J.nivel) && typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
   /* v0.13: montanha, abismo, templos, titã, névoa e brasas em volta do caminho */
   J.salaOculta=J.templo?[...J.templo3d,J.templo.poeira]:[];
   for(const o of J.salaOculta)J.cena.remove(o);
   if (typeof a3dEntorno === 'function') J.entorno = a3dEntorno(J, T, imgs);
   /* v0.21: o GRUPO — o 1º é o líder (você controla); os outros lutam sozinhos (js/ascensao/grupo3d.js) */
   auroraVale(J,T);
-  if(a3Sol(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
+  J.clima=a3ClimaDominio(J,T);
+  if(a3Colossal(J.nivel))J.mundoSolar=J.cena.children.filter(o=>!o.isLight&&o!==J.sol.target);
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
@@ -606,7 +609,7 @@ function a3dFerir(J, e, mult, o = {}){
   let v = Math.round(H.atk * mult * (.9 + Math.random() * .2) * (crit ? 1.6 : 1) * (contra ? 1.3 : 1) * (e.quebra > 0 ? 1.5 : 1) * (lider ? a3dCadeiaMult(J) : 1));
   if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
-  if(e.b.finalDominio)v=Math.round(v*a3FinalDano(J,e,H));
+  if(e.b.finalDominio||a3ColossoMecanico(e))v=Math.round(v*a3FinalDano(J,e,H));
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
@@ -797,6 +800,7 @@ function a3dPasso(J, real){
   }
   a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dCiprestes(J); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
+  if (J.clima) J.clima(real);   /* v0.73: clima do domínio */
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }
 /* depois do fim: o Hades segue animado (vitória ou derrota) enquanto o resultado aparece */
@@ -1135,7 +1139,7 @@ function a3dInimigos(J, dt){
           a3dAtaqueIA(J, e);
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
-          if(e.b.finalDominio)a3FinalContato(J,e,g);
+          if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
           if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
           if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
