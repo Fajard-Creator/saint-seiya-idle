@@ -8,6 +8,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.89 · Golpe na cor do elemento
+- **A arma do protagonista deixa um rastro na cor do elemento que você escolheu:** azul na água, laranja no fogo, violeta na sombra e assim por diante.
+- **A cada estágio da armadura, o rastro dura mais e o fio fica mais claro,** até 1,5 vez mais longo no Mítico. No especial, o miolo fica mais intenso.
+- O corte e o impacto pintados também saem na cor do elemento. Antes eram vermelhos para qualquer protagonista.
+
+![Rastro de água no estágio Mítico](docs/imagens/rastro-elemento-v089.png)
+
 ## v0.88 · Capa viva
 - **A capa do protagonista agora se mexe.**
   - Ao correr, abre para trás e sobe conforme a velocidade.

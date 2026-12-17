@@ -3340,6 +3340,15 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.89 · Rastro do protagonista na cor do elemento, mais longo a cada estágio',async()=>{
+    await loadThree();fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});S.protagonista.el='agua';
+    const a=a3dRastroProt(THREE);S.protagonista.armadura.estagio='mitico';const b=a3dRastroProt(THREE);
+    ok(b.vida>a.vida,'mítico não dura mais');ok(b.golpe.fio[0]>=a.golpe.fio[0],'fio não clareou');
+    const c=new THREE.Color(ELEM.agua.c);ok(a.golpe.cor[2]/Math.max(.001,a.golpe.cor[0])>c.b/Math.max(.001,c.r)*.9,'miolo fora da cor da água');
+    try{
+      await iniciarAscensao3D(1,['protagonista']);const J=A3;cancelAnimationFrame(J.raf);ok(J.h.rastroProt&&J.h.rastroProt.est===5,'herói sem rastro próprio');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.88 · Capa viva do protagonista: barra pesa 1, gola 0, e abre com a velocidade',async()=>{
     fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
     try{

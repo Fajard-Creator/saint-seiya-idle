@@ -139,6 +139,8 @@ async function iniciarAscensao3D(nivel, grupo){
   try {
     /* v0.81 (req. 17): os efeitos tingidos começam já, em paralelo com o carregamento (antes o aquecimento esperava ~2 s por eles) */
     if (typeof vfxSrc === 'function') A3D_VFX.forEach(([k, c]) => { try { vfxSrc(k, c); } catch (e){} });
+    if (typeof vfxSrc === 'function' && grupo.includes('protagonista') && S.protagonista && ELEM[S.protagonista.el])   /* v0.89: o corte do protagonista na cor dele */
+      ['vfx/hades-corte', 'vfx/hades-impacto'].forEach(k => { try { vfxSrc(k, ELEM[S.protagonista.el].c); } catch (e){} });
     await loadThree(); if (!J.vivo) return;
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
     if (!J.vivo) return;
@@ -342,6 +344,7 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   const ar = h.userData.arma, rig = h.userData.rig;
   H.rastro = typeof criarRastroEspada !== 'function' ? null : k === 'hades' ? criarRastroEspada(T, J.cena, rig)
     : ar && !H.kit.tiro && rig && rig.por[ar.osso] ? criarRastroEspada(T, J.cena, rig, ar.osso, ar.lamina) : null;
+  if (k === 'protagonista' && typeof a3dRastroProt === 'function') H.rastroProt = a3dRastroProt(T);   /* v0.89 */
   return H;
 }
 /* materiais que piscam ao apanhar, curar ou petrificar; o protagonista tem vários (pele, olhos, cabelo, armadura) e cores
@@ -698,7 +701,8 @@ function a3dGolpe(J, H = J.h){
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
   const centro = new THREE.Vector3(H.x + fx * 1.2, H.y + 1.25, H.z + fz * 1.2);
   /* com o rastro 3D na lâmina, o corte pintado fica mais discreto (só o brilho do arco) */
-  a3dFx(J, 'vfx/hades-corte', K.corCorte || null, centro, (forte ? 4.2 : 3.2) * (H.rastro ? .85 : 1) * (K.tamCorte || 1), H.rastro ? .2 : .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
+  const RPc = H.rastroProt && H.rastroProt.hex;   /* v0.89: corte e impacto pintados na cor do elemento do protagonista */
+  a3dFx(J, 'vfx/hades-corte', RPc || K.corCorte || null, centro, (forte ? 4.2 : 3.2) * (H.rastro ? .85 : 1) * (K.tamCorte || 1), H.rastro ? .2 : .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
   if (forte && H.k === 'poseidon') a3Ressaca(J,H,3.85,.53,false);
   if (forte && H.k === 'hades'){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
@@ -707,7 +711,7 @@ function a3dGolpe(J, H = J.h){
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - a3dRaioCorpo(e, .3);
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > G.ang) continue;
     a3dFerir(J, e, mult, {etapa:H.combo, empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit:G.crit && Math.random() < G.crit}); acertou++;
-    a3dFx(J, 'vfx/hades-impacto', K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
+    a3dFx(J, 'vfx/hades-impacto', RPc || K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
   const rebatidos = J.projeteis.length ? a3dDesfazerProjeteis(J, alc + .4, {fx, fz, ang:forte ? 2.4 : 1.35}, H) : 0;
   if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0x66d6c2, 3, .35); }
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, acertou ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:50, vol:lider ? 1 : .6});
@@ -1035,7 +1039,8 @@ function a3dAtor(J, H, ent, dt){
     else if (H.estado === 'hab' && K.hab.rastro){ ativo = H.t > K.hab.rastro[0] && H.t < K.hab.rastro[1]; tipo = 'hab'; }
     else if (H.estado === 'esp' && K.esp.rastro){ ativo = H.t > K.esp.rastro[0] && H.t < K.esp.rastro[1]; tipo = 'esp'; }
     if (ativo) g.updateMatrixWorld(true);
-    H.rastro.atualizar(ativo, dt, K.rastroCor && tipo !== 'esp' ? K.rastroCor : tipo, tipo === 'hab' ? .24 : .2);
+    const RP = H.rastroProt;   /* v0.89: o protagonista corta na cor do seu elemento, mais longo a cada estágio da armadura */
+    H.rastro.atualizar(ativo, dt, RP ? RP[tipo === 'esp' ? 'esp' : 'golpe'] : K.rastroCor && tipo !== 'esp' ? K.rastroCor : tipo, (tipo === 'hab' ? .24 : .2) * (RP ? RP.vida : 1));
   }
   /* "corte no ar" quando a lâmina começa a descer (o impacto vem logo depois, em a3dGolpe) */
   if (H.estado === 'golpe' && !H.zuniu && kG > (G.zune != null ? G.zune : .22)){ H.zuniu = true; if (typeof som === 'function' && !K.tiro) som('golpe', {intervalo:70, vol:lider ? 1 : .5}); }

@@ -63,3 +63,15 @@ for (const c of Object.keys(A3D_TEC_COR)) A3D_TEC_ESP[c] = (J, H, g) => {
     if (typeof som === 'function') som('pesado');
   });
 };
+
+/* v0.89 (capricho do protagonista): rastro da arma na cor do elemento escolhido. O miolo escurece a cor e o fio clareia
+   para o branco; a cada Estágio da Armadura o fio fica mais claro e o rastro dura mais (de 1× no Comum a 1,5× no Mítico).
+   No especial, o miolo é mais intenso. Valores de ajuste visual. */
+function a3dRastroProt(T){
+  const p = typeof S === 'object' && S.protagonista; if (!p) return null;
+  const el = p.el, c = new T.Color(ELEM[el] ? ELEM[el].c : '#e6b84f');
+  const ids = typeof PROT_EST_IDS === 'function' ? PROT_EST_IDS() : ['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico'];
+  const est = Math.max(0, ids.indexOf(p.armadura && p.armadura.estagio)), f = est / Math.max(1, ids.length - 1);
+  const mis = (a, k) => [a.r * k, a.g * k, a.b * k], bran = k => { const w = c.clone().lerp(new T.Color(1, 1, 1), k); return [w.r, w.g, w.b]; };
+  return {golpe:{cor:mis(c, .45 + .2 * f), fio:bran(.45 + .35 * f)}, esp:{cor:mis(c, .8), fio:bran(.85)}, vida:1 + .5 * f, est, hex:ELEM[el] ? ELEM[el].c : null};
+}

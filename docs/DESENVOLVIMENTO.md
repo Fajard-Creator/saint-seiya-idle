@@ -2391,6 +2391,19 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.89 · Rastro do protagonista por elemento e estágio (17/12; pedido do proprietário)
+- `tecnicas3d.js` `a3dRastroProt(T)` calcula o rastro a partir do elemento (`S.protagonista.el`) e do estágio (f = 0–1):
+  - miolo: cor do elemento × (0,45 + 0,2f);
+  - fio: a cor misturada ao branco em 0,45 + 0,35f;
+  - especial: miolo × 0,8 e fio 0,85;
+  - vida: 1 + 0,5f.
+- `modo3d.js`:
+  - o herói guarda `H.rastroProt`; `H.rastro.atualizar` usa esse rastro e multiplica a vida;
+  - `a3dGolpe` tinge `vfx/hades-corte` e `vfx/hades-impacto` com `ELEM[el].c`;
+  - a entrada prepara essas duas cores junto de `A3D_VFX`.
+- Captura: guerreiro de água no Mítico, 3º golpe do combo no T01, com o arco azul-claro e sem o corte vermelho.
+- Teste: "v0.89 · Rastro do protagonista…".
+
 ## v0.88 · Capa viva do protagonista (17/12; pedido do proprietário)
 - `protagonista-armadura.js`:
   - o construtor guarda `capa[]` por vértice;
