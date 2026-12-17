@@ -2391,6 +2391,20 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.83 · Sincronia do golpe (17/12; PDF V3, requisito 13)
+- Auditoria dos tempos (`dur`, `imp` em s; `zune` e `rastro` em fração de `dur`), convertidos em segundos:
+
+  | Kit | Golpes 1 e 2: zunido → impacto | Golpe 3: zunido → impacto | Rastro cobre o impacto |
+  |---|---|---|---|
+  | Hades / guerreiro | 0,079 → 0,14 | 0,187 → 0,26 | sim |
+  | Tanque | 0,186 → 0,31 e 0,168 → 0,28 | 0,336 → 0,42 | sim |
+  | Assassino | 0,060 → 0,12 | 0,114 → 0,20 | sim |
+  | Arqueiro, mago, curandeiro | disparo com som em `a3dTiro` | — | — |
+
+- Falha encontrada e corrigida: o acerto do projétil (`a3dTiros`) só tinha efeito visual. Agora `a3dTiroAcerto` toca `SOM.ataque(heroi, acerto|forte)` e, no líder, aplica hit-stop de 0,035 s (0,07 s no forte). `a3dExplodirTiro` treme a câmera do líder.
+- Verificado: luta real do protagonista arqueiro (habilidade e especial), sem erros.
+- Teste: "v0.83 · Sincronia do golpe…" (vigia os tempos de todos os kits).
+
 ## v0.82 · Telemetria de derrota (17/12; PDF V3, W03)
 - `js/ascensao/telemetria.js`:
   - `a3TelDano(J, fonte, v)`, chamado em `a3dSofrer`, soma o dano por chave (tipo do mob, `chefe`, `sub` ou `perigo`);

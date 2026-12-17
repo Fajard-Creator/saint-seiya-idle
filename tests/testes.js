@@ -3339,6 +3339,22 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.83 · Sincronia do golpe: zunido antes do impacto, rastro cobre o impacto, tiro com som e hit-stop',async()=>{
+    const ks={hades:A3D_KIT_HADES,...A3D_KITS};
+    for(const [n,K] of Object.entries(ks))K.golpes.forEach((G,i)=>{
+      ok(G.imp<G.dur,n+' g'+i+': impacto depois do fim');
+      if(K.tiro)return;
+      ok((G.zune!=null?G.zune:.22)*G.dur<=G.imp,n+' g'+i+': zunido depois do impacto');
+      if(G.rastro)ok(G.rastro[0]*G.dur<=G.imp&&G.imp<=G.rastro[1]*G.dur,n+' g'+i+': rastro não cobre o impacto');
+    });
+    fresh();const at=SOM.ataque,ch=[];SOM.ataque=(id,a)=>ch.push(id+'|'+a);
+    try{
+      a3dEstado().max=60;await iniciarAscensao3D(1,['hades','zeus']);const J=A3;cancelAnimationFrame(J.raf);
+      J.parado=0;a3dTiroAcerto(J,{de:J.h,forte:false});ok(J.parado>0,'sem hit-stop no tiro do líder');
+      ok(ch.includes('heroi:'+J.h.k+'|acerto'),'sem som de acerto: '+ch.join());
+      const A=(J.aliados||[])[0];if(A){J.parado=0;a3dTiroAcerto(J,{de:A,forte:true});eq(J.parado,0);ok(ch.includes('heroi:'+A.k+'|forte'));}
+    }finally{SOM.ataque=at;sairAscensao3D(true);fresh();}
+  });
   test('v0.82 · Telemetria de derrota: causa por templo, dica na derrota e resumo por bloco',async()=>{
     fresh();
     try{

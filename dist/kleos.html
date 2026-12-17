@@ -24316,12 +24316,21 @@ function a3dTiros(J, dt){
       p.acertados.add(e);
       a3dFerir(J, e, p.mult, {de:p.de, etapa:p.etapa, forte:p.forte, empurra:p.forte ? 2 : .7, stun:p.forte ? .45 : .16, crit:p.crit});
       a3dFx(J, 'vfx/hades-impacto', p.P.corImpacto, a3dV(e.x, e.y + e.b.alt * .55, e.z), p.forte ? 1.8 : 1.2, .22);
+      a3dTiroAcerto(J, p);
       if (!p.perfura) fim = true;
     }
     if (fim){ if (p.area) a3dExplodirTiro(J, p, y); a3dTiroSome(J, p); L.splice(i, 1); }
   }
 }
+/* v0.83 (req. 13, sincronia): o acerto à distância tem som de impacto e, para o líder, um hit-stop curto, no mesmo
+   quadro do efeito — antes só o corpo a corpo tinha (a flecha acertava em silêncio) */
+function a3dTiroAcerto(J, p){
+  const H = p.de, lider = H === J.h;
+  if (typeof SOM === 'object' && H && H.k) SOM.ataque('heroi:' + H.k, p.forte ? 'forte' : 'acerto', {intervalo:60, vol:lider ? .85 : .45});
+  if (lider) J.parado = Math.max(J.parado || 0, p.forte ? .07 : .035);
+}
 function a3dExplodirTiro(J, p, y){
+  if (p.de === J.h) a3dTremor(J, .25);
   a3dFx(J, 'vfx/neutro-explosao', p.P.corExp, a3dV(p.x, y, p.z), p.area * 1.6, .35); a3dOnda(J, p.x, p.z, p.P.brilho, p.area * 1.2, .35);
   for (const e of a3dEmVolta(J, p.x, p.z, p.area)) a3dFerir(J, e, p.mult, {de:p.de, etapa:p.etapa, forte:true, empurra:1.6, stun:.4, crit:p.crit});
   if (p.cura) for (const A of a3dHerois(J)) if (Math.hypot(A.x - p.x, A.z - p.z) < p.area + 1.5) a3dCurar(J, A, p.cura);
@@ -30401,7 +30410,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.82 · Derrota com causa</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.83 · Golpes sincronizados</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

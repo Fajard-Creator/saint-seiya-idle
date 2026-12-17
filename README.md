@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.83 · Flechas e magias que acertam com peso
+- **Os golpes à distância ganharam som de acerto e um instante de pausa no impacto.** Vale para flechas, orbes e raios do arqueiro, do mago e do curandeiro. Antes acertavam em silêncio, sem o peso que o corpo a corpo já tinha.
+- **As explosões em área tremem a câmera** quando são do herói que você controla.
+- **Todos os golpes do combo foram conferidos:** o zunido sempre vem antes do impacto, e o rastro da arma cobre o momento do acerto. Um teste vigia isso daqui em diante.
+
 ## v0.82 · Derrota com causa
 - **Ao cair na Ascensão, a tela diz quem mais feriu o grupo e como evitar esse golpe.** Exemplo: "Quem mais feriu: Lobo (100% do dano). Ele se agacha antes do bote. Esquive para o lado nesse instante."
 - **O jogo anota no save, por templo:**

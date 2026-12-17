@@ -70,7 +70,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 | 10 | Movimentação e formação | P1 | em execução | `grupo3d.js` (formação de seis, separação .85 m, desencalhe); passada presa ao deslocamento (`modo3d.js`) | Auditoria de seis heróis no AUTO em T01, T06 e T12 (abaixo) | — | R$ 0 | — | Troca de líder no meio da luta; escadas estreitas. |
 | 11 | Inimigos, IA e movesets | P1 | em execução | `lobo3d.js` (v0.46), `automato3d.js` (v0.47) + `js/data/rig-*.js` | Lobo (20 ossos) e autômato (19 ossos) com moveset próprio; capturas `lobo-folha.png`, `auto-folha.png` | "Ascensão v0.46… o Lobo…", "Ascensão v0.47… o Autômato…" | R$ 0 | — | Harpia com esqueleto; matriz completa. |
 | 12 | Hipérion: reformulação artística | P0 | em execução | `js/ascensao/hiperion.js` (v0.42) | Reações e queda em três tempos; busto gerado no Tripo (créditos grátis) | "Ascensão v0.42: Hipérion…" | R$ 0 | Escala aprovada: não mexer. O plano grátis do Tripo gera o modelo, mas não permite baixá-lo (`feature_not_entitled`). | Baixar o modelo pelo site do Tripo (o proprietário) ou esculpir no Blender local. |
-| 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera) | — | testes v0.42 | R$ 0 | — | — |
+| 13 | Combate, câmera, luz e efeitos | P1 | em execução | v0.42 (aviso circular com borda, câmera); v0.83 (sincronia do golpe, `a3dTiroAcerto`) | Tabela de tempos em DESENVOLVIMENTO v0.83 | testes v0.42, v0.83 | R$ 0 | — | — |
 | 14 | PC, notebook e celular | P0 | testado (HUD do PC) / em execução (resto) | v0.42 (vistas de celular nos 12 templos); `modo3d.js` `a3dEntradaPC` + `99r-olimpo.css` (v0.44) | Capturas 1280×720 (PC) e 852×393 (toque) | "Ascensão v0.44 (PDF V3): HUD do PC…" | R$ 0 | — | Teste num notebook real com touchpad. HUD do PC na Escadaria 2D feito na v0.80. |
 | 15 | Abertura, Noite do Oráculo e interfaces | P1 | integrado | `js/ui/abertura.js`, `js/ui/gacha.js` (v0.42) | Vídeos `assets/abertura/*.webm`, `noite-vivo.webm` | "Abertura v0.42…" | R$ 0 | — | HUD e menus (marco G). |
 | 16 | Trilha sonora e efeitos sonoros | P2 | testado | `js/core/som.js` (v0.64: `camadaPasso`, chefe com faixa própria) | Conferência no jogo: arena fechada → camada ativa na grade da marcha (0,51 s) | "v0.64 · Ascensão com dois estados musicais…" | R$ 0 | — | Ouvir no aparelho do proprietário. |
@@ -220,7 +220,7 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | Fichas de heróis e mobs, sem movesets genéricos | em execução (heróis: `docs/FICHAS-GOLPES.md`, v0.77 — classe + especial + marca do elemento; protagonista com técnicas em 3 graus, v0.75–v0.76; mobs: golpe por espécie e efeito por domínio na v0.80) |
 | Hipérion na escala aprovada: modelagem, materiais, animações, arena, selo | em execução |
 | Demais chefes e guardiões avaliados | testado (v0.81: colossos T24, T36, T72, T84 vencidos no AUTO, sem erros) |
-| Combos, impactos, reações, esquiva, hitboxes, VFX, câmera e som sincronizados | não iniciado |
+| Combos, impactos, reações, esquiva, hitboxes, VFX, câmera e som sincronizados | em execução (v0.83: tempos auditados em todos os kits; tiro com som e hit-stop) |
 | Manual/AUTO, troca de líder, colisões, transições, vitória e derrota | em execução (AUTO medido no T01) |
 | PC com controles e HUD próprios; mobile responsivo; paridade | em execução (HUD do PC na Ascensão testado, v0.44) |
 | Presets, carregamento e desempenho medidos | testado (presets v0.42; carregamento v0.81) |
