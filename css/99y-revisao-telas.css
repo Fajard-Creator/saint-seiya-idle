@@ -6,3 +6,6 @@
 @media (max-width:480px){
   .mk-aba span{font-variant:normal;text-transform:none;letter-spacing:-.03em;font-size:11px}
 }
+
+/* v0.94: aviso de que o nome do protagonista é o nome da conta */
+.pc-l .pc-conta{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}

@@ -83,8 +83,8 @@ function desenharCriacaoProtagonista(msg){
   modal(`<div class="pc-cria aba-${r.aba}" style="--ec:${ELEM[r.el].c}">
     <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
     <div class="pc-topo"><div class="pc-prev${pint ? ' pint' : ''}" id="pcPrev">${prev}</div>
-      <div class="pc-id"><label class="pc-l" for="pcNome">Nome</label>
-        <input id="pcNome" class="pc-nome" maxlength="${PROT_CFG.nomeMax}" value="${r.nome.replace(/"/g, '')}" placeholder="Nome do guerreiro" autocomplete="off"
+      <div class="pc-id"><label class="pc-l" for="pcNome">Nome <small class="pc-conta">· é o nome da sua conta</small></label>
+        <input id="pcNome" class="pc-nome" maxlength="${PROT_CFG.nomeMax}" value="${r.nome.replace(/"/g, '')}" placeholder="Seu nome" autocomplete="off"
           oninput="protRascunho.nome=this.value">
         <div class="pc-res"><b>${CLASSES[r.cls]}</b> · ${elTag(r.el)}<br><small>Linha ${ROW_NAME[CLASS_ROW[r.cls]]}</small></div>
         ${pint ? '' : '<small class="pc-dica pc-gesto">Arraste para girar · pinça ou roda para aproximar</small>'}</div></div>

@@ -2391,6 +2391,15 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.95 · Automático: AUTO → SEMI → MANUAL, ×2 e seguir sozinho (17/12; pedido do proprietário: "modos de batalha automáticos e fluidez", referência Solo Leveling: Arise)
+- `modo3d.js`:
+  - `J.alternarAuto` passa por AUTO → SEMI → MANUAL (`S.settings.a3Auto` e `a3Semi`). No SEMI, `a3dAuto` não usa a habilidade nem o especial do líder.
+  - `#a3Vel` (×2, `S.settings.a3Vel2`): `a3dQuadro` roda dois `a3dPasso` por quadro, fora da travessia e da entrada do chefe. Só aparece com o automático ligado.
+  - Tela de vitória no automático: contagem `A3D_SEGUIR` (5 s) no botão "Próximo templo", que é clicado sozinho no fim. Tocar fora do botão cancela; `S.settings.a3Seguir = false` desliga.
+- Conferido: T01 no AUTO ×2 → vitória → "Próximo templo › (3)" → templo 2 aberto sozinho, sem erros (celular 390×844).
+- As fontes sobre o Solo Leveling: Arise não confirmam essas opções exatas; são recursos comuns do gênero, não cópia.
+- Teste: "v0.95 · Automático…".
+
 ## v0.94 · Conta = protagonista (17/12; pedido do proprietário)
 - `abertura.js`:
   - `aberturaConta` mostra só "Criar meu guerreiro". `aberturaCriarGuerreiro` cria a conta local, liga `PRIMEIRO_ACESSO` e fecha a abertura, então a criação do protagonista abre em seguida (`depoisDaAbertura`).

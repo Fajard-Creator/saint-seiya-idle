@@ -3345,6 +3345,22 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.95 · Automático: AUTO → SEMI → MANUAL, ×2 e seguir sozinho para o próximo templo',async()=>{
+    fresh();S.settings.a3Auto=true;S.settings.a3Semi=false;S.settings.a3Vel2=false;a3dEstado().max=5;
+    try{
+      await iniciarAscensao3D(1,['hades']);const J=A3;cancelAnimationFrame(J.raf);
+      eq($('a3Auto').textContent,'AUTO');ok($('a3Vel')&&!$('a3Vel').hidden,'sem ×2 no AUTO');
+      J.alternarAuto();eq($('a3Auto').textContent,'SEMI');ok(J.auto&&J.semi);
+      const H=J.h,e=a3dCriarInimigo(J,'esqueleto',H.x+1,H.z+1.5);e.entra=0;e.hp=e.max=1e6;H.cdHab=0;H.energia=100;
+      for(let i=0;i<5;i++)e.vivo=true;const ent={};a3dAuto(J,ent);ok(!ent.hab&&!ent.esp,'SEMI usou habilidade sozinho');
+      J.alternarAuto();eq($('a3Auto').textContent,'MANUAL');ok(!J.auto&&$('a3Vel').hidden,'×2 visível no manual');
+      J.alternarAuto();eq($('a3Auto').textContent,'AUTO');eq(S.settings.a3Auto,true);eq(S.settings.a3Semi,false);
+      J.alternarVel();ok(J.vel2&&S.settings.a3Vel2,'×2 não ligou');
+      const t0=J.tempo;J.raf=0;a3dQuadro(J,(J.ult||performance.now())+33);cancelAnimationFrame(J.raf);ok(J.tempo-t0>.05,'×2 não dobrou: '+(J.tempo-t0));
+      J.alternarVel();
+      ok(typeof A3D_SEGUIR==='number'&&A3D_SEGUIR>0);
+    }finally{S.settings.a3Vel2=false;S.settings.a3Semi=false;sairAscensao3D(true);fresh();}
+  });
   test('v0.93 · Eco do especial com a assinatura de cada classe (graus 2 e 3)',async()=>{
     fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
     try{

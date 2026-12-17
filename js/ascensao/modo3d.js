@@ -125,7 +125,7 @@ async function iniciarAscensao3D(nivel, grupo){
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
     <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
-      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">❚❚</button></div></div>
+      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button><button id="a3Vel" aria-label="Velocidade dobrada no automático" onclick="A3&&A3.alternarVel()">×2</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">❚❚</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div><div class="a3-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover</small></div>
@@ -317,8 +317,15 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   J.tam(); addEventListener('resize', J.tam);
   J.imgs = imgs; J.tex = tex;
   a3dControles(J);
-  J.alternarAuto = () => { J.auto = !J.auto; S.settings.a3Auto = J.auto; save(); $('a3Auto').classList.toggle('on', J.auto); };
-  $('a3Auto').classList.toggle('on', J.auto);
+  /* v0.95 (pedido: modos automáticos e fluidez, na linha do Solo Leveling: Arise): o botão passa por AUTO → SEMI → MANUAL.
+     SEMI: anda, mira, ataca e esquiva sozinho; a habilidade e o especial ficam com o jogador. ×2 só vale com o AUTO ou o SEMI. */
+  J.semi = J.auto && !!S.settings.a3Semi; J.vel2 = !!S.settings.a3Vel2;
+  const modoAuto = () => { const b = $('a3Auto'); if (!b) return; b.textContent = J.auto ? (J.semi ? 'SEMI' : 'AUTO') : 'MANUAL'; b.classList.toggle('on', J.auto); b.classList.toggle('semi', J.semi);
+    const v = $('a3Vel'); if (v){ v.hidden = !J.auto; v.classList.toggle('on', J.vel2); } };
+  J.alternarAuto = () => { if (J.auto && !J.semi) J.semi = true; else if (J.auto){ J.auto = false; J.semi = false; } else J.auto = true;
+    S.settings.a3Auto = J.auto; S.settings.a3Semi = J.semi; save(); modoAuto(); };
+  J.alternarVel = () => { J.vel2 = !J.vel2; S.settings.a3Vel2 = J.vel2; save(); modoAuto(); };
+  modoAuto();
   if (typeof SOM === 'object'){ SOM.prepararVozes(ids);
     SOM.efeitos.prepararChaves(SOM.efeitos.chaves('monstro:'+a3Guardiao(J.nivel).tipo)); }
   if (typeof a3dHudLider === 'function') a3dHudLider(J);
@@ -795,6 +802,7 @@ function a3dQuadro(J, agora){
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
   a3Monitor(J,bruto); a3Orcamento(J,bruto);
   a3dPasso(J, real);
+  if (J.vel2 && J.auto && !J.acabou && !J.travessia && !J.intro) a3dPasso(J, real);   /* v0.95: ×2 no automático (dois passos de lógica por quadro, o mesmo passo de física) */
   if (typeof a3dLonge === "function") a3dLonge(J);   /* v0.18.2: o que está longe (já na névoa) não é desenhado */
   J.r.render(J.cena, J.cam);
 }
@@ -890,6 +898,7 @@ function a3dAuto(J, ent, H = J.h){
   }
   const dx = alvo.x - H.x, dz = alvo.z - H.z, d = Math.hypot(dx, dz), alc = K.tiro ? (K.alcance || 9) * .75 : 2.1 + a3dRaioCorpo(alvo, 0) * (alvo.chefe || alvo.sub ? .73 : 1) + ((K.alc || 2.1) - 2.1);
   if (d > alc){ ent.mx = dx / d; ent.mz = dz / d; } else { H.rot = Math.atan2(dx, dz); ent.atk = true; }
+  if (J.semi && H === J.h) return;   /* v0.95: no SEMI a habilidade e o especial do líder ficam com o jogador */
   if (H.cdHab <= 0 && (proximos >= 2 || (alvo.chefe || alvo.sub) && d < 6)) ent.hab = true;
   if (H.energia >= 100 && (vivos.length >= 3 || alvo.chefe || alvo.sub)) ent.esp = true;
 }
@@ -901,6 +910,7 @@ function a3dHeroi(J, dt){
 }
 /* v0.24: rapidez (1/s) com que o corpo alcança a direção e a inclinação pedidas (ajuste visual) */
 const A3D_CORPO = {giro:16, incl:12};
+const A3D_SEGUIR = 5;   /* v0.95: segundos de contagem antes de seguir sozinho para o próximo templo no automático */
 /* v0.24: poeira das pisadas e do arranque da esquiva (ajuste visual): velocidade mínima (m/s), sopros por pisada, força,
    tamanho, opacidade, subida, duração, afastamento lateral e para trás do pé (m), sopros da esquiva e cor da poeira */
 const A3D_PISADA = {velMin:3, n:3, forca:.2, tam:.5, op:.7, sobe:.35, dur:.75, lado:.2, atras:.1, esq:6, cor:0xeee2c8};   /* poeira clara: a escura sumia no mármore */
@@ -1675,6 +1685,12 @@ function a3dFim(J, venceu){
     R.classList.add('on');
     cancelAnimationFrame(J.raf);
     /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
+    /* v0.95: no automático, segue sozinho para o próximo templo depois de uma contagem; tocar na caixa cancela */
+    if (venceu && J.auto && S.settings.a3Seguir !== false){ const b = R.querySelector('.btn.gold'); if (b){ const txt = b.textContent; let k = A3D_SEGUIR;
+      const fim = () => { clearInterval(J.seguir); J.seguir = null; b.textContent = txt; R.removeEventListener('pointerdown', parar, true); };
+      const parar = ev => { if (ev.target !== b) fim(); };
+      R.addEventListener('pointerdown', parar, true); b.textContent = `${txt} (${k})`;
+      J.seguir = setInterval(() => { if (A3 !== J || !R.classList.contains('on')){ fim(); return; } k--; if (k > 0) b.textContent = `${txt} (${k})`; else { fim(); b.click(); } }, 1000); } }
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
   }, venceu ? (J.solar ? 4400 : J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado; v0.42: a queda inteira do Hipérion */
 }

@@ -284,3 +284,8 @@
 .a3-tel{display:flex;flex-direction:column;gap:3px;margin:6px auto 10px;max-width:420px;font-size:13px;color:#d9c7a0}
 .a3-tel b{color:#e08a7a}
 .a3-tel small{font-size:12px;color:#a8977a;line-height:1.35}
+
+/* v0.95: SEMI (anda e ataca sozinho; habilidade e especial com o jogador) e o x2 do automático */
+#a3 .a3-ctl button.on.semi{background:linear-gradient(#a8865a,#5c4630);color:#fff3d2;border-color:#d8b878;box-shadow:none}
+#a3 .a3-ctl #a3Vel{min-width:38px;padding:0 6px;font-weight:700}
+#a3 .a3-ctl #a3Vel[hidden]{display:none}

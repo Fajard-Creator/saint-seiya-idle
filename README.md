@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.95 · Automático mais completo
+- **O botão do automático passa por três modos:** AUTO (faz tudo), SEMI (anda, mira, ataca e esquiva sozinho; a habilidade e o especial ficam com você) e MANUAL.
+- **×2:** com o AUTO ou o SEMI ligado, um botão dobra a velocidade da luta.
+- **Seguir sozinho:** ao vencer no automático, o jogo vai para o próximo templo depois de 5 segundos. Tocar na caixa do resultado cancela.
+- O campo de nome do protagonista avisa que esse é o nome da sua conta.
+
 ## v0.94 · A conta nasce do guerreiro
 - **O nome do seu protagonista é o nome da sua conta.** Ao abrir o jogo pela primeira vez, o único passo é "Criar meu guerreiro". O nome que você der a ele é o que os outros jogadores verão.
 - Trocar o nome no Perfil ou na tela de boas-vindas também renomeia o protagonista, e renomear o protagonista também troca o nome da conta.
