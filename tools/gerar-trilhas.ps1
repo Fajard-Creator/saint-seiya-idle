@@ -21,6 +21,13 @@ $T = [ordered]@{
   acao     = @{bpm = 132; tom = 'E minor'; tags = 'driving dark orchestral action, fast war drums, relentless string ostinato, brass stabs, tense, urgent, cinematic, instrumental'}
   ascensao = @{bpm = 80;  tom = 'F minor'; tags = 'slow building heroic orchestral, deep choir, low strings, distant war drums, rising tension, mountain temple, solemn, cinematic, instrumental'}
   chefe    = @{bpm = 110; tom = 'C minor'; tags = 'massive dark orchestral boss battle, thunderous drums, roaring low brass, chanting male choir, dissonant strings, menacing, cinematic, instrumental'}
+  # v0.84: um clima por domínio de chefe final (blocos de 12 templos depois do Hipérion)
+  'dom-cronos'       = @{bpm = 72;  tom = 'G minor'; tags = 'dark slow orchestral, deep tolling bells, ticking clockwork percussion, sustained low strings, solemn male choir, ancient god of time, ominous, cinematic, instrumental'}
+  'dom-tifao'        = @{bpm = 116; tom = 'C minor'; tags = 'volcanic dark orchestral, thunderous war drums, roaring low brass, rumbling timpani rolls, fiery storm, menacing chanting choir, intense, cinematic, instrumental'}
+  'dom-kraken'       = @{bpm = 84;  tom = 'D minor'; tags = 'deep ocean dark orchestral, surging low strings like waves, long horn swells, underwater ambience, distant choir, ominous abyss, cinematic, instrumental'}
+  'dom-encelado'     = @{bpm = 76;  tom = 'E minor'; tags = 'colossal stone giant orchestral, heavy slow pounding drums, earth shaking low brass, deep rumbling bass, massive male choir, ancient mountain, cinematic, instrumental'}
+  'dom-equidna'      = @{bpm = 92;  tom = 'B minor'; tags = 'sinister serpentine orchestral, snake-like reed woodwind melody, hissing shakers, eerie tremolo strings, dark venomous lair, tense, cinematic, instrumental'}
+  'dom-hecatonquiro' = @{bpm = 124; tom = 'F minor'; tags = 'relentless titan battle orchestral, layered polyrhythmic war drums, hammering anvils, driving brass ostinato, chaotic strings, chanting choir, cinematic, instrumental'}
 }
 if ($Cenas.Count) { $lista = $Cenas } else { $lista = @($T.Keys) }
 

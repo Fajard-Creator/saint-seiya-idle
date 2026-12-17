@@ -2391,6 +2391,29 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.84 · Trilhas dos domínios (17/12; PDF V3, áudio)
+- `tools/gerar-trilhas.ps1`: seis cenas novas (`dom-cronos` … `dom-hecatonquiro`), cada uma com andamento, tom e etiquetas próprios. As etiquetas descrevem só instrumentos e clima, sem nomes de obras ou compositores.
+- Geração: ACE-Step 1.5 no ComfyUI local, 100 s, semente 7, cerca de 20 s por faixa.
+- Laço: `tools/laco-trilha.py`, rodado com o Python do ComfyUI, que tem `av`.
+
+  | Faixa | Duração | RMS | Pico |
+  |---|---|---|---|
+  | dom-cronos | 94,1 s | −19,0 dBFS | −1,9 dBFS |
+  | dom-tifao | 92,0 s | −19,0 dBFS | −5,9 dBFS |
+  | dom-kraken | 88,6 s | −19,0 dBFS | −1,6 dBFS |
+  | dom-encelado | 91,8 s | −19,0 dBFS | −4,9 dBFS |
+  | dom-equidna | 92,9 s | −19,0 dBFS | −4,4 dBFS |
+  | dom-hecatonquiro | 95,9 s | −19,0 dBFS | −4,4 dBFS |
+
+  São cerca de 1,3 MB cada, em `assets/audio/trilhas/`.
+- `js/core/som.js`:
+  - `DOM_TRILHAS` entra em `TRILHAS_GRAV`;
+  - `cenaDaTela` devolve `dom-<id>` na Ascensão quando `A3.dominioTema.id` é um dos seis; no chefe, continua `chefe`;
+  - `CENAS['dom-*']` aponta para a sintetizada da Ascensão, usada quando a faixa falha ou a trilha gravada está desligada.
+  - A camada de tambores da arena segue presa à grade da marcha, então não toca sobre as faixas de domínio, que já são densas.
+- Envelopes conferidos: Cronos alterna badaladas e trechos cheios; Kraken vem em ondas. Nenhum silêncio longo.
+- Testes: "Trilhas gravadas…", agora com 14 faixas, e "v0.84 · Trilha de cada domínio…".
+
 ## v0.83 · Sincronia do golpe (17/12; PDF V3, requisito 13)
 - Auditoria dos tempos (`dur`, `imp` em s; `zune` e `rastro` em fração de `dur`), convertidos em segundos:
 

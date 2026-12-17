@@ -8,6 +8,21 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.84 · Uma trilha para cada domínio
+- **Cada bloco de 12 templos depois do Hipérion tem música própria, no clima do seu chefe final:**
+
+  | Domínio | Clima |
+  |---|---|
+  | Cronos | sinos graves e percussão de relógio |
+  | Tifão | tambores trovejantes e metais de vulcão |
+  | Kraken | cordas em ondas e trompas do abismo |
+  | Encélado | tambores lentos de gigante de pedra |
+  | Équidna | sopros serpenteantes e chocalhos sibilantes |
+  | Hecatonquiro | tambores em camadas e bigornas, as cem mãos |
+
+- Diante do chefe do templo continua a trilha de chefe. Os templos do Hipérion mantêm a marcha da Ascensão.
+- As seis faixas são instrumentais originais, geradas no próprio computador (ACE-Step 1.5, licença MIT), sem custo.
+
 ## v0.83 · Flechas e magias que acertam com peso
 - **Os golpes à distância ganharam som de acerto e um instante de pausa no impacto.** Vale para flechas, orbes e raios do arqueiro, do mago e do curandeiro. Antes acertavam em silêncio, sem o peso que o corpo a corpo já tinha.
 - **As explosões em área tremem a câmera** quando são do herói que você controla.

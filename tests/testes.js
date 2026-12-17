@@ -102,8 +102,8 @@
       eq((S.cartas || []).length, n0, 'abrir a confirmação já gastou'); comprarCartaUI('comum', 'aleatoria'); eq(S.cartas.length, n0 + 1); eq(S.pontos.carta, 100 - ECO.lojaCartas.comum[0]); closeModal();
       S.pontos.carta = 0; confirmarLoja('carta', 'primevo', 'escolha', CARTAS.find(c => c.r === 'primevo').id); ok(/<button class="btn gold" disabled/.test($('mbox').innerHTML), 'confirmar sem saldo'); closeModal();
       oraculoAba = 'invocar'; bannerSel = 'perm-geral'; closeScreens(); }); });
-  test('Trilhas gravadas v0.21.1: as 8 faixas carregam (> 1 min), toda cena acha a sua e "Sintetizada" desliga', async () => {
-    const G = SOM.musica.gravada; eq(G.lista.length, 8); ok(G.lista.includes('escadaria'));
+  test('Trilhas gravadas v0.21.1: as 14 faixas carregam (> 1 min), toda cena acha a sua e "Sintetizada" desliga', async () => {
+    const G = SOM.musica.gravada; eq(G.lista.length, 14); ok(G.lista.includes('escadaria')); ok(G.lista.includes('dom-encelado'));   /* v0.84: + 6 dos domínios */
     for (const n of G.lista){
       const med = ms => new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(-1); setTimeout(() => r(-2), ms); a.src = G.arquivo(n); });
       let d = await med(8000); if (d === -2) d = await med(20000);   /* -2 = só demorou (o Chrome ainda ocupado com mídias de testes anteriores); arquivo ausente dá -1 na hora */
@@ -3338,6 +3338,18 @@
     for(const id of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro']){
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
+  });
+  test('v0.84 · Trilha de cada domínio: a subida de cada bloco toca a faixa do seu chefe final',async()=>{
+    const G=SOM.musica.gravada;
+    for(const d of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro']){ok(G.lista.includes('dom-'+d),'sem faixa: '+d);ok(/trilhas\/dom-/.test(G.arquivo('dom-'+d)));}
+    fresh();const salvo=S.settings.trilhaGravada;S.settings.trilhaGravada=true;
+    try{
+      a3dEstado().max=60;await iniciarAscensao3D(50,['hades']);const J=A3;cancelAnimationFrame(J.raf);
+      eq(J.dominioTema.id,'encelado');
+      eq(SOM.musica.cenaDaTela(),'dom-encelado');
+      eq(G.para('dom-encelado'),'dom-encelado');
+      S.settings.trilhaGravada=false;eq(G.para('dom-encelado'),null);
+    }finally{S.settings.trilhaGravada=salvo;sairAscensao3D(true);fresh();}
   });
   test('v0.83 · Sincronia do golpe: zunido antes do impacto, rastro cobre o impacto, tiro com som e hit-stop',async()=>{
     const ks={hades:A3D_KIT_HADES,...A3D_KITS};

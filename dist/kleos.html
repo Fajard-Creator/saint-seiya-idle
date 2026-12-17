@@ -8759,7 +8759,11 @@ const SOM = (() => {
      sintetizada volta sozinha. Laço sem emenda: dois "decks"; ~5 s antes do fim o outro entra do começo enquanto este
      some. Volume e "abafar" sob as vinhetas passam pelo canal da música (G.mus) quando a página vem de um servidor;
      aberta como arquivo (file://) o navegador não deixa o som do elemento entrar no WebAudio, e o volume vai no elemento. */
-  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe', 'escadaria'];
+  /* v0.84: uma faixa por domínio de chefe final (blocos de 12 templos depois do Hipérion), no clima do chefe;
+     sem a gravada, a sintetizada é a da Ascensão (CENAS['dom-*'] abaixo) */
+  const DOM_TRILHAS = ['cronos', 'tifao', 'kraken', 'encelado', 'equidna', 'hecatonquiro'];
+  DOM_TRILHAS.forEach(d => { CENAS['dom-' + d] = CENAS.ascensao; });
+  const TRILHAS_GRAV = ['abertura', 'sala', 'oraculo', 'combate', 'acao', 'ascensao', 'chefe', 'escadaria', ...DOM_TRILHAS.map(d => 'dom-' + d)];
   const TRILHA_DE = {misterio:'oraculo', central:'oraculo', ruinas:'oraculo', fendas:'oraculo', provacao:'combate', torre:'combate', forja:'sala',
     defesa:'acao', infinito:'acao', titas:'chefe', guardioes:'chefe'};
   const gravadaLigada = () => cfg('trilhaGravada', true) !== false;
@@ -8891,7 +8895,8 @@ const SOM = (() => {
   function cenaDaTela(){
     if (document.getElementById('abertura')) return 'abertura';
     /* Ascensão: a marcha não recomeça nos encontros (a camada de combate entra por cima); só o chefe do templo tem faixa própria. */
-    if (a3Vivo()) return a3Chefe() ? 'chefe' : 'ascensao';
+    if (a3Vivo()){ if (a3Chefe()) return 'chefe';
+      const d = A3.dominioTema && A3.dominioTema.id; return d && DOM_TRILHAS.includes(d) ? 'dom-' + d : 'ascensao'; }
     const on = document.querySelector('.screen.on'), id = on ? on.id : '';
     if (id === 's-batalha') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';   /* cada modo/história define a sua */
     if (id === 's-minijogo') return CENAS[on.dataset.musica] ? on.dataset.musica : 'combate';
@@ -30410,7 +30415,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.83 · Golpes sincronizados</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.84 · Trilha de cada domínio</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

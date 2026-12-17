@@ -27,7 +27,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
 | E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Carregamento medido e reduzido (v0.81). Falta o PC de verdade (notebook). |
 | F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Falta fazer as capturas por templo. |
-| G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Falta o áudio. |
+| G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Trilha por domínio (v0.84). |
 | H | QA final e documentação | não iniciado | — |
 
 
@@ -226,7 +226,7 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | Presets, carregamento e desempenho medidos | testado (presets v0.42; carregamento v0.81) |
 | Progressão, estrelas, recompensas, classes, gacha, equipamentos, saves e modo Dynasty Warriors preservados | testado (suíte completa) |
 | Abertura viva, Noite do Oráculo, interfaces e HUD | em execução |
-| Trilhas e efeitos sonoros | não iniciado |
+| Trilhas e efeitos sonoros | em execução (14 faixas gravadas; v0.84: uma por domínio de chefe final) |
 | Tripo, Figma, fal e Runway avaliados; Blender e ferramentas locais | em execução |
 | Licenças, assets, custo e chamadas registrados | em execução |
 | Custo adicional total R$ 0,00 | testado |
