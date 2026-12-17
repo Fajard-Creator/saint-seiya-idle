@@ -2363,3 +2363,12 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Verificado: o templo 30 no AUTO venceu sem erros.
 - A ficha `docs/FICHAS-GOLPES.md` é gerada a partir de catalogo.js e herois3d.js.
 - Teste: "v0.77 · Marca do elemento…".
+
+## v0.78 · Criaturas no elemento do domínio (17/12)
+- `A3_GOLPE_DOMINIO` e `a3EfeitoDominio(J,H,fonte,v)` ficam em dominios-tema.js. São chamados em `a3dSofrer`, depois do dano, se o herói ainda estiver de pé.
+- Só vale para criaturas comuns: colosso, guardião e subchefe ficam de fora.
+- Cada domínio tem uma chance por golpe e um efeito imediato (`f`) e/ou um dano contínuo (`dot`).
+  - O `dot` vem como [fração do golpe, toques, intervalo] e usa `a3dDepois`.
+  - O dano contínuo não leva a vida abaixo de 1.
+- Verificado: templo 62 (Équidna) no AUTO, vitória sem erros.
+- Teste: "v0.78 · Criaturas de cada domínio…".

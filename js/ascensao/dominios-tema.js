@@ -116,3 +116,26 @@ function a3AmbienteCeu(J,T){
   if(J.cena.fog)J.cena.fog.color.setHex(A.nevoa);
   if(J.sol)J.sol.color.setHex(A.luz);
 }
+
+/* v0.78: o golpe das criaturas carrega o elemento do domínio (pedido: "criaturas voltadas para o elemento").
+   Só criaturas comuns (não o colosso nem o guardião). Chance e valores PROVISÓRIOS.
+   Dano contínuo nunca derruba: deixa no mínimo 1 de vida. */
+const A3_GOLPE_DOMINIO={
+  cronos:{n:'Areias do Tempo',cor:'#f3d38a',chance:.35,f(J,H){H.energia=Math.max(0,(H.energia||0)-10);}},
+  tifao:{n:'Queimadura',cor:'#ff7a2a',chance:.35,dot:[.12,3,.7]},
+  kraken:{n:'Maré',cor:'#9fdff0',chance:.4,f(J,H,fonte){const dx=H.x-fonte.x,dz=H.z-fonte.z,d=Math.hypot(dx,dz)||1;H.vx+=dx/d*6;H.vz+=dz/d*6;}},
+  encelado:{n:'Brasa de Magma',cor:'#ff5a1a',chance:.3,dot:[.2,2,.9]},
+  equidna:{n:'Veneno',cor:'#9cff4a',chance:.35,dot:[.08,5,.8]},
+  hecatonquiro:{n:'Choque',cor:'#c8d8ff',chance:.2,f(J,H){H.petra=Math.max(H.petra||0,.35);}}
+};
+function a3EfeitoDominio(J,H,fonte,v){
+  const tema=J&&J.dominioTema,G=tema&&A3_GOLPE_DOMINIO[tema.id];
+  if(!G||!fonte||!fonte.b||fonte.b.tita||fonte.chefe||fonte.sub)return null;
+  if(Math.random()>=G.chance)return null;
+  if(G.f)G.f(J,H,fonte);
+  if(G.dot){const [k,n,passo]=G.dot;
+    for(let i=1;i<=n;i++)a3dDepois(J,i*passo,()=>{if(H.caido||J.acabou)return;const d=Math.max(1,Math.round(v*k));
+      H.hp=Math.max(1,H.hp-d);a3dNum(J,new THREE.Vector3(H.x,H.y+2,H.z),fmt(d),H===J.h?'heroi':'heroi aliado');});}
+  if(H===J.h)a3dNum(J,new THREE.Vector3(H.x,H.y+2.7,H.z),G.n,'petra');
+  return G.n;
+}

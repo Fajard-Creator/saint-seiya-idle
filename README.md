@@ -8,6 +8,19 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.78 · Criaturas no elemento do domínio
+- **O golpe das criaturas comuns agora carrega o elemento do colosso do seu domínio,** do templo 13 em diante:
+  - **Cronos:** as Areias do Tempo roubam energia.
+  - **Tifão:** queimadura.
+  - **Kraken:** a maré empurra.
+  - **Encélado:** brasa de magma.
+  - **Équidna:** veneno.
+  - **Hecatonquiro:** choque que trava por um instante.
+- O efeito não sai em todo golpe, só em parte deles. Chance e valores ainda são provisórios.
+- O nome do efeito aparece sobre o líder quando ele é atingido.
+- Queimadura, brasa e veneno nunca derrubam: o herói fica com pelo menos 1 de vida.
+- Colossos e guardiões não usam esse efeito, porque já têm as próprias mecânicas.
+
 ## v0.77 · Marca do elemento
 - **A habilidade e o especial de todo herói, inclusive dos aliados, deixam agora o efeito do seu elemento.** Assim, dois heróis da mesma classe deixam de lutar igual.
   - **Fogo:** queimadura em três toques.

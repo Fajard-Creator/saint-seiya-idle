@@ -665,6 +665,7 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
   /* v0.21: tanque com o Tremor ativo leva metade (provisório) */
   const v = Math.max(1, Math.round(fonte.atk * mult * (J.dom && J.dom.defesa || 1) * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
   H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1; H.dano = o.forte ? 1 : .7; if (lider) a3dCadeiaFim(J);
+  if (H.hp > 0 && typeof a3EfeitoDominio === 'function') a3EfeitoDominio(J, H, fonte, v);   /* v0.78: elemento do domínio no golpe das criaturas */
   a3dNum(J, new THREE.Vector3(H.x, H.y + 2, H.z), fmt(v), lider ? 'heroi' : 'heroi aliado'); if(lider && !J.sutil){
     const gigante=fonte.b?.colossal;
     a3dTremor(J,gigante?.72:o.forte?.48:.2);

@@ -3339,6 +3339,21 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.78 · Criaturas de cada domínio golpeiam com o elemento do chefe final',async()=>{
+    for(const id of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro'])ok(A3_GOLPE_DOMINIO[id]&&A3_GOLPE_DOMINIO[id].n,'sem efeito: '+id);
+    fresh();
+    const rnd=Math.random;
+    try{
+      a3dEstado().max=60;await iniciarAscensao3D(50,['hades','zeus']);const J=A3;cancelAnimationFrame(J.raf);
+      const H=J.h;eq(J.dominioTema.id,'encelado');
+      Math.random=()=>0;
+      const lobo=a3dCriarInimigo(J,'lobo',H.x,H.z+2,{});
+      eq(a3EfeitoDominio(J,H,lobo,40),'Brasa de Magma');
+      eq(a3EfeitoDominio(J,H,{b:{tita:true}},40),null);
+      H.hp=5;for(let i=0;i<120;i++)a3dAgenda(J,1/30);ok(H.hp>=1,'o dano contínuo não pode derrubar');
+      J.dominioTema=null;eq(a3EfeitoDominio(J,H,lobo,40),null);
+    }finally{Math.random=rnd;sairAscensao3D(true);fresh();}
+  });
   test('v0.77 · Marca do elemento: habilidade e especial deixam o efeito do elemento do herói',async()=>{
     for(const el of Object.keys(ELEM)){const M=A3D_MARCA[el];ok(M&&M.n&&(M.f||M.grupo),'sem marca: '+el);}
     fresh();
