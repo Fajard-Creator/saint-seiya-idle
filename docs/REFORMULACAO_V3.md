@@ -26,7 +26,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | em execução | Mobs com esqueleto e moveset próprios: Lobo (v0.46), Autômato (v0.47) e Harpia (v0.48), além de Minotauro e Quimera. Falta o herói de referência e os seis integrantes. |
 | D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
 | E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Carregamento medido e reduzido (v0.81). Falta o PC de verdade (notebook). |
-| F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Falta fazer as capturas por templo. |
+| F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Capturas por templo feitas em 17/12 (v0.92): T01–T12 terminam no automático com vitória e sem erros (T01 97 s → T12 288 s de jogo, com o Hipérion). Falta repetir no celular de verdade. |
 | G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Trilha por domínio (v0.84). |
 | H | QA final e documentação | não iniciado | — |
 
