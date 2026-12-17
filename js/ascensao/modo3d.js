@@ -920,7 +920,7 @@ function a3dAtor(J, H, ent, dt){
       if (H.saida){ H.saida = false; H.combo = 2; const a = a3dMaisPerto(J, 5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); H.giroSaida = !K.tiro; if (lider) H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
   else if (H.estado === 'hab' || H.estado === 'esp'){
     const A = K[H.estado], fk = H.estado === 'hab' ? 'habFeito' : 'espFeito';
-    if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); if (typeof a3dTecnicaGrau === 'function') a3dTecnicaGrau(J, H, H.estado); }
+    if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); if (typeof a3dTecnicaGrau === 'function') a3dTecnicaGrau(J, H, H.estado); if (typeof a3dMarcaElemento === 'function') a3dMarcaElemento(J, H, H.estado); }
     if (H.t > A.fim) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);

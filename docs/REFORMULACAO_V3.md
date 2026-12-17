@@ -217,7 +217,7 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | Primeira fase funcional e expansão aos doze templos | em execução |
 | Ficha e status de cada domínio | em execução (fichas acima) |
 | Seis heróis: modelos, armaduras, materiais, rig e movimentos | não iniciado |
-| Fichas de heróis e mobs, sem movesets genéricos | não iniciado |
+| Fichas de heróis e mobs, sem movesets genéricos | em execução (heróis: `docs/FICHAS-GOLPES.md`, v0.77 — classe + especial + marca do elemento; protagonista com técnicas em 3 graus, v0.75–v0.76; mobs: pendente) |
 | Hipérion na escala aprovada: modelagem, materiais, animações, arena, selo | em execução |
 | Demais chefes e guardiões avaliados | não iniciado |
 | Combos, impactos, reações, esquiva, hitboxes, VFX, câmera e som sincronizados | não iniciado |

@@ -3339,6 +3339,23 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.77 · Marca do elemento: habilidade e especial deixam o efeito do elemento do herói',async()=>{
+    for(const el of Object.keys(ELEM)){const M=A3D_MARCA[el];ok(M&&M.n&&(M.f||M.grupo),'sem marca: '+el);}
+    fresh();
+    try{
+      await iniciarAscensao3D(1,['hades','zeus']);const J=A3;cancelAnimationFrame(J.raf);
+      const H=J.h;
+      eq(a3dMarcaElemento(J,H,'golpe'),null);
+      const e=a3dCriarInimigo(J,'lobo',H.x,H.z+1.5,{});e.entra=0;ok(e,'sem inimigo');
+      for(const el of Object.keys(ELEM)){
+        const P={...H,el};e.x=H.x;e.z=H.z+1.5;e.vivo=true;e.hp=e.max;
+        eq(a3dMarcaElemento(J,P,'hab'),A3D_MARCA[el].n);eq(a3dMarcaElemento(J,P,'esp'),A3D_MARCA[el].n);
+        for(let i=0;i<90;i++)a3dAgenda(J,1/30);
+        ok(Number.isFinite(e.hp+e.x+e.z),'marca quebrou o inimigo: '+el);
+      }
+      eq(a3dElemento({k:'zeus'}),C('zeus').el);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.76 · Golpes do protagonista por grau na Ascensão',async()=>{
     for(const c of Object.keys(CLASSES)){ok(A3D_TEC_HAB[c]&&A3D_TEC_ESP[c],'sem golpe por grau: '+c);}
     fresh();

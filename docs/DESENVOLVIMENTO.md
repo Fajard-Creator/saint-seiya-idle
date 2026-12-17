@@ -2352,3 +2352,14 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - `PROT_TECNICAS` foi reescrito: o grau 1 descreve o kit atual da classe, e os graus 2 e 3 descrevem o que foi somado.
 - Verificado numa luta real (templo 2, protagonista com maestria 15) nas 6 classes, sem erros.
 - Teste: "v0.76 · Golpes do protagonista por grau…".
+
+## v0.77 · Marca do elemento (17/12)
+- Arquivo novo: `js/ascensao/marca-elemento.js`.
+  - `A3D_MARCA` traz uma entrada por elemento: nome, cor e o efeito em cada inimigo (`f`) ou no grupo (`grupo`).
+  - `a3dMarcaElemento(J,H,estado)` é chamado em modo3d.js logo depois de `a3dTecnicaGrau`.
+- Na habilidade: raio de 6 m, até 4 inimigos, força ×1. No especial: raio de 8 m, até 6 inimigos, força ×1,6.
+- O efeito sai 0,12 s depois do impacto do kit.
+- `a3dElemento(H)` lê `H.el` ou o elemento do herói no roster; o protagonista usa o elemento escolhido.
+- Verificado: o templo 30 no AUTO venceu sem erros.
+- A ficha `docs/FICHAS-GOLPES.md` é gerada a partir de catalogo.js e herois3d.js.
+- Teste: "v0.77 · Marca do elemento…".

@@ -8,6 +8,21 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.77 · Marca do elemento
+- **A habilidade e o especial de todo herói, inclusive dos aliados, deixam agora o efeito do seu elemento.** Assim, dois heróis da mesma classe deixam de lutar igual.
+  - **Fogo:** queimadura em três toques.
+  - **Gelo:** congela por um instante.
+  - **Água:** a maré empurra os inimigos.
+  - **Terra:** quebra a postura.
+  - **Metal:** um corte crítico.
+  - **Sombra:** fere e devolve vida ao herói.
+  - **Natureza:** cura leve no grupo perto.
+  - **Luz:** escudo curto no grupo perto.
+- No especial, a marca é mais forte e alcança mais inimigos.
+- O nome da marca aparece sobre o líder quando ele a usa.
+- **Nova ficha de golpes dos 28 heróis** em `docs/FICHAS-GOLPES.md`: classe, elemento, habilidade, especial, marca e se o herói já tem modelo 3D.
+- Todos os números continuam provisórios.
+
 ## v0.76 · Golpes do protagonista por grau
 - **Cada grau de técnica agora muda o golpe na Ascensão 3D**, somando-se ao anterior. A habilidade fica assim:
 
