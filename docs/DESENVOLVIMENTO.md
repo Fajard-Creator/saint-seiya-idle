@@ -2342,3 +2342,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - UI: `painelTecnicas(p)` na aba Progresso. Em telas estreitas usa duas colunas, e o rótulo do grau ocupa a linha inteira.
 - Teste: "v0.75 · Técnicas do protagonista…".
 - Próximo passo: golpes próprios por classe e grau (o que as descrições prometem).
+
+## v0.76 · Golpes do protagonista por grau (17/12)
+- Arquivo novo: `js/ascensao/tecnicas3d.js`.
+  - `a3dTecnicaGrau(J,H,estado)` é chamado em modo3d.js logo depois de `A.fazer`, no instante do impacto. Só age no protagonista com grau 2 ou 3.
+  - `A3D_TEC_HAB`: um efeito por classe, reaproveitando as funções do kit (giro, passo, chuva, raio, tremor, cura) com `a3dDepois`.
+  - `a3dPuxar` puxa os inimigos em volta; titãs e chefes não são puxados.
+  - `A3D_TEC_ESP`: um eco em volta (raio 6) e, no grau 3, um segundo eco (raio 11), na cor da classe. Para o curandeiro, o eco também cura.
+- `PROT_TECNICAS` foi reescrito: o grau 1 descreve o kit atual da classe, e os graus 2 e 3 descrevem o que foi somado.
+- Verificado numa luta real (templo 2, protagonista com maestria 15) nas 6 classes, sem erros.
+- Teste: "v0.76 · Golpes do protagonista por grau…".

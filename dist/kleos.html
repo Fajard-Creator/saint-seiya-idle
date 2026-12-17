@@ -5549,47 +5549,47 @@ function aprimorarPeca(id){
 const PROT_GRAUS = [1, 8, 15];
 const PROT_TECNICAS = {
   tanque:{
-    hab:[{n:'Tremor do Escudo', d:'Bate o escudo no chão e atordoa quem está perto.'},
-         {n:'Égide Rochosa', d:'O tremor abre fendas e empurra os inimigos para longe.'},
-         {n:'Muralha de Bronze', d:'Duas ondas de choque; o grupo fica protegido por um instante.'}],
-    esp:[{n:'Investida de Bronze', d:'Avança com o escudo à frente.'},
-         {n:'Falange Inabalável', d:'Escudos de luz cercam o grupo.'},
-         {n:'Égide dos Imortais', d:'Um domo de bronze cobre o campo.'}]},
+    hab:[{n:'Tremor do Escudo', d:'Bate no chão: atordoa em volta, atrai os inimigos e reduz o dano que leva.'},
+         {n:'Égide Rochosa', d:'Depois do tremor, fendas empurram longe quem está perto.'},
+         {n:'Muralha de Bronze', d:'Um segundo tremor; o grupo fica protegido por um instante.'}],
+    esp:[{n:'Salto de Bronze', d:'Salta e abre o chão; o grupo fica protegido.'},
+         {n:'Falange Inabalável', d:'O impacto ecoa numa segunda onda em volta.'},
+         {n:'Égide dos Imortais', d:'Um último eco cobre a arena inteira.'}]},
   guerreiro:{
-    hab:[{n:'Giro de Bronze', d:'Um giro largo que acerta todos em volta.'},
-         {n:'Redemoinho de Lâminas', d:'O giro dura mais e puxa os inimigos.'},
-         {n:'Ciclone de Ares', d:'Dois giros seguidos com rastro de fogo.'}],
-    esp:[{n:'Corte Partidor', d:'Um golpe vertical que racha o chão.'},
-         {n:'Talho do Leão', d:'Três cortes em leque, o último mais forte.'},
-         {n:'Sentença de Ares', d:'Salta e crava a lâmina; a onda atinge toda a arena.'}]},
+    hab:[{n:'Giro de Bronze', d:'Um giro largo que acerta e empurra todos em volta.'},
+         {n:'Redemoinho de Lâminas', d:'O giro puxa os inimigos para perto e corta de novo.'},
+         {n:'Ciclone de Ares', d:'Um segundo giro, com rastro de fogo.'}],
+    esp:[{n:'Corte Partidor', d:'Salta e crava a lâmina no chão.'},
+         {n:'Talho do Leão', d:'O impacto ecoa numa segunda onda em volta.'},
+         {n:'Sentença de Ares', d:'Um último eco cobre a arena inteira.'}]},
   assassino:{
-    hab:[{n:'Passo Sombrio', d:'Some e reaparece nas costas do alvo.'},
-         {n:'Passo de Hermes', d:'Dois saltos encadeados entre inimigos.'},
-         {n:'Véu da Noite', d:'Três saltos; cada um deixa uma lâmina de sombra.'}],
-    esp:[{n:'Lâmina Oculta', d:'Um golpe preciso pelas costas.'},
-         {n:'Dança das Adagas', d:'Uma sequência rápida em volta do alvo.'},
-         {n:'Corte do Eclipse', d:'A tela escurece e todos os inimigos à vista são cortados.'}]},
+    hab:[{n:'Passo Sombrio', d:'Dispara para a frente e corta quem estiver na linha.'},
+         {n:'Passo de Hermes', d:'Um segundo salto rumo ao inimigo mais próximo.'},
+         {n:'Véu da Noite', d:'Três saltos seguidos.'}],
+    esp:[{n:'Lâmina Oculta', d:'Duas ondas de cortes em volta; a primeira é sempre crítica.'},
+         {n:'Dança das Adagas', d:'Uma terceira onda de cortes.'},
+         {n:'Corte do Eclipse', d:'Um último corte cobre a arena inteira.'}]},
   arqueiro:{
-    hab:[{n:'Chuva de Flechas', d:'Uma saraivada sobre a área marcada.'},
-         {n:'Saraivada de Delos', d:'A chuva cobre uma área maior e fere por mais tempo.'},
-         {n:'Tempestade de Prata', d:'Duas saraivadas seguidas, a segunda maior.'}],
-    esp:[{n:'Flecha Perfurante', d:'Atravessa a fila de inimigos.'},
-         {n:'Flecha do Caçador', d:'Três flechas que perseguem os alvos.'},
-         {n:'Disparo Celeste', d:'Uma flecha de luz que explode no fim do caminho.'}]},
+    hab:[{n:'Chuva de Flechas', d:'Flechas caem sobre até cinco inimigos.'},
+         {n:'Saraivada de Delos', d:'A chuva cai uma segunda vez.'},
+         {n:'Tempestade de Prata', d:'Uma terceira chuva.'}],
+    esp:[{n:'Flecha Perfurante', d:'Uma flecha enorme que atravessa a fila inteira.'},
+         {n:'Flecha do Caçador', d:'Onde ela passa, uma onda fere em volta.'},
+         {n:'Disparo Celeste', d:'Um último estouro cobre a arena inteira.'}]},
   mago:{
-    hab:[{n:'Raio Arcano', d:'Um raio que salta entre inimigos próximos.'},
-         {n:'Corrente de Éter', d:'O raio salta mais vezes.'},
-         {n:'Ira do Éter', d:'O raio se divide em dois ramos.'}],
-    esp:[{n:'Orbe de Éter', d:'Uma esfera que explode no alvo.'},
-         {n:'Selo das Encruzilhadas', d:'Um círculo arcano prende e fere os inimigos.'},
-         {n:'Cataclismo Arcano', d:'Uma coluna de luz desce no centro da arena.'}]},
+    hab:[{n:'Raio Arcano', d:'Um raio que salta entre até cinco inimigos.'},
+         {n:'Corrente de Éter', d:'Um segundo raio logo em seguida.'},
+         {n:'Ira do Éter', d:'Três raios seguidos.'}],
+    esp:[{n:'Chuva de Raios', d:'Sete raios caem do céu sobre os inimigos.'},
+         {n:'Selo das Encruzilhadas', d:'Um círculo arcano fere em volta depois dos raios.'},
+         {n:'Cataclismo Arcano', d:'Um último estouro cobre a arena inteira.'}]},
   curandeiro:{
-    hab:[{n:'Bênção Serena', d:'Cura o grupo aos poucos.'},
-         {n:'Luz do Santuário', d:'A cura é maior e limpa um efeito ruim.'},
-         {n:'Hino da Aurora', d:'Cura o grupo e protege quem está mais ferido.'}],
-    esp:[{n:'Prece Curativa', d:'Uma onda de cura em volta.'},
-         {n:'Coro de Delfos', d:'Cura e levanta um aliado caído.'},
-         {n:'Milagre do Olimpo', d:'Cura todos e levanta quem caiu.'}]}
+    hab:[{n:'Bênção Serena', d:'Cura o grupo que está perto.'},
+         {n:'Luz do Santuário', d:'A cura é maior.'},
+         {n:'Hino da Aurora', d:'Protege também o aliado mais ferido.'}],
+    esp:[{n:'Prece Curativa', d:'Levanta quem caiu, cura muito e protege; a luz queima quem está perto.'},
+         {n:'Coro de Delfos', d:'Uma segunda onda cura de novo e fere em volta.'},
+         {n:'Milagre do Olimpo', d:'Uma última onda cobre a arena inteira.'}]}
 };
 /* recarga da habilidade em cada grau (fração da base) — provisório */
 const PROT_GRAU_CD = [1, .9, .8];
@@ -13600,7 +13600,7 @@ function painelTecnicas(p){
     <em>${i <= g ? 'Grau ' + (i + 1) : 'Maestria ' + nv}</em>
     <span title="${T.hab[i].d}"><b>${T.hab[i].n}</b><small>${T.hab[i].d}</small></span>
     <span title="${T.esp[i].d}"><b>${T.esp[i].n}</b><small>${T.esp[i].d}</small></span></div>`).join('')}
-    <p class="pc-prov">Provisório: na luta, por enquanto, cada grau só reduz a recarga da habilidade e abre a técnica com uma onda de luz. Os efeitos descritos entram com os golpes próprios de cada classe.</p></div>`;
+    <p class="pc-prov">Cada grau soma o seu golpe ao anterior e encurta a recarga da habilidade. Dano, alcance e recarga ainda são provisórios.</p></div>`;
 }
 function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
@@ -23240,7 +23240,7 @@ function a3dAtor(J, H, ent, dt){
       if (H.saida){ H.saida = false; H.combo = 2; const a = a3dMaisPerto(J, 5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); H.giroSaida = !K.tiro; if (lider) H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
   else if (H.estado === 'hab' || H.estado === 'esp'){
     const A = K[H.estado], fk = H.estado === 'hab' ? 'habFeito' : 'espFeito';
-    if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); }
+    if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); if (typeof a3dTecnicaGrau === 'function') a3dTecnicaGrau(J, H, H.estado); }
     if (H.t > A.fim) H.estado = 'livre'; }
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
@@ -24504,6 +24504,73 @@ function a3EnquadrarGrupo(J,dt){
   if(Math.abs(J.ladoGrupo)>.001)c.translateX(J.ladoGrupo);
   if(J.recuoGrupo>.001)c.translateZ(J.recuoGrupo);
 }
+</script>
+<script>/* js/ascensao/tecnicas3d.js */
+/* KLEOS — v0.76: golpes do protagonista por grau de técnica (Ascensão 3D).
+   O grau 1 é o golpe do kit da classe. Os graus 2 e 3 somam um efeito depois dele, chamado por modo3d.js no instante
+   do impacto (a3dTecnicaGrau). Multiplicadores, raios e tempos são de apresentação e PROVISÓRIOS: o balanço vem depois. */
+const A3D_TEC_COR = {tanque:0xffb04a, guerreiro:0xffd27a, assassino:0xb48cff, arqueiro:0x7fd6ee, mago:0xcfe4ff, curandeiro:0xf2d46a};
+function a3dTecnicaGrau(J, H, estado){
+  if (!H || H.k !== 'protagonista' || typeof protGrau !== 'function') return 0;
+  const g = protGrau(); if (!g) return 0;
+  const f = (estado === 'hab' ? A3D_TEC_HAB : A3D_TEC_ESP)[H.cls];
+  if (f) f(J, H, g);
+  return g;
+}
+/* puxa os inimigos em volta para perto (redemoinho) */
+function a3dPuxar(J, H, r, forca){
+  for (const e of a3dEmVolta(J, H.x, H.z, r)){
+    if (e.b && (e.b.tita || e.chefe)) continue;
+    const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1, k = Math.min(forca, Math.max(0, d - 1.4));
+    e.x += dx / d * k; e.z += dz / d * k;
+  }
+}
+const A3D_TEC_HAB = {
+  /* Égide Rochosa: fendas que empurram longe · Muralha de Bronze: segunda onda e o grupo protegido */
+  tanque(J, H, g){
+    a3dDepois(J, .22, () => { for (const e of a3dEmVolta(J, H.x, H.z, 6.4)) a3dFerir(J, e, .6, {de:H, empurra:4.2, forte:false});
+      a3dOnda(J, H.x, H.z, 0xe2531d, 6.4, .5); a3dPoeira(J, H.x, H.z, 10, 1.6); });
+    if (g > 1) a3dDepois(J, .5, () => { a3dTremorHeracles(J, H); for (const A of a3dHerois(J)) A.escudoT = Math.max(A.escudoT || 0, 2); });
+  },
+  /* Redemoinho: puxa e corta de novo · Ciclone de Ares: segundo giro com rastro de fogo */
+  guerreiro(J, H, g){
+    a3dPuxar(J, H, 6.5, 2.6);
+    a3dDepois(J, .18, () => { for (const e of a3dEmVolta(J, H.x, H.z, 3.6)) a3dFerir(J, e, .8, {de:H, stun:.3}); a3dOnda(J, H.x, H.z, 0xffd27a, 4.2, .3); });
+    if (g > 1) a3dDepois(J, .38, () => { a3dGiro(J, H); a3dOnda(J, H.x, H.z, 0xff6a2a, 5, .45); a3dPoeira(J, H.x, H.z, 8, 1.2); });
+  },
+  /* Passo de Hermes: segundo salto · Véu da Noite: terceiro salto */
+  assassino(J, H, g){
+    for (let i = 1; i <= g; i++) a3dDepois(J, .2 * i, () => { a3dPassoInicio(J, H); a3dDepois(J, .1, () => a3dPassoCrepusculo(J, H)); });
+  },
+  /* Saraivada de Delos: a chuva cai de novo · Tempestade de Prata: terceira chuva, maior */
+  arqueiro(J, H, g){
+    a3dDepois(J, .7, () => a3dChuvaMare(J, H));
+    if (g > 1) a3dDepois(J, 1.3, () => { a3dChuvaMare(J, H); a3dOnda(J, H.x, H.z, 0xcfe8ff, 9, .6); });
+  },
+  /* Corrente de Éter: o raio salta de novo · Ira do Éter: um segundo ramo */
+  mago(J, H, g){
+    for (let i = 1; i <= g; i++) a3dDepois(J, .16 * i, () => a3dRaioEncadeado(J, H));
+  },
+  /* Luz do Santuário: cura a mais · Hino da Aurora: protege o mais ferido */
+  curandeiro(J, H, g){
+    for (const A of a3dHerois(J)) if (Math.hypot(A.x - H.x, A.z - H.z) < 10) a3dCurar(J, A, .06);
+    if (g > 1){ const vivos = a3dHerois(J).filter(A => !A.caido), A = vivos.sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+      if (A){ A.escudoT = Math.max(A.escudoT || 0, 3); a3dNum(J, a3dV(A.x, A.y + 2.4, A.z), 'Protegido', 'buff'); a3dOnda(J, A.x, A.z, 0xfff0b0, 2.6, .5); } }
+  }
+};
+/* especial: o grau 2 soma um eco em volta; o grau 3 soma um segundo eco que cobre a arena */
+const A3D_TEC_ESP = {};
+for (const c of Object.keys(A3D_TEC_COR)) A3D_TEC_ESP[c] = (J, H, g) => {
+  const cor = A3D_TEC_COR[c], cura = c === 'curandeiro';
+  a3dDepois(J, .35, () => { if (cura) for (const A of a3dHerois(J)) a3dCurar(J, A, .08);
+    for (const e of a3dEmVolta(J, H.x, H.z, 6)) a3dFerir(J, e, cura ? .8 : 1.4, {de:H, stun:.4, forte:true, empurra:1.6, energia:0});
+    a3dOnda(J, H.x, H.z, cor, 6, .45); a3dTremor(J, H === J.h ? .3 : .12); });
+  if (g > 1) a3dDepois(J, .7, () => {
+    for (const e of a3dEmVolta(J, H.x, H.z, 11)) a3dFerir(J, e, cura ? 1 : 2, {de:H, stun:.6, forte:true, empurra:2.4, energia:0, postura:15});
+    a3dOnda(J, H.x, H.z, cor, 11, .7); a3dOnda(J, H.x, H.z, 0xffffff, 4, .35); a3dPoeira(J, H.x, H.z, 14, 1.6); a3dTremor(J, H === J.h ? .55 : .2);
+    if (typeof som === 'function') som('pesado');
+  });
+};
 </script>
 <script>/* js/ascensao/trindade.js */
 /* Os três irmãos · habilidades de arena e efeitos volumétricos */
@@ -30048,7 +30115,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.75 · Técnicas do protagonista</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.76 · Golpes por grau</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

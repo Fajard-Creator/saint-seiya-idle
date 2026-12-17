@@ -177,7 +177,7 @@ function painelTecnicas(p){
     <em>${i <= g ? 'Grau ' + (i + 1) : 'Maestria ' + nv}</em>
     <span title="${T.hab[i].d}"><b>${T.hab[i].n}</b><small>${T.hab[i].d}</small></span>
     <span title="${T.esp[i].d}"><b>${T.esp[i].n}</b><small>${T.esp[i].d}</small></span></div>`).join('')}
-    <p class="pc-prov">Provisório: na luta, por enquanto, cada grau só reduz a recarga da habilidade e abre a técnica com uma onda de luz. Os efeitos descritos entram com os golpes próprios de cada classe.</p></div>`;
+    <p class="pc-prov">Cada grau soma o seu golpe ao anterior e encurta a recarga da habilidade. Dano, alcance e recarga ainda são provisórios.</p></div>`;
 }
 function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }

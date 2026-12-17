@@ -8,6 +8,22 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.76 · Golpes do protagonista por grau
+- **Cada grau de técnica agora muda o golpe na Ascensão 3D**, somando-se ao anterior. A habilidade fica assim:
+
+  | Classe | Grau 2 | Grau 3 |
+  |---|---|---|
+  | Assassino | dois saltos | três saltos |
+  | Mago | dois raios seguidos | três raios seguidos |
+  | Guerreiro | o giro puxa os inimigos e corta de novo | um segundo giro com rastro de fogo |
+  | Arqueiro | a chuva cai duas vezes | a chuva cai três vezes |
+  | Tanque | fendas que empurram longe | segundo tremor, e o grupo protegido |
+  | Curandeiro | cura a mais | protege o aliado mais ferido |
+
+- **O especial de todas as classes:** no grau 2 ganha um eco em volta; no grau 3, um último eco que cobre a arena.
+- **As descrições do quadro "Técnicas" foram reescritas** e dizem exatamente o que acontece na luta.
+- Dano, alcance e recarga continuam provisórios.
+
 ## v0.75 · Técnicas do protagonista
 - **Os nomes provisórios "…do Escolhido" saíram.** Cada classe agora tem técnicas próprias, uma de habilidade e uma de especial, em 3 graus. Exemplos:
   - Mago: Raio Arcano → Corrente de Éter → Ira do Éter;

@@ -3339,6 +3339,22 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.76 · Golpes do protagonista por grau na Ascensão',async()=>{
+    for(const c of Object.keys(CLASSES)){ok(A3D_TEC_HAB[c]&&A3D_TEC_ESP[c],'sem golpe por grau: '+c);}
+    fresh();
+    try{
+      await iniciarAscensao3D(1,['hades','zeus']);const J=A3;cancelAnimationFrame(J.raf);
+      const H=J.h,salva=S.protagonista;
+      eq(a3dTecnicaGrau(J,H,'hab'),0);   /* não é o protagonista */
+      S.protagonista={cls:'mago',maestrias:{cls:{mago:{n:15}}}};
+      const P={...H,k:'protagonista',cls:'mago'};
+      for(const c of Object.keys(CLASSES)){P.cls=c;S.protagonista.cls=c;S.protagonista.maestrias.cls[c]={n:15};
+        const n0=(J.agenda||[]).length;eq(a3dTecnicaGrau(J,P,'hab'),2);eq(a3dTecnicaGrau(J,P,'esp'),2);ok((J.agenda||[]).length>n0,'grau sem efeito: '+c);}
+      for(let i=0;i<60;i++)a3dAgenda(J,1/30);
+      ok(J.inimigos.every(e=>Number.isFinite(e.x+e.z)));
+      S.protagonista=salva;
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.75 · Técnicas do protagonista: 3 graus por classe, abertas pela maestria',()=>{
     const todas=[];
     for(const c of Object.keys(CLASSES)){const T=PROT_TECNICAS[c];ok(T,'sem técnicas: '+c);
