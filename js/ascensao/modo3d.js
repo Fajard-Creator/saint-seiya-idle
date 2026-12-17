@@ -137,6 +137,8 @@ async function iniciarAscensao3D(nivel, grupo){
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
   const J = A3 = {vivo:true, ov, nivel, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
+    /* v0.81 (req. 17): os efeitos tingidos começam já, em paralelo com o carregamento (antes o aquecimento esperava ~2 s por eles) */
+    if (typeof vfxSrc === 'function') A3D_VFX.forEach(([k, c]) => { try { vfxSrc(k, c); } catch (e){} });
     await loadThree(); if (!J.vivo) return;
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
     if (!J.vivo) return;
@@ -192,7 +194,11 @@ function a3dMontar(J, imgs){
   const chaoT = imgs['escadaria/chao'] ? tex(imgs['escadaria/chao'], [1, 1]) : null;
   /* v0.13.2: Phong (fosco) em vez de Standard: o mármore tem rugosidade 0,88 e quase não muda, e o chão cobre meia tela —
      no teste o quadro ficou bem mais leve */
-  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? (() => { const t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; })() : null, color:A3_AURORA[J.nivel-1]?0x585067:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
+  /* v0.81 (req. 17): uma cópia da textura do mármore por repetição (antes uma por trecho: a mesma imagem 1024 px subia
+     ~12 vezes para a placa de vídeo no aquecimento) */
+  const marmT = new Map(), marmTex = rep => { const k = rep[0].toFixed(3) + 'x' + rep[1].toFixed(3); let t = marmT.get(k);
+    if (!t){ t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); marmT.set(k, t); } return t; };
+  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? marmTex(rep) : null, color:A3_AURORA[J.nivel-1]?0x585067:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* v0.41 (PDF 14/12, item 7: nada de laje flutuando): a base das escadas e das arenas era uma caixa cinza lisa de 3–4 m,
      que de lado parecia uma laje solta no ar. Agora é um embasamento de cantaria com a pedra fotográfica (projeção
@@ -238,7 +244,8 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
     }
   }
   /* adereços pintados em "cartões" (colunas, braseiros, ciprestes) ao longo do caminho */
-  const cartao = (img, alt, x, yy, zz) => { if (!img) return null; const t = tex(img), sp = new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, alphaTest:.25}));
+  const cartaoT = new Map();   /* v0.81: uma textura por imagem de cartão (eram 20 cópias do cipreste) */
+  const cartao = (img, alt, x, yy, zz) => { if (!img) return null; let t = cartaoT.get(img); if (!t){ t = tex(img); cartaoT.set(img, t); } const sp = new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, alphaTest:.25}));
     sp.center.set(.5, 0); sp.scale.set(alt * img.width / img.height, alt, 1); sp.position.set(x, yy, zz); cena.add(sp); return sp; };
   J.fogos = []; J.posFogos = [];
   /* v0.13.2: desempenho — eram 16 luzes pontuais (uma por braseiro) calculadas em cada pixel do mármore, perto ou

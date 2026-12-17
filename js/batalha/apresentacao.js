@@ -306,6 +306,14 @@ function fxSlash(b, t, color, big){
    A camada .fx isola a mistura "screen", então aqui o preto vira transparência
    (alfa = brilho), uma vez por imagem, e o efeito é desenhado como PNG comum. */
 const VFX_ALFA = {};
+/* v0.81 (req. 17, carregamento): guarda o efeito pronto como blob (codificação do PNG fora da thread principal) em
+   vez de toDataURL, que travava ~100 ms por efeito; sem toBlob, volta ao toDataURL. */
+function vfxGuardar(id, c){
+  if (c.toBlob && window.URL && URL.createObjectURL){
+    try { c.toBlob(b => { VFX_ALFA[id] = b ? URL.createObjectURL(b) : c.toDataURL('image/png'); }, 'image/png'); return; } catch (e){}
+  }
+  VFX_ALFA[id] = c.toDataURL('image/png');
+}
 function vfxAlfa(k){
   if (VFX_ALFA[k] !== undefined || typeof ASSETS_IMG !== 'object' || !ASSETS_IMG[k]) return VFX_ALFA[k] || null;
   VFX_ALFA[k] = null;
@@ -321,7 +329,7 @@ function vfxAlfa(k){
         p[i] = p[i] * 255 / a; p[i + 1] = p[i + 1] * 255 / a; p[i + 2] = p[i + 2] * 255 / a; p[i + 3] = a;
       }
       g.putImageData(d, 0, 0);
-      VFX_ALFA[k] = c.toDataURL('image/png');
+      vfxGuardar(k, c);
     } catch (e){ VFX_ALFA[k] = undefined; }
   };
   im.src = ASSETS_IMG[k];
@@ -349,7 +357,7 @@ function vfxTinto(k, cor){
         p[i] = cr + (255 - cr) * w; p[i + 1] = cg + (255 - cg) * w; p[i + 2] = cb + (255 - cb) * w; p[i + 3] = Math.min(255, a * 1.15);
       }
       g.putImageData(d, 0, 0);
-      VFX_ALFA[id] = c.toDataURL('image/png');
+      vfxGuardar(id, c);
     } catch (e){ VFX_ALFA[id] = undefined; }
   };
   im.src = ASSETS_IMG[k];

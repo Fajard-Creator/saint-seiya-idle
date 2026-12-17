@@ -25,7 +25,7 @@ Base V3: `e40897b` (v0.42), 208/208 testes. Branch de trabalho: `claude/kleos-co
 | B | Corrigir o terreno e reduzir o percurso da primeira fase | testado | Aguarda aprovação do proprietário. Capturas de entrada e chefe no T01 pelo jogador real. |
 | C | Herói de referência, os seis integrantes e 3 espécies de mob com moveset próprio | em execução | Mobs com esqueleto e moveset próprios: Lobo (v0.46), Autômato (v0.47) e Harpia (v0.48), além de Minotauro e Quimera. Falta o herói de referência e os seis integrantes. |
 | D | Hipérion (malha, materiais, animação), arena, demais guardiões, VFX | em execução | Reações e queda já entregues (v0.42). Falta a malha e os materiais. |
-| E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Falta medir o carregamento e o PC de verdade (notebook). |
+| E | Paridade PC/celular e desempenho | em execução | Presets medidos (v0.42). HUD do PC integrado (v0.44). Carregamento medido e reduzido (v0.81). Falta o PC de verdade (notebook). |
 | F | Os doze templos, as demais regiões e os heróis | em execução | O encurtamento já vale nos 12 (gerador comum). Falta fazer as capturas por templo. |
 | G | HUD, menus, abertura, Noite do Oráculo e áudio | em execução | Abertura viva e Noite viva já entregues (v0.42). Falta o áudio. |
 | H | QA final e documentação | não iniciado | — |
@@ -74,7 +74,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 | 14 | PC, notebook e celular | P0 | testado (HUD do PC) / em execução (resto) | v0.42 (vistas de celular nos 12 templos); `modo3d.js` `a3dEntradaPC` + `99r-olimpo.css` (v0.44) | Capturas 1280×720 (PC) e 852×393 (toque) | "Ascensão v0.44 (PDF V3): HUD do PC…" | R$ 0 | — | Teste num notebook real com touchpad. HUD do PC na Escadaria 2D feito na v0.80. |
 | 15 | Abertura, Noite do Oráculo e interfaces | P1 | integrado | `js/ui/abertura.js`, `js/ui/gacha.js` (v0.42) | Vídeos `assets/abertura/*.webm`, `noite-vivo.webm` | "Abertura v0.42…" | R$ 0 | — | HUD e menus (marco G). |
 | 16 | Trilha sonora e efeitos sonoros | P2 | testado | `js/core/som.js` (v0.64: `camadaPasso`, chefe com faixa própria) | Conferência no jogo: arena fechada → camada ativa na grade da marcha (0,51 s) | "v0.64 · Ascensão com dois estados musicais…" | R$ 0 | — | Ouvir no aparelho do proprietário. |
-| 17 | Desempenho, carregamento e qualidade | P1 | testado | `js/ascensao/ritmo.js` (v0.42) | Iris Xe, celular emulado: 60/60/84–104/62–81 FPS | "gráficos Baixa/Média/Alta/Ultra" | R$ 0 | — | Medir o carregamento. |
+| 17 | Desempenho, carregamento e qualidade | P1 | testado | `js/ascensao/ritmo.js` (v0.42) | Iris Xe, celular emulado: 60/60/84–104/62–81 FPS | "gráficos Baixa/Média/Alta/Ultra" | R$ 0 | — | Carregamento medido (v0.81): PC 14,5 s na 1ª entrada e 4,3 s com cache; celular ×4 25,4 s. Falta reduzir os 4,8 s de shaders da 1ª vez. |
 | 18 | Validação, etapas e entrega | P0 | em execução | este arquivo | — | — | R$ 0 | — | Atualizar a cada envio. |
 | 19 | Checklist de aceite | P0 | em execução | seção abaixo | — | — | R$ 0 | — | — |
 
@@ -219,11 +219,11 @@ O adendo complementa o Documento Mestre V3; nenhuma tarefa da V3 foi congelada. 
 | Seis heróis: modelos, armaduras, materiais, rig e movimentos | não iniciado |
 | Fichas de heróis e mobs, sem movesets genéricos | em execução (heróis: `docs/FICHAS-GOLPES.md`, v0.77 — classe + especial + marca do elemento; protagonista com técnicas em 3 graus, v0.75–v0.76; mobs: golpe por espécie e efeito por domínio na v0.80) |
 | Hipérion na escala aprovada: modelagem, materiais, animações, arena, selo | em execução |
-| Demais chefes e guardiões avaliados | não iniciado |
+| Demais chefes e guardiões avaliados | testado (v0.81: colossos T24, T36, T72, T84 vencidos no AUTO, sem erros) |
 | Combos, impactos, reações, esquiva, hitboxes, VFX, câmera e som sincronizados | não iniciado |
 | Manual/AUTO, troca de líder, colisões, transições, vitória e derrota | em execução (AUTO medido no T01) |
 | PC com controles e HUD próprios; mobile responsivo; paridade | em execução (HUD do PC na Ascensão testado, v0.44) |
-| Presets, carregamento e desempenho medidos | em execução (presets medidos) |
+| Presets, carregamento e desempenho medidos | testado (presets v0.42; carregamento v0.81) |
 | Progressão, estrelas, recompensas, classes, gacha, equipamentos, saves e modo Dynasty Warriors preservados | testado (suíte completa) |
 | Abertura viva, Noite do Oráculo, interfaces e HUD | em execução |
 | Trilhas e efeitos sonoros | não iniciado |

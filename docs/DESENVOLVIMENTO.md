@@ -2391,6 +2391,31 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.81 · Carregamento da Ascensão (17/12; PDF V3, requisito 17)
+- Medição por etapa (`a3dAquecer` dividido por marcas), PC com GPU, nível 1, total sem a abertura:
+  - antes: 10,1 s, sendo aquecimento 7,5 s:
+    - espera dos efeitos tingidos: 1,9 s;
+    - envio de texturas: 0,6 s;
+    - quadro sem descarte que cria os 42 programas: 4,9 s.
+  - desligar `checkShaderErrors` não muda nada;
+  - `renderer.compile` do r128 falha nesta cena (`currentRenderState` nulo).
+- Mudanças:
+  - `apresentacao.js` `vfxGuardar`: efeito pronto via `toBlob` + `URL.createObjectURL`, com `toDataURL` como reserva;
+  - `iniciarAscensao3D`: chama `vfxSrc` para todo `A3D_VFX` antes de `loadThree` (espera no aquecimento: 1,9 s → 0,1 s);
+  - `a3dMontar`: `marmTex` guarda uma cópia do mármore por repetição, e `cartaoT` uma textura por imagem de cartão. Texturas na GPU: 148 → 124.
+- Resultado (`carga.ps1 -Gpu`, do clique até jogar):
+
+  | Situação | Antes | Depois |
+  |---|---|---|
+  | PC | 16,8 s, 80 FPS | 14,5 s, 90 FPS |
+  | Celular ×4 | 27,3 s | 25,4 s, 22 FPS |
+  | Perfil repetido, total por etapa | 5,9 s | 4,3 s |
+
+  Com o perfil repetido, o cache de shaders do Chrome derruba o quadro de aquecimento de 4,8 s para 0,9 s.
+- Pendente: os 4,8 s de shaders na primeira vez (o r128 cria os programas de forma síncrona). No celular ×4, `a3dMontar` leva 6,3 s e `auroraLer` 7,9 s, em paralelo.
+- Auditoria dos colossos: T24, T36, T72 e T84 vencidos no AUTO, sem erro no console.
+- Teste: "v0.81 · Carregamento da Ascensão…".
+
 ## v0.80 · Escadaria com painel de PC (17/12; PDF V3, requisito 14)
 - escadaria.js:
   - classe `pc` na tela quando o ponteiro é fino e a tela não é de toque;

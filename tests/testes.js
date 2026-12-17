@@ -3339,6 +3339,17 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.81 · Carregamento da Ascensão: efeitos tingidos já na entrada e texturas repetidas compartilhadas',async()=>{
+    fresh();
+    try{
+      a3dEstado().max=60;const p=iniciarAscensao3D(1,['hades','zeus']);
+      ok(A3D_VFX.every(([k,c])=>!ASSETS_IMG[k]||(c?VFX_ALFA[k+'|'+c]:VFX_ALFA[k])!==undefined),'efeitos não começaram na entrada');
+      await p;const J=A3;cancelAnimationFrame(J.raf);
+      const cip=J.ciprestes||[];if(cip.length>1)eq(new Set(cip.map(c=>c.material.map)).size,1,'ciprestes com texturas repetidas');
+      const deg=[];J.cena.traverse(o=>{if(o.isInstancedMesh&&o.material&&o.material.map)deg.push(o.material.map);});
+      if(deg.length>1)ok(new Set(deg).size<deg.length,'degraus sem textura compartilhada');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.80 · Escadaria 2D com HUD próprio do PC (teclas na barra, clique ataca)',async()=>{
     const css=[...document.styleSheets].flatMap(sh=>{try{return [...sh.cssRules].map(r=>r.cssText)}catch(e){return []}}).join('\n');
     ok(/\.esc\.pc \.esc-joy/.test(css)&&/\.esc\.pc \.esc-b kbd/.test(css),'CSS do PC da Escadaria');

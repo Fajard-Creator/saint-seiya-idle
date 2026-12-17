@@ -8,6 +8,20 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.81 · Ascensão abre mais rápido
+- **A entrada na Ascensão 3D ficou mais curta** (medida com a placa de vídeo, do clique até poder jogar):
+
+  | Situação | Antes | Agora |
+  |---|---|---|
+  | PC, primeira vez | 16,8 s | 14,5 s |
+  | PC, quem já jogou (cache do navegador) | 5,9 s | 4,3 s |
+  | Celular emulado (processador 4× mais lento) | 27,3 s | 25,4 s |
+
+- Por que ficou mais rápido:
+  - os efeitos coloridos dos golpes começam a ser preparados no clique, enquanto o resto carrega, e são guardados sem travar a tela;
+  - o mármore dos degraus e os ciprestes usam uma única textura cada (antes a mesma imagem subia até 20 vezes para a placa de vídeo).
+- O que ainda pesa na primeira entrada: a montagem dos 42 shaders, cerca de 4,8 s. O navegador guarda o resultado, por isso a segunda entrada é bem mais rápida.
+
 ## v0.80 · Escadaria com painel de PC
 - **No PC, a Escadaria 2D ganhou o mesmo tipo de painel da Ascensão 3D:**
   - os botões ficam numa barra, com a tecla de cada um (Espaço, K, U, J);
