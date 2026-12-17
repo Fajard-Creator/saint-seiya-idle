@@ -22746,7 +22746,7 @@ function a3dMontar(J, imgs){
   const marmT = new Map(), marmTex = rep => { const k = rep[0].toFixed(3) + 'x' + rep[1].toFixed(3); let t = marmT.get(k);
     if (!t){ t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); marmT.set(k, t); } return t; };
   /* v0.92: o piso de cada bloco de 12 templos puxa para a pedra do seu chefe final (o mármore branco era igual em todos) */
-  const ambP = typeof a3Ambiente === 'function' && a3Ambiente(J), corMarm = ambP ? new T.Color(0x887f77).lerp(new T.Color(ambP.pedra), .9).getHex() : null;
+  const ambP = typeof a3Ambiente === 'function' && a3Ambiente(J), corMarm = ambP && ambP.piso != null ? ambP.piso : null;
   const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? marmTex(rep) : null, color:A3_AURORA[J.nivel-1]?0x585067:corMarm != null ? corMarm : chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* v0.41 (PDF 14/12, item 7: nada de laje flutuando): a base das escadas e das arenas era uma caixa cinza lisa de 3–4 m,
@@ -26244,17 +26244,17 @@ function a3ClimaDominio(J,T){
    árvores, pedra e a arena do colosso. Paletas de apresentação (cores sRGB), não de balanço. */
 const A3_AMBIENTE={
   cronos:{topo:0x1e1a2a,hor:0x9c7a4a,baixo:0x3a3040,sol:0xffd28a,nevoa:0x6a5a48,luz:0xffe2b0,
-    terra:[0xb8a27a,0x8a7a5a,0x5a5446],folhas:0xd8b860,pedra:0xc9bb98,pano:[1,.9,.7]},
+    piso:0x9a8050,terra:[0xb8a27a,0x8a7a5a,0x5a5446],folhas:0xd8b860,pedra:0xc9bb98,pano:[1,.9,.7]},
   tifao:{topo:0x1a0808,hor:0x9a2a10,baixo:0x2a1010,sol:0xff5a20,nevoa:0x4a1c14,luz:0xff9a6a,
-    terra:[0x4a3430,0x2e2220,0x1a1414],folhas:0x3a221a,pedra:0x6a5a56,pano:[1,.45,.32]},
+    piso:0x6a3a2c,terra:[0x4a3430,0x2e2220,0x1a1414],folhas:0x3a221a,pedra:0x6a5a56,pano:[1,.45,.32]},
   kraken:{topo:0x061a24,hor:0x1f5a66,baixo:0x0c2a36,sol:0x7ff6ec,nevoa:0x1c4650,luz:0x9fe8f0,
-    terra:[0x5a6e66,0x3a4e4c,0x23363a],folhas:0x2f6f62,pedra:0x8aa8a6,pano:[.45,.8,.85]},
+    piso:0x3e6670,terra:[0x5a6e66,0x3a4e4c,0x23363a],folhas:0x2f6f62,pedra:0x8aa8a6,pano:[.45,.8,.85]},
   encelado:{topo:0x140a08,hor:0x7a2410,baixo:0x200e0a,sol:0xff6a2a,nevoa:0x3a1a12,luz:0xffa070,
-    terra:[0x3a3432,0x262220,0x151312],folhas:0x2a201c,pedra:0x55504c,pano:[.8,.42,.3]},
+    piso:0x4a3a34,terra:[0x3a3432,0x262220,0x151312],folhas:0x2a201c,pedra:0x55504c,pano:[.8,.42,.3]},
   equidna:{topo:0x140a1c,hor:0x5a2a6a,baixo:0x1e1028,sol:0xc070ff,nevoa:0x3a2446,luz:0xd8b0ff,
-    terra:[0x4a4a3a,0x343a2c,0x22281e],folhas:0x4a2a5a,pedra:0x7a6a82,pano:[.7,.5,.85]},
+    piso:0x5a4a66,terra:[0x4a4a3a,0x343a2c,0x22281e],folhas:0x4a2a5a,pedra:0x7a6a82,pano:[.7,.5,.85]},
   hecatonquiro:{topo:0x0a0e1a,hor:0x3a4a6a,baixo:0x141a2a,sol:0x9cc4ff,nevoa:0x2a3248,luz:0xc8d8ff,
-    terra:[0x5a5e66,0x3e424a,0x26282e],folhas:0x3a3e46,pedra:0x8a909a,pano:[.55,.62,.85]}
+    piso:0x4e5a70,terra:[0x5a5e66,0x3e424a,0x26282e],folhas:0x3a3e46,pedra:0x8a909a,pano:[.55,.62,.85]}
 };
 function a3Ambiente(J){
   const t=J&&J.dominioTema;return t&&A3_AMBIENTE[t.id]||null;
@@ -30613,7 +30613,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.91 · Aura do elemento</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.92 · Piso do domínio</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

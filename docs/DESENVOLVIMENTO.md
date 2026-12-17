@@ -2391,6 +2391,11 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.92 · Piso de cada domínio (17/12; pedido do proprietário: "mapas inspirados no boss final")
+- `A3_AMBIENTE[id].piso`: tom próprio do piso por domínio. O `pedra` antigo ficava perto demais do mármore; no Kraken era até mais claro.
+- `modo3d.js` `marm`: usa `piso` quando há domínio. Na arena do T25, a cor do piso passou de 0x887f77 para 0x6a3a2c.
+- Teste: "v0.92 · Piso de cada domínio…".
+
 ## v0.91.1 · Ajustes do tema dos domínios (17/12)
 - Faíscas do Hecatonquiro maiores (`tam` .115), conferidas nas capturas dos seis domínios (T13, T25, T37, T49, T61, T73).
 - Piso de mármore (`marm`) puxado 90% para `A3_AMBIENTE.pedra`, estandartes tingidos com `pano` e mosaico das arenas com `sol`.

@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.92 · Piso de cada domínio
+- **O piso das arenas e da escadaria agora tem o tom do chefe final do bloco:** bronze-areia no de Cronos, brasa no de Tifão, verde-mar no do Kraken, basalto no de Encélado, violeta no de Équidna e ardósia no do Hecatonquiro. Antes, o mármore branco era igual em todos.
+- Os estandartes e o mosaico do chão também ganharam as cores do domínio.
+
+![Piso cor de brasa no domínio de Tifão](docs/imagens/piso-tifao-v092.png)
+
 ## v0.91 · Aura do elemento nas criaturas
 - **As criaturas de cada domínio agora soltam partículas do elemento do seu chefe final:** areia dourada no de Cronos, brasas no de Tifão, bolhas no do Kraken, cinzas de magma no de Encélado, esporos no de Équidna e faíscas no do Hecatonquiro.
 - O colosso, o guardião e o subchefe ficam de fora. No celular e no modo leve, há menos partículas.

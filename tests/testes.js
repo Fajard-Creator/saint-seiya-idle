@@ -3340,6 +3340,14 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.92 · Piso de cada domínio no tom do seu chefe final',async()=>{
+    for(const k of Object.keys(A3_DOMINIO_TEMA))ok(A3_AMBIENTE[k]&&A3_AMBIENTE[k].piso!=null,'domínio sem piso: '+k);
+    fresh();a3dEstado().max=40;
+    try{
+      await iniciarAscensao3D(37,['hades']);const J=A3;cancelAnimationFrame(J.raf);
+      eq(J.marm([1,1]).color.getHex(),A3_AMBIENTE.kraken.piso);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.91 · Aura do elemento: criaturas de cada domínio soltam partículas do seu chefe final',async()=>{
     for(const k of Object.keys(A3_DOMINIO_TEMA))ok(A3_AURA[k],'domínio sem aura: '+k);
     fresh();a3dEstado().max=40;
