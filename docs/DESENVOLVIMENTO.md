@@ -2391,6 +2391,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.93 · Eco do especial por classe (17/12; pedido do proprietário: capricho nos movesets)
+- `tecnicas3d.js`: `A3D_ECO_CLASSE[cls](J, H, cor)`. `A3D_TEC_ESP[cls]` passa a chamar o eco comum e, com grau > 1, a assinatura da classe 0,7 s depois. A contagem fica em `J.ecos`.
+- Sem dano extra: só decals, ondas, sprites e raios.
+- `modo3d.js`: a entrada também prepara `vfx/neutro-explosao` na cor do elemento do protagonista.
+- Captura: os raios do mago aparecem bem. As fendas vermelhas do tanque somem no tapete vermelho do T01; a poeira aparece.
+- Teste: "v0.93 · Eco do especial…".
+
 ## v0.92 · Piso de cada domínio (17/12; pedido do proprietário: "mapas inspirados no boss final")
 - `A3_AMBIENTE[id].piso`: tom próprio do piso por domínio. O `pedra` antigo ficava perto demais do mármore; no Kraken era até mais claro.
 - `modo3d.js` `marm`: usa `piso` quando há domínio. Na arena do T25, a cor do piso passou de 0x887f77 para 0x6a3a2c.

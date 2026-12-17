@@ -143,3 +143,48 @@ function a3dFinalProt(J, H){
   (J.finais = J.finais || {})[H.cls] = ((J.finais || {})[H.cls] || 0) + 1;
   return true;
 }
+
+/* v0.93 (capricho dos golpes): o eco do especial nos graus 2 e 3 ganha a assinatura visual da classe, por cima do eco
+   comum (que continua dando o dano: aqui é só apresentação, sem dano extra). Cor do elemento do protagonista. */
+const A3D_ECO_CLASSE = {
+  /* fendas que se abrem em estrela a partir do herói */
+  tanque(J, H, cor){
+    for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, fx = Math.sin(a), fz = Math.cos(a);
+      a3dDecal(J, H.x, H.z, 9, cor, .8, {cone:.12, rot:Math.atan2(-fz, fx)}); }
+    a3dPoeira(J, H.x, H.z, 20, 2.2);
+  },
+  /* três anéis de lâmina que se abrem um depois do outro */
+  guerreiro(J, H, cor){
+    for (let i = 0; i < 3; i++) a3dDepois(J, i * .09, () => { a3dOnda(J, H.x, H.z, i === 1 ? 0xffffff : cor, 5 + i * 3, .35);
+      a3dFx(J, 'vfx/hades-corte', cor, a3dV(H.x, H.y + 1.2, H.z), 5 + i * 1.5, .25, {prop:.32, rot:i * 1.1}); });
+  },
+  /* sombras do herói cortam cada inimigo em volta */
+  assassino(J, H, cor){
+    if (typeof a3dFantasma === 'function') a3dFantasma(J, H);
+    a3dEmVolta(J, H.x, H.z, 11).slice(0, 6).forEach((e, i) => a3dDepois(J, .05 * i, () => {
+      a3dFx(J, 'vfx/hades-corte', cor, a3dV(e.x, e.y + e.b.alt * .55, e.z), 2.8, .22, {prop:.3, rot:.8});
+      a3dFx(J, 'vfx/hades-corte', cor, a3dV(e.x, e.y + e.b.alt * .55, e.z), 2.8, .22, {prop:.3, rot:-.8}); }));
+  },
+  /* chuva de flechas de luz sobre a arena */
+  arqueiro(J, H, cor){
+    for (let i = 0; i < 7; i++){ const a = i * 2.39, r = 3 + (i % 3) * 2.6, x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
+      a3dDecal(J, x, z, 1.4, cor, .3 + i * .04, {});
+      a3dDepois(J, .3 + i * .04, () => { a3dFx(J, 'vfx/neutro-explosao', cor, a3dV(x, a3dChao(J, z) + .5, z), 2.2, .3); a3dOnda(J, x, z, cor, 1.8, .3); }); }
+  },
+  /* raios caem do céu sobre os inimigos */
+  mago(J, H, cor){
+    a3dEmVolta(J, H.x, H.z, 11).slice(0, 5).forEach((e, i) => a3dDepois(J, .07 * i, () => { const y = a3dChao(J, e.z);
+      if (typeof a3dRaioLinha === 'function') a3dRaioLinha(J, [a3dV(e.x + (Math.random() - .5) * 2, y + 10, e.z), a3dV(e.x, y + .1, e.z)], new THREE.Color(cor).getHex(), .3);
+      a3dFx(J, 'vfx/neutro-explosao', cor, a3dV(e.x, y + .5, e.z), 3, .3); }));
+  },
+  /* colunas de luz sobre cada aliado */
+  curandeiro(J, H, cor){
+    for (const A of a3dHerois(J)){ if (A.caido) continue;
+      a3dFx(J, 'vfx/neutro-explosao', '#fff0b0', a3dV(A.x, A.y + 1.4, A.z), 3.4, .4); a3dOnda(J, A.x, A.z, cor, 2.4, .45); }
+  }
+};
+{ const base = Object.assign({}, A3D_TEC_ESP);
+  for (const c of Object.keys(A3D_ECO_CLASSE)) A3D_TEC_ESP[c] = (J, H, g) => {
+    base[c](J, H, g);
+    if (g > 1) a3dDepois(J, .7, () => { const f = A3D_ECO_CLASSE[c]; const c0 = (H.rastroProt && H.rastroProt.hex) || A3D_TEC_COR[c]; if (f) f(J, H, typeof c0 === 'number' ? '#' + c0.toString(16).padStart(6, '0') : c0); (J.ecos = J.ecos || {})[c] = (J.ecos[c] || 0) + 1; });
+  }; }

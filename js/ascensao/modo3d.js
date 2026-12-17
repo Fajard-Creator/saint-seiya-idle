@@ -140,7 +140,7 @@ async function iniciarAscensao3D(nivel, grupo){
     /* v0.81 (req. 17): os efeitos tingidos começam já, em paralelo com o carregamento (antes o aquecimento esperava ~2 s por eles) */
     if (typeof vfxSrc === 'function') A3D_VFX.forEach(([k, c]) => { try { vfxSrc(k, c); } catch (e){} });
     if (typeof vfxSrc === 'function' && grupo.includes('protagonista') && S.protagonista && ELEM[S.protagonista.el])   /* v0.89: o corte do protagonista na cor dele */
-      ['vfx/hades-corte', 'vfx/hades-impacto'].forEach(k => { try { vfxSrc(k, ELEM[S.protagonista.el].c); } catch (e){} });
+      ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/neutro-explosao'].forEach(k => { try { vfxSrc(k, ELEM[S.protagonista.el].c); } catch (e){} });
     await loadThree(); if (!J.vivo) return;
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
     if (!J.vivo) return;

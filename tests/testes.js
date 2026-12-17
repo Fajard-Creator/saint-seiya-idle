@@ -3340,6 +3340,19 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.93 · Eco do especial com a assinatura de cada classe (graus 2 e 3)',async()=>{
+    fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
+    try{
+      await iniciarAscensao3D(1,['protagonista']);const J=A3;cancelAnimationFrame(J.raf);J.auto=false;const H=J.h;
+      const e=a3dCriarInimigo(J,'esqueleto',H.x+2,H.z+2);e.entra=0;e.hp=e.max=1e6;
+      for(const c of Object.keys(A3D_TEC_COR)){
+        ok(A3D_ECO_CLASSE[c],'classe sem eco: '+c);
+        A3D_TEC_ESP[c](J,H,3);for(let i=0;i<30&&J.agenda&&J.agenda.length;i++)a3dPasso(J,.05);
+        eq(J.ecos[c],1);
+      }
+      const n=J.ecos.guerreiro;A3D_TEC_ESP.guerreiro(J,H,1);for(let i=0;i<30;i++)a3dPasso(J,.05);eq(J.ecos.guerreiro,n);
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.92 · Piso de cada domínio no tom do seu chefe final',async()=>{
     for(const k of Object.keys(A3_DOMINIO_TEMA))ok(A3_AMBIENTE[k]&&A3_AMBIENTE[k].piso!=null,'domínio sem piso: '+k);
     fresh();a3dEstado().max=40;

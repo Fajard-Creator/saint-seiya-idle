@@ -8,6 +8,18 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.93 · Eco do especial por classe
+- **Nos graus 2 e 3 da técnica, o especial do protagonista fecha com a assinatura da classe**, na cor do elemento:
+  - Tanque: fendas em estrela no chão.
+  - Guerreiro: três anéis de lâmina.
+  - Assassino: sombras cortam cada inimigo em volta.
+  - Arqueiro: chuva de flechas de luz.
+  - Mago: raios caem do céu sobre os inimigos.
+  - Curandeiro: colunas de luz sobre os aliados.
+- É só apresentação: o dano do especial não mudou.
+
+![Raios do mago no eco do especial](docs/imagens/eco-mago-v093.png)
+
 ## v0.92 · Piso de cada domínio
 - **O piso das arenas e da escadaria agora tem o tom do chefe final do bloco:** bronze-areia no de Cronos, brasa no de Tifão, verde-mar no do Kraken, basalto no de Encélado, violeta no de Équidna e ardósia no do Hecatonquiro. Antes, o mármore branco era igual em todos.
 - Os estandartes e o mosaico do chão também ganharam as cores do domínio.
