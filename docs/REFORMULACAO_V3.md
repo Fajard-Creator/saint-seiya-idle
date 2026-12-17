@@ -52,7 +52,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 | W13 | 6 | Escala da Phaedra | testado | Claude v0.62 | altura 1,40 × 1,78–1,98; teste v0.62 | Aprovação. |
 | W14 | 6 | Armas empunhadas e animações coerentes | testado | Claude v0.66: auditoria dos heróis 3D; golpes próprios de montante, espelho, glaive, orbe, lança e maça com escudo | `docs/imagens/auditoria-armas-v066.jpg`; testes v0.65/v0.66 | Repetir a cada herói 3D novo. |
 | W15 | 6 | Protagonista: editor bom, prévia, aparência coerente com o elenco | integrado | Claude v0.62 (arte pintada) | teste v0.62; capturas | Poses de ataque pintadas quando a cota do Astra voltar (20/12). |
-| W16 | Anexo III | Forja de Hefesto | integrado | Work v0.61 (`hefesto.js`); tela na Ágora v0.71 (`forja-hefesto.js`) | 15 testes + simulação de 60 mil contas + teste v0.71 | Atividades de Hefesto (diária/semanal/chefe); calibrar a meta de 30 dias. |
+| W16 | Anexo III | Forja de Hefesto | integrado | Work v0.61 (`hefesto.js`); tela na Ágora v0.71 (`forja-hefesto.js`) | 15 testes + simulação de 60 mil contas + teste v0.71 | Atividades de Hefesto feitas na v0.79 (aba Desafios: diário, chefe e semanal); falta calibrar a meta de 30 dias. |
 | W17 | 9 | Validação: FPS em PC e celular reais, log de evidências e custos | em execução | Work (SwiftShader), Claude (Iris Xe) | — | Medir em aparelho físico. |
 ## Requisitos 01–19
 

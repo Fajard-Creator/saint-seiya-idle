@@ -129,14 +129,34 @@ function fhHistorico(){
   }).join('')}</div>`;
 }
 
+/* v0.79: Desafios de Hefesto (diário, chefe e semanal) */
+function fhDesafios(){
+  const e = hfDesafiosEstado(), ops = hfOperacoesSemana(), afiar = S.inv && S.inv.afiar || 0;
+  const rwTxt = rw => [rw.gold ? fhDr(rw.gold) : '', ...Object.keys(rw.mats || {}).map(k => `${rw.mats[k]} ${MATERIAIS[k].n}`)].filter(Boolean).join(' · ');
+  const card = (tipo, corpo, acao) => { const D = HF_DESAFIOS[tipo];
+    return `<div class="fh-des ${e[tipo] ? 'feito' : ''}"><small>${tipo === 'diario' ? 'Diário' : tipo === 'chefe' ? 'Chefe · diário' : 'Semanal'}</small>
+      <b>${D.n}</b><p>${D.d}</p>${corpo || ''}<em>${rwTxt(D.rw)}</em>${acao}</div>`; };
+  const jogar = tipo => e[tipo] ? '<span class="fh-ok">Concluído hoje</span>' : !hfDesafioLiberado(tipo) ? `<span class="fh-ok">Capítulo ${HF_DESAFIOS[tipo].capitulo}</span>`
+    : `<button class="btn gold" onclick="fhDesafio('${tipo}')">⚒ Forjar</button>`;
+  const D = HF_DESAFIOS.semanal;
+  return `<div class="fh-desafios">
+    ${card('diario', `<p class="fh-extra">${HF_DESAFIOS.diario.extra.perfeitos} golpes perfeitos: +${HF_DESAFIOS.diario.extra.mats.afiar} Pedra de Afiar</p>`, jogar('diario'))}
+    ${card('chefe', '', jogar('chefe'))}
+    ${card('semanal', `<div class="fh-meta"><i style="width:${Math.min(100, ops / D.meta * 100)}%"></i></div><p>${Math.min(ops, D.meta)} / ${D.meta} operações (fusão, refino ou reforja)</p>`,
+      e.semanal ? '<span class="fh-ok">Entregue nesta semana</span>' : `<button class="btn gold" ${ops < D.meta ? 'disabled' : ''} onclick="fhSemanal()">Entregar</button>`)}
+  </div><p class="fh-nota">Você tem ${afiar} Pedra${afiar === 1 ? '' : 's'} de Afiar: cada uma refina +1 sem gastar dracmas. Recompensas provisórias.</p>`;
+}
+function fhDesafio(tipo){ const r = hfDesafioJogar(tipo); if (!r.ok) toast(r.msg); }
+function fhSemanal(){ const r = hfDesafioSemanal(); if (!r.ok){ toast(r.msg); return; } modal(`<h3>Encomenda entregue</h3><div class="rw">${r.rw.map(x => `<span>${x}</span>`).join('')}</div><button class="btn gold" onclick="closeModal()">OK</button>`); render_forja(); }
 function render_forja(){
   const el = $('b-forja'); if (!el) return;
   if (!SLOTS.some(s => s.id === fhSlot)) fhSlot = 'arma';
-  const abas = [['fusao', 'Fusão'], ['refino', 'Refino'], ['reforja', 'Reforja'], ['historico', 'Histórico']];
+  const abas = [['fusao', 'Fusão'], ['refino', 'Refino'], ['reforja', 'Reforja'], ['desafios', 'Desafios'], ['historico', 'Histórico']];
   const arte = typeof ASSETS_IMG === 'object' && ASSETS_IMG['atividades/forja'];
   const fundo = arte ? `style="background-image:radial-gradient(ellipse at 50% 45%,#2a100c55,#0c0706e8 75%),url(${arte})"` : '';
   let corpo;
   if (fhAba === 'historico') corpo = fhHistorico();
+  else if (fhAba === 'desafios') corpo = fhDesafios();
   else if (fhAba === 'fusao'){
     corpo = `<div class="fh-bancada">${fhColunaTipos(s => S.storage.filter(x => x.slot === s && EQ_RAR.indexOf(x.r) < 5 && hfLivre(x)).length)}
       <div class="fh-palco" ${fundo}>${fhPalcoFusao()}</div></div>`;

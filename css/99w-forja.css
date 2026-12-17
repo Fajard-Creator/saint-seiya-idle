@@ -95,3 +95,19 @@
   .fh-forjar{width:100%;min-width:0}
   .fh-grande{width:84px;height:84px}
 }
+
+/* v0.79: Desafios de Hefesto */
+.fh-desafios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.fh-des{display:grid;gap:5px;align-content:start;padding:12px;border-radius:12px;border:1px solid rgba(224,150,80,.35);background:linear-gradient(180deg,rgba(48,22,12,.82),rgba(16,9,6,.9))}
+.fh-des.feito{opacity:.62}
+.fh-des small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#e0a060}
+.fh-des b{font-size:15px;color:#f3e2c2}
+.fh-des p{margin:0;font-size:12px;color:#cdbb9a}
+.fh-des em{font-style:normal;font-size:12px;color:#ffd89a}
+.fh-des .btn{justify-self:start}
+.fh-ok{font-size:12px;color:#9fd18a}
+.fh-extra{color:#e8c48a!important}
+.fh-meta{height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.fh-meta i{display:block;height:100%;background:linear-gradient(90deg,#b8541c,#ffc46a)}
+.fh-nota{font-size:12px;color:#bfae8e;margin:8px 2px 0}
+@media (max-width:640px){.fh-desafios{grid-template-columns:1fr}}

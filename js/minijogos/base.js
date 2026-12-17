@@ -49,7 +49,7 @@ function abrirMinijogo(id, p, cfg, tok){
   scr.className = 'screen mj mj-' + id; scr.dataset.musica = G.musica || 'combate';
   scr.innerHTML = `<div class="mj-bg" ${arte ? `style="background-image:url(${arte})"` : ''}></div><div class="mj-vin"></div>
     <header class="mj-top"><button class="back orn" onclick="sairMinijogo()" aria-label="Sair">✕</button>
-      <div class="mj-tit"><small class="kicker">${M.n} · ${G.n}</small><b>${cfg.titulo}</b></div>
+      <div class="mj-tit"><small class="kicker">${p && p.hefesto ? 'Forja de Hefesto' : M.n} · ${G.n}</small><b>${cfg.titulo}</b></div>
       <div class="mj-hud" id="mjHud"></div>
       <button class="btn sm" onclick="pausarMinijogo()" title="Pausar (P)">❚❚</button></header>
     <main class="mj-palco" id="mjPalco"></main><footer class="mj-base" id="mjBase"></footer>
@@ -97,8 +97,9 @@ function terminarMinijogo(res){
 }
 function sairMinijogo(){
   if (!MJ) return;
-  if (MJ.fim){ fecharMinijogo(); openScreen('atividades'); return; }
-  if (!MJ.comecou){ const J = MJ; fecharMinijogo(); delete S.atividades.lutas[J.tok]; save(); openScreen('atividades'); return; }   /* nem começou: nada é consumido */
+  const volta = MJ.p && MJ.p.hefesto ? 'forja' : 'atividades';   /* v0.79: desafio de Hefesto volta à Forja */
+  if (MJ.fim){ fecharMinijogo(); openScreen(volta); return; }
+  if (!MJ.comecou){ const J = MJ; fecharMinijogo(); delete S.atividades.lutas[J.tok]; save(); openScreen(volta); return; }   /* nem começou: nada é consumido */
   const antes = MJ.pausado; MJ.pausado = true;
   const conta = RECORDE.includes(MJ.id);
   modal(`<h3>Sair da partida?</h3><p>${conta ? 'A partida termina agora e conta o que você já conquistou.' : 'Nada é consumido: a tentativa só conta na vitória.'}</p>

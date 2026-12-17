@@ -4263,6 +4263,22 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
   .fh-forjar{width:100%;min-width:0}
   .fh-grande{width:84px;height:84px}
 }
+
+/* v0.79: Desafios de Hefesto */
+.fh-desafios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.fh-des{display:grid;gap:5px;align-content:start;padding:12px;border-radius:12px;border:1px solid rgba(224,150,80,.35);background:linear-gradient(180deg,rgba(48,22,12,.82),rgba(16,9,6,.9))}
+.fh-des.feito{opacity:.62}
+.fh-des small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#e0a060}
+.fh-des b{font-size:15px;color:#f3e2c2}
+.fh-des p{margin:0;font-size:12px;color:#cdbb9a}
+.fh-des em{font-style:normal;font-size:12px;color:#ffd89a}
+.fh-des .btn{justify-self:start}
+.fh-ok{font-size:12px;color:#9fd18a}
+.fh-extra{color:#e8c48a!important}
+.fh-meta{height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.fh-meta i{display:block;height:100%;background:linear-gradient(90deg,#b8541c,#ffc46a)}
+.fh-nota{font-size:12px;color:#bfae8e;margin:8px 2px 0}
+@media (max-width:640px){.fh-desafios{grid-template-columns:1fr}}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -13851,6 +13867,71 @@ function invExaminar(id){
   detailReturn='inventario';detAba='equip';openDetail(arsenalHeroi);selectItem(id);
 }
 </script>
+<script>/* js/core/hefesto-desafios.js */
+/* KLEOS — v0.79: Desafios de Hefesto (PDF da Forja, pág. 8: diário, avançado/chefe e semanal).
+   Usam a bigorna rítmica que já existe (minijogo dos Templos da Forja) e materiais que já existem:
+   Pedra de Afiar (refino de peças convencionais) e dracmas (custo comum da fusão, do refino e da reforja).
+   Nenhuma moeda nova. Quantidades PROVISÓRIAS, a calibrar com o ganho real por dia. */
+const HF_DESAFIOS = {
+  diario:{n:'Bigorna do Dia', d:'Forje uma peça na bigorna rítmica.', fase:6, rw:{gold:3000, mats:{afiar:2}}, extra:{perfeitos:6, mats:{afiar:1}}},
+  chefe:{n:'Prova do Mestre Ferreiro', d:'Bigorna de chefe: a zona dourada se move.', fase:10, capitulo:2, rw:{gold:6000, mats:{afiar:4}}},
+  semanal:{n:'Encomenda de Hefesto', d:'Faça operações na forja durante a semana.', meta:6, rw:{gold:20000, mats:{afiar:3}}}
+};
+function hfDesafiosEstado(){
+  const e = S.hefestoDesafios || (S.hefestoDesafios = {});
+  const dia = diaChave(), sem = cicloDe('semanal');
+  if (e.dia !== dia){ e.dia = dia; e.diario = false; e.chefe = false; }
+  if (e.sem !== sem){ e.sem = sem; e.semanal = false; }
+  return e;
+}
+/* operações da forja (fusão, refino, reforja) nesta semana, pelo histórico */
+function hfOperacoesSemana(){
+  const sem = cicloDe('semanal');
+  return (S.hefestoLog || []).filter(l => l && l.t && cicloDe('semanal', l.t) === sem).length;
+}
+function hfDesafioLiberado(tipo){
+  const D = HF_DESAFIOS[tipo]; return !!D && !(D.capitulo && !(S.chapter >= D.capitulo));
+}
+function hfDesafioJogar(tipo){
+  const D = HF_DESAFIOS[tipo], e = hfDesafiosEstado();
+  if (!D || tipo === 'semanal') return {ok:false, msg:'Desafio inválido.'};
+  if (!hfDesafioLiberado(tipo)) return {ok:false, msg:`Libera no capítulo ${D.capitulo}.`};
+  if (e[tipo]) return {ok:false, msg:'Já concluído hoje.'};
+  if (!(S.team || []).some(Boolean)) return {ok:false, msg:'Monte uma equipe primeiro.'};
+  const p = {hefesto:tipo, linha:0, fase:D.fase};
+  const tok = abrirLuta('forja', p); save();
+  if (typeof abrirMinijogo === 'function') abrirMinijogo('forja', p, {titulo:D.n, inimigos:[{nivel:6 + D.fase * 2}]}, tok);
+  return {ok:true, tok};
+}
+/* chamado por MODOS.forja.concluir quando a luta é um desafio de Hefesto */
+function hfDesafioConcluir(p, res){
+  const D = HF_DESAFIOS[p.hefesto], e = hfDesafiosEstado();
+  if (!D) return {rw:[]};
+  if (!res.win) return {rw:[], msg:'A peça se perdeu. Tente de novo hoje: nada foi consumido.'};
+  if (e[p.hefesto]) return {rw:[], msg:'Já concluído hoje.'};
+  e[p.hefesto] = true;
+  const rw = {gold:D.rw.gold, mats:Object.assign({}, D.rw.mats)};
+  const perf = res.forja && res.forja.perfeitos || 0;
+  if (D.extra && perf >= D.extra.perfeitos) for (const k in D.extra.mats) rw.mats[k] = (rw.mats[k] || 0) + D.extra.mats[k];
+  registrarAtividade('forja');
+  return {rw:darRecompensas(rw, 'Forja de Hefesto')};
+}
+function hfDesafioSemanal(){
+  const D = HF_DESAFIOS.semanal, e = hfDesafiosEstado();
+  if (e.semanal) return {ok:false, msg:'Encomenda já entregue nesta semana.'};
+  if (hfOperacoesSemana() < D.meta) return {ok:false, msg:`Faltam ${D.meta - hfOperacoesSemana()} operações.`};
+  e.semanal = true; const rw = darRecompensas(D.rw, 'Forja de Hefesto'); save();
+  return {ok:true, rw};
+}
+/* liga os desafios ao modo dos Templos da Forja sem mexer nas fases dele */
+(function(){
+  if (typeof MODOS !== 'object' || !MODOS.forja || MODOS.forja.hefestoLigado) return;
+  const prep = MODOS.forja.preparar, conc = MODOS.forja.concluir;
+  MODOS.forja.preparar = function(p){ return p && p.hefesto ? {ok:true, cfg:{titulo:HF_DESAFIOS[p.hefesto].n, inimigos:[{nivel:6 + HF_DESAFIOS[p.hefesto].fase * 2}]}} : prep.apply(this, arguments); };
+  MODOS.forja.concluir = function(p, res){ return p && p.hefesto ? hfDesafioConcluir(p, res) : conc.apply(this, arguments); };
+  MODOS.forja.hefestoLigado = true;
+})();
+</script>
 <script>/* js/ui/forja-hefesto.js */
 // v0.71: a Forja de Hefesto como lugar da Ágora (PDF, Anexo III, pág. 60):
 // Ágora → Forja → Fusão / Refino / Reforja, com histórico e saldo.
@@ -13983,14 +14064,34 @@ function fhHistorico(){
   }).join('')}</div>`;
 }
 
+/* v0.79: Desafios de Hefesto (diário, chefe e semanal) */
+function fhDesafios(){
+  const e = hfDesafiosEstado(), ops = hfOperacoesSemana(), afiar = S.inv && S.inv.afiar || 0;
+  const rwTxt = rw => [rw.gold ? fhDr(rw.gold) : '', ...Object.keys(rw.mats || {}).map(k => `${rw.mats[k]} ${MATERIAIS[k].n}`)].filter(Boolean).join(' · ');
+  const card = (tipo, corpo, acao) => { const D = HF_DESAFIOS[tipo];
+    return `<div class="fh-des ${e[tipo] ? 'feito' : ''}"><small>${tipo === 'diario' ? 'Diário' : tipo === 'chefe' ? 'Chefe · diário' : 'Semanal'}</small>
+      <b>${D.n}</b><p>${D.d}</p>${corpo || ''}<em>${rwTxt(D.rw)}</em>${acao}</div>`; };
+  const jogar = tipo => e[tipo] ? '<span class="fh-ok">Concluído hoje</span>' : !hfDesafioLiberado(tipo) ? `<span class="fh-ok">Capítulo ${HF_DESAFIOS[tipo].capitulo}</span>`
+    : `<button class="btn gold" onclick="fhDesafio('${tipo}')">⚒ Forjar</button>`;
+  const D = HF_DESAFIOS.semanal;
+  return `<div class="fh-desafios">
+    ${card('diario', `<p class="fh-extra">${HF_DESAFIOS.diario.extra.perfeitos} golpes perfeitos: +${HF_DESAFIOS.diario.extra.mats.afiar} Pedra de Afiar</p>`, jogar('diario'))}
+    ${card('chefe', '', jogar('chefe'))}
+    ${card('semanal', `<div class="fh-meta"><i style="width:${Math.min(100, ops / D.meta * 100)}%"></i></div><p>${Math.min(ops, D.meta)} / ${D.meta} operações (fusão, refino ou reforja)</p>`,
+      e.semanal ? '<span class="fh-ok">Entregue nesta semana</span>' : `<button class="btn gold" ${ops < D.meta ? 'disabled' : ''} onclick="fhSemanal()">Entregar</button>`)}
+  </div><p class="fh-nota">Você tem ${afiar} Pedra${afiar === 1 ? '' : 's'} de Afiar: cada uma refina +1 sem gastar dracmas. Recompensas provisórias.</p>`;
+}
+function fhDesafio(tipo){ const r = hfDesafioJogar(tipo); if (!r.ok) toast(r.msg); }
+function fhSemanal(){ const r = hfDesafioSemanal(); if (!r.ok){ toast(r.msg); return; } modal(`<h3>Encomenda entregue</h3><div class="rw">${r.rw.map(x => `<span>${x}</span>`).join('')}</div><button class="btn gold" onclick="closeModal()">OK</button>`); render_forja(); }
 function render_forja(){
   const el = $('b-forja'); if (!el) return;
   if (!SLOTS.some(s => s.id === fhSlot)) fhSlot = 'arma';
-  const abas = [['fusao', 'Fusão'], ['refino', 'Refino'], ['reforja', 'Reforja'], ['historico', 'Histórico']];
+  const abas = [['fusao', 'Fusão'], ['refino', 'Refino'], ['reforja', 'Reforja'], ['desafios', 'Desafios'], ['historico', 'Histórico']];
   const arte = typeof ASSETS_IMG === 'object' && ASSETS_IMG['atividades/forja'];
   const fundo = arte ? `style="background-image:radial-gradient(ellipse at 50% 45%,#2a100c55,#0c0706e8 75%),url(${arte})"` : '';
   let corpo;
   if (fhAba === 'historico') corpo = fhHistorico();
+  else if (fhAba === 'desafios') corpo = fhDesafios();
   else if (fhAba === 'fusao'){
     corpo = `<div class="fh-bancada">${fhColunaTipos(s => S.storage.filter(x => x.slot === s && EQ_RAR.indexOf(x.r) < 5 && hfLivre(x)).length)}
       <div class="fh-palco" ${fundo}>${fhPalcoFusao()}</div></div>`;
@@ -15674,16 +15775,18 @@ function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
     prox.push(`<button class="btn gold" onclick="atEsc.ascensao.dif=${d};iniciarLutaAtiv('ascensao',{cat:${Number(p.cat)},dif:${d}})">Dificuldade ${d} ›</button>`);
   }
   if (res.win && id === 'torre' && torreMax() < ATIV.torre.andares) prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('torre',{andar:${torreMax() + 1}})">Próximo andar ›</button>`);
-  if (res.win && id === 'forja' && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
+  const hefesto = id === 'forja' && p && p.hefesto;   /* v0.79: desafio de Hefesto volta à Forja */
+  if (res.win && id === 'forja' && !hefesto && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
   if (res.win && id === 'infinito') prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('infinito',{})">Próxima etapa ›</button>`);
   if (out.continua) prox.push(`<button class="btn gold" onclick="${fechar};openScreen('atividades')">Continuar expedição ›</button>`);
   if (['equipe', 'ascensao'].includes(id) && tentativasRestantes(id) > 0) prox.push(`<button class="btn" onclick="iniciarLutaAtiv('${id}',${JSON.stringify(p).replace(/"/g, "'")})">↻ Repetir</button>`);
-  R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
+  if (hefesto && !res.win && typeof hfDesafioJogar === 'function') prox.push(`<button class="btn gold" onclick="${fechar};hfDesafioJogar('${p.hefesto}')">↻ Tentar de novo</button>`);
+  R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${hefesto ? 'Forja de Hefesto' : M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
     ${out.rw && out.rw.length ? `<div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div>` : ''}${out.msg && !out.dup ? `<p class="note">${out.msg}</p>` : ''}
     ${id === 'titas' ? resumoCacada(res) : ''}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Derrotados <b>${res.derrotados || 0}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
     <div class="row" style="justify-content:center;margin-top:12px">${id === 'titas' || (!res.win && id !== 'defesa') ? `<button class="btn" onclick="${fechar};BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
-      <button class="btn" onclick="${fechar};openScreen('atividades')">Voltar à Central</button></div></div>`;
+      ${hefesto ? `<button class="btn" onclick="${fechar};openScreen('forja');fhAba='desafios';render_forja()">Voltar à Forja</button>` : `<button class="btn" onclick="${fechar};openScreen('atividades')">Voltar à Central</button>`}</div></div>`;
   R.classList.add('on');
 }
 function mostrarRw(tit, r, depois){
@@ -15805,7 +15908,7 @@ function abrirMinijogo(id, p, cfg, tok){
   scr.className = 'screen mj mj-' + id; scr.dataset.musica = G.musica || 'combate';
   scr.innerHTML = `<div class="mj-bg" ${arte ? `style="background-image:url(${arte})"` : ''}></div><div class="mj-vin"></div>
     <header class="mj-top"><button class="back orn" onclick="sairMinijogo()" aria-label="Sair">✕</button>
-      <div class="mj-tit"><small class="kicker">${M.n} · ${G.n}</small><b>${cfg.titulo}</b></div>
+      <div class="mj-tit"><small class="kicker">${p && p.hefesto ? 'Forja de Hefesto' : M.n} · ${G.n}</small><b>${cfg.titulo}</b></div>
       <div class="mj-hud" id="mjHud"></div>
       <button class="btn sm" onclick="pausarMinijogo()" title="Pausar (P)">❚❚</button></header>
     <main class="mj-palco" id="mjPalco"></main><footer class="mj-base" id="mjBase"></footer>
@@ -15853,8 +15956,9 @@ function terminarMinijogo(res){
 }
 function sairMinijogo(){
   if (!MJ) return;
-  if (MJ.fim){ fecharMinijogo(); openScreen('atividades'); return; }
-  if (!MJ.comecou){ const J = MJ; fecharMinijogo(); delete S.atividades.lutas[J.tok]; save(); openScreen('atividades'); return; }   /* nem começou: nada é consumido */
+  const volta = MJ.p && MJ.p.hefesto ? 'forja' : 'atividades';   /* v0.79: desafio de Hefesto volta à Forja */
+  if (MJ.fim){ fecharMinijogo(); openScreen(volta); return; }
+  if (!MJ.comecou){ const J = MJ; fecharMinijogo(); delete S.atividades.lutas[J.tok]; save(); openScreen(volta); return; }   /* nem começou: nada é consumido */
   const antes = MJ.pausado; MJ.pausado = true;
   const conta = RECORDE.includes(MJ.id);
   modal(`<h3>Sair da partida?</h3><p>${conta ? 'A partida termina agora e conta o que você já conquistou.' : 'Nada é consumido: a tentativa só conta na vitória.'}</p>
@@ -30172,7 +30276,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.78 · Criaturas no elemento</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.79 · Desafios de Hefesto</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

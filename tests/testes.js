@@ -3339,6 +3339,21 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.79 · Desafios de Hefesto: diário, chefe e semanal na Forja',()=>{
+    fresh();S.chapter=3;S.inv.afiar=0;const g0=S.gold;
+    const e=hfDesafiosEstado();eq(e.diario,false);eq(e.semanal,false);
+    eq(hfDesafioConcluir({hefesto:'diario'},{win:false}).rw.length,0);eq(hfDesafiosEstado().diario,false);
+    const r=hfDesafioConcluir({hefesto:'diario'},{win:true,forja:{perfeitos:7}});ok(r.rw.length>=2);
+    eq(S.inv.afiar,3);eq(S.gold,g0+HF_DESAFIOS.diario.rw.gold);
+    eq(hfDesafioConcluir({hefesto:'diario'},{win:true}).rw.length,0,'diário duas vezes');
+    ok(!hfDesafioSemanal().ok);
+    S.hefestoLog=Array.from({length:6},()=>({t:Date.now(),acao:'refino'}));eq(hfOperacoesSemana(),6);
+    ok(hfDesafioSemanal().ok);ok(!hfDesafioSemanal().ok);
+    S.chapter=1;ok(!hfDesafioLiberado('chefe'));
+    eq(MODOS.forja.preparar({hefesto:'chefe'}).ok,true);
+    openScreen('forja');fhAba='desafios';render_forja();ok(document.querySelectorAll('.fh-des').length===3);
+    closeScreens();fhAba='fusao';fresh();
+  });
   test('v0.78 · Criaturas de cada domínio golpeiam com o elemento do chefe final',async()=>{
     for(const id of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro'])ok(A3_GOLPE_DOMINIO[id]&&A3_GOLPE_DOMINIO[id].n,'sem efeito: '+id);
     fresh();

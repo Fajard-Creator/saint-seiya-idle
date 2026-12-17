@@ -346,16 +346,18 @@ function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
     prox.push(`<button class="btn gold" onclick="atEsc.ascensao.dif=${d};iniciarLutaAtiv('ascensao',{cat:${Number(p.cat)},dif:${d}})">Dificuldade ${d} ›</button>`);
   }
   if (res.win && id === 'torre' && torreMax() < ATIV.torre.andares) prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('torre',{andar:${torreMax() + 1}})">Próximo andar ›</button>`);
-  if (res.win && id === 'forja' && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
+  const hefesto = id === 'forja' && p && p.hefesto;   /* v0.79: desafio de Hefesto volta à Forja */
+  if (res.win && id === 'forja' && !hefesto && p.fase < ATIV.forja.fases){ atEsc.forja.fase = p.fase + 1; prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('forja',{linha:${p.linha},fase:${p.fase + 1}})">Próxima fase ›</button>`); }
   if (res.win && id === 'infinito') prox.push(`<button class="btn gold" onclick="iniciarLutaAtiv('infinito',{})">Próxima etapa ›</button>`);
   if (out.continua) prox.push(`<button class="btn gold" onclick="${fechar};openScreen('atividades')">Continuar expedição ›</button>`);
   if (['equipe', 'ascensao'].includes(id) && tentativasRestantes(id) > 0) prox.push(`<button class="btn" onclick="iniciarLutaAtiv('${id}',${JSON.stringify(p).replace(/"/g, "'")})">↻ Repetir</button>`);
-  R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
+  if (hefesto && !res.win && typeof hfDesafioJogar === 'function') prox.push(`<button class="btn gold" onclick="${fechar};hfDesafioJogar('${p.hefesto}')">↻ Tentar de novo</button>`);
+  R.innerHTML = `<div class="res-box ${ok ? 'win' : 'lose'}"><small class="kicker">${hefesto ? 'Forja de Hefesto' : M.n}</small><h2>${tit}</h2>${sub ? `<p>${sub}</p>` : ''}
     ${out.rw && out.rw.length ? `<div class="rw">${out.rw.map(r => `<span>${r}</span>`).join('')}</div>` : ''}${out.msg && !out.dup ? `<p class="note">${out.msg}</p>` : ''}
     ${id === 'titas' ? resumoCacada(res) : ''}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Derrotados <b>${res.derrotados || 0}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
     <div class="row" style="justify-content:center;margin-top:12px">${id === 'titas' || (!res.win && id !== 'defesa') ? `<button class="btn" onclick="${fechar};BT_RETURN='atividades';openScreen('equipe')">Ajustar equipe</button>` : ''}${prox.join('')}
-      <button class="btn" onclick="${fechar};openScreen('atividades')">Voltar à Central</button></div></div>`;
+      ${hefesto ? `<button class="btn" onclick="${fechar};openScreen('forja');fhAba='desafios';render_forja()">Voltar à Forja</button>` : `<button class="btn" onclick="${fechar};openScreen('atividades')">Voltar à Central</button>`}</div></div>`;
   R.classList.add('on');
 }
 function mostrarRw(tit, r, depois){

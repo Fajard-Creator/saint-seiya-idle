@@ -2372,3 +2372,21 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
   - O dano contínuo não leva a vida abaixo de 1.
 - Verificado: templo 62 (Équidna) no AUTO, vitória sem erros.
 - Teste: "v0.78 · Criaturas de cada domínio…".
+
+## v0.79 · Desafios de Hefesto (17/12; W16 e PDF da Forja, pág. 8)
+- Arquivo novo: `js/core/hefesto-desafios.js`.
+  - `HF_DESAFIOS` guarda diário (bigorna, fase 6), chefe (fase 10, de chefe: a zona se move; capítulo 2) e semanal (meta de 6 operações).
+  - `hfDesafiosEstado` guarda o estado em `S.hefestoDesafios`, com dia e semana pelos ciclos do motor de atividades.
+- O minijogo da bigorna é o dos Templos da Forja.
+  - `MODOS.forja.preparar` e `concluir` foram envolvidos: com `p.hefesto`, a luta é um desafio e não toca nas fases dos templos.
+  - O bilhete continua o de `abrirLuta`/`resolverLuta`.
+- O semanal conta `S.hefestoLog` da semana atual.
+- Recompensas: dracmas e Pedra de Afiar, materiais que já existem. O PDF pede moeda nova só se as existentes não bastarem.
+- UI:
+  - aba "Desafios" na Forja, com 3 cartões; no celular, uma coluna;
+  - o resultado diz "Forja de Hefesto" e tem "Voltar à Forja";
+  - na derrota, aparece "Tentar de novo";
+  - sair do minijogo volta à Forja.
+- Verificado: partida real da bigorna (vitória → 3.000 dracmas + 2 pedras); aba no celular (390×844) e no PC; sem erros.
+- Teste: "v0.79 · Desafios de Hefesto…".
+- Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.

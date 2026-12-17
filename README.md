@@ -8,6 +8,16 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.79 · Desafios de Hefesto
+- **A Forja ganhou a aba Desafios,** com as três fontes de recursos pedidas no documento da Forja:
+  - **Bigorna do Dia (diário):** forje uma peça na bigorna rítmica. Dá dracmas e Pedras de Afiar, com uma pedra a mais se fizer 6 golpes perfeitos.
+  - **Prova do Mestre Ferreiro (chefe, diário, a partir do capítulo 2):** uma bigorna de chefe, em que a zona dourada se move. Dá mais dracmas e mais pedras.
+  - **Encomenda de Hefesto (semanal):** faça 6 operações na forja (fusão, refino ou reforja) e entregue a encomenda.
+- **Nenhuma moeda nova.** A Pedra de Afiar já refina +1 sem gastar dracmas, e os dracmas pagam fusão, refino e reforja.
+- **Derrota não consome nada:** o desafio pode ser tentado de novo no mesmo dia.
+- O resultado volta para a Forja.
+- As recompensas ainda são provisórias e serão calibradas com o ganho real por dia.
+
 ## v0.78 · Criaturas no elemento do domínio
 - **O golpe das criaturas comuns agora carrega o elemento do colosso do seu domínio,** do templo 13 em diante:
   - **Cronos:** as Areias do Tempo roubam energia.
