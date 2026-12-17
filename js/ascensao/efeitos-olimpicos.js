@@ -198,6 +198,7 @@ function a3Mosaico(J,T){
   }
   const map=new T.CanvasTexture(tela);map.encoding=T.sRGBEncoding; map.anisotropy=4;
   const m=new T.MeshBasicMaterial({map,transparent:true,opacity:.56,depthWrite:false});
+  const ambM=typeof a3Ambiente==='function'&&a3Ambiente(J);if(ambM)m.color.set(ambM.sol).lerp(new T.Color(1,1,1),.35);   /* v0.92: mosaico na cor do chefe do bloco */
   for(const s of J.arenas){
     if(s.onda.chefe) continue;
     const piso=new T.Mesh(new T.PlaneGeometry(s.meia*1.9,s.meia*1.9),m);

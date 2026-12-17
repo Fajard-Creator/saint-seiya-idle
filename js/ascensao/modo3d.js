@@ -200,7 +200,9 @@ function a3dMontar(J, imgs){
      ~12 vezes para a placa de vídeo no aquecimento) */
   const marmT = new Map(), marmTex = rep => { const k = rep[0].toFixed(3) + 'x' + rep[1].toFixed(3); let t = marmT.get(k);
     if (!t){ t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); marmT.set(k, t); } return t; };
-  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? marmTex(rep) : null, color:A3_AURORA[J.nivel-1]?0x585067:chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
+  /* v0.92: o piso de cada bloco de 12 templos puxa para a pedra do seu chefe final (o mármore branco era igual em todos) */
+  const ambP = typeof a3Ambiente === 'function' && a3Ambiente(J), corMarm = ambP ? new T.Color(0x887f77).lerp(new T.Color(ambP.pedra), .9).getHex() : null;
+  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? marmTex(rep) : null, color:A3_AURORA[J.nivel-1]?0x585067:corMarm != null ? corMarm : chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* v0.41 (PDF 14/12, item 7: nada de laje flutuando): a base das escadas e das arenas era uma caixa cinza lisa de 3–4 m,
      que de lado parecia uma laje solta no ar. Agora é um embasamento de cantaria com a pedra fotográfica (projeção

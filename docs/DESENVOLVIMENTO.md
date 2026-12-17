@@ -2391,6 +2391,11 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.91.1 · Ajustes do tema dos domínios (17/12)
+- Faíscas do Hecatonquiro maiores (`tam` .115), conferidas nas capturas dos seis domínios (T13, T25, T37, T49, T61, T73).
+- Piso de mármore (`marm`) puxado 90% para `A3_AMBIENTE.pedra`, estandartes tingidos com `pano` e mosaico das arenas com `sol`.
+  - Na captura, o efeito no piso é discreto, porque a luz da arena clareia tudo. Um piso próprio por domínio fica para depois.
+
 ## v0.91 · Aura do elemento nas criaturas (17/12; pedido do proprietário: "criaturas voltadas para o elemento")
 - `dominios-tema.js`: `A3_AURA` (cor, subida, tamanho e raio por domínio) e `a3AuraDominio(J, T)`.
   - Um único `Points` por cena, com 14 partículas por criatura comum viva (8 no celular, 5 no modo leve) e no máximo 28 criaturas.

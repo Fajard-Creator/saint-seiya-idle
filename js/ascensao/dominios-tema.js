@@ -150,7 +150,7 @@ const A3_AURA={
   kraken:{cor:0x14a0e8,sobe:1.1,tam:.1,raio:.55},
   encelado:{cor:0xe8400c,sobe:1.4,tam:.11,raio:.6},
   equidna:{cor:0x4cd014,sobe:.6,tam:.1,raio:.6},
-  hecatonquiro:{cor:0x5a80ff,sobe:2.2,tam:.08,raio:.45}
+  hecatonquiro:{cor:0x4a74ff,sobe:2.2,tam:.115,raio:.45}
 };
 function a3AuraDominio(J,T){
   const tema=J.dominioTema,A=tema&&A3_AURA[tema.id];if(!A)return null;

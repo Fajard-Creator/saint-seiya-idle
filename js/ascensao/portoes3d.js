@@ -209,6 +209,7 @@ function a3dEstandartes(J, T, pontos){
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
   base.dispose();
   const mat = new T.MeshLambertMaterial({map:a3dTexEstandarte(T), side:T.DoubleSide, alphaTest:.5});
+  const ambE = typeof a3Ambiente === 'function' && a3Ambiente(J); if (ambE) mat.color.setRGB(...ambE.pano);   /* v0.92: pano na cor do domínio */
   const U = {uT:{value:0}}; mat.userData.U = U;
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
     sh.vertexShader = 'uniform float uT;\nvarying float vOnda;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
