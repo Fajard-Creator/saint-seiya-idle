@@ -3340,6 +3340,17 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.88 · Capa viva do protagonista: barra pesa 1, gola 0, e abre com a velocidade',async()=>{
+    fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
+    try{
+      await iniciarAscensao3D(1,['protagonista']);const J=A3;cancelAnimationFrame(J.raf);
+      let malha=null;J.h.grp.traverse(o=>{if(!malha&&o.userData&&o.userData.prot)malha=o;});
+      const m=criarArmaduraProt(THREE,malha,{capa:5},'guerreiro','fogo',null,{});const a=m.geometry.attributes.aCapa;ok(a,'sem peso de capa');
+      let mx=0,mn=1;for(let i=0;i<a.count;i++){mx=Math.max(mx,a.getX(i));mn=Math.min(mn,a.getX(i));}eq(mn,0);ok(mx>.95,'barra '+mx);
+      ok(!criarArmaduraProt(THREE,malha,{peitoral:2},'guerreiro','fogo',null,{}).geometry.attributes.aCapa,'peça sem capa com peso');
+      PA_CAPA.v.value=0;const H=J.h;paCapaPasso(J,1/30);H.x+=.2;paCapaPasso(J,1/30);ok(PA_CAPA.v.value>0,'velocidade não subiu');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.87 · Protagonista no estágio Comum veste colete de couro e quíton de linho (não só correias)',async()=>{
     fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
     try{

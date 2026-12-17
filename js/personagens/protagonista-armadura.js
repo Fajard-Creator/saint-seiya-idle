@@ -24,8 +24,8 @@ const PA_FILHO = {raiz:'coluna', coluna:'peito', peito:'pescoco', pescoco:'cabec
   antebracoE:'maoE', antebracoD:'maoD', coxaE:'canelaE', coxaD:'canelaD', canelaE:'peE', canelaD:'peD', ombroE:'bracoE', ombroD:'bracoD'};
 
 function paConstrutor(T){
-  const B = {T, pos:[], cor:[], osso:[], g:{couro:[], metal:[], friso:[], brilho:[]}, c:new T.Color()};
-  B.v = (p, o, cor) => { B.pos.push(p.x, p.y, p.z); B.osso.push(o); B.c.setHex(cor).convertSRGBToLinear(); B.cor.push(B.c.r, B.c.g, B.c.b); return B.pos.length / 3 - 1; };
+  const B = {T, pos:[], cor:[], osso:[], capa:[], pesoCapa:null, g:{couro:[], metal:[], friso:[], brilho:[]}, c:new T.Color()};
+  B.v = (p, o, cor) => { B.pos.push(p.x, p.y, p.z); B.osso.push(o); B.capa.push(B.pesoCapa ? B.pesoCapa(p) : 0); B.c.setHex(cor).convertSRGBToLinear(); B.cor.push(B.c.r, B.c.g, B.c.b); return B.pos.length / 3 - 1; };
   /* liga anéis consecutivos (listas de pontos do mesmo tamanho) em quadriláteros; fecha a volta se 'volta' */
   B.faixa = (aneis, o, cor, tipo, volta) => {
     const ids = aneis.map(a => a.map(p => B.v(p, o, cor))), G = B.g[tipo];
@@ -301,6 +301,8 @@ function paCapa(B, M, e, P){
   const yb0 = [0, M.V('coluna').y - .05, M.V('canelaE').y + .05, M.V('canelaE').y - .05, .32, .26][e], yb = Math.max(.2, yt + (yb0 - yt) * P.C.capa);
   const rows = 10, cols = 17, s0 = M.tronco(M.V('peito').y + .1), ombro = Math.abs(M.V('bracoE').x) + .03;
   const pano = P.E.pano;
+  /* v0.88: peso de pano (0 na gola, 1 na barra) — o shader (paCapaShader) abre a capa ao correr e a faz ondular */
+  B.pesoCapa = p => Math.max(0, Math.min(1, (yt - p.y) / Math.max(.05, yt - yb)));
   const linhas = [];
   for (let j = 0; j < rows; j++){ const f = j / (rows - 1), y = yt + (yb - yt) * f, larg = ombro * (1 + .45 * f * Math.min(1, P.C.capa)), atras = s0.c.z - s0.r2 * (1.12 + .35 * f) - .03 - (P.C.extra === 'aljava' ? .05 : 0);
     const l = [];
@@ -314,6 +316,7 @@ function paCapa(B, M, e, P){
       B.faixa([[fim[i], fim[i + 1]], [m, m.clone()]], op, pano, 'couro', false); } }
   else if (e >= 3) B.faixa([fim, fim.map(p => p.clone().add(new B.T.Vector3(0, .025, .004)))], op, cor.friso, 'friso', false);
   if (e >= 5) B.faixa([fim.map(p => p.clone().add(new B.T.Vector3(0, .03, .006))), fim.map(p => p.clone().add(new B.T.Vector3(0, .045, .008)))], op, 0xffffff, 'brilho', false);
+  B.pesoCapa = null;   /* os broches do ombro (abaixo) ficam rígidos */
   if (e >= 4) [1, -1].forEach(sg => { const c = new B.T.Vector3(sg * ombro * .78, yt - .02, s0.c.z + s0.r2 * .2);
     B.faixa([0, .6, 1].map(r => paAnel(B.T, {c, e1:new B.T.Vector3(1, 0, 0), e2:new B.T.Vector3(0, 1, 0), r1:.04 * r, r2:.04 * r}, 1, 0, PA_V, 12)), op, cor.friso, 'friso', true); });
 }
@@ -437,6 +440,27 @@ function paArma(B, M, cls, e){
   return info;
 }
 /* ---------- montagem: devolve um SkinnedMesh (ou null) preso ao esqueleto do protagonista ---------- */
+/* v0.88 (capricho do protagonista): capa viva. Antes do esqueleto, a barra (aCapa → 1) recua e sobe com a velocidade
+   do herói e ondula devagar parado; a gola (0) não se move, então a capa segue presa aos ombros. Valores de ajuste visual. */
+const PA_CAPA = {t:{value:0}, v:{value:0}};
+function paCapaShader(m){
+  m.customProgramCacheKey = () => 'capa-viva';
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uCapaT = PA_CAPA.t; sh.uniforms.uCapaV = PA_CAPA.v;
+    sh.vertexShader = 'attribute float aCapa;\nuniform float uCapaT;\nuniform float uCapaV;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float pc = aCapa * aCapa;
+      float onda = sin(uCapaT * (1.6 + 2.6 * uCapaV) + transformed.x * 7.0 + aCapa * 3.0);
+      transformed.z -= pc * (0.05 + 0.32 * uCapaV) + pc * onda * (0.018 + 0.03 * uCapaV);
+      transformed.y += pc * 0.14 * uCapaV;`);
+  };
+}
+/* a cada quadro da Ascensão: tempo e velocidade (0–1) do protagonista, suavizada */
+function paCapaPasso(J, dt){
+  const H = J && (J.h && J.h.k === 'protagonista' ? J.h : (J.aliados || []).find(A => A.k === 'protagonista')); if (!H) return;
+  PA_CAPA.t.value += dt;
+  const px = H.capaX ?? H.x, pz = H.capaZ ?? H.z, vel = dt > 0 ? Math.hypot(H.x - px, H.z - pz) / dt : 0; H.capaX = H.x; H.capaZ = H.z;
+  const alvo = Math.min(1, vel / 6); PA_CAPA.v.value += (alvo - PA_CAPA.v.value) * Math.min(1, dt * 4);
+}
 function paMateriais(T){
   const base = {vertexColors:true, side:T.DoubleSide, skinning:true};
   return {couro:new T.MeshStandardMaterial(Object.assign({roughness:.82, metalness:.04}, base)),
@@ -465,11 +489,13 @@ function criarArmaduraProt(T, mesh, vis, cls, el, ap, op){
   for (let i = 0; i < n; i++){ si[i * 4] = B.osso[i]; sw[i * 4] = 1; }
   g.setAttribute('position', new T.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(B.cor, 3));
   g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
+  const temCapa = B.capa.some(x => x > 0); if (temCapa) g.setAttribute('aCapa', new T.Float32BufferAttribute(B.capa, 1));
   const ordem = ['couro', 'metal', 'friso', 'brilho'], idx = []; let ini = 0;
   ordem.forEach((k, m) => { const L = B.g[k]; if (L.length){ g.addGroup(ini, L.length, m); idx.push(...L); ini += L.length; } });
   g.setIndex(idx); g.computeVertexNormals();
   const Mt = paMateriais(T), cEl = new T.Color(el && ELEM[el] ? ELEM[el].c : '#e6b84f').convertSRGBToLinear();
   Mt.brilho.emissive.copy(cEl); Mt.brilho.color.copy(cEl);
+  if (temCapa) ['couro', 'friso', 'brilho'].forEach(k => paCapaShader(Mt[k]));
   const a = new T.SkinnedMesh(g, ordem.map(k => Mt[k])); a.name = 'armadura-protagonista';
   a.bind(mesh.userData.rig.esq, mesh.bindMatrix); a.frustumCulled = false; a.castShadow = true;
   a.userData.arma = arma;

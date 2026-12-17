@@ -2391,6 +2391,18 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.88 · Capa viva do protagonista (17/12; pedido do proprietário)
+- `protagonista-armadura.js`:
+  - o construtor guarda `capa[]` por vértice;
+  - `paCapa` liga `B.pesoCapa` (0 na gola, 1 na barra) e desliga antes dos broches;
+  - a geometria ganha o atributo `aCapa` só quando há capa;
+  - `paCapaShader`: depois de `begin_vertex` e antes do skinning, a barra recua `pc·(0,05 + 0,32·v)` e sobe `pc·0,14·v`, com ondulação senoidal (`pc` = aCapa²). Usa `customProgramCacheKey` `capa-viva`;
+  - `PA_CAPA` guarda `t` e `v` compartilhados;
+  - `paCapaPasso(J, dt)` mede a velocidade do protagonista (líder ou aliado) pela posição: 6 m/s equivale a 1, suavizado em cerca de 0,25 s.
+- `modo3d.js` `a3dPasso` chama `paCapaPasso` a cada quadro, também durante o hit-stop (usa o tempo real).
+- Captura lateral do guerreiro Mítico: parado (v = 0) e correndo no AUTO (v = 0,58), sem erros.
+- Teste: "v0.88 · Capa viva…".
+
 ## v0.87 · Capricho no protagonista: estágio Comum (17/12; pedido do proprietário + Adendo V3.1)
 - Captura do guerreiro em luta (T02): no estágio Comum, o protagonista aparecia só com duas correias (`paPeitoral`, `e === 0`); a capa mítica, de costas, parecia uma tábua lisa.
 - `protagonista-armadura.js`:

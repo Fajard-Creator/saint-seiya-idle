@@ -8,6 +8,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.88 · Capa viva
+- **A capa do protagonista agora se mexe.**
+  - Ao correr, abre para trás e sobe conforme a velocidade.
+  - Parado, cai reta e ondula devagar.
+  - A gola fica presa aos ombros; só a barra se move.
+- Vale para todas as classes e para todos os estágios da armadura que têm capa.
+
+![Capa parada e correndo](docs/imagens/capa-viva-v088.png)
+
 ## v0.87 · Protagonista iniciante vestido de hoplita
 - **O personagem que você cria já começa vestido como um guerreiro grego.** Antes, no primeiro estágio da armadura, ele usava só duas correias sobre o corpo. Agora tem:
   - colete de couro;

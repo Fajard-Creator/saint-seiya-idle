@@ -795,6 +795,7 @@ function a3dPasso(J, real){
   if (J.pausado) return;
   if (J.travessia && typeof a3dTravessiaPasso === 'function') a3dTravessiaPasso(J, real);   /* v0.25: tela de carregamento do chefe */
   let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
+  if (typeof paCapaPasso === 'function') paCapaPasso(J, real);   /* v0.88: capa do protagonista */
   if (J.finalLento > 0){ J.finalLento -= real; dt *= .3; real *= .45; }
   /* J.cine (especial): só o Hades se move; inimigos e roteiro esperam a batida */
   const dtI = J.lento > 0 ? dt * .28 : dt;
