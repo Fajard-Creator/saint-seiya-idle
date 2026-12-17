@@ -1,0 +1,8 @@
+/* v0.86 (PDF V3, W12): revisão tela a tela no celular em pé (393×852).
+   - Mercado: o rótulo "Diamantes" cortava ("DIAMANT…") nas cinco abas; no celular as abas usam caixa normal e
+     espaçamento mais justo, sem baixar a letra do mínimo de 11 px;
+   - História: a etiqueta "Região 2 · liberta" do mapa cortava ("LIBER…"); a região feita diz só "Região liberta" (o
+     numeral romano ao lado já diz qual é). Quebrar em duas linhas deixava a etiqueta sob as estrelas da fase vizinha. */
+@media (max-width:480px){
+  .mk-aba span{font-variant:normal;text-transform:none;letter-spacing:-.03em;font-size:11px}
+}

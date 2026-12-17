@@ -584,7 +584,7 @@ const I18N_EN = {
 "Desafios e atalhos":"Challenges and shortcuts",
 "{n}/30 fases":"{n}/30 stages",
 "Ciclo {n}: inimigos mais fortes":"Cycle {n}: stronger enemies",
-"Região {n}":"Region {n}",
+"Região {n}":"Region {n}","Região liberta":"Region freed",
 " · Chefe da região":" · Region boss",
 "Disponível":"Available",
 "Conquistada":"Conquered",

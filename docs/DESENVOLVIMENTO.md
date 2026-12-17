@@ -2391,6 +2391,21 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.86 · Revisão das telas no celular (17/12; PDF V3, W12)
+- Roteiro de captura a 393×852 (toque): 12 telas, console sem erros, contagem de elementos que passam da borda direita.
+
+  | Tela | Resultado |
+  |---|---|
+  | Início, Personagens, Inventário, Configurações, Correio, Perfil | ok |
+  | Equipe | ok: o que passa da borda é a espada decorativa do fundo |
+  | Forja | ok: fileira de peças com rolagem lateral, de propósito |
+  | Eventos | ok: arte dos cartões passa da borda |
+  | Central | ok. A etiqueta "aberta para teste" vem de `config.js`, que manda desligá-la antes de lançar; fica para o lançamento. |
+  | Mercado | **corrigido:** "Diamantes" cortava nas 5 abas. No celular, caixa normal e espaçamento −0,03em, com letra de 11 px. |
+  | História | **corrigido:** "Região 2 · liberta" cortava. A região feita diz "Região liberta"; tradução "Region freed". Quebrar a linha deixava a etiqueta sob as estrelas da fase vizinha. |
+
+- `css/99y-revisao-telas.css` (novo) e `js/ui/historia.js`.
+
 ## v0.85 · Revisão do Oráculo (17/12; PDF V3, W09 e W12)
 - Capturas a 1280×720 e 393×852, sem erros no console:
   - no PC, o selo verde "Grátis hoje", com posição absoluta, cobria o nome dos banners longos;

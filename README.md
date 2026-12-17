@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.86 · Telas revisadas no celular
+- Revisão tela a tela no celular em pé: Início, Personagens, Equipe, História, Inventário, Mercado, Configurações, Correio, Eventos, Perfil, Central e Forja.
+- **Mercado:** a aba "Diamantes" aparecia cortada ("Diamant…") e agora cabe inteira.
+- **História:** a etiqueta da região libertada aparecia cortada ("Região 2 · Liber…") e agora diz "Região liberta"; o numeral ao lado continua indicando qual região é.
+- Nenhum erro de script em nenhuma das telas.
+
 ## v0.85 · Oráculo revisado
 - **No celular em pé, os botões Invocar e as taxas aparecem sem rolar.** A lista de banners ficou compacta, e o aviso de invocação grátis virou um ponto dourado no canto de cada banner.
 - **O selo "Grátis hoje" não cobre mais o nome dos banners.** Agora é dourado, nas cores do jogo, e fica abaixo do subtítulo.

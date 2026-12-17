@@ -30,7 +30,7 @@ function render_historia(){
   /* v0.23.1: o nome da região fica ao lado do seu chefe (à direita: o caminho chega por baixo e sai pela esquerda),
      com o numeral num medalhão; antes ficava à esquerda e as fases da última fileira o cobriam */
   const regs = cap.reg.map((r, i) => { const pb = pts[i * 10 + 9], est = S.stage >= i * 10 + 10 ? 'feita' : S.stage >= i * 10 ? 'atual' : 'futura';
-    return `<div class="hm-reg ${est}" style="top:${pb.y}%;left:calc(${pb.x}% + 30px)"><i>${['I', 'II', 'III'][i]}</i><span><small>Região ${i + 1}${est === 'feita' ? ' · liberta' : ''}</small><b>${r.n}</b></span></div>`; }).join('');
+    return `<div class="hm-reg ${est}" style="top:${pb.y}%;left:calc(${pb.x}% + 30px)"><i>${['I', 'II', 'III'][i]}</i><span><small>${est === 'feita' ? 'Região liberta' : 'Região ' + (i + 1)}</small><b>${r.n}</b></span></div>`; }).join('');
   const feitoAte = S.stage > 0 ? caminhoMapa(pts.slice(0, Math.min(30, S.stage + 1))) : '';
   /* névoa sobre o que ainda não foi explorado (acima da próxima fase), com a borda esfumada */
   const nevoa = S.stage < 29 ? `<div class="hm-nevoa" style="height:${Math.max(0, pts[next - 1].y - 4).toFixed(1)}%"></div>` : '';

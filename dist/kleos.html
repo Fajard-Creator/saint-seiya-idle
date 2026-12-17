@@ -4316,6 +4316,14 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
   .or-ban .or-free{position:absolute;top:5px;right:5px;width:9px;height:9px;padding:0;margin:0;overflow:hidden;color:transparent;text-indent:20px;white-space:nowrap;border-radius:50%}   /* texto fica (11 px, para leitores de tela), só não aparece */
   .or-ban .or-free.or-breve{width:auto;height:auto;padding:1px 5px;font-size:11px;color:#d8deea;text-indent:0;border-radius:var(--rad-pill)}
 }
+/* v0.86 (PDF V3, W12): revisão tela a tela no celular em pé (393×852).
+   - Mercado: o rótulo "Diamantes" cortava ("DIAMANT…") nas cinco abas; no celular as abas usam caixa normal e
+     espaçamento mais justo, sem baixar a letra do mínimo de 11 px;
+   - História: a etiqueta "Região 2 · liberta" do mapa cortava ("LIBER…"); a região feita diz só "Região liberta" (o
+     numeral romano ao lado já diz qual é). Quebrar em duas linhas deixava a etiqueta sob as estrelas da fase vizinha. */
+@media (max-width:480px){
+  .mk-aba span{font-variant:normal;text-transform:none;letter-spacing:-.03em;font-size:11px}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -7473,7 +7481,7 @@ const I18N_EN = {
 "Desafios e atalhos":"Challenges and shortcuts",
 "{n}/30 fases":"{n}/30 stages",
 "Ciclo {n}: inimigos mais fortes":"Cycle {n}: stronger enemies",
-"Região {n}":"Region {n}",
+"Região {n}":"Region {n}","Região liberta":"Region freed",
 " · Chefe da região":" · Region boss",
 "Disponível":"Available",
 "Conquistada":"Conquered",
@@ -13347,7 +13355,7 @@ function render_historia(){
   /* v0.23.1: o nome da região fica ao lado do seu chefe (à direita: o caminho chega por baixo e sai pela esquerda),
      com o numeral num medalhão; antes ficava à esquerda e as fases da última fileira o cobriam */
   const regs = cap.reg.map((r, i) => { const pb = pts[i * 10 + 9], est = S.stage >= i * 10 + 10 ? 'feita' : S.stage >= i * 10 ? 'atual' : 'futura';
-    return `<div class="hm-reg ${est}" style="top:${pb.y}%;left:calc(${pb.x}% + 30px)"><i>${['I', 'II', 'III'][i]}</i><span><small>Região ${i + 1}${est === 'feita' ? ' · liberta' : ''}</small><b>${r.n}</b></span></div>`; }).join('');
+    return `<div class="hm-reg ${est}" style="top:${pb.y}%;left:calc(${pb.x}% + 30px)"><i>${['I', 'II', 'III'][i]}</i><span><small>${est === 'feita' ? 'Região liberta' : 'Região ' + (i + 1)}</small><b>${r.n}</b></span></div>`; }).join('');
   const feitoAte = S.stage > 0 ? caminhoMapa(pts.slice(0, Math.min(30, S.stage + 1))) : '';
   /* névoa sobre o que ainda não foi explorado (acima da próxima fase), com a borda esfumada */
   const nevoa = S.stage < 29 ? `<div class="hm-nevoa" style="height:${Math.max(0, pts[next - 1].y - 4).toFixed(1)}%"></div>` : '';
@@ -30435,7 +30443,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.85 · Oráculo revisado</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.86 · Telas revisadas</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);
