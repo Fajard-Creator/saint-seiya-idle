@@ -64,6 +64,9 @@ function bannerPendencia(b, t){
   const P = pityCfg(b), pool = poolBanner(b, t);
   if (!pool.length) return 'ainda não há conteúdo neste banner';
   if (!pool.some(id => ordemRar(b, raridadeDe(b, id)) >= ordemRar(b, P.multiplaMinimo))) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} ${RAR[P.multiplaMinimo].n} ou superior para a garantia da múltipla`;
+  /* v0.85 (decisão do proprietário, 17/12): falta a raridade exata da garantia da múltipla → a garantia "Épico+" sempre
+     virava Lendário (Chama Eterna sem Épico de fogo: cada ×10 dava um Hércules). Fecha até existir. */
+  if (!pool.some(id => raridadeDe(b, id) === P.multiplaMinimo)) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} ${RAR[P.multiplaMinimo].n}${b.elemento ? ' de ' + ELEM[b.elemento].n : ''}: sem ele, a garantia da múltipla daria sempre uma raridade acima`;
   if (P.lendario && !pool.some(id => raridadeDe(b, id) === 'lendario')) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} Lendário para a garantia de ${P.lendario} invocações`;
   return null;
 }

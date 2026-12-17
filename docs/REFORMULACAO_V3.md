@@ -45,7 +45,7 @@ As páginas 1–9 prevalecem sobre os anexos. "Work" = rodada do ChatGPT Work (v
 | W06 | 8 | Ascensão 7 arcos × 12 = 84 fases | integrado | Work v0.61 (`dominios.js`) | teste dos 84 percursos | Guardiões posteriores no sistema novo. |
 | W07 | 4 | Hierarquia divina: semideuses Lendários, migração versionada | testado | Work v0.61 (SAVE_VERSION 6) | testes de migração v6 | Aprovação do proprietário. |
 | W08 | 4 | Banner permanente de Hades | testado | Work v0.61 | testes do Oráculo | — |
-| W09 | 4 | Revisão dos banners de deuses (arte, identidade, taxas, garantia) | em execução | Work v0.61; Claude v0.63 (banners novos) | — | Revisar banner a banner. |
+| W09 | 4 | Revisão dos banners de deuses (arte, identidade, taxas, garantia) | em execução | Work v0.61; Claude v0.63 (banners novos); Claude v0.85 (revisão por banner, selo e celular) | capturas `oraculo-celular-v085.png`; tabela em DESENVOLVIMENTO v0.85 | Chama Eterna "em breve" até existir Épico de fogo (decisão de 17/12). Falta o Épico de fogo. |
 | W10 | 4 | Deuses e semideuses de outras mitologias, com arte, ficha, habilidades e banner | feito (1º lote) | Claude v0.63: Odin, Thor, Freyja, Rá, Anúbis, Ísis + 2 banners com cenário | teste v0.63 + capturas | Outras mitologias depois da aprovação destas. |
 | W11 | 4 | Loja de pontos: Mítico à escolha | testado | Work v0.61 (1200 pontos, provisório) | testes da loja | Conferir economia no longo prazo. |
 | W12 | 5 | Revisão de interface ponta a ponta (ícones, moedas, inventário, configurações) | em execução | Claude v0.63: Configurações (2 colunas, deslizantes dourados), baú das missões, coruja do Mercado | capturas PC e celular | Passar tela por tela no PC e no celular. |

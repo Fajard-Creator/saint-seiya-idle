@@ -2391,6 +2391,28 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.85 · Revisão do Oráculo (17/12; PDF V3, W09 e W12)
+- Capturas a 1280×720 e 393×852, sem erros no console:
+  - no PC, o selo verde "Grátis hoje", com posição absoluta, cobria o nome dos banners longos;
+  - no celular, a grade de banners empurrava o Invocar para fora da tela.
+- `css/99x-oraculo.css`:
+  - o selo fica estático e dourado;
+  - no celular em pé, até 600 px, o subtítulo some, o ícone cai para 30 px e o selo vira um ponto de 9 px (o texto continua em 11 px, só transparente, pelo teste de letra mínima);
+  - a grade da v0.15 continua, para nenhum banner ficar escondido.
+- Revisão por banner (taxas efetivas e garantias, `taxasBanner` e `pityCfg`):
+
+  | Banner | Incomum | Raro | Épico | Lendário | Mítico | Observação |
+  |---|---|---|---|---|---|---|
+  | Altar Eterno | 38,4% | 34,3% | 19,2% | 8,1% | 0% | Sem mítico no permanente e sem garantia superior. Ok. |
+  | Marés de Poseidônia | 38% | 34% | 19% | 8% | 1% | Destaque Poseidon, Thalassa e Ianthe; mítico do destaque garantido em 80. Ok. |
+  | Senhor do Submundo | 38% | 34% | 19% | 8% | 1% | Destaque Hades e Phaedra. Ok. |
+  | Chama Eterna | 47,5% | 42,5% | **0%** | 10% | 0% | **Falha.** O catálogo de fogo tem Eudora (Incomum), Kallias (Raro) e Hércules (Lendário). Sem Épico, a garantia "Épico+" da ×10 sempre sai Lendário. |
+  | Arcanos do Oráculo | cartas: Comum 42%, Incomum 30%, Raro 17%, Épico 8%, Lendário 2,7%, Primevo 0,3% | | | | | Ok. |
+
+- Simulação de 50 × ×10 num save descartável: Chama Eterna deu 73 Lendários (todos Hércules); o Altar Eterno deu 43.
+- **Decisão do proprietário (17/12): fechar até ter um Épico de fogo.** `bannerPendencia` agora também exige a raridade exata de `multiplaMinimo` no catálogo. O teste "Correção: banner sem catálogo…" passou a esperar a Chama Eterna "em breve".
+- Testes: os de banner, Oráculo e invocação passam sem mudança.
+
 ## v0.84 · Trilhas dos domínios (17/12; PDF V3, áudio)
 - `tools/gerar-trilhas.ps1`: seis cenas novas (`dom-cronos` … `dom-hecatonquiro`), cada uma com andamento, tom e etiquetas próprios. As etiquetas descrevem só instrumentos e clima, sem nomes de obras ou compositores.
 - Geração: ACE-Step 1.5 no ComfyUI local, 100 s, semente 7, cerca de 20 s por faixa.

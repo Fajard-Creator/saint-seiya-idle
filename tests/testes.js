@@ -437,7 +437,8 @@
   const VENCEU = {win:true, hp:1, deaths:0, conds:[true, true, true], stars:3, actions:10, stats:{dealt:1, taken:0, specials:0}};
   test('Correção: banner sem catálogo para as garantias fica "em breve" e não cobra', () => noDia(1, () => {
     fresh9(); const t0 = S.inv.bilhetePers, p0 = JSON.stringify(S.pity);
-    eq(bannerPendencia(bannerPorId('perm-fogo')), null);
+    ok(/Épico/.test(bannerPendencia(bannerPorId('perm-fogo'))), 'v0.85: Chama Eterna sem Épico de fogo fica em breve');   /* decisão do proprietário */
+    ok(!invocar('perm-fogo', 10).ok);
     const fogo=ECO.banners.permanentes.find(x=>x.id==='perm-fogo');
     const antigo=fogo.elemento;try{fogo.elemento='ausente';
     ok(bannerPendencia(bannerPorId('perm-fogo')));

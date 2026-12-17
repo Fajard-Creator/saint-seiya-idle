@@ -4299,6 +4299,23 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 .fh-meta i{display:block;height:100%;background:linear-gradient(90deg,#b8541c,#ffc46a)}
 .fh-nota{font-size:12px;color:#bfae8e;margin:8px 2px 0}
 @media (max-width:640px){.fh-desafios{grid-template-columns:1fr}}
+/* v0.85 (PDF V3, W09): revisão do Oráculo.
+   - o selo "Grátis hoje" ficava por cima do nome dos banners longos e era verde (fora das cores do jogo): agora é uma
+     pílula dourada abaixo do subtítulo;
+   - no celular em pé a lista ocupava meia tela e empurrava o Invocar para fora da vista: cartões compactos (sem o
+     subtítulo, ícone menor) e o "grátis" vira um ponto dourado no canto (o botão Invocar ×1 já diz "Grátis hoje"). */
+.or-ban .or-free{position:static;display:inline-block;margin-top:4px;background:linear-gradient(180deg,#f0d283,#b8862f);color:#2a1606;
+  box-shadow:0 0 0 1px rgba(255,226,150,.35),0 0 10px -3px #e8b84a;letter-spacing:.02em}
+.or-ban .or-free.or-breve{background:#52423b;color:#d8deea;box-shadow:none}
+@media (max-width:600px) and (orientation:portrait){
+  .or-lista{gap:6px}
+  .or-lista .or-ban{padding:6px 8px;min-height:0}
+  .or-ban .or-bt small{display:none}
+  .or-ban .or-bt b{font-size:13px;line-height:1.15}
+  .or-ban .or-mini{width:30px;height:30px;flex:0 0 30px}
+  .or-ban .or-free{position:absolute;top:5px;right:5px;width:9px;height:9px;padding:0;margin:0;overflow:hidden;color:transparent;text-indent:20px;white-space:nowrap;border-radius:50%}   /* texto fica (11 px, para leitores de tela), só não aparece */
+  .or-ban .or-free.or-breve{width:auto;height:auto;padding:1px 5px;font-size:11px;color:#d8deea;text-indent:0;border-radius:var(--rad-pill)}
+}
 </style>
 <div id="app">
   <!-- ===== CENA DO LOBBY ===== -->
@@ -9124,6 +9141,9 @@ function bannerPendencia(b, t){
   const P = pityCfg(b), pool = poolBanner(b, t);
   if (!pool.length) return 'ainda não há conteúdo neste banner';
   if (!pool.some(id => ordemRar(b, raridadeDe(b, id)) >= ordemRar(b, P.multiplaMinimo))) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} ${RAR[P.multiplaMinimo].n} ou superior para a garantia da múltipla`;
+  /* v0.85 (decisão do proprietário, 17/12): falta a raridade exata da garantia da múltipla → a garantia "Épico+" sempre
+     virava Lendário (Chama Eterna sem Épico de fogo: cada ×10 dava um Hércules). Fecha até existir. */
+  if (!pool.some(id => raridadeDe(b, id) === P.multiplaMinimo)) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} ${RAR[P.multiplaMinimo].n}${b.elemento ? ' de ' + ELEM[b.elemento].n : ''}: sem ele, a garantia da múltipla daria sempre uma raridade acima`;
   if (P.lendario && !pool.some(id => raridadeDe(b, id) === 'lendario')) return `ainda não há ${b.tipo === 'carta' ? 'carta' : 'personagem'} Lendário para a garantia de ${P.lendario} invocações`;
   return null;
 }
@@ -30415,7 +30435,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.84 · Trilha de cada domínio</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.85 · Oráculo revisado</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);
