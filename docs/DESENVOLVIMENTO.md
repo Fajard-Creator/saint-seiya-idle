@@ -2391,6 +2391,18 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.87 · Capricho no protagonista: estágio Comum (17/12; pedido do proprietário + Adendo V3.1)
+- Captura do guerreiro em luta (T02): no estágio Comum, o protagonista aparecia só com duas correias (`paPeitoral`, `e === 0`); a capa mítica, de costas, parecia uma tábua lisa.
+- `protagonista-armadura.js`:
+  - `paTunica(…, quiton)`: o mesmo corte aberto dos lados, que acompanha as coxas, termina a 55% entre o quadril e o joelho, com folga 0,98 e alargamento 0,14;
+  - `paLinho(T, P)`: linho 0xb3a586 com 18% do tecido do elemento;
+  - `paCinto`: o quíton vai em todas as classes que não usam túnica;
+  - abas no Comum: 4, com 0,12 de comprimento;
+  - `paPeitoral`: o Comum deixa de ter só correias e usa o colete inteiro, em couro.
+- Capturas de frente (`frente.ps1`, 900×900): guerreiro nos estágios Comum, Raro e Mítico; arqueiro no Comum. Sem erros.
+- Teste: "v0.87 · Protagonista no estágio Comum…": peitoral com mais de 200 vértices (as correias tinham cerca de 100) e cinto com mais de 200 (cerca de 80 sem o quíton).
+- Revisão das telas no PC (1280×720, as mesmas 12 do celular): nenhum defeito. O Inventário e o Mercado alinham os cartões à esquerda porque há poucos itens.
+
 ## v0.86 · Revisão das telas no celular (17/12; PDF V3, W12)
 - Roteiro de captura a 393×852 (toque): 12 telas, console sem erros, contagem de elementos que passam da borda direita.
 

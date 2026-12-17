@@ -8,6 +8,17 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.87 · Protagonista iniciante vestido de hoplita
+- **O personagem que você cria já começa vestido como um guerreiro grego.** Antes, no primeiro estágio da armadura, ele usava só duas correias sobre o corpo. Agora tem:
+  - colete de couro;
+  - quíton de linho até o meio da coxa, levemente tingido pela cor do elemento;
+  - quatro abas de couro no cinto.
+- Isso vale para guerreiro, tanque, assassino e arqueiro. Mago e curandeiro continuam com a túnica longa.
+- Os estágios seguintes, de Incomum a Mítico, também ganham o quíton por baixo das placas.
+- As telas também foram revisadas no PC, e nenhuma tem defeito.
+
+![Estágios Comum, Raro e Mítico](docs/imagens/protagonista-estagios-v087.png)
+
 ## v0.86 · Telas revisadas no celular
 - Revisão tela a tela no celular em pé: Início, Personagens, Equipe, História, Inventário, Mercado, Configurações, Correio, Eventos, Perfil, Central e Forja.
 - **Mercado:** a aba "Diamantes" aparecia cortada ("Diamant…") e agora cabe inteira.

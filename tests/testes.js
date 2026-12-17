@@ -3340,6 +3340,17 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.87 · Protagonista no estágio Comum veste colete de couro e quíton de linho (não só correias)',async()=>{
+    fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
+    try{
+      await iniciarAscensao3D(1,['protagonista']);const J=A3;cancelAnimationFrame(J.raf);
+      let malha=null;J.h.grp.traverse(o=>{if(!malha&&o.userData&&o.userData.prot)malha=o;});ok(malha,'malha do protagonista');
+      const so=k=>{const v={};v[k]=0;const m=criarArmaduraProt(THREE,malha,v,'guerreiro','fogo',null,{});return m?m.geometry.attributes.position.count:0;};
+      ok(so('peitoral')>200,'peitoral comum ainda são correias: '+so('peitoral'));
+      ok(so('cinto')>200,'cinto comum sem quíton: '+so('cinto'));
+      ok(typeof paLinho==='function');
+    }finally{sairAscensao3D(true);fresh();}
+  });
   test('v0.84 · Trilha de cada domínio: a subida de cada bloco toca a faixa do seu chefe final',async()=>{
     const G=SOM.musica.gravada;
     for(const d of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro']){ok(G.lista.includes('dom-'+d),'sem faixa: '+d);ok(/trilhas\/dom-/.test(G.arquivo('dom-'+d)));}

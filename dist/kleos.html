@@ -21232,23 +21232,28 @@ function paManoplas(B, M, L, e, P){
 }
 /* túnica (mago, curandeiro): quadril no osso da raiz e uma saia aberta dos lados do corpo — a metade esquerda vai com a
    coxa esquerda e a direita com a direita, então ao correr a saia abre em fenda (frente e costas) em vez de atravessar a perna */
-function paTunica(B, M, e, P){
-  const cor = PA_COR[e], o = M.bi('raiz'), y0 = M.V('coluna').y + .02, yq = M.V('coxaE').y, pano = paTecido(P), V = B.T.Vector3;
+function paTunica(B, M, e, P, quiton){
+  const cor = PA_COR[e], o = M.bi('raiz'), y0 = M.V('coluna').y + .02, yq = M.V('coxaE').y, pano = quiton ? paLinho(B.T, P) : paTecido(P), V = B.T.Vector3;
   const anel = (y, folga) => { const s = M.tronco(y); return paAnel(B.T, s, paK(s, folga, .012), 0, PA_V, 22, 2.2); };
   B.faixa([y0, (y0 + yq) / 2, yq].map((y, i) => anel(y, .06 + .05 * i)), o, pano, 'couro', true);
   const coxa = M.seg('coxaE', .15, .08), sq0 = M.tronco(yq), kq = 1.12, joelho = M.V('canelaE').y, pe = M.V('peE').y;
-  const fundo = joelho + .04 + ((joelho + pe) / 2 - joelho - .04) * e / 5;   /* do joelho (comum) ao meio da canela (mítico) */
+  /* do joelho (comum) ao meio da canela (mítico); o quíton (v0.87) acaba no meio da coxa, por baixo das abas */
+  const fundo = quiton ? yq + (joelho - yq) * .55 : joelho + .04 + ((joelho + pe) / 2 - joelho - .04) * e / 5;
   const ya = (y0 + yq) / 2, ys = [0, .25, .5, .75, 1].map(f => ya + (fundo - ya) * f);
   /* largura medida pelas coxas (o tronco sozinho deixaria a saia por dentro das pernas) */
   const sq = Object.assign({}, sq0, {r1:Math.abs(M.V('coxaE').x - sq0.c.x) + coxa.r1 + .02, r2:Math.max(sq0.r2, coxa.r2 * 1.25) + .02});
-  const meia = (a0, a1) => ys.map((y, j) => paAnel(B.T, Object.assign({}, sq, {c:new V(sq.c.x, y, sq.c.z)}), kq * (1 + .3 * j / 4), a0, a1, 12, 2.2));
+  const meia = (a0, a1) => ys.map((y, j) => paAnel(B.T, Object.assign({}, sq, {c:new V(sq.c.x, y, sq.c.z)}), (quiton ? .98 : kq) * (1 + (quiton ? .14 : .3) * j / 4), a0, a1, 12, 2.2));
   [['E', -Math.PI / 2, Math.PI / 2], ['D', Math.PI / 2, Math.PI * 1.5]].forEach(([L, a0, a1]) => { const oc = M.bi('coxa' + L), an = meia(a0, a1);
     B.faixa(an, oc, pano, 'couro', false);
     if (e >= 3){ const u = an[an.length - 1]; B.faixa([u, u.map(p => p.clone().add(new V(0, .025, 0)))], oc, cor.friso, 'friso', false); }
     if (e >= 5){ const u = an[an.length - 2]; B.faixa([u.map(p => p.clone().add(new V(0, -.006, 0))), u.map(p => p.clone().add(new V(0, .01, 0)))], oc, 0xffffff, 'brilho', false); } });
 }
+/* v0.87 (capricho do protagonista): linho do quíton, claro e levemente tingido pelo elemento — antes o estágio Comum
+   das classes de armadura era só correias sobre o corpo (parecia sem roupa ao lado dos heróis) */
+function paLinho(T, P){ const c = new T.Color(0xb3a586), t = new T.Color(paTecido(P)); return c.lerp(t, .18).getHex(); }
 function paCinto(B, M, e, P){
   if (P.C.saia === 'tunica') paTunica(B, M, e, P);
+  else paTunica(B, M, e, P, true);   /* v0.87: quíton de linho por baixo das abas, em todo estágio */
   const cor = PA_COR[e], o = M.bi('raiz'), y0 = M.V('coluna').y + .02, alto = [.035, .045, .05, .06, .075, .075][e], metal = e >= P.C.metal;
   const anel = (y, folga, esp) => { const s = M.tronco(y); return paAnel(B.T, s, paK(s, folga, esp), 0, PA_V, 22, 2.4); };
   const fc = P.C.saia === 'tunica' ? .14 : .05;
@@ -21256,7 +21261,7 @@ function paCinto(B, M, e, P){
   if (e >= 3){ B.faixa([anel(y0 - alto - .006, fc + .03, .016), anel(y0 - alto + .008, fc + .03, .016)], o, cor.friso, 'friso', true);
     B.faixa([anel(y0 - .008, fc + .03, .016), anel(y0 + .006, fc + .03, .016)], o, cor.friso, 'friso', true); }
   /* abas (pteruges): pendem do cinto e abrem para fora; curtas nas classes leves, nenhuma na túnica */
-  const curta = P.C.saia === 'curta', nAbas = P.C.saia === 'tunica' ? 0 : [0, 4, 8, 10, 12, 12][e] - (curta ? 2 : 0), comp = [0, .16, .2, .24, .3, .32][e] * (curta ? .6 : P.C.grosso > 1 ? 1.12 : 1);
+  const curta = P.C.saia === 'curta', nAbas = P.C.saia === 'tunica' ? 0 : [4, 4, 8, 10, 12, 12][e] - (curta ? 2 : 0), comp = [.12, .16, .2, .24, .3, .32][e] * (curta ? .6 : P.C.grosso > 1 ? 1.12 : 1);
   if (nAbas > 0){ const s = M.tronco(y0 - alto), k = paK(s, .07 * P.C.grosso, .014), W = PA_V / nAbas * .42;
     for (let i = 0; i < nAbas; i++){ const a = Math.PI / 2 + PA_V * i / nAbas;
       const topo = paAnel(B.T, s, k, a - W, a + W, 3), out = s.e1.clone().multiplyScalar(Math.cos(a)).addScaledVector(s.e2, Math.sin(a)).normalize();
@@ -21271,9 +21276,7 @@ function paPeitoral(B, M, e, P){
   const metal = e >= P.C.metal;
   const anel = (y, folga, esp, a0 = 0, a1 = PA_V) => { const s = M.tronco(y); return paAnel(B.T, s, paK(s, folga * g, esp * g), a0, a1, 26, metal ? 2.6 : 2.2); };
   const osso = y => y > M.V('peito').y ? op : oc;
-  if (e === 0 && !tunica){   /* correias de couro: faixa no peito e na cintura */
-    const yp = M.V('peito').y + .12; B.faixa([anel(yp - .025, .05, .01), anel(yp + .025, .05, .01)], op, cor.couro, 'couro', true);
-    B.faixa([anel(yb + .02, .05, .01), anel(yb + .07, .05, .01)], oc, cor.couro, 'couro', true); return; }
+  /* v0.87: o estágio Comum também tem colete de couro (antes eram só duas correias) */
   const N = 9, ys = Array.from({length:N}, (_, i) => yb + (yt - yb) * i / (N - 1));
   /* duas metades (coluna embaixo, peito em cima) para dobrar no tronco */
   const meio = Math.floor(N / 2);
@@ -30443,7 +30446,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.86 · Telas revisadas</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.87 · Hoplita iniciante</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);
