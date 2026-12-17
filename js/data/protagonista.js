@@ -28,7 +28,7 @@ const PROT_CFG = {
     {id:'arma', n:'Arma'}, {id:'elmo', n:'Elmo'}, {id:'peitoral', n:'Peitoral'}, {id:'ombreiras', n:'Ombreiras'},
     {id:'manoplas', n:'Manoplas'}, {id:'cinto', n:'Cinto'}, {id:'botas', n:'Botas'}, {id:'capa', n:'Capa'},
   ],
-  /* nome do especial enquanto não houver os definitivos (marcado como provisório na interface) */
+  /* v0.75: nomes de reserva; os nomes de verdade vêm de PROT_TECNICAS (3 graus por classe, no fim do arquivo) */
   especial:{tanque:'Muralha do Escolhido', guerreiro:'Golpe do Escolhido', assassino:'Lâmina do Escolhido',
             arqueiro:'Flecha do Escolhido', mago:'Arcano do Escolhido', curandeiro:'Prece do Escolhido'},
   /* nome da habilidade na Ascensão 3D (o efeito é o do kit da classe); provisório, como o especial */
@@ -149,7 +149,7 @@ function protagonistaC(){
   _protChave = chave;
   return _protC = {id:PROT_ID, n:p.nome || 'Protagonista', cls:p.cls, el:p.el, r:PROT_CFG.raridadeCalculo, prot:true,
     hair:PROT_APARENCIA.cabelos[ap.corCabelo] || PROT_APARENCIA.cabelos[1], skin:PROT_APARENCIA.peles[ap.pele] || PROT_APARENCIA.peles[2],
-    art, skill:PROT_CFG.especial[p.cls], lore:'(Texto provisório) O guerreiro criado por você.'};
+    art, skill:protTecnica('esp', p).n, lore:'(Texto provisório) O guerreiro criado por você.'};
 }
 /* ---------- formação: obrigatório SOMENTE na História ---------- */
 const protagonistaNaEquipe = () => S.team.includes(PROT_ID);
@@ -332,4 +332,65 @@ function aprimorarPeca(id){
   S.gold -= ck.c.gold; for (const m in ck.c.mats) S.inv[m] -= ck.c.mats[m];
   S.protagonista.armadura.pecas[id] = ck.c.n;
   return {ok:true, n:ck.c.n};
+}
+
+/* ---------- v0.75: técnicas próprias de cada classe, em 3 graus (inspiração: progressão por classe dos MMORPGs clássicos) ----------
+   O grau sobe com a maestria da CLASSE atual (1, 8 e 15). Cada grau troca o nome e o golpe que se vê na luta.
+   Recarga e alcance abaixo são de apresentação e ainda provisórios: o balanço definitivo vem depois. */
+const PROT_GRAUS = [1, 8, 15];
+const PROT_TECNICAS = {
+  tanque:{
+    hab:[{n:'Tremor do Escudo', d:'Bate o escudo no chão e atordoa quem está perto.'},
+         {n:'Égide Rochosa', d:'O tremor abre fendas e empurra os inimigos para longe.'},
+         {n:'Muralha de Bronze', d:'Duas ondas de choque; o grupo fica protegido por um instante.'}],
+    esp:[{n:'Investida de Bronze', d:'Avança com o escudo à frente.'},
+         {n:'Falange Inabalável', d:'Escudos de luz cercam o grupo.'},
+         {n:'Égide dos Imortais', d:'Um domo de bronze cobre o campo.'}]},
+  guerreiro:{
+    hab:[{n:'Giro de Bronze', d:'Um giro largo que acerta todos em volta.'},
+         {n:'Redemoinho de Lâminas', d:'O giro dura mais e puxa os inimigos.'},
+         {n:'Ciclone de Ares', d:'Dois giros seguidos com rastro de fogo.'}],
+    esp:[{n:'Corte Partidor', d:'Um golpe vertical que racha o chão.'},
+         {n:'Talho do Leão', d:'Três cortes em leque, o último mais forte.'},
+         {n:'Sentença de Ares', d:'Salta e crava a lâmina; a onda atinge toda a arena.'}]},
+  assassino:{
+    hab:[{n:'Passo Sombrio', d:'Some e reaparece nas costas do alvo.'},
+         {n:'Passo de Hermes', d:'Dois saltos encadeados entre inimigos.'},
+         {n:'Véu da Noite', d:'Três saltos; cada um deixa uma lâmina de sombra.'}],
+    esp:[{n:'Lâmina Oculta', d:'Um golpe preciso pelas costas.'},
+         {n:'Dança das Adagas', d:'Uma sequência rápida em volta do alvo.'},
+         {n:'Corte do Eclipse', d:'A tela escurece e todos os inimigos à vista são cortados.'}]},
+  arqueiro:{
+    hab:[{n:'Chuva de Flechas', d:'Uma saraivada sobre a área marcada.'},
+         {n:'Saraivada de Delos', d:'A chuva cobre uma área maior e fere por mais tempo.'},
+         {n:'Tempestade de Prata', d:'Duas saraivadas seguidas, a segunda maior.'}],
+    esp:[{n:'Flecha Perfurante', d:'Atravessa a fila de inimigos.'},
+         {n:'Flecha do Caçador', d:'Três flechas que perseguem os alvos.'},
+         {n:'Disparo Celeste', d:'Uma flecha de luz que explode no fim do caminho.'}]},
+  mago:{
+    hab:[{n:'Raio Arcano', d:'Um raio que salta entre inimigos próximos.'},
+         {n:'Corrente de Éter', d:'O raio salta mais vezes.'},
+         {n:'Ira do Éter', d:'O raio se divide em dois ramos.'}],
+    esp:[{n:'Orbe de Éter', d:'Uma esfera que explode no alvo.'},
+         {n:'Selo das Encruzilhadas', d:'Um círculo arcano prende e fere os inimigos.'},
+         {n:'Cataclismo Arcano', d:'Uma coluna de luz desce no centro da arena.'}]},
+  curandeiro:{
+    hab:[{n:'Bênção Serena', d:'Cura o grupo aos poucos.'},
+         {n:'Luz do Santuário', d:'A cura é maior e limpa um efeito ruim.'},
+         {n:'Hino da Aurora', d:'Cura o grupo e protege quem está mais ferido.'}],
+    esp:[{n:'Prece Curativa', d:'Uma onda de cura em volta.'},
+         {n:'Coro de Delfos', d:'Cura e levanta um aliado caído.'},
+         {n:'Milagre do Olimpo', d:'Cura todos e levanta quem caiu.'}]}
+};
+/* recarga da habilidade em cada grau (fração da base) — provisório */
+const PROT_GRAU_CD = [1, .9, .8];
+function protGrau(p){
+  p = p || (typeof S === 'object' && S && S.protagonista);
+  if (!p || !p.maestrias || !p.maestrias.cls || !p.maestrias.cls[p.cls]) return 0;
+  const n = p.maestrias.cls[p.cls].n; return n >= PROT_GRAUS[2] ? 2 : n >= PROT_GRAUS[1] ? 1 : 0;
+}
+function protTecnica(tipo, p){
+  p = p || (typeof S === 'object' && S && S.protagonista);
+  const cls = p && p.cls || 'guerreiro', T = PROT_TECNICAS[cls] || PROT_TECNICAS.guerreiro;
+  return T[tipo][protGrau(p)];
 }

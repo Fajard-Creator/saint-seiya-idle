@@ -2327,3 +2327,18 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Mecânicas dos finais de domínio do Work agora vivem nos colossos (`a3MecanicaColosso` e `a3ColossoMecanico`, em colossos.js). O teste "Domínios · seis finais…" foi adaptado.
 - Teste: "v0.74 · Cenário por domínio…".
 - Capturas: `docs/imagens/cenario-dominio-v074.jpg` (templos 40, 50 e 64).
+
+## v0.75 · Técnicas do protagonista (17/12)
+- `PROT_TECNICAS` (protagonista.js) guarda, para as 6 classes, `hab` e `esp` com 3 graus cada: nome e descrição.
+- `PROT_GRAUS`: [1, 8, 15], níveis da maestria da classe atual.
+- `protGrau(p)` diz o grau atual; `protTecnica(tipo, p)` devolve a técnica desse grau.
+- `PROT_GRAU_CD` vale [1, .9, .8] (recarga da habilidade; provisório).
+- Ascensão (grupo3d.js):
+  - `a3dGHab` aplica a recarga do grau;
+  - nos graus 2 e 3 a técnica abre com uma onda (`a3dOnda`);
+  - o nome anunciado e o rótulo do botão vêm da técnica.
+  - O especial do roster (`skill`) é a técnica `esp` do grau.
+- `PROT_CFG.especial` e `PROT_CFG.habilidade` ficam só como reserva: o teste antigo da etapa G ainda confere que existem.
+- UI: `painelTecnicas(p)` na aba Progresso. Em telas estreitas usa duas colunas, e o rótulo do grau ocupa a linha inteira.
+- Teste: "v0.75 · Técnicas do protagonista…".
+- Próximo passo: golpes próprios por classe e grau (o que as descrições prometem).

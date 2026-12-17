@@ -163,10 +163,21 @@ function painelProgresso(){
     <details class="pc-info"><summary>Todas as maestrias</summary><div class="pm-todas">
       ${Object.keys(CLASSES).map(k => `<span>${CLASSES[k]} <b>${M.cls[k].n}</b></span>`).join('')}${Object.keys(ELEM).map(k => `<span>${ELEM[k].n} <b>${M.el[k].n}</b></span>`).join('')}</div>
       <p class="pc-prov">Provisório: cada luta com o protagonista dá XP à classe e ao elemento que ele usa; cada nível dá um pequeno bônus. Trocar de classe ou elemento não apaga nada.</p></details>
+    ${painelTecnicas(p)}
     <div class="pm-pts"><span>Habilidades · <b>${pt.livres}</b> ponto${pt.livres === 1 ? '' : 's'} livre${pt.livres === 1 ? '' : 's'}</span>
       <button class="pc-rest" onclick="protRedistribuir()" ${ab.length ? '' : 'disabled'}>↺ Redistribuir (grátis)</button></div>
     <div class="pm-arv">${ramos.map(r => `<div class="pm-ramo"><small>${r}</small>${PROT_ARVORE.filter(n => n.ramo === r).map(no).join('')}</div>`).join('')}</div>
     <small class="pc-dica">Pontos: 1 a cada 2 níveis do protagonista (provisório). Valem na hora, fora de luta.</small>`;
+}
+/* v0.75: técnicas da classe em 3 graus, abertas pela maestria da classe */
+function painelTecnicas(p){
+  const T = PROT_TECNICAS[p.cls], g = protGrau(p);
+  if (!T) return '';
+  return `<div class="pm-tec"><small>Técnicas · ${CLASSES[p.cls]}</small>${PROT_GRAUS.map((nv, i) => `<div class="pm-grau ${i <= g ? 'on' : ''}">
+    <em>${i <= g ? 'Grau ' + (i + 1) : 'Maestria ' + nv}</em>
+    <span title="${T.hab[i].d}"><b>${T.hab[i].n}</b><small>${T.hab[i].d}</small></span>
+    <span title="${T.esp[i].d}"><b>${T.esp[i].n}</b><small>${T.esp[i].d}</small></span></div>`).join('')}
+    <p class="pc-prov">Provisório: na luta, por enquanto, cada grau só reduz a recarga da habilidade e abre a técnica com uma onda de luz. Os efeitos descritos entram com os golpes próprios de cada classe.</p></div>`;
 }
 function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }

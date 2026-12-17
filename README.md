@@ -8,6 +8,18 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.75 · Técnicas do protagonista
+- **Os nomes provisórios "…do Escolhido" saíram.** Cada classe agora tem técnicas próprias, uma de habilidade e uma de especial, em 3 graus. Exemplos:
+  - Mago: Raio Arcano → Corrente de Éter → Ira do Éter;
+  - Guerreiro: Corte Partidor → Talho do Leão → Sentença de Ares.
+- **O grau sobe com a maestria da classe atual,** nos níveis 1, 8 e 15. A inspiração é a progressão por classe dos MMORPGs clássicos; nenhum nome ou golpe foi copiado.
+- Na Ascensão 3D, o nome da habilidade, o rótulo do botão e o anúncio do especial seguem o grau.
+- **Efeito na luta, por enquanto:**
+  - recarga da habilidade 10% menor no grau 2 e 20% menor no grau 3 (números provisórios);
+  - nos graus 2 e 3, a técnica abre com uma onda de luz.
+  - Os efeitos descritos em cada técnica entram com os golpes próprios de cada classe; o painel avisa isso.
+- A aba Progresso ganhou o quadro "Técnicas", que mostra os graus abertos e a maestria que falta para os outros.
+
 ## v0.74 · Cenário de cada domínio
 - **Cada bloco de 12 templos tem o seu próprio cenário, no elemento do colosso final:** céu, horizonte pintado, névoa, luz, chão e copas das árvores.
   - Cronos: ocre e dourado. Tifão: céu de brasa. Kraken: verde-mar profundo. Encélado: basalto e árvores carbonizadas. Équidna: violeta. Hecatonquiro: aço frio.

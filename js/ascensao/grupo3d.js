@@ -56,9 +56,11 @@ const A3D_KITS = {
 /* ---------- início genérico da habilidade e do especial ---------- */
 function a3dGHab(J, H, antes){
   const A = H.kit.hab, lider = H === J.h;
-  H.cdHab = H.cdHabMax = A.cd || 7; H.estado = 'hab'; H.t = 0; H.habFeito = false;
+  const prot = H.k === 'protagonista' && typeof protGrau === 'function', grau = prot ? protGrau() : 0;
+  H.cdHab = H.cdHabMax = (A.cd || 7) * (prot ? PROT_GRAU_CD[grau] : 1); H.estado = 'hab'; H.t = 0; H.habFeito = false;
   if (antes) antes(J, H);
-  const nomeH = H.k === 'protagonista' && typeof PROT_CFG === 'object' && PROT_CFG.habilidade[H.cls] || A.nome;   /* o protagonista tem nome próprio */
+  const nomeH = prot ? protTecnica('hab').n : A.nome;   /* v0.75: o protagonista usa a técnica do grau atual */
+  if (prot && grau) a3dOnda(J, H.x, H.z, grau === 2 ? 0xffd27a : 0xd8b07a, 2.4 + grau * .8, .45);   /* graus 2 e 3: a técnica abre com uma onda */
   if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${nomeH}`, 900, 'hab');
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, 'ativa', {vol:lider ? 1 : .6});
 }
@@ -414,10 +416,10 @@ function a3dHudLider(J){
   const arte = $('a3LiderArte');
   if (arte && typeof heroSVG === 'function' && C(H.k)) arte.innerHTML = heroSVG(C(H.k),{head:true});
   const n = $('a3Nome'); if (n) n.textContent = a3dNome(H);
-  const hb = $('a3HabN'); if (hb) hb.textContent = K.hab.curto || 'Correntes';
+  const hb = $('a3HabN'); if (hb) hb.textContent = H.k === 'protagonista' && typeof protTecnica === 'function' ? protTecnica('hab').n.split(' ')[0] : K.hab.curto || 'Correntes';
   /* rótulo curto do especial: o do kit; sem ele, a última palavra do especial do herói (Espelho da Górgona → Gorgon) */
   const sk = (typeof C === 'function' && C(H.k) || {}).skill || '';
-  /* o protagonista usa o kit da classe, mas o nome é o especial dele (Golpe, Muralha, Flecha… do Escolhido) */
+  /* o protagonista usa o kit da classe, mas o nome é o da técnica do grau atual (v0.75) */
   const eb = $('a3EspN'); if (eb) eb.textContent = H.k === 'protagonista' && sk ? sk.split(' ')[0] : K.esp.curto || (H.k === 'hades' || !sk ? 'Julgamento' : sk.split(' ').pop());
   const el = $('a3Grupo'); if (!el) return;
   J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */

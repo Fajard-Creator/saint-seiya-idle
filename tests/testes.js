@@ -3339,6 +3339,17 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.75 · Técnicas do protagonista: 3 graus por classe, abertas pela maestria',()=>{
+    const todas=[];
+    for(const c of Object.keys(CLASSES)){const T=PROT_TECNICAS[c];ok(T,'sem técnicas: '+c);
+      for(const k of ['hab','esp']){eq(T[k].length,3);T[k].forEach(t=>{ok(t.n&&t.d,'técnica incompleta: '+c);ok(!/Escolhido/.test(t.n));todas.push(t.n);});}}
+    eq(new Set(todas).size,todas.length);
+    const p={cls:'mago',maestrias:{cls:{mago:{n:1}}}};
+    eq(protGrau(p),0);eq(protTecnica('hab',p).n,'Raio Arcano');
+    p.maestrias.cls.mago.n=8;eq(protGrau(p),1);eq(protTecnica('esp',p).n,'Selo das Encruzilhadas');
+    p.maestrias.cls.mago.n=20;eq(protGrau(p),2);ok(PROT_GRAU_CD[2]<PROT_GRAU_CD[0]);
+    ok(/Grau 3/.test(painelTecnicas(p))&&/Cataclismo Arcano/.test(painelTecnicas(p)));
+  });
   test('v0.74 · Cenário por domínio: céu, névoa, terra, folhas e arena no tema do colosso',async()=>{
     const ids=['cronos','tifao','kraken','encelado','equidna','hecatonquiro'];
     for(const id of ids){const A=A3_AMBIENTE[id];ok(A,'sem ambiente: '+id);

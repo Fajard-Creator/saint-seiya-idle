@@ -169,3 +169,14 @@
 /* v0.62: arte pintada do protagonista na prévia (Identidade/Armadura/Progresso) */
 .pc-prev.pint{align-items:flex-end}
 .pc-prev.pint .pc-pint{height:96%;max-width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+
+/* v0.75: técnicas por grau */
+.pm-tec{display:grid;gap:5px;margin:8px 0}
+.pm-tec>small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c69b67}
+.pm-grau{display:grid;grid-template-columns:78px 1fr 1fr;gap:6px;align-items:start;padding:6px;border-radius:9px;border:1px solid rgba(198,155,103,.22);background:rgba(20,14,10,.45);opacity:.55}
+.pm-grau.on{opacity:1;border-color:rgba(230,190,120,.55)}
+.pm-grau em{font-style:normal;font-size:11px;color:#e6c486}
+.pm-grau span{display:grid;gap:2px}
+.pm-grau b{font-size:12px;color:#e9dcc0}
+.pm-grau span small{font-size:11px;color:var(--txt-dim);line-height:1.25}
+@media (max-width:640px){.pm-grau{grid-template-columns:1fr 1fr}.pm-grau em{grid-column:1/-1}}
