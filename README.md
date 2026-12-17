@@ -8,6 +8,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.80 · Escadaria com painel de PC
+- **No PC, a Escadaria 2D ganhou o mesmo tipo de painel da Ascensão 3D:**
+  - os botões ficam numa barra, com a tecla de cada um (Espaço, K, U, J);
+  - o joystick some, e o lembrete do WASD (com "1–3 troca · T auto") aparece no canto;
+  - o clique esquerdo ataca e o direito esquiva.
+- Apertar uma tecla de jogo liga o painel do PC; tocar a tela volta aos controles do celular.
+- **A ficha de golpes ganhou a parte das criaturas** (`docs/FICHAS-GOLPES.md`): o golpe de cada espécie, como evitar e o efeito em cada domínio.
+
 ## v0.79 · Desafios de Hefesto
 - **A Forja ganhou a aba Desafios,** com as três fontes de recursos pedidas no documento da Forja:
   - **Bigorna do Dia (diário):** forje uma peça na bigorna rítmica. Dá dracmas e Pedras de Afiar, com uma pedra a mais se fizer 6 golpes perfeitos.

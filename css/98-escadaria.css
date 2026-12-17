@@ -303,3 +303,19 @@ img.esc-bi:not([src]){display:none}
 .esc-b.ic.hab span{font-size:10px}
 .esc-b.ic.hab span.longo{font-size:8.8px}
 .esc-b.ic.esp.cheio{border-color:#ffd84a}
+
+/* v0.80 (PDF V3, req. 14): HUD próprio do PC na Escadaria, como na Ascensão */
+.esc-b kbd,.esc-teclas{display:none}
+.screen.esc.pc .esc-joy{display:none}
+.screen.esc.pc .esc-bts{display:flex;align-items:flex-end;gap:12px;width:auto;height:auto;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom))}
+.screen.esc.pc .esc-b{position:relative;inset:auto;right:auto;bottom:auto;width:66px;height:66px;border-radius:16px;overflow:visible}
+.screen.esc.pc .esc-b.atk{width:84px;height:84px;border-radius:20px}
+.screen.esc.pc .esc-b.esp{width:72px;height:72px}
+.screen.esc.pc .esc-b .cd,.screen.esc.pc .esc-b .en{border-radius:inherit}
+.screen.esc.pc .esc-b kbd{display:block;position:absolute;z-index:2;top:-9px;left:50%;transform:translateX(-50%);min-width:20px;padding:1px 6px;border-radius:5px;
+  background:#140d18;border:1px solid #c9a25c;color:#ffe8b9;font:600 11px/1.4 var(--sans,inherit);text-shadow:none;white-space:nowrap}
+.screen.esc.pc .esc-teclas{display:grid;justify-items:center;gap:3px;position:absolute;z-index:20;left:max(26px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));opacity:.6;pointer-events:none}
+.screen.esc.pc .esc-teclas span{display:flex;gap:3px}
+.screen.esc.pc .esc-teclas kbd{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;background:#140d18cc;border:1px solid #c9a25c99;color:#ffe8b9;font:600 11px/1 inherit}
+.screen.esc.pc .esc-teclas small{font-size:11px;color:#ffe8b9;letter-spacing:.04em}
+@media(max-width:640px){.screen.esc.pc .esc-teclas{display:none}}

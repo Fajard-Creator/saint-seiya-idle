@@ -3339,6 +3339,18 @@
       await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
+  test('v0.80 · Escadaria 2D com HUD próprio do PC (teclas na barra, clique ataca)',async()=>{
+    const css=[...document.styleSheets].flatMap(sh=>{try{return [...sh.cssRules].map(r=>r.cssText)}catch(e){return []}}).join('\n');
+    ok(/\.esc\.pc \.esc-joy/.test(css)&&/\.esc\.pc \.esc-b kbd/.test(css),'CSS do PC da Escadaria');
+    fresh();prepararEscadaria(S);S.escadaria.equipe=['hades','zeus'];escIniciar(1);
+    try{
+      const scr=$('s-escadaria');ok(ESCJ&&scr.classList.contains('on'),'cena não abriu');
+      eq(scr.querySelectorAll('.esc-b kbd').length,4);ok(scr.querySelector('.esc-teclas'));
+      scr.classList.remove('pc');dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      ok(scr.classList.contains('pc'),'tecla não ligou o HUD do PC');
+      eq(getComputedStyle($('escJoy')).display,'none');
+    }finally{escFechar(true);fresh();}
+  });
   test('v0.79 · Desafios de Hefesto: diário, chefe e semanal na Forja',()=>{
     fresh();S.chapter=3;S.inv.afiar=0;const g0=S.gold;
     const e=hfDesafiosEstado();eq(e.diario,false);eq(e.semanal,false);

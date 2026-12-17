@@ -58,3 +58,37 @@ Por isso, dois heróis da mesma classe e de elementos diferentes não lutam igua
 | Sombra | fere e devolve vida ao herói | idem, mais forte |
 | Natureza | cura 3% o grupo perto | 4,8% |
 | Luz | escudo de 1,2 s no grupo perto | 1,9 s |
+
+## Criaturas (Ascensão 3D): golpe por espécie e efeito por domínio
+
+**Cada espécie tem um golpe próprio,** com aviso no chão antes do golpe:
+
+| Espécie | Papel | Golpe | Como evitar |
+|---|---|---|---|
+| Lobo | rápido | bote em linha reta, rápido | sair da faixa |
+| Sátiro | rápido | salta e cai sobre o herói (círculo) | sair do círculo antes da queda |
+| Esqueleto | rápido | corte em leque à frente | sair pelo lado ou por trás |
+| Harpia | voadora | sobe e mergulha em linha; de perto, garra em leque | sair da linha do mergulho |
+| Autômato | pesado | pisão em círculo à volta (forte) | sair do raio; atacar depois |
+| Hoplita | pesado | estocada curta com lança; o escudo frontal reduz o dano | atacar pelo lado |
+| Ciclope | pesado | de perto, pancada em volta; de longe, arremessa pedra | ver a pedra subir e sair da marca |
+| Górgona | à distância | olhar em cone longo que petrifica; de perto, cauda | flanquear o olhar |
+| Sacerdote | à distância | orbe que persegue | correr e quebrar a linha |
+
+**O papel decide a troca em cada domínio** (v0.73): cada espécie genérica vira uma do bestiário do domínio, no mesmo papel. A criatura ganha a cor e o brilho do elemento.
+
+**Efeito no golpe das criaturas por domínio** (v0.78). O efeito sai em parte dos golpes; chance e valores são provisórios.
+
+| Domínio (templos) | Efeito | O que faz |
+|---|---|---|
+| Hipérion (1–12) | — | sem efeito extra |
+| Cronos (13–24) | Areias do Tempo | tira 10 de energia |
+| Tifão (25–36) | Queimadura | 3 toques de dano contínuo |
+| Kraken (37–48) | Maré | empurra o herói |
+| Encélado (49–60) | Brasa de Magma | 2 toques fortes |
+| Équidna (61–72) | Veneno | 5 toques fracos |
+| Hecatonquiro (73–84) | Choque | trava o herói por 0,35 s |
+
+O dano contínuo nunca derruba: deixa no mínimo 1 de vida.
+
+**Pendente:** esqueleto próprio para ciclope, górgona, hoplita, sátiro, sacerdote e esqueleto. Hoje têm rig próprio o lobo (v0.46), o autômato (v0.47) e a harpia (v0.48).

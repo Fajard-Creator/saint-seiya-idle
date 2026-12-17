@@ -2390,3 +2390,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Verificado: partida real da bigorna (vitória → 3.000 dracmas + 2 pedras); aba no celular (390×844) e no PC; sem erros.
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
+
+## v0.80 · Escadaria com painel de PC (17/12; PDF V3, requisito 14)
+- escadaria.js:
+  - classe `pc` na tela quando o ponteiro é fino e a tela não é de toque;
+  - qualquer tecla de jogo liga o `pc`; um toque volta para `toque`;
+  - no palco, botão 0 = ataque e botão 2 = esquiva; o menu de contexto fica bloqueado.
+- Botões com `<kbd>` e bloco `.esc-teclas`, visíveis só no modo PC (98-escadaria.css), no mesmo desenho da Ascensão (99r-olimpo.css).
+- Captura: Templo de Héstia, 1280×720, barra com as quatro teclas e lembrete do WASD.
+- FICHAS-GOLPES.md: parte das criaturas, com 9 espécies, papel, golpe, como evitar e efeito por domínio.
+- Teste: "v0.80 · Escadaria 2D com HUD próprio do PC…".

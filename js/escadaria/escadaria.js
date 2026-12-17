@@ -188,6 +188,8 @@ function escAbrirCena(t, eq, modo){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   const scr = $('s-escadaria'); scr.classList.add('on');
   scr.classList.toggle('toque', matchMedia('(pointer: coarse)').matches);
+  /* v0.80 (PDF V3, req. 14): HUD próprio do PC, como na Ascensão — barra com as teclas; o toque volta ao celular */
+  scr.classList.toggle('pc', !!(matchMedia('(hover: hover) and (pointer: fine)').matches && !(navigator.maxTouchPoints > 0)));
   ESCJ = escCriar(t, eq, modo);
 }
 function escIniciar(t){
@@ -229,12 +231,12 @@ function escCriar(templo, equipe, modo){
       <div class="esc-ctl"><button id="escAuto" onclick="ESCJ&&ESCJ.alternarAuto()">AUTO</button>${botaoOpcoesLuta()}<button onclick="escSair()">✕</button></div>
     </div>
     <div class="esc-chefe" id="escChefe" hidden><b id="escChefeN"></b><div class="esc-chefe-bar"><i id="escChefeHp"></i><s id="escChefeAtr"></s></div><div class="esc-post" id="escPost"><i id="escPostI"></i></div></div>
-    <div class="esc-joy" id="escJoy"><i></i></div>
+    <div class="esc-joy" id="escJoy"><i></i></div><div class="esc-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover · 1–3 troca · T auto</small></div>
     <div class="esc-bts">
-      <button class="esc-b esq" data-b="esq" title="Esquiva (Espaço)"><img class="esc-bi" id="escIcEsq" alt=""><span>Esquiva</span></button>
-      <button class="esc-b hab" data-b="hab" title="Habilidade (K)"><img class="esc-bi" id="escIcHab" alt=""><i class="cd" id="escHabCd"></i><span id="escHabN"></span></button>
-      <button class="esc-b esp" data-b="esp" title="Especial (U)"><div class="esc-bi" id="escIcEsp"></div><i class="en" id="escEspEn"></i><span>Especial</span></button>
-      <button class="esc-b atk" data-b="atk" title="Atacar (J)"><img class="esc-bi" id="escIcAtk" alt=""><span>Atacar</span></button>
+      <button class="esc-b esq" data-b="esq" title="Esquiva (Espaço)"><img class="esc-bi" id="escIcEsq" alt=""><span>Esquiva</span><kbd>Espaço</kbd></button>
+      <button class="esc-b hab" data-b="hab" title="Habilidade (K)"><img class="esc-bi" id="escIcHab" alt=""><i class="cd" id="escHabCd"></i><span id="escHabN"></span><kbd>K</kbd></button>
+      <button class="esc-b esp" data-b="esp" title="Especial (U)"><div class="esc-bi" id="escIcEsp"></div><i class="en" id="escEspEn"></i><span>Especial</span><kbd>U</kbd></button>
+      <button class="esc-b atk" data-b="atk" title="Atacar (J)"><img class="esc-bi" id="escIcAtk" alt=""><span>Atacar</span><kbd>J</kbd></button>
     </div>
     <div class="esc-aviso" id="escAviso"></div>
     <div class="esc-siga" id="escSiga">SIGA ›</div>
@@ -831,6 +833,22 @@ function escCriar(templo, equipe, modo){
     if (/^Digit[1-3]$/.test(c)) trocar(+c.slice(5) - 1);
   };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
+  /* v0.80: PC — tecla liga a barra do PC; toque volta ao celular; clique esquerdo ataca e o direito esquiva */
+  const ESC_TECLAS_PC = ['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyU','Space','ShiftLeft','KeyT'];
+  const modoPC = pc => { scr.classList.toggle('pc', pc); if (pc) scr.classList.remove('toque'); };
+  const onTeclaPC = e => { if (!scr.classList.contains('pc') && ESC_TECLAS_PC.includes(e.code)) modoPC(true); };
+  addEventListener('keydown', onTeclaPC, true);
+  const palcoPC = $('escPalco');
+  if (palcoPC){
+    palcoPC.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen'){ if (scr.classList.contains('pc')){ scr.classList.remove('pc'); scr.classList.add('toque'); } return; }
+      if (e.pointerType !== 'mouse') return;
+      if (!scr.classList.contains('pc')) modoPC(true);
+      const m = {0:'atk', 2:'esq'}[e.button]; if (!m || J.pausado || J.acabou) return;
+      e.preventDefault(); apertos[m] = true;
+    });
+    palcoPC.addEventListener('contextmenu', e => e.preventDefault());
+  }
   scr.querySelectorAll('.esc-b').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();if(J.pausado||J.acabou)return;
@@ -1320,7 +1338,7 @@ function escCriar(templo, equipe, modo){
     _esquivar:dir => esquivar(heroi(), dir),
     _causar:(e, m, o) => causar(e, m, o),   /* testes: lógica sem esperar o quadro */
     _criar:(tipo, x, z, chefe, elite) => { const e = criarInimigo(tipo, x, z, chefe, elite); if (chefe) J.chefe = e; e.entrando = 0; e.alpha = 1; return e; }, _fim:fimDeJogo, _fx:{aguaCorte, aguaImpacto, redemoinho, explosao, escudoFx, curaFx, gotas, corte, faisca, impactoEl},
-    destruir(){ cancelAnimationFrame(J.raf); removeEventListener('blur', soltarControles); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', onResize); }
+    destruir(){ cancelAnimationFrame(J.raf); removeEventListener('blur', soltarControles); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('keydown', onTeclaPC, true); removeEventListener('resize', onResize); }
   };
   return J.api;
 }
