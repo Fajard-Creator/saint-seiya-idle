@@ -8,6 +8,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v1.02 · Monstros com ritmo e textos de combate legíveis
+- **Cada monstro com seu tempo.** Brutos (autômato, ciclope) ficam mais tempo parados depois do golpe: é a hora de punir. Ágeis (lobo, sátiro, harpia) se recuperam rápido.
+- **Combos:** o esqueleto emenda um 2º corte, o lobo uma 2ª mordida e o hoplita um 2º golpe de lança, mais rápidos que o primeiro.
+- **Investida errada deixa tonto:** hoplita e lobo que erram a investida ficam atordoados por um instante.
+- **Textos de combate não se empilham mais:** números e avisos que nascem juntos sobem um degrau e saem para o lado.
+- Botões e avisos da Ascensão trocaram o verde-azulado por bronze e ouro. O aviso do Hades ganhou um X para fechar.
+- Valores PROVISÓRIOS (inspiração de gênero em Priston Tale e Titan Quest, sem copiar nada).
+
 ## v1.01 · Cronos com corpo e golpes próprios
 - **Não é mais um Hipérion recolorido.** Capuz e manto escuros, uma foice gigante (harpe) na mão direita, ampulheta no peito e, atrás dele, o Relógio das Eras com ponteiros que giram (mais rápido na fúria) no lugar do sol.
 - **Golpes próprios:** Ceifa (a foice varre a plataforma), Cravar a foice (a lâmina prende e abre a janela do ponto fraco), Areia do tempo (zonas no chão que deixam os heróis a 60% da velocidade por 5 s) e Punho das Eras (soco da mão esquerda).

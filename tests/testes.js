@@ -3384,6 +3384,12 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.02 · Monstros com ritmo: recuperação por tipo, combo de 2 golpes e investida errada deixa tonto', () => {
+    ok(A3D_RITMO.automato.rec > A3D_RITMO.lobo.rec * 2, 'bruto e ágil com a mesma janela');
+    ok(A3D_RITMO.esqueleto.combo > 0 && A3D_RITMO.hoplita.tonto > 0, 'sem combo ou sem tonto');
+    for (const k of Object.keys(A3D_RITMO)) ok(A3D.mobs[k], 'tipo inexistente: ' + k);
+    ok(A3D_NUM_PILHA.degrau > 0 && A3D_NUM_PILHA.lado > 0, 'textos de combate sem afastamento');
+  });
   test('v1.01 · Cronos próprio: foice, ampulheta, Relógio das Eras e golpes que não são os do Hipérion', () => {
     const H = {x:2, z:0}, e = {tipo:'cronos', b:{tita:true, prep:1.4, cor:0xe2ad60}, x:0, z:2.2, fase:1, sequencia:0, hp:100, max:100};
     const J = {tempo:0, solar:{janela:null, centro:0, z:2.2}, colosso:{id:'cronos'}};

@@ -10,3 +10,7 @@
 .hd-intro h3{font-size:30px;margin:2px 0 4px;background:linear-gradient(#f1e6ff,#9a5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hd-intro p{font-size:13px;color:var(--txt-dim);line-height:1.45}
 @media (prefers-reduced-motion:reduce){ .wisp{animation:none} }
+/* v1.02: o aviso do Hades ganha um X visível (antes só fechava escolhendo uma das ações) */
+.hd-fechar{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid #b08a3e88;background:#140f0bcc;color:#e8d6b0;font-size:16px;line-height:1;cursor:pointer}
+.hd-fechar:hover{background:#2a1d12}
+.mbox:has(.hd-fechar){position:relative}

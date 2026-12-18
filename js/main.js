@@ -8,7 +8,7 @@ definirAlvoFps(); vigiarTaxaTela(); if (S.settings.mostrarFps) alternarMedidorFp
 { const dataIssues = validateData(); if (dataIssues.length) console.warn('Dados inconsistentes:', dataIssues); }
 function showHadesIntro(){
   const c = C('hades');
-  modal(`<div class="hd-intro"><div class="hd-art">${heroSVG(c)}</div>
+  modal(`<button class="hd-fechar" onclick="closeModal()" aria-label="Fechar">✕</button><div class="hd-intro"><div class="hd-art">${heroSVG(c)}</div>
     <small class="kicker">Novo herói</small><h3>Hades</h3><div>${rbadge(c.r)} ${elTag(c.el)} · ${CLASSES[c.cls]} · Categoria Lendária</div>
     <p>${c.lore}</p>
     <div class="row" style="justify-content:center"><button class="btn gold" onclick="closeModal();openScreen('percurso')">🏛 Jogar na Escadaria do Olimpo</button><button class="btn" onclick="closeModal();openDetail('hades')">Ver detalhes</button></div></div>`);

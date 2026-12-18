@@ -102,10 +102,10 @@
 .at-torre{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
 .at-andares{display:flex;flex-direction:column;gap:4px;min-width:120px}
 .at-andar{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;background:#ffffff0c;border:1px solid #ffffff18;font-family:Cinzel,serif}
-.at-andar.prox{border-color:#66d6c2;box-shadow:0 0 14px -3px #66d6c2;background:#66d6c21a}.at-andar.feito{opacity:.6}.at-andar.chefe b{color:#ff8a7a}
+.at-andar.prox{border-color:#d9a441;box-shadow:0 0 14px -3px #d9a441;background:#d9a4411a}.at-andar.feito{opacity:.6}.at-andar.chefe b{color:#ff8a7a}
 .at-andar small{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:#bfb291}
 .at-torre-info{flex:1;min-width:220px}
-.at-exp{margin-top:8px;padding:8px 10px;border-radius:10px;background:#66d6c214;border:1px solid #66d6c244}
+.at-exp{margin-top:8px;padding:8px 10px;border-radius:10px;background:#d9a44114;border:1px solid #d9a44144}
 .at-exp b{display:block}.at-exp small{display:block;font-size:11px;color:#bfd8d2;margin-bottom:3px}.at-exp .row{margin-top:6px}
 .at-ruinas{display:flex;gap:8px;flex-wrap:wrap}
 .at-ruina{flex:1 1 200px;padding:8px 10px;border-radius:10px;background:#d8b07012;border:1px solid #d8b07044}
@@ -160,7 +160,7 @@
 /* armadura exclusiva (tela do herói) */
 .arm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
 .arm-peca{padding:8px;border-radius:10px;border:1px dashed #ffffff30;background:#ffffff08}
-.arm-peca.ok{border-style:solid;border-color:#c51f3666;background:linear-gradient(160deg,#c51f3614,#66d6c20d)}
+.arm-peca.ok{border-style:solid;border-color:#c51f3666;background:linear-gradient(160deg,#c51f3614,#d9a4410d)}
 .arm-cab b{font-family:Cinzel,serif}.arm-cab small{display:block;font-size:11px;color:#bfb291}
 .arm-niv{font-size:12px;margin:4px 0}
 .arm-acoes{display:flex;flex-wrap:wrap;gap:4px}
@@ -185,7 +185,7 @@
 
 /* molduras das conquistas da Central */
 .mold-muralha{--fc:#5a4a2a;--fc2:#f0c060;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 0 4px #6a5020}
-.mold-guardia{--fc:#1a1430;--fc2:#ffd27a}.mold-guardia::before{background:conic-gradient(#ffd27a,#7a5cff,#66d6c2,#ffd27a)}
+.mold-guardia{--fc:#1a1430;--fc2:#ffd27a}.mold-guardia::before{background:conic-gradient(#ffd27a,#7a5cff,#d9a441,#ffd27a)}
 .mold-infinita{--fc:#14204a;--fc2:#8fb6ff}
 
 /* lobby: acesso à Central */

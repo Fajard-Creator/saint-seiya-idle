@@ -1,5 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
+## v1.02 · Ritmo dos monstros comuns e correções da avaliação base (18/12)
+- `A3D_RITMO` (modo3d.js): recuperação por tipo (`rec`), chance de combo (`combo`, via `a3dPreparar(..., encadeia)` com prep ×0,6) e atordoamento ao errar a investida (`tonto`, golpe `linha` sem `g.acertou`). Chefes, subchefes e colossos não usam a tabela.
+- `a3dNum`: pilha de textos (`A3D_NUM_PILHA`): textos próximos em menos de 0,55 s sobem 22 px e alternam 30 px para os lados (até 4 degraus).
+- Avaliador (agente que joga o KLEOS a cada versão), problemas tratados: textos empilhados, verde-azulado nos botões da Ascensão (#66d6c2 → bronze #d9a441; efeitos 3D do Hades mantêm o verde espectral), aviso do Hades sem X.
+- Pendentes da avaliação: templo 12 duro para o time inicial (vai no balanceamento por progressão), "Invocar ×10" sem bilhetes, menu da Ascensão comprido no celular em pé, engasgos no 3D.
+- Teste: "v1.02 · Monstros com ritmo".
+
 ## v1.01 · Cronos próprio (18/12; pedido do proprietário: "refaça tbm o khronos, ta praticamente so copiando o hiperion so que com outras cores")
 - Novo `js/ascensao/cronos.js`: visual (capuz, manto, harpe com orientação fixada no mundo, ampulheta, Relógio das Eras que esconde o halo solar), ciclo de 4 golpes (`a3CronosAtaque`) e zonas de areia (`a3CronosPasso`, `H.areia`, `A3_CRONOS_LENTO = .6` em modo3d.js).
 - Ganchos: `a3AtaqueGuardiao` (guardioes.js), fim de `a3Colosso` (hiperion.js), `a3SolAbrir`/`a3SolPasso`/`a3SolVisual` (sol.js). Dica da luta atualizada.

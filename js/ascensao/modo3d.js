@@ -487,8 +487,14 @@ function a3dDecal(J, x, z, raio, cor, dur, o = {}){
 }
 function a3dNum(J, pos, txt, cls){
   const v = pos.clone().project(J.cam); if (v.z > 1) return;
+  let px = (v.x + 1) / 2 * (J.W || J.ov.clientWidth), py = (1 - v.y) / 2 * (J.H || J.ov.clientHeight);
+  /* v1.02: textos que nascem no mesmo ponto em pouco tempo sobem um degrau e saem para o lado (antes ficavam um sobre o outro em cima do herói) */
+  const agora = performance.now(), F = J.numFila = (J.numFila || []).filter(q => agora - q.t < A3D_NUM_PILHA.ms);
+  const perto = Math.min(4, F.filter(q => Math.abs(q.x - px) < A3D_NUM_PILHA.raio && Math.abs(q.y - py) < A3D_NUM_PILHA.raio * 1.6).length);
+  if (perto){ px += (perto % 2 ? 1 : -1) * A3D_NUM_PILHA.lado * Math.ceil(perto / 2); py -= A3D_NUM_PILHA.degrau * perto; }
+  F.push({x:px, y:py, t:agora}); if (F.length > 24) F.shift();
   const d = document.createElement('div'); d.className = 'a3-num ' + (cls || ''); d.textContent = txt;
-  d.style.left = ((v.x + 1) / 2 * (J.W || J.ov.clientWidth)) + 'px'; d.style.top = ((1 - v.y) / 2 * (J.H || J.ov.clientHeight)) + 'px';   /* tamanho guardado: ler a tela aqui forçava o layout a cada número */
+  d.style.left = px + 'px'; d.style.top = py + 'px';   /* tamanho guardado: ler a tela aqui forçava o layout a cada número */
   $('a3Flut').appendChild(d); d.animate([{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-26px) scale(1.15)', opacity:1, offset:.2}, {transform:'translate(-50%,-64px)', opacity:0}], {duration:900, easing:'ease-out'}).finished.then(() => d.remove());
 }
 function a3dAviso(html, ms = 1600, cls = ''){
@@ -625,6 +631,14 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
+const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastamento dos textos de combate (pixels, apresentação) */
+/* v1.02 (pesquisa de gênero: Priston Tale / Titan Quest): ritmo dos monstros comuns por tipo. rec = segundos parados depois
+   do golpe (janela de punição: brutos longa, ágeis curta); combo = chance de emendar um 2º golpe; tonto = segundos
+   atordoado quando a investida não acerta ninguém. Valores PROVISÓRIOS. */
+const A3D_RITMO = {
+  esqueleto:{rec:.45, combo:.5}, hoplita:{rec:.55, combo:.4, tonto:.9}, lobo:{rec:.3, combo:.35, tonto:.7}, satiro:{rec:.35},
+  automato:{rec:.8}, harpia:{rec:.35}, gorgona:{rec:.6}, sacerdote:{rec:.5}, ciclope:{rec:.9},
+};
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 function a3dFerir(J, e, mult, o = {}){
@@ -1181,16 +1195,19 @@ function a3dInimigos(J, dt){
           if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
           if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
-          if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)) a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
+          if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)){ a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A); g.acertou = true; }
+          { const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo];   /* v1.02: investida que erra deixa o monstro tonto */
+            if (R && R.tonto && g.tipo === 'linha' && !g.acertou){ e.stun = Math.max(e.stun || 0, R.tonto); a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .4, e.z), 'Tonto', 'bloq'); } }
           if (g.petrifica) a3dFx(J, 'vfx/neutro-explosao', '#b8e05a', new THREE.Vector3(e.x + g.fx * 1.2, e.y + e.b.alt * .85, e.z + g.fz * 1.2), 1.6, .4);
           if (g.forte){ a3dTremor(J, .5); if (e.b.alt >= A3D_PISADA_GIG.desde) a3dLascas(J, g.x, g.z, A3D_LASCAS.n, .85);   /* v0.25 */
             a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
-      } else if (e.estado === 'atq'){ if (e.t > .4){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
+      } else if (e.estado === 'atq'){ const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo]; if (e.t > (R ? R.rec : .4)){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
         if (typeof a3dLoboRecuar === 'function') a3dLoboRecuar(e);
         /* v0.14: da 2ª fase em diante o Minotauro emenda uma segunda investida (65%, provisório) */
-        if (e.sub && e.fase >= 2 && ant && ant.tipo === 'linha' && !ant.encadeada && e.stun <= 0 && Math.random() < .65){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; a3dPreparar(J, e, dx / d, dz / d, true); } } }
+        if (R && R.combo && ant && !ant.encadeada && !(e.stun > 0) && e.vivo !== false && Math.random() < R.combo){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; if (d < e.b.alc + 1.5) a3dPreparar(J, e, dx / d, dz / d, true); }   /* v1.02: combo de 2 golpes */
+        else if (e.sub && e.fase >= 2 && ant && ant.tipo === 'linha' && !ant.encadeada && e.stun <= 0 && Math.random() < .65){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; a3dPreparar(J, e, dx / d, dz / d, true); } } }
       if (e.chefe || e.sub){ a3dFases(J, e); a3dPosturaTempo(J, e, dt); }
     }
     if(J.matilha)e.z=Math.max(J.matilha.z0+.5,Math.min(J.matilha.z1-.5,e.z));
@@ -1351,7 +1368,8 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   } else if (e.sub){
     g = Math.random() < .5 ? {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9.5, larg:1.5, mult:1.6, prep:b.prep * 1.2, forte:true}
       : {tipo:'circulo', x:e.x + fx * 2.3, z:e.z + fz * 2.3, r:3.1, mult:1.5, prep:b.prep, forte:true};
-  } else g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
+  } else { g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
+    if (encadeia){ g.encadeada = true; g.prep *= .6; }   /* v1.02: o 2º golpe do combo sai mais rápido */ }
   if(e.revidar){
     e.revidar=false;
     g.revide=true;e.firme=Math.max(e.firme||0,g.prep+.06);
