@@ -405,6 +405,7 @@ function a3Colosso(J,S,T){
   S.torso.add(S.coracao);S.coracao.position.set(-.27,-1.58,-3.01);
   S.chama=new T.Sprite(halo);S.bracos[0].mao.add(S.chama);S.chama.position.set(0,-.84,-1.25);
   S.eixo=new T.Vector3(0,1,0);S.dir=new T.Vector3();S.aux=new T.Vector3();
+  if(a3EhCronosJ(J)&&typeof a3CronosVisual==='function')a3CronosVisual(J,S,T);   /* v1.01: capuz, harpe, ampulheta e Relógio das Eras */
 }
 function a3Eclipse(J,S,T){
   const {por,aro,fita,lote}=a3Forja(T);

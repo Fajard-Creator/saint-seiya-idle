@@ -3384,6 +3384,19 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.01 · Cronos próprio: foice, ampulheta, Relógio das Eras e golpes que não são os do Hipérion', () => {
+    const H = {x:2, z:0}, e = {tipo:'cronos', b:{tita:true, prep:1.4, cor:0xe2ad60}, x:0, z:2.2, fase:1, sequencia:0, hp:100, max:100};
+    const J = {tempo:0, solar:{janela:null, centro:0, z:2.2}, colosso:{id:'cronos'}};
+    const gs = [0, 1, 2, 3].map(() => a3AtaqueGuardiao(J, e, H, 0, -1));
+    ok(gs[0].ceifa && gs[0].varre && gs[0].mao === 1, 'sem Ceifa com a mão da foice');
+    ok(gs[1].foice && gs[1].crava && gs[1].mao === 1, 'a foice não crava');
+    ok(gs[2].areia && gs[2].tipo === 'chuva', 'sem Areia do tempo');
+    ok(gs[3].crava && gs[3].mao === 0, 'sem soco da outra mão');
+    eq(new Set(gs.slice(0, 3).map(g => g.tipo)).size, 3);
+    e.hp = 40; e.sequencia = 1; ok(a3AtaqueGuardiao(J, e, H, 0, -1).prep < gs[1].prep, 'sem fúria abaixo de 50%');
+    ok(A3_CRONOS_LENTO > 0 && A3_CRONOS_LENTO < 1, 'areia sem lentidão');
+    ok(a3EhCronosJ(J) && !a3EhCronosJ({colosso:{id:'hiperion'}}), 'Cronos não reconhecido');
+  });
   test('v1.00 · Colossos: as duas mãos atacam, a mão cravada abre a janela do núcleo e a pedra absorve fora dela', () => {
     const J = {tempo:0, solar:{janela:null, centro:0, z:2.2}}, e = {quebra:0, b:{tita:true, prep:1.4, cor:0xffab38}, x:0, z:2.2, fase:1, sequencia:0, cd:0};
     const P = A3_COLOSSO_JANELA;

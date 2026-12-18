@@ -66,6 +66,7 @@ function a3SolAbrir(J,s,e){
   for(const o of J.mundoSolar)J.cena.remove(o);
   e.sp.visible=e.sombra.visible=false;e.z=S.z;
   S.piso=s.y; a3Colosso(J,S,T); a3Eclipse(J,S,T);
+  if(S.relogio&&S.halo)S.halo.visible=false;   /* v1.01: no Cronos o Relógio das Eras toma o lugar do sol */
   const disco=a3SolDisco(T,J);disco.position.set(0,s.y-.01,centro);J.cena.add(disco);
   const pecas=[],tm=S.tema,amb=tm&&a3Ambiente(J);
   const cPedra=amb?amb.terra[2]:0x382436,cAro=a3TemaHex(tm,'cobre',0xffad4b),cPonta=a3TemaHex(tm,'brasa',0xaa6328),cOuro=a3TemaHex(tm,'ouro',0xffc665);
@@ -124,6 +125,7 @@ function a3SolPasso(J,e,dt){
   if(Jn)Jn.t-=dt;
   if(Jn&&Jn.t>0){e.x=Jn.x;e.z=Math.min(Jn.z,S.z);e.cd=Math.max(e.cd||0,Jn.t+.35);}
   else{if(Jn)S.janela=null;e.x=0;e.z=S.z;}
+  if(S.relogio)a3CronosPasso(J,e,dt);
   S.cura-=dt;
   if(S.cura<=0){
     S.cura+=10;
@@ -137,6 +139,7 @@ function a3SolPasso(J,e,dt){
 function a3SolVisual(J,e,op){
   const S=J.solar,t=J.tempo;
   a3AnimarColosso(J,e);
+  if(S.relogio)a3CronosAnimar(J,S,e);
   S.nucleo.scale.setScalar(e.vivo?.51+e.flash*.059:Math.max(0,op)*.51);
   S.aneis[0].rotation.y=t*2;S.aneis[1].rotation.x=t*1.6;S.aneis[2].rotation.z=t*.45;
   S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0x74fff4:0xfff6c3);

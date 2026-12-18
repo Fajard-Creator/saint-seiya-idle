@@ -625,6 +625,7 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
+const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
@@ -930,8 +931,8 @@ function a3dAtor(J, H, ent, dt){
     H.vx=H.vz=0;
   }
   H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
-  H.petra = Math.max(0, (H.petra || 0) - dt); H.contra = Math.max(0, (H.contra || 0) - dt); H.escudoT = Math.max(0, (H.escudoT || 0) - dt);
-  const K = H.kit || A3D_KIT_HADES, lider = H === J.h, vel = (K.vel || 5.2) * (H.petra > 0 ? .45 : 1) * (ent && ent.pressa || 1);
+  H.petra = Math.max(0, (H.petra || 0) - dt); H.areia = Math.max(0, (H.areia || 0) - dt); H.contra = Math.max(0, (H.contra || 0) - dt); H.escudoT = Math.max(0, (H.escudoT || 0) - dt);
+  const K = H.kit || A3D_KIT_HADES, lider = H === J.h, vel = (K.vel || 5.2) * (H.petra > 0 ? .45 : H.areia > 0 ? A3_CRONOS_LENTO : 1) * (ent && ent.pressa || 1);
   // Um acerto já confirmado pode ser cancelado em esquiva. Não interrompe o dano antes da batida.
   if(lider && ent && ent.esq && H.cdEsq<=0 && H.estado==='golpe' && H.bateu){
     H.estado='livre'; H.fila=false; J.filaManual=null;

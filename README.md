@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v1.01 · Cronos com corpo e golpes próprios
+- **Não é mais um Hipérion recolorido.** Capuz e manto escuros, uma foice gigante (harpe) na mão direita, ampulheta no peito e, atrás dele, o Relógio das Eras com ponteiros que giram (mais rápido na fúria) no lugar do sol.
+- **Golpes próprios:** Ceifa (a foice varre a plataforma), Cravar a foice (a lâmina prende e abre a janela do ponto fraco), Areia do tempo (zonas no chão que deixam os heróis a 60% da velocidade por 5 s) e Punho das Eras (soco da mão esquerda).
+- Abaixo de 50% de vida ele acelera. Números PROVISÓRIOS.
+- Ordem dos golpes dos outros colossos ajustada: soco, varredura, chuva ou raio, soco da outra mão.
+
 ## v1.00 · Colossos de verdade
 - **Acabou o braço parado apanhando.** O colosso ataca com as duas mãos, alternando, e ganhou uma varredura que cruza a plataforma.
 - **O ponto fraco aparece em janelas.** Quando um soco crava no chão, a mão fica presa por um instante com o núcleo exposto: é a hora de correr e bater (dano ×1,5). Fora disso, a pele de pedra absorve parte do dano.

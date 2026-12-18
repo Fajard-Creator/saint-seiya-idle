@@ -1,5 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
+## v1.01 · Cronos próprio (18/12; pedido do proprietário: "refaça tbm o khronos, ta praticamente so copiando o hiperion so que com outras cores")
+- Novo `js/ascensao/cronos.js`: visual (capuz, manto, harpe com orientação fixada no mundo, ampulheta, Relógio das Eras que esconde o halo solar), ciclo de 4 golpes (`a3CronosAtaque`) e zonas de areia (`a3CronosPasso`, `H.areia`, `A3_CRONOS_LENTO = .6` em modo3d.js).
+- Ganchos: `a3AtaqueGuardiao` (guardioes.js), fim de `a3Colosso` (hiperion.js), `a3SolAbrir`/`a3SolPasso`/`a3SolVisual` (sol.js). Dica da luta atualizada.
+- Colossos em geral: ciclo soco → varredura → chuva/raio → soco da outra mão (`e.maoUlt` garante a outra mão); três tipos diferentes nos três primeiros golpes.
+- Pesquisa de gênero em vídeo (Priston Tale, Titan Quest, Saint Seiya EX, Diablo IV) feita por agentes; nada copiado, só padrões (preparo, aviso no chão, janela de punição).
+- Teste: "v1.01 · Cronos próprio".
+
 > Nome do jogo: **KLEOS — Glória dos Heróis** (escolhido em 2026-12-01; antes "Ágora dos Heróis"). A Ágora continua como a cidade-base dentro do jogo. A pasta local segue `agora-dos-herois` e o save do navegador não mudou de chave, para não perder progresso.
 
 Fonte de verdade: `docs/projeto_rpg_gacha_afk_v07.pdf` (v0.7, com anexos v0.6 e v0.5). Em divergência, vale a decisão mais recente.

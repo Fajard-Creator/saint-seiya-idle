@@ -51,6 +51,7 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
        atacam e se revezam; nenhuma fica apoiada esperando apanhar. Ciclo: soco que crava (abre a janela no ponto fraco),
        varredura de um lado ao outro, soco da outra mão, e raio ou chuva. Valores de ritmo PROVISÓRIOS. */
     const S=J.solar,c=S?S.centro:e.z,mao=H.x<0?0:1,fase=e.fase||1;
+    if(t==='cronos'&&typeof a3CronosAtaque==='function')return a3MecanicaColosso(e,a3CronosAtaque(J,e,H,i,base),i);   /* v1.01: Cronos com golpes próprios */
     const ciclo=i%4;
     let g;
     if(ciclo===0||ciclo===3)g={...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+fase*.32,mult:1.35,prep:b.prep*1.12,mao:ciclo===0?(e.maoUlt=mao):1-(e.maoUlt ?? mao),crava:true};   /* v1.00: soco, varredura, raio ou chuva, soco da outra mão */
