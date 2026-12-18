@@ -3384,6 +3384,13 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.04 · Leitura do combate: aviso-relógio, limite de números, mira do orbe e luz sem azul', () => {
+    ok(A3D_NUM_MAX > 0 && A3D_NUM_MAX <= 10, 'sem limite de textos na tela');
+    const src = a3dDecal.toString(); ok(/relogio/.test(src), 'aviso sem disco-relógio');
+    ok(/g\.mira = a3dDecal/.test(a3dPreparar.toString()), 'orbe sem mira no chão');
+    ok(/0xffc84a/.test(a3SolImpacto.toString()), 'mão cravada sem selo no chão');
+    ok(!/0xacc6ff/.test(a3dMontar.toString()), 'luz azulada voltou');
+  });
   test('v1.03 · Progressão dos colossos: dano cresce por bloco de 12 templos', () => {
     const g = {tipo:'circulo', mult:1.35};
     const m = n => a3ColossoCurva({nivel:n}, g).mult;

@@ -181,8 +181,8 @@ function a3dMontar(J, imgs){
   r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
   const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x2a2232, 16, 58);
-  cena.add(new T.HemisphereLight(0xacc6ff, 0x483046, .56));
-  const contra = new T.DirectionalLight(0x86b8d0, .78); contra.position.set(-8, 6, 30); cena.add(contra);
+  cena.add(new T.HemisphereLight(0xffe6c4, 0x483046, .56));   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
+  const contra = new T.DirectionalLight(0xc9a07a, .7); contra.position.set(-8, 6, 30); cena.add(contra);
   const sol = J.sol = new T.DirectionalLight(0xffce91, 1.59); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006;
   Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
@@ -482,7 +482,12 @@ function a3dDecal(J, x, z, raio, cor, dur, o = {}){
   const g = o.cone ? new THREE.CircleGeometry(raio, 32, -o.cone / 2, o.cone) : a3dAnelComBorda(raio);
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.0, depthWrite:false, side:THREE.DoubleSide}));
   m.rotation.x = -Math.PI / 2; if (o.rot != null) m.rotation.z = o.rot; m.position.set(x, a3dChao(J, z) + .04, z); J.cena.add(m);
-  J.efeitos.push({o:m, t:0, dur, decal:true, enche:o.enche !== false});
+  let relogio = null;
+  if (!o.cone && o.enche !== false && dur > .25){   /* v1.04: aviso-relógio */
+    J.circUnit = J.circUnit || new THREE.CircleGeometry(1, 40);
+    relogio = new THREE.Mesh(J.circUnit, new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide}));
+    relogio.position.z = .01; relogio.scale.setScalar(.01); m.add(relogio); }
+  J.efeitos.push({o:m, t:0, dur, decal:true, enche:o.enche !== false, relogio, raio});
   return m;
 }
 function a3dNum(J, pos, txt, cls){
@@ -495,6 +500,7 @@ function a3dNum(J, pos, txt, cls){
   F.push({x:px, y:py, t:agora}); if (F.length > 24) F.shift();
   const d = document.createElement('div'); d.className = 'a3-num ' + (cls || ''); d.textContent = txt;
   d.style.left = px + 'px'; d.style.top = py + 'px';   /* tamanho guardado: ler a tela aqui forçava o layout a cada número */
+  { const fl = $('a3Flut'); while (fl.children.length >= A3D_NUM_MAX) fl.firstChild.remove(); }   /* v1.04: no máximo A3D_NUM_MAX textos na tela (avaliação: nuvem de números nos colossos) */
   $('a3Flut').appendChild(d); d.animate([{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-26px) scale(1.15)', opacity:1, offset:.2}, {transform:'translate(-50%,-64px)', opacity:0}], {duration:900, easing:'ease-out'}).finished.then(() => d.remove());
 }
 function a3dAviso(html, ms = 1600, cls = ''){
@@ -631,6 +637,7 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
+const A3D_NUM_MAX = 8;
 const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastamento dos textos de combate (pixels, apresentação) */
 /* v1.02 (pesquisa de gênero: Priston Tale / Titan Quest): ritmo dos monstros comuns por tipo. rec = segundos parados depois
    do golpe (janela de punição: brutos longa, ágeis curta); combo = chance de emendar um 2º golpe; tonto = segundos
@@ -1376,7 +1383,7 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   }
   e.golpe = g;
   const cor = g.corDecal || 0xff3d39;
-  if (g.tipo === 'orbe') g.carga = a3dCarga(J, e);
+  if (g.tipo === 'orbe'){ g.carga = a3dCarga(J, e); g.mira = a3dDecal(J, H.x, H.z, .95, 0x9a88ff, g.prep, {}); }   /* v1.04: anel no chão marca quem o orbe vai perseguir */
   else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, 0xff7a2a);
   else if (g.tipo === 'circulo') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {});
   else if (g.tipo === 'cone') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {cone:g.ang, rot:Math.atan2(g.fz, g.fx) * -1});
@@ -1475,7 +1482,8 @@ function a3dEfeitos(J, dt){
     else if (f.elos) a3MoverElos(f,k);
     else if (f.fita) a3MoverFita(f,k,dt);
     else if (f.lasca) a3dLascaPasso(f, dt, k);
-    else if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k); }
+    else if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k);
+      if (f.relogio){ const q = Math.min(1, k); f.relogio.scale.setScalar(Math.max(.01, f.raio * q)); f.relogio.material.opacity = .12 + .3 * q * q; } }   /* v1.04: disco interno cresce até a borda no impacto (pesquisa Lost Ark) */
     else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
     else if (f.carga){ const q = Math.min(1, k), s = f.base * (.3 + .9 * q) * (1 + .08 * Math.sin(f.t * 40)); f.o.scale.set(s, s, 1); f.o.material.opacity = .3 + .7 * q; }
@@ -1492,7 +1500,7 @@ function a3dEfeitos(J, dt){
       if (f.elos) f.o.dispose();
       if (f.fantasma && f.o.skeleton) f.o.skeleton.dispose();
       if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
-      if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); J.efeitos.splice(i, 1); }
+      if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); if (f.relogio) f.relogio.material.dispose(); J.efeitos.splice(i, 1); }
   }
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });
   /* as 4 luzes seguem os braseiros mais próximos (reordena 4x por segundo; troca só o que mudou de lugar) */

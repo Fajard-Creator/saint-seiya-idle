@@ -8,6 +8,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+
+## v1.04 — Leitura do combate
+- Avisos de golpe em forma de relógio: um disco interno cresce até a borda no instante do impacto (ideia do Lost Ark e do Path of Exile 2).
+- No máximo 8 números de dano na tela ao mesmo tempo; os mais antigos saem primeiro.
+- Luz ambiente da Ascensão quente (dourada) no lugar da azulada; fim do verde-azulado que restava nos botões de dom e no aviso de passo.
+- Golpes do Cronos marcados em vermelho-escuro, legíveis sobre a arena dourada.
+- O sacerdote mostra um anel de mira no chão sob o alvo do orbe.
+- Quando o colosso crava a mão, um selo dourado no chão mostra onde bater.
 ## v1.03 · Dificuldade dos colossos sobe por bloco
 - O avaliador apontou o templo 12 duro demais para o time inicial. Na simulação, no poder recomendado, a equipe atravessava o caminho sem perder ninguém, mas perdia para o Hipérion com ele a 20% (o soco que crava fazia 60% do dano).
 - Agora o dano dos golpes dos colossos cresce por bloco: ×0,82 no 1º (Hipérion), ×0,9 no 2º (Cronos), ×0,96 no 3º e cheio do 4º em diante. No poder recomendado, o Hipérion passou a ser vencido no automático (64 s e 77 s, com parte da vida sobrando). Valores PROVISÓRIOS.

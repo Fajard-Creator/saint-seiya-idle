@@ -76,8 +76,8 @@ function a3CronosAnimar(J, S, e){
 function a3CronosAtaque(J, e, H, i, base){
   const S = J.solar, c = S ? S.centro : e.z, fase = e.fase || 1, ciclo = i % 4, b = e.b;
   if (ciclo === 0){ const lado = Math.random() < .5 ? -1 : 1, zb = Math.max(c - 8.5, Math.min((S ? S.z : c) - .6, H.z));
-    return {...base, tipo:'linha', x:lado * 11, z:zb, fx:-lado, fz:0, comp:22, larg:1.6 + .15 * fase, mult:1.3, dash:.001, prep:b.prep * 1.15, varre:lado, mao:1, ceifa:true, corDecal:0xe2ad60}; }
-  if (ciclo === 1) return {...base, tipo:'circulo', x:H.x, z:H.z, r:2.6 + fase * .3, mult:1.45, prep:b.prep * 1.05, mao:1, crava:true, foice:true, corDecal:0xe2ad60};
+    return {...base, tipo:'linha', x:lado * 11, z:zb, fx:-lado, fz:0, comp:22, larg:1.6 + .15 * fase, mult:1.3, dash:.001, prep:b.prep * 1.15, varre:lado, mao:1, ceifa:true, corDecal:0x9a1c16}; }
+  if (ciclo === 1) return {...base, tipo:'circulo', x:H.x, z:H.z, r:2.6 + fase * .3, mult:1.45, prep:b.prep * 1.05, mao:1, crava:true, foice:true, corDecal:0x9a1c16};
   if (ciclo === 2) return {...base, tipo:'chuva', n:3 + fase, mult:.8, forte:false, areia:true};
   return {...base, tipo:'circulo', x:H.x, z:H.z, r:3 + fase * .3, mult:1.3, prep:b.prep * 1.1, mao:0, crava:true};
 }

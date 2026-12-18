@@ -1,5 +1,13 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
+
+## v1.04 — Leitura do combate
+- Avisos de golpe em forma de relógio: um disco interno cresce até a borda no instante do impacto (ideia do Lost Ark e do Path of Exile 2).
+- No máximo 8 números de dano na tela ao mesmo tempo; os mais antigos saem primeiro.
+- Luz ambiente da Ascensão quente (dourada) no lugar da azulada; fim do verde-azulado que restava nos botões de dom e no aviso de passo.
+- Golpes do Cronos marcados em vermelho-escuro, legíveis sobre a arena dourada.
+- O sacerdote mostra um anel de mira no chão sob o alvo do orbe.
+- Quando o colosso crava a mão, um selo dourado no chão mostra onde bater.
 ## v1.03 · Curva de dano dos colossos por bloco (18/12; avaliação base + pedido "a dificuldade sobe de acordo com as fases mais altas")
 - Simulação `scratchpad/v103/trilha.ps1` (templo 12, Hades/Zeus/Poseidon nível 22 = 8.105 de poder contra 8.050 recomendado): caminho vencido com 3/3 vivos em 241 s; dano por inimigo liderado por elite ciclope (16%) e elite harpia (14%).
 - `v103/sim.ps1` (chefe): antes, derrota com Hipérion a 20%; depois de `A3_COLOSSO_CURVA = [.82,.9,.96,1]` (`a3ColossoCurva`, colossos.js, aplicada no retorno do ramo `b.tita` de `a3AtaqueGuardiao`), vitória em 64 s e 77 s.

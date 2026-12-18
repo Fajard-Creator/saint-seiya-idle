@@ -500,7 +500,7 @@ function a3SolImpacto(J,e){
   if(g.tipo!=='circulo')return;
   S.impacto=J.tempo;
   /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
-  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(A.aviso,1400,"ok");}
+  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);

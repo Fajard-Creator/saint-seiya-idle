@@ -262,10 +262,10 @@
 .a3-menu h4{margin:12px 0 5px;font-family:var(--serif);color:#ffdfac}
 .a3-dons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .a3-dons button{border:1px solid #91734988;border-radius:8px;color:#e9d8b7;padding:8px 4px;background:linear-gradient(#29202a,#100f16);display:grid;align-content:start;gap:4px}
-.a3-dons button[aria-pressed=true]{background:linear-gradient(#164240,#0b2026);border-color:#76dccc;color:#aaffed}
+.a3-dons button[aria-pressed=true]{background:linear-gradient(#4a2c14,#24150a);border-color:#d9a441;color:#f3dc9a}
 .a3-dons b{font:700 14px var(--serif)}
 .a3-dons small{font-size:12px;line-height:1.2}
-.a3-passo{position:absolute;z-index:3;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50%;color:#b6f7e6;background:#06090dda;border:1px solid #80cec059;border-radius:24px;padding:5px 12px;font:600 12px/1.2 var(--sans,sans-serif);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.a3-passo{position:absolute;z-index:3;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50%;color:#f1d79a;background:#0d0906da;border:1px solid #c9a25c59;border-radius:24px;padding:5px 12px;font:600 12px/1.2 var(--sans,sans-serif);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
 .a3-passo.alerta{color:#ffd38c;border-color:#cc974590}
 .a3.retrato .a3-passo{bottom:max(174px,calc(env(safe-area-inset-bottom) + 170px))}
 .a3-res-box{overflow-y:auto;max-height:90dvh;overscroll-behavior:contain;touch-action:pan-y}
