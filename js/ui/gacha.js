@@ -159,7 +159,7 @@ function htmlRevelacao(res){
   return res.map((x, i) => { const carta = !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, hx = RAR[x.r].hex;
       return `<div class="card ${x.r === 'mitico' ? 'mitico' : ''}" style="--rc:${hx};animation-delay:${i * .08}s;${['lendario', 'mitico', 'primevo'].includes(x.r) ? 'box-shadow:0 0 24px ' + hx : ''}">
         <div class="portrait">${carta ? cartaSVG(x.id) : heroSVG(C(x.id))}</div><div class="nm">${nm}</div><div class="meta">${rbadge(x.r)}</div>
-        <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
+        <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : x.entrega === 'maximo' ? `<b style="color:var(--gold-2)">+${x.bonus} pts</b> · estrela máxima` : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
 }
 function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} bilhetes` : r.msg); renderHud(); render_gacha(); return r.ok; }
 /* v0.23.1: os botões de invocar viram dois selos grandes (×1 e ×10). O custo fica num selo próprio, a múltipla mostra a

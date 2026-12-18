@@ -3240,6 +3240,9 @@ small{font-size:max(var(--fs-xs), .85em)}
 .or-fundo.vivo .or-vivo{opacity:1}
 .or-fundo.vivo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#05070fd9 100%);pointer-events:none}
 .fx-reduz .or-vivo{display:none}
+/* v0.97: cópia na estrela máxima vira pontos de personagem (dourado, para não confundir com NOVO) */
+.inv-c-frente em.pts{color:#2a1a04;background:#f1c35a}
+.inv-resumo span.novo.pts{color:#2a1a04;background:#f1c35a;border-color:#f1c35a}
 /* =========================================================
    ASCENSÃO EM GRUPO (v0.21) — retratos dos aliados (tocar troca o líder), números do grupo e escolha no menu.
    Celular primeiro; discreto: o líder continua sendo o foco da tela.
@@ -4591,7 +4594,11 @@ const ECO = {
   invocacao:{
     /* [v0.9] benefícios diários por banner: 1ª individual grátis; 1ª múltipla do dia por 9 bilhetes; depois 10 */
     custoIndividual:1, custoMultiplaDesconto:9, custoMultipla:10,
-    pontosPorInvocacao:1,         /* [v0.9] referência inicial: 1 ponto por resultado, qualquer raridade */
+    pontosPorInvocacao:3,         /* v0.97 (pedido do proprietário: "aumenta a quantidade de pontos"): 1 → 3 por resultado, qualquer raridade. PROVISÓRIO */
+    /* v0.97: cópia de personagem que já está na estrela máxima (ou já tem cópias guardadas para chegar nela) vira pontos
+       de personagem, conforme a raridade, em vez de uma cópia sem uso. Só nas invocações (na loja viraria troca de pontos
+       por pontos). PROVISÓRIO, calibrar com o ganho por dia */
+    bonusCopiaMaxima:{comum:2, incomum:5, raro:10, epico:25, lendario:60, mitico:150, primevo:300},
     bilheteEmDiamantes:{personagem:300, carta:120}, /* provisório */
     resetHoraUTC:0,               /* provisório: virada do dia às 00:00 UTC (o ideal é horário do servidor) */
   },
@@ -7825,6 +7832,13 @@ function sistemaLiberado(cid, id){ const d = sistema(id); return !!d && !d.emBre
 /* ---------- estrelas e cópias idênticas ---------- */
 function garantirPersonagem(o){ if (!o) return o; if (!o.stars) o.stars = 1; if (o.copias == null) o.copias = 0; if (!Array.isArray(o.cartas)) o.cartas = [null, null, null, null, null]; return o; }
 const copiasParaProxima = o => ECO.estrelas.copiasPorAvanco[(o.stars || 1) - 1];
+/* v0.97: o personagem já não aproveita cópias? (na estrela máxima, ou com cópias guardadas que bastam para chegar nela) */
+function copiaSemUso(cid){
+  const o = S.owned[cid]; if (!o || o.teste) return false;
+  const st = o.stars || 1, teto = ECO.estrelas.teto; if (st >= teto) return true;
+  const falta = ECO.estrelas.copiasPorAvanco.slice(st - 1, teto - 1).reduce((a, b) => a + b, 0);
+  return (o.copias || 0) >= falta;
+}
 /* recebe um personagem completo: novo (1★) ou cópia idêntica guardada para evoluir */
 function ganharPersonagem(cid){
   if (!C(cid)) return null;
@@ -9224,7 +9238,13 @@ function invocar(bannerId, n, txId){
     const e = estadoDiaBanner(b.id); if (custo.gratis) e.gratis = true; if (custo.desconto) e.multi = true;
     const tipoPts = b.tipo === 'carta' ? 'carta' : 'personagem';
     S.pontos = S.pontos || {personagem:0, carta:0}; S.pontos[tipoPts] += n * ECO.invocacao.pontosPorInvocacao; /* [v0.9] igual para qualquer raridade */
-    res.forEach(x => { x.entrega = b.tipo === 'carta' ? (ganharCarta(x.id), 'carta') : ganharPersonagem(x.id); });
+    res.forEach(x => {
+      if (b.tipo === 'carta'){ ganharCarta(x.id); x.entrega = 'carta'; return; }
+      /* v0.97: cópia de quem já está no máximo vira pontos de personagem pela raridade */
+      const bonus = copiaSemUso(x.id) && ECO.invocacao.bonusCopiaMaxima[C(x.id).r];
+      if (bonus){ S.pontos.personagem += bonus; x.entrega = 'maximo'; x.bonus = bonus; return; }
+      x.entrega = ganharPersonagem(x.id);
+    });
     S.historicoInv = (S.historicoInv || []).concat(res.map(x => ({b:b.id, id:x.id, r:x.r, g:x.garantia || null, t}))).slice(-300);
     if (b.tipo !== 'carta') S.gachaLog = (S.gachaLog || []).concat(res.map(x => ({id:x.id, r:x.r, t}))).slice(-100);
     save(); return {ok:true, res, custo, resumo:res.map(x => x.id).join(',')};
@@ -14366,7 +14386,7 @@ function htmlRevelacao(res){
   return res.map((x, i) => { const carta = !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, hx = RAR[x.r].hex;
       return `<div class="card ${x.r === 'mitico' ? 'mitico' : ''}" style="--rc:${hx};animation-delay:${i * .08}s;${['lendario', 'mitico', 'primevo'].includes(x.r) ? 'box-shadow:0 0 24px ' + hx : ''}">
         <div class="portrait">${carta ? cartaSVG(x.id) : heroSVG(C(x.id))}</div><div class="nm">${nm}</div><div class="meta">${rbadge(x.r)}</div>
-        <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
+        <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : x.entrega === 'maximo' ? `<b style="color:var(--gold-2)">+${x.bonus} pts</b> · estrela máxima` : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
 }
 function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} bilhetes` : r.msg); renderHud(); render_gacha(); return r.ok; }
 /* v0.23.1: os botões de invocar viram dois selos grandes (×1 e ×10). O custo fica num selo próprio, a múltipla mostra a
@@ -14763,7 +14783,7 @@ function orvCarta(x, i){
   return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
     <div class="inv-c-verso"><i></i>${ORV_SELO}</div>
     <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
-      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : ''}</div>
+      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : x.entrega === 'maximo' ? `<em class="pts">+${x.bonus} pts</em>` : ''}</div>
   </div></div>`;
 }
 const orvSom = (k, o) => typeof SOM === 'object' && SOM.efeito ? SOM.efeito(k, o) : (o && o.reserva && som(o.reserva, {intervalo:0}), false);
@@ -14827,9 +14847,10 @@ function orvFim(el, res, b){
     const x = orvMelhor(res), carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, arte = !carta && orvArte(x.id);
     const ord = r => ORV.ordem.indexOf(r), cont = {};
     res.forEach(y => { cont[y.r] = (cont[y.r] || 0) + 1; });
-    const novos = res.filter(y => y.entrega === 'novo').length;
+    const novos = res.filter(y => y.entrega === 'novo').length, bonus = res.reduce((s, y) => s + (y.entrega === 'maximo' ? y.bonus || 0 : 0), 0);
     const resumo = Object.keys(cont).sort((a, z) => ord(z) - ord(a)).map(r => `<span style="--rc:${RAR[r].hex}">${cont[r]} ${RAR[r].n}</span>`).join('')
-      + (novos ? `<span class="novo">${novos} ${novos > 1 ? 'novos' : 'novo'}</span>` : '');
+      + (novos ? `<span class="novo">${novos} ${novos > 1 ? 'novos' : 'novo'}</span>` : '')
+      + (bonus ? `<span class="novo pts" title="Cópias de heróis na estrela máxima viram pontos de personagem">+${bonus} pts · estrela máxima</span>` : '');
     const visual = carta ? `<div class="inv-dest-carta">${cartaSVG(x.id)}</div>` : arte ? `<img src="${arte}" alt="">` : `<div class="inv-dest-carta">${heroSVG(C(x.id))}</div>`;
     topo.style.setProperty('--rc', RAR[x.r].hex); topo.style.setProperty('--ec', carta ? RAR[x.r].hex : ELEM[C(x.id).el].c);
     topo.className = 'inv-topo on r-' + x.r + (ord(x.r) >= ord('epico') ? ' brilha' : '');
@@ -30713,7 +30734,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.96 · Fluidez</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.97 · Pontos da loja</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

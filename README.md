@@ -8,6 +8,11 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.97 · Mais pontos na loja das invocações
+- **Cada invocação de personagem agora rende 3 pontos de personagem** (antes, 1).
+- **Herói repetido que já está no máximo de estrelas vira pontos**, conforme a raridade: incomum +5, raro +10, épico +25, lendário +60, mítico +150. Também conta o herói que já tem cópias guardadas suficientes para chegar ao máximo. As cartas mostram um selo dourado com o valor.
+- Valores provisórios, sujeitos a ajuste.
+
 ## v0.96 · Menus e Oráculo mais lisos
 - **Oráculo sem travar:** corrigido um defeito que fazia as partículas do Oráculo serem desenhadas várias vezes por quadro, e a tela ficava cada vez mais lenta enquanto aberta.
 - Os heróis vivos da vitrine pesam menos para desenhar.

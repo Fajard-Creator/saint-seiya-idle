@@ -350,9 +350,9 @@
       invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 10, '1ª múltipla = 9'); invocar('perm-geral', 10); eq(S.inv.bilhetePers, t0 - 20, 'seguinte = 10'); });
     noDia(5, () => { const a = S.inv.bilhetePers; invocar('perm-geral', 1); eq(S.inv.bilhetePers, a, 'renovou'); invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'não acumulou dias sem uso'); }); });
   test('Benefícios diários: grátis e desconto contam pontos e pity integralmente', () => noDia(1, () => { fresh9();
-    invocar('perm-geral', 1); eq(S.pontos.personagem, 1);
+    invocar('perm-geral', 1); eq(S.pontos.personagem, ECO.invocacao.pontosPorInvocacao);
     eq(S.pity.permanente.lend, ['lendario', 'mitico'].includes(S.historicoInv[S.historicoInv.length - 1].r) ? 0 : 1, 'pity');   /* um Lendário logo na 1ª zera a contagem (acaso) */
-    invocar('perm-geral', 10); eq(S.pontos.personagem, 11); ok(S.pity.permanente.lend === 11 || S.pity.permanente.lend < 11); }));
+    invocar('perm-geral', 10); eq(S.pontos.personagem, 11 * ECO.invocacao.pontosPorInvocacao); ok(S.pity.permanente.lend === 11 || S.pity.permanente.lend < 11); }));
   test('Relógio: voltar a hora do aparelho não reabre benefícios', () => { fresh9(); noDia(3, () => invocar('perm-geral', 1)); const a = S.inv.bilhetePers;
     noDia(2, () => { invocar('perm-geral', 1); eq(S.inv.bilhetePers, a - 1, 'dia voltou'); }); });
   test('Rotação: após dois sazonais as estreias não superiores entram no permanente e na loja', () => {
@@ -3361,6 +3361,29 @@
       ok(typeof A3D_SEGUIR==='number'&&A3D_SEGUIR>0);
     }finally{S.settings.a3Vel2=false;S.settings.a3Semi=false;sairAscensao3D(true);fresh();}
   });
+  test('v0.97 · Loja das invocações: mais pontos por invocação e cópia na estrela máxima vira pontos pela raridade', () => noDia(1, () => { fresh9();
+    const P = ECO.invocacao.pontosPorInvocacao, B = ECO.invocacao.bonusCopiaMaxima, teto = ECO.estrelas.teto;
+    ok(P > 1, 'pontos por invocação não subiram');
+    ok(B.incomum < B.raro && B.raro < B.epico && B.epico < B.lendario && B.lendario < B.mitico, 'bônus não cresce com a raridade');
+    /* nenhum herói do banner com dono: cópias normais, só os pontos fixos */
+    S.owned = {}; S.pontos.personagem = 0; S.inv.bilhetePers = 50;
+    let r = invocar('perm-geral', 10); ok(r.ok);
+    const fixo = 10 * P; ok(S.pontos.personagem >= fixo, 'faltaram os pontos fixos');
+    /* todos os sorteados viram 6★: as próximas cópias deles viram pontos (e não acumulam cópias) */
+    const ids = [...new Set(r.res.map(x => x.id))]; ids.forEach(id => { S.owned[id] = garantirPersonagem({lvl:1, stars:teto, eq:{}, copias:0}); });
+    ok(copiaSemUso(ids[0]), 'estrela máxima não reconhecida');
+    S.owned[ids[0]].stars = 1; S.owned[ids[0]].copias = ECO.estrelas.copiasPorAvanco.reduce((a, b) => a + b, 0);
+    ok(copiaSemUso(ids[0]), 'cópias guardadas que bastam para o máximo não contam');
+    S.owned[ids[0]].copias--; ok(!copiaSemUso(ids[0]), 'faltando uma cópia não pode virar pontos'); S.owned[ids[0]].copias++;
+    let antes = S.pontos.personagem, esperado = 0, achou = 0;
+    for (let k = 0; k < 6 && !achou; k++){
+      r = invocar('perm-geral', 10); ok(r.ok); antes += 10 * P;
+      r.res.forEach(x => { if (S.owned[x.id] && ids.includes(x.id)){ eq(x.entrega, 'maximo', 'cópia de 6★ não virou pontos: ' + x.id); eq(x.bonus, B[C(x.id).r]); esperado += x.bonus; achou++; } });
+    }
+    ok(achou > 0, 'nenhum repetido para conferir');
+    ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
+    ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
+  }));
   test('v0.96 · Fluidez: um só laço de partículas no Oráculo e o Início parado atrás das telas', async () => {
     fresh(); const espera = ms => new Promise(r => setTimeout(r, ms)), raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame;
     const fila = []; let M = null, amb0 = null;

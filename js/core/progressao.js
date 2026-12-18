@@ -25,6 +25,13 @@ function sistemaLiberado(cid, id){ const d = sistema(id); return !!d && !d.emBre
 /* ---------- estrelas e cópias idênticas ---------- */
 function garantirPersonagem(o){ if (!o) return o; if (!o.stars) o.stars = 1; if (o.copias == null) o.copias = 0; if (!Array.isArray(o.cartas)) o.cartas = [null, null, null, null, null]; return o; }
 const copiasParaProxima = o => ECO.estrelas.copiasPorAvanco[(o.stars || 1) - 1];
+/* v0.97: o personagem já não aproveita cópias? (na estrela máxima, ou com cópias guardadas que bastam para chegar nela) */
+function copiaSemUso(cid){
+  const o = S.owned[cid]; if (!o || o.teste) return false;
+  const st = o.stars || 1, teto = ECO.estrelas.teto; if (st >= teto) return true;
+  const falta = ECO.estrelas.copiasPorAvanco.slice(st - 1, teto - 1).reduce((a, b) => a + b, 0);
+  return (o.copias || 0) >= falta;
+}
 /* recebe um personagem completo: novo (1★) ou cópia idêntica guardada para evoluir */
 function ganharPersonagem(cid){
   if (!C(cid)) return null;

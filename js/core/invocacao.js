@@ -127,7 +127,13 @@ function invocar(bannerId, n, txId){
     const e = estadoDiaBanner(b.id); if (custo.gratis) e.gratis = true; if (custo.desconto) e.multi = true;
     const tipoPts = b.tipo === 'carta' ? 'carta' : 'personagem';
     S.pontos = S.pontos || {personagem:0, carta:0}; S.pontos[tipoPts] += n * ECO.invocacao.pontosPorInvocacao; /* [v0.9] igual para qualquer raridade */
-    res.forEach(x => { x.entrega = b.tipo === 'carta' ? (ganharCarta(x.id), 'carta') : ganharPersonagem(x.id); });
+    res.forEach(x => {
+      if (b.tipo === 'carta'){ ganharCarta(x.id); x.entrega = 'carta'; return; }
+      /* v0.97: cópia de quem já está no máximo vira pontos de personagem pela raridade */
+      const bonus = copiaSemUso(x.id) && ECO.invocacao.bonusCopiaMaxima[C(x.id).r];
+      if (bonus){ S.pontos.personagem += bonus; x.entrega = 'maximo'; x.bonus = bonus; return; }
+      x.entrega = ganharPersonagem(x.id);
+    });
     S.historicoInv = (S.historicoInv || []).concat(res.map(x => ({b:b.id, id:x.id, r:x.r, g:x.garantia || null, t}))).slice(-300);
     if (b.tipo !== 'carta') S.gachaLog = (S.gachaLog || []).concat(res.map(x => ({id:x.id, r:x.r, t}))).slice(-100);
     save(); return {ok:true, res, custo, resumo:res.map(x => x.id).join(',')};

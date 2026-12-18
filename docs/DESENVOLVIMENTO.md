@@ -2391,6 +2391,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.97 · Pontos da loja das invocações e bônus por cópia na estrela máxima (17/12; pedido do proprietário: "aumenta a quantidade de pontos ganhos de personagem la pra loja dos sumons, e se vier personagem que ja esta maximizado em estrela, dependendo o ranking dele tem bonificação por cópia")
+- `economia.js`: `invocacao.pontosPorInvocacao` 1 → 3. Novo `invocacao.bonusCopiaMaxima` por raridade: comum 2, incomum 5, raro 10, épico 25, lendário 60, mítico 150, primevo 300. **Valores provisórios**: calibrar com o ganho por dia e os preços de `lojaPersonagens`.
+- `progressao.js`: `copiaSemUso(cid)` é verdadeiro quando o herói está na estrela máxima ou quando as cópias guardadas já bastam para chegar nela.
+- `invocacao.js`: nesses casos a invocação não guarda a cópia. Ela soma o bônus em `S.pontos.personagem` e marca `entrega:'maximo'` e `bonus`. Só nas invocações: na loja, comprar com pontos e receber pontos de volta seria uma troca sem sentido. Fragmentos e loja continuam entregando cópia.
+- Tela: selo dourado "+N pts" na carta, "+N pts · estrela máxima" no resumo e no histórico do resultado.
+- Teste: "v0.97 · Loja das invocações…". O teste "Benefícios diários" passou a usar o valor da configuração.
+
 ## v0.96 · Fluidez nos menus e no Oráculo (17/12; pedido do proprietário: "as vezes o jogo ta lagando", "menus e telas", "celular", "a parte do oraculo tbm, os sumons n esta nem um pouco liso")
 - Medido no Chrome com a placa de vídeo real, tela 390×844, toque e processador ×4. A medida padrão por software (SwiftShader) não serve para quadros por segundo.
 - **Causa principal: vazamento de laços em `oraculo-fx.js`.** `M.passo` zerava `M.raf` no começo do quadro. Quando a névoa ambiente criava uma partícula, `M.add` → `M.ligar` agendava um laço novo, e o fim do quadro agendava outro. Os laços se acumulavam: o Oráculo parado caía de 92 para 22 quadros por segundo em 30 s (8 no celular simulado). Agora o fim do quadro só agenda se `!M.raf`. Resultado: estável entre 140 e 165 sem limite de processador.

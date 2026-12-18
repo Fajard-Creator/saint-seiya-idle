@@ -57,7 +57,11 @@ const ECO = {
   invocacao:{
     /* [v0.9] benefícios diários por banner: 1ª individual grátis; 1ª múltipla do dia por 9 bilhetes; depois 10 */
     custoIndividual:1, custoMultiplaDesconto:9, custoMultipla:10,
-    pontosPorInvocacao:1,         /* [v0.9] referência inicial: 1 ponto por resultado, qualquer raridade */
+    pontosPorInvocacao:3,         /* v0.97 (pedido do proprietário: "aumenta a quantidade de pontos"): 1 → 3 por resultado, qualquer raridade. PROVISÓRIO */
+    /* v0.97: cópia de personagem que já está na estrela máxima (ou já tem cópias guardadas para chegar nela) vira pontos
+       de personagem, conforme a raridade, em vez de uma cópia sem uso. Só nas invocações (na loja viraria troca de pontos
+       por pontos). PROVISÓRIO, calibrar com o ganho por dia */
+    bonusCopiaMaxima:{comum:2, incomum:5, raro:10, epico:25, lendario:60, mitico:150, primevo:300},
     bilheteEmDiamantes:{personagem:300, carta:120}, /* provisório */
     resetHoraUTC:0,               /* provisório: virada do dia às 00:00 UTC (o ideal é horário do servidor) */
   },

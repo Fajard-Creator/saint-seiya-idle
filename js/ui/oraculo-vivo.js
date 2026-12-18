@@ -84,7 +84,7 @@ function orvCarta(x, i){
   return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
     <div class="inv-c-verso"><i></i>${ORV_SELO}</div>
     <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
-      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : ''}</div>
+      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : x.entrega === 'maximo' ? `<em class="pts">+${x.bonus} pts</em>` : ''}</div>
   </div></div>`;
 }
 const orvSom = (k, o) => typeof SOM === 'object' && SOM.efeito ? SOM.efeito(k, o) : (o && o.reserva && som(o.reserva, {intervalo:0}), false);
@@ -148,9 +148,10 @@ function orvFim(el, res, b){
     const x = orvMelhor(res), carta = typeof CARTA === 'function' && !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n, arte = !carta && orvArte(x.id);
     const ord = r => ORV.ordem.indexOf(r), cont = {};
     res.forEach(y => { cont[y.r] = (cont[y.r] || 0) + 1; });
-    const novos = res.filter(y => y.entrega === 'novo').length;
+    const novos = res.filter(y => y.entrega === 'novo').length, bonus = res.reduce((s, y) => s + (y.entrega === 'maximo' ? y.bonus || 0 : 0), 0);
     const resumo = Object.keys(cont).sort((a, z) => ord(z) - ord(a)).map(r => `<span style="--rc:${RAR[r].hex}">${cont[r]} ${RAR[r].n}</span>`).join('')
-      + (novos ? `<span class="novo">${novos} ${novos > 1 ? 'novos' : 'novo'}</span>` : '');
+      + (novos ? `<span class="novo">${novos} ${novos > 1 ? 'novos' : 'novo'}</span>` : '')
+      + (bonus ? `<span class="novo pts" title="Cópias de heróis na estrela máxima viram pontos de personagem">+${bonus} pts · estrela máxima</span>` : '');
     const visual = carta ? `<div class="inv-dest-carta">${cartaSVG(x.id)}</div>` : arte ? `<img src="${arte}" alt="">` : `<div class="inv-dest-carta">${heroSVG(C(x.id))}</div>`;
     topo.style.setProperty('--rc', RAR[x.r].hex); topo.style.setProperty('--ec', carta ? RAR[x.r].hex : ELEM[C(x.id).el].c);
     topo.className = 'inv-topo on r-' + x.r + (ord(x.r) >= ord('epico') ? ' brilha' : '');

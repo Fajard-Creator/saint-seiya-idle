@@ -325,3 +325,6 @@
 .or-fundo.vivo .or-vivo{opacity:1}
 .or-fundo.vivo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#05070fd9 100%);pointer-events:none}
 .fx-reduz .or-vivo{display:none}
+/* v0.97: cópia na estrela máxima vira pontos de personagem (dourado, para não confundir com NOVO) */
+.inv-c-frente em.pts{color:#2a1a04;background:#f1c35a}
+.inv-resumo span.novo.pts{color:#2a1a04;background:#f1c35a;border-color:#f1c35a}
