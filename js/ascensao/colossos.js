@@ -47,3 +47,11 @@ function a3MecanicaColosso(e,g,i){
   }
   return g;
 }
+/* v1.03 (avaliação: "templo 12 difícil demais"; pedido: "a dificuldade sobe de acordo com as fases mais altas"): o dano dos
+   golpes do colosso cresce por bloco de 12 templos. No poder recomendado, o 1º colosso (Hipérion) passou a ser vencível no
+   automático; os blocos seguintes apertam até o valor cheio. Fatores PROVISÓRIOS, calibrados por simulação (v103/sim.ps1). */
+const A3_COLOSSO_CURVA = [.82, .9, .96, 1];
+function a3ColossoCurva(J, g){
+  const bloco = Math.max(1, Math.ceil(((J && J.nivel) || 12) / 12)), k = A3_COLOSSO_CURVA[Math.min(bloco, A3_COLOSSO_CURVA.length) - 1];
+  return k === 1 ? g : {...g, mult:(g.mult || 1) * k};
+}

@@ -3384,6 +3384,12 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.03 · Progressão dos colossos: dano cresce por bloco de 12 templos', () => {
+    const g = {tipo:'circulo', mult:1.35};
+    const m = n => a3ColossoCurva({nivel:n}, g).mult;
+    ok(m(12) < m(24) && m(24) < m(36) && m(36) <= m(48), 'a dificuldade não sobe com os blocos');
+    eq(m(48), 1.35); eq(m(96), 1.35); ok(m(12) < 1.35, 'o 1º colosso não ficou mais leve');
+  });
   test('v1.02 · Monstros com ritmo: recuperação por tipo, combo de 2 golpes e investida errada deixa tonto', () => {
     ok(A3D_RITMO.automato.rec > A3D_RITMO.lobo.rec * 2, 'bruto e ágil com a mesma janela');
     ok(A3D_RITMO.esqueleto.combo > 0 && A3D_RITMO.hoplita.tonto > 0, 'sem combo ou sem tonto');

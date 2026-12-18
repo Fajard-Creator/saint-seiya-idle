@@ -8,6 +8,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v1.03 · Dificuldade dos colossos sobe por bloco
+- O avaliador apontou o templo 12 duro demais para o time inicial. Na simulação, no poder recomendado, a equipe atravessava o caminho sem perder ninguém, mas perdia para o Hipérion com ele a 20% (o soco que crava fazia 60% do dano).
+- Agora o dano dos golpes dos colossos cresce por bloco: ×0,82 no 1º (Hipérion), ×0,9 no 2º (Cronos), ×0,96 no 3º e cheio do 4º em diante. No poder recomendado, o Hipérion passou a ser vencido no automático (64 s e 77 s, com parte da vida sobrando). Valores PROVISÓRIOS.
+
 ## v1.02 · Monstros com ritmo e textos de combate legíveis
 - **Cada monstro com seu tempo.** Brutos (autômato, ciclope) ficam mais tempo parados depois do golpe: é a hora de punir. Ágeis (lobo, sátiro, harpia) se recuperam rápido.
 - **Combos:** o esqueleto emenda um 2º corte, o lobo uma 2ª mordida e o hoplita um 2º golpe de lança, mais rápidos que o primeiro.

@@ -1,5 +1,10 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
+## v1.03 · Curva de dano dos colossos por bloco (18/12; avaliação base + pedido "a dificuldade sobe de acordo com as fases mais altas")
+- Simulação `scratchpad/v103/trilha.ps1` (templo 12, Hades/Zeus/Poseidon nível 22 = 8.105 de poder contra 8.050 recomendado): caminho vencido com 3/3 vivos em 241 s; dano por inimigo liderado por elite ciclope (16%) e elite harpia (14%).
+- `v103/sim.ps1` (chefe): antes, derrota com Hipérion a 20%; depois de `A3_COLOSSO_CURVA = [.82,.9,.96,1]` (`a3ColossoCurva`, colossos.js, aplicada no retorno do ramo `b.tita` de `a3AtaqueGuardiao`), vitória em 64 s e 77 s.
+- Teste: "v1.03 · Progressão dos colossos".
+
 ## v1.02 · Ritmo dos monstros comuns e correções da avaliação base (18/12)
 - `A3D_RITMO` (modo3d.js): recuperação por tipo (`rec`), chance de combo (`combo`, via `a3dPreparar(..., encadeia)` com prep ×0,6) e atordoamento ao errar a investida (`tonto`, golpe `linha` sem `g.acertou`). Chefes, subchefes e colossos não usam a tabela.
 - `a3dNum`: pilha de textos (`A3D_NUM_PILHA`): textos próximos em menos de 0,55 s sobem 22 px e alternam 30 px para os lados (até 4 degraus).

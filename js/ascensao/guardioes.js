@@ -51,14 +51,14 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
        atacam e se revezam; nenhuma fica apoiada esperando apanhar. Ciclo: soco que crava (abre a janela no ponto fraco),
        varredura de um lado ao outro, soco da outra mão, e raio ou chuva. Valores de ritmo PROVISÓRIOS. */
     const S=J.solar,c=S?S.centro:e.z,mao=H.x<0?0:1,fase=e.fase||1;
-    if(t==='cronos'&&typeof a3CronosAtaque==='function')return a3MecanicaColosso(e,a3CronosAtaque(J,e,H,i,base),i);   /* v1.01: Cronos com golpes próprios */
+    if(t==='cronos'&&typeof a3CronosAtaque==='function')return a3ColossoCurva(J,a3MecanicaColosso(e,a3CronosAtaque(J,e,H,i,base),i));   /* v1.01: Cronos com golpes próprios */
     const ciclo=i%4;
     let g;
     if(ciclo===0||ciclo===3)g={...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+fase*.32,mult:1.35,prep:b.prep*1.12,mao:ciclo===0?(e.maoUlt=mao):1-(e.maoUlt ?? mao),crava:true};   /* v1.00: soco, varredura, raio ou chuva, soco da outra mão */
     else if(ciclo===1){const lado=Math.random()<.5?-1:1,zb=Math.max(c-8.5,Math.min((S?S.z:c)-.6,H.z));
       g={...base,tipo:'linha',x:lado*11,z:zb,fx:-lado,fz:0,comp:22,larg:1.35+.12*fase,mult:1.3,dash:.001,prep:b.prep*1.1,varre:lado,mao:lado<0?0:1,corDecal:b.cor||0xff621a};}
     else g=(i>>2)%2===0?{...base,tipo:'chuva',n:3+fase,mult:1,forte:false}:{...base,tipo:'cone',r:13,ang:.74+.1*fase,corDecal:b.cor||0xff621a};
-    return a3MecanicaColosso(e,g,i);
+    return a3ColossoCurva(J,a3MecanicaColosso(e,g,i));
   }
   if(t==='hidra'){
     if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
