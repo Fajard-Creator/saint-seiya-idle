@@ -3361,6 +3361,35 @@
       ok(typeof A3D_SEGUIR==='number'&&A3D_SEGUIR>0);
     }finally{S.settings.a3Vel2=false;S.settings.a3Semi=false;sairAscensao3D(true);fresh();}
   });
+  test('v0.96 · Fluidez: um só laço de partículas no Oráculo e o Início parado atrás das telas', async () => {
+    fresh(); const espera = ms => new Promise(r => setTimeout(r, ms)), raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame;
+    const fila = []; let M = null, amb0 = null;
+    try {
+      oraculoAba = 'invocar'; openScreen('gacha'); await espera(300);
+      const cv = document.querySelector('#altar canvas.or-fx'); ok(cv && cv._ofx, 'sem motor de partículas no Oráculo');
+      M = cv._ofx; amb0 = M.amb;
+      /* quadros simulados (a página de testes quase não anda quadros): o laço tem de seguir com UM agendamento por quadro,
+         mesmo no pior caso do vazamento antigo, uma partícula nova em todo quadro */
+      Object.defineProperty(document, 'hidden', {configurable:true, get:() => false});
+      window.requestAnimationFrame = f => { fila.push(f); return fila.length; };
+      window.cancelAnimationFrame = () => { fila.length = 0; };
+      caf0(M.raf); M.raf = 0;
+      M.amb = dt => { if (amb0) amb0(dt); M.add({vida:.4, x:10, y:10}); };
+      M.ligar(); let t = performance.now(), pior = 0;
+      for (let i = 0; i < 30 && pior <= 1; i++){ const cbs = fila.splice(0); pior = Math.max(pior, cbs.length); t += 16; cbs.forEach(f => f(t)); }
+      ok(pior <= 1, `o motor rodou ${pior} laços no mesmo quadro (laços duplicados)`);
+      ok(fila.length === 1, 'o laço parou ou duplicou: ' + fila.length);
+    } finally {
+      window.requestAnimationFrame = raf0; window.cancelAnimationFrame = caf0; delete document.hidden;
+      if (M){ M.amb = amb0; M.raf = 0; if (M.P.length || M.amb) M.ligar(); }
+    }
+    try {
+      await espera(TELA_COBRE.espera + 120);
+      ok($('app').classList.contains('tela-aberta'), 'Início não foi escondido com o Oráculo aberto');
+      closeScreens(); await espera(30);
+      ok(!$('app').classList.contains('tela-aberta'), 'Início continuou escondido depois de fechar a tela');
+    } finally { closeScreens(); }
+  });
   test('v0.93 · Eco do especial com a assinatura de cada classe (graus 2 e 3)',async()=>{
     fresh();a3dEstado().max=5;criarProtagonista({nome:'Teste',cls:'guerreiro'});
     try{

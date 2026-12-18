@@ -2391,6 +2391,15 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.96 · Fluidez nos menus e no Oráculo (17/12; pedido do proprietário: "as vezes o jogo ta lagando", "menus e telas", "celular", "a parte do oraculo tbm, os sumons n esta nem um pouco liso")
+- Medido no Chrome com a placa de vídeo real, tela 390×844, toque e processador ×4. A medida padrão por software (SwiftShader) não serve para quadros por segundo.
+- **Causa principal: vazamento de laços em `oraculo-fx.js`.** `M.passo` zerava `M.raf` no começo do quadro. Quando a névoa ambiente criava uma partícula, `M.add` → `M.ligar` agendava um laço novo, e o fim do quadro agendava outro. Os laços se acumulavam: o Oráculo parado caía de 92 para 22 quadros por segundo em 30 s (8 no celular simulado). Agora o fim do quadro só agenda se `!M.raf`. Resultado: estável entre 140 e 165 sem limite de processador.
+- `sprite2d.js`: o tamanho do canvas de cada herói vivo vem de um `ResizeObserver` (`I.cssW`/`I.cssH`). Antes, ler `clientWidth` em todo quadro forçava recalcular o estilo da página. O laço também não se reagenda se já houver um. Oráculo com processador ×4: de ~14 para ~29 quadros por segundo.
+- `navegacao.js`: com uma tela aberta, `#app.tela-aberta` esconde (`visibility:hidden`) e pausa o cenário do Início e o HUD, que ficavam atrás animando ~50 elementos. A classe entra depois de `TELA_COBRE.espera` (300 ms, o esmaecimento da tela) e sai na hora em que a tela fecha.
+- `modo3d.js`: a pré-tintura dos efeitos da Ascensão em tempo ocioso (`a3dVfxOcioso`) não roda em celular nem em processador com menos de 6 núcleos. No celular simulado, era o que mais pesava nos menus: `getImageData` + `toBlob` de imagens de 768 px.
+- Testado e descartado: cortar filtros e animações decorativas do Oráculo. O ganho ficou dentro do ruído da medida, então o visual continua igual.
+- Teste: "v0.96 · Fluidez…". Simula os quadros e falha se o motor de partículas rodar dois laços no mesmo quadro. Também confere que o Início se esconde e volta.
+
 ## v0.95 · Automático: AUTO → SEMI → MANUAL, ×2 e seguir sozinho (17/12; pedido do proprietário: "modos de batalha automáticos e fluidez", referência Solo Leveling: Arise)
 - `modo3d.js`:
   - `J.alternarAuto` passa por AUTO → SEMI → MANUAL (`S.settings.a3Auto` e `a3Semi`). No SEMI, `a3dAuto` não usa a habilidade nem o especial do líder.

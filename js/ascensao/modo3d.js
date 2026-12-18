@@ -557,7 +557,10 @@ function a3dVfxOcioso(){
     setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.intervalo); };
   setTimeout(() => ocioso(passo), A3D_VFX_OCIOSO.espera);
 }
-if (document.readyState === 'complete') a3dVfxOcioso(); else addEventListener('load', a3dVfxOcioso, {once:true});
+/* v0.96 (travamento nos menus no celular): o preparo ocioso tingia 12 efeitos de 768 px logo após abrir o jogo e
+   travava Personagens, Equipe e Oráculo por dezenas de segundos num celular. A Ascensão já prepara tudo ao entrar
+   (v0.81), então o preparo ocioso só roda no computador com CPU folgada e fora do celular. */
+if (!(matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) < 6)){ if (document.readyState === 'complete') a3dVfxOcioso(); else addEventListener('load', a3dVfxOcioso, {once:true}); }
 async function a3dAquecer(J){
   /* efeitos tingidos: cada cor é gerada pixel a pixel na 1ª vez (assíncrono; antes o 1º efeito de cada cor nem
      aparecia e a geração travava o jogo logo depois). Gera todas aqui, esperando no máximo 3 s. */

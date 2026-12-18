@@ -12,3 +12,21 @@ function closeDetail(){
   $('s-detalhe').classList.remove('on');
   if (detailReturn){ const r = detailReturn; detailReturn = null; openScreen(r); } else closeScreens();
 }
+
+/* v0.96 (travamento nos menus no celular): as telas são opacas e ficam por cima do Início, mas o cenário de baixo
+   (poeira, plataformas, raios, heróis respirando: ~50 animações) seguia sendo animado e pintado a cada quadro.
+   Com qualquer tela aberta, o Início fica escondido e parado; volta na hora em que a tela fecha. A espera curta
+   deixa o esmaecimento de entrada da tela (.25s) terminar sem mostrar o fundo vazio. */
+const TELA_COBRE = {espera:300};
+function telaAbertaSinc(){
+  const app = $('app'); if (!app) return;
+  const aberta = !!document.querySelector('#app > .screen.on');
+  clearTimeout(telaAbertaSinc.t);
+  if (!aberta){ app.classList.remove('tela-aberta'); return; }
+  if (!app.classList.contains('tela-aberta')) telaAbertaSinc.t = setTimeout(() => { if (document.querySelector('#app > .screen.on')) app.classList.add('tela-aberta'); }, TELA_COBRE.espera);
+}
+(function(){
+  const ligar = () => { const telas = document.querySelectorAll('#app > .screen'); if (!telas.length) return;
+    const mo = new MutationObserver(telaAbertaSinc); telas.forEach(s => mo.observe(s, {attributes:true, attributeFilter:['class']})); telaAbertaSinc(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar, {once:true}); else ligar();
+})();

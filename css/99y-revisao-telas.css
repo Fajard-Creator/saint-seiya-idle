@@ -9,3 +9,7 @@
 
 /* v0.94: aviso de que o nome do protagonista é o nome da conta */
 .pc-l .pc-conta{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
+
+/* v0.96: com uma tela aberta por cima, o Início não é pintado nem animado (as telas são opacas) */
+#app.tela-aberta > #scene,#app.tela-aberta > .hud{visibility:hidden}
+#app.tela-aberta > #scene *,#app.tela-aberta > .hud *{animation-play-state:paused!important}

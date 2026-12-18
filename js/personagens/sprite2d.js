@@ -518,7 +518,7 @@ const SP2D = (() => {
     if (insts.size && pularQuadro(lim, agora, tetoMovel())){ raf = requestAnimationFrame(passo); return; }   /* limite de fps escolhido */
     const t = agora / 1000;
     for (const I of insts){
-      if (!I.cv.isConnected){ insts.delete(I); continue; }
+      if (!I.cv.isConnected){ insts.delete(I); if (I.ro) I.ro.disconnect(); continue; }
       const dt = Math.min(.05, Math.max(0, t - (I.ult || t))); I.ult = t;
       /* retorno suave das reações */
       const vol = 1 - Math.exp(-dt * 9);
@@ -543,13 +543,13 @@ const SP2D = (() => {
         I.pesoCorpo=.023*Math.cos(passo*2)*I.corre+.023*Math.max(0,-I.torque)+.027*I.recuo;
       }
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
-      const r = Math.min(DESEMPENHO.movel?1.5:2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round(I.cv.clientWidth * r), ch = Math.round(I.cv.clientHeight * r);
+      const r = Math.min(DESEMPENHO.movel?1.5:2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round((I.cssW != null ? I.cssW : I.cv.clientWidth) * r), ch = Math.round((I.cssH != null ? I.cssH : I.cv.clientHeight) * r);
       if (!cw || !ch) continue;
       if (I.cv.width !== cw || I.cv.height !== ch){ I.cv.width = cw; I.cv.height = ch; }
       if (document.hidden) continue;
       if (gl) desenharGL(I, t); else desenhar2D(I, t);
     }
-    if (insts.size) raf = requestAnimationFrame(passo);
+    if (insts.size && !raf) raf = requestAnimationFrame(passo);   /* v0.96: nunca dois laços (ver oraculo-fx) */
   }
   function estiloRosto(){
     if (css) return; css = true;
@@ -603,8 +603,11 @@ const SP2D = (() => {
         clarao(v){ I.flash = Math.max(I.flash, v); return ctl; },
         luz(L){ I.luz = L || null; return ctl; },
         luzAtual(){ return I.luz; },
-        destruir(){ insts.delete(I); }
+        destruir(){ insts.delete(I); if (I.ro) I.ro.disconnect(); }
       };
+      /* v0.96: tamanho em CSS guardado pelo ResizeObserver; ler clientWidth em todo quadro forçava recalcular o estilo
+         da página inteira (no Oráculo, com ~70 animações de CSS, era o maior custo no celular) */
+      if (typeof ResizeObserver === "function"){ I.ro = new ResizeObserver(() => { I.cssW = I.cv.clientWidth; I.cssH = I.cv.clientHeight; }); I.ro.observe(I.cv); }
       insts.add(I);
       if (!raf) raf = requestAnimationFrame(passo);
       return ctl;

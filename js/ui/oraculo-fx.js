@@ -85,7 +85,9 @@ function ofxMotor(cv){
       const s = p.tam * 4; ctx.drawImage(ofxSprite(p.cor), p.x - s / 2, p.y - s / 2, s, s);
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    if (P.length || M.amb) M.raf = requestAnimationFrame(M.passo);
+    /* v0.96: M.amb()/M.add() no meio do quadro já podem ter religado o laço (M.raf foi zerado no início): sem esta
+       checagem cada partícula nova abria um laço a mais, e em 30 s o Oráculo redesenhava tudo dezenas de vezes por quadro */
+    if ((P.length || M.amb) && !M.raf) M.raf = requestAnimationFrame(M.passo);
   };
   M.ger = ofxGeracao;
   return M;
