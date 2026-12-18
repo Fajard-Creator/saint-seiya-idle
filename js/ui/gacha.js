@@ -115,9 +115,9 @@ function htmlInvocar(){
     ${palcoBanner(b)}
     ${pend ? `<div class="note or-pend">🔒 <b>Em breve.</b> Este banner abre quando o catálogo puder cumprir as garantias: ${pend}.</div>` : ''}
     ${htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava)}
-    <div class="or-chances" title="Chances por resultado (provisórias)">${rs.filter(x => x.w).map(x => `<span style="--rc:${RAR[x.r].hex}">${RAR[x.r].n} <b>${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</b></span>`).join('')}</div>
     <div class="results" id="gres"></div>
     <details class="or-info"><summary>Detalhes, taxas e garantias</summary>
+      <div class="or-compra"><button class="or-comprar" onclick="confirmarBilhetes('${b.tipo === 'carta' ? 'carta' : 'personagem'}', 10)">Comprar +10 ${tkIco} <small>${fmt(ECO.invocacao.bilheteEmDiamantes[b.tipo === 'carta' ? 'carta' : 'personagem'] * 10)} 💎</small></button></div>
       ${b.sazonal ? `<div class="note">Rotação a cada ${ECO.banners.duracaoSazonal} dias. Termina em <b>${tempoRestante(b.fim)}</b>. Estreias entram no permanente após dois banners sazonais (exceto a categoria superior).</div>` : ''}
       ${b.id==='saz-submundo'?'<p>Hades está disponível por tempo indeterminado. A garantia de Hades é exclusiva deste banner. As garantias de raridade acompanham a família sazonal.</p>':''}
       ${pool}
@@ -167,7 +167,7 @@ function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tip
    em vez de tocar num botão morto. A compra avulsa de +10 fica como ação secundária, também com confirmação. */
 function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
   const tipo = b.tipo === 'carta' ? 'carta' : 'personagem', f1 = Math.max(0, c1.bilhetes - tk), f10 = Math.max(0, c10.bilhetes - tk);
-  const acao = (n, f) => f ? `confirmarBilhetes('${tipo}', ${f}, ${n})` : `summon(${n})`;
+  const acao = (n, f) => f ? `faltamBilhetes('${tipo}', ${f}, ${n}, ${tk >= c1.bilhetes && !f1 ? 1 : 0})` : `summon(${n})`;   /* v1.06: sem bilhetes, avisa antes de oferecer a troca */
   const custo = (c, f, cheio) => f ? `<span class="or-sl-c falta">Faltam ${f} ${tkIco}</span>`
     : c.gratis ? '<span class="or-sl-c">Grátis hoje</span>'
     : `<span class="or-sl-c">${c.desconto ? `<s>${cheio}</s> ` : ''}${c.bilhetes} ${tkIco}${c.desconto ? ' <small>1ª do dia</small>' : ''}</span>`;
@@ -176,8 +176,7 @@ function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
   return `<div class="or-bts or-selos">
       <button class="or-selo um${c1.gratis ? ' gratis' : ''}${destaque === 'um' ? ' vivo' : ''}${f1 ? ' sem' : ''}" onclick="${acao(1, f1)}" ${trava}><span class="or-sl-t">Invocar <b>×1</b></span>${custo(c1, f1)}</button>
       <button class="or-selo dez${destaque === 'dez' ? ' vivo' : ''}${f10 ? ' sem' : ''}" onclick="${acao(10, f10)}" ${trava}>${olho}<span class="or-sl-g">${RAR[P.multiplaMinimo].n}+ garantido</span><span class="or-sl-t">Invocar <b>×10</b></span>${custo(c10, f10, ECO.invocacao.custoMultipla)}</button>
-    </div>
-    <div class="or-compra"><button class="or-comprar" onclick="confirmarBilhetes('${tipo}', 10)">Comprar +10 ${tkIco} <small>${fmt(ECO.invocacao.bilheteEmDiamantes[tipo] * 10)} 💎</small></button></div>`;
+    </div>`;
 }
 /* compra de bilhetes com confirmação (preço e saldo antes e depois); com n, invoca logo em seguida */
 function confirmarBilhetes(tipo, q, n){
@@ -238,4 +237,15 @@ function htmlHistorico(){
   return h.length ? `<div class="or-hist">${h.map(x => { const carta = !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n;
     return `<div><span style="color:${RAR[x.r].hex}">${RAR[x.r].n}</span> <b>${nm}</b> <small>${(bannersAtivos().find(b => b.id === x.b) || {n:x.b}).n} · ${new Date(x.t).toLocaleString('pt-BR')}${x.g ? ' · garantia' : ''}</small></div>`; }).join('')}</div>`
     : '<div class="note">Nenhuma invocação registrada ainda.</div>';
+}
+/* v1.06: faltam bilhetes → aviso curto. Nada é trocado sem a segunda confirmação (confirmarBilhetes mostra preço e saldo).
+   Com bilhetes para ×1, oferece invocar só um (pesquisa Arknights/Reverse: 1999). */
+function faltamBilhetes(tipo, f, n, podeUm){
+  const ico = tipo === 'carta' ? '🃏' : '🎟';
+  modal(`<h3>Faltam ${f} ${ico}</h3>
+    <p>Para <b>Invocar ×${n}</b> faltam ${f} bilhete(s).</p>
+    <div class="row" style="justify-content:center;flex-wrap:wrap">
+      ${podeUm && n > 1 ? `<button class="btn gold" onclick="closeModal(); summon(1)">Invocar ×1</button>` : ''}
+      <button class="btn${podeUm && n > 1 ? '' : ' gold'}" onclick="confirmarBilhetes('${tipo}', ${f}, ${n})">Obter bilhetes ›</button>
+      <button class="btn" onclick="closeModal()">Cancelar</button></div>`);
 }

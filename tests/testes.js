@@ -175,10 +175,12 @@
       const s1 = () => document.querySelector('.or-selo.um'), s10 = () => document.querySelector('.or-selo.dez');
       ok(s1() && s10(), 'sem os selos'); ok(s10().textContent.includes(RAR[pityCfg(b).multiplaMinimo].n + '+ garantido'), 'sem a garantia no ×10');
       ok(s1().getBoundingClientRect().height >= 40 && s10().getBoundingClientRect().height >= 40, 'selo menor que a área de toque');
-      /* sem bilhetes suficientes: o ×10 diz quantos faltam e abre a compra (nada é gasto sem confirmar) */
+      /* sem bilhetes suficientes: o ×10 diz quantos faltam, avisa e oferece a compra (nada é gasto sem confirmar) */
       const c10 = custoInvocacao(b, 10).bilhetes; S.inv.bilhetePers = 2; S.gems = 1e6; render_gacha();
       ok(s10().querySelector('.or-sl-c.falta').textContent.includes(String(c10 - 2)), 'não diz quantos faltam'); ok(!s10().disabled, 'selo morto sem bilhetes');
       const g0 = S.gems, h0 = S.historicoInv.length; s10().click(); eq(S.gems, g0, 'comprou sem confirmar');
+      /* v1.06: primeiro um aviso curto; a troca só aparece em 'Obter bilhetes' */
+      const obter = [...$('mbox').querySelectorAll('button')].find(x => x.textContent.includes('Obter bilhetes')); ok(obter, 'sem o aviso de bilhetes'); obter.click(); eq(S.gems, g0, 'o aviso gastou');
       const conf = [...$('mbox').querySelectorAll('button')].find(x => x.textContent.includes('Comprar e invocar')); ok(conf && $('modal').classList.contains('on'), 'sem a confirmação');
       conf.click(); eq(S.gems, g0 - ECO.invocacao.bilheteEmDiamantes.personagem * (c10 - 2), 'preço'); eq(S.historicoInv.length, h0 + 10, 'não invocou'); eq(S.inv.bilhetePers, 0, 'bilhetes');
       /* a compra avulsa de +10 também confirma; sem diamantes, o botão de confirmar fica desativado */
@@ -3384,6 +3386,14 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.06 · Oráculo limpo: ×10 sem bilhetes avisa antes, sem azul, entrada só na 1ª cópia', () => {
+    ok(typeof faltamBilhetes === 'function', 'sem aviso de bilhetes');
+    const src = htmlSelosInvocar.toString(); ok(/faltamBilhetes/.test(src) && !/or-comprar/.test(src), 'selos ainda trocam direto ou têm Comprar +10');
+    const g0 = S.gems; faltamBilhetes('personagem', 7, 10, 1);
+    ok(/Faltam 7/.test($('mbox').innerHTML) && /Obter bilhetes/.test($('mbox').innerHTML), 'aviso sem texto');
+    eq(S.gems, g0, 'o aviso gastou diamantes'); closeModal();
+    ok(!ORV_PRESSAGIO.some(p => /8fd3ff|b46bff/i.test(p.cor)) && !ORV_ARCO.some(c => /6ae4ff|b08aff/i.test(c)), 'presságio azul');
+  });
   test('v1.05 · Peso e retorno: cicatriz no chão, brasa antecipada, faixa de poder e habilidade pronta', () => {
     ok(A3D_BRASA_QUEDA >= .7, 'brasa ainda avisa tarde');
     ok(A3D_CICATRIZ.max > 0 && A3D_CICATRIZ.dur > 0, 'sem cicatriz');

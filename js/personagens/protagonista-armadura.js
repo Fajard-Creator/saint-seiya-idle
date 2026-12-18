@@ -15,9 +15,9 @@ const PA_COR = [
   {couro:0x4b3122, metal:0x6a4a30, friso:0x8a6a44},
   {couro:0x3d2a1c, metal:0x7c5836, friso:0xb08240},
   {couro:0x35241a, metal:0xb5793a, friso:0xe0b060},
-  {couro:0x2b2129, metal:0x9aa3ae, friso:0xd8b25a},
+  {couro:0x2e211a, metal:0x8c7a66, friso:0xd8b25a},   /* v1.06: aço envelhecido quente (era cinza-azulado) */
   {couro:0x4a1820, metal:0xd6a640, friso:0xfff0c0},
-  {couro:0x1d1a33, metal:0xe9e4d6, friso:0xffd978},
+  {couro:0x2a1214, metal:0xe9e4d6, friso:0xffd978},   /* v1.06: couro vinho (era azul-violeta) */
 ];
 /* filho de cada osso (para o eixo do segmento); mão, pé e cabeça usam uma ponta calculada */
 const PA_FILHO = {raiz:'coluna', coluna:'peito', peito:'pescoco', pescoco:'cabeca', bracoE:'antebracoE', bracoD:'antebracoD',

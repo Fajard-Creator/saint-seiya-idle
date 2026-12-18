@@ -35,9 +35,9 @@
 @keyframes ruGira{to{transform:rotate(360deg)}}
 /* névoa rasteira na frente dos pés */
 .or-nevoa{position:absolute;left:-12%;right:-12%;bottom:-6%;height:32%;pointer-events:none;z-index:1;opacity:.42;mix-blend-mode:screen;filter:blur(7px);
-  background:radial-gradient(ellipse 28% 55% at 18% 72%,color-mix(in srgb,var(--tc) 30%,#cfd8e6 30%),#0000 70%),
-    radial-gradient(ellipse 32% 50% at 52% 86%,color-mix(in srgb,var(--tc) 18%,#cfd8e6 22%),#0000 72%),
-    radial-gradient(ellipse 30% 55% at 84% 76%,color-mix(in srgb,var(--tc) 26%,#cfd8e6 26%),#0000 70%);
+  background:radial-gradient(ellipse 28% 55% at 18% 72%,color-mix(in srgb,var(--tc) 30%,#d9cfbf 30%),#0000 70%),
+    radial-gradient(ellipse 32% 50% at 52% 86%,color-mix(in srgb,var(--tc) 18%,#d9cfbf 22%),#0000 72%),
+    radial-gradient(ellipse 30% 55% at 84% 76%,color-mix(in srgb,var(--tc) 26%,#d9cfbf 26%),#0000 70%);
   animation:orNevoa 16s ease-in-out infinite alternate}
 @keyframes orNevoa{to{translate:9% 0;opacity:.66}}
 /* moldura: um brilho percorre a borda do banner */
@@ -63,7 +63,7 @@
 
 /* ---------- cena da invocação ---------- */
 .inv-cena{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff7e0;background:#03040a;
-  --rc:#e6b84f;--tc:#e6b84f;--oc:#8fd3ff}
+  --rc:#e6b84f;--tc:#e6b84f;--oc:#d9cfbf}
 .inv-cena.on{opacity:1}.inv-cena.saindo{opacity:0;pointer-events:none}
 .inv-cena.treme{animation:invTreme .42s linear}
 @keyframes invTreme{20%{transform:translate(-7px,4px) scale(1.02)}40%{transform:translate(6px,-5px) scale(1.02)}60%{transform:translate(-4px,3px) scale(1.01)}80%{transform:translate(2px,-1px)}}
@@ -100,7 +100,7 @@
 .inv-cena.cartas .inv-vulto{animation:invVultoSai .35s ease-in forwards}
 @keyframes invVultoSai{from{opacity:.95}to{opacity:0;transform:scale(1.08)}}
 .fx-reduz .inv-cena.vulto .inv-vulto{animation:none;opacity:.95}.fx-reduz .inv-cena.cartas .inv-vulto{opacity:0}
-.inv-cena.om-mitico .inv-feixe::before{background:linear-gradient(90deg,#0000,#ff6ad5aa 20%,#ffd36a 36%,#fff 50%,#6ae4ff 64%,#b08affaa 80%,#0000)}
+.inv-cena.om-mitico .inv-feixe::before{background:linear-gradient(90deg,#0000,#c98a3aaa 20%,#ffd36a 36%,#fff 50%,#fff2c4 64%,#e6b84faa 80%,#0000)}
 .inv-cena.om-mitico .inv-feixe{filter:hue-rotate(0deg)}
 .inv-cena.om-mitico:not(.cartas) .inv-feixe{animation:invFeixe .34s forwards,invArco 1.6s linear infinite}
 @keyframes invArco{to{filter:hue-rotate(360deg)}}
@@ -134,10 +134,11 @@
 .inv-c-frente b{position:relative;font-size:clamp(10px,1.6vmin,14px);line-height:1.1}
 .inv-c-frente small{position:relative;font-size:clamp(9px,1.3vmin,11px);color:var(--rc);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .inv-c-frente em{position:absolute;top:5px;right:5px;font-style:normal;font-size:11px;font-weight:800;color:#0b1a0b;background:#8ef08e;border-radius:6px;padding:1px 5px}
+.inv-c-frente em.copia{color:#1c1303;background:#d9b36a}   /* v1.06: cópia repetida ganha selo discreto no lugar da entrada completa */
 .inv-c.virada.r-epico .inv-c-frente,.inv-c.virada.r-lendario .inv-c-frente,.inv-c.virada.r-mitico .inv-c-frente,.inv-c.virada.r-primevo .inv-c-frente{animation:invRaro 1.6s ease-out,invPop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes invRaro{0%{box-shadow:0 0 0 1px #000,0 0 80px var(--rc),0 0 30px #fff}100%{box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--rc) 60%,#0000)}}
 @keyframes invPop{from{scale:1.22}}
-.inv-c.r-mitico .inv-c-frente{border-image:linear-gradient(135deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff) 1}
+.inv-c.r-mitico .inv-c-frente{border-image:linear-gradient(135deg,#c98a3a,#ffd36a,#fff2c4,#e6b84f) 1}
 /* entrada especial (Lendário/Mítico): faixas, a arte entra com rastro e o nome bate na tela */
 .inv-corte{position:absolute;inset:0;z-index:5;display:none;overflow:hidden;--rc:#e6b84f;--ec:#e6b84f}
 .inv-corte.on{display:block;animation:invCorteEntra .3s ease-out}
@@ -162,7 +163,7 @@
 .inv-corte-txt i{font-size:clamp(13px,2.4vmin,19px);color:#efe2c4;animation:invTxt .7s .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes invTxt{from{opacity:0;transform:translateX(-40px)}}
 @keyframes invCarimbo{0%{opacity:0;transform:scale(2.3);filter:blur(6px)}60%{opacity:1;filter:none}}
-.inv-corte.r-mitico .inv-corte-faixa{background:linear-gradient(90deg,#0000,#ff6ad5aa 25%,#ffd36aaa 45%,#6ae4ffaa 65%,#b08affaa 80%,#0000)}
+.inv-corte.r-mitico .inv-corte-faixa{background:linear-gradient(90deg,#0000,#c98a3aaa 25%,#ffd36aaa 45%,#fff2c4aa 65%,#e6b84faa 80%,#0000)}
 /* rodapé */
 .inv-rodape{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:6}
 .inv-pular{min-width:140px}
@@ -233,7 +234,7 @@
 .inv-dest-txt{position:absolute;left:4%;bottom:10%;display:flex;flex-direction:column;text-shadow:0 2px 6px #000,0 0 14px #000}
 .inv-dest-txt small{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--rc)}
 .inv-dest-txt b{font-size:clamp(26px,7vw,44px);line-height:1;color:#fff7e0;text-shadow:0 0 22px var(--rc),0 3px 6px #000}
-.inv-topo.r-mitico .inv-dest-txt small{background:linear-gradient(90deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.inv-topo.r-mitico .inv-dest-txt small{background:linear-gradient(90deg,#c98a3a,#ffd36a,#fff2c4,#e6b84f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .inv-resumo{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;animation:invDest .6s .25s cubic-bezier(.2,.8,.2,1) both}
 .inv-resumo span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:var(--rc);background:#000a;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
 .inv-resumo span.novo{color:#0b1a0b;background:#8ef08e;border-color:#8ef08e}

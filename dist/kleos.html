@@ -2966,9 +2966,9 @@ small{font-size:max(var(--fs-xs), .85em)}
 @keyframes ruGira{to{transform:rotate(360deg)}}
 /* névoa rasteira na frente dos pés */
 .or-nevoa{position:absolute;left:-12%;right:-12%;bottom:-6%;height:32%;pointer-events:none;z-index:1;opacity:.42;mix-blend-mode:screen;filter:blur(7px);
-  background:radial-gradient(ellipse 28% 55% at 18% 72%,color-mix(in srgb,var(--tc) 30%,#cfd8e6 30%),#0000 70%),
-    radial-gradient(ellipse 32% 50% at 52% 86%,color-mix(in srgb,var(--tc) 18%,#cfd8e6 22%),#0000 72%),
-    radial-gradient(ellipse 30% 55% at 84% 76%,color-mix(in srgb,var(--tc) 26%,#cfd8e6 26%),#0000 70%);
+  background:radial-gradient(ellipse 28% 55% at 18% 72%,color-mix(in srgb,var(--tc) 30%,#d9cfbf 30%),#0000 70%),
+    radial-gradient(ellipse 32% 50% at 52% 86%,color-mix(in srgb,var(--tc) 18%,#d9cfbf 22%),#0000 72%),
+    radial-gradient(ellipse 30% 55% at 84% 76%,color-mix(in srgb,var(--tc) 26%,#d9cfbf 26%),#0000 70%);
   animation:orNevoa 16s ease-in-out infinite alternate}
 @keyframes orNevoa{to{translate:9% 0;opacity:.66}}
 /* moldura: um brilho percorre a borda do banner */
@@ -2994,7 +2994,7 @@ small{font-size:max(var(--fs-xs), .85em)}
 
 /* ---------- cena da invocação ---------- */
 .inv-cena{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity .35s ease;color:#fff7e0;background:#03040a;
-  --rc:#e6b84f;--tc:#e6b84f;--oc:#8fd3ff}
+  --rc:#e6b84f;--tc:#e6b84f;--oc:#d9cfbf}
 .inv-cena.on{opacity:1}.inv-cena.saindo{opacity:0;pointer-events:none}
 .inv-cena.treme{animation:invTreme .42s linear}
 @keyframes invTreme{20%{transform:translate(-7px,4px) scale(1.02)}40%{transform:translate(6px,-5px) scale(1.02)}60%{transform:translate(-4px,3px) scale(1.01)}80%{transform:translate(2px,-1px)}}
@@ -3031,7 +3031,7 @@ small{font-size:max(var(--fs-xs), .85em)}
 .inv-cena.cartas .inv-vulto{animation:invVultoSai .35s ease-in forwards}
 @keyframes invVultoSai{from{opacity:.95}to{opacity:0;transform:scale(1.08)}}
 .fx-reduz .inv-cena.vulto .inv-vulto{animation:none;opacity:.95}.fx-reduz .inv-cena.cartas .inv-vulto{opacity:0}
-.inv-cena.om-mitico .inv-feixe::before{background:linear-gradient(90deg,#0000,#ff6ad5aa 20%,#ffd36a 36%,#fff 50%,#6ae4ff 64%,#b08affaa 80%,#0000)}
+.inv-cena.om-mitico .inv-feixe::before{background:linear-gradient(90deg,#0000,#c98a3aaa 20%,#ffd36a 36%,#fff 50%,#fff2c4 64%,#e6b84faa 80%,#0000)}
 .inv-cena.om-mitico .inv-feixe{filter:hue-rotate(0deg)}
 .inv-cena.om-mitico:not(.cartas) .inv-feixe{animation:invFeixe .34s forwards,invArco 1.6s linear infinite}
 @keyframes invArco{to{filter:hue-rotate(360deg)}}
@@ -3065,10 +3065,11 @@ small{font-size:max(var(--fs-xs), .85em)}
 .inv-c-frente b{position:relative;font-size:clamp(10px,1.6vmin,14px);line-height:1.1}
 .inv-c-frente small{position:relative;font-size:clamp(9px,1.3vmin,11px);color:var(--rc);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .inv-c-frente em{position:absolute;top:5px;right:5px;font-style:normal;font-size:11px;font-weight:800;color:#0b1a0b;background:#8ef08e;border-radius:6px;padding:1px 5px}
+.inv-c-frente em.copia{color:#1c1303;background:#d9b36a}   /* v1.06: cópia repetida ganha selo discreto no lugar da entrada completa */
 .inv-c.virada.r-epico .inv-c-frente,.inv-c.virada.r-lendario .inv-c-frente,.inv-c.virada.r-mitico .inv-c-frente,.inv-c.virada.r-primevo .inv-c-frente{animation:invRaro 1.6s ease-out,invPop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes invRaro{0%{box-shadow:0 0 0 1px #000,0 0 80px var(--rc),0 0 30px #fff}100%{box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--rc) 60%,#0000)}}
 @keyframes invPop{from{scale:1.22}}
-.inv-c.r-mitico .inv-c-frente{border-image:linear-gradient(135deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff) 1}
+.inv-c.r-mitico .inv-c-frente{border-image:linear-gradient(135deg,#c98a3a,#ffd36a,#fff2c4,#e6b84f) 1}
 /* entrada especial (Lendário/Mítico): faixas, a arte entra com rastro e o nome bate na tela */
 .inv-corte{position:absolute;inset:0;z-index:5;display:none;overflow:hidden;--rc:#e6b84f;--ec:#e6b84f}
 .inv-corte.on{display:block;animation:invCorteEntra .3s ease-out}
@@ -3093,7 +3094,7 @@ small{font-size:max(var(--fs-xs), .85em)}
 .inv-corte-txt i{font-size:clamp(13px,2.4vmin,19px);color:#efe2c4;animation:invTxt .7s .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes invTxt{from{opacity:0;transform:translateX(-40px)}}
 @keyframes invCarimbo{0%{opacity:0;transform:scale(2.3);filter:blur(6px)}60%{opacity:1;filter:none}}
-.inv-corte.r-mitico .inv-corte-faixa{background:linear-gradient(90deg,#0000,#ff6ad5aa 25%,#ffd36aaa 45%,#6ae4ffaa 65%,#b08affaa 80%,#0000)}
+.inv-corte.r-mitico .inv-corte-faixa{background:linear-gradient(90deg,#0000,#c98a3aaa 25%,#ffd36aaa 45%,#fff2c4aa 65%,#e6b84faa 80%,#0000)}
 /* rodapé */
 .inv-rodape{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:6}
 .inv-pular{min-width:140px}
@@ -3164,7 +3165,7 @@ small{font-size:max(var(--fs-xs), .85em)}
 .inv-dest-txt{position:absolute;left:4%;bottom:10%;display:flex;flex-direction:column;text-shadow:0 2px 6px #000,0 0 14px #000}
 .inv-dest-txt small{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--rc)}
 .inv-dest-txt b{font-size:clamp(26px,7vw,44px);line-height:1;color:#fff7e0;text-shadow:0 0 22px var(--rc),0 3px 6px #000}
-.inv-topo.r-mitico .inv-dest-txt small{background:linear-gradient(90deg,#ff6ad5,#ffd36a,#6ae4ff,#b08aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.inv-topo.r-mitico .inv-dest-txt small{background:linear-gradient(90deg,#c98a3a,#ffd36a,#fff2c4,#e6b84f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .inv-resumo{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;animation:invDest .6s .25s cubic-bezier(.2,.8,.2,1) both}
 .inv-resumo span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:var(--rc);background:#000a;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
 .inv-resumo span.novo{color:#0b1a0b;background:#8ef08e;border-color:#8ef08e}
@@ -14410,9 +14411,9 @@ function htmlInvocar(){
     ${palcoBanner(b)}
     ${pend ? `<div class="note or-pend">🔒 <b>Em breve.</b> Este banner abre quando o catálogo puder cumprir as garantias: ${pend}.</div>` : ''}
     ${htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava)}
-    <div class="or-chances" title="Chances por resultado (provisórias)">${rs.filter(x => x.w).map(x => `<span style="--rc:${RAR[x.r].hex}">${RAR[x.r].n} <b>${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</b></span>`).join('')}</div>
     <div class="results" id="gres"></div>
     <details class="or-info"><summary>Detalhes, taxas e garantias</summary>
+      <div class="or-compra"><button class="or-comprar" onclick="confirmarBilhetes('${b.tipo === 'carta' ? 'carta' : 'personagem'}', 10)">Comprar +10 ${tkIco} <small>${fmt(ECO.invocacao.bilheteEmDiamantes[b.tipo === 'carta' ? 'carta' : 'personagem'] * 10)} 💎</small></button></div>
       ${b.sazonal ? `<div class="note">Rotação a cada ${ECO.banners.duracaoSazonal} dias. Termina em <b>${tempoRestante(b.fim)}</b>. Estreias entram no permanente após dois banners sazonais (exceto a categoria superior).</div>` : ''}
       ${b.id==='saz-submundo'?'<p>Hades está disponível por tempo indeterminado. A garantia de Hades é exclusiva deste banner. As garantias de raridade acompanham a família sazonal.</p>':''}
       ${pool}
@@ -14462,7 +14463,7 @@ function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tip
    em vez de tocar num botão morto. A compra avulsa de +10 fica como ação secundária, também com confirmação. */
 function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
   const tipo = b.tipo === 'carta' ? 'carta' : 'personagem', f1 = Math.max(0, c1.bilhetes - tk), f10 = Math.max(0, c10.bilhetes - tk);
-  const acao = (n, f) => f ? `confirmarBilhetes('${tipo}', ${f}, ${n})` : `summon(${n})`;
+  const acao = (n, f) => f ? `faltamBilhetes('${tipo}', ${f}, ${n}, ${tk >= c1.bilhetes && !f1 ? 1 : 0})` : `summon(${n})`;   /* v1.06: sem bilhetes, avisa antes de oferecer a troca */
   const custo = (c, f, cheio) => f ? `<span class="or-sl-c falta">Faltam ${f} ${tkIco}</span>`
     : c.gratis ? '<span class="or-sl-c">Grátis hoje</span>'
     : `<span class="or-sl-c">${c.desconto ? `<s>${cheio}</s> ` : ''}${c.bilhetes} ${tkIco}${c.desconto ? ' <small>1ª do dia</small>' : ''}</span>`;
@@ -14471,8 +14472,7 @@ function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
   return `<div class="or-bts or-selos">
       <button class="or-selo um${c1.gratis ? ' gratis' : ''}${destaque === 'um' ? ' vivo' : ''}${f1 ? ' sem' : ''}" onclick="${acao(1, f1)}" ${trava}><span class="or-sl-t">Invocar <b>×1</b></span>${custo(c1, f1)}</button>
       <button class="or-selo dez${destaque === 'dez' ? ' vivo' : ''}${f10 ? ' sem' : ''}" onclick="${acao(10, f10)}" ${trava}>${olho}<span class="or-sl-g">${RAR[P.multiplaMinimo].n}+ garantido</span><span class="or-sl-t">Invocar <b>×10</b></span>${custo(c10, f10, ECO.invocacao.custoMultipla)}</button>
-    </div>
-    <div class="or-compra"><button class="or-comprar" onclick="confirmarBilhetes('${tipo}', 10)">Comprar +10 ${tkIco} <small>${fmt(ECO.invocacao.bilheteEmDiamantes[tipo] * 10)} 💎</small></button></div>`;
+    </div>`;
 }
 /* compra de bilhetes com confirmação (preço e saldo antes e depois); com n, invoca logo em seguida */
 function confirmarBilhetes(tipo, q, n){
@@ -14533,6 +14533,17 @@ function htmlHistorico(){
   return h.length ? `<div class="or-hist">${h.map(x => { const carta = !!CARTA(x.id), nm = carta ? CARTA(x.id).n : C(x.id).n;
     return `<div><span style="color:${RAR[x.r].hex}">${RAR[x.r].n}</span> <b>${nm}</b> <small>${(bannersAtivos().find(b => b.id === x.b) || {n:x.b}).n} · ${new Date(x.t).toLocaleString('pt-BR')}${x.g ? ' · garantia' : ''}</small></div>`; }).join('')}</div>`
     : '<div class="note">Nenhuma invocação registrada ainda.</div>';
+}
+/* v1.06: faltam bilhetes → aviso curto. Nada é trocado sem a segunda confirmação (confirmarBilhetes mostra preço e saldo).
+   Com bilhetes para ×1, oferece invocar só um (pesquisa Arknights/Reverse: 1999). */
+function faltamBilhetes(tipo, f, n, podeUm){
+  const ico = tipo === 'carta' ? '🃏' : '🎟';
+  modal(`<h3>Faltam ${f} ${ico}</h3>
+    <p>Para <b>Invocar ×${n}</b> faltam ${f} bilhete(s).</p>
+    <div class="row" style="justify-content:center;flex-wrap:wrap">
+      ${podeUm && n > 1 ? `<button class="btn gold" onclick="closeModal(); summon(1)">Invocar ×1</button>` : ''}
+      <button class="btn${podeUm && n > 1 ? '' : ' gold'}" onclick="confirmarBilhetes('${tipo}', ${f}, ${n})">Obter bilhetes ›</button>
+      <button class="btn" onclick="closeModal()">Cancelar</button></div>`);
 }
 </script>
 <script>/* js/ui/oraculo-fx.js */
@@ -14819,15 +14830,15 @@ function oraculoVitrineViva(){
 
 /* ---------- a cena da invocação (v0.22: presságio, feixe do céu e cartas que saem da luz) ----------
    Chamado: o círculo de runas acende e as partículas são sugadas para ele. Feixe: a luz desce do céu.
-   Presságio: o feixe sobe de cor, passo a passo, até a MAIOR raridade tirada (azul → violeta → ouro → arco-íris
+   Presságio: o feixe sobe de cor, passo a passo, até a MAIOR raridade tirada (mármore → vinho → ouro → ouro branco
    do Mítico / carmesim do Primevo), com tremor e som próprio em cada passo. Cartas: saem voando do feixe; as
    raras brilham pelo verso antes de virar. Lendário e acima: entrada especial com o especial gravado e a voz. */
 const ORV_PRESSAGIO = [
-  {r:'raro', cor:'#8fd3ff'}, {r:'epico', cor:'#b46bff', som:'inv-sobe'}, {r:'lendario', cor:'#ffc34d', som:'inv-ouro'},
+  {r:'raro', cor:'#d9cfbf'}, {r:'epico', cor:'#b0384c', som:'inv-sobe'}, {r:'lendario', cor:'#ffc34d', som:'inv-ouro'},
   {r:'mitico', cor:'#ffffff', som:'inv-mitico', arco:true}, {r:'primevo', cor:'#ff3b4f', som:'inv-mitico'},
 ];
 const ORV_SONS = ['inv-carga', 'inv-raio', 'inv-sobe', 'inv-ouro', 'inv-mitico', 'inv-carta', 'inv-revela'];
-const ORV_ARCO = ['#ff6ad5', '#ffd36a', '#6ae4ff', '#b08aff', '#ffffff'];
+const ORV_ARCO = ['#fff2c4', '#ffd36a', '#e6b84f', '#c98a3a', '#ffffff'];   /* v1.06: Mítico em ouro branco e bronze (sem azul) */
 let orvCena = null;
 function orvFechar(){
   if (!orvCena) return;
@@ -14851,7 +14862,7 @@ function orvCarta(x, i){
   return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
     <div class="inv-c-verso"><i></i>${ORV_SELO}</div>
     <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
-      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : x.entrega === 'maximo' ? `<em class="pts">+${x.bonus} pts</em>` : ''}</div>
+      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : x.entrega === 'maximo' ? `<em class="pts">+${x.bonus} pts</em>` : x.entrega === 'copia' ? '<em class="copia">Cópia +1 ★</em>' : ''}</div>
   </div></div>`;
 }
 const orvSom = (k, o) => typeof SOM === 'object' && SOM.efeito ? SOM.efeito(k, o) : (o && o.reserva && som(o.reserva, {intervalo:0}), false);
@@ -14963,7 +14974,7 @@ function cinematicaInvocacao(res, b){
   const cartas = [...el.querySelectorAll('.inv-c')];
   /* vira em ordem, deixando os raros por último (suspense) */
   const ordem = cartas.map((c, i) => i).sort((a, z) => (orvRaro(res[a].r) - orvRaro(res[z].r)) || a - z);
-  const cortes = res.filter(x => orvRaro(x.r) && !(typeof CARTA === 'function' && CARTA(x.id))).slice(0, 3);
+  const cortes = res.filter(x => orvRaro(x.r) && x.entrega === 'novo' && !(typeof CARTA === 'function' && CARTA(x.id))).slice(0, 3);   /* v1.06: só a 1ª cópia ganha a entrada completa (pesquisa Arknights/Reverse: 1999) */
   if (typeof SOM === 'object' && SOM.prepararVozes && cortes.length) SOM.prepararVozes(cortes.map(x => x.id));   /* especial gravado e voz prontos na hora da entrada */
   /* passos do presságio: azul sempre; violeta, ouro e o topo só se a maior raridade chegou lá */
   const passos = ORV_PRESSAGIO.filter((p, n) => n === 0 || ord(p.r) <= ord(topo) && (p.r !== 'mitico' || topo === 'mitico'));
@@ -14980,7 +14991,7 @@ function cinematicaInvocacao(res, b){
     fx(M => { const [x, y] = centro(), forte = n > 0;
       ofxAnel(M, x, y, p.cor, M.w * (forte ? .6 : .45), {lw:forte ? 7 : 5, vida:forte ? 1.2 : .9});
       ofxFaiscas(M, x, y, p.cor, (ofxCel() ? .6 : 1) * (p.arco ? 110 : forte ? 70 : 45), {vel:p.arco ? 760 : forte ? 600 : 480, achata:.55, g:300});
-      if (p.arco){ ofxAnel(M, x, y, '#ffd36a', M.w * .8, {lw:5, vida:1.5}); ofxAnel(M, x, y, '#6ae4ff', M.w * .7, {lw:3, vida:1.7}); } });
+      if (p.arco){ ofxAnel(M, x, y, '#ffd36a', M.w * .8, {lw:5, vida:1.5}); ofxAnel(M, x, y, '#fff2c4', M.w * .7, {lw:3, vida:1.7}); } });
   }));
   /* v0.24: vulto — no último passo do presságio de um Lendário ou acima, a silhueta escura do melhor herói aparece de pé
      dentro do feixe, contornada pela luz, e some quando as cartas saem (suspense: quem será?). Cartas não têm vulto. */
@@ -21129,7 +21140,10 @@ function visorProtagonista(){
   cena.add(new T.HemisphereLight(0xffe9cf, 0x2a1d14, .55));
   const sol = new T.DirectionalLight(0xffe2b8, 1.55); sol.position.set(1.6, 3.2, 2.6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, {left:-1.4, right:1.4, top:2.6, bottom:-.2, near:.5, far:9}); cena.add(sol);
-  const borda = new T.DirectionalLight(0x9fb8ff, .8); borda.position.set(-2.2, 2.4, -2.4); cena.add(borda);
+  /* v1.06: contorno em bronze e um segundo em vinho (antes azul); ambiente de forja para o metal ter o que refletir (pesquisa Odin) */
+  const borda = new T.DirectionalLight(0xff9a50, .85); borda.position.set(-2.2, 2.4, -2.4); cena.add(borda);
+  const borda2 = new T.DirectionalLight(0x8e2a3a, .5); borda2.position.set(2.4, 1.6, -2.2); cena.add(borda2);
+  try { cena.environment = protForjaAmbiente(T, rd); } catch (e){}
   const elLuz = new T.PointLight(0xffffff, .0, 4); elLuz.position.set(0, 1.2, -1.2); cena.add(elLuz);
   const chao = new T.Mesh(new T.CircleGeometry(1.1, 48), new T.MeshStandardMaterial({color:0x0d0a08, roughness:.95, transparent:true, opacity:.7}));
   chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
@@ -21197,6 +21211,23 @@ function criarProtagonista3DLuta(T){
   m.userData.heroi = PROT_ID;
   return m;
 }
+
+/* v1.06: mapa de ambiente procedural de forja — fundo carvão, brasas quentes embaixo e duas "janelas" de luz âmbar.
+   Gerado uma vez (PMREM) e reaproveitado; sem arquivo externo. */
+let protForjaEnv = null;
+function protForjaAmbiente(T, rd){
+  if (protForjaEnv) return protForjaEnv;
+  if (!T.PMREMGenerator) return null;
+  const s = new T.Scene(), bg = new T.Mesh(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({side:T.BackSide, vertexColors:true}));
+  const pos = bg.geometry.attributes.position, cores = new Float32Array(pos.count * 3), c = new T.Color(), alto = new T.Color(0x1a120c), baixo = new T.Color(0x6a2a10);
+  for (let i = 0; i < pos.count; i++){ const k = (pos.getY(i) / 10 + 1) / 2; c.copy(baixo).lerp(alto, Math.min(1, k * 1.4)); cores.set([c.r, c.g, c.b], i * 3); }
+  bg.geometry.setAttribute('color', new T.BufferAttribute(cores, 3)); s.add(bg);
+  const painel = (cor, x, y, z, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color:cor, side:T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  painel(0xffb060, 6, 3, 4, 3, 5); painel(0xff8a3a, -6, 2, -3, 2.5, 4); painel(0xffe2b0, 0, 8, 0, 4, 4);
+  const g = new T.PMREMGenerator(rd); protForjaEnv = g.fromScene(s, .04).texture; g.dispose();
+  s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  return protForjaEnv;
+}
 </script>
 <script>/* js/personagens/protagonista-armadura.js */
 /* =========================================================
@@ -21216,9 +21247,9 @@ const PA_COR = [
   {couro:0x4b3122, metal:0x6a4a30, friso:0x8a6a44},
   {couro:0x3d2a1c, metal:0x7c5836, friso:0xb08240},
   {couro:0x35241a, metal:0xb5793a, friso:0xe0b060},
-  {couro:0x2b2129, metal:0x9aa3ae, friso:0xd8b25a},
+  {couro:0x2e211a, metal:0x8c7a66, friso:0xd8b25a},   /* v1.06: aço envelhecido quente (era cinza-azulado) */
   {couro:0x4a1820, metal:0xd6a640, friso:0xfff0c0},
-  {couro:0x1d1a33, metal:0xe9e4d6, friso:0xffd978},
+  {couro:0x2a1214, metal:0xe9e4d6, friso:0xffd978},   /* v1.06: couro vinho (era azul-violeta) */
 ];
 /* filho de cada osso (para o eixo do segmento); mão, pé e cabeça usam uma ponta calculada */
 const PA_FILHO = {raiz:'coluna', coluna:'peito', peito:'pescoco', pescoco:'cabeca', bracoE:'antebracoE', bracoD:'antebracoD',
@@ -31023,7 +31054,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.05 · Peso dos golpes</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.06 · Oráculo e forja</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

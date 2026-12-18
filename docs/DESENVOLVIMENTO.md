@@ -1,6 +1,13 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.06 — Oráculo e forja
+- "Invocar ×10" sem bilhetes não abre mais a troca por diamantes direto: aparece um aviso curto com "Obter bilhetes ›" (que ainda pede confirmação com preço e saldo) e, se der, "Invocar ×1".
+- Tela de invocação mais limpa: a faixa de chances saiu (as taxas continuam em "Detalhes") e "Comprar +10" foi para dentro de "Detalhes".
+- Só a primeira cópia de um herói Lendário ou acima ganha a entrada completa; a repetida mostra o selo "Cópia +1 ★".
+- Presságio e revelação sem azul: mármore → vinho → ouro → ouro branco, e Mítico em ouro branco e bronze.
+- Protagonista: luz de contorno em bronze e vinho (era azul), ambiente de forja para o metal refletir e paleta das armaduras sem tons azulados. Ideias da pesquisa sobre Odin: Valhalla Rising, Arknights e Reverse: 1999.
+
 ## v1.05 — Peso dos golpes
 - As brasas e explosões deixam uma cicatriz escura no chão por 6 s (no máximo 12 de uma vez). Ideia do Grim Dawn.
 - A brasa que despenca do alto aparece 0,8 s antes do impacto (antes 0,45 s), dando tempo de reagir.

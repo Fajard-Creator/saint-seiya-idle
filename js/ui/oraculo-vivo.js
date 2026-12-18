@@ -52,15 +52,15 @@ function oraculoVitrineViva(){
 
 /* ---------- a cena da invocação (v0.22: presságio, feixe do céu e cartas que saem da luz) ----------
    Chamado: o círculo de runas acende e as partículas são sugadas para ele. Feixe: a luz desce do céu.
-   Presságio: o feixe sobe de cor, passo a passo, até a MAIOR raridade tirada (azul → violeta → ouro → arco-íris
+   Presságio: o feixe sobe de cor, passo a passo, até a MAIOR raridade tirada (mármore → vinho → ouro → ouro branco
    do Mítico / carmesim do Primevo), com tremor e som próprio em cada passo. Cartas: saem voando do feixe; as
    raras brilham pelo verso antes de virar. Lendário e acima: entrada especial com o especial gravado e a voz. */
 const ORV_PRESSAGIO = [
-  {r:'raro', cor:'#8fd3ff'}, {r:'epico', cor:'#b46bff', som:'inv-sobe'}, {r:'lendario', cor:'#ffc34d', som:'inv-ouro'},
+  {r:'raro', cor:'#d9cfbf'}, {r:'epico', cor:'#b0384c', som:'inv-sobe'}, {r:'lendario', cor:'#ffc34d', som:'inv-ouro'},
   {r:'mitico', cor:'#ffffff', som:'inv-mitico', arco:true}, {r:'primevo', cor:'#ff3b4f', som:'inv-mitico'},
 ];
 const ORV_SONS = ['inv-carga', 'inv-raio', 'inv-sobe', 'inv-ouro', 'inv-mitico', 'inv-carta', 'inv-revela'];
-const ORV_ARCO = ['#ff6ad5', '#ffd36a', '#6ae4ff', '#b08aff', '#ffffff'];
+const ORV_ARCO = ['#fff2c4', '#ffd36a', '#e6b84f', '#c98a3a', '#ffffff'];   /* v1.06: Mítico em ouro branco e bronze (sem azul) */
 let orvCena = null;
 function orvFechar(){
   if (!orvCena) return;
@@ -84,7 +84,7 @@ function orvCarta(x, i){
   return `<div class="inv-c r-${x.r}" style="--rc:${RAR[x.r].hex};--ec:${ec};--i:${i}"><div class="inv-c-in">
     <div class="inv-c-verso"><i></i>${ORV_SELO}</div>
     <div class="inv-c-frente"><div class="inv-c-arte">${carta ? cartaSVG(x.id) : pose ? `<img src="${pose}" alt="">` : heroSVG(C(x.id))}</div>
-      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : x.entrega === 'maximo' ? `<em class="pts">+${x.bonus} pts</em>` : ''}</div>
+      <b>${nm}</b><small>${RAR[x.r].n}</small>${x.entrega === 'novo' ? '<em>NOVO</em>' : x.entrega === 'maximo' ? `<em class="pts">+${x.bonus} pts</em>` : x.entrega === 'copia' ? '<em class="copia">Cópia +1 ★</em>' : ''}</div>
   </div></div>`;
 }
 const orvSom = (k, o) => typeof SOM === 'object' && SOM.efeito ? SOM.efeito(k, o) : (o && o.reserva && som(o.reserva, {intervalo:0}), false);
@@ -196,7 +196,7 @@ function cinematicaInvocacao(res, b){
   const cartas = [...el.querySelectorAll('.inv-c')];
   /* vira em ordem, deixando os raros por último (suspense) */
   const ordem = cartas.map((c, i) => i).sort((a, z) => (orvRaro(res[a].r) - orvRaro(res[z].r)) || a - z);
-  const cortes = res.filter(x => orvRaro(x.r) && !(typeof CARTA === 'function' && CARTA(x.id))).slice(0, 3);
+  const cortes = res.filter(x => orvRaro(x.r) && x.entrega === 'novo' && !(typeof CARTA === 'function' && CARTA(x.id))).slice(0, 3);   /* v1.06: só a 1ª cópia ganha a entrada completa (pesquisa Arknights/Reverse: 1999) */
   if (typeof SOM === 'object' && SOM.prepararVozes && cortes.length) SOM.prepararVozes(cortes.map(x => x.id));   /* especial gravado e voz prontos na hora da entrada */
   /* passos do presságio: azul sempre; violeta, ouro e o topo só se a maior raridade chegou lá */
   const passos = ORV_PRESSAGIO.filter((p, n) => n === 0 || ord(p.r) <= ord(topo) && (p.r !== 'mitico' || topo === 'mitico'));
@@ -213,7 +213,7 @@ function cinematicaInvocacao(res, b){
     fx(M => { const [x, y] = centro(), forte = n > 0;
       ofxAnel(M, x, y, p.cor, M.w * (forte ? .6 : .45), {lw:forte ? 7 : 5, vida:forte ? 1.2 : .9});
       ofxFaiscas(M, x, y, p.cor, (ofxCel() ? .6 : 1) * (p.arco ? 110 : forte ? 70 : 45), {vel:p.arco ? 760 : forte ? 600 : 480, achata:.55, g:300});
-      if (p.arco){ ofxAnel(M, x, y, '#ffd36a', M.w * .8, {lw:5, vida:1.5}); ofxAnel(M, x, y, '#6ae4ff', M.w * .7, {lw:3, vida:1.7}); } });
+      if (p.arco){ ofxAnel(M, x, y, '#ffd36a', M.w * .8, {lw:5, vida:1.5}); ofxAnel(M, x, y, '#fff2c4', M.w * .7, {lw:3, vida:1.7}); } });
   }));
   /* v0.24: vulto — no último passo do presságio de um Lendário ou acima, a silhueta escura do melhor herói aparece de pé
      dentro do feixe, contornada pela luz, e some quando as cartas saem (suspense: quem será?). Cartas não têm vulto. */

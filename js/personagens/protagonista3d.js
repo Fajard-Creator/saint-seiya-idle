@@ -277,7 +277,10 @@ function visorProtagonista(){
   cena.add(new T.HemisphereLight(0xffe9cf, 0x2a1d14, .55));
   const sol = new T.DirectionalLight(0xffe2b8, 1.55); sol.position.set(1.6, 3.2, 2.6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, {left:-1.4, right:1.4, top:2.6, bottom:-.2, near:.5, far:9}); cena.add(sol);
-  const borda = new T.DirectionalLight(0x9fb8ff, .8); borda.position.set(-2.2, 2.4, -2.4); cena.add(borda);
+  /* v1.06: contorno em bronze e um segundo em vinho (antes azul); ambiente de forja para o metal ter o que refletir (pesquisa Odin) */
+  const borda = new T.DirectionalLight(0xff9a50, .85); borda.position.set(-2.2, 2.4, -2.4); cena.add(borda);
+  const borda2 = new T.DirectionalLight(0x8e2a3a, .5); borda2.position.set(2.4, 1.6, -2.2); cena.add(borda2);
+  try { cena.environment = protForjaAmbiente(T, rd); } catch (e){}
   const elLuz = new T.PointLight(0xffffff, .0, 4); elLuz.position.set(0, 1.2, -1.2); cena.add(elLuz);
   const chao = new T.Mesh(new T.CircleGeometry(1.1, 48), new T.MeshStandardMaterial({color:0x0d0a08, roughness:.95, transparent:true, opacity:.7}));
   chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
@@ -344,4 +347,21 @@ function criarProtagonista3DLuta(T){
   m.userData.rig.abaixa = (HEROIS3D[PROT_ID] || {}).bracos || 0;   /* braços junto ao corpo em pé (o mesmo ângulo do editor) */
   m.userData.heroi = PROT_ID;
   return m;
+}
+
+/* v1.06: mapa de ambiente procedural de forja — fundo carvão, brasas quentes embaixo e duas "janelas" de luz âmbar.
+   Gerado uma vez (PMREM) e reaproveitado; sem arquivo externo. */
+let protForjaEnv = null;
+function protForjaAmbiente(T, rd){
+  if (protForjaEnv) return protForjaEnv;
+  if (!T.PMREMGenerator) return null;
+  const s = new T.Scene(), bg = new T.Mesh(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({side:T.BackSide, vertexColors:true}));
+  const pos = bg.geometry.attributes.position, cores = new Float32Array(pos.count * 3), c = new T.Color(), alto = new T.Color(0x1a120c), baixo = new T.Color(0x6a2a10);
+  for (let i = 0; i < pos.count; i++){ const k = (pos.getY(i) / 10 + 1) / 2; c.copy(baixo).lerp(alto, Math.min(1, k * 1.4)); cores.set([c.r, c.g, c.b], i * 3); }
+  bg.geometry.setAttribute('color', new T.BufferAttribute(cores, 3)); s.add(bg);
+  const painel = (cor, x, y, z, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color:cor, side:T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  painel(0xffb060, 6, 3, 4, 3, 5); painel(0xff8a3a, -6, 2, -3, 2.5, 4); painel(0xffe2b0, 0, 8, 0, 4, 4);
+  const g = new T.PMREMGenerator(rd); protForjaEnv = g.fromScene(s, .04).texture; g.dispose();
+  s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  return protForjaEnv;
 }
