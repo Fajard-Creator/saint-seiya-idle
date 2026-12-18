@@ -108,15 +108,15 @@ function selectSlot(s){ selSlot = s; selItem = null; eqFilter = s; render_detalh
 function selectItem(id){ selItem = id; selSlot = itemById(id).slot; render_detalhe(); }
 function equip(id){ const it = itemById(id);
   if (!it || !S.owned[detCid] || (equippedBy(id) && equippedBy(id) !== detCid)) return;
-  S.owned[detCid].eq[it.slot] = id; selItem = null; save(); render_detalhe(); toast(`${it.name} equipado`); }
+  const fp = fotoPoder(detCid); S.owned[detCid].eq[it.slot] = id; selItem = null; save(); render_detalhe(); if (!faixaPoder(detCid, fp)) toast(`${it.name} equipado`); }
 function unequip(slot){ delete S.owned[detCid].eq[slot]; selItem = null; save(); render_detalhe(); }
 function unequipAll(){ S.owned[detCid].eq = {}; save(); render_detalhe(); }
-function autoEquip(){ let n = 0; SLOTS.forEach(sl => { const b = bestFor(sl.id, detCid); if (b && S.owned[detCid].eq[sl.id] !== b.id){ S.owned[detCid].eq[sl.id] = b.id; n++; } }); save(); render_detalhe(); toast(n ? `${n} peça(s) trocada(s) pelo melhor equipamento` : 'Já está com o melhor equipamento disponível'); }
-function enhance(id,forja=false){ const it = itemById(id); if (!it) return; const c = enhCost(it); if (S.gold < c || !hfMelhorar(it)) return; S.gold -= c; addDaily('enhance'); save(); renderHud(); if(!forja)render_detalhe(); toast(`${it.name} +${it.lvl}`); }
+function autoEquip(){ const fp = fotoPoder(detCid); let n = 0; SLOTS.forEach(sl => { const b = bestFor(sl.id, detCid); if (b && S.owned[detCid].eq[sl.id] !== b.id){ S.owned[detCid].eq[sl.id] = b.id; n++; } }); save(); render_detalhe(); if (!faixaPoder(detCid, fp)) toast(n ? `${n} peça(s) trocada(s) pelo melhor equipamento` : 'Já está com o melhor equipamento disponível'); }
+function enhance(id,forja=false){ const it = itemById(id); if (!it) return; const c = enhCost(it); const dono = typeof equippedBy === "function" && equippedBy(id), fp = fotoPoder(dono); if (S.gold < c || !hfMelhorar(it)) return; S.gold -= c; addDaily('enhance'); save(); renderHud(); if(!forja)render_detalhe(); if (!faixaPoder(dono, fp)) toast(`${it.name} +${it.lvl}`); }
 function levelUp(){
   const o = S.owned[detCid], cost = o.lvl * CONFIG.progressao.custoNivelPorNivel; if (S.gold < cost) return;
   if (!canLevel(o)) return;
-  const before = tier(detCid); S.gold -= cost; o.lvl++; addDaily('levelup'); gainXp(10); save(); renderHud(); render_detalhe();
+  const before = tier(detCid), fp = fotoPoder(detCid); S.gold -= cost; o.lvl++; addDaily('levelup'); gainXp(10); save(); renderHud(); render_detalhe(); faixaPoder(detCid, fp);
   if (tier(detCid) > before) toast('✨ Nova aparência desbloqueada!');
 }
 /* custo de romper o limite atual: minério (+ cristais de ascensão a partir do teto 50, v0.10) */

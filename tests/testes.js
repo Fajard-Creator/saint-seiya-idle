@@ -3384,6 +3384,21 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.05 · Peso e retorno: cicatriz no chão, brasa antecipada, faixa de poder e habilidade pronta', () => {
+    ok(A3D_BRASA_QUEDA >= .7, 'brasa ainda avisa tarde');
+    ok(A3D_CICATRIZ.max > 0 && A3D_CICATRIZ.dur > 0, 'sem cicatriz');
+    const J = {cena:{add(){}, remove(){}}, efeitos:[], cicatrizes:[]};
+    const dec = window.a3dDecal; window.a3dDecal = (J2) => { J2.efeitos.push({t:0, dur:A3D_CICATRIZ.dur}); };
+    try { for (let i = 0; i < A3D_CICATRIZ.max + 4; i++) a3dCicatriz(J, i, 0, 1); } finally { window.a3dDecal = dec; }
+    ok(J.cicatrizes.length <= A3D_CICATRIZ.max, 'cicatrizes acumulam sem limite');
+    ok(/A3D_PESO\.crit/.test(a3dGolpe.toString()) && /A3D_PESO\.aliado/.test(a3dGolpe.toString()), 'crítico ou aliado sem peso');
+    ok(/habAnt/.test(a3dHud.toString()), 'habilidade pronta sem aviso');
+    const cid = Object.keys(S.owned)[0]; ok(cid, 'sem herói para testar');
+    const antes = fotoPoder(cid); ok(antes && antes.p > 0, 'foto de poder vazia');
+    ok(faixaPoder(cid, {p:antes.p - 50, s:{...antes.s, atk:antes.s.atk - 5}}), 'faixa não apareceu');
+    ok(document.querySelector('#faixaPoder .fp-l'), 'faixa sem atributo'); document.getElementById('faixaPoder').remove();
+    ok(!faixaPoder(cid, antes), 'faixa apareceu sem ganho');
+  });
   test('v1.04 · Leitura do combate: aviso-relógio, limite de números, mira do orbe e luz sem azul', () => {
     ok(A3D_NUM_MAX > 0 && A3D_NUM_MAX <= 10, 'sem limite de textos na tela');
     const src = a3dDecal.toString(); ok(/relogio/.test(src), 'aviso sem disco-relógio');

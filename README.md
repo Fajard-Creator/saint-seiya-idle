@@ -9,6 +9,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.05 — Peso dos golpes
+- As brasas e explosões deixam uma cicatriz escura no chão por 6 s (no máximo 12 de uma vez). Ideia do Grim Dawn.
+- A brasa que despenca do alto aparece 0,8 s antes do impacto (antes 0,45 s), dando tempo de reagir.
+- Golpe crítico do líder congela um pouco mais; golpe forte de aliado também dá uma pausa curta.
+- O botão de habilidade dá um lampejo dourado quando a recarga termina (ideia do Black Desert Mobile).
+- Faixa de bronze "Poder ▲" ao equipar, aprimorar, subir de nível ou forjar a armadura do protagonista, com até 3 atributos que subiram.
+- Correções da avaliação da v1.04: núcleo do colosso dourado ao quebrar a postura (estava verde-azulado), botão Correntes em bronze, marca do Cronos em vinho escuro, aviso "Postura quebrada" sem repetir o nome do chefe e abaixo da barra, onda da esquiva perfeita dourada.
+- Todos os números novos são PROVISÓRIOS.
+
 ## v1.04 — Leitura do combate
 - Avisos de golpe em forma de relógio: um disco interno cresce até a borda no instante do impacto (ideia do Lost Ark e do Path of Exile 2).
 - No máximo 8 números de dano na tela ao mesmo tempo; os mais antigos saem primeiro.

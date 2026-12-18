@@ -1515,6 +1515,15 @@ img.esc-bi:not([src]){display:none}
 .at-tita-arte.cena{flex-basis:150px;height:100px;background:center 20%/cover no-repeat;border-color:rgba(255,170,90,.45)}
 .at-tita-ep{display:block;font-size:12px;color:#f0c890;letter-spacing:.04em}
 @media (max-width:420px){.at-tita-arte.cena{flex-basis:112px;height:84px}}
+/* v1.05: faixa "Poder ▲" (bronze, centro da tela, some sozinha) */
+.faixa-poder{position:fixed;left:50%;top:38%;translate:-50% -50%;z-index:90;min-width:min(78vw,300px);padding:10px 22px 12px;text-align:center;color:#f3dc9a;
+  background:linear-gradient(90deg,transparent,#1c1108f2 18%,#1c1108f2 82%,transparent);border-block:1px solid #b9853c;pointer-events:auto;animation:faixaPoder 1.7s ease-out forwards}
+.faixa-poder .fp-t{font:600 15px/1.3 Cinzel,serif;letter-spacing:.06em;text-transform:uppercase}
+.faixa-poder .fp-t b{font-size:20px;color:#ffe6a8;margin-left:4px}
+.faixa-poder .fp-t i{font-style:normal;color:#9fd27a;font-size:13px;margin-left:6px}
+.faixa-poder .fp-l{display:flex;justify-content:space-between;gap:18px;font-size:12px;color:#d8c39a;margin-top:3px}
+.faixa-poder .fp-l b{color:#f6e7c4;font-weight:600}
+@keyframes faixaPoder{0%{opacity:0;clip-path:inset(0 50%)}12%{opacity:1;clip-path:inset(0 0)}80%{opacity:1}100%{opacity:0;translate:-50% -60%}}
 /* ===== v0.11: MINIJOGOS da Central de Atividades (js/minijogos/*) ===== */
 .screen.mj{padding:0;overflow:hidden;background:#07060c;user-select:none;-webkit-user-select:none;touch-action:none}
 .mj-bg{position:absolute;inset:-3%;background-size:cover;background-position:center 40%;filter:brightness(.42) saturate(.85) blur(1.5px);transform:scale(1.03)}
@@ -2005,6 +2014,7 @@ button,.btn{-webkit-user-select:none;user-select:none}
   width:min(88vw,520px);padding:7px 14px;text-align:center;font-size:13px;line-height:1.35;color:#e8dcc0;
   background:linear-gradient(90deg,transparent,rgba(10,8,12,.82) 12%,rgba(10,8,12,.82) 88%,transparent);border-top:1px solid rgba(168,130,63,.45);border-bottom:1px solid rgba(168,130,63,.45)}
 .a3.com-chefe .a3-dica{top:calc(max(10px, env(safe-area-inset-top)) + 118px)}
+.a3 .a3-aviso.quebra{top:44%}   /* v1.05: abaixo da barra e do nome do chefe */
 .a3-aviso.quebra{color:#ffe6a8;text-shadow:0 0 22px rgba(255,190,60,.85),0 2px 4px #000}
 .a3-aviso.perfeita{top:40%;letter-spacing:.24em;text-transform:uppercase;font-size:clamp(14px,3.4vw,22px)}
 /* câmera lenta da esquiva perfeita: véu verde-água nas bordas (só uma camada, sem filtro no canvas) */
@@ -2049,6 +2059,8 @@ button,.btn{-webkit-user-select:none;user-select:none}
 .a3-b.atk{right:0;bottom:0;width:96px;height:96px;font-size:13px;border-width:2px;background:radial-gradient(circle at 50% 35%,#6b2420,#260b0a);border-color:#d9a85a}
 .a3-b.esq{right:106px;bottom:0;width:62px;height:62px}
 .a3-b.hab{right:92px;bottom:74px;width:64px;height:64px;color:#f3dc9a;border-color:rgba(217,164,65,.6)}
+.a3-b.hab.pronta{animation:a3HabPronta .7s ease-out}   /* v1.05: habilidade recarregada */
+@keyframes a3HabPronta{0%{box-shadow:0 0 0 0 rgba(243,220,154,.95);transform:scale(1.12)}100%{box-shadow:0 0 0 16px rgba(217,164,65,0);transform:none}}
 .a3-b.esp{right:8px;bottom:108px;width:74px;height:74px;color:#fff;border-color:#c9a25c}
 .a3-b .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) calc(var(--p, 0) * 360deg),transparent 0)}
 .a3-b .en{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p, 0) * 100%);background:linear-gradient(rgba(217,164,65,.15),rgba(217,164,65,.45))}
@@ -3677,7 +3689,7 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 .a3 .a3-b.atk{background:radial-gradient(ellipse at 48% 30%,#aa473c,#400d1c 72%);color:#ffe4a6}
 .a3 .a3-b.atk svg{width:39px;height:39px}
 .a3 .a3-b.atk span{font-size:12px}
-.a3 .a3-b.hab{background:radial-gradient(ellipse at 50% 30%,#245458,#0c141d);color:#aaffef}
+.a3 .a3-b.hab{background:radial-gradient(ellipse at 50% 30%,#5a3418,#1a0f08);color:#f3dc9a}   /* v1.05: bronze no lugar do verde-azulado */
 .a3 .a3-b.esp{background:radial-gradient(ellipse at 50% 10%,#6b493c,#25132b 65%)}
 .a3 .a3-b.esp svg{width:30px;height:30px}
 .a3 .a3-chefe-bar{border:1px solid #df9c5e;box-shadow:0 0 0 2px #160c14,0 4px 8px #0008}
@@ -3992,7 +4004,7 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 #abertura .aurora-sol{position:absolute;pointer-events:none;left:0;top:0;width:100%;height:39%;opacity:0;transition:opacity .45s}
 #abertura.titulo .aurora-sol{opacity:1}
 #abertura.contem-sol .ab-astro{visibility:hidden}
-#a3,#mbox .a3-preparo{--ouro:#edc78a;--tinta:#100f1c;--marfim:#fff2d8;--brisa:#50e1cd}
+#a3,#mbox .a3-preparo{--ouro:#edc78a;--tinta:#100f1c;--marfim:#fff2d8;--brisa:#d9a441}   /* v1.05: era verde-azulado */
 #a3 .a3-heroi,#a3 .a3-meio,#a3 .a3-ctl button,#a3 .a3-res-box,#mbox .a3-preparo .a3-gchip{
  color:var(--marfim);border:1px solid #edc78a80;border-radius:12px;background:linear-gradient(135deg,#241b2bf2,#100f1cde);
  box-shadow:inset 0 1px #fff2d819,0 3px 9px #08060e59
@@ -4010,7 +4022,7 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
  border-color:var(--ouro);box-shadow:inset 0 0 0 3px #110e1a9c,inset 0 0 0 4px #edc78a4d,0 3px 10px #08050c9e}
 #a3 .a3-b.atk{--metal:#c1234e}
 #a3 .a3-b.esp{--metal:#793971}
-#a3 .a3-b.hab{--metal:#156572;border-color:var(--brisa);color:#acfff4}
+#a3 .a3-b.hab{--metal:#6a4418;border-color:var(--brisa);color:#f3dc9a}
 #a3 .a3-b.ap{filter:brightness(1.6)}
 #mbox .a3-preparo .a3-gchip.on{background:linear-gradient(145deg,#193841,#121120);border-color:#50e1cd}
 #mbox .a3-preparo .a3-gchip.lider{background:linear-gradient(145deg,#67273c,#251423);border-color:#edc78a}
@@ -12903,6 +12915,23 @@ function closeModal(){ $('modal').classList.remove('on'); }
 function rbadge(r){ return `<span class="rbadge ${r === 'mitico' ? 'mitico' : ''}" style="--rc:${RAR[r].c}">${RAR[r].n}</span>`; }
 function elTag(el){ return `<span class="el">${emblemIcon(el, 12)}${ELEM[el].n}</span>`; }
 function gainXp(n){ S.pxp += n; while (S.pxp >= S.plevel * 70){ S.pxp -= S.plevel * 70; S.plevel++; const g = ganharDiamantes(ECO.diamantes.nivelConta, `Nível de conta ${S.plevel}`); toast(`⬆ Nível de conta ${S.plevel}! +${g} 💎`); } }   /* v0.23.1: sem o gongo de nível (o sino do diamante já marca) */
+
+/* v1.05: faixa de bronze "Poder ▲" quando um herói fica mais forte (pesquisa Black Desert Mobile).
+   Some sozinha em ~1,6 s e mostra no máximo 3 atributos que subiram. */
+const FAIXA_PODER_ATRS = [['hp', 'Vida'], ['atk', 'Ataque'], ['def', 'Defesa'], ['spd', 'Velocidade']];
+function fotoPoder(cid){
+  try { if (!cid || !S.owned[cid] || typeof charPower !== 'function') return null; return {p:charPower(cid), s:heroStats(cid)}; } catch (e){ return null; }
+}
+function faixaPoder(cid, antes){
+  const depois = fotoPoder(cid); if (!antes || !depois || depois.p <= antes.p) return false;
+  const linhas = FAIXA_PODER_ATRS.filter(([k]) => depois.s[k] > antes.s[k]).slice(0, 3)
+    .map(([k, n]) => `<div class="fp-l"><span>${n}</span><b>${antes.s[k].toLocaleString('pt-BR')} → ${depois.s[k].toLocaleString('pt-BR')}</b></div>`).join('');
+  let d = document.getElementById('faixaPoder'); if (d) d.remove();
+  d = document.createElement('div'); d.id = 'faixaPoder'; d.className = 'faixa-poder'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div class="fp-t">Poder <b>${depois.p.toLocaleString('pt-BR')}</b> <i>▲ ${(depois.p - antes.p).toLocaleString('pt-BR')}</i></div>${linhas}`;
+  d.onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
+  return true;
+}
 </script>
 <script>/* js/ui/lobby.js */
 /* ---------------- LOBBY ---------------- */
@@ -13319,15 +13348,15 @@ function selectSlot(s){ selSlot = s; selItem = null; eqFilter = s; render_detalh
 function selectItem(id){ selItem = id; selSlot = itemById(id).slot; render_detalhe(); }
 function equip(id){ const it = itemById(id);
   if (!it || !S.owned[detCid] || (equippedBy(id) && equippedBy(id) !== detCid)) return;
-  S.owned[detCid].eq[it.slot] = id; selItem = null; save(); render_detalhe(); toast(`${it.name} equipado`); }
+  const fp = fotoPoder(detCid); S.owned[detCid].eq[it.slot] = id; selItem = null; save(); render_detalhe(); if (!faixaPoder(detCid, fp)) toast(`${it.name} equipado`); }
 function unequip(slot){ delete S.owned[detCid].eq[slot]; selItem = null; save(); render_detalhe(); }
 function unequipAll(){ S.owned[detCid].eq = {}; save(); render_detalhe(); }
-function autoEquip(){ let n = 0; SLOTS.forEach(sl => { const b = bestFor(sl.id, detCid); if (b && S.owned[detCid].eq[sl.id] !== b.id){ S.owned[detCid].eq[sl.id] = b.id; n++; } }); save(); render_detalhe(); toast(n ? `${n} peça(s) trocada(s) pelo melhor equipamento` : 'Já está com o melhor equipamento disponível'); }
-function enhance(id,forja=false){ const it = itemById(id); if (!it) return; const c = enhCost(it); if (S.gold < c || !hfMelhorar(it)) return; S.gold -= c; addDaily('enhance'); save(); renderHud(); if(!forja)render_detalhe(); toast(`${it.name} +${it.lvl}`); }
+function autoEquip(){ const fp = fotoPoder(detCid); let n = 0; SLOTS.forEach(sl => { const b = bestFor(sl.id, detCid); if (b && S.owned[detCid].eq[sl.id] !== b.id){ S.owned[detCid].eq[sl.id] = b.id; n++; } }); save(); render_detalhe(); if (!faixaPoder(detCid, fp)) toast(n ? `${n} peça(s) trocada(s) pelo melhor equipamento` : 'Já está com o melhor equipamento disponível'); }
+function enhance(id,forja=false){ const it = itemById(id); if (!it) return; const c = enhCost(it); const dono = typeof equippedBy === "function" && equippedBy(id), fp = fotoPoder(dono); if (S.gold < c || !hfMelhorar(it)) return; S.gold -= c; addDaily('enhance'); save(); renderHud(); if(!forja)render_detalhe(); if (!faixaPoder(dono, fp)) toast(`${it.name} +${it.lvl}`); }
 function levelUp(){
   const o = S.owned[detCid], cost = o.lvl * CONFIG.progressao.custoNivelPorNivel; if (S.gold < cost) return;
   if (!canLevel(o)) return;
-  const before = tier(detCid); S.gold -= cost; o.lvl++; addDaily('levelup'); gainXp(10); save(); renderHud(); render_detalhe();
+  const before = tier(detCid), fp = fotoPoder(detCid); S.gold -= cost; o.lvl++; addDaily('levelup'); gainXp(10); save(); renderHud(); render_detalhe(); faixaPoder(detCid, fp);
   if (tier(detCid) > before) toast('✨ Nova aparência desbloqueada!');
 }
 /* custo de romper o limite atual: minério (+ cristais de ascensão a partir do teto 50, v0.10) */
@@ -13812,8 +13841,8 @@ function painelAprimorar(){
     <div class="pa-aprs">${PROT_CFG.pecas.map(linha).join('')}</div>
     <p class="pc-prov">Cada peça sobe de nível sozinha, até +${lim} neste estágio (o teto sobe ao forjar). Valores provisórios.</p></details>`;
 }
-function protAprimorar(id){ const r = aprimorarPeca(id); if (!r.ok){ toast(r.msg); return; } save(); toast(`⬆ Peça aprimorada: +${r.n}`); desenharCriacaoProtagonista(); }
-function protForjar(){ const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); prot2dAtualizar(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); desenharCriacaoProtagonista(); }
+function protAprimorar(id){ const fp = fotoPoder('protagonista'); const r = aprimorarPeca(id); if (!r.ok){ toast(r.msg); return; } save(); if (!faixaPoder('protagonista', fp)) toast(`⬆ Peça aprimorada: +${r.n}`); desenharCriacaoProtagonista(); }
+function protForjar(){ const fp = fotoPoder('protagonista'); const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); prot2dAtualizar(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); faixaPoder('protagonista', fp); desenharCriacaoProtagonista(); }
 function protVisual(peca, v){ const r = trocarVisualPeca(peca, v); if (!r.ok){ toast(r.msg); return; } save(); prot2dAtualizar(); desenharCriacaoProtagonista(); }
 /* atributos do protagonista agora e com o estágio seguinte (simulado sem gravar nada) */
 function protComparaForja(id){
@@ -23279,6 +23308,7 @@ const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
 const A3D_NUM_MAX = 8;
+const A3D_PESO = {aliado:.4, crit:.03};   /* v1.05 PROVISÓRIO: fração do hit-stop no golpe forte do aliado; segundos a mais no crítico do líder */
 const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastamento dos textos de combate (pixels, apresentação) */
 /* v1.02 (pesquisa de gênero: Priston Tale / Titan Quest): ritmo dos monstros comuns por tipo. rec = segundos parados depois
    do golpe (janela de punição: brutos longa, ágeis curta); combo = chance de emendar um 2º golpe; tonto = segundos
@@ -23389,18 +23419,21 @@ function a3dGolpe(J, H = J.h){
   if (forte && H.k === 'hades'){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
     a3dPoeira(J, px, pz, 11, 1); }
-  let acertou = 0;
+  let acertou = 0, critou = false;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - a3dRaioCorpo(e, .3);
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > G.ang) continue;
-    a3dFerir(J, e, mult, {etapa:H.combo, empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit:G.crit && Math.random() < G.crit}); acertou++;
+    const crit = !!(G.crit && Math.random() < G.crit); critou = critou || crit;
+    a3dFerir(J, e, mult, {etapa:H.combo, empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit}); acertou++;
     a3dFx(J, 'vfx/hades-impacto', RPc || K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
   const rebatidos = J.projeteis.length ? a3dDesfazerProjeteis(J, alc + .4, {fx, fz, ang:forte ? 2.4 : 1.35}, H) : 0;
-  if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0x66d6c2, 3, .35); }
+  if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0xd9a441, 3, .35); }
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, acertou ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:50, vol:lider ? 1 : .6});
   if (forte && K.tremeForte && acertou){ a3dTremor(J, lider ? .4 : .2); a3dPoeira(J, H.x + fx * 1.5, H.z + fz * 1.5, 8, .9); }
   if (rebatidos && !acertou && lider) J.parado = Math.max(J.parado, .04);
   /* peso do golpe: congela um instante (hit-stop) e dá um tranco na câmera para o lado do corte (só os do líder) */
-  if (acertou && lider){ J.parado = Math.max(J.parado, forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01));
+  /* v1.05: crítico pesa um pouco mais; golpe forte de aliado também congela (mais curto), como no Grim Dawn */
+  if (acertou && !lider && forte) J.parado = Math.max(J.parado, .11 * A3D_PESO.aliado);
+  if (acertou && lider){ J.parado = Math.max(J.parado, (forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01)) + (critou ? A3D_PESO.crit : 0));
     if (J.chute) J.chute.set(fx * (forte ? .38 : .16), forte ? -.22 : -.05, fz * (forte ? .38 : .16)); }
 }
 /* poeira que se espalha do ponto do impacto (sprites de fumaça macia, sem textura externa) */
@@ -24297,6 +24330,9 @@ function a3dHud(J, dt = 1 / 60){
     passo.classList.toggle('alerta', !m.saude || !m.tempo);
   }
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
+  /* v1.05: quando a habilidade volta, o botão dá um lampejo dourado curto ao lado do polegar (pesquisa Black Desert Mobile) */
+  if (J.habAnt > 0 && H.cdHab <= 0){ const bh = J.ov.querySelector('.a3-b.hab'); if (bh){ bh.classList.remove('pronta'); void bh.offsetWidth; bh.classList.add('pronta'); } }
+  J.habAnt = H.cdHab;
   const ee = $('a3EspEn'); if (ee) ee.style.setProperty('--p', H.energia / 100);
   const be = J.ov.querySelector('.a3-b.esp'); if (be) be.classList.toggle('cheio', H.energia >= 100);
   if (J.aliados && J.aliados.length && typeof a3dGrupoHud === 'function') a3dGrupoHud(J);
@@ -26182,7 +26218,7 @@ function a3SolVisual(J,e,op){
   if(S.relogio)a3CronosAnimar(J,S,e);
   S.nucleo.scale.setScalar(e.vivo?.51+e.flash*.059:Math.max(0,op)*.51);
   S.aneis[0].rotation.y=t*2;S.aneis[1].rotation.x=t*1.6;S.aneis[2].rotation.z=t*.45;
-  S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0x74fff4:0xfff6c3);
+  S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0xffd36a:0xfff6c3);
 }
 
 // Lajes com veios, cantos chanfrados e duas faixas de marchetaria. O mapa
@@ -26440,8 +26476,8 @@ function a3CronosAnimar(J, S, e){
 function a3CronosAtaque(J, e, H, i, base){
   const S = J.solar, c = S ? S.centro : e.z, fase = e.fase || 1, ciclo = i % 4, b = e.b;
   if (ciclo === 0){ const lado = Math.random() < .5 ? -1 : 1, zb = Math.max(c - 8.5, Math.min((S ? S.z : c) - .6, H.z));
-    return {...base, tipo:'linha', x:lado * 11, z:zb, fx:-lado, fz:0, comp:22, larg:1.6 + .15 * fase, mult:1.3, dash:.001, prep:b.prep * 1.15, varre:lado, mao:1, ceifa:true, corDecal:0x9a1c16}; }
-  if (ciclo === 1) return {...base, tipo:'circulo', x:H.x, z:H.z, r:2.6 + fase * .3, mult:1.45, prep:b.prep * 1.05, mao:1, crava:true, foice:true, corDecal:0x9a1c16};
+    return {...base, tipo:'linha', x:lado * 11, z:zb, fx:-lado, fz:0, comp:22, larg:1.6 + .15 * fase, mult:1.3, dash:.001, prep:b.prep * 1.15, varre:lado, mao:1, ceifa:true, corDecal:0x4a0608}; }
+  if (ciclo === 1) return {...base, tipo:'circulo', x:H.x, z:H.z, r:2.6 + fase * .3, mult:1.45, prep:b.prep * 1.05, mao:1, crava:true, foice:true, corDecal:0x4a0608};
   if (ciclo === 2) return {...base, tipo:'chuva', n:3 + fase, mult:.8, forte:false, areia:true};
   return {...base, tipo:'circulo', x:H.x, z:H.z, r:3 + fase * .3, mult:1.3, prep:b.prep * 1.1, mao:0, crava:true};
 }
@@ -29234,7 +29270,7 @@ function a3dEsquivaPerfeita(J){
   (J.perigos || []).forEach(p => { if (p.prep - p.t < .34 && Math.hypot(p.x - H.x, p.z - H.z) < p.r + .35){ perfeita = true; p.esquivado = true; } });
   if (!perfeita) return false;
   J.lento = .9; H.contra = 3; H.inv = Math.max(H.inv, .55); H.energia = Math.min(100, H.energia + 15); J.perfeitas = (J.perfeitas || 0) + 1;
-  a3dAviso('Esquiva perfeita', 900, 'hab perfeita'); a3dOnda(J, H.x, H.z, 0x66d6c2, 3.4, .5);
+  a3dAviso('Esquiva perfeita', 900, 'hab perfeita'); a3dOnda(J, H.x, H.z, 0xf3dc9a, 3.4, .5);   /* v1.05: dourado (era verde-azulado) */
   if (typeof som === 'function') som('magia', {intervalo:200});
   J.ov.classList.add('lento'); a3dDica(J, 'saida');
   return true;
@@ -29249,7 +29285,7 @@ function a3dPostura(J, e, mult, o){
   e.post = (e.post || 0) + kTita * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
   if (e.post < 100) return;
   e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
-  a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
+  a3dAviso('Postura quebrada!', 1300, 'quebra'); /* v1.05: sem repetir o nome (já está na barra do chefe) */ a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
   a3dOnda(J, e.x, e.z, 0xffd27a, 5, .5); a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z), e.b.alt * 1.1, .4);
   if (typeof som === 'function') som('metal');
 }
@@ -29295,6 +29331,14 @@ function a3dDicas(J, dt){
 }
 
 /* ---------- v0.14: perigos soltos no chão (marcas que caem cada uma na sua vez, independentes de quem lançou) ---------- */
+const A3D_BRASA_QUEDA = .8;   /* v1.05 PROVISÓRIO: a brasa aparece no alto 0,8 s antes (antes 0,45 s; pesquisa Grim Dawn) */
+const A3D_CICATRIZ = {dur:6, max:12};   /* v1.05 PROVISÓRIO: marca escura que fica no chão depois do impacto */
+function a3dCicatriz(J, x, z, r){
+  J.cicatrizes = (J.cicatrizes || []).filter(c => c.t < c.dur);
+  while (J.cicatrizes.length >= A3D_CICATRIZ.max){ const v = J.cicatrizes.shift(); v.t = v.dur; }
+  a3dDecal(J, x, z, r * .9, 0x1c0e08, A3D_CICATRIZ.dur, {enche:false});
+  J.cicatrizes.push(J.efeitos[J.efeitos.length - 1]);
+}
 function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
   const p = {fonte, x, z, r, prep, t:0, mult:o.mult || 1, forte:!!o.forte, cor:o.cor || '#ff7a2a'};
   p.decal = a3dDecal(J, x, z, r, o.corDecal || 0xd8381a, prep, {});
@@ -29313,13 +29357,14 @@ function a3dPerigos(J, dt){
     const p = J.perigos[i]; p.t += dt;
     if (p.fonte && !p.fonte.vivo){ a3dPerigoSome(J, p); J.perigos.splice(i, 1); continue; }   /* quem lançou caiu: as brasas se apagam */
     const falta = p.prep - p.t, y0 = a3dChao(J, p.z);
-    if (falta < .45 && falta > 0){ const k = 1 - falta / .45; p.m.visible = true; p.m.material.opacity = .95;
+    if (falta < A3D_BRASA_QUEDA && falta > 0){ const k = 1 - falta / A3D_BRASA_QUEDA; p.m.visible = true; p.m.material.opacity = .95;
       p.m.position.set(p.x + p.de.dx * (1 - k), y0 + .4 + 10 * (1 - k) * (1 - k), p.z + p.de.dz * (1 - k)); }
     if (falta > 0) continue;
     J.cena.remove(p.m); p.m.material.dispose();
     if (p.decal) p.decal.material.opacity = 0; if (p.borda) p.borda.visible = false;
     a3dFx(J, 'vfx/neutro-explosao', p.cor, new THREE.Vector3(p.x, y0 + .5, p.z), p.r * 1.9, .4);
     a3dOnda(J, p.x, p.z, 0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
+    a3dCicatriz(J, p.x, p.z, p.r);
     if (typeof som === 'function') som('explosao', {intervalo:110});
     if (!J.acabou) for (const A of (typeof a3dHerois === 'function' ? a3dHerois(J) : [J.h])) if ((A !== J.h || !p.esquivado) && Math.hypot(A.x - p.x, A.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte}, A);
     J.perigos.splice(i, 1);
@@ -30978,7 +31023,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.04 · Leitura do combate</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.05 · Peso dos golpes</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

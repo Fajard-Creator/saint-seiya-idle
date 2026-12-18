@@ -638,6 +638,7 @@ const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
 const A3D_NUM_MAX = 8;
+const A3D_PESO = {aliado:.4, crit:.03};   /* v1.05 PROVISÓRIO: fração do hit-stop no golpe forte do aliado; segundos a mais no crítico do líder */
 const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastamento dos textos de combate (pixels, apresentação) */
 /* v1.02 (pesquisa de gênero: Priston Tale / Titan Quest): ritmo dos monstros comuns por tipo. rec = segundos parados depois
    do golpe (janela de punição: brutos longa, ágeis curta); combo = chance de emendar um 2º golpe; tonto = segundos
@@ -748,18 +749,21 @@ function a3dGolpe(J, H = J.h){
   if (forte && H.k === 'hades'){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
     a3dPoeira(J, px, pz, 11, 1); }
-  let acertou = 0;
+  let acertou = 0, critou = false;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - a3dRaioCorpo(e, .3);
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > G.ang) continue;
-    a3dFerir(J, e, mult, {etapa:H.combo, empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit:G.crit && Math.random() < G.crit}); acertou++;
+    const crit = !!(G.crit && Math.random() < G.crit); critou = critou || crit;
+    a3dFerir(J, e, mult, {etapa:H.combo, empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit}); acertou++;
     a3dFx(J, 'vfx/hades-impacto', RPc || K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
   const rebatidos = J.projeteis.length ? a3dDesfazerProjeteis(J, alc + .4, {fx, fz, ang:forte ? 2.4 : 1.35}, H) : 0;
-  if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0x66d6c2, 3, .35); }
+  if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0xd9a441, 3, .35); }
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, acertou ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:50, vol:lider ? 1 : .6});
   if (forte && K.tremeForte && acertou){ a3dTremor(J, lider ? .4 : .2); a3dPoeira(J, H.x + fx * 1.5, H.z + fz * 1.5, 8, .9); }
   if (rebatidos && !acertou && lider) J.parado = Math.max(J.parado, .04);
   /* peso do golpe: congela um instante (hit-stop) e dá um tranco na câmera para o lado do corte (só os do líder) */
-  if (acertou && lider){ J.parado = Math.max(J.parado, forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01));
+  /* v1.05: crítico pesa um pouco mais; golpe forte de aliado também congela (mais curto), como no Grim Dawn */
+  if (acertou && !lider && forte) J.parado = Math.max(J.parado, .11 * A3D_PESO.aliado);
+  if (acertou && lider){ J.parado = Math.max(J.parado, (forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01)) + (critou ? A3D_PESO.crit : 0));
     if (J.chute) J.chute.set(fx * (forte ? .38 : .16), forte ? -.22 : -.05, fz * (forte ? .38 : .16)); }
 }
 /* poeira que se espalha do ponto do impacto (sprites de fumaça macia, sem textura externa) */
@@ -1656,6 +1660,9 @@ function a3dHud(J, dt = 1 / 60){
     passo.classList.toggle('alerta', !m.saude || !m.tempo);
   }
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
+  /* v1.05: quando a habilidade volta, o botão dá um lampejo dourado curto ao lado do polegar (pesquisa Black Desert Mobile) */
+  if (J.habAnt > 0 && H.cdHab <= 0){ const bh = J.ov.querySelector('.a3-b.hab'); if (bh){ bh.classList.remove('pronta'); void bh.offsetWidth; bh.classList.add('pronta'); } }
+  J.habAnt = H.cdHab;
   const ee = $('a3EspEn'); if (ee) ee.style.setProperty('--p', H.energia / 100);
   const be = J.ov.querySelector('.a3-b.esp'); if (be) be.classList.toggle('cheio', H.energia >= 100);
   if (J.aliados && J.aliados.length && typeof a3dGrupoHud === 'function') a3dGrupoHud(J);

@@ -142,7 +142,7 @@ function a3SolVisual(J,e,op){
   if(S.relogio)a3CronosAnimar(J,S,e);
   S.nucleo.scale.setScalar(e.vivo?.51+e.flash*.059:Math.max(0,op)*.51);
   S.aneis[0].rotation.y=t*2;S.aneis[1].rotation.x=t*1.6;S.aneis[2].rotation.z=t*.45;
-  S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0x74fff4:0xfff6c3);
+  S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0xffd36a:0xfff6c3);
 }
 
 // Lajes com veios, cantos chanfrados e duas faixas de marchetaria. O mapa

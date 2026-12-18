@@ -160,7 +160,7 @@ function a3dEsquivaPerfeita(J){
   (J.perigos || []).forEach(p => { if (p.prep - p.t < .34 && Math.hypot(p.x - H.x, p.z - H.z) < p.r + .35){ perfeita = true; p.esquivado = true; } });
   if (!perfeita) return false;
   J.lento = .9; H.contra = 3; H.inv = Math.max(H.inv, .55); H.energia = Math.min(100, H.energia + 15); J.perfeitas = (J.perfeitas || 0) + 1;
-  a3dAviso('Esquiva perfeita', 900, 'hab perfeita'); a3dOnda(J, H.x, H.z, 0x66d6c2, 3.4, .5);
+  a3dAviso('Esquiva perfeita', 900, 'hab perfeita'); a3dOnda(J, H.x, H.z, 0xf3dc9a, 3.4, .5);   /* v1.05: dourado (era verde-azulado) */
   if (typeof som === 'function') som('magia', {intervalo:200});
   J.ov.classList.add('lento'); a3dDica(J, 'saida');
   return true;
@@ -175,7 +175,7 @@ function a3dPostura(J, e, mult, o){
   e.post = (e.post || 0) + kTita * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
   if (e.post < 100) return;
   e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
-  a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
+  a3dAviso('Postura quebrada!', 1300, 'quebra'); /* v1.05: sem repetir o nome (já está na barra do chefe) */ a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
   a3dOnda(J, e.x, e.z, 0xffd27a, 5, .5); a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z), e.b.alt * 1.1, .4);
   if (typeof som === 'function') som('metal');
 }
@@ -221,6 +221,14 @@ function a3dDicas(J, dt){
 }
 
 /* ---------- v0.14: perigos soltos no chão (marcas que caem cada uma na sua vez, independentes de quem lançou) ---------- */
+const A3D_BRASA_QUEDA = .8;   /* v1.05 PROVISÓRIO: a brasa aparece no alto 0,8 s antes (antes 0,45 s; pesquisa Grim Dawn) */
+const A3D_CICATRIZ = {dur:6, max:12};   /* v1.05 PROVISÓRIO: marca escura que fica no chão depois do impacto */
+function a3dCicatriz(J, x, z, r){
+  J.cicatrizes = (J.cicatrizes || []).filter(c => c.t < c.dur);
+  while (J.cicatrizes.length >= A3D_CICATRIZ.max){ const v = J.cicatrizes.shift(); v.t = v.dur; }
+  a3dDecal(J, x, z, r * .9, 0x1c0e08, A3D_CICATRIZ.dur, {enche:false});
+  J.cicatrizes.push(J.efeitos[J.efeitos.length - 1]);
+}
 function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
   const p = {fonte, x, z, r, prep, t:0, mult:o.mult || 1, forte:!!o.forte, cor:o.cor || '#ff7a2a'};
   p.decal = a3dDecal(J, x, z, r, o.corDecal || 0xd8381a, prep, {});
@@ -239,13 +247,14 @@ function a3dPerigos(J, dt){
     const p = J.perigos[i]; p.t += dt;
     if (p.fonte && !p.fonte.vivo){ a3dPerigoSome(J, p); J.perigos.splice(i, 1); continue; }   /* quem lançou caiu: as brasas se apagam */
     const falta = p.prep - p.t, y0 = a3dChao(J, p.z);
-    if (falta < .45 && falta > 0){ const k = 1 - falta / .45; p.m.visible = true; p.m.material.opacity = .95;
+    if (falta < A3D_BRASA_QUEDA && falta > 0){ const k = 1 - falta / A3D_BRASA_QUEDA; p.m.visible = true; p.m.material.opacity = .95;
       p.m.position.set(p.x + p.de.dx * (1 - k), y0 + .4 + 10 * (1 - k) * (1 - k), p.z + p.de.dz * (1 - k)); }
     if (falta > 0) continue;
     J.cena.remove(p.m); p.m.material.dispose();
     if (p.decal) p.decal.material.opacity = 0; if (p.borda) p.borda.visible = false;
     a3dFx(J, 'vfx/neutro-explosao', p.cor, new THREE.Vector3(p.x, y0 + .5, p.z), p.r * 1.9, .4);
     a3dOnda(J, p.x, p.z, 0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
+    a3dCicatriz(J, p.x, p.z, p.r);
     if (typeof som === 'function') som('explosao', {intervalo:110});
     if (!J.acabou) for (const A of (typeof a3dHerois === 'function' ? a3dHerois(J) : [J.h])) if ((A !== J.h || !p.esquivado) && Math.hypot(A.x - p.x, A.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte}, A);
     J.perigos.splice(i, 1);
