@@ -624,6 +624,7 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 /* v0.24: batida do último abate de uma arena comum (s reais de câmera lenta, aproximação 0–1, raio da onda em m, tremor) */
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
+const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
@@ -633,10 +634,14 @@ function a3dFerir(J, e, mult, o = {}){
   if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
   if(e.b.finalDominio||a3ColossoMecanico(e))v=Math.round(v*a3FinalDano(J,e,H));
+  if(e.b.tita&&typeof a3ColossoDanoMult==="function")v=Math.round(v*a3ColossoDanoMult(J,e));   /* v1.00: pedra fora da janela, núcleo exposto dentro */
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
-  a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
+  /* v1.00: nos colossos e chefes os acertos de toda a equipe somam num número só a cada A3D_NUM_SOMA s (antes, dezenas de números cobriam o chefe) */
+  if ((e.b.tita || e.chefe) && !bloq){ e.numSoma = (e.numSoma || 0) + v; e.numCrit = e.numCrit || crit;
+    if (!(J.tempo - (e.numT ?? -9) < A3D_NUM_SOMA)){ a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(e.numSoma), e.numCrit ? 'crit' : ''); e.numT = J.tempo; e.numSoma = 0; e.numCrit = false; } }
+  else a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
   // Um golpe comum abre uma janela de resposta. Golpes fortes ainda

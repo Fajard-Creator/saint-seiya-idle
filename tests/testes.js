@@ -3384,6 +3384,24 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.00 · Colossos: as duas mãos atacam, a mão cravada abre a janela do núcleo e a pedra absorve fora dela', () => {
+    const J = {tempo:0, solar:{janela:null, centro:0, z:2.2}}, e = {quebra:0, b:{tita:true, prep:1.4, cor:0xffab38}, x:0, z:2.2, fase:1, sequencia:0, cd:0};
+    const P = A3_COLOSSO_JANELA;
+    eq(a3ColossoDanoMult(J, e), P.pedra, 'fora da janela devia ser pedra');
+    ok(P.pedra < 1 && P.exposto > 1, 'pedra precisa reduzir e o núcleo aumentar');
+    /* ciclo de golpes: socos que cravam com as DUAS mãos, varredura, raio/chuva */
+    const maos = new Set(), tipos = new Set();
+    for (let i = 0; i < 8; i++){ const g = a3AtaqueGuardiao(J, e, {x:i % 2 ? 3 : -3, z:0}, 0, -1); tipos.add(g.tipo); if (g.crava) maos.add(g.mao); }
+    ok(maos.has(0) && maos.has(1), 'só uma mão ataca: ' + [...maos]);
+    ok(tipos.has('circulo') && tipos.has('linha') && (tipos.has('cone') || tipos.has('chuva')), 'ciclo incompleto: ' + [...tipos]);
+    /* janela: alvo vai para a mão cravada, dano exposto, colosso não ataca durante ela */
+    J.solar.janela = {t:P.dur, dur:P.dur, x:-4, z:-1, mao:0};
+    eq(a3ColossoDanoMult(J, e), P.exposto);
+    a3SolPasso(J, e, .1); eq(e.x, -4); ok(e.cd > 0, 'colosso atacaria com a mão presa');
+    J.solar.janela.t = .05; a3SolPasso(J, e, .1); eq(e.x, 0, 'alvo não voltou ao peito'); eq(J.solar.janela, null);
+    /* postura: enche bem mais na janela que na pedra */
+    ok(A3D_POSTURA_TITA.janela > A3D_POSTURA_TITA.pedra * 4, 'postura sem diferença entre janela e pedra');
+  });
   test('v0.98 · Portal da Ascensão: destaque do Início em qualquer tela, com o templo atual e o guardião', () => { fresh();
     const E = a3dEstado(), max0 = E.max;
     try {

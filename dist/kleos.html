@@ -23261,6 +23261,7 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 /* v0.24: batida do último abate de uma arena comum (s reais de câmera lenta, aproximação 0–1, raio da onda em m, tremor) */
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
+const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
@@ -23270,10 +23271,14 @@ function a3dFerir(J, e, mult, o = {}){
   if (e.quebra > 0 && J.dom && J.dom.ataque) v = Math.round(v * J.dom.ataque);
   if (e.invul > 0) v = Math.round(v * .15);
   if(e.b.finalDominio||a3ColossoMecanico(e))v=Math.round(v*a3FinalDano(J,e,H));
+  if(e.b.tita&&typeof a3ColossoDanoMult==="function")v=Math.round(v*a3ColossoDanoMult(J,e));   /* v1.00: pedra fora da janela, núcleo exposto dentro */
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
-  a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
+  /* v1.00: nos colossos e chefes os acertos de toda a equipe somam num número só a cada A3D_NUM_SOMA s (antes, dezenas de números cobriam o chefe) */
+  if ((e.b.tita || e.chefe) && !bloq){ e.numSoma = (e.numSoma || 0) + v; e.numCrit = e.numCrit || crit;
+    if (!(J.tempo - (e.numT ?? -9) < A3D_NUM_SOMA)){ a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(e.numSoma), e.numCrit ? 'crit' : ''); e.numT = J.tempo; e.numSoma = 0; e.numCrit = false; } }
+  else a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
   // Um golpe comum abre uma janela de resposta. Golpes fortes ainda
@@ -25712,7 +25717,9 @@ function a3MembroSolar(T,S,d){
   bloco(-1.05*d,-.04,.01,.64,.82,.93,-d*.45,505,1073,68,119);
   const mao=montar(S.raiz,false);
   let dedos=null;
-  if(d<0){
+  /* v1.00: as duas mãos com falanges (antes só a esquerda; a direita era o punho fixo da "mão de apoio"); s espelha */
+  const s=-d;
+  {
     // Uma malha para todas as falanges. Cada anel guarda o referencial
     // de repouso, evitando acúmulo de erro entre duas poses.
     const juntas=[],curvatura=[1.12,1.44,1.12];
@@ -25739,12 +25746,12 @@ function a3MembroSolar(T,S,d){
         const f=Math.min(1,Math.max(0,abertura*1.24-i*.058));
         if(!j){
           if(i===4){
-            m.makeTranslation(1.08,-.28,.02);
-            m.multiply(rot.makeRotationY(.22-1.32*f));
-            m.multiply(rot.makeRotationZ(.74));
+            m.makeTranslation(1.08*s,-.28,.02);
+            m.multiply(rot.makeRotationY((.22-1.32*f)*s));
+            m.multiply(rot.makeRotationZ(.74*s));
           }else{
-            m.makeTranslation((1.5-i)*.737,.48,-.61+Math.abs(i-1)*.09);
-            m.multiply(rot.makeRotationY((i-1.35)*(.045+.214*f)));
+            m.makeTranslation((1.5-i)*.737*s,.48,-.61+Math.abs(i-1)*.09);
+            m.multiply(rot.makeRotationY((i-1.35)*(.045+.214*f)*s));
           }
         }
         const dobra=i===4?(.85-.48*f):curvatura[j]*(1-f)+f*(.11*j+.062*Math.sin(3*t+i));
@@ -25757,15 +25764,6 @@ function a3MembroSolar(T,S,d){
       }
       p.needsUpdate=n.needsUpdate=true;
     };
-  }else{
-    for(let i=0;i<4;i++){
-      const x=d*(i-1.5)*.78,k=[.94,1,.94,.78][i],cor=372+i*60;
-      bloco(x,.24,-.59,.416,.88*k,.792,d*(i-1.7)*.066,cor,1035,65,114);
-      bloco(x,-.53*k,-.73,.42,.54*k,.68,.01,cor,1043,57,70);
-      bloco(x,.56*k,-1.031,.407,.433*k,.437,0,cor+12,1070,66,60);
-    }
-    bloco(-1.39*d,.01,-.83,.57,.94,.62,-d*.56,510,1061,66,135);
-    montar(mao,false);
   }
   return {d,braco,ante,mao,dedos,ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
 }
@@ -25880,6 +25878,8 @@ function a3SolImpacto(J,e){
   const S=J.solar,g=e.golpe;
   if(g.tipo!=='circulo')return;
   S.impacto=J.tempo;
+  /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
+  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(A.aviso,1400,"ok");}
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
@@ -25954,52 +25954,50 @@ function a3AnimarColosso(J,e){
     S.fenda.scale.setScalar(.24+.76*suave(idade,0,.18));
     S.fenda.material.color.setRGB(1,.24+.61*Math.exp(-9*idade),.055+.32*Math.exp(-12*idade));
   }
+  /* v1.00: as duas mãos atacam (g.mao) e nenhuma fica apoiada; a que cravou fica presa durante a janela (S.janela);
+     na varredura a mão cruza a plataforma; com a postura quebrada as duas se apoiam no chão. sx espelha a esquerda. */
+  const Jn=S.janela,varre=g&&g.tipo==='linha'&&g.varre;
+  const preso=Jn&&Jn.t>0?suave(Jn.dur-Jn.t,0,.06)*suave(Jn.t,0,.45):0;
   for(let i=0;i<2;i++){
     S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta+.11*choque-.075*tracao);
-    const b=S.bracos[i],d=b.d;
+    const b=S.bracos[i],d=b.d,sx=i?-1:1;
     b.ombro.set(5.78*d,.06,0).multiply(S.torso.scale).applyQuaternion(S.torso.quaternion).add(S.torso.position);
     const p=b.pulso;
-    if(i){
-      // A mão de apoio sustenta o núcleo. O alvo fica junto aos nós dos dedos.
-      p.set(0,1.18+.055*respiro+e.flash*.09-.45*quebra,S.z-S.centro+1.46);
-      b.cotovelo.set(9.9,1.07+.26*respiro,6.78);
-      b.mao.rotation.set(-.08*choque+.17*recuo-.56*cai,.11*tracao,.035*respiro+.35*cai);
-      b.cotovelo.y+=.58*recuo-.52*bate;
-      p.z+=.19*recuo+2.3*cai;
-      S.nucleo.position.set(0,S.piso+p.y+.38,S.z-.12);
-    }else{
-      const repouso=-6.38+.47*Math.sin(t*.82);
-      const gesto=chuva ? levanta : .68*poder;
-      const abrir=(.87+.059*Math.sin(t*1.72-.42)+.19*gesto)*(1-suave(k,.12,.68)*(golpe?1-ret:0));
-      b.dedos(abrir*(1-cede)+.24*cede+.05*recuo,t);
-      p.set(repouso+.75*braco,3.37+.34*respiro+braco*(chuva?4.1:5.87),3.4+1.04*braco-.85*abrir);
-      if(golpe)p.lerp(S.aux.set(g.x,1.17,g.z-S.centro),bate);
-      // A mão mantém altura ao avançar e só então desce sobre a marca.
-      p.y+=arco*(prep?2.5:1.16);
-      p.x-=1.22*tracao;
-      p.z+=1.45*tracao;
-      b.mao.rotation.set(.22*braco+.29*arco+2.03*abrir,.28*(1-bate)-.21*tracao-.53*abrir,
-        -.49*braco+.18*arco-.22*abrir,'ZYX');
-      b.cotovelo.set(-11.28+.34*braco,1.88+braco*3.1+1.25*tracao,9.75+1.48*tracao);
-      if(golpe)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7,3.82,(p.z+b.ombro.z)*.5+1.43),bate);
-      // Desabar: a mão espalmada se apoia no piso diante dele. Na agonia, o braço se ergue aberto.
-      p.lerp(S.aux.fromArray(R.apoio),quebra);b.cotovelo.lerp(S.aux.fromArray(R.cotApoio),quebra);
-      const ergue=Math.max(agonia,.7*tomba);
-      p.y+=5.2*ergue;p.x-=1.6*ergue+2*tomba;b.cotovelo.y+=3*ergue;
-      if(quebra>.01||ergue>.01){b.dedos(Math.max(abrir,quebra,ergue),t);b.mao.rotation.x+=-.9*quebra;}
+    const ativa=!!g&&(g.mao??0)===i&&(golpe||varre),plantada=Jn&&Jn.t>0&&Jn.mao===i?preso:0;
+    const lev=ativa?levanta:i===0&&(chuva||raio)?levanta:0;
+    const bat=ativa&&golpe?bate:0,trac=ativa&&golpe?tracao:0,arc=ativa&&golpe?arco:0,br=lev-bat;
+    const repouso=(-6.38+.47*Math.sin(t*.82+i*1.9))*sx;
+    const gesto=i===0?(chuva?levanta:.68*poder):0;
+    const abrir=(.87+.059*Math.sin(t*1.72-.42+i)+.19*gesto)*(1-suave(k,.12,.68)*(ativa&&golpe?1-ret:0))*(1-.8*plantada);
+    b.dedos(abrir*(1-cede)+.24*cede+.05*recuo,t);
+    p.set(repouso+.75*br*sx,3.37+.34*respiro+.3*Math.sin(t*1.1+i*2.4)+br*(chuva?4.1:5.87),3.4+1.04*br-.85*abrir);
+    if(ativa&&golpe)p.lerp(S.aux.set(g.x,1.17,g.z-S.centro),bat);
+    p.y+=arc*(prep?2.5:1.16);p.x-=1.22*trac*sx;p.z+=1.45*trac;
+    let curva=Math.max(bat,plantada);
+    if(ativa&&varre){   /* ergue do lado de partida e varre a plataforma rente ao chão */
+      const sw=atq?suave(e.t,0,.28):0,xs=g.varre*10.5,alvo=S.aux.set(xs-2*xs*sw,prep?1.6+2.2*(1-k):1.35,g.z-S.centro);
+      p.lerp(alvo,prep?suave(k,.1,.65):1-.85*ret);curva=Math.max(curva,.85*(prep?suave(k,.1,.65):1-ret));
     }
-    if(!i){
-      // A palma gira em torno do carpo, e não do centro dos dedos.
-      b.mao.position.set(0,.81,-.78).multiplyScalar((1-bate)*.94);
-    }
-    p.y-=F.fundo*(i?suave(quedas,.26,1):quedas);b.cotovelo.y-=F.fundo*quedas;
-    if(i)b.mao.position.copy(p);else b.mao.position.add(p);
+    if(plantada)p.lerp(S.aux.set(Jn.x,1.12,Jn.z-S.centro),plantada);
+    b.mao.rotation.set(.22*br+.29*arc+2.03*abrir+.6*plantada,(.28*(1-bat)-.21*trac-.53*abrir)*sx,(-.49*br+.18*arc-.22*abrir)*sx,'ZYX');
+    b.cotovelo.set((-11.28+.34*br)*sx,1.88+br*3.1+1.25*trac,9.75+1.48*trac);
+    if(curva>0)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7*sx,3.82,(p.z+b.ombro.z)*.5+1.43),curva);
+    p.lerp(S.aux.set(R.apoio[0]*sx,R.apoio[1],R.apoio[2]),quebra);b.cotovelo.lerp(S.aux.set(R.cotApoio[0]*sx,R.cotApoio[1],R.cotApoio[2]),quebra);
+    const ergue=i===0?Math.max(agonia,.7*tomba):.45*tomba;
+    p.y+=5.2*ergue;p.x-=(1.6*ergue+2*tomba)*sx;b.cotovelo.y+=3*ergue;
+    if(quebra>.01||ergue>.01){b.dedos(Math.max(abrir,quebra,ergue),t);b.mao.rotation.x+=-.9*quebra;}
+    b.mao.position.set(0,.81,-.78).multiplyScalar((1-curva)*.94);
+    p.y-=F.fundo*quedas;b.cotovelo.y-=F.fundo*quedas;
+    b.mao.position.add(p);
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
   }
+  /* o núcleo: preso na mão cravada durante a janela; senão, no peito (desce com o corpo quando a postura quebra) */
+  if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
+  else S.nucleo.position.set(x*.6,S.piso+y-.55-1.2*quebra,S.z-.12+.9*(1-quebra));
   S.raio.visible=raio&&(prep&&k>.5||atq);
   if(S.raio.visible){
     const a=S.aux.set(x,y+2.9,z-2.45),r=atq?9:1.5;
-    const alvo=S.bracos[1].pulso;
+    const alvo=S.aux2||(S.aux2=new THREE.Vector3());alvo.set(0,0,S.z-S.centro+1.46);   /* v1.00: sem a mão de apoio, o raio parte da frente da plataforma */
     const fim=S.fimRaio||(S.fimRaio=new THREE.Vector3());
     fim.set(alvo.x+g.fx*r,.24,alvo.z-1.46+g.fz*r);
     a3Segmento(S,S.raio,a,fim);S.raio.position.lerp(fim,.5);
@@ -26117,8 +26115,23 @@ function a3SolLimitar(S,H){
   const dz=H.z-S.centro,d=Math.hypot(H.x,dz);
   if(d>10.45){H.x*=10.45/d;H.z=S.centro+dz*10.45/d;}
 }
+/* v1.00: ritmo do colosso (PROVISÓRIO). Fora da janela a pele de pedra absorve quase todo o dano; na mão cravada o
+   núcleo fica exposto; com a postura quebrada o peito desce até a plataforma (o bônus da quebra já vale em a3dFerir). */
+const A3_COLOSSO_JANELA={dur:2.6,exposto:1.5,pedra:.55,aviso:'A mão cravou! Ataque o núcleo',avisoPedra:'Pele de pedra · espere a mão cravar'};
+function a3ColossoDanoMult(J,e){
+  const S=J.solar;if(!S)return 1;
+  if(S.janela&&S.janela.t>0)return A3_COLOSSO_JANELA.exposto;
+  if(e.quebra>0)return 1;
+  if(!(S.avisoPedra>J.tempo)){S.avisoPedra=J.tempo+6;a3dAviso(A3_COLOSSO_JANELA.avisoPedra,1300);}
+  return A3_COLOSSO_JANELA.pedra;
+}
 function a3SolPasso(J,e,dt){
-  const S=J.solar;e.x=e.vx=e.vz=0;e.z=S.z;
+  const S=J.solar;e.vx=e.vz=0;
+  /* v1.00: o alvo da equipe acompanha o ponto fraco: na mão cravada durante a janela, senão no peito (frente da plataforma) */
+  const Jn=S.janela;
+  if(Jn)Jn.t-=dt;
+  if(Jn&&Jn.t>0){e.x=Jn.x;e.z=Math.min(Jn.z,S.z);e.cd=Math.max(e.cd||0,Jn.t+.35);}
+  else{if(Jn)S.janela=null;e.x=0;e.z=S.z;}
   S.cura-=dt;
   if(S.cura<=0){
     S.cura+=10;
@@ -26803,9 +26816,16 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
   const base={x:e.x,z:e.z,fx,fz,prep:b.prep,forte:true,mult:1.4,cor:'#'+b.cor.toString(16)};
   if(b.finalDominio)return a3FinalAtaque(e,H,i,base);
   if(b.tita){
-    const g=i%3===0?{...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+e.fase*.32,mult:1.65}:
-      i%3===1?{...base,tipo:'cone',r:13,ang:.74+.1*e.fase,corDecal:b.cor||0xff621a}:
-      {...base,tipo:'chuva',n:3+e.fase,mult:1,forte:false};
+    /* v1.00 (pedido do proprietário: "essa mecanica de ficar 1 braço parado ali apanhando é meio nada a ver"): as duas mãos
+       atacam e se revezam; nenhuma fica apoiada esperando apanhar. Ciclo: soco que crava (abre a janela no ponto fraco),
+       varredura de um lado ao outro, soco da outra mão, e raio ou chuva. Valores de ritmo PROVISÓRIOS. */
+    const S=J.solar,c=S?S.centro:e.z,mao=H.x<0?0:1,fase=e.fase||1;
+    const ciclo=i%4;
+    let g;
+    if(ciclo===0||ciclo===3)g={...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+fase*.32,mult:1.35,prep:b.prep*1.12,mao:ciclo===0?(e.maoUlt=mao):1-(e.maoUlt ?? mao),crava:true};   /* v1.00: soco, varredura, raio ou chuva, soco da outra mão */
+    else if(ciclo===1){const lado=Math.random()<.5?-1:1,zb=Math.max(c-8.5,Math.min((S?S.z:c)-.6,H.z));
+      g={...base,tipo:'linha',x:lado*11,z:zb,fx:-lado,fz:0,comp:22,larg:1.35+.12*fase,mult:1.3,dash:.001,prep:b.prep*1.1,varre:lado,mao:lado<0?0:1,corDecal:b.cor||0xff621a};}
+    else g=(i>>2)%2===0?{...base,tipo:'chuva',n:3+fase,mult:1,forte:false}:{...base,tipo:'cone',r:13,ang:.74+.1*fase,corDecal:b.cor||0xff621a};
     return a3MecanicaColosso(e,g,i);
   }
   if(t==='hidra'){
@@ -29059,9 +29079,12 @@ function a3dEsquivaPerfeita(J){
 }
 
 /* ---------- postura (subchefe e chefe) ---------- */
+const A3D_POSTURA_TITA = {janela:.5, pedra:.07};   /* v1.00: quanto cada acerto enche a postura do colosso (PROVISÓRIO) */
 function a3dPostura(J, e, mult, o){
   if (!(e.chefe || e.sub) || e.quebra > 0 || e.invul > 0 || !e.vivo) return;
-  e.post = (e.post || 0) + (e.b.tita ? .58 : 1) * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
+  /* v1.00: no colosso a postura enche de verdade só batendo no núcleo exposto (janela); na pedra, quase nada (PROVISÓRIO) */
+  const kTita = e.b.tita ? (J.solar && J.solar.janela && J.solar.janela.t > 0 ? A3D_POSTURA_TITA.janela : A3D_POSTURA_TITA.pedra) : 1;
+  e.post = (e.post || 0) + kTita * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
   if (e.post < 100) return;
   e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
   a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);
@@ -30793,7 +30816,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.98 · Ascensão em destaque</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.00 · Colossos</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

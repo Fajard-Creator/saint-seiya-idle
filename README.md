@@ -8,6 +8,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v1.00 · Colossos de verdade
+- **Acabou o braço parado apanhando.** O colosso ataca com as duas mãos, alternando, e ganhou uma varredura que cruza a plataforma.
+- **O ponto fraco aparece em janelas.** Quando um soco crava no chão, a mão fica presa por um instante com o núcleo exposto: é a hora de correr e bater (dano ×1,5). Fora disso, a pele de pedra absorve parte do dano.
+- A postura só quebra aproveitando essas janelas.
+- Nos chefes, os números de dano da equipe aparecem somados, sem cobrir a tela.
+
 ## v0.98 · A Ascensão em destaque
 - **A Ascensão agora é o destaque do Início**, também no celular, onde antes só dava para chegar a ela por dentro da Escadaria. O portal mostra o guardião do próximo templo, o seu progresso e o botão "Entrar".
 

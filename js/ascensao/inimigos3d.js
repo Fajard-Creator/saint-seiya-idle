@@ -167,9 +167,12 @@ function a3dEsquivaPerfeita(J){
 }
 
 /* ---------- postura (subchefe e chefe) ---------- */
+const A3D_POSTURA_TITA = {janela:.5, pedra:.07};   /* v1.00: quanto cada acerto enche a postura do colosso (PROVISÓRIO) */
 function a3dPostura(J, e, mult, o){
   if (!(e.chefe || e.sub) || e.quebra > 0 || e.invul > 0 || !e.vivo) return;
-  e.post = (e.post || 0) + (e.b.tita ? .58 : 1) * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
+  /* v1.00: no colosso a postura enche de verdade só batendo no núcleo exposto (janela); na pedra, quase nada (PROVISÓRIO) */
+  const kTita = e.b.tita ? (J.solar && J.solar.janela && J.solar.janela.t > 0 ? A3D_POSTURA_TITA.janela : A3D_POSTURA_TITA.pedra) : 1;
+  e.post = (e.post || 0) + kTita * (o.postura != null ? o.postura : mult * 4.5 * (o.forte ? 1.6 : 1)); e.postT = 1.6;
   if (e.post < 100) return;
   e.post = 0; e.quebra = 3; e.stun = Math.max(e.stun, 3); a3dCancelarGolpe(J, e); J.quebras = (J.quebras || 0) + 1;
   a3dAviso(`<small>${e.b.nome}</small>Postura quebrada!`, 1300, 'quebra'); a3dTremor(J, .55); J.parado = Math.max(J.parado, .12);

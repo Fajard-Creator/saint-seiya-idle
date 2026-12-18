@@ -2391,6 +2391,16 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v1.00 · Colossos sem o braço parado: as duas mãos atacam e o ponto fraco aparece em janelas (18/12; pedido do proprietário: "essa mecanica de ficar 1 braço parado ali apanhando é meio nada a ver, melhora isso ai, melhora o movset"; "lembre q é uma progressao, a dificuldade sobe de acordo com as fases mais altas")
+- Antes: a mão direita do colosso ficava apoiada na plataforma com o núcleo; a equipe só batia nela. Só a esquerda atacava (soco, raio, chuva).
+- `hiperion.js`: as duas mãos ficam erguidas e se revezam. As duas têm falanges (a direita era um punho fixo). A mão que crava fica presa durante a janela. Na varredura, a mão cruza a plataforma rente ao chão. Na postura quebrada, as duas se apoiam no chão. O raio parte da frente da plataforma.
+- `guardioes.js`: ciclo de 4 golpes. 1) Soco que crava, com a mão do lado do alvo. 2) Varredura (`linha` de 22 m atravessando a plataforma; foge-se para frente ou para trás). 3) Soco que crava, com a outra mão. 4) Raio ou chuva, alternando.
+- `sol.js`: `A3_COLOSSO_JANELA` (PROVISÓRIO: 2,6 s; núcleo ×1,5; pedra ×0,55). O soco que crava abre `S.janela`. O alvo da equipe vai para a mão presa, e o colosso não ataca enquanto ela está presa. Fora da janela, a pele de pedra reduz o dano, com aviso no máximo a cada 6 s.
+- `inimigos3d.js`: `A3D_POSTURA_TITA` (PROVISÓRIO: janela 0,5; pedra 0,07). A postura do colosso enche de verdade só batendo no núcleo exposto. Antes quebrava em segundos, com a equipe inteira batendo.
+- `modo3d.js`: nos colossos e chefes, os acertos de toda a equipe somam num número só a cada 0,35 s (`A3D_NUM_SOMA`). Antes, dezenas de números cobriam o chefe.
+- Simulação no AUTO (Hipérion, Hades + Zeus + Poseidon do perfil inicial): versão anterior, derrota com o chefe a 6% em 65 s. Nova, entre vitória apertada em 67–78 s e derrota com o chefe a 24–34%. Mesma ordem de dificuldade. A curva por templo vem no balanceamento, depois dos movesets.
+- Teste: "v1.00 · Colossos…".
+
 ## v0.98 · Portal da Ascensão no Início (17/12; pedido do proprietário: "o modo ascensao ta mt escondido, quero um destaque melhor pra ele, ja que em tese é o modo que temos mais capricho e até então é o nosso divisor de aguas")
 - Causa: o atalho "Ascensão 3D" de `.destaques-olimpo` tinha `display:none` abaixo de 971×551 px. No celular, a Ascensão só era acessível por dentro da Escadaria do Olimpo.
 - `js/ui/portal-ascensao.js`: `renderPortalAsc()` desenha `#portalAsc` e é chamado por `renderAll`. O portal mostra a arte do guardião do próximo templo (`a3Guardiao`), "Templo NN · guardião", os templos vencidos com o total de estrelas e o botão "Entrar", que chama `abrirAscensao3D()`. Só redesenha quando o templo, as estrelas ou o guardião mudam.

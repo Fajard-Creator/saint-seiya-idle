@@ -107,8 +107,23 @@ function a3SolLimitar(S,H){
   const dz=H.z-S.centro,d=Math.hypot(H.x,dz);
   if(d>10.45){H.x*=10.45/d;H.z=S.centro+dz*10.45/d;}
 }
+/* v1.00: ritmo do colosso (PROVISÓRIO). Fora da janela a pele de pedra absorve quase todo o dano; na mão cravada o
+   núcleo fica exposto; com a postura quebrada o peito desce até a plataforma (o bônus da quebra já vale em a3dFerir). */
+const A3_COLOSSO_JANELA={dur:2.6,exposto:1.5,pedra:.55,aviso:'A mão cravou! Ataque o núcleo',avisoPedra:'Pele de pedra · espere a mão cravar'};
+function a3ColossoDanoMult(J,e){
+  const S=J.solar;if(!S)return 1;
+  if(S.janela&&S.janela.t>0)return A3_COLOSSO_JANELA.exposto;
+  if(e.quebra>0)return 1;
+  if(!(S.avisoPedra>J.tempo)){S.avisoPedra=J.tempo+6;a3dAviso(A3_COLOSSO_JANELA.avisoPedra,1300);}
+  return A3_COLOSSO_JANELA.pedra;
+}
 function a3SolPasso(J,e,dt){
-  const S=J.solar;e.x=e.vx=e.vz=0;e.z=S.z;
+  const S=J.solar;e.vx=e.vz=0;
+  /* v1.00: o alvo da equipe acompanha o ponto fraco: na mão cravada durante a janela, senão no peito (frente da plataforma) */
+  const Jn=S.janela;
+  if(Jn)Jn.t-=dt;
+  if(Jn&&Jn.t>0){e.x=Jn.x;e.z=Math.min(Jn.z,S.z);e.cd=Math.max(e.cd||0,Jn.t+.35);}
+  else{if(Jn)S.janela=null;e.x=0;e.z=S.z;}
   S.cura-=dt;
   if(S.cura<=0){
     S.cura+=10;

@@ -337,7 +337,9 @@ function a3MembroSolar(T,S,d){
   bloco(-1.05*d,-.04,.01,.64,.82,.93,-d*.45,505,1073,68,119);
   const mao=montar(S.raiz,false);
   let dedos=null;
-  if(d<0){
+  /* v1.00: as duas mãos com falanges (antes só a esquerda; a direita era o punho fixo da "mão de apoio"); s espelha */
+  const s=-d;
+  {
     // Uma malha para todas as falanges. Cada anel guarda o referencial
     // de repouso, evitando acúmulo de erro entre duas poses.
     const juntas=[],curvatura=[1.12,1.44,1.12];
@@ -364,12 +366,12 @@ function a3MembroSolar(T,S,d){
         const f=Math.min(1,Math.max(0,abertura*1.24-i*.058));
         if(!j){
           if(i===4){
-            m.makeTranslation(1.08,-.28,.02);
-            m.multiply(rot.makeRotationY(.22-1.32*f));
-            m.multiply(rot.makeRotationZ(.74));
+            m.makeTranslation(1.08*s,-.28,.02);
+            m.multiply(rot.makeRotationY((.22-1.32*f)*s));
+            m.multiply(rot.makeRotationZ(.74*s));
           }else{
-            m.makeTranslation((1.5-i)*.737,.48,-.61+Math.abs(i-1)*.09);
-            m.multiply(rot.makeRotationY((i-1.35)*(.045+.214*f)));
+            m.makeTranslation((1.5-i)*.737*s,.48,-.61+Math.abs(i-1)*.09);
+            m.multiply(rot.makeRotationY((i-1.35)*(.045+.214*f)*s));
           }
         }
         const dobra=i===4?(.85-.48*f):curvatura[j]*(1-f)+f*(.11*j+.062*Math.sin(3*t+i));
@@ -382,15 +384,6 @@ function a3MembroSolar(T,S,d){
       }
       p.needsUpdate=n.needsUpdate=true;
     };
-  }else{
-    for(let i=0;i<4;i++){
-      const x=d*(i-1.5)*.78,k=[.94,1,.94,.78][i],cor=372+i*60;
-      bloco(x,.24,-.59,.416,.88*k,.792,d*(i-1.7)*.066,cor,1035,65,114);
-      bloco(x,-.53*k,-.73,.42,.54*k,.68,.01,cor,1043,57,70);
-      bloco(x,.56*k,-1.031,.407,.433*k,.437,0,cor+12,1070,66,60);
-    }
-    bloco(-1.39*d,.01,-.83,.57,.94,.62,-d*.56,510,1061,66,135);
-    montar(mao,false);
   }
   return {d,braco,ante,mao,dedos,ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
 }
@@ -505,6 +498,8 @@ function a3SolImpacto(J,e){
   const S=J.solar,g=e.golpe;
   if(g.tipo!=='circulo')return;
   S.impacto=J.tempo;
+  /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
+  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(A.aviso,1400,"ok");}
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
@@ -579,52 +574,50 @@ function a3AnimarColosso(J,e){
     S.fenda.scale.setScalar(.24+.76*suave(idade,0,.18));
     S.fenda.material.color.setRGB(1,.24+.61*Math.exp(-9*idade),.055+.32*Math.exp(-12*idade));
   }
+  /* v1.00: as duas mãos atacam (g.mao) e nenhuma fica apoiada; a que cravou fica presa durante a janela (S.janela);
+     na varredura a mão cruza a plataforma; com a postura quebrada as duas se apoiam no chão. sx espelha a esquerda. */
+  const Jn=S.janela,varre=g&&g.tipo==='linha'&&g.varre;
+  const preso=Jn&&Jn.t>0?suave(Jn.dur-Jn.t,0,.06)*suave(Jn.t,0,.45):0;
   for(let i=0;i<2;i++){
     S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta+.11*choque-.075*tracao);
-    const b=S.bracos[i],d=b.d;
+    const b=S.bracos[i],d=b.d,sx=i?-1:1;
     b.ombro.set(5.78*d,.06,0).multiply(S.torso.scale).applyQuaternion(S.torso.quaternion).add(S.torso.position);
     const p=b.pulso;
-    if(i){
-      // A mão de apoio sustenta o núcleo. O alvo fica junto aos nós dos dedos.
-      p.set(0,1.18+.055*respiro+e.flash*.09-.45*quebra,S.z-S.centro+1.46);
-      b.cotovelo.set(9.9,1.07+.26*respiro,6.78);
-      b.mao.rotation.set(-.08*choque+.17*recuo-.56*cai,.11*tracao,.035*respiro+.35*cai);
-      b.cotovelo.y+=.58*recuo-.52*bate;
-      p.z+=.19*recuo+2.3*cai;
-      S.nucleo.position.set(0,S.piso+p.y+.38,S.z-.12);
-    }else{
-      const repouso=-6.38+.47*Math.sin(t*.82);
-      const gesto=chuva ? levanta : .68*poder;
-      const abrir=(.87+.059*Math.sin(t*1.72-.42)+.19*gesto)*(1-suave(k,.12,.68)*(golpe?1-ret:0));
-      b.dedos(abrir*(1-cede)+.24*cede+.05*recuo,t);
-      p.set(repouso+.75*braco,3.37+.34*respiro+braco*(chuva?4.1:5.87),3.4+1.04*braco-.85*abrir);
-      if(golpe)p.lerp(S.aux.set(g.x,1.17,g.z-S.centro),bate);
-      // A mão mantém altura ao avançar e só então desce sobre a marca.
-      p.y+=arco*(prep?2.5:1.16);
-      p.x-=1.22*tracao;
-      p.z+=1.45*tracao;
-      b.mao.rotation.set(.22*braco+.29*arco+2.03*abrir,.28*(1-bate)-.21*tracao-.53*abrir,
-        -.49*braco+.18*arco-.22*abrir,'ZYX');
-      b.cotovelo.set(-11.28+.34*braco,1.88+braco*3.1+1.25*tracao,9.75+1.48*tracao);
-      if(golpe)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7,3.82,(p.z+b.ombro.z)*.5+1.43),bate);
-      // Desabar: a mão espalmada se apoia no piso diante dele. Na agonia, o braço se ergue aberto.
-      p.lerp(S.aux.fromArray(R.apoio),quebra);b.cotovelo.lerp(S.aux.fromArray(R.cotApoio),quebra);
-      const ergue=Math.max(agonia,.7*tomba);
-      p.y+=5.2*ergue;p.x-=1.6*ergue+2*tomba;b.cotovelo.y+=3*ergue;
-      if(quebra>.01||ergue>.01){b.dedos(Math.max(abrir,quebra,ergue),t);b.mao.rotation.x+=-.9*quebra;}
+    const ativa=!!g&&(g.mao??0)===i&&(golpe||varre),plantada=Jn&&Jn.t>0&&Jn.mao===i?preso:0;
+    const lev=ativa?levanta:i===0&&(chuva||raio)?levanta:0;
+    const bat=ativa&&golpe?bate:0,trac=ativa&&golpe?tracao:0,arc=ativa&&golpe?arco:0,br=lev-bat;
+    const repouso=(-6.38+.47*Math.sin(t*.82+i*1.9))*sx;
+    const gesto=i===0?(chuva?levanta:.68*poder):0;
+    const abrir=(.87+.059*Math.sin(t*1.72-.42+i)+.19*gesto)*(1-suave(k,.12,.68)*(ativa&&golpe?1-ret:0))*(1-.8*plantada);
+    b.dedos(abrir*(1-cede)+.24*cede+.05*recuo,t);
+    p.set(repouso+.75*br*sx,3.37+.34*respiro+.3*Math.sin(t*1.1+i*2.4)+br*(chuva?4.1:5.87),3.4+1.04*br-.85*abrir);
+    if(ativa&&golpe)p.lerp(S.aux.set(g.x,1.17,g.z-S.centro),bat);
+    p.y+=arc*(prep?2.5:1.16);p.x-=1.22*trac*sx;p.z+=1.45*trac;
+    let curva=Math.max(bat,plantada);
+    if(ativa&&varre){   /* ergue do lado de partida e varre a plataforma rente ao chão */
+      const sw=atq?suave(e.t,0,.28):0,xs=g.varre*10.5,alvo=S.aux.set(xs-2*xs*sw,prep?1.6+2.2*(1-k):1.35,g.z-S.centro);
+      p.lerp(alvo,prep?suave(k,.1,.65):1-.85*ret);curva=Math.max(curva,.85*(prep?suave(k,.1,.65):1-ret));
     }
-    if(!i){
-      // A palma gira em torno do carpo, e não do centro dos dedos.
-      b.mao.position.set(0,.81,-.78).multiplyScalar((1-bate)*.94);
-    }
-    p.y-=F.fundo*(i?suave(quedas,.26,1):quedas);b.cotovelo.y-=F.fundo*quedas;
-    if(i)b.mao.position.copy(p);else b.mao.position.add(p);
+    if(plantada)p.lerp(S.aux.set(Jn.x,1.12,Jn.z-S.centro),plantada);
+    b.mao.rotation.set(.22*br+.29*arc+2.03*abrir+.6*plantada,(.28*(1-bat)-.21*trac-.53*abrir)*sx,(-.49*br+.18*arc-.22*abrir)*sx,'ZYX');
+    b.cotovelo.set((-11.28+.34*br)*sx,1.88+br*3.1+1.25*trac,9.75+1.48*trac);
+    if(curva>0)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7*sx,3.82,(p.z+b.ombro.z)*.5+1.43),curva);
+    p.lerp(S.aux.set(R.apoio[0]*sx,R.apoio[1],R.apoio[2]),quebra);b.cotovelo.lerp(S.aux.set(R.cotApoio[0]*sx,R.cotApoio[1],R.cotApoio[2]),quebra);
+    const ergue=i===0?Math.max(agonia,.7*tomba):.45*tomba;
+    p.y+=5.2*ergue;p.x-=(1.6*ergue+2*tomba)*sx;b.cotovelo.y+=3*ergue;
+    if(quebra>.01||ergue>.01){b.dedos(Math.max(abrir,quebra,ergue),t);b.mao.rotation.x+=-.9*quebra;}
+    b.mao.position.set(0,.81,-.78).multiplyScalar((1-curva)*.94);
+    p.y-=F.fundo*quedas;b.cotovelo.y-=F.fundo*quedas;
+    b.mao.position.add(p);
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
   }
+  /* o núcleo: preso na mão cravada durante a janela; senão, no peito (desce com o corpo quando a postura quebra) */
+  if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
+  else S.nucleo.position.set(x*.6,S.piso+y-.55-1.2*quebra,S.z-.12+.9*(1-quebra));
   S.raio.visible=raio&&(prep&&k>.5||atq);
   if(S.raio.visible){
     const a=S.aux.set(x,y+2.9,z-2.45),r=atq?9:1.5;
-    const alvo=S.bracos[1].pulso;
+    const alvo=S.aux2||(S.aux2=new THREE.Vector3());alvo.set(0,0,S.z-S.centro+1.46);   /* v1.00: sem a mão de apoio, o raio parte da frente da plataforma */
     const fim=S.fimRaio||(S.fimRaio=new THREE.Vector3());
     fim.set(alvo.x+g.fx*r,.24,alvo.z-1.46+g.fz*r);
     a3Segmento(S,S.raio,a,fim);S.raio.position.lerp(fim,.5);
