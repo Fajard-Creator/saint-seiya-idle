@@ -46,6 +46,8 @@ function bestFor(slot, cid){
 }
 const enhCost = it => Math.round(300 * (it.lvl + 1) * RAR[it.r].m);
 function render_detalhe(){
+  /* v1.07: sem herói escolhido (ou que saiu da conta), volta para Personagens em vez de quebrar (avaliação v1.05) */
+  if (!detCid || !C(detCid) || !S.owned[detCid]){ if (typeof openScreen === 'function') openScreen('personagens'); return; }
   const cid = detCid, c = C(cid), o = S.owned[cid], st = heroStats(cid);
   $('detTitle').textContent = c.n;
   const ant = vizinhoDetalhe(-1), seg = vizinhoDetalhe(1), L = detLista.filter(id => S.owned[id]);

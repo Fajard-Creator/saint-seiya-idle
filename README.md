@@ -9,6 +9,10 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.07 — Correções da avaliação
+- Todos os golpes do Cronos (Ceifa, foice cravada, areia e Punho das Eras) marcados em vinho escuro; o Punho ainda usava o vermelho padrão, que ficava rosado sobre a arena dourada.
+- A tela de detalhes do herói não quebra mais quando aberta sem herói escolhido: volta para Personagens.
+
 ## v1.06 — Oráculo e forja
 - "Invocar ×10" sem bilhetes não abre mais a troca por diamantes direto: aparece um aviso curto com "Obter bilhetes ›" (que ainda pede confirmação com preço e saldo) e, se der, "Invocar ×1".
 - Tela de invocação mais limpa: a faixa de chances saiu (as taxas continuam em "Detalhes") e "Comprar +10" foi para dentro de "Detalhes".

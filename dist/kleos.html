@@ -13287,6 +13287,8 @@ function bestFor(slot, cid){
 }
 const enhCost = it => Math.round(300 * (it.lvl + 1) * RAR[it.r].m);
 function render_detalhe(){
+  /* v1.07: sem herói escolhido (ou que saiu da conta), volta para Personagens em vez de quebrar (avaliação v1.05) */
+  if (!detCid || !C(detCid) || !S.owned[detCid]){ if (typeof openScreen === 'function') openScreen('personagens'); return; }
   const cid = detCid, c = C(cid), o = S.owned[cid], st = heroStats(cid);
   $('detTitle').textContent = c.n;
   const ant = vizinhoDetalhe(-1), seg = vizinhoDetalhe(1), L = detLista.filter(id => S.owned[id]);
@@ -26509,8 +26511,8 @@ function a3CronosAtaque(J, e, H, i, base){
   if (ciclo === 0){ const lado = Math.random() < .5 ? -1 : 1, zb = Math.max(c - 8.5, Math.min((S ? S.z : c) - .6, H.z));
     return {...base, tipo:'linha', x:lado * 11, z:zb, fx:-lado, fz:0, comp:22, larg:1.6 + .15 * fase, mult:1.3, dash:.001, prep:b.prep * 1.15, varre:lado, mao:1, ceifa:true, corDecal:0x4a0608}; }
   if (ciclo === 1) return {...base, tipo:'circulo', x:H.x, z:H.z, r:2.6 + fase * .3, mult:1.45, prep:b.prep * 1.05, mao:1, crava:true, foice:true, corDecal:0x4a0608};
-  if (ciclo === 2) return {...base, tipo:'chuva', n:3 + fase, mult:.8, forte:false, areia:true};
-  return {...base, tipo:'circulo', x:H.x, z:H.z, r:3 + fase * .3, mult:1.3, prep:b.prep * 1.1, mao:0, crava:true};
+  if (ciclo === 2) return {...base, tipo:'chuva', n:3 + fase, mult:.8, forte:false, areia:true, corDecal:0x4a0608};
+  return {...base, tipo:'circulo', x:H.x, z:H.z, r:3 + fase * .3, mult:1.3, prep:b.prep * 1.1, mao:0, crava:true, corDecal:0x4a0608};
 }
 function a3CronosAreia(J, x, z){
   const A = A3_CRONOS.areiaZona, T = THREE;
@@ -31054,7 +31056,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.06 · Oráculo e forja</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.07 · Correções</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

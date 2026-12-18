@@ -3386,6 +3386,12 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.07 · Detalhe sem herói não quebra e Cronos todo em vinho', () => {
+    const d0 = detCid; detCid = null;
+    try { render_detalhe(); ok($('s-personagens').classList.contains('on'), 'não voltou para Personagens'); } finally { detCid = d0; }
+    const J = {nivel:24, colosso:{id:'cronos'}}, e = {fase:1, b:{prep:1}}, H = {x:0, z:0};
+    for (let i = 0; i < 4; i++){ const g = a3CronosAtaque(J, e, H, i, {}); ok(g.corDecal === 0x4a0608, `golpe ${i} sem vinho`); }
+  });
   test('v1.06 · Oráculo limpo: ×10 sem bilhetes avisa antes, sem azul, entrada só na 1ª cópia', () => {
     ok(typeof faltamBilhetes === 'function', 'sem aviso de bilhetes');
     const src = htmlSelosInvocar.toString(); ok(/faltamBilhetes/.test(src) && !/or-comprar/.test(src), 'selos ainda trocam direto ou têm Comprar +10');

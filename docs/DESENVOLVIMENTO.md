@@ -1,6 +1,10 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.07 — Correções da avaliação
+- Todos os golpes do Cronos (Ceifa, foice cravada, areia e Punho das Eras) marcados em vinho escuro; o Punho ainda usava o vermelho padrão, que ficava rosado sobre a arena dourada.
+- A tela de detalhes do herói não quebra mais quando aberta sem herói escolhido: volta para Personagens.
+
 ## v1.06 — Oráculo e forja
 - "Invocar ×10" sem bilhetes não abre mais a troca por diamantes direto: aparece um aviso curto com "Obter bilhetes ›" (que ainda pede confirmação com preço e saldo) e, se der, "Invocar ×1".
 - Tela de invocação mais limpa: a faixa de chances saiu (as taxas continuam em "Detalhes") e "Comprar +10" foi para dentro de "Detalhes".
