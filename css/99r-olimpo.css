@@ -119,3 +119,38 @@
 #a3.pc.cinema .a3-teclas{opacity:.2}
 #a3:has(.a3-tita.on) .a3-teclas{visibility:hidden}
 @media(max-width:640px){#a3.pc .a3-teclas{display:none}}   /* janela de PC estreita: a barra ocupa a largura toda */
+
+/* v0.98: Portal da Ascensão — o destaque principal do Início (retrato, deitado e computador) */
+.portal-asc{top:calc(max(10px,env(safe-area-inset-top)) + 118px);left:12px;right:72px;z-index:11}
+.pa-card{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:92px;padding:10px 12px 10px 14px;overflow:hidden;
+  text-align:left;color:#fff0cd;border:1px solid color-mix(in srgb,var(--pa-cor) 55%,#e6b84f);border-radius:10px;cursor:pointer;
+  background:linear-gradient(90deg,#140b12 0%,#1d0f18f0 42%,#1d0f1866 72%,transparent),#1a0f16;
+  box-shadow:inset 0 0 0 2px #0d070bcc,inset 0 0 0 3px #e6b84f40,0 8px 22px #000b,0 0 18px color-mix(in srgb,var(--pa-cor) 35%,transparent)}
+.pa-arte{position:absolute;inset:0 0 0 38%;z-index:0;background:center 22%/cover no-repeat;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%);opacity:.95}
+.pa-brilho{position:absolute;top:0;bottom:0;left:-40%;width:40%;z-index:1;pointer-events:none;
+  background:linear-gradient(100deg,transparent,#ffe7b333 45%,#fff5d855 50%,#ffe7b333 55%,transparent);animation:paVarre 5.5s ease-in-out infinite}
+.pa-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 1px #ffd98a,0 0 0 1px #ffd98a66;opacity:.25;animation:paPulso 2.8s ease-in-out infinite}
+.pa-txt{position:relative;z-index:3;display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.pa-txt small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f0bf7f}
+.pa-txt b{font-size:26px;line-height:1.05;letter-spacing:.04em;color:#ffe9b8;text-shadow:0 2px 6px #000,0 0 14px color-mix(in srgb,var(--pa-cor) 60%,transparent)}
+.pa-txt i{font-style:normal;font-size:12px;color:#f6dfb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.pa-txt em{font-style:normal;font-size:11px;color:#d7b98c;text-shadow:0 1px 3px #000}
+.pa-ir{position:relative;z-index:3;align-self:flex-end;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:7px;
+  font:800 13px var(--serif);color:#2a1806;background:linear-gradient(#ffe39a,#d99b3c);box-shadow:0 2px 0 #7a4a14,0 4px 10px #000a}
+.pa-ir span{font-size:17px;line-height:1}
+.pa-card:active{transform:translateY(1px) scale(.99)}
+@keyframes paVarre{0%,55%{transform:translateX(0)}100%{transform:translateX(360%)}}
+@keyframes paPulso{50%{opacity:.85}}
+.fx-reduz .pa-brilho,.fx-reduz .pa-card::after{animation:none}
+/* deitado (celular): faixa central no alto, entre o perfil e o menu da direita */
+@media (max-height:550px){
+  .portal-asc{top:calc(max(8px,env(safe-area-inset-top)) + 50px);left:50%;right:auto;translate:-50%;width:min(380px,calc(100vw - 420px))}
+  .pa-card{min-height:70px;padding:7px 10px 7px 12px}.pa-txt b{font-size:21px}.pa-txt em{display:none}
+}
+/* computador: no alto, ao centro; a Caçada aos Titãs fica ao lado */
+@media (min-width:971px) and (min-height:551px){
+  .portal-asc{top:62px;left:50%;right:auto;translate:calc(-50% - 110px);width:400px}
+  .destaques-olimpo{translate:calc(-50% + 205px)}
+}

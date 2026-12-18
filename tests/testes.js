@@ -3384,6 +3384,19 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v0.98 · Portal da Ascensão: destaque do Início em qualquer tela, com o templo atual e o guardião', () => { fresh();
+    const E = a3dEstado(), max0 = E.max;
+    try {
+      E.max = 0; renderAll(); const el = $('portalAsc'); ok(el, 'sem portal no Início');
+      ok(getComputedStyle(el).display !== 'none', 'portal escondido');
+      const bt = el.querySelector('.pa-card'); ok(bt && /abrirAscensao3D/.test(bt.getAttribute('onclick')), 'botão não abre a Ascensão');
+      ok(el.textContent.includes('Templo 01'), 'templo atual errado: ' + el.textContent);
+      ok(el.textContent.includes(a3Guardiao(1).nome), 'sem o guardião do templo');
+      E.max = 4; E.estrelas = {1:3, 2:2, 3:3, 4:1}; renderAll();
+      ok(el.textContent.includes('Templo 05') && el.textContent.includes('4 templos vencidos') && el.textContent.includes('9★'), 'progresso não atualizou: ' + el.textContent);
+      ok(!document.querySelector('.destaques-olimpo [onclick^="abrirAscensao3D"]'), 'atalho antigo duplicado');
+    } finally { E.max = max0; E.estrelas = {}; renderAll(); }
+  });
   test('v0.96 · Fluidez: um só laço de partículas no Oráculo e o Início parado atrás das telas', async () => {
     fresh(); const espera = ms => new Promise(r => setTimeout(r, ms)), raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame;
     const fila = []; let M = null, amb0 = null;

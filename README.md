@@ -8,6 +8,9 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 ## Como abrir
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
+## v0.98 · A Ascensão em destaque
+- **A Ascensão agora é o destaque do Início**, também no celular, onde antes só dava para chegar a ela por dentro da Escadaria. O portal mostra o guardião do próximo templo, o seu progresso e o botão "Entrar".
+
 ## v0.97 · Mais pontos na loja das invocações
 - **Cada invocação de personagem agora rende 3 pontos de personagem** (antes, 1).
 - **Herói repetido que já está no máximo de estrelas vira pontos**, conforme a raridade: incomum +5, raro +10, épico +25, lendário +60, mítico +150. Também conta o herói que já tem cópias guardadas suficientes para chegar ao máximo. As cartas mostram um selo dourado com o valor.

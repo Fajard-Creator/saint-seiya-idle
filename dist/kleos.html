@@ -3712,6 +3712,41 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
 #a3.pc.cinema .a3-teclas{opacity:.2}
 #a3:has(.a3-tita.on) .a3-teclas{visibility:hidden}
 @media(max-width:640px){#a3.pc .a3-teclas{display:none}}   /* janela de PC estreita: a barra ocupa a largura toda */
+
+/* v0.98: Portal da Ascensão — o destaque principal do Início (retrato, deitado e computador) */
+.portal-asc{top:calc(max(10px,env(safe-area-inset-top)) + 118px);left:12px;right:72px;z-index:11}
+.pa-card{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:92px;padding:10px 12px 10px 14px;overflow:hidden;
+  text-align:left;color:#fff0cd;border:1px solid color-mix(in srgb,var(--pa-cor) 55%,#e6b84f);border-radius:10px;cursor:pointer;
+  background:linear-gradient(90deg,#140b12 0%,#1d0f18f0 42%,#1d0f1866 72%,transparent),#1a0f16;
+  box-shadow:inset 0 0 0 2px #0d070bcc,inset 0 0 0 3px #e6b84f40,0 8px 22px #000b,0 0 18px color-mix(in srgb,var(--pa-cor) 35%,transparent)}
+.pa-arte{position:absolute;inset:0 0 0 38%;z-index:0;background:center 22%/cover no-repeat;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%);opacity:.95}
+.pa-brilho{position:absolute;top:0;bottom:0;left:-40%;width:40%;z-index:1;pointer-events:none;
+  background:linear-gradient(100deg,transparent,#ffe7b333 45%,#fff5d855 50%,#ffe7b333 55%,transparent);animation:paVarre 5.5s ease-in-out infinite}
+.pa-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 1px #ffd98a,0 0 0 1px #ffd98a66;opacity:.25;animation:paPulso 2.8s ease-in-out infinite}
+.pa-txt{position:relative;z-index:3;display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.pa-txt small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f0bf7f}
+.pa-txt b{font-size:26px;line-height:1.05;letter-spacing:.04em;color:#ffe9b8;text-shadow:0 2px 6px #000,0 0 14px color-mix(in srgb,var(--pa-cor) 60%,transparent)}
+.pa-txt i{font-style:normal;font-size:12px;color:#f6dfb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.pa-txt em{font-style:normal;font-size:11px;color:#d7b98c;text-shadow:0 1px 3px #000}
+.pa-ir{position:relative;z-index:3;align-self:flex-end;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:7px;
+  font:800 13px var(--serif);color:#2a1806;background:linear-gradient(#ffe39a,#d99b3c);box-shadow:0 2px 0 #7a4a14,0 4px 10px #000a}
+.pa-ir span{font-size:17px;line-height:1}
+.pa-card:active{transform:translateY(1px) scale(.99)}
+@keyframes paVarre{0%,55%{transform:translateX(0)}100%{transform:translateX(360%)}}
+@keyframes paPulso{50%{opacity:.85}}
+.fx-reduz .pa-brilho,.fx-reduz .pa-card::after{animation:none}
+/* deitado (celular): faixa central no alto, entre o perfil e o menu da direita */
+@media (max-height:550px){
+  .portal-asc{top:calc(max(8px,env(safe-area-inset-top)) + 50px);left:50%;right:auto;translate:-50%;width:min(380px,calc(100vw - 420px))}
+  .pa-card{min-height:70px;padding:7px 10px 7px 12px}.pa-txt b{font-size:21px}.pa-txt em{display:none}
+}
+/* computador: no alto, ao centro; a Caçada aos Titãs fica ao lado */
+@media (min-width:971px) and (min-height:551px){
+  .portal-asc{top:62px;left:50%;right:auto;translate:calc(-50% - 110px);width:400px}
+  .destaques-olimpo{translate:calc(-50% + 205px)}
+}
 /* Reinos Míticos · molduras de metal escovado e esmalte */
 .ars-filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
 .ars-filtros label{color:#d8c4aa;font:12px var(--sans);min-width:0}
@@ -4428,8 +4463,8 @@ body:has(> #a3) #app *{animation-play-state:paused!important}
     </button>
   </div>
 
+  <div class="hud portal-asc" id="portalAsc"></div>
   <div class="hud destaques-olimpo">
-    <button onclick="abrirAscensao3D()" style="background-image:linear-gradient(90deg,#130d17 0%,#270f1cd9 48%,transparent),url(assets/ascensao/carga-quimera.webp)"><small>12 templos</small><b>Ascensão 3D</b></button>
     <button onclick="abrirAtividade('titas')" style="background-image:linear-gradient(90deg,#130d17 0%,#270f1cd9 48%,transparent),url(assets/titas/cronos-mini.webp)"><small>Desafio diário</small><b>Caçada aos Titãs</b></button>
   </div>
   <nav class="hud bottom">
@@ -27142,6 +27177,30 @@ function a3MapaVia(J){
   if(!g.el.hidden)g.p.setAttribute('transform',`translate(${Math.max(5,Math.min(47,26-J.h.x*.89))} ${y(J.h.z)})`);
 }
 </script>
+<script>/* js/ui/portal-ascensao.js */
+/* =========================================================
+   PORTAL DA ASCENSÃO (v0.98) — pedido do proprietário: "o modo ascensao ta mt escondido, quero um destaque melhor pra
+   ele, ja que em tese é o modo que temos mais capricho e até então é o nosso divisor de aguas".
+   Antes, o atalho do Início só aparecia em telas largas (≥ 971 px); no celular a Ascensão ficava dentro da Escadaria.
+   Agora é o destaque principal do Início em qualquer tela: guardião do próximo templo, progresso e "Entrar".
+   ========================================================= */
+function portalAscArte(g){
+  return g.arte || (g.tita ? 'assets/titas/hiperion.webp' : g.tipo === 'quimera' ? 'assets/ascensao/carga-quimera.webp' : (g.img && ASSETS_IMG[g.img]) || 'assets/ascensao/carga-quimera.webp');
+}
+function renderPortalAsc(){
+  const el = document.getElementById('portalAsc'); if (!el || typeof a3dEstado !== 'function') return;
+  const E = a3dEstado(), n = E.max + 1;
+  let g = null; try { g = typeof a3Guardiao === 'function' ? a3Guardiao(n) : null; } catch (e){ g = null; }
+  const estrelas = Object.values(E.estrelas || {}).reduce((s, v) => s + Math.max(0, Math.min(3, v | 0)), 0);
+  const chave = [n, estrelas, g && g.nome].join('|'); if (el.dataset.k === chave) return; el.dataset.k = chave;
+  const nome = g ? g.nome : 'Guardião', cor = (g && g.cor) || '#e6b84f';
+  el.innerHTML = `<button type="button" class="pa-card" onclick="abrirAscensao3D()" style="--pa-cor:${typeof cor === 'number' ? '#' + cor.toString(16).padStart(6, '0') : cor}" aria-label="Ascensão: entrar no templo ${n}">
+    <span class="pa-arte" style="background-image:url(${portalAscArte(g || {})})"></span><span class="pa-brilho"></span>
+    <span class="pa-txt"><small>Modo principal · 3D</small><b class="serif">Ascensão</b>
+      <i>Templo ${String(n).padStart(2, '0')} · ${nome}</i>${E.max ? `<em>${E.max} ${E.max > 1 ? 'templos vencidos' : 'templo vencido'} · ${estrelas}★</em>` : '<em>Comece a subida</em>'}</span>
+    <span class="pa-ir">Entrar<span aria-hidden="true">›</span></span></button>`;
+}
+</script>
 <script>/* js/ascensao/jornada.js */
 /* A jornada é calculada da mesma forma na seleção e na partida. O eixo Z mede
    o avanço, enquanto a distância de corrida também inclui as curvas e aclives. */
@@ -30734,7 +30793,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.97 · Pontos da loja</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v0.98 · Ascensão em destaque</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);
@@ -30816,7 +30875,7 @@ function fecharAbertura(){
 </script>
 <script>/* js/main.js */
 /* ---------------- INICIALIZAÇÃO ---------------- */
-function renderAll(){ renderHeroes(); renderHud(); }
+function renderAll(){ renderHeroes(); renderHud(); if (typeof renderPortalAsc === "function") renderPortalAsc(); }   /* v0.98: portal da Ascensão */
 document.body.insertAdjacentHTML('afterbegin', buildDefs());
 applyThemeTokens();
 load(); if (S.protagonista && S.protagonista.nome) S.nick = S.protagonista.nome;   /* v0.94: nome da conta = nome do protagonista */

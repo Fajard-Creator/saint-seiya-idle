@@ -1,5 +1,5 @@
 /* ---------------- INICIALIZAÇÃO ---------------- */
-function renderAll(){ renderHeroes(); renderHud(); }
+function renderAll(){ renderHeroes(); renderHud(); if (typeof renderPortalAsc === "function") renderPortalAsc(); }   /* v0.98: portal da Ascensão */
 document.body.insertAdjacentHTML('afterbegin', buildDefs());
 applyThemeTokens();
 load(); if (S.protagonista && S.protagonista.nome) S.nick = S.protagonista.nome;   /* v0.94: nome da conta = nome do protagonista */

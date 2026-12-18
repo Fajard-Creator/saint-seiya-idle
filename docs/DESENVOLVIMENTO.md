@@ -2391,6 +2391,13 @@ O teste do chão da Escadaria passou a ler `backgroundRepeat` calculado. Motivo:
 - Teste: "v0.79 · Desafios de Hefesto…".
 - Falta calibrar as quantidades com o ganho real por dia e a meta de 30 dias.
 
+## v0.98 · Portal da Ascensão no Início (17/12; pedido do proprietário: "o modo ascensao ta mt escondido, quero um destaque melhor pra ele, ja que em tese é o modo que temos mais capricho e até então é o nosso divisor de aguas")
+- Causa: o atalho "Ascensão 3D" de `.destaques-olimpo` tinha `display:none` abaixo de 971×551 px. No celular, a Ascensão só era acessível por dentro da Escadaria do Olimpo.
+- `js/ui/portal-ascensao.js`: `renderPortalAsc()` desenha `#portalAsc` e é chamado por `renderAll`. O portal mostra a arte do guardião do próximo templo (`a3Guardiao`), "Templo NN · guardião", os templos vencidos com o total de estrelas e o botão "Entrar", que chama `abrirAscensao3D()`. Só redesenha quando o templo, as estrelas ou o guardião mudam.
+- `99r-olimpo.css`: no celular em pé, fica no alto, sob as moedas, à esquerda do menu de ícones. Deitado, numa faixa central no alto. No computador, no centro do alto, com a Caçada aos Titãs ao lado. O atalho antigo saiu.
+- Brilho só com `transform` e `opacity` (reflexo varrendo e borda pulsando), sem custo de pintura (ver v0.96). Desligado com "reduzir efeitos".
+- Teste: "v0.98 · Portal da Ascensão…".
+
 ## v0.97 · Pontos da loja das invocações e bônus por cópia na estrela máxima (17/12; pedido do proprietário: "aumenta a quantidade de pontos ganhos de personagem la pra loja dos sumons, e se vier personagem que ja esta maximizado em estrela, dependendo o ranking dele tem bonificação por cópia")
 - `economia.js`: `invocacao.pontosPorInvocacao` 1 → 3. Novo `invocacao.bonusCopiaMaxima` por raridade: comum 2, incomum 5, raro 10, épico 25, lendário 60, mítico 150, primevo 300. **Valores provisórios**: calibrar com o ganho por dia e os preços de `lojaPersonagens`.
 - `progressao.js`: `copiaSemUso(cid)` é verdadeiro quando o herói está na estrela máxima ou quando as cópias guardadas já bastam para chegar nela.
