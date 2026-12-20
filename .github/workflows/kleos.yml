@@ -1,0 +1,49 @@
+name: KLEOS web
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kleos-web-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            js
+            css
+            tools
+            tests
+            assets/abertura
+            assets/ascensao
+            assets/audio
+            assets/oraculo
+            assets/titas
+            assets/vivos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Testar fontes antes do build
+        run: python tests/checkpoint.py
+      - name: Gerar e validar o pacote HTTP
+        run: |
+          python tools/build_web.py
+          python -m http.server 8214 --bind 127.0.0.1 --directory .build/web > /tmp/kleos.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          export KLEOS_ENTRY=http://127.0.0.1:8214/
+          curl --retry 5 --retry-connrefused -fsS "$KLEOS_ENTRY" >/dev/null
+          python tests/checkpoint.py
+          python tests/ascensao_web.py
