@@ -3074,7 +3074,9 @@
       ok(atividadeLiberada('conquista'), 'Conquista bloqueada no teste: ' + faltasAtividade('conquista').join(', ')); {
         ok(await gerarProt2D(), 'folha 2D do protagonista não foi gerada'); const art = C(PROT_ID).art; ok(art && sprite2dDisponivel(art), 'sem arte 2D'); ok(escCandidatos().includes(PROT_ID), 'protagonista fora da lista da Conquista');
         /* v0.62: arte pintada (1 pose, como os heróis da v0.11) ou, sem ela, a folha renderizada do 3D (7 poses) */
-        ok(art === prot2dPintada(S.protagonista.cls, (S.protagonista.aparencia || {}).corpo) || Object.keys(SPRITES_2D[art].poses).length >= 6, 'poucas poses'); ok(/^data:image\/(png|webp)/.test(ASSETS_IMG[SPRITES_2D[art].poses.idle.k]));
+        ok(art === prot2dPintada(S.protagonista.cls, (S.protagonista.aparencia || {}).corpo) || Object.keys(SPRITES_2D[art].poses).length >= 6, 'poucas poses'); const pose=new Image();
+        pose.src=ASSETS_IMG[SPRITES_2D[art].poses.idle.k];
+        await pose.decode();ok(pose.naturalWidth>0 && pose.naturalHeight>0,'pose inicial inválida');
         estadoModo('conquista').hist.equipe = [PROT_ID]; conqIniciar();
         try { const E = ESCJ; ok(E && E._herois && E._herois.length, 'Conquista não abriu'); ok(E._herois.some(h => h.cid === PROT_ID || h.id === PROT_ID || h.k === PROT_ID), 'Conquista sem o protagonista');
           const H = E._herois[0]; H.hp = H.max = 1e9; for (let i = 0; i < 300; i++){ H.cdHab = 99; E._passo(1 / 30); } ok(isFinite(H.u.x), 'herói da Conquista quebrou'); }
