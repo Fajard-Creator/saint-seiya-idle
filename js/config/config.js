@@ -3,14 +3,16 @@
    Regra: valores marcados [v0.7] são decisões aprovadas no documento;
    todo o resto é PROVISÓRIO, para teste e balanceamento.
    ========================================================= */
+// A URL escolhe apenas o perfil local. Nunca importar dados QA na conta normal.
+const PERFIL_QA = typeof location !== 'undefined' && new URLSearchParams(location.search).get('qa') === '1';
 const CONFIG = {
   dev:{
-    percursoTeste:true,      /* DESENVOLVIMENTO: abre o Percurso nível 1 antes do Capítulo 1 só para teste.
+    percursoTeste:PERFIL_QA,      /* DESENVOLVIMENTO: abre o Percurso nível 1 antes do Capítulo 1 só para teste.
                                 Contraria o [v0.7] enquanto true; desligar antes de qualquer versão para jogadores. */
-    todosDesbloqueados:true, /* DESENVOLVIMENTO (pedido do usuário para avaliar a arte): ao carregar, todo personagem ainda
+    todosDesbloqueados:PERFIL_QA, /* DESENVOLVIMENTO (pedido do usuário para avaliar a arte): ao carregar, todo personagem ainda
                                 não obtido entra na coleção marcado como "teste" (no nível da equipe). Pode ser desligado
                                 em Configurações; obter de verdade pelo Oráculo remove a marca. Desligar antes de lançar. */
-    atividadesAbertas:true,  /* DESENVOLVIMENTO (v0.10): abre as 10 atividades da Central para teste mesmo sem cumprir os
+    atividadesAbertas:PERFIL_QA,  /* DESENVOLVIMENTO (v0.10): abre as 10 atividades da Central para teste mesmo sem cumprir os
                                 requisitos (a tela mostra "aberta para teste" e o que falta). Desligar antes de lançar. */
     minijogosDesligados:true,/* v0.11.1 (pedido do usuário, 2026-12-03): os modos da Central VOLTAM à batalha com os personagens.
                                 Os minijogos da v0.11 (js/minijogos) ficam guardados, sem uso; false os reativa. */

@@ -9,7 +9,7 @@
   const test = (nome, fn) => T.push({nome, fn});
   const eq = (a, b, msg) => { if (a !== b) throw new Error(`${msg ? msg + ': ' : ''}esperado ${JSON.stringify(b)}, obtido ${JSON.stringify(a)}`); };
   const ok = (v, msg) => { if (!v) throw new Error(msg || 'condição falsa'); };
-  const fresh = () => { S = defaultState(); S.showHades = false; };
+  const fresh = () => { S = estadoDemonstracao(); S.showHades = false; };
   const withRandom = (val, fn) => { const r = Math.random; Math.random = () => val; try { return fn(); } finally { Math.random = r; } };
   const comProt = (o = {}) => { const r = criarProtagonista(Object.assign({nome:"Teste", cls:"guerreiro", el:"fogo"}, o)); if (!r.ok) throw new Error(r.msg); colocarProtagonistaNaEquipe(); };   /* Adendo V3.1: a História exige o protagonista */
 

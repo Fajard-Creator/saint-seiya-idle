@@ -1,0 +1,46 @@
+"""Run from repository root in a disposable Chromium profile."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+url = Path(os.getenv('KLEOS_ENTRY','index.html')).resolve().as_uri()+'?semAbertura=1'
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--allow-file-access-from-files','--enable-unsafe-swiftshader'])
+    p = b.new_page(viewport={'width':844,'height':390},has_touch=True)
+    errors = []
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route('https://**/*',lambda r:r.abort())
+    def visit(suffix=''):
+        p.goto(url+suffix,wait_until='domcontentloaded')
+        p.wait_for_function('typeof S==="object" && S && S.owned')
+    visit()
+    print(p.evaluate("""()=>{
+      const check=(c,m)=>{if(!c)throw Error(m)};
+      check(!PERFIL_QA && !CONFIG.dev.todosDesbloqueados && !CONFIG.dev.atividadesAbertas && !CONFIG.dev.percursoTeste,'atalhos');
+      check(S.stage===0 && S.plevel===1 && !S.gold && !S.gems && !Object.keys(S.stars).length,'início');
+      check(!S.owned.hades && S.team.filter(Boolean).length===6 && Object.values(S.owned).every(o=>o.lvl===1),'heróis');
+      check(S.storage.length===1 && S.storage[0].r==='comum','equipamentos');
+      check(a3dGrupoEscolhido().length===6 && a3dGrupoEscolhido().every(k=>S.owned[k]),'Ascensão');
+      check(estadoFase(1)==='prox' && estadoFase(2)==='bloq','história');
+      S.lastAfk-=3600000;collectAfk();check(Number.isFinite(S.inv.minerio)&&S.inv.minerio>0,'AFK');
+      check(criarProtagonista({nome:'Atenor',cls:'guerreiro',el:'fogo'}).ok,'protagonista');
+      colocarProtagonistaNaEquipe();S.gold=1234;save();return 'Perfil inicial, AFK e protagonista OK';
+    }"""))
+    visit('&qa=1')
+    assert p.evaluate("PERFIL_QA && S.stage===26 && S.owned.hades.lvl===22 && SAVE_KEY==='kleos-qa-v1'")
+    p.evaluate('S.gold=4567;save()')
+    visit()
+    assert p.evaluate("S.gold===1234 && S.stage===0 && !S.owned.hades && S.protagonista.nome==='Atenor'")
+    p.evaluate('S=estadoDemonstracao();S.gold=9988;save()')
+    visit()
+    assert p.evaluate("S.gold===9988 && S.stage===26 && S.owned.hades.lvl===22 && S.storage.some(o=>o.r==='lendario')")
+    visit('&qa=1')
+    assert p.evaluate('S.gold===4567')
+    print('Isolamento e save legado OK')
+    p.set_viewport_size({'width':1366,'height':768})
+    p.add_script_tag(path='tests/testes.js')
+    result=p.evaluate("""async()=>await runTests('Save|Hefesto|Combate|História|Perfil:|Oráculo|Onboarding')""")
+    print(result['passou'], '/',result['total'],[r for r in result['resultados'] if not r['ok']])
+    assert result['total']>=36 and not result['falhou']
+    assert not errors,errors
+    b.close()
