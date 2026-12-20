@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url = Path(os.getenv('KLEOS_ENTRY','index.html')).resolve().as_uri()+'?semAbertura=1'
+url = os.getenv('KLEOS_ENTRY',Path('index.html').resolve().as_uri())+'?semAbertura=1'
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--allow-file-access-from-files','--enable-unsafe-swiftshader'])
     p = b.new_page(viewport={'width':844,'height':390},has_touch=True)
@@ -26,6 +26,16 @@ with sync_playwright() as pw:
       check(criarProtagonista({nome:'Atenor',cls:'guerreiro',el:'fogo'}).ok,'protagonista');
       colocarProtagonistaNaEquipe();S.gold=1234;save();return 'Perfil inicial, AFK e protagonista OK';
     }"""))
+    assert p.evaluate("""async()=>{
+      const get=HTMLCanvasElement.prototype.getContext;
+      const salvo=localStorage.getItem(SAVE_KEY);
+      HTMLCanvasElement.prototype.getContext=function(k,...a){return k.includes('webgl')?null:get.call(this,k,...a)};
+      try{
+        await iniciarAscensao3D(1,a3dGrupoEscolhido());
+        return !A3 && !!document.querySelector('.a3-erro-gpu button') &&
+          typeof MODELOS_MONSTROS==='undefined' && localStorage.getItem(SAVE_KEY)===salvo;
+      }finally{HTMLCanvasElement.prototype.getContext=get;}
+    }""")
     visit('&qa=1')
     assert p.evaluate("PERFIL_QA && S.stage===26 && S.owned.hades.lvl===22 && SAVE_KEY==='kleos-qa-v1'")
     p.evaluate('S.gold=4567;save()')

@@ -166,6 +166,15 @@ function a3MetalSolar(J,S,T){
           cor+=${a3TemaVec(S.tema,'b','vec3(1.,.68,.28)')}*(.38+carga*.46)*r*r;
           cor+=${a3TemaVec(S.tema,'b','vec3(1.,.82,.43)')}*veio*veio*(.16+.22*onda+.44*carga);
           cor+=sol*max(0.,-N.y)*.13*metal;
+          ${S.tema?.atlas==='encelado'&&!fios?`
+          // Veios fixos na pele. Só o calor pulsa ao antecipar o golpe.
+          vec2 p=st*vec2(31.,21.);
+          p+=.26*sin(p.yx*3.1)+.09*sin(p.yx*8.7);
+          float veios=abs(sin(p.x+sin(p.y*1.6))+.48*sin(p.y*2.3));
+          float crosta=(1.-smoothstep(.025,.155,veios))*smoothstep(.04,.25,st.y);
+          float magma=max(crosta*.84,smoothstep(.12,.48,c.r-c.b));
+          cor+=vec3(1.,.21,.025)*magma*(.48+.31*onda+.55*carga+.25*calor);
+          `:''}
           if(garganta>.001){
             // Arcadas esculpidas na superfície interna, ancoradas nas UV da boca.
             vec2 boca=(st*vec2(1254.,-1254.)+vec2(-634.,937.5))/vec2(81.,5.1);
@@ -287,7 +296,8 @@ function a3Couraca(T,S){
     const a=2*pi*i,x=Math.sin(a),r=2.11-.45*j;
     return [r*x,1+2.64*j,-.4-r*Math.cos(a),442+x*85,1103-126*j];
   });
-  S.torso=montar(S.raiz,true);
+  // A rocha escura é sólida. Só barba e juba devem recortar o fundo do atlas.
+  S.torso=montar(S.raiz,false);
   const {aro,oval,fita,lote}=a3Forja(T);
   for(const d of S.tema?[]:[-1,1]){   /* v0.73: os sóis dos ombros são só do Hipérion */
     const x=d*4.26,y=1.39,z=-3.33;

@@ -116,6 +116,27 @@ function abrirAscensao3D(){
 
 /* ---------- jogo ---------- */
 /* grupo = ids dos heróis (o 1º é o líder, que você controla); sem grupo, só o Hades (como antes) */
+// Nunca concluir a fase ou aplicar uma derrota por indisponibilidade da GPU.
+function a3dFalhaGrafica(J,mensagem){
+  if(A3!==J || !J.vivo || J.falhaGrafica)return;
+  J.falhaGrafica=true;
+  const grupo=J.grupoIds.slice(),nivel=J.nivel;
+  sairAscensao3D(true);
+  abrirAscensao3D();
+  const aviso=document.createElement('section');
+  aviso.className='a3-erro-gpu';
+  aviso.setAttribute('role','alert');
+  const texto=document.createElement('p');
+  texto.textContent=mensagem+' Seu progresso salvo foi mantido.';
+  const botao=document.createElement('button');
+  botao.className='btn gold';
+  botao.textContent='Tentar novamente';
+  botao.onclick=()=>{closeModal();iniciarAscensao3D(nivel,grupo);};
+  aviso.append(texto,botao);
+  $('mbox').prepend(aviso);
+  $('mbox').scrollTop=0;
+  botao.focus();
+}
 async function iniciarAscensao3D(nivel, grupo){
   if (A3 && A3.vivo) return;
   const progresso = a3dEstado();
@@ -137,11 +158,16 @@ async function iniciarAscensao3D(nivel, grupo){
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
   const J = A3 = {vivo:true, ov, nivel, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
+    const cv=ov.querySelector('canvas');
+    const opcoes={antialias:!(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)||devicePixelRatio<1.5};
+    J.contexto=cv.getContext('webgl2',opcoes)||cv.getContext('webgl',opcoes);
+    if(!J.contexto)return a3dFalhaGrafica(J,'WebGL indisponível. Ative a aceleração gráfica ou use outro navegador.');
+    cv.addEventListener('webglcontextlost',()=>a3dFalhaGrafica(J,'A conexão com a placa gráfica foi interrompida.'),{once:true});
     /* v0.81 (req. 17): os efeitos tingidos começam já, em paralelo com o carregamento (antes o aquecimento esperava ~2 s por eles) */
     if (typeof vfxSrc === 'function') A3D_VFX.forEach(([k, c]) => { try { vfxSrc(k, c); } catch (e){} });
     if (typeof vfxSrc === 'function' && grupo.includes('protagonista') && S.protagonista && ELEM[S.protagonista.el])   /* v0.89: o corte do protagonista na cor dele */
       ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/neutro-explosao'].forEach(k => { try { vfxSrc(k, ELEM[S.protagonista.el].c); } catch (e){} });
-    await loadThree(); if (!J.vivo) return;
+    await Promise.all([loadThree(),carregarMalhasAscensao()]); if (!J.vivo) return;
     if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
     if (!J.vivo) return;
     if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
@@ -162,7 +188,11 @@ async function iniciarAscensao3D(nivel, grupo){
     $('a3Carr').remove();
     a3dAviso(`<small>Ascensão · Templo ${nivel}</small>${J.regiao}`, 2000);
     J.ult = performance.now(); J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
-  } catch (e){ if (!J.vivo || A3 !== J) return; const c = $('a3Carr'); if (c) c.innerHTML = `Não foi possível abrir o 3D: ${e.message || e}<br><button class="btn" onclick="sairAscensao3D()">Voltar</button>`; }
+  } catch (e){
+    if(!J.vivo||A3!==J)return;
+    console.warn('Ascensão indisponível',e);
+    a3dFalhaGrafica(J,'Falha ao carregar o templo. Confira a conexão e tente novamente.');
+  }
 }
 function a3dCarregarImagens(){
   const ks = ['hades3d/frente', 'hades3d/costas', 'hades3d/perfil-esq', 'hades3d/perfil-dir', 'escadaria/chao', 'escadaria/coluna', 'escadaria/braseiro', 'escadaria/cipreste', 'escadaria/templo', 'escadaria/tita', 'escadaria/panorama', 'escadaria/rocha',
@@ -176,7 +206,7 @@ function a3dCarregarImagens(){
 function a3dMontar(J, imgs){
   const T = THREE, ov = J.ov, cv = ov.querySelector('canvas');
   const movel=J.movel=typeof DESEMPENHO==='object'&&DESEMPENHO.movel;
-  const r = J.r = new T.WebGLRenderer({canvas:cv, antialias:!movel||devicePixelRatio<1.5});
+  const r = J.r = new T.WebGLRenderer({canvas:cv, context:J.contexto, antialias:!movel||devicePixelRatio<1.5});
   r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .8;
   r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
