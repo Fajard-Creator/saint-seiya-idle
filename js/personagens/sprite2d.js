@@ -156,6 +156,14 @@ function retratoPintadoSVG(cid, o = {}){
     const [rx, ry, l] = d.rosto;
     return `<svg viewBox="0 0 100 100"${st}><svg viewBox="${rx - l / 2} ${ry - l / 2} ${l} ${l}" width="100" height="100"><image href="${href}" width="${tw}" height="${th}"/></svg></svg>`;
   }
+  // O recorte da pose agachada é largo. Apoie a figura no chão da carta,
+  // com a mesma proporção vertical usada em combate e sem cortar as adagas.
+  if (c.art === 'phaedra' && P.ancora){
+    const pe = (P.ancora[1] - P.recorte[1]) * E;
+    const escala = Math.min(120/tw, 169*tamPose(d,'idle')/pe);
+    const w = tw*escala, h = th*escala;
+    return `<svg viewBox="0 0 120 170"${st}><image href="${href}" x="${(120-w)/2}" y="${169-pe*escala}" width="${w}" height="${h}"/></svg>`;
+  }
   return `<svg viewBox="0 0 120 170"${st}><image href="${href}" x="-6" y="0" width="132" height="170" preserveAspectRatio="xMidYMax meet"/></svg>`;
 }
 

@@ -80,3 +80,23 @@ Pendências em ordem
 2. Medir a silhueta da Phaedra no mesmo plano e revisar os sete arcos.
 3. Repetir economia com progressão de 30/60/90 dias e validar refino e reforja.
 4. Para desfazer a entrega, reverter o merge da 1.09 sem alterar localStorage.
+
+### Phaedra na 1.09
+
+Comparação com a função de retratos do jogo no Chromium, mantendo 120 × 170 por figura e a mesma linha de chão.
+
+![Antes](phaedra-antes.png)
+![Depois](phaedra-depois.png)
+
+Amostra na entrada do Templo 1 após dez passos de 1/30 s, usando boneTransform nos vértices e descontando a posição vertical do grupo. São unidades da cena incluindo acessórios, sem conversão antropométrica. A escala 3D já representa a postura. Corrigido o enquadramento da arte de corpo inteiro, mantendo a âncora dos pés em y=169 e a altura da pose em 76% da referência. Os retratos de rosto e a malha permanecem intactos.
+
+| Herói | Base | Topo |
+|---|---:|---:|
+| Phaedra | 0,002 | 1,392 |
+| Kallias | −0,004 | 1,818 |
+| Leandros | −0,018 | 1,964 |
+| Hélion | −0,051 | 1,818 |
+| Theron | −0,020 | 1,758 |
+| Hades | −0,045 | 1,827 |
+
+Ainda verificar os apoios em corrida e a diferença de perspectiva na formação.
