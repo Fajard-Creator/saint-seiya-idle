@@ -397,12 +397,45 @@ function a3MembroSolar(T,S,d){
   }
   return {d,braco,ante,mao,dedos,ombro:new T.Vector3(),cotovelo:new T.Vector3(),pulso:new T.Vector3()};
 }
+// Elos em espaço local do gigante, sem herdar o alongamento do antebraço.
+function a3GrilhoesEtna(T,S){
+  const ferro=new T.MeshStandardMaterial({color:0x604037,metalness:.55,roughness:.48,emissive:0x240b04});
+  const elos=new T.InstancedMesh(new T.TorusGeometry(.36,.115,7,16),ferro,16);
+  elos.name='Encélado · correntes do Etna';
+  elos.frustumCulled=false;
+  S.raiz.add(elos);
+  const matriz=new T.Object3D(),direcao=new T.Vector3();
+  for(const b of S.bracos){
+    const aro=new T.Mesh(new T.CylinderGeometry(1.44,1.79,.88,24,1,true),ferro);
+    S.raiz.add(aro);
+    b.grilhao=aro;
+  }
+  S.correntes=elos;
+  S.atualizarElos=(b,t)=>{
+    const aro=b.grilhao;
+    aro.position.lerpVectors(b.cotovelo,b.pulso,.89);
+    aro.quaternion.copy(b.ante.quaternion);
+    direcao.set(b.d*1.56,0,0).applyQuaternion(aro.quaternion);
+    matriz.position.copy(aro.position).add(direcao);
+    for(let i=0;i<8;i++){
+      const ang=b.d*(.17+.22*Math.sin(t*2.1-i*.34));
+      matriz.rotation.set(0,(i%2)*1.47+.33,ang,'ZXY');
+      matriz.scale.set(1,1.56,1);
+      matriz.updateMatrix();
+      elos.setMatrixAt((b.d<0?0:8)+i,matriz.matrix);
+      matriz.position.x+=.81*Math.sin(ang);
+      matriz.position.y-=.81*Math.cos(ang);
+    }
+    elos.instanceMatrix.needsUpdate=true;
+  };
+}
 function a3Colosso(J,S,T){
   S.tema=J.colosso&&J.colosso.q?J.colosso:null;   /* v0.73: o Hipérion usa as cores originais */
   const raiz=S.raiz=new T.Group();raiz.position.set(0,S.piso,S.centro);J.cena.add(raiz);
   a3Liga(T,S);a3MetalSolar(J,S,T);a3Couraca(T,S);a3FaceSolar(T,S);
   const lados=[-1,1];
   S.bracos=lados.map(d=>a3MembroSolar(T,S,d));
+  if(S.tema?.atlas==='encelado')a3GrilhoesEtna(T,S);
   // O calor dos olhos e das juntas se espalha nas bordas sem pós-processamento.
   const luz=a3dTexBrilho(T,[[0,'#ffffff'],[.13,'#ffb34aaf'],[.42,'#fe4b0b44'],[1,'#ff300000']]);
   const halo=new T.SpriteMaterial({map:luz,color:a3TemaHex(S.tema,'brasa',0xff853d),blending:T.AdditiveBlending,depthWrite:false,transparent:true});
@@ -442,6 +475,13 @@ function a3Eclipse(J,S,T){
       vec3 sol=mix(${a3TemaVec(S.tema,'q','vec3(1.,.43,.105)')},${a3TemaVec(S.tema,'f','vec3(1.,.161,.025)')},furia);
       vec3 c=mix(${a3TemaVec(S.tema,'n','vec3(.045,.025,.068)')},${S.tema&&S.tema.n?'vec3(.2,.2,.22)*'+a3TemaVec(S.tema,'q','')+'+'+a3TemaVec(S.tema,'n',''):'vec3(.28,.115,.15)'},n);
       c+=sol*(.19+1.4*n*n)*exp(-.059*abs(p.y+6.));
+      ${S.tema?.atlas==='encelado'?'#define ETNA':''}
+      #ifdef ETNA
+      float altura=p.y+10.+5.*(n-.5);
+      float brasa=exp(-.085*abs(altura));
+      c=c*.48+sol*brasa*(.38+1.9*n*n+.43*filamento);
+      c=mix(c,vec3(.087,.052,.061),smoothstep(.47,.86,n)*.69);
+      #else
       c+=sol*(1.4*v+n)*exp(-.21*raio);
       c*=.48+.52*smoothstep(8.25,8.65,d);
       c+=sol*exp(-.46*raio)*(.46+1.65*filamento)*(.6+v);
@@ -449,6 +489,7 @@ function a3Eclipse(J,S,T){
       c=mix(c,vec3(.049,.065,.105)+vec3(.31,.28,.31)*n*n,
             .82*smoothstep(11.,35.,d+7.*n));
       c+=${a3TemaVec(S.tema,'b','vec3(1.,.86,.51)')}*exp(-4.*raio);
+      #endif
       gl_FragColor=vec4(c,1.);
     }`
   }));
@@ -621,6 +662,7 @@ function a3AnimarColosso(J,e){
     p.y-=F.fundo*quedas;b.cotovelo.y-=F.fundo*quedas;
     b.mao.position.add(p);
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
+    if(S.atualizarElos)S.atualizarElos(b,t);
   }
   /* o núcleo: preso na mão cravada durante a janela; senão, no peito (desce com o corpo quando a postura quebra) */
   if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
