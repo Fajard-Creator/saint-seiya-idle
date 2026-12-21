@@ -103,9 +103,9 @@ function render_config(){
   </section>
   <section class="cfg-g"><h4 class="kicker">Conta</h4>
     ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}
-    ${linha(`Dados do protótipo <small>· save v${S.v}, só neste navegador</small>`, '', `<button class="btn sm red" onclick="askReset()">Reiniciar progresso</button>`)}
+    ${linha(`${PERFIL_QA ? 'Demonstração QA · dados isolados' : 'Meu progresso'} <small>· save v${S.v}, só neste navegador</small>`, '', `<button class="btn sm red" onclick="askReset()">Reiniciar progresso</button>`)}
   </section>
-  <details class="cfg-g cfg-dev" ${S.testeMax ? 'open' : ''}><summary class="kicker">Testes e desenvolvimento</summary>
+  ${PERFIL_QA || S.testeMax ? `<details class="cfg-g cfg-dev" ${S.testeMax ? 'open' : ''}><summary class="kicker">Testes e desenvolvimento</summary>
     ${CONFIG.dev.todosDesbloqueados ? `${linha('Todos os personagens (teste)', 'Desbloqueia quem você ainda não tem (marcado como teste, no nível da sua equipe) para ver a arte e jogar. Obter pelo Oráculo torna o personagem seu de verdade.',
       `<button class="btn sm ${S.settings.todosTeste !== false ? 'gold' : ''}" onclick="alternarDesbloqueioTeste()">${S.settings.todosTeste !== false ? 'Desbloqueados' : 'Bloqueados'}</button>`)}
     ${linha('Todos no máximo (teste)', `Todos os heróis no nível ${CONFIG.progressao.nivelMax}, ${ECO.estrelas.teto}★, com todas as habilidades liberadas. Ao desligar, o progresso real volta exatamente como era. Nada é gasto.`,
@@ -113,7 +113,7 @@ function render_config(){
     ${linha('Prévia do cenário', 'O cenário evolui com a História. A prévia não altera o seu progresso.',
       `<button class="btn sm" onclick="previsualizarCena(1)">Cap. 1</button><button class="btn sm" onclick="previsualizarCena(2)">Cap. 2+</button>${cenaPreview ? '<button class="btn sm" onclick="previsualizarCena(null)">Atual</button>' : ''}`)}
     ${linha('Sistema visual', 'Guia de tokens e componentes reutilizáveis da interface.', `<button class="btn sm" onclick="openScreen('design')">Abrir</button>`)}
-  </details></div>`; }
+  </details>` : ''}</div>`; }
 /* tokens de cor gerados a partir da configuração (fonte única: RAR e ELEM) */
 function applyThemeTokens(){
   const st = document.documentElement.style;
@@ -141,6 +141,6 @@ function render_design(){
      <div class="tabs" style="margin:0"><button class="on">Aba ativa</button><button>Aba</button></div></div></div>
    <div class="ds-sec"><h3>Tokens</h3><div class="ds-tok">${tokens}</div></div>`;
 }
-function askReset(){ modal(`<h3>Reiniciar progresso?</h3><p>Todo o progresso salvo neste navegador será apagado.</p><div class="row"><button class="btn red" onclick="doReset()">Reiniciar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`); }
+function askReset(){ modal(`<h3>Reiniciar progresso?</h3><p>Apenas o progresso ${PERFIL_QA?'da demonstração QA':'desta conta'} neste navegador será apagado.</p><div class="row"><button class="btn red" onclick="doReset()">Reiniciar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`); }
 function doReset(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} S = defaultState(); save(); closeModal(); closeScreens(); }
 function openNotif(){ const n = []; const nv = novidadesPerfil().length; if (nv) n.push(`🏅 ${nv} conquista(s) nova(s) no perfil.`); if (S.mail.some(m => !m.read)) n.push('📬 Você tem correspondência não coletada.'); const a = afkAmount(); if (a.gold > 500) n.push(`⏳ ${fmt(a.gold)} dracmas acumuladas no AFK.`); const d = DAILY().filter(x => (S.daily.p[x.k] || 0) < x.goal).length; if (d) n.push(`📜 ${d} missão(ões) diária(s) pendente(s).`); modal(`<h3>Notificações</h3><p>${n.join('<br>') || 'Nada novo por aqui.'}</p><button class="btn" onclick="closeModal()">Fechar</button>`); }

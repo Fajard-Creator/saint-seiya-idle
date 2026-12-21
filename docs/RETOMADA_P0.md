@@ -1,0 +1,57 @@
+# KLEOS · retomada do PR 1
+
+Base d1e39cf (v1.07). Trabalhar na branch kleos/qa-inicio-v108. O checkpoint 0e657dd passou no GitHub Actions, execução 50682954036. Para obter a revisão exata incluindo este arquivo, consultar o HEAD remoto. Não substituir main nem publicar automaticamente.
+
+## Reproduzir
+
+Usar checkout com js, css, tests, tools e assets de runtime. O fluxo .github/workflows/kleos.yml lista as pastas necessárias. A suíte usa perfil temporário do Chromium. Com Python 3.12 em ambiente virtual, executar na raiz
+
+```sh
+git fetch origin
+git log -1 origin/kleos/qa-inicio-v108
+python -m pip install playwright==1.51.0
+python -m playwright install --with-deps chromium
+python tests/checkpoint.py
+python tools/build_web.py
+python -m http.server 8214 --bind 127.0.0.1 --directory .build/web
+```
+
+Num segundo terminal com o mesmo ambiente
+
+```sh
+export KLEOS_ENTRY=http://127.0.0.1:8214/
+python tests/checkpoint.py
+mkdir -p .build/capturas
+CAPTURAS=.build/capturas python tests/ascensao_web.py
+ESCALAS=1,3,.025 python tests/combate_p0.py
+```
+
+A variável CHROMIUM aceita o executável local. Ensaios locais com Chromium 131 e SwiftShader. Sem medição física. A CI usa a versão do navegador empacotada pelo Playwright. Nenhuma despesa adicional autorizada. Não há medidor de créditos semanais na sessão.
+
+## Entregas e decisões
+
+- Save de produção mantém a chave original. Acesso com ?qa=1 usa kleos-qa-v1. Contas antigas não têm seus itens ou heróis removidos. A escolha provisória de seis heróis de nível 1 garante malhas 3D disponíveis. Uma arma comum, moedas zeradas e a oferta de boas-vindas no correio. Preservados bilhetes de ECO.inicial e prévias sem XP da Ascensão.
+- Catálogo web de 25.377.282 para 42.470 bytes de JS e 336 imagens servidas separadamente. Publicar a pasta .build/web inteira apenas após aprovação. index.html na origem e dist legado permanecem com imagens embutidas. A redução do JS não mede rede total. A malha de monstros de 1.967.567 bytes agora carrega na entrada do modo.
+- Recuperação de WebGL volta ao menu, sem retomar a luta perdida. Testados indisponibilidade e evento sintético de perda. A fundação acompanha o raio dos templos. Torso sólido, material de lava no gigante da Caçada. Permanecem a escala de Hipérion e as diferenças de tema da v1.07.
+- 36 casos selecionados passaram antes e depois da separação de contas e no pacote HTTP. Testes adicionais de perfil e de entrada 3D nos templos 1, 12 e 60. Os chefes foram acessados diretamente na arena. O ensaio de combate percorre o Templo 1 inteiro em AUTO, sem renderizar cada quadro. Multiplicadores de HP e ataque são experimentais. Passo de CPU exclui renderização, logo não mede FPS.
+
+## Teste com flanqueamento e mira móvel
+
+| HP e ataque | Golpes iniciados / concluídos | Dano recebido | Abates | Resultado | CPU p50 / p95 em ms |
+|---|---|---|---|---|---|
+| 1× | 53 / 15 | 4647 | 64 | Vitória em 156,43 s | 0,3 / 0,9 |
+| 3× | 33 / 10 | 2921 | 64 | Vitória em 101,54 s | 0,2 / 0,7 |
+| 0,025× | 8 / 6 | 348 | 0 | Derrota em 9,07 s | 0,3 / 1,5 |
+
+## Próximas ações para Claude
+
+1. Conferir CI do último commit. Comparar com a sessão anterior ao flanqueamento (56/21 golpes no time normal). Classificar preparações canceladas por morte, quebra de postura e interrupção. Repetir com várias sementes e comando manual antes de alterar dificuldade. Tentativas menos conclusões não equivalem a interrupções. A amostra anterior em 0,12× esgotou 7200 passos sem resultado. Investigar cura e reviver da curandeira. Testar suporte e invocador com limites de população.
+2. Medir tempos de quadro, memória, aquecimento e controles físicos no iPhone 15 e no Galaxy Book3. Emular 844×390 não comprova 60 FPS. Revisar granulação dos heróis e o contato do punho de Hipérion. Verificar vitória, recompensas e retorno no 12.
+3. Validar transições dos sete arcos, save antigo com heróis de teste, economia 30/60/90 dias e Phaedra. Ainda faltam a suíte completa, leitura detalhada dos anexos históricos do mestre e aceite visual.
+4. Rollback antes da integração por fechamento do PR. Após integração reverter os commits do lote em ordem inversa, sem excluir localStorage. Não copiar a chave de QA para a normal.
+
+## Continuação de 21/12 · sacerdote
+
+Depois de disparar um orbe, o sacerdote pode curar um aliado comum abaixo de 68% de vida a até 7 m. A cura de 16% tem preparação de 1,18 s e falha se o alvo morrer ou sair de 8 m. A elite a partir do Templo 3 prioriza uma única invocação de esqueleto com aviso de 1,55 s. A invocação só ocorre abaixo de dez vivos e duas criaturas invocadas, com nova verificação no contato. Valores experimentais.
+
+O ensaio web passou nos templos 1, 12 e 60 com testes controlados de cancelamento, cura, invocação e teto de criaturas. No Templo 1, ESCALAS=1,.025 registrou vitória em 160,08 s com 64 abates e derrota em 9,07 s sem desbloqueio. O contador de ações agora inclui rituais. Separar dano, cura, invocações e cancelamentos na próxima medição. Comparar com a base eb39625 em várias sementes e verificar o encontro natural com elite no arco de Cronos antes de ajustar números.

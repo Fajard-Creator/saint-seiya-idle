@@ -1,7 +1,7 @@
 /* =========================================================
    ESTADO
    ========================================================= */
-const SAVE_KEY = 'agora-herois-v07';   /* chave mantida para não perder saves existentes */
+const SAVE_KEY = PERFIL_QA ? 'kleos-qa-v1' : 'agora-herois-v07';   /* chave mantida para não perder saves existentes */
 const SAVE_VERSION = 6;
 /* v0.9: estruturas de estrelas/cópias, cartas, bilhetes, pontos, pity, benefícios diários e Provação.
    Só acrescenta o que falta; nada existente é apagado (fragmentos antigos continuam valendo). */
@@ -68,6 +68,27 @@ function newItem(slot, rarity, lvl = 0){
 }
 function freshDaily(){ return {date:today(), p:{afk:0,battle:0,challenge:0,levelup:0,enhance:0}, claimed:{}, mclaimed:{}}; }
 function defaultState(){
+  return PERFIL_QA ? estadoDemonstracao() : estadoInicial();
+}
+function estadoInicial(){
+  const team=['phaedra','chloris','erebos','theron','leandros','kallias'];
+  const s={
+    v:SAVE_VERSION, nick:'Arconte', plevel:1, pxp:0, gold:0, gems:0,
+    owned:{}, team, a3d:{grupo:['kallias','leandros','theron','erebos','phaedra','chloris']}, formation:'equilibrio', showHades:false, protagonista:null,
+    stage:0, chapter:1, stars:{}, storage:[], inv:{frag:{},minerio:0,essencia:0,pergaminho:0,pocao:0,elixir:0}, cartas:[],
+    lastAfk:Date.now(), daily:freshDaily(), side:{elemental:0,epicGot:0,claimed:{}},
+    mainClaimed:{}, settings:{auto:true,speed:1},
+    mail:[{id:1,from:'Conselho da Ágora',t:'Bem-vindo, Arconte!',body:'Uma oferenda para começar sua jornada.',gems:300,read:false}]
+  };
+  for(const id of team)s.owned[id]={lvl:1,stars:1,eq:{}};
+  const arma=newItem('arma','comum',0);
+  s.storage.push(arma);s.owned.kallias.eq.arma=arma.id;
+  s.perfil=perfilPadrao(s);
+  prepararV09(s);prepararDiamantes(s);prepararAtividades(s);
+  if(typeof prepararMercado==='function')prepararMercado(s);
+  return s;
+}
+function estadoDemonstracao(){
   const s = {
     v:SAVE_VERSION, nick:'Arconte', plevel:12, pxp:340,
     gold:18500, gems:3200,
@@ -98,6 +119,7 @@ function defaultState(){
 }
 let S, PRIMEIRO_ACESSO = false;
 function load(){
+  PRIMEIRO_ACESSO = false;
   S = null;
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch(e){}
@@ -111,7 +133,7 @@ function load(){
   if (!S.settings) S.settings = {auto:true, speed:1};
   if (S.daily.date !== today()) S.daily = freshDaily();
   if (!S.formation || !FORMATIONS.some(f => f.id === S.formation)) S.formation = 'equilibrio';
-  if (!S.owned.hades){ /* saves antigos: Hades chega e entra na linha da frente */
+  if (PERFIL_QA && !S.owned.hades){ /* saves antigos: Hades chega e entra na linha da frente */
     S.owned.hades = {lvl:22, stars:1, eq:{}, capOpen:20}; S.showHades = true;
     S.mail.push({id:99, from:'Oráculo', t:'Hades atendeu ao chamado', body:'O Senhor do Submundo agora luta ao seu lado.', gems:500, read:false});
     const slots = formSlots(curForm()), fr = slots.map((r, i) => r === 'frente' ? i : -1).filter(i => i >= 0);

@@ -140,11 +140,17 @@ function a3dEntorno(J, T, imgs){
     t.z=s.z0+s.comp*.5;t.x=lado*(borda(t.z)+13);t.y=s.y+(lado>0?-4:7);
   });
   const pads = [...tB, ...tC];
+  // A pedra deve sustentar os quatro cantos da base de 7 × 9,8 m, inclusive
+  // onde a malha da encosta tem amostras espaçadas. Preserve o caminho livre.
+  for(const t of pads){
+    t.apoio=Math.hypot(3.5,4.9)*t.esc+.7;
+    t.r=t.apoio+3.4;
+  }
   /* trilhas de degraus entre o caminho e os templos: o terreno ganha um leito de rocha por baixo delas */
   const naBorda = (z, lado = 1) => [lado * (borda(z) + .4), chao(z) - .05, z];
   const rotas=pads.map(t=>[naBorda(t.z-7,Math.sign(t.x)),[t.x,t.y,t.z-4]]);
   rotas.forEach(r => { for (let k = 0; k < r.length - 1; k++){ const a = r[k], b = r[k + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.5);
-    for (let i = 0; i <= n; i++){ const q = i / n; pads.push({x:a[0] + (b[0] - a[0]) * q, z:a[2] + (b[2] - a[2]) * q, y:a[1] + (b[1] - a[1]) * q - .1, r:2.4}); } } });
+    for (let i = 0; i <= n; i++){ const q = i / n; pads.push({x:a[0] + (b[0] - a[0]) * q, z:a[2] + (b[2] - a[2]) * q, y:a[1] + (b[1] - a[1]) * q - .1, r:2.4, apoio:1.2}); } } });
 
   /* ---------- terreno: duas encostas (esquerda sobe, direita cai no abismo) ---------- */
   const altura = (lado, d, x, z) => {
@@ -166,7 +172,7 @@ function a3dEntorno(J, T, imgs){
     /* atrás do templo final a montanha sobe até o cume e fecha o abismo */
     const cume = a3dSuave(fimZ + 1, fimZ + 60, z);
     if (cume > 0) h += cume * (14 + 20 * a3dSuave(-12, 12, x)) * (.75 + .5 * R.crista(x * .035, z * .035));   /* contínuo em x = 0: os dois lados se encontram */
-    for (const p of pads){ const dd = Math.hypot(x - p.x, z - p.z); if (dd < p.r){ const k = 1 - a3dSuave(p.r * .5, p.r, dd); h += (p.y - .3 - h) * k; } }
+    for (const p of pads){ const dd = Math.hypot(x - p.x, z - p.z); if (dd < p.r){ const k = 1 - a3dSuave(p.apoio, p.r, dd); h += (p.y - .3 - h) * k; } }
     return h;
   };
   J.alturaEntorno = (x, z) => { const e = borda(z), lado = x < 0 ? -1 : 1, d = Math.abs(x) - e; return d < 0 ? chao(z) : altura(lado, d, x, z); };
@@ -288,6 +294,12 @@ function a3dEntorno(J, T, imgs){
   const templo = t => {
     const pai = new T.Matrix4().compose(new T.Vector3(t.x, t.y - .3, t.z), new T.Quaternion().setFromEuler(new T.Euler(0, t.rot, 0)), new T.Vector3(t.esc, t.esc, t.esc));
     const W = 5.6, L = 8.4, hc = 3.4, base = 1.05, mc = marmore();
+    // Embasamento contínuo e contrafortes no mesmo lote da encosta.
+    peca(caixa,0,-2.95,0,cor(0x62545a),{pai,sx:7.08,sy:6,sz:9.88,rocha:true});
+    for(const lado of [-1,1])for(const z of [-4,0,4]){
+      peca(rocha,lado*3.12,-3.86,z,cor(0x726360),
+        {pai,sx:1.38,sy:4.54,sz:1.68,rz:lado*.13,rocha:true,plano:true});
+    }
     for (let k = 0; k < 3; k++) peca(caixa, 0, .175 + k * .35, 0, mc.clone().multiplyScalar(.92 - k * .03), {sx:W + 1.4 - k * .45, sy:.35, sz:L + 1.4 - k * .45, pai, escurece:{y0:t.y - .4, y1:t.y + .6, forca:.4}});
     const pos = [];
     for (let i = 0; i < 5; i++){ const x = -W / 2 + .45 + i * (W - .9) / 4; pos.push([x, -L / 2 + .45], [x, L / 2 - .45]); }

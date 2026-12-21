@@ -292,3 +292,7 @@
 #a3 .a3-ctl button.on.semi{background:linear-gradient(#a8865a,#5c4630);color:#fff3d2;border-color:#d8b878;box-shadow:none}
 #a3 .a3-ctl #a3Vel{min-width:38px;padding:0 6px;font-weight:700}
 #a3 .a3-ctl #a3Vel[hidden]{display:none}
+
+.a3-erro-gpu{border:1px solid #cd9756;border-radius:12px;background:#301b22;color:#fff0cc;padding:16px;margin:12px 0;text-align:center}
+.a3-erro-gpu p{margin:0 0 12px;line-height:1.5}
+.a3-erro-gpu button{min-height:44px}

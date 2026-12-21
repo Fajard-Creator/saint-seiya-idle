@@ -25,3 +25,16 @@ async function carregarMotorThree(){
 }
 /* XP para subir de nível nos modos de ação (Escadaria e Ascensão) — provisório */
 const soloXpNeed = lvl => CONFIG.percurso.xpBase + lvl * CONFIG.percurso.xpPorNivel;
+
+// A Ascensão é a única consumidora dessas malhas. Compartilha a carga entre
+// entradas rápidas e permite tentar de novo se a rede cair durante a leitura.
+let promessaMonstros;
+function carregarMalhasAscensao(){
+  if(typeof MODELOS_MONSTROS==='object')return Promise.resolve();
+  if(!promessaMonstros){
+    promessaMonstros=loadScript('js/data/modelos-monstros.js').then(()=>{
+      if(typeof MODELOS_MONSTROS!=='object')throw new Error('Malhas ausentes');
+    }).finally(()=>{promessaMonstros=null;});
+  }
+  return promessaMonstros;
+}
