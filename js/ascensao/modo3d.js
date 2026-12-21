@@ -1195,6 +1195,17 @@ function a3dFantasma(J, H = J.h){
   J.cena.add(m); J.efeitos.push({o:m, t:0, dur:.32, fantasma:true});
 }
 /* área do golpe marcado de um inimigo */
+// Uma esquiva sem dano não impede a tontura por investida perdida.
+function a3ResolverArea(J, e, g){
+  if (g.tipo === 'orbe') return;
+  for (const A of a3dHerois(J)){
+    if ((A === J.h && g.esquivado) || !a3dNaArea(e, A.x, A.z)) continue;
+    const antes = A.hp;
+    a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
+    if (A.hp < antes) g.acertou = true;
+  }
+}
+
 function a3dNaArea(e, x, z, folga = 0){
   const g = e.golpe; if (!g) return false;
   if (g.tipo === 'circulo') return Math.hypot(x - g.x, z - g.z) < g.r + folga;
@@ -1281,8 +1292,7 @@ function a3dInimigos(J, dt){
           const g = e.golpe;
           if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
           if (g.tipo === 'linha'){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
-          /* v0.21: a área acerta todo herói dentro dela (a esquiva perfeita só vale para o líder) */
-          if (g.tipo !== 'orbe') for (const A of a3dHerois(J)) if ((A !== J.h || !g.esquivado) && a3dNaArea(e, A.x, A.z)){ a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A); g.acertou = true; }
+          a3ResolverArea(J, e, g);
           { const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo];   /* v1.02: investida que erra deixa o monstro tonto */
             if (R && R.tonto && g.tipo === 'linha' && !g.acertou){ e.stun = Math.max(e.stun || 0, R.tonto); a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .4, e.z), 'Tonto', 'bloq'); } }
           if (g.petrifica) a3dFx(J, 'vfx/neutro-explosao', '#b8e05a', new THREE.Vector3(e.x + g.fx * 1.2, e.y + e.b.alt * .85, e.z + g.fz * 1.2), 1.6, .4);

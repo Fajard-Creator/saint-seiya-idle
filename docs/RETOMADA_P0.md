@@ -55,3 +55,13 @@ A variável CHROMIUM aceita o executável local. Ensaios locais com Chromium 131
 Depois de disparar um orbe, o sacerdote pode curar um aliado comum abaixo de 68% de vida a até 7 m. A cura de 16% tem preparação de 1,18 s e falha se o alvo morrer ou sair de 8 m. A elite a partir do Templo 3 prioriza uma única invocação de esqueleto com aviso de 1,55 s. A invocação só ocorre abaixo de dez vivos e duas criaturas invocadas, com nova verificação no contato. Valores experimentais.
 
 O ensaio web passou nos templos 1, 12 e 60 com testes controlados de cancelamento, cura, invocação e teto de criaturas. No Templo 1, ESCALAS=1,.025 registrou vitória em 160,08 s com 64 abates e derrota em 9,07 s sem desbloqueio. O contador de ações agora inclui rituais. Separar dano, cura, invocações e cancelamentos na próxima medição. Comparar com a base eb39625 em várias sementes e verificar o encontro natural com elite no arco de Cronos antes de ajustar números.
+
+## AUTO e investidas · 21/12
+
+PR 2 integrado em adf4155. Agora o AUTO considera o poder dos heróis de pé e sorteia cada esquiva uma vez por herói e ameaça. Com seis heróis no Chromium em simulação de passos fixos, T12 nível 10 semente 178 venceu em 446 s (acima dos 420 s da estrela). T13 nível 12 venceu em 359 e 376 s nas sementes 178 e 179 e perdeu em 215 s na 180. Amostra pequena, sem medição de FPS.
+
+Neste lote uma investida só conta como acerto se algum alvo perdeu vida. Testar a tontura no controle manual e repetir as três sementes após a correção. Executar na raiz, com Playwright e Chromium instalados, variando SEMENTE de 178 a 180.
+
+    TEMPLO=13 NIVEL=12 ESCALAS=1 SEMENTE=178 PASSOS=21000 python tests/combate_p0.py
+
+Comparar o número de ataques concluídos e a sobrevivência antes de ajustar o equilíbrio. Ainda faltam medições físicas e revisão visual.

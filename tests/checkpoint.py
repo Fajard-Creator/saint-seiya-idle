@@ -26,6 +26,18 @@ with sync_playwright() as pw:
       if(!a3DecideEsquiva(golpe,h,1)||a3DecideEsquiva(golpe,a,0))return false;
       e.t=.8;
       if(!a3DesvioAuto(J,h,ent,[e])||Math.abs(ent.mx)!==1||ent.mz!==0)return false;
+      Object.assign(a,{x:0,z:1,hp:100,inv:.2,caido:false});
+      Object.assign(h,{hp:100,inv:.2});
+      a3ResolverArea(J,e,golpe);
+      if(golpe.acertou||h.hp!==100||a.hp!==100)return false;
+      golpe.esquivado=true;
+      h.inv=a.inv=0;
+      const sofrer=a3dSofrer;
+      try{
+        a3dSofrer=(j,m,f,o,alvo)=>{alvo.hp-=10};
+        a3ResolverArea(J,e,golpe);
+        if(!golpe.acertou||h.hp!==100||a.hp!==90)return false;
+      }finally{a3dSofrer=sofrer}
       h.cdEsq=.1;
       return !a3DesvioAuto(J,h,ent,[e]);
     }""")
