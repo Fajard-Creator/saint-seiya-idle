@@ -647,8 +647,8 @@ function a3AnimarColosso(J,e){
     p.y+=arc*(prep?2.5:1.16);p.x-=1.22*trac*sx;p.z+=1.45*trac;
     let curva=Math.max(bat,plantada);
     if(ativa&&varre){   /* ergue do lado de partida e varre a plataforma rente ao chão */
-      const sw=atq?suave(e.t,0,.28):0,xs=g.varre*10.5,alvo=S.aux.set(xs-2*xs*sw,prep?1.6+2.2*(1-k):1.35,g.z-S.centro);
-      p.lerp(alvo,prep?suave(k,.1,.65):1-.85*ret);curva=Math.max(curva,.85*(prep?suave(k,.1,.65):1-ret));
+      const volta=atq?suave(e.t,A3_VARREDURA,.4):0,alvo=S.aux.set(a3PunhoX(g,atq?e.t:0),prep?1.6+2.2*(1-k):1.35,g.z-S.centro);
+      p.lerp(alvo,prep?suave(k,.1,.65):1-volta);curva=Math.max(curva,.85*(prep?suave(k,.1,.65):1-volta));
     }
     if(plantada)p.lerp(S.aux.set(Jn.x,1.12,Jn.z-S.centro),plantada);
     b.mao.rotation.set(.22*br+.29*arc+2.03*abrir+.6*plantada,(.28*(1-bat)-.21*trac-.53*abrir)*sx,(-.49*br+.18*arc-.22*abrir)*sx,'ZYX');
