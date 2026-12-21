@@ -73,10 +73,10 @@ function a3FinalModelo(J,e){
     return b;
   }
   const raiz=osso(null,0,0,0,'base'),peito=osso(raiz,0,2.25,0,'tórax'),cab=osso(peito,0,4.8,.42,'crânio');
-  const mar=tipo==='kraken',inseto=tipo==='encefalo',fogo=tipo==='tifao',serp=tipo==='equidna',tempo=tipo==='cronos';
-  const pele=mar?0x24414c:inseto?0x3b4821:fogo?0x412933:serp?0x545065:tempo?0x906958:0x59506d;
-  const casca=mar?0x102635:inseto?0x182726:serp?0x103435:tempo?0x422d22:0x221e2a;
-  const metal=tempo?0xbc8143:mar?0x578496:inseto?0x788c44:fogo?0x943928:0x83614d;
+  const mar=tipo==='kraken',fogo=tipo==='tifao',serp=tipo==='equidna',tempo=tipo==='cronos';
+  const pele=mar?0x24414c:fogo?0x412933:serp?0x545065:tempo?0x906958:0x59506d;
+  const casca=mar?0x102635:serp?0x103435:tempo?0x422d22:0x221e2a;
+  const metal=tempo?0xbc8143:mar?0x578496:fogo?0x943928:0x83614d;
   const luz=e.b.cor,dente=0xddc69c;
   function fita(b,pontos,cor,N=10,ranhura=0){
     const caminho=new T.CatmullRomCurve3(pontos.map(p=>V(...p.slice(0,3))),false,'catmullrom',.4);
@@ -129,44 +129,35 @@ function a3FinalModelo(J,e){
       curva([[a,-.4,.62,.06],[a*1.3,-.7,.65,.15],[a*1.4,-1,.81,.11],[a*.9,-1.7+Math.abs(a),.93,.002]],i%2?0x99867a:0x76645a,7);
     }
   }
-  if(mar||inseto){
-    const y=mar?2.7:2;
+  if(mar){
+    const y=2.7;
     fita([raiz,peito],[[0,.1,-.4,.1],[0,1,-.3,1.52],[0,y,.1,1.93],[0,y+1.25,-.34,1.25],[0,y+2,-.43,.08]],pele,24,.1);
     for(let i=0;i<6;i++){
-      const r=mar?1.96-.22*i:2.08-i*.28,Y=y+(mar?.42:.23)*i;
+      const r=1.96-.22*i,Y=y+.42*i;
       fita(peito,[[0,Y-.46,.28,.15],[0,Y,.13,r],[0,Y+.56,-.08,r*.8],[0,Y+.73,-.12,.04]],i%2?casca:pele,20,.09);
       anel(peito,Y,r,metal,.4);
     }
     for(const l of [-1,1]){
-      if(mar){
         for(let k=0;k<4;k++){
           const x=l*(.16+k*.23);
           galho(peito,[[x,y+.2,1.9,.23],[x*1.12,y-.37,2.35,.18],[x*1.51,y-1.36,2.56,.11],[x*1.9,y-1.81+.2*k,2.99,.055],[x*2,y-1.55+.21*k,3.21,.004]],k%2?pele:metal,'barbilhão'+l+k,l+k,'onda',8);
         }
-      }else{
-        for(let k=0;k<4;k++){
-          const x=l*(.44+.43*k);
-          fita(peito,[[x,y+.71,.38,.31],[x*1.28,y+1.15,.16,.34],[x*1.66,y+1.89-.18*k,-.84,.008]],metal,9,.11);
-        }
-      }
-      for(let i=0;i<(mar?1:3);i++){
+      for(let i=0;i<1;i++){
         const d=i*.39;
-        fita(peito,[[l*(.21+d),y+.38+d*.36,2.32-d*.4,.02],[l*(.5+d),y+.52+d*.36,2.26-d*.4,mar?.21:.147],[l*(.9+d),y+.68+d*.36,2.05-d*.4,.01]],luz);
+        fita(peito,[[l*(.21+d),y+.38+d*.36,2.32-d*.4,.02],[l*(.5+d),y+.52+d*.36,2.26-d*.4,.21],[l*(.9+d),y+.68+d*.36,2.05-d*.4,.01]],luz);
       }
       const mandibula=osso(peito,l*.76,y+.22,1.32,'mandíbula'+l);
       motores.push({b:mandibula,acao:'morder',fase:0,j:l});
-      fita(mandibula,mar?[[l*1.04,y+.22,1.44,.27],[l*1.6,y+.03,1.84,.22],[l*1.95,y+.67,2.26,.01]]:[[l*.76,y+.22,1.32,.54],[l*.97,y-.55,1.88,.38],[l*.62,y-1,2.2,.24],[l*.1,y-1.16,2.38,.005]],metal,12,.09);
+      fita(mandibula,[[l*1.04,y+.22,1.44,.27],[l*1.6,y+.03,1.84,.22],[l*1.95,y+.67,2.26,.01]],metal,12,.09);
       for(let i=0;i<4;i++){
         const z=1.3-i*.94,s=1+i*.28;
-        const p=mar?[[l,1,z,.58],[l*2.2,.58,z,.46],[l*(3+s*.45),.31,z+.35,.34],[l*(4.3+.18*i),1.3+i*.47,z+.52,.23],[l*4.1,2.1+i*.59,z+.8,.15],[l*3.46,1.84+i*.65,z+.84,.005]]:
-          [[l,1.43,z,.32],[l*2.28,1.9,z*1.5,.32],[l*(2.9+s*.3),2.44,z*1.83,.19],[l*3.6,.73,z*2.1,.13],[l*3.48,.04,z*2.2,.005]];
-        const fin=galho(raiz,p,i%2?pele:casca,'membro'+l+i,i*1.5+l,mar?'onda':'pata');
-        if(mar)for(let j=0;j<5;j++){
+        const p=[[l,1,z,.58],[l*2.2,.58,z,.46],[l*(3+s*.45),.31,z+.35,.34],[l*(4.3+.18*i),1.3+i*.47,z+.52,.23],[l*4.1,2.1+i*.59,z+.8,.15],[l*3.46,1.84+i*.65,z+.84,.005]];
+        const fin=galho(raiz,p,i%2?pele:casca,'membro'+l+i,i*1.5+l,'onda');
+        for(let j=0;j<5;j++){
           const h=p[4][1]-.12*j;
           fita(fin,[[l*4.14,h,z+.8,.12],[l*4.05,h,z+.99,.087],[l*4.02,h,z+1,.04]],metal,6);
         }
       }
-      if(inseto)galho(peito,[[l*.4,y+1.2,.9,.13],[l*1.15,y+2.56,1.15,.09],[l*1.75,y+2.92,2,.06],[l*1.82,y+2.66,2.41,.002]],luz,'antena'+l,l,'onda');
     }
   }else{
     fita([raiz,peito],[[0,1.36,0,.62],[0,2.31,0,1.08],[0,3.16,0,1.17],[0,4.14,0,1.63],[0,4.6,0,1.34],[0,5,0,.49]],pele,24,.035);
@@ -238,10 +229,9 @@ function a3FinalModelo(J,e){
       if(acao==='perna')b.rotation.x=j===0?fase*passo*.38:j===1?Math.max(0,-fase*passo)*.42:0;
       if(acao==='onda')b.rotation.set(.088*onda+.12*golpe-.13*carga,.073*onda,.08*Math.cos(t+fase)+.12*queda);
       if(acao==='morder')b.rotation.z=j*(.07*onda+.48*carga-.24*golpe);
-      if(acao==='pata')b.rotation.x=.16*passo*Math.sign(fase)*Math.cos(fase*2+j)-.13*queda;
       if(acao==='ombro')b.rotation.set(-.12*onda-.63*carga+.66*golpe-.18*fase+queda,j*(.26*golpe-.19*carga),j*(.18+.3*fase+.16*carga));
       if(acao==='cotovelo')b.rotation.x=.14*onda+.28*carga-.36*golpe;
     }
   }
-  return {grp,m1,pose,alt:mar?5.1:inseto?5:6.8,giro:null};
+  return {grp,m1,pose,alt:mar?5.1:6.8,giro:null};
 }

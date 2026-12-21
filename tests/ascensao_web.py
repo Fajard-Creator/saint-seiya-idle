@@ -29,6 +29,7 @@ with sync_playwright() as pw:
             if(J.chefeAtual.tipo!==(n===12?'hiperion':'encelado')||J.solar.torso.material!==J.solar.forjado)throw Error('colosso');
           }
           for(let i=0;i<100;i++)a3dPasso(J,1/30);
+          if(n===60&&(J.solar.tema?.atlas!=='encelado'||J.solar.correntes?.count!==16||!J.solar.bracos.every(b=>b.grilhao&&b.dedos)))throw Error('Gigante do Etna');
           a3dLonge(J);J.r.render(J.cena,J.cam);
           return {carga,chefe:J.chefeAtual?.tipo,drawCalls:J.r.info.render.calls,triangulos:J.r.info.render.triangles};
         }""",n)

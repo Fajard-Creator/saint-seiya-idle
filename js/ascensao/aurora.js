@@ -167,13 +167,13 @@ async function auroraTitulo(el){
   }catch(erro){console.warn('Abertura em modo leve',erro);}
 }
 
-// O ID da fase não muda. Não confundir Encéfalo com Encélado, da Caçada.
+// O quinto domínio segue o Gigante do Etna da Caçada.
 const A3_DOMINIOS=[
   ['Hipérion','hiperion',0x80485d,0xe39a74,['lobo','harpia','satiro']],
   ['Cronos','cronos',0x48405c,0xcdad79,['automato','sacerdote','hoplita']],
   ['Tifão','tifao',0x823837,0xff8945,['ciclope','harpia','automato']],
   ['Kraken','kraken',0x275663,0x7ff6ec,['gorgona','hoplita','sacerdote']],
-  ['Encélado','encelado',0x495734,0xbcd571,['lobo','harpia','gorgona']],
+  ['Encélado','encelado',0x572719,0xff893e,['lobo','harpia','gorgona']],
   ['Équidna','equidna',0x472942,0xd989b1,['gorgona','satiro','esqueleto']],
   ['Hecatonquiro','hecatonquiro',0x303041,0x95aff8,['ciclope','automato','hoplita']]
 ].map(([nome,id,nevoa,metal,tropa],i)=>({nome,id,nevoa,metal,tropa,inicio:i*12+1,fim:i*12+12}));
