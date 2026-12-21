@@ -13,6 +13,15 @@ with sync_playwright() as pw:
     def visit(suffix=''):
         p.goto(url+suffix,wait_until='domcontentloaded')
         p.wait_for_function('typeof S==="object" && S && S.owned')
+    p.goto(url.split('?')[0],wait_until='domcontentloaded')
+    p.wait_for_selector('.ab-rodape')
+    assert p.evaluate("""()=>{
+      const fontes=[...document.scripts].filter(s=>s.src.includes('/js/ascensao/'));
+      return ABERTURA_VERSAO && fontes.length>0 &&
+        fontes.every(s=>new URL(s.src).searchParams.get('v')===ABERTURA_VERSAO) &&
+        document.querySelector('.ab-rodape').textContent.startsWith('v'+ABERTURA_VERSAO+' · ');
+    }""")
+    print(p.locator('.ab-rodape').inner_text(),flush=True)
     visit()
     assert p.evaluate("""()=>{
       const h={poder:450,x:0,z:2,cdEsq:0,inv:0},a={poder:450};

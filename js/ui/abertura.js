@@ -6,6 +6,7 @@
    ========================================================= */
 const ABERTURA_SUGESTOES = ['Leônidas', 'Atalanta', 'Teseu', 'Perseu', 'Hipólita', 'Cassandra', 'Orion', 'Electra', 'Ájax', 'Pentesileia', 'Belerofonte', 'Ariadne'];
 const ABERTURA_AVATARES = ['hades', 'kallias', 'ianthe', 'phaedra', 'theron', 'leandros'];
+const ABERTURA_VERSAO = new URL(document.currentScript.src).searchParams.get('v');
 let ABERTURA = null;
 /* v0.42 (PDF 14/12, item 12): a pintura da abertura ganha vida — cachoeiras, névoa, nuvens e tochas (Wan 2.2 local,
    grátis). O vídeo entra por cima da pintura só quando começa a tocar; sem ele, com "reduzir efeitos" ou com
@@ -23,7 +24,7 @@ function mostrarAbertura(aoFechar, forcar){
   const fundo = (empe ? A['abertura/fundo-empe'] || A['abertura/fundo-deitado'] : A['abertura/fundo-deitado'] || A['abertura/fundo-empe']) || A['lobby/acropole'] || A['escadaria/fundo3'];
   const el = document.createElement('div'); el.id = 'abertura'; el.className = 'abertura';
   el.innerHTML = `<div class="ab-fundo" style="${fundo ? `background-image:url(${fundo})` : ''}">${aberturaVivo(empe)}</div><div class="ab-veu"></div><div class="ab-brasas">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${4 + (i % 5)}s;--a:${(i * .37) % 4}s"></i>`).join('')}</div>
-    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">v1.07 · Correções</div>`;
+    <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">${ABERTURA_VERSAO ? 'v'+ABERTURA_VERSAO+' · ' : ''}Ascensão</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
   auroraTitulo(el);

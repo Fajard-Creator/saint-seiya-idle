@@ -16,7 +16,7 @@ with TemporaryDirectory(dir=target.parent) as stage:
         shutil.copytree(root/path,out/path)
     shutil.copyfile(root/'index.html',out/'index.html')
     for src in re.findall(r'(?:href|src)="((?:css|js)/[^"]+)"',(out/'index.html').read_text()):
-        if not (out/src).is_file():
+        if not (out/src.partition('?')[0]).is_file():
             raise FileNotFoundError(src)
     images = out/'assets'/'img'
     images.mkdir()
