@@ -14,6 +14,21 @@ with sync_playwright() as pw:
         p.goto(url+suffix,wait_until='domcontentloaded')
         p.wait_for_function('typeof S==="object" && S && S.owned')
     visit()
+    assert p.evaluate("""()=>{
+      const h={poder:450,x:0,z:2,cdEsq:0,inv:0},a={poder:450};
+      const J={nivel:1,h,aliados:[a],projeteis:[],perigos:[]};
+      if(Math.abs(a3ChanceEsquiva(J)-.66)>.001)return false;
+      a.caido=true;
+      if(a3ChanceEsquiva(J)!==.5)return false;
+      const golpe={tipo:'linha',prep:1,x:0,z:0,fx:0,fz:1,larg:1,comp:5};
+      const e={estado:'prep',t:.1,golpe},ent={};
+      if(a3DesvioAuto(J,h,ent,[e])||golpe.esquivas)return false;
+      if(!a3DecideEsquiva(golpe,h,1)||a3DecideEsquiva(golpe,a,0))return false;
+      e.t=.8;
+      if(!a3DesvioAuto(J,h,ent,[e])||Math.abs(ent.mx)!==1||ent.mz!==0)return false;
+      h.cdEsq=.1;
+      return !a3DesvioAuto(J,h,ent,[e]);
+    }""")
     print(p.evaluate("""()=>{
       const check=(c,m)=>{if(!c)throw Error(m)};
       check(!PERFIL_QA && !CONFIG.dev.todosDesbloqueados && !CONFIG.dev.atividadesAbertas && !CONFIG.dev.percursoTeste,'atalhos');

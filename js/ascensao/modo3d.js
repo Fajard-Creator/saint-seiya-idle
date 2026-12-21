@@ -938,19 +938,53 @@ function a3dEntrada(J){
   if (J.auto && !manual) a3dAuto(J, ent);
   return ent;
 }
-/* AUTO: vai ao inimigo mais perto, ataca, usa habilidades e esquiva dos golpes marcados (melhor quanto mais forte o Hades) */
+function a3ChanceEsquiva(J){
+  let poder=J.h.poder;
+  for(const a of J.aliados||[])if(!a.caido)poder+=a.poder;
+  return Math.max(.5,Math.min(.95,.5+.8*(poder/A3D.recomendado(J.nivel)-.8)));
+}
+// Um sorteio por herói e por ameaça, só quando ela alcança aquele herói.
+function a3DecideEsquiva(ameaca,H,chance){
+  const escolhas=ameaca.esquivas||(ameaca.esquivas=new Map());
+  if(!escolhas.has(H))escolhas.set(H,Math.random()<chance);
+  return escolhas.get(H);
+}
+function a3DesvioAuto(J,H,ent,vivos){
+  if(H.cdEsq>0||H.inv>.3)return false;
+  const chance=a3ChanceEsquiva(J);
+  for(const p of J.projeteis){
+    if(Math.hypot(p.x-H.x,p.z-H.z)<1.7&&a3DecideEsquiva(p,H,chance)){
+      ent.mx=Math.cos(p.ang);ent.mz=-Math.sin(p.ang);return true;
+    }
+  }
+  for(const p of J.perigos){
+    if(p.prep-p.t>.30)continue;
+    const dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz);
+    if(d<p.r+.7&&a3DecideEsquiva(p,H,chance)){
+      ent.mx=d>.1?dx/d:1;ent.mz=d>.1?dz/d:0;return true;
+    }
+  }
+  for(const e of vivos){
+    const g=e.golpe;
+    if(e.estado!=='prep'||!g||g.prep-e.t>.30||!a3dNaArea(e,H.x,H.z,.35)||!a3DecideEsquiva(g,H,chance))continue;
+    const dx=H.x-g.x,dz=H.z-g.z;
+    if(g.tipo==='linha'){
+      const lado=dx*g.fz-dz*g.fx<0?-1:1;
+      ent.mx=lado*g.fz;ent.mz=-lado*g.fx;
+    }else{
+      const d=Math.hypot(dx,dz);
+      ent.mx=d>.01?dx/d:1;ent.mz=d>.01?dz/d:0;
+    }
+    return true;
+  }
+  return false;
+}
+/* AUTO: vai ao inimigo mais perto, ataca, usa habilidades e esquiva dos golpes marcados (considera o grupo de pé) */
 function a3dAuto(J, ent, H = J.h){
   const K = H.kit || A3D_KIT_HADES, vivos = H.listaAuto || (H.listaAuto=[]);
   vivos.length=0;
   for(const e of J.inimigos)if(e.vivo && e.entra<=0)vivos.push(e);
-  const razao = H.poder / A3D.recomendado(J.nivel), chanceEsq = Math.max(.5, Math.min(.95, .5 + .8 * (razao - .8)));
-  for (const p of J.projeteis){ if (p.decidiu == null) p.decidiu = Math.random() < chanceEsq;
-    if (p.decidiu && H.cdEsq <= 0 && Math.hypot(p.x - H.x, p.z - H.z) < 1.7){ ent.esq = true; ent.mx = Math.cos(p.ang); ent.mz = -Math.sin(p.ang); return; } }
-  for (const p of J.perigos){ if (p.decidiu == null) p.decidiu = Math.random() < chanceEsq;
-    const dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
-    if (p.decidiu && H.cdEsq <= 0 && p.prep - p.t < .5 && d < p.r + .7){ ent.esq = true; ent.mx = d > .1 ? dx / d : 1; ent.mz = d > .1 ? dz / d : 0; return; } }
-  for (const e of vivos){ if (e.estado === 'prep' && e.golpe && !e.decidiu){ e.decidiu = true; e.vaiEsquivar = Math.random() < chanceEsq; }
-    if (e.estado === 'prep' && e.vaiEsquivar && H.cdEsq <= 0 && a3dNaArea(e, H.x, H.z, .8)){ ent.esq = true; const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; ent.mx = dx / d; ent.mz = dz / d; return; } }
+  if(a3DesvioAuto(J,H,ent,vivos)){ent.esq=true;return;}
   if (!vivos.length){
     const z=H.z+1.65, s=a3dSeg(J,z), dx=a3Rumo(s,z)-H.x;
     const d=Math.hypot(dx,1.65);
