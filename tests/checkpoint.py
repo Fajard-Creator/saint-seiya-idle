@@ -38,6 +38,24 @@ with sync_playwright() as pw:
         a3ResolverArea(J,e,golpe);
         if(!golpe.acertou||h.hp!==100||a.hp!==90)return false;
       }finally{a3dSofrer=sofrer}
+      for(const lado of [-1,1]){
+        const alvos=[9,5,0,-5,-9,0].map((x,i)=>({x:x*lado,z:i===5?3:0,hp:100}));
+        const grupo={h:alvos[0],aliados:alvos.slice(1)};
+        const g={tipo:'linha',varre:lado,x:11*lado,z:0,fx:-lado,fz:0,comp:22,larg:1.5};
+        const chefe={golpe:g};
+        try{
+          a3dSofrer=(j,m,f,o,alvo)=>{alvo.hp-=10};
+          const passo=t=>{chefe.t=t;a3ResolverArea(grupo,chefe,g);return alvos.map(a=>a.hp).join(',')};
+          if(passo(0)!=='100,100,100,100,100,100')return false;
+          if(passo(.14)!=='90,90,90,100,100,100')return false;
+          if(passo(.16)!=='90,90,90,100,100,100')return false;
+          if(passo(.31)!=='90,90,90,90,90,100')return false;
+        }finally{a3dSofrer=sofrer}
+      }
+      golpe.varre=1;
+      if(a3DesvioAuto(J,h,ent,[e]))return false;
+      e.t=.94;
+      if(!a3DesvioAuto(J,h,ent,[e]))return false;
       h.cdEsq=.1;
       return !a3DesvioAuto(J,h,ent,[e]);
     }""")

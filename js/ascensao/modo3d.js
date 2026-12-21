@@ -966,7 +966,9 @@ function a3DesvioAuto(J,H,ent,vivos){
   }
   for(const e of vivos){
     const g=e.golpe;
-    if(e.estado!=='prep'||!g||g.prep-e.t>.30||!a3dNaArea(e,H.x,H.z,.35)||!a3DecideEsquiva(g,H,chance))continue;
+    // A esquiva de .38 s deve cobrir a passagem inteira da mão.
+    const janela=g?.varre ? .37 - A3_VARREDURA : .30;
+    if(e.estado!=='prep'||!g||g.prep-e.t>janela||!a3dNaArea(e,H.x,H.z,.35)||!a3DecideEsquiva(g,H,chance))continue;
     const dx=H.x-g.x,dz=H.z-g.z;
     if(g.tipo==='linha'){
       const lado=dx*g.fz-dz*g.fx<0?-1:1;
@@ -1195,11 +1197,31 @@ function a3dFantasma(J, H = J.h){
   J.cena.add(m); J.efeitos.push({o:m, t:0, dur:.32, fantasma:true});
 }
 /* área do golpe marcado de um inimigo */
+// A animação e a colisão compartilham a trajetória lateral em metros.
+const A3_VARREDURA = .28;
+function a3PunhoX(g,t){
+  const u = Math.max(0,Math.min(1,t/A3_VARREDURA));
+  return g.varre * 10.5 * (1 - 2 * u*u*(3-2*u));
+}
 // Uma esquiva sem dano não impede a tontura por investida perdida.
 function a3ResolverArea(J, e, g){
   if (g.tipo === 'orbe') return;
+  const varre = g.tipo === 'linha' && g.varre;
+  let de, ate;
+  if (varre){
+    if (g.fimVarredura) return;
+    de = g.ultimoX ?? a3PunhoX(g,0);
+    ate = g.ultimoX = a3PunhoX(g,e.t);
+    g.fimVarredura = e.t >= A3_VARREDURA;
+    g.contatos ??= new Set();
+  }
   for (const A of a3dHerois(J)){
     if ((A === J.h && g.esquivado) || !a3dNaArea(e, A.x, A.z)) continue;
+    if (varre){
+      // Cobre o intervalo entre quadros, inclusive em aparelhos lentos.
+      if (g.contatos.has(A) || A.x < Math.min(de,ate)-1.2 || A.x > Math.max(de,ate)+1.2) continue;
+      g.contatos.add(A);
+    }
     const antes = A.hp;
     a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
     if (A.hp < antes) g.acertou = true;
@@ -1300,7 +1322,9 @@ function a3dInimigos(J, dt){
             a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x, a3dChao(J, g.z) + .6, g.z), g.r ? g.r * 1.6 : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
-      } else if (e.estado === 'atq'){ const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo]; if (e.t > (R ? R.rec : .4)){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
+      } else if (e.estado === 'atq'){
+        if (e.golpe?.varre) a3ResolverArea(J,e,e.golpe);
+        const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo]; if (e.t > (R ? R.rec : .4)){ const ant = e.golpe; e.estado = 'andar'; e.cd = e.b.cd * (.75 + Math.random() * .5) / (e.fase >= 3 ? 1.35 : 1); a3dPose(e, false); e.golpe = null; e.decidiu = false;
         if (typeof a3dLoboRecuar === 'function') a3dLoboRecuar(e);
         /* v0.14: da 2ª fase em diante o Minotauro emenda uma segunda investida (65%, provisório) */
         if (R && R.combo && ant && !ant.encadeada && !(e.stun > 0) && e.vivo !== false && Math.random() < R.combo){ const dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1; if (d < e.b.alc + 1.5) a3dPreparar(J, e, dx / d, dz / d, true); }   /* v1.02: combo de 2 golpes */

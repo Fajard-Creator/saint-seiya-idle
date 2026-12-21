@@ -73,6 +73,21 @@ with sync_playwright() as pw:
               closeModal();return ok;
             }""")
         else:
+            assert p.evaluate("""()=>{
+              const J=A3,e=J.chefeAtual,S=J.solar;
+              e.estado='atq';
+              for(const lado of [-1,1]){
+                const mao=lado<0?0:1;
+                e.golpe={tipo:'linha',varre:lado,mao,z:J.h.z};
+                for(const t of [0,.07,.14,.21,.28]){
+                  e.t=t;
+                  a3AnimarColosso(J,e);
+                  const p=S.bracos[mao].pulso;
+                  if(!(Math.abs(p.x-a3PunhoX(e.golpe,t))<.01 && Math.abs(p.z+S.centro-J.h.z)<.01))return false;
+                }
+              }
+              return true;
+            }""")
             p.evaluate('sairAscensao3D(true)')
     assert not errors,errors
     b.close()
