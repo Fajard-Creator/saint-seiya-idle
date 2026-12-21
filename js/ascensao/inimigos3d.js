@@ -33,7 +33,7 @@ function a3dGolpeMob(J, e, fx, fz, d){
 /* desfaz um golpe em preparação (inimigo atordoado no meio): some a marca, a pedra e o brilho da carga */
 function a3dCancelarGolpe(J, e){
   const g = e.golpe;
-  if (g){ if (g.decal) g.decal.visible = false; if (g.carga) g.carga.visible = false;
+  if (g){ if (g.mira) g.mira.visible=false; if (g.decal) g.decal.visible = false; if (g.carga) g.carga.visible = false;
     if (g.pedraObj){ J.cena.remove(g.pedraObj); g.pedraObj = null; } }
   e.golpe = null; e.estado = 'andar'; e.salto = null; e.altSalto = 0;
 }
@@ -41,6 +41,12 @@ function a3dCancelarGolpe(J, e){
 /* durante a preparação: pedra do ciclope no ar e subida da harpia (o resto já é feito em a3dInimigos) */
 function a3dPrepIA(J, e){
   const g = e.golpe; if (!g) return;
+  // O orbe persegue o alvo até o lançamento. A marca usa a mesma
+  // referência de a3dDisparar, inclusive se outro herói assumir.
+  if(g.mira){
+    const a=e.alvo&&!e.alvo.caido?e.alvo:J.h;
+    g.mira.position.set(a.x,a3dChao(J,a.z)+.04,a.z);
+  }
   if (g.pedra && e.t > .4){
     if (!g.pedraObj){ const m = new THREE.Mesh(a3dGeoPedra(J), a3dMatPedra(J)); J.cena.add(m); g.pedraObj = m; g.de = {x:e.x + (e.rosto || 1) * -.6, y:e.y + e.b.alt * .95, z:e.z}; }
     const k = Math.min(1, (e.t - .4) / Math.max(.1, g.prep - .4)), y1 = a3dChao(J, g.z) + .5, m = g.pedraObj;
@@ -87,6 +93,7 @@ function a3dRastroMob(J,e,g){
 
 function a3dAtaqueIA(J, e){
   const g = e.golpe; if (!g) return;
+  if(g.mira)g.mira.visible=false;
   a3dRastroMob(J,e,g);
   if (g.tipo === 'orbe'){ if (g.carga) g.carga.visible = false; a3dDisparar(J, e); }
   if (g.tipo === 'chuva'){ if (g.carga) g.carga.visible = false; a3dChuvaBrasas(J, e, g); }

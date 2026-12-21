@@ -37,6 +37,15 @@ with sync_playwright() as pw:
             p.screenshot(path=str(Path(os.environ['CAPTURAS'])/f'templo{n}.jpg'))
         if n==1:
             assert p.evaluate("""()=>{
+              const J=A3,h=J.h;
+              const e=a3dCriarInimigo(J,'sacerdote',0,h.z+3);
+              e.entra=0;e.alvo=h;e.tenaz=5;
+              a3dPreparar(J,e,0,-1);
+              const g=e.golpe;
+              h.x+=.6;a3dPrepIA(J,e);
+              if(g.mira.position.x!==h.x)throw Error('mira imóvel');
+              e.hp=1;a3dFerir(J,e,100);
+              if(e.vivo||g.mira.visible||g.carga.visible||e.golpe)throw Error('aviso após abate');
               const antes=localStorage.getItem(SAVE_KEY);
               A3.r.domElement.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
               const ok=!A3&&!!document.querySelector('.a3-erro-gpu')&&localStorage.getItem(SAVE_KEY)===antes;

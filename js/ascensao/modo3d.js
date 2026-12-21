@@ -720,7 +720,10 @@ function a3dFerir(J, e, mult, o = {}){
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if(o.etapa!=null && !bloq && v>0)a3Sequencia(J,H,e,o.etapa);
-  if (e.hp <= 0){ e.hp = 0; e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
+  if (e.hp <= 0){
+    // A tenacidade evita o atordoamento, mas não mantém uma carga após a morte.
+    if(e.estado==='prep')a3dCancelarGolpe(J,e);
+    e.hp = 0; e.vivo = false; e.estado = 'morto'; e.t = 0; J.abates++;
     if (e.elite) J.elites = (J.elites || 0) + 1;
     if (e.chefe || e.sub){ J.finalLento = 1.1; J.camZoom = Math.max(J.camZoom || 0, 1); a3dTremor(J, .6); a3dOnda(J, e.x, e.z, 0xffd27a, 8, .9); }   /* golpe final em câmera lenta */
     /* v0.24: o último da arena também marca o fim da luta — câmera lenta curta, aproximação e onda dourada no chão */
@@ -1212,7 +1215,16 @@ function a3dInimigos(J, dt){
         }
         else if (recuando){ e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
         else if (recua){ e.x += (-fx * b.vel * .8 + sx * 1.5) * dt; e.z += (-fz * b.vel * .8 + sz * 1.5) * dt; }
-        else if (!perto){ e.x += (fx * b.vel + sx * 1.5) * dt; e.z += (fz * b.vel + sz * 1.5) * dt; } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
+        else if (!perto){
+          // Harpias e sátiros abrem o ataque pelas laterais. Aproximação
+          // direta na borda e no alcance do salto para não orbitar o alvo.
+          const flanco=e.tipo==='harpia'||e.tipo==='satiro';
+          const margem=flanco?a3dSeg(J,e.z).meia-Math.abs(e.x):0;
+          const lateral=flanco&&margem>1.6?(indice%2?1:-1)*Math.min(.65,Math.max(0,(d-b.alc)/3)):0;
+          const v=b.vel/Math.sqrt(1+lateral*lateral);
+          e.x+=((fx+fz*lateral)*v+sx*1.5)*dt;
+          e.z+=((fz-fx*lateral)*v+sz*1.5)*dt;
+        } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
         if (!recuando && perto && d>.04 && e.cd <= 0){
           // Espaça os avisos dirigidos à mesma vítima sem travar alvos diferentes.
           if(e.chefe || e.sub || J.tempo>=(H.proximoAviso||0)){
