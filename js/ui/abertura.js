@@ -6,7 +6,7 @@
    ========================================================= */
 const ABERTURA_SUGESTOES = ['Leônidas', 'Atalanta', 'Teseu', 'Perseu', 'Hipólita', 'Cassandra', 'Orion', 'Electra', 'Ájax', 'Pentesileia', 'Belerofonte', 'Ariadne'];
 const ABERTURA_AVATARES = ['hades', 'kallias', 'ianthe', 'phaedra', 'theron', 'leandros'];
-const ABERTURA_VERSAO = new URL(document.currentScript.src).searchParams.get('v');
+const ABERTURA_VERSAO = document.currentScript.dataset.versao || new URL(document.currentScript.src, document.baseURI).searchParams.get('v');
 let ABERTURA = null;
 /* v0.42 (PDF 14/12, item 12): a pintura da abertura ganha vida — cachoeiras, névoa, nuvens e tochas (Wan 2.2 local,
    grátis). O vídeo entra por cima da pintura só quando começa a tocar; sem ele, com "reduzir efeitos" ou com

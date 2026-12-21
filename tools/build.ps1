@@ -28,16 +28,22 @@ $out = New-Object Text.StringBuilder
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
 foreach ($m in $scripts){
-  $src = $m.Groups[1].Value
+  $url = $m.Groups[1].Value
+  $src = $url.Split('?')[0]
+  if ($src -eq 'js/data/catalogo-web.js') { $src = 'js/data/assets-embutidos.js' }
   $path = Join-Path $root $src
   # Mantém o modo original por padrão. Na edição do repositório, os dados grandes usam o cache do navegador.
   if ($DadosExternos -and $src.StartsWith('js/data/') -and (Get-Item $path).Length -ge 150000){
     $dest = Join-Path $dist $src
     New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
     Copy-Item $path $dest -Force
-    [void]$out.Append($m.Value + "`n")
+    [void]$out.Append(('<script src="' + $src + '"></script>') + "`n")
   } else {
-    [void]$out.Append("<script>/* $src */`n" + [IO.File]::ReadAllText($path, $enc).Trim() + "`n</script>`n")
+    $tag = '<script>'
+    if ($src -eq 'js/ui/abertura.js' -and $url -match '\?v=([0-9.]+)') {
+      $tag = '<script data-versao="' + $Matches[1] + '">'
+    }
+    [void]$out.Append("$tag/* $src */`n" + [IO.File]::ReadAllText($path, $enc).Trim() + "`n</script>`n")
   }
 }
 $file = Join-Path $dist 'kleos.html'

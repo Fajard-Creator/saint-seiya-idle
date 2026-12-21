@@ -65,3 +65,18 @@ Neste lote uma investida só conta como acerto se algum alvo perdeu vida. Testar
     TEMPLO=13 NIVEL=12 ESCALAS=1 SEMENTE=178 PASSOS=21000 python tests/combate_p0.py
 
 Comparar o número de ataques concluídos e a sobrevivência antes de ajustar o equilíbrio. Ainda faltam medições físicas e revisão visual.
+
+## 1.09 · carregamento e troca de aplicativo
+
+Base 3f8b890. A publicação usa o catálogo externo com as mesmas 336 imagens do catálogo embutido. Para atualizar as imagens, execute `python tools/build_web.py --sync` e versione assets/img e js/data/catalogo-web.js. O build normal confere os bytes. Preserve o arquivo embutido usado pelo PowerShell. Corrigida a resolução dos caminhos com ?v no PowerShell, ainda sem execução no Windows.
+
+Teste local de abertura em Chromium com cache frio, 844×390, servidor Python sem compressão, fontes externas bloqueadas. Na amostra de 1,5 s após load, Resource Timing registrou 31.445.685 → 7.636.385 bytes de recursos, 170 → 190 requisições e 30.145.129 → 4.810.317 bytes de scripts. Não equivale a tráfego medido no Pages ou desempenho no iPhone. Todas as imagens decodificadas. 36/36 verificações antes e depois, WebGL nos templos 1/12/60. Entradas descartadas ao ocultar a aba e contagem do próximo templo suspensa enquanto oculta.
+
+Na raiz, servir com python -m http.server 8215 --bind 127.0.0.1 e definir KLEOS_ENTRY=http://127.0.0.1:8215/ e CHROMIUM com o caminho do navegador. Executar python tests/carga_web.py, python tests/toque_web.py, python tests/checkpoint.py e python tests/ascensao_web.py. O teste de toque simula a visibilidade e força o resultado para verificar pagamento único e recarga. Não representa vitória manual.
+
+Pendências em ordem
+
+1. Validar combate manual completo e retomada no aparelho. Verificar troca de aba durante vitória e o tempo da estrela no Templo 12.
+2. Medir a silhueta da Phaedra no mesmo plano e revisar os sete arcos.
+3. Repetir economia com progressão de 30/60/90 dias e validar refino e reforja.
+4. Para desfazer a entrega, reverter o merge da 1.09 sem alterar localStorage.
