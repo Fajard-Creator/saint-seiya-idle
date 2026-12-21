@@ -49,3 +49,9 @@ A variável CHROMIUM aceita o executável local. Ensaios locais com Chromium 131
 2. Medir tempos de quadro, memória, aquecimento e controles físicos no iPhone 15 e no Galaxy Book3. Emular 844×390 não comprova 60 FPS. Revisar granulação dos heróis e o contato do punho de Hipérion. Verificar vitória, recompensas e retorno no 12.
 3. Validar transições dos sete arcos, save antigo com heróis de teste, economia 30/60/90 dias e Phaedra. Ainda faltam a suíte completa, leitura detalhada dos anexos históricos do mestre e aceite visual.
 4. Rollback antes da integração por fechamento do PR. Após integração reverter os commits do lote em ordem inversa, sem excluir localStorage. Não copiar a chave de QA para a normal.
+
+## Continuação de 21/12 · sacerdote
+
+Depois de disparar um orbe, o sacerdote pode curar um aliado comum abaixo de 68% de vida a até 7 m. A cura de 16% tem preparação de 1,18 s e falha se o alvo morrer ou sair de 8 m. A elite a partir do Templo 3 prioriza uma única invocação de esqueleto com aviso de 1,55 s. A invocação só ocorre abaixo de dez vivos e duas criaturas invocadas, com nova verificação no contato. Valores experimentais.
+
+O ensaio web passou nos templos 1, 12 e 60 com testes controlados de cancelamento, cura, invocação e teto de criaturas. No Templo 1, ESCALAS=1,.025 registrou vitória em 160,08 s com 64 abates e derrota em 9,07 s sem desbloqueio. O contador de ações agora inclui rituais. Separar dano, cura, invocações e cancelamentos na próxima medição. Comparar com a base eb39625 em várias sementes e verificar o encontro natural com elite no arco de Cronos antes de ajustar números.

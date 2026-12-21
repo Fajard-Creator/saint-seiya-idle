@@ -1421,7 +1421,7 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   } else if (e.sub){
     g = Math.random() < .5 ? {tipo:'linha', x:e.x, z:e.z, fx, fz, comp:9.5, larg:1.5, mult:1.6, prep:b.prep * 1.2, forte:true}
       : {tipo:'circulo', x:e.x + fx * 2.3, z:e.z + fz * 2.3, r:3.1, mult:1.5, prep:b.prep, forte:true};
-  } else { g = a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
+  } else { g = (!encadeia&&!e.revidar&&a3Ritual(J,e)) || a3dGolpeMob(J, e, fx, fz, Math.hypot(H.x - e.x, H.z - e.z));
     if (encadeia){ g.encadeada = true; g.prep *= .6; }   /* v1.02: o 2º golpe do combo sai mais rápido */ }
   if(e.revidar){
     e.revidar=false;
@@ -1429,7 +1429,12 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   }
   e.golpe = g;
   const cor = g.corDecal || 0xff3d39;
-  if (g.tipo === 'orbe'){ g.carga = a3dCarga(J, e); g.mira = a3dDecal(J, H.x, H.z, .95, 0x9a88ff, g.prep, {}); }   /* v1.04: anel no chão marca quem o orbe vai perseguir */
+  if(g.tipo==='curar'||g.tipo==='invocar'){
+    g.carga=a3dCarga(J,e,g.corDecal);
+    g.mira=a3dDecal(J,g.x,g.z,1,g.corDecal,g.prep,{});
+    a3dNum(J,new THREE.Vector3(e.x,e.y+b.alt,e.z),g.tipo==='curar'?'Cura':'Invocação','');
+  }
+  else if (g.tipo === 'orbe'){ g.carga = a3dCarga(J, e); g.mira = a3dDecal(J, H.x, H.z, .95, 0x9a88ff, g.prep, {}); }   /* v1.04: anel no chão marca quem o orbe vai perseguir */
   else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, 0xff7a2a);
   else if (g.tipo === 'circulo') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {});
   else if (g.tipo === 'cone') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {cone:g.ang, rot:Math.atan2(g.fz, g.fx) * -1});

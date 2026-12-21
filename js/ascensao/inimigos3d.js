@@ -43,8 +43,8 @@ function a3dPrepIA(J, e){
   const g = e.golpe; if (!g) return;
   // O orbe persegue o alvo até o lançamento. A marca usa a mesma
   // referência de a3dDisparar, inclusive se outro herói assumir.
-  if(g.mira){
-    const a=e.alvo&&!e.alvo.caido?e.alvo:J.h;
+  if(g.mira&&g.tipo!=='invocar'){
+    const a=g.alvo||(e.alvo&&!e.alvo.caido?e.alvo:J.h);
     g.mira.position.set(a.x,a3dChao(J,a.z)+.04,a.z);
   }
   if (g.pedra && e.t > .4){
@@ -93,6 +93,8 @@ function a3dRastroMob(J,e,g){
 
 function a3dAtaqueIA(J, e){
   const g = e.golpe; if (!g) return;
+  if(g.tipo==='curar'||g.tipo==='invocar')return a3ConcluirRitual(J,e,g);
+  if(g.tipo==='orbe'&&e.tipo==='sacerdote')e.orbePronto=true;
   if(g.mira)g.mira.visible=false;
   a3dRastroMob(J,e,g);
   if (g.tipo === 'orbe'){ if (g.carga) g.carga.visible = false; a3dDisparar(J, e); }
@@ -318,5 +320,49 @@ function a3dCinzas(J, e, corBrasa = 0x7fe8d6){
     sp.scale.set(tam, tam, 1); J.cena.add(sp);
     J.efeitos.push({o:sp, t:0, dur:(brasa ? 1.1 : .9) + Math.random() * .5, cresce:brasa ? .4 : .7, base:tam, prop:1, gira:0,
       vel:new THREE.Vector3((Math.random() - .5) * .8, 0, (Math.random() - .5) * .5), amort:.5, flutua:(brasa ? 1.6 : .9) + Math.random() * .7});
+  }
+}
+
+// Alterna orbe e ritual. Uma invocação por elite e no máximo duas vivas.
+// Não consumir o ritual enquanto a preparação ainda pode ser interrompida.
+function a3Ritual(J,e){
+  if(e.tipo!=='sacerdote'||e.chefe||!e.orbePronto)return null;
+  if(e.elite&&!e.invocou&&J.nivel>=3&&a3CabeInvocacao(J)){
+    const alvo={x:e.x+(e.x>0?-1.6:1.6),z:e.z};
+    a3LimitarVia(a3dSeg(J,e.z),alvo,.6);
+    return {...alvo,tipo:'invocar',prep:1.55,corDecal:0xc597ff};
+  }
+  let alvo=null,vida=.68;
+  for(const a of J.inimigos){
+    if(a===e||!a.vivo||a.entra>0||a.chefe||a.sub||a.tipo==='sacerdote')continue;
+    if(a.hp/a.max<vida&&Math.hypot(a.x-e.x,a.z-e.z)<7){
+      alvo=a;vida=a.hp/a.max;
+    }
+  }
+  return alvo?{tipo:'curar',alvo,x:alvo.x,z:alvo.z,prep:1.18,corDecal:0x53e3b9}:null;
+}
+function a3CabeInvocacao(J){
+  let vivos=0,crias=0;
+  for(const a of J.inimigos)if(a.vivo){
+    vivos++;if(a.invocado)crias++;
+  }
+  return vivos<10&&crias<2;
+}
+function a3ConcluirRitual(J,e,g){
+  e.orbePronto=false;
+  g.carga.visible=g.mira.visible=false;
+  if(g.tipo==='invocar'){
+    if(e.invocou||!a3CabeInvocacao(J))return;
+    const a=a3dCriarInimigo(J,'esqueleto',g.x,g.z);
+    a.invocado=true;a.cd=1.15;e.invocou=true;
+    a3dOnda(J,a.x,a.z,g.corDecal,1.8,.48);
+  }else{
+    const a=g.alvo;
+    if(!a.vivo||Math.hypot(a.x-e.x,a.z-e.z)>8)return;
+    const ganho=Math.min(a.max-a.hp,Math.round(a.max*.16));
+    if(ganho<=0)return;
+    a.hp+=ganho;
+    a3dOnda(J,a.x,a.z,g.corDecal,1.7,.46);
+    a3dNum(J,new THREE.Vector3(a.x,a.y+a.b.alt,a.z),'+'+ganho,'cura');
   }
 }
