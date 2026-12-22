@@ -15,7 +15,29 @@ function decodificarModeloIA(T, M){
   g.setIndex(new T.BufferAttribute(idx, 1));
   g.computeVertexNormals();
   g.setAttribute('pos0', new T.BufferAttribute(pos.slice(), 3));
-  g.setAttribute('nor0', new T.BufferAttribute(g.attributes.normal.array.slice(), 3));
+  // Filtrar a direção da pintura sem deslocar a superfície ou os ossos.
+  // Normais opostas (ex. interior da capa) não atravessam a dobra.
+  const norm=g.attributes.normal.array, guia=norm.slice(), soma=new Float32Array(norm.length);
+  for(let passo=0;passo<3;passo++){
+    soma.set(guia);
+    for(let i=0;i<idx.length;i+=3){
+      for(let j=0;j<3;j++){
+        const a=3*idx[i+j],b=3*idx[i+(j+1)%3];
+        const f=Math.max(0,guia[a]*guia[b]+guia[a+1]*guia[b+1]+guia[a+2]*guia[b+2]);
+        for(let c=0;c<3;c++){
+          soma[a+c]+=f*guia[b+c];
+          soma[b+c]+=f*guia[a+c];
+        }
+      }
+    }
+    for(let i=0;i<norm.length;i+=3){
+      const k=1/(Math.hypot(soma[i],soma[i+1],soma[i+2])||1);
+      for(let c=0;c<3;c++)guia[i+c]=soma[i+c]*k;
+    }
+  }
+  for(let i=0;i<norm.length;i++)norm[i]=norm[i]*.36+guia[i]*.64;
+  g.normalizeNormals();
+  g.setAttribute('nor0', new T.BufferAttribute(guia,3));
   g.computeBoundingBox();
   return g;
 }
@@ -46,7 +68,7 @@ vec4 amostra(sampler2D t, vec4 c, float u, float v){ vec2 uvArte=vec2(mix(c.x,c.
 #ifdef TRINDADE
  return texture2D(t,uvArte,.82);
 #else
- return texture2D(t,uvArte);
+ return texture2D(t,uvArte,1.05);
 #endif
 }
 /* o fundo das vistas não é pintura: perde peso e a vista vizinha assume. Vistas antigas: fundo BRANCO (todo pixel quase
@@ -54,8 +76,14 @@ vec4 amostra(sampler2D t, vec4 c, float u, float v){ vec2 uvArte=vec2(mix(c.x,c.
 float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoothstep(0.84, 0.96, min(c.r, min(c.g, c.b))); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = (vP0 - bMin) / (bMax - bMin); vec3 n = normalize(vN0);
+  // Nas figuras pequenas, estabilizar a escolha da vista na área do torso.
+  #ifndef TRINDADE
+    float longe=smoothstep(3.,8.,length(vViewPosition));
+    vec3 eixo=vec3((s.x-.5)*1.2,.04,(s.z-.5)*2.);
+    n=normalize(n+eixo*longe*1.65);
+  #endif
   vec4 cF = amostra(tFrente, cFrente, s.x, s.y), cC = amostra(tCostas, cCostas, 1.0 - s.x, s.y), cE = amostra(tEsq, cEsq, 1.0 - s.z, s.y), cD = amostra(tDir, cDir, s.z, s.y);
-  vec4 wq = (pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(7.0)) + 0.002) * vec4(vale(cF), vale(cC), vale(cE), vale(cD)) + 1e-5;   /* transição curta entre vistas: evita "rosto duplo" */
+  vec4 wq = (pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(4.2)) + 0.002) * vec4(vale(cF), vale(cC), vale(cE), vale(cD)) + 1e-5;   /* transição curta entre vistas: evita "rosto duplo" */
   /* cabeça: a vista de FRENTE manda nas laterais do rosto (o perfil pintado não casa bem e deixava o lado do rosto estranho) */
   float cab = smoothstep(0.83, 0.87, s.y) * (1.0 - smoothstep(0.97, 1.0, s.y));
   wq.x += cab * max(0.0, n.z + 0.45) * 3.0 * vale(cF); wq.zw *= 1.0 - cab * 0.85;
@@ -76,6 +104,16 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
   #endif
   diffuseColor.rgb *= sRGBToLinear(vec4(cor.rgb, 1.0)).rgb;   /* as vistas estão em sRGB */`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+    #ifndef TRINDADE
+      // Contraluz de entardecer e preenchimento das sombras da pintura.
+      vec3 olhar=normalize(vViewPosition);
+      float borda=1.-clamp(abs(dot(normal,olhar)),0.,1.);
+      float recorte=smoothstep(.24,.92,borda)*smoothstep(-.52,.72,dot(normal,vec3(-.61,.73,.29)));
+      float brilho=max(cor.r,max(cor.g,cor.b));
+      vec3 tinta=diffuseColor.rgb*(.74+.31*smoothstep(-.45,.65,normal.y));
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,tinta+totalEmissiveRadiance,.38);
+      gl_FragColor.rgb+=vec3(1.,.58,.27)*recorte*(.085+.24*brilho);
+    #endif
     #ifdef TRINDADE
       // Luz de recorte em espaço de câmera e tinta na silhueta, sem outro passe.
       float sol=dot(normal,vec3(-.46,.74,.49));

@@ -29,6 +29,8 @@ function a3dPortoes(J, T){
   J.portoes = []; J.colisores = J.colisores || [];
   /* pórtico (colunas + entablamento + frontão) em (0, y, z): malha própria, que some quando a câmera chega perto
      da altura da viga (ela sobe com a escada e passaria por dentro do entablamento) */
+  // A gola e os filetes usam o mesmo lote dos fustes, sem novos materiais.
+  const gola = new T.CylinderGeometry(1,1,1,20,1,true);
   J.porticos = []; const estandartes = [];
   const portico = (y0, z, colide) => {
     const pecas = [], y = 0;
@@ -39,6 +41,16 @@ function a3dPortoes(J, T){
       peca(pecas, fuste, x, y + .58 + 6.22 / 2, z, P.corPedra, {sy:6.22, escurece:esc});                       /* fuste */
       peca(pecas, equino, x, y + 6.96, z, P.corPedra);                                                         /* equino */
       peca(pecas, caixa, x, y + 7.2, z, P.corPedra, {sx:1.34, sy:.2, sz:1.34});                                /* ábaco */
+      for(const [altura,raio] of [[1.18,.465],[6.41,.418]]){
+        peca(pecas,gola,x,altura,z,0x5a2130,{sx:raio,sz:raio,sy:.48});
+        for(const dy of [-.24,.24])
+          peca(pecas,gola,x,altura+dy,z,0xe5ac50,{sx:raio+.015,sz:raio+.015,sy:.085});
+        for(let i=-2;i<=2;i++){
+          const a=i*Math.PI/5;
+          peca(pecas,caixa,x+raio*Math.sin(a),altura,z-raio*Math.cos(a),0xf4c675,
+            {sx:.126,sy:.126,sz:.036,ry:-a,rz:Math.PI/4});
+        }
+      }
       if (colide) J.colisores.push({x, z, r:.62});   /* na saída, muro e colunas viram uma linha só (a3dColidirPortoes) */
     }
     const larg = 2 * P.colX + 1.4;
@@ -125,7 +137,7 @@ function a3dPortoes(J, T){
   const malha = new T.Mesh(a3dJuntar(T, pecas), (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));   /* muros (v0.25: pedra fotográfica) */
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
   if (estandartes.length) a3dEstandartes(J, T, estandartes);
-  [fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
+  [gola, fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
 }
 /* v0.22.1: BRONZE TRABALHADO nas folhas (antes pareciam madeira lisa). Sem textura nem luz extra:
    - metal martelado (manchas finas, sem direção) e pátina verde, mais forte embaixo, feitos no shader pela posição

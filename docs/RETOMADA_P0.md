@@ -122,3 +122,16 @@ Em Chromium com toque emulado (844 × 390), tests/toque_web.py posiciona uma ár
 
 ![Janela de esquiva](esquiva110.jpg)
 ![Contra-ataque disponível](contra110.jpg)
+
+## 1.11 · apresentação em combate
+
+Base 432532f. Encostas agora compartilham vértices e interpolam iluminação e cores. Os pórticos receberam golas e ornamentos em relevo no lote original. A pintura dos heróis usa normais filtradas e luz de recorte. Seis sombras de contato usam uma malha instanciada, independente do mapa de sombras.
+
+![Entrada anterior](ascensao111-antes0.jpg)
+![Entrada atual](ascensao111-final0.jpg)
+![Combate](ascensao111-final1.jpg)
+![Passagem](ascensao111-final3.jpg)
+
+Captura no Chromium com SwiftShader em 844 × 390, seis heróis, AUTO, Templo 1. Execute python tests/captura_grafica.py com CHROMIUM configurado e OUT como prefixo de arquivo. Após 20 passos, a entrada passou de 85 chamadas e 279226 triângulos para 86 e 280678. Compare a entrada, pois a sequência aleatória dos combates pode divergir ao gerar objetos 3D. Estes valores não medem FPS.
+
+Passaram 36 verificações e tests/ascensao_web.py nos templos 1, 12 e 60. Revisar granulação residual nos aliados em movimento e medir tempo de quadro no aparelho. Não há malhas novas de heróis neste lote. Para reverter, desfazer o merge da 1.11 sem alterar o save.

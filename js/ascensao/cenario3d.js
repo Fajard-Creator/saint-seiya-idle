@@ -198,7 +198,7 @@ function a3dEntorno(J, T, imgs){
     vec3 p = vPm * 0.16;
     vec3 tr = texture2D(texRocha, p.zy).rgb * b.x + texture2D(texRocha, p.xz + 0.37).rgb * b.y + texture2D(texRocha, p.xy + 0.71).rgb * b.z;
     vec3 d = pow(tr, vec3(2.2)) / mediaRocha; d = mix(vec3(dot(d, vec3(0.3333))), d, 0.45);
-    diffuseColor.rgb *= clamp(d, 0.25, 2.2); }`);
+    diffuseColor.rgb *= mix(vec3(1.),clamp(d, 0.35, 1.8),.8-.52*smoothstep(12.,46.,distance(cameraPosition,vPm))); }`);
       };
       return m;
     };
@@ -211,21 +211,23 @@ function a3dEntorno(J, T, imgs){
     }
     /* o PlaneGeometry nasce virado para +z; com os vértices reescritos, a face de cima depende do lado */
     if (lado < 0){ const I = gi.index.array; for (let k = 0; k < I.length; k += 3){ const t = I[k + 1]; I[k + 1] = I[k + 2]; I[k + 2] = t; } }
-    const g = gi.toNonIndexed(); gi.dispose(); g.computeVertexNormals();   /* sem índice = normal por face: facetas de rocha */
-    const P = g.attributes.position, N = g.attributes.normal, col = new Float32Array(P.count * 3);
-    for (let v = 0; v < P.count; v += 3){
-      /* uma cor por face (média dos 3 vértices): as facetas ficam nítidas */
-      const x = (P.getX(v) + P.getX(v + 1) + P.getX(v + 2)) / 3, y = (P.getY(v) + P.getY(v + 1) + P.getY(v + 2)) / 3, z = (P.getZ(v) + P.getZ(v + 1) + P.getZ(v + 2)) / 3;
+    // Vértices partilhados mantêm a luz contínua entre os triângulos.
+    // A ordem do índice por linha preserva o recorte por distância.
+    const g = gi;
+    g.computeVertexNormals();
+    const P=g.attributes.position, N=g.attributes.normal, col=new Float32Array(P.count*3);
+    for(let v=0;v<P.count;v++){
+      const x=P.getX(v),y=P.getY(v),z=P.getZ(v);
       const ny = N.getY(v), rel = y - chao(z), k = R.fbm(x * .14 + 3, z * .14);
       tmp.copy(cores.rochaE).lerp(cores.rochaM, a3dSuave(.2, .55, k)).lerp(cores.rochaC, a3dSuave(.55, .85, k) * .8);
       const estrato = Math.sin(y * 2.1 + R.n(x * .2, z * .2) * 4);   /* camadas horizontais da rocha */
-      if (estrato > .55) tmp.multiplyScalar(.78);
+      tmp.multiplyScalar(1-.18*a3dSuave(.32,.9,estrato));
       tmp.multiplyScalar(.82 + .3 * a3dSuave(.2, .8, ny));            /* paredões mais escuros que os topos */
       const plano = a3dSuave(.86, .97, ny);
       if (plano > 0) tmp.lerp(R.fbm(x * .09, z * .09 + 7) > .58 && lado < 0 ? cores.mato : cores.po, plano * .55);
       tmp.lerp(cores.fundo, a3dSuave(-3, -22, rel) * .85);
       tmp.lerp(cores.brasa, a3dSuave(-20, -34, rel) * .55);
-      for (let q = 0; q < 3; q++){ col[(v + q) * 3] = tmp.r; col[(v + q) * 3 + 1] = tmp.g; col[(v + q) * 3 + 2] = tmp.b; }
+      tmp.toArray(col,v*3);
     }
     a3dLinear(col);
     g.setAttribute('color', new T.BufferAttribute(col, 3));
@@ -235,7 +237,7 @@ function a3dEntorno(J, T, imgs){
     m.material.onBeforeCompile=sh=>{
       rocha.call(m.material,sh);
       sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',
-        'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.74*smoothstep(14.,135.,fogDepth));');
+        'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.74*smoothstep(14.,74.,fogDepth));');
     };
     m.userData.faixas={zA,passo:(zB-zA)/nz,nz,linha:nx*6};
     cena.add(m); return m;   /* sem receber sombra: a do Hades só cai no caminho (economiza em cada pixel do terreno) */

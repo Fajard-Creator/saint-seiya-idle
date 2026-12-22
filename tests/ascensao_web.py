@@ -30,6 +30,16 @@ with sync_playwright() as pw:
           }
           for(let i=0;i<100;i++)a3dPasso(J,1/30);
           if(n===60&&(J.solar.tema?.atlas!=='encelado'||J.solar.correntes?.count!==16||!J.solar.bracos.every(b=>b.grilhao&&b.dedos)))throw Error('Gigante do Etna');
+          const contato=J.cena.getObjectByName('Contato dos heróis');
+          if(!contato || contato.count!==6 || !contato.instanceMatrix.array.every(Number.isFinite))throw Error('sombras');
+          for(const m of J.terreno){
+            const g=m.geometry;
+            if(!g.index || !g.attributes.normal.array.every(Number.isFinite))throw Error('normais da encosta');
+          }
+          for(const h of a3dHerois(J)){
+            const g=h.malha.geometry;
+            if(g?.attributes.nor0 && !g.attributes.nor0.array.every(Number.isFinite))throw Error('normal da pintura');
+          }
           a3dLonge(J);J.r.render(J.cena,J.cam);
           return {carga,chefe:J.chefeAtual?.tipo,drawCalls:J.r.info.render.calls,triangulos:J.r.info.render.triangles};
         }""",n)
