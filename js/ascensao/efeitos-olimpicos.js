@@ -97,7 +97,7 @@ function a3Fita(J,H,tipo){
 }
 function a3MoverFita(f,k,dt){
   const o=f.o, t=Math.min(1,k), curva=1-(1-t)**3;
-  o.material.opacity=(f.lider?1:.55)*(1-t*t);
+  o.material.opacity=(f.lider?.86:.34)*(1-t*t);
   o.scale.setScalar(f.corte?.68+curva*.46:.54+curva*(f.esp?1.8:.93));
   if(f.corte) o.geometry.setDrawRange(0,12*Math.ceil(40*Math.min(1,t*3)));
   else o.rotation.y+=dt*5*f.sentido;

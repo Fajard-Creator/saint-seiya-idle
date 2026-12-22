@@ -13,12 +13,13 @@ with sync_playwright() as pw:
     p.route('https://**/*',lambda r:r.abort())
     p.goto(url,wait_until='domcontentloaded')
     assert p.evaluate("typeof MODELOS_MONSTROS==='undefined'")
-    p.evaluate("""async()=>{
+    p.evaluate("""async nivel=>{
+      a3dEstado().max=60;
       let seed=153;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-      await iniciarAscensao3D(1,a3dGrupoEscolhido());
+      await iniciarAscensao3D(Number(nivel),a3dGrupoEscolhido());
       cancelAnimationFrame(A3.raf);A3.auto=true;
-    }""")
-    for i,n in enumerate([20,125,80,70]):
+    }""",int(os.getenv("TEMPLO","1")))
+    for i,n in enumerate([20,65,35,40,55,60] if os.getenv("TEMPLO")=="37" else [20,125,80,70]):
         print(p.evaluate("""n=>{
           const J=A3;
           for(let i=0;i<n;i++)a3dPasso(J,1/30);

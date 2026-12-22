@@ -257,11 +257,32 @@ function a3dEntorno(J, T, imgs){
   const caixa = new T.BoxGeometry(1, 1, 1), bola = new T.IcosahedronGeometry(1, 1), rocha = new T.DodecahedronGeometry(1, 0);
   const coluna = new T.CylinderGeometry(.32, .36, 1, 12), tambor = new T.CylinderGeometry(.36, .36, 1, 12);
 
+  // Amostra só a faixa sob o objeto durante a construção. A altura analítica
+  // entre duas linhas pode divergir vários metros da superfície triangulada.
+  const assentar=(x,z)=>{
+    const m=J.terreno[x<0?0:1],{zA,passo,linha,nz}=m.userData.faixas;
+    const j=Math.floor((z-zA)/passo);
+    if(j<0||j>=nz)return J.alturaEntorno(x,z);
+    const p=m.geometry.attributes.position,idx=m.geometry.index.array;
+    for(let i=j*linha;i<(j+1)*linha;i+=3){
+      const a=idx[i],b=idx[i+1],c=idx[i+2];
+      const dx=x-p.getX(a),dz=z-p.getZ(a);
+      const bx=p.getX(b)-p.getX(a),bz=p.getZ(b)-p.getZ(a);
+      const cx=p.getX(c)-p.getX(a),cz=p.getZ(c)-p.getZ(a);
+      const det=bx*cz-cx*bz;
+      if(Math.abs(det)<1e-7)continue;
+      const u=(dx*cz-dz*cx)/det,v=(dz*bx-dx*bz)/det;
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)
+        return (1-u-v)*p.getY(a)+u*p.getY(b)+v*p.getY(c);
+    }
+    return J.alturaEntorno(x,z);
+  };
+
   /* pedras soltas e colunas quebradas nas bordas do caminho */
   for (let z = -2; z < fimZ + 2; z += 1.6){
     for (const lado of [-1, 1]){
       if (R.aleat() < .35) continue;
-      const d = .6 + R.aleat() * (lado < 0 ? 5 : 2.2), x = lado * (borda(z) + d), y = J.alturaEntorno(x, z), s = .25 + R.aleat() * .75;
+      const d = .6 + R.aleat() * (lado < 0 ? 5 : 2.2), x = lado * (borda(z) + d), y = assentar(x, z), s = .25 + R.aleat() * .75;
       peca(rocha, x, y + s * .2, z, pedra(), {sx:s * (1 + R.aleat() * .6), sy:s * .6, sz:s, ry:R.aleat() * 6, rx:R.aleat() * .4, plano:true, rocha:true});
     }
   }
@@ -276,12 +297,12 @@ function a3dEntorno(J, T, imgs){
   for (let z = -4; z < fimZ + 30; z += 3.4){
     for (const lado of [-1, 1]){
       if (R.aleat() < .42) continue;
-      const d = lado < 0 ? 7 + R.aleat() * 34 : 2 + R.aleat() * 2.4, x = lado * (borda(z) + d), y = J.alturaEntorno(x, z), s = lado < 0 ? .9 + R.aleat() * 2.2 : .55 + R.aleat() * 1.1;
+      const d = lado < 0 ? 7 + R.aleat() * 34 : 2 + R.aleat() * 2.4, x = lado * (borda(z) + d), y = assentar(x, z), s = lado < 0 ? .9 + R.aleat() * 2.2 : .55 + R.aleat() * 1.1;
       peca(rochas[Math.floor(R.aleat() * 3)], x, y + s * .1, z, pedraEsc(), {sx:s * (.8 + R.aleat() * .6), sy:s * (.5 + R.aleat() * .45), sz:s * (.8 + R.aleat() * .5), ry:R.aleat() * 6, rx:(R.aleat() - .5) * .4, rz:(R.aleat() - .5) * .4, plano:true, rocha:true, escurece:{y0:y - s * .3, y1:y + s * .6, forca:.4}});
     }
   }
   for (let z = 3; z < fimZ - 2; z += 4.5 + R.aleat() * 4){
-    const lado = R.aleat() < .6 ? -1 : 1, d = 1.6 + R.aleat() * (lado < 0 ? 4.5 : 1.2), x = lado * (borda(z) + d), y = J.alturaEntorno(x, z) - .1;
+    const lado = R.aleat() < .6 ? -1 : 1, d = 1.6 + R.aleat() * (lado < 0 ? 4.5 : 1.2), x = lado * (borda(z) + d), y = assentar(x, z) - .1;
     if (R.aleat() < .35){ /* tambor caído, deitado no chão */
       const r = R.aleat() * 3; peca(tambor, x, y + .3, z, marmore(), {sy:1.3 + R.aleat(), rz:Math.PI / 2, ry:r, escurece:{y0:y, y1:y + .7, forca:.35}});
     } else {

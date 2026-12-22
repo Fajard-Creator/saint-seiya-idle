@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p.route('https://**/*',lambda r:r.abort())
     p.goto(url,wait_until='domcontentloaded')
     assert p.evaluate("typeof MODELOS_MONSTROS==='undefined'")
-    for n in [1,12,60]:
+    for n in [1,37,12,60]:
         result=p.evaluate("""async n=>{
           const t=performance.now();
           a3dEstado().max=60;
@@ -23,7 +23,8 @@ with sync_playwright() as pw:
           cancelAnimationFrame(J.raf);
           const carga=performance.now()-t;
           if(J.grupoIds.length!==6||!J.terreno.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)))throw Error('grupo/terreno');
-          if(n>1){
+          if(n===37)J.auto=true;
+          if(n===12||n===60){
             J.arenas.slice(0,-1).forEach(a=>a.feita=true);
             a3dLevarAoTemplo(J,J.arenas.at(-1));a3dRoteiro(J,true);
             if(J.chefeAtual.tipo!==(n===12?'hiperion':'encelado')||J.solar.torso.material!==J.solar.forjado)throw Error('colosso');
@@ -81,6 +82,18 @@ with sync_playwright() as pw:
               A3.r.domElement.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
               const ok=!A3&&!!document.querySelector('.a3-erro-gpu')&&localStorage.getItem(SAVE_KEY)===antes;
               closeModal();return ok;
+            }""")
+        elif n==37:
+            assert p.evaluate("""()=>{
+              const J=A3,v=new THREE.Vector3();
+              if(!J.emLuta || J.vista<.8 || J.cam.getWorldDirection(v).y>-.45)
+                throw Error('ângulo de combate');
+              for(const h of a3dHerois(J)){
+                v.copy(h.grp.position);v.y+=.9;v.project(J.cam);
+                if(!(Math.abs(v.x)<1 && Math.abs(v.y)<1 && Math.abs(v.z)<1))
+                  throw Error('fora do quadro '+h.k);
+              }
+              sairAscensao3D(true);return true;
             }""")
         else:
             assert p.evaluate("""()=>{

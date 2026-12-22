@@ -112,20 +112,23 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
       float brilho=max(cor.r,max(cor.g,cor.b));
       vec3 tinta=diffuseColor.rgb*(.74+.31*smoothstep(-.45,.65,normal.y));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,tinta+totalEmissiveRadiance,.38);
-      gl_FragColor.rgb+=vec3(1.,.58,.27)*recorte*(.085+.24*brilho);
+      gl_FragColor.rgb+=vec3(1.,.58,.27)*recorte*(.085+.24*brilho)*(1.-.7*smoothstep(4.,9.,length(vViewPosition)));
     #endif
     #ifdef TRINDADE
       // Luz de recorte em espaço de câmera e tinta na silhueta, sem outro passe.
+      // Suaviza as faixas de luz quando cada pixel cobre várias dobras.
+      float longe=smoothstep(4.,9.,length(vViewPosition));
       float sol=dot(normal,vec3(-.46,.74,.49));
       float perfil=abs(dot(normal,normalize(vViewPosition)));
-      float luz=.52+.53*smoothstep(-.12,-.045,sol)+.24*smoothstep(.48,.54,sol);
+      float faixa=.24*longe;
+      float luz=.52+.53*smoothstep(-.12-faixa,-.045+faixa,sol)+.24*smoothstep(.48-faixa,.54+faixa,sol);
       vec3 pintura=diffuseColor.rgb*luz+min(totalEmissiveRadiance,vec3(.23));
       vec3 lit=mix(gl_FragColor.rgb,pintura,.72*zona);
       lit/=1.+.45*max(0.,max(lit.r,max(lit.g,lit.b))-.74);
       float metal=smoothstep(.19,.48,valor)*zona;
       float reflexo=smoothstep(.72,.78,sol)*(1.-smoothstep(.8,.87,sol));
-      lit+=vec3(.68,.82,1.)*(.32*reflexo*metal+.19*(1.-smoothstep(.15,.34,perfil))*zona);
-      gl_FragColor.rgb=mix(vec3(.004,.004,.015),lit,smoothstep(.038,.135,perfil));
+      lit+=(1.-.78*longe)*vec3(.68,.82,1.)*(.32*reflexo*metal+.19*(1.-smoothstep(.15,.34,perfil))*zona);
+      gl_FragColor.rgb=mix(vec3(.004,.004,.015),lit,mix(smoothstep(.038,.135,perfil),1.,.85*longe));
     #endif
     #include <tonemapping_fragment>`);
   };
