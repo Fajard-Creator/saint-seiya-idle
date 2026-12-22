@@ -40,10 +40,8 @@ function a3dHarpiaPose(J, e, M, dt){
   const soma = (n, p, y, r, k = 1) => { const v = a[n]; v[0] += p * k; v[1] += y * k; v[2] += r * k; };
   const morto = e.estado === 'morto';
   const vai = (k, alvo, r) => { w[k] += (alvo - w[k]) * Math.min(1, dt * r); };
-  vai('prep', e.estado === 'prep' ? 1 : 0, sv.prep); vai('atq', e.estado === 'atq' ? 1 : 0, sv.atq);
+  a3ContatoRig(e,M,dt,.22);
   vai('tonto', e.stun > 0 && !morto ? 1 : 0, sv.tonto); vai('morte', morto ? 1 : 0, sv.morte);
-  if (e.estado === 'prep') R.kPrep = e.golpe ? Math.min(1, e.t / e.golpe.prep) : Math.min(1, e.t / .5);
-  if (e.estado === 'atq') R.tAtq = e.t;
   const vivo = 1 - w.morte, voa = vivo * (1 - w.atq) * (1 - .6 * w.tonto);
   let sobe = 0;   /* altura extra do corpo (unidades da forma, ~2,2 de altura) */
 
@@ -84,8 +82,13 @@ function a3dHarpiaPose(J, e, M, dt){
     });
   }
   /* --- reação: encolhe as asas e joga a cabeça para trás --- */
-  if (e.reage > 0 && !morto){ const r = Math.min(1, e.reage);
-    soma('asaD', 0, 0, .35, r); soma('asaE', 0, 0, -.35, r); soma('cabeca', .3, .2, 0, r); soma('raiz', .12, 0, .08, r); }
+  if (M.tranco.z>0 && !morto){
+    const r=M.tranco.z, lado=M.ladoChoque;
+    soma('asaD',0,0,.35*r+.24*lado);
+    soma('asaE',0,0,-.35*r+.24*lado);
+    soma('cabeca',.3*r,.24*lado,0);
+    soma('raiz',.12*r,0,-.26*lado);
+  }
   /* --- atordoada: cabeça caída e balançando, pernas soltas --- */
   if (w.tonto > .01){
     const wt = w.tonto * vivo, bal = Math.sin(J.tempo * 3.7) * .12;

@@ -157,3 +157,31 @@ Pendências para o próximo lote
 - Manter as referências anteriores do projeto e reverter apenas o merge da 1.12 em caso de regressão.
 
 Validação local concluída com 36/36 verificações, WebGL nos templos 1, 37, 12 e 60, build HTTP e controles de toque, teclado, pausa e suspensão.
+
+## Ascensão 1.13 · clava, Hidra e movimentos das criaturas
+
+Base c59b11c. Referência de ritmo pedida pelo jogador, Priston Tale. As animações são próprias do KLEOS. O Ciclope das Ruínas e a criatura comum usam a mesma malha original articulada pelo peito, ombro e punho. A marca de dano fica à frente da criatura, presa ao chão ao começar o golpe. Saia para o lado enquanto ela ergue a arma. Removidos arremesso de pedra e salto do chefe. O contrapeso é o alcance menor. Reavaliar o equilíbrio da luta em contas mais avançadas.
+
+A máscara da mão e da arma depende da ordem dos vértices de ciclope em modelos-monstros.js. Ela foi calculada por corte mínimo nas arestas da malha abaixo de 1,45, separando o cabo da coxa. Ao trocar a malha, recalcular a máscara e conferir a costura e a ponta da arma no contato.
+
+![Ciclope em preparação](ascensao113-q2-1.jpg)
+![Ciclope no contato](ascensao113-q2-2.jpg)
+
+A Hidra de Lerna ganhou outra distribuição dos sete pescoços, chifres centrais, membranas laterais, olhos iluminados e uma cauda contínua. A malha isolada passou de 31370 para 29356 triângulos, ainda em um desenho por passe. Cada cabeça mantém a mandíbula e a cadeia de ossos independentes.
+
+![Entrada da Hidra](ascensao113-q4-0.jpg)
+
+Lobo, autômato e harpia agora reagem nos ossos conforme o lado do golpe. A preparação antecipa o contato da mordida, do machado e das garras. As passadas terrestres de criaturas com pernas acompanham a distância percorrida. O teste de marcha compara o mesmo deslocamento a velocidades e frequências diferentes.
+
+### Reprodução
+
+Em Chromium com SwiftShader e perfil descartável, defina CHROMIUM como o caminho do navegador. Execute na raiz
+
+- `python tests/checkpoint.py` para os 36 testes gerais.
+- `python tests/ascensao_web.py` para os templos 1, 37, 12 e 60. Inclui direção do impacto, contato da clava de ambas as variantes, contagem de cabeças, enquadramento e controles de regressão de Hipérion e Encélado.
+- `python tests/captura_guardioes.py` para os templos 2 e 4. O teste salta à última arena com seis heróis em AUTO, sem alterar o save do usuário.
+- `QUADROS=/tmp/guardioes python tests/captura_guardioes.py` para a sequência de vídeo. Grave a 15 quadros por segundo a partir de %03d.jpg. São dois passos de simulação de 1/30 por quadro exportado. A sequência captura o canvas WebGL sem HUD HTML nem áudio. A cadência do arquivo não mede o desempenho do aparelho.
+
+Pendências. Medir tempo por quadro e aquecimento em iPhone físico. Conferir em retrato a clava do Ciclope colossal e oclusão por efeitos dos aliados. Rever a junção das pernas com a cauda da Hidra e transições de derrota. O lote não consumiu créditos de geração. Para reverter, desfazer o merge da 1.13.
+
+[Captura WebGL de 6,4 segundos](ascensao113.mp4) · 844 × 390. Passaram 36 verificações gerais, quatro testes específicos de movimentos, WebGL nos templos 1, 37, 12 e 60 e controle por toque no build HTTP.

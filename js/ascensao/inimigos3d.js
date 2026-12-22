@@ -24,21 +24,25 @@ function a3dGolpeMob(J, e, fx, fz, d){
     case 'olhar': return d < 2.3 ? cone(2.5, 1.9, 1, {cauda:true})                 /* górgona: cauda de perto, olhar de longe */
       : cone(7, .5, .6, {prep:b.prep, petrifica:1.8, corDecal:0xa8d84a});
     case 'orbe': return {tipo:'orbe', x:e.x, z:e.z, fx, fz, mult:1.1, prep:b.prep};  /* sacerdote: orbe que persegue */
-    case 'pedra': if (d < 2.8) return {tipo:'circulo', x:e.x, z:e.z, r:2.9, mult:1.4, prep:b.prep * .85, forte:true, cor:'#c9a27a'};
-      { const p = noHades(9); return {tipo:'circulo', x:p.x, z:p.z, r:2.2, mult:1.7, prep:b.prep, forte:true, pedra:true, cor:'#c9a27a'}; }   /* ciclope: arremessa pedra */
+    case 'clava': {
+      const alcance=b.alt*.71;
+      if(!fx&&!fz){fx=Math.sin(e.m3?.giro||0);fz=Math.cos(e.m3?.giro||0);}
+      return {tipo:'circulo',x:e.x+fx*alcance,z:e.z+fz*alcance,fx,fz,
+        r:b.alt*.48,mult:1.7,prep:b.prep,forte:true,clava:true,cor:'#c9a27a'};
+    }
     default: return cone(b.alc + .3, 1.4, 1);                                      /* esqueleto e outros: corte em leque */
   }
 }
 
-/* desfaz um golpe em preparação (inimigo atordoado no meio): some a marca, a pedra e o brilho da carga */
+/* desfaz um golpe em preparação (inimigo atordoado no meio): some a marca, o brilho da carga */
 function a3dCancelarGolpe(J, e){
   const g = e.golpe;
   if (g){ if (g.mira) g.mira.visible=false; if (g.decal) g.decal.visible = false; if (g.carga) g.carga.visible = false;
-    if (g.pedraObj){ J.cena.remove(g.pedraObj); g.pedraObj = null; } }
+  }
   e.golpe = null; e.estado = 'andar'; e.salto = null; e.altSalto = 0;
 }
 
-/* durante a preparação: pedra do ciclope no ar e subida da harpia (o resto já é feito em a3dInimigos) */
+/* durante a preparação: subida da harpia (o resto já é feito em a3dInimigos) */
 function a3dPrepIA(J, e){
   const g = e.golpe; if (!g) return;
   // O orbe persegue o alvo até o lançamento. A marca usa a mesma
@@ -47,15 +51,9 @@ function a3dPrepIA(J, e){
     const a=g.alvo||(e.alvo&&!e.alvo.caido?e.alvo:J.h);
     g.mira.position.set(a.x,a3dChao(J,a.z)+.04,a.z);
   }
-  if (g.pedra && e.t > .4){
-    if (!g.pedraObj){ const m = new THREE.Mesh(a3dGeoPedra(J), a3dMatPedra(J)); J.cena.add(m); g.pedraObj = m; g.de = {x:e.x + (e.rosto || 1) * -.6, y:e.y + e.b.alt * .95, z:e.z}; }
-    const k = Math.min(1, (e.t - .4) / Math.max(.1, g.prep - .4)), y1 = a3dChao(J, g.z) + .5, m = g.pedraObj;
-    m.position.set(g.de.x + (g.x - g.de.x) * k, g.de.y + (y1 - g.de.y) * k + Math.sin(k * Math.PI) * 3.6, g.de.z + (g.z - g.de.z) * k);
-    m.rotation.x += .2; m.rotation.z += .13;
-  }
 }
 
-/* pedra do ciclope: bloco irregular, escuro e fosco (uma geometria e um material para todas) */
+/* Geometria compartilhada das lascas de impacto. */
 function a3dGeoPedra(J){
   if (J.geoPedra) return J.geoPedra;
   const g = new THREE.IcosahedronGeometry(.62, 1), P = g.attributes.position, v = new THREE.Vector3();
@@ -64,10 +62,9 @@ function a3dGeoPedra(J){
     v.multiplyScalar(n); v.y *= .82; P.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals(); return J.geoPedra = g;
 }
-function a3dMatPedra(J){ return J.matPedra || (J.matPedra = new THREE.MeshLambertMaterial({color:0x5e544e, flatShading:true})); }
-/* no instante do golpe: o que é próprio de cada tipo (orbe, pedra, salto pequeno) */
+/* no instante do golpe: o que é próprio de cada tipo (orbe, clava, salto pequeno) */
 // Um traço curto acompanha o contato. Os demais ataques já têm efeitos
-// próprios (orbe, aterrissagem, pedra, olhar e pisada).
+// próprios (orbe, aterrissagem, clava, olhar e pisada).
 function a3dRastroMob(J,e,g){
   if(!e.m3?.gesto || J.sutil || g.fx==null)return;
   const reta=g.tipo==='linha';
@@ -99,7 +96,7 @@ function a3dAtaqueIA(J, e){
   a3dRastroMob(J,e,g);
   if (g.tipo === 'orbe'){ if (g.carga) g.carga.visible = false; a3dDisparar(J, e); }
   if (g.tipo === 'chuva'){ if (g.carga) g.carga.visible = false; a3dChuvaBrasas(J, e, g); }
-  if (g.pedraObj){ J.cena.remove(g.pedraObj); g.pedraObj = null;
+  if (g.clava){
     a3dPoeira(J, g.x, g.z, 9, 1, {cor:0x6e6258}); a3dOnda(J, g.x, g.z, 0xc9a27a, g.r * 1.3, .45); }
 }
 
@@ -226,7 +223,7 @@ const A3D_DICAS = {
   hoplita:'Hoplita: o escudo segura os golpes comuns. Feche o combo (3º golpe) ou use as Correntes',
   sacerdote:'Sacerdote: o orbe persegue você. Corte-o com a espada ou esquive para o lado',
   gorgona:'Górgona: o olhar verde petrifica e deixa você lento. Saia do leque',
-  ciclope:'Ciclope: a pedra cai onde a marca aparece. Não fique parado',
+  ciclope:'Ciclope: saia da marca antes que a clava desça',
   harpia:'Harpia: sobe antes de mergulhar em linha reta',
   postura:'Acertos seguidos enchem a barra dourada do guardião: cheia, ele cambaleia e sofre mais dano',
   elite:'Elite (aura dourada): mais forte e só para com o 3º golpe ou as habilidades. Vale dracmas extras',

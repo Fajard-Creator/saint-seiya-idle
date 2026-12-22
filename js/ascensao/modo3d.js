@@ -28,7 +28,7 @@ const A3D = {
     harpia:{img:'inimigos2d/harpia', alt:1.7, hp:700, atk:80, vel:3.4, alc:6, prep:.6, cd:2.2, ia:'mergulho'},
     gorgona:{img:'inimigos2d/gorgona', alt:2.5, hp:1200, atk:75, vel:2.0, alc:6.5, prep:.9, cd:3.2, ia:'olhar', distancia:4.5},
     sacerdote:{img:'inimigos2d/sacerdote', alt:1.85, hp:900, atk:85, vel:2.2, alc:9.5, prep:.7, cd:2.8, ia:'orbe', distancia:7},
-    ciclope:{img:'inimigos2d/ciclope', alt:4.4, hp:3400, atk:120, vel:1.6, alc:9, prep:1.15, cd:2.8, ia:'pedra', pesado:true},
+    ciclope:{img:'inimigos2d/ciclope', alt:4.4, hp:3400, atk:120, vel:1.6, alc:3.6, prep:1.15, cd:2.8, ia:'clava', pesado:true},
   },
   subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:4.2, hp:14000, atk:170, vel:2.4, alc:3.6, prep:.9, cd:2.2},
   chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:6, hp:32000, atk:190, vel:2.6, alc:4.4, prep:.95, cd:2},
@@ -1412,12 +1412,21 @@ function a3dVisualInimigo(J, e, dt){
   const lado = (Al.x - e.x) * (J.cam.position.z < e.z ? -1 : 1);
   if (e.estado !== 'morto' && Math.abs(Al.x - e.x) > .35){ const r = lado < 0 ? -1 : 1; if (r !== e.rosto){ e.rosto = r; a3dPose(e, e.poseAtk); } }
   const rosto = e.rosto || 1;
-  const vel = dt > 0 ? Math.hypot(e.x - (e.px != null ? e.px : e.x), e.z - (e.pz != null ? e.pz : e.z)) / dt : 0; e.px = e.x; e.pz = e.z;
+  const dx=e.x-(e.px??e.x), dz=e.z-(e.pz??e.z);
+  const distancia=Math.hypot(dx,dz), vel=dt>0?distancia/dt:0;
+  e.px=e.x; e.pz=e.z;
+  const marcha=e.m3?.gesto && !e.voa && e.tipo!=='gorgona';
   let rot = 0, sx = 1, sy = 1 + .018 * Math.sin(J.tempo * 2.2 + e.x * 3), alt = 0, tremor = 0;   /* tremor: fica fora da mola (aviso nítido) */
-  if (e.estado === 'andar' && vel > .4 && vel < 12 && !(e.m3?.gesto && e.stun>0)){
+  if (e.estado === 'andar' && vel > (marcha?.06:.4) && vel < 12 && !(e.m3?.gesto && e.stun>0)){
     const G = A3D_PISADA_GIG, gig = A >= G.desde && !e.voa, p0 = e.passo || 0;
-    e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A)*(e.b.colossal?.69:1) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
-    alt += Math.abs(Math.sin(e.passo)) * (e.m3 ? .024 : .09) * A * peso; rot += Math.sin(e.passo) * .05 * peso;
+    if(marcha){
+      // Um meio ciclo por passada. A fase não avança em teletransportes ou durante o stun.
+      const M=e.m3;
+      M.rumoPasso.set(dx/distancia,dz/distancia);
+      const largura=e.tipo==='lobo'?.56:e.b.pesado?.32:.36;
+      e.passo=p0+Math.PI*distancia/(largura*A);
+    }else e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A)*(e.b.colossal?.69:1) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
+    alt += Math.abs(Math.sin(e.passo)) * (marcha ? (e.m3.rig?.012:0) : e.m3 ? .024 : .09) * A * peso; rot += Math.sin(e.passo) * .05 * peso;
     if (gig && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
   if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
@@ -1798,6 +1807,10 @@ function a3dCamera(J, dt){
   }
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   a3EnquadrarGrupo(J,dt);
+  // Espaço para a clava erguida acima da barra do chefe.
+  const clava=J.chefeAtual?.tipo==="ciclope" && !J.intro ? J.chefeAtual.b.alt*.34 : 0;
+  J.folgaClava=(J.folgaClava||0)+(clava-(J.folgaClava||0))*(1-Math.exp(-dt*4));
+  if(J.folgaClava>.001)c.translateZ(J.folgaClava);
   if(J.planoVia){
     J.planoVia.value.set(H.y+.13,H.z-.38);
     if(J.luzVia)J.luzVia.opacity=.83+.13*Math.sin(J.tempo*9);

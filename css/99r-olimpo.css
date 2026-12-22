@@ -175,3 +175,8 @@
 .a3.com-chefe:not(.retrato) #a3Aviso:is(.hab,.esp,.quebra,.perfeita){
   top:calc(max(8px,env(safe-area-inset-top)) + 108px);
 }
+.a3.cinema:not(.retrato) #a3Aviso.chefe{
+  top:80%;
+  font-size:clamp(17px,3vw,30px);
+  background:linear-gradient(90deg,transparent,#0e0b17cc 40% 60%,transparent);
+}

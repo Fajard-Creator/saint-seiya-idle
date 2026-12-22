@@ -40,10 +40,8 @@ function a3dAutomatoPose(J, e, M, dt){
   const soma = (n, p, y, r, k = 1) => { const v = a[n]; v[0] += p * k; v[1] += y * k; v[2] += r * k; };
   const morto = e.estado === 'morto';
   const vai = (k, alvo, r) => { w[k] += (alvo - w[k]) * Math.min(1, dt * r); };
-  vai('prep', e.estado === 'prep' ? 1 : 0, sv.prep); vai('atq', e.estado === 'atq' ? 1 : 0, sv.atq);
+  a3ContatoRig(e,M,dt,.12);
   vai('tonto', e.stun > 0 && !morto ? 1 : 0, sv.tonto); vai('morte', morto ? 1 : 0, sv.morte);
-  if (e.estado === 'prep') R.kPrep = e.golpe ? Math.min(1, e.t / e.golpe.prep) : Math.min(1, e.t / .6);
-  if (e.estado === 'atq') R.tAtq = e.t;
   const vivo = 1 - w.morte, livre = vivo * (1 - w.prep) * (1 - w.atq);
   let queda = 0;   /* quanto o quadril desce (unidades da forma, ~2,3 de altura) */
 
@@ -99,7 +97,13 @@ function a3dAutomatoPose(J, e, M, dt){
     queda += .03 * wt;
   }
   /* --- reação ao golpe: tranco seco para trás --- */
-  if (e.reage > 0 && !morto){ const r = Math.min(1, e.reage); soma('coluna', .1, 0, 0, r); soma('cabeca', a3dServo(.2, .1), -.1, 0, r); soma('bracoE', .2, 0, .1, r); }
+  if (M.tranco.z>0 && !morto){
+    const r=M.tranco.z, lado=M.ladoChoque;
+    soma('coluna',.17*r,.14*lado,-.19*lado);
+    soma('cabeca',a3dServo(.26*r,.1),a3dServo(.25*lado,.1),0);
+    soma('bracoE',.25*r,0,.1*r-.13*lado);
+    soma('bracoD',.18*r,0,-.1*r-.13*lado);
+  }
   /* --- derrota: desliga — cabeça cai, braços pesam, joelhos cedem e o tronco tomba para a frente --- */
   if (w.morte > .01){
     const ag = morto ? Math.min(1, e.t / .45) : 1, q = morto ? Math.min(1, Math.max(0, (e.t - .45) / .6)) : 0, wm = w.morte;
