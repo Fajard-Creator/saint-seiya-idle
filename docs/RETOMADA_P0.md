@@ -197,3 +197,13 @@ Partida da main 1096c2f. Para retomar, confira primeiro o último merge e PRs ab
 - [Antes](ascensao113-q4-0.jpg) · [Depois](hidra114.jpg) · [Clava](clava114.jpg) · [Veneno](veneno114.jpg). Capturas WebGL em passos fixos. Para reproduzir a varredura em tests/captura_guardioes.py, iniciar cicloClava em 1. Para isolar o veneno, usar um herói em manual no Templo 4, chefe com sequencia em 2 e avançar 13 passos após entrar em atq. A imagem isolada permite ver os disparos sem interrupção pela equipe. Não mede FPS.
 
 Próximo lote. Conferir no iPhone 15 a estabilidade com a equipe de seis e o custo do LOD em tela de alta densidade. Revisar transparência dos aliados sobrepostos, oclusão do aviso sobre as cabeças e alcance visual da cauda em relação ao círculo. Expandir animações de arma para a investida e o machado do Minotauro. Conferir o lobo e os apoios de voo da Harpia. Manter o Gigante original na fase 60. Reversão por revert do merge da 1.14.
+
+## Ascensão 1.15 · Minotauro da escadaria
+
+Base 7055bd3, merge do PR 12. A seleção de investida e a possibilidade de segunda carga após a mudança de fase continuam. Os golpes curtos alternam machado vertical, corte horizontal em cone e pisão em círculo. O esqueleto acompanha o relógio da marca. Na carga, o movimento de 0,4 s percorre a faixa descontando a projeção dos chifres. A colisão considera o avanço efetivo de cada intervalo e registra cada herói uma só vez. A parede da arena pode limitar o deslocamento.
+
+[Seis poses no Templo 37](minotauro115.jpg). Inspeção WebGL com câmera lateral de teste, sem HUD, com preparo a 74% e 40 ms após o início do ataque. A sequência isola o rig e não representa uma partida nem uma medição de FPS.
+
+A regressão do Templo 37 em tests/ascensao_web.py verifica tronco, braço, perna e contato único na investida. Repita também os casos v0.41 e v0.14 de tests/testes.js no perfil de QA para checar altura da arma e encadeamento. No Chromium local passaram seis casos de movimento incluindo esses dois, os 36 gerais e o teste HTTP de toque, pausa e recompensa.
+
+Ainda falta validar em hardware móvel e em arenas estreitas, revisar a ponta da lâmina em alvos baixos, aplicar o mesmo controle de contato aos outros inimigos e estudar a oclusão dos efeitos e a transparência dos heróis no Templo 37. A lâmina usa a área marcada, sem colisão por triângulo. Para reverter, desfazer apenas o merge da 1.15.

@@ -147,6 +147,41 @@ with sync_playwright() as pw:
                   throw Error('varredura da clava');
                 a3dCancelarGolpe(J,e);
               }
+              const mn=a3dCriarInimigo(J,'minotauro',J.h.x,J.h.z+7,{sub:true});
+              mn.entra=mn.altSalto=0;mn.alvo=J.h;
+              const sorte=Math.random;
+              try{
+                Math.random=()=>.8;
+                for(const tipo of ['alto','lateral','pisao']){
+                  a3dPreparar(J,mn,0,-1);
+                  if(!(mn.golpe.machado===tipo || mn.golpe[tipo]))throw Error('Minotauro '+tipo);
+                  mn.t=mn.golpe.prep*.74;
+                  a3dVisualInimigo(J,mn,1/30);
+                  const a=mn.m3.rig.ang;
+                  if(tipo==='alto'&&a.bracoD[0]<1.6 || tipo==='lateral'&&a.peito[1]>-.25 ||
+                     tipo==='pisao'&&a.coxaE[0]<.75)throw Error('preparo '+tipo);
+                  mn.estado='atq';mn.t=.08;
+                  a3dVisualInimigo(J,mn,1/30);
+                  if(tipo==='alto'&&a.bracoD[0]>1.2 || tipo==='lateral'&&a.peito[1]<.15 ||
+                     tipo==='pisao'&&a.coxaE[0]>.65)throw Error('contato '+tipo);
+                  a3dCancelarGolpe(J,mn);
+                }
+              }finally{Math.random=sorte;}
+              a3dPreparar(J,mn,0,-1,true);
+              const gChifre=mn.golpe;
+              J.h.inv=0;J.h.hp=1e8;mn.atk=10;
+              const hp=J.h.hp;
+              a3ResolverArea(J,mn,gChifre);
+              if(J.h.hp!==hp)throw Error('dano antecipado');
+              mn.t=.21;
+              const arena=J.arenaFechada;
+              J.arenaFechada=null;
+              a3PassoChifres(J,mn,gChifre);
+              J.arenaFechada=arena;
+              const depois=J.h.hp;
+              a3ResolverArea(J,mn,gChifre);
+              if(!(depois<hp && J.h.hp===depois))throw Error('contato dos chifres '+[hp,depois,J.h.hp,gChifre.ate,gChifre.contatos.size,J.acabou,J.h.caido]);
+              a3dCancelarGolpe(J,mn);
               const hidra=a3dCriarInimigo(J,'hidra',J.h.x,J.h.z+5,{chefe:true});
               hidra.altSalto=0;hidra.entra=0;
               a3dVisualInimigo(J,hidra,1/30);
