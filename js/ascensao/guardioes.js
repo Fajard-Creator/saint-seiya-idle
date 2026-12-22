@@ -4,7 +4,7 @@ const A3_SENTINELAS={
   ciclope:{nome:'Ciclope das Ruínas',lugar:'Pedreira dos Gigantes',dica:'Saia da marca quando a clava subir. Ataque após a queda.',alt:6.35,alc:5.2,vel:2.1,prep:1.18,ia:'clava',cor:0xffb552},
   gorgona:{nome:'Medusa',lugar:'Jardim de Pedra',dica:'Flanqueie o olhar verde. Na curta distância, desvie da cauda.',alt:4.85,alc:7,distancia:4,vel:2.5,ia:'olhar',cor:0x5bffbd},
   automato:{nome:'Talos, o Gigante de Bronze',lugar:'Bastião de Creta',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
-  hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e fuja da chuva.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
+  hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e evite o veneno verde.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
 };
 // Cada bloco traz as cinco espécies, em ordem própria. A última é colossal.
 // A derivação pelo número permite revisitar qualquer templo sem guardar a rota.
@@ -61,9 +61,11 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
     return a3ColossoCurva(J,a3MecanicaColosso(e,g,i));
   }
   if(t==='hidra'){
-    if(i%3===2)return {...base,tipo:'chuva',n:3+e.fase*2,mult:1,forte:false};
-    const flanco=i%3===1; e.coroa=flanco?1:-1;
-    return {...base,tipo:'cone',ang:flanco?1.48:.68,r:flanco?6.5:8.5,prep:flanco?1.25:.84,corDecal:0x27e0c5};
+    const ciclo=i%4;
+    if(ciclo===2)return {...base,tipo:'chuva',veneno:true,n:Math.min(7,3+e.fase*2),mult:1,forte:false};
+    if(ciclo===3)return {...base,tipo:'circulo',cauda:true,r:4.3,prep:1.06,corDecal:0xe7a235};
+    const flanco=ciclo===1; e.coroa=i%8<4?1:-1;
+    return {...base,tipo:'cone',mordida:flanco?'trio':'centro',ang:flanco?1.48:.68,r:flanco?5.7:6.3,prep:flanco?1.25:.84,corDecal:0x27e0c5};
   }
   if(t==='automato'){
     if(i%2===0)return {...base,tipo:'linha',comp:10,larg:1.55,dash:21};
@@ -103,24 +105,27 @@ function a3CriarHidra(J,e){
     peca(b,ponta,tinta,x+dx*.5,a+dy*.5,z+dz*.5,r,h,r,quat);
   }
   const raiz=junta(null,0,0,0);
-  peca(raiz,bola,verde,0,.84,-.44,1.93,.89,1.51);
+  peca(raiz,bola,verde,0,.84,-.44,2.03,1.12,1.53);
   // A cauda sai da garupa, contorna os flancos e afina na ponta.
   const baseCauda=pos.length/3;
+  const cauda=junta(raiz,2.41,.44,-.56),chicote=junta(cauda,.57,0,1.76);
   for(let j=0;j<=56;j++){
-    const u=j/56,a=3.56+u*7.8,r=.59*(1-u**2.2)+.015;
+    const u=j/56,a=2.96-u*2.39,r=.73*(1-u**2.6)+.028;
     for(let k=0;k<12;k++){
-      const b=k*Math.PI/6,d=1.65+u*.96+r*Math.cos(b);
+      const b=k*Math.PI/6,d=1.23+u*2.99+r*Math.cos(b);
       const i=baseCauda+j*12+k,n=baseCauda+j*12+(k+1)%12;
-      vert(raiz,Math.sin(a)*d,r*(.91+.89*Math.sin(b))+.06+u**9*.52+.12*Math.sin(a*2),
-        Math.cos(a)*d*.76-.52,k<2?verde:k<5?placa:verde,.8+.2*Math.sin(b));
+      const ponta=u>.77;
+      vert(ponta?cauda:raiz,Math.sin(a)*d,r*(.96+.9*Math.sin(b))+.11+u**9*.77+.08*Math.sin(a*2),
+        Math.cos(a)*d*.95-.52,k<2?verde:k<5?placa:verde,.8+.2*Math.sin(b),
+        ponta?chicote:cauda,T.MathUtils.smoothstep(u,ponta?.77:.54,ponta?.92:.77));
       if(j)ind.push(i-12,i,n-12,n-12,i,n);
     }
   }
   // Couraça peitoral e garras que dão apoio ao conjunto.
   for(const lado of [-1,1]){
-    peca(raiz,bola,verde,lado*1.34,.54,.73,.48,.46,.67);
+    peca(raiz,bola,verde,lado*1.44,.62,.73,.56,.59,.82);
     for(let p=0;p<3;p++){
-      const x=lado*(1.12+p*.29),z=1.43-.12*p;
+      const x=lado*(1.13+p*.34),z=1.43-.12*p;
       peca(raiz,ovo,placa,x,.31,z-.25,.19,.26,.52);
       espinho(raiz,ouro,x,.29,z,.07*lado,-.23,.49,.162);
     }
@@ -142,14 +147,14 @@ function a3CriarHidra(J,e){
     }
   }
   for(let i=-3;i<=3;i++){
-    const f=i/3, l=i===0?1.44:1.16-Math.abs(f)*.16, x=f*1.48, z=-.51+f*f*.94;
-    const cadeia=[],altura=[4.52,3.34,4.08,2.8][Math.abs(i)]+.15*Math.sin(i*5.4);
+    const f=i/3, l=i===0?1.44:1.16-Math.abs(f)*.16, x=f*1.34, z=[.57,-.54,.32,-.3,.72,-.14,.29][i+3];
+    const cadeia=[],altura=[2.87,4.04,3.26,4.84,2.92,3.83,3.42][i+3];
     for(let j=0;j<=6;j++)cadeia.push(junta(j?cadeia[j-1]:raiz,j?0:x,j?altura/6:1,j?0:z));
     const cab=cadeia[6],Y=1+altura,queixo=junta(cab,0,-.075,.12);
     cabecas.push({i,cadeia,queixo});
     const ini=pos.length/3;
     for(let j=0;j<=24;j++){
-      const t=j/24,r=(.48-.305*t+.143*t**8)*l*(j%2?.972:1),b=Math.min(5,j>>2);
+      const t=j/24,r=(.52-.322*t+.143*t**8)*l*(j%2?.972:1),b=Math.min(5,j>>2);
       for(let k=0;k<16;k++){
         const a=k*Math.PI/8,s=Math.cos(a),u=ini+j*16+k,w=ini+j*16+(k+1)%16;
         vert(cadeia[b],x+r*Math.sin(a),1+t*altura-.09*Math.max(0,s)**8,z+r*s,s>.72?(j%2?0x725139:0x997349):s>.26?verde:placa,(j%2?.78:1)*(s>.99?.86:1),cadeia[b+1],j/4-b);
@@ -158,7 +163,7 @@ function a3CriarHidra(J,e){
     }
     // Os espinhos ficam depois da superfície contínua para não quebrar a indexação dos anéis.
     for(let j=0;j<=24;j+=3){
-      const t=j/24,r=(.48-.305*t+.143*t**8)*l;
+      const t=j/24,r=(.52-.322*t+.143*t**8)*l;
       espinho(cadeia[Math.round(j/4)],placa,x,1+t*altura,z-r*.89,0,.22,-.26,.114*l);
       for(const d of [-1,1])espinho(cadeia[Math.round(j/4)],j%2?placa:verde,x+r*d*.88,1+t*altura,z,.17*d,.19,-.13,.094*l);
     }
@@ -249,22 +254,40 @@ function a3CriarHidra(J,e){
   };
   const m=new T.SkinnedMesh(g,mat);m.add(raiz);m.bind(new T.Skeleton(ossos));m.frustumCulled=false;m.castShadow=true;
   grupo.add(m);grupo.rotation.order='YXZ';J.cena.add(grupo);e.sp.visible=false;
-  return {grp:grupo,m1:m,cabecas,alt:6.25,giro:null,acao:new T.Vector3(),preparo:0,bote:0};
+  return {grp:grupo,m1:m,cabecas,cauda,chicote,alt:6.25,giro:null,acao:new T.Vector3(),preparo:0,bote:0};
 }
 function a3HidraPose(J,e,M,dt,prepara,bote,recuo){
-  const t=J.tempo,ganho=1-Math.exp(-dt*16);
-  M.preparo+=(prepara-M.preparo)*ganho;M.bote+=(bote-M.bote)*ganho;
+  const t=J.tempo,g=e.golpe,ss=THREE.MathUtils.smoothstep;
+  const ativo=e.vivo && e.estado==='atq' && !(e.stun>0);
+  const fim=ativo?1-ss(e.t,.04,.39):0;
+  const contato=ativo?fim:prepara?ss(e.t,g.prep-.23,g.prep):0;
+  const arma=ss(prepara,0,.68)*(1-contato);
+  const balanco=g?.cauda?contato:0;
+  M.cauda.rotation.y=.08*Math.sin(t*1.7)+(g?.cauda ? .47*arma : 0)-.71*balanco;
+  M.chicote.rotation.y=.25*Math.sin(t*2-.8)-.23*balanco;
+  M.chicote.rotation.x=.14*Math.cos(t*2)+.31*balanco;
   for(const h of M.cabecas){
-    const f=h.i/3, fase=t*(1.02+.07*Math.abs(h.i))+h.i*1.37, carga=(e.golpe?.tipo==='chuva'||f===0||Math.sign(f)===e.coroa)?1:.22;
-    const a=M.preparo*carga,b=M.bote*carga, queda=e.vivo?0:Math.min(1,e.t*.86);
+    const f=h.i/3,fase=t*(1.02+.07*Math.abs(h.i))+h.i*1.37;
+    const morde=g?.mordida && (!h.i || (g.mordida==='trio' && Math.sign(f)===e.coroa && Math.abs(h.i)<=2));
+    const a=arma*(morde||g?.veneno?1:.12),b=morde?contato:0;
+    const atraso=.09*(h.i+3);
+    const queda=e.vivo?0:ss(e.t,atraso,atraso+.82);
+    const choque=h.choque||0;
+    h.choque=choque*Math.exp(-dt*10);
+    h.disparo=(h.disparo ?? -1)-dt;
+    const cospe=e.vivo?Math.max(0,1-Math.abs(h.disparo)*5):0;
     for(let j=0;j<=6;j++){
       const onda=Math.sin(fase-j*.58);
-      h.cadeia[j].rotation.set(j===6?.15+.065*onda+.24*a-.34*b:
-        .029+.039*onda+.16*b-.094*a-.042*recuo+.19*queda+(j<2?-.32:j<4?.29:.12),
-        j===6?-f*.48+Math.sin(fase)*.111:0,
-        j===6?f*.31:-f*(j<2?.72:j<4?-.37:-.18)+.042*Math.cos(fase-j*.82));
+      const curva=.03+.052*onda-.088*a-.055*choque+(j<2?-.32:j<4?.29:.12);
+      const dobra=j<2?.56:j<4?.29:-.047;
+      const abre=-f*(j<2?.72:j<4?-.37:-.18)+.057*Math.cos(fase-j*.82);
+      h.cadeia[j].rotation.set(
+        j===6?.16+.065*onda-.36*b-.28*choque-.29*cospe:
+          curva+(dobra-curva)*b+queda*(j<3?.48:.024),
+        j===6?-f*.48+Math.sin(fase)*.111+.21*choque:0,
+        j===6?f*.31:abre*(1-.55*b)+.09*choque*(f<0?-1:1)+.1*queda*f);
     }
-    h.queixo.rotation.x=(f===0?.43:.23)+.11*Math.sin(fase*1.4)+a*.56-b*.12+(e.ruge>0?.46:0);
+    h.queixo.rotation.x=((f===0?.38:.21)+.11*Math.sin(fase*1.4)+a*.64+.54*cospe+.28*choque+(e.ruge>0?.46:0))*(1-.89*b)*(1-.75*queda);
   }
 }
 

@@ -246,7 +246,9 @@ function a3dGestoPasso(e,M,dt,g,prepara,tempo){
   const queda=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
   const pouso=e.voa && g?.sobe ? -.48*golpe : 0;
   const clava=e.tipo==='ciclope'?golpe:0;
-  M.grp.rotation.set(-.54*queda+.065*gesto+pouso+.075*clava,rumo+.17*clava,0);
+  // A arma atravessa o centro quando o cone resolve o dano.
+  const arco=g?.lateral?(ativo?1.04*suave(e.t,0,.19)*(1-suave(e.t,.19,.4)):-1.03*arma):0;
+  M.grp.rotation.set(-.54*queda+.065*gesto+pouso+.075*clava,rumo+.17*clava+arco,0);
   if(!e.vivo){
     // A rotação de queda se dá em torno dos pés, no plano do último impacto.
     const t=suave(e.t,.038,.39), rebote=Math.sin(Math.PI*suave(e.t,.39,.55));
@@ -456,13 +458,14 @@ function a3RigClava(T,g){
   const eixo=new T.Vector3(1,0,0).normalize(),de=ponta.position.clone().normalize();
   const alvo=new T.Vector3(),q=new T.Quaternion(),inv=new T.Quaternion();
   return {ossos,esq:new T.Skeleton(ossos),ponta,pose(J,e,M){
+    const lateral=e.golpe?.lateral;
     const a=M.acao.x,b=M.acao.y,passo=Math.sin(e.passo||0)*M.anda;
     pernaD.quaternion.setFromAxisAngle(eixo,.34*passo);
     pernaE.quaternion.setFromAxisAngle(eixo,-.34*passo);
-    peito.quaternion.setFromAxisAngle(eixo,-.15*a+.42*b-.13*M.tranco.z+.018*Math.sin(J.tempo*2));
-    ombro.rotation.set(-1.86*a-.62*b+.12*passo,-.1*a,-.25*a+.61*b);
+    peito.quaternion.setFromAxisAngle(eixo,-(lateral?.03:.15)*a+(lateral?.16:.42)*b-.13*M.tranco.z+.018*Math.sin(J.tempo*2));
+    ombro.rotation.set(-(lateral?.73:1.86)*a-.62*b+.12*passo,-.1*a,-.25*a+.61*b);
     // O punho acompanha o ombro. A cabeça da arma descreve um arco até o solo.
-    const ang=.72*a-.6*b;
+    const ang=(lateral?.1:.72)*a-(lateral?.17:.6)*b;
     alvo.set(.68*Math.cos(ang),Math.sin(ang),.73*Math.cos(ang)).normalize();
     inv.copy(peito.quaternion).multiply(ombro.quaternion).invert();
     alvo.applyQuaternion(inv);

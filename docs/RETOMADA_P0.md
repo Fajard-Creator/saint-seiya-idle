@@ -185,3 +185,15 @@ Em Chromium com SwiftShader e perfil descartável, defina CHROMIUM como o caminh
 Pendências. Medir tempo por quadro e aquecimento em iPhone físico. Conferir em retrato a clava do Ciclope colossal e oclusão por efeitos dos aliados. Rever a junção das pernas com a cauda da Hidra e transições de derrota. O lote não consumiu créditos de geração. Para reverter, desfazer o merge da 1.13.
 
 [Captura WebGL de 6,4 segundos](ascensao113.mp4) · 844 × 390. Passaram 36 verificações gerais, quatro testes específicos de movimentos, WebGL nos templos 1, 37, 12 e 60 e controle por toque no build HTTP.
+
+## Ascensão 1.14 · Hidra e Ciclope
+
+Partida da main 1096c2f. Para retomar, confira primeiro o último merge e PRs abertos. As instruções históricas da 1.07 no topo já foram superadas.
+
+- A Hidra alterna bote central, três mandíbulas em um flanco, cinco a sete disparos de veneno e golpe circular com a cauda. A direção do atacante seleciona a reação de uma cabeça. Ainda é uma aproximação angular, sem colisores individuais. O mesmo evento de área mantém a esquiva e o dano na chegada. Interromper o preparo com quebra de postura impede o disparo.
+- O Ciclope comum e o guardião alternam dois golpes verticais e uma varredura por ciclo de três. A varredura usa cone frontal. O cálculo de dano ainda usa a área sinalizada.
+- LOD dos heróis móveis considera profundidade na câmera, altura do buffer e zoom. Margem de 9 px para alternar. Reduzidos cortes pintados e impactos secundários de aliados.
+- Chromium com SwiftShader, tela virtual de 844 × 390. Testes com python tests/checkpoint.py, python tests/ascensao_web.py e python tests/toque_web.py no servidor HTTP do build. O teste do Templo 37 inclui os dois portes de Ciclope, os quatro ataques da Hidra, trajetória após disparo e histerese do LOD.
+- [Antes](ascensao113-q4-0.jpg) · [Depois](hidra114.jpg) · [Clava](clava114.jpg) · [Veneno](veneno114.jpg). Capturas WebGL em passos fixos. Para reproduzir a varredura em tests/captura_guardioes.py, iniciar cicloClava em 1. Para isolar o veneno, usar um herói em manual no Templo 4, chefe com sequencia em 2 e avançar 13 passos após entrar em atq. A imagem isolada permite ver os disparos sem interrupção pela equipe. Não mede FPS.
+
+Próximo lote. Conferir no iPhone 15 a estabilidade com a equipe de seis e o custo do LOD em tela de alta densidade. Revisar transparência dos aliados sobrepostos, oclusão do aviso sobre as cabeças e alcance visual da cauda em relação ao círculo. Expandir animações de arma para a investida e o machado do Minotauro. Conferir o lobo e os apoios de voo da Harpia. Manter o Gigante original na fase 60. Reversão por revert do merge da 1.14.

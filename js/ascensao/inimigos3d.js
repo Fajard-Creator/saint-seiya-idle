@@ -27,6 +27,9 @@ function a3dGolpeMob(J, e, fx, fz, d){
     case 'clava': {
       const alcance=b.alt*.71;
       if(!fx&&!fz){fx=Math.sin(e.m3?.giro||0);fz=Math.cos(e.m3?.giro||0);}
+      const ciclo=e.cicloClava||0;
+      e.cicloClava=(ciclo+1)%3;
+      if(ciclo===1)return cone(b.alt*.82,1.98,1.35,{lateral:true,prep:b.prep*.84,corDecal:0xe26823});
       return {tipo:'circulo',x:e.x+fx*alcance,z:e.z+fz*alcance,fx,fz,
         r:b.alt*.48,mult:1.7,prep:b.prep,forte:true,clava:true,cor:'#c9a27a'};
     }
@@ -257,17 +260,36 @@ function a3dCicatriz(J, x, z, r){
   a3dDecal(J, x, z, r * .9, 0x1c0e08, A3D_CICATRIZ.dur, {enche:false});
   J.cicatrizes.push(J.efeitos[J.efeitos.length - 1]);
 }
+// Núcleo opaco e borda escura para manter a leitura contra o mármore e cortes aditivos.
+function a3dVenenoMapa(J){
+  if(J.texVeneno)return J.texVeneno;
+  const c=document.createElement('canvas');
+  c.width=c.height=64;
+  const ctx=c.getContext('2d'),gr=ctx.createRadialGradient(27,25,1,32,32,32);
+  for(const [r,cor] of [[0,'#ffffff'],[.21,'#ecff92'],[.49,'#9aff19'],[.65,'#28920d'],
+    [.72,'#073519'],[.77,'#cef942'],[1,'rgba(150,255,17,0)']])gr.addColorStop(r,cor);
+  ctx.fillStyle=gr;
+  ctx.fillRect(0,0,64,64);
+  J.texVeneno=new THREE.CanvasTexture(c);
+  return J.texVeneno;
+}
 function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
   const p = {fonte, x, z, r, prep, t:0, mult:o.mult || 1, forte:!!o.forte, cor:o.cor || '#ff7a2a'};
   p.decal = a3dDecal(J, x, z, r, o.corDecal || 0xd8381a, prep, {});
   /* borda clara: sobre o mármore claro só o preenchimento quase some */
-  const bd = new THREE.Mesh(new THREE.RingGeometry(r * .86, r, 40), new THREE.MeshBasicMaterial({color:0xffb45a, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
+  const bd = new THREE.Mesh(new THREE.RingGeometry(r * .86, r, 40), new THREE.MeshBasicMaterial({color:o.veneno?0xd0ff63:0xffb45a, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
   bd.rotation.x = -Math.PI / 2; bd.position.set(x, a3dChao(J, z) + .05, z); J.cena.add(bd); J.efeitos.push({o:bd, t:0, dur:prep, decal:true, enche:true}); p.borda = bd;
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
   /* brasa que despenca do alto nos últimos instantes, vinda do lado de quem a lançou */
-  const m = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0xff8a3a, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({map:o.veneno?a3dVenenoMapa(J):J.texPoeira, color:o.veneno?0xffffff:0xff8a3a, transparent:true, opacity:0, depthWrite:false, blending:o.veneno?THREE.NormalBlending:THREE.AdditiveBlending}));
   m.scale.set(2, 2, 1); m.visible = false; J.cena.add(m); p.m = m;
   const dx = fonte ? fonte.x - x : 0, dz = fonte ? fonte.z - z : 1, d = Math.hypot(dx, dz) || 1; p.de = {dx:dx / d * 3.5, dz:dz / d * 3.5};
+  if(o.veneno){
+    p.boca=o.veneno;
+    p.origem=new THREE.Vector3();
+    m.renderOrder=3;
+    m.scale.set(.62,.77,1);
+  }
   J.perigos.push(p); return p;
 }
 function a3dPerigos(J, dt){
@@ -275,14 +297,26 @@ function a3dPerigos(J, dt){
     const p = J.perigos[i]; p.t += dt;
     if (p.fonte && !p.fonte.vivo){ a3dPerigoSome(J, p); J.perigos.splice(i, 1); continue; }   /* quem lançou caiu: as brasas se apagam */
     const falta = p.prep - p.t, y0 = a3dChao(J, p.z);
-    if (falta < A3D_BRASA_QUEDA && falta > 0){ const k = 1 - falta / A3D_BRASA_QUEDA; p.m.visible = true; p.m.material.opacity = .95;
+    if(p.boca){
+      // O disparo acompanha a mandíbula até a saída, depois segue uma parábola.
+      if(!p.lancado){
+        p.boca.updateWorldMatrix(true,false);
+        p.boca.localToWorld(p.origem.set(0,.04,1));
+        p.lancado=falta<=.88;
+      }
+      const k=Math.max(0,Math.min(1,1-falta/.88));
+      p.m.visible=true;
+      p.m.material.opacity=p.lancado?.96:.48;
+      p.m.position.set(p.origem.x+(p.x-p.origem.x)*k,
+        p.origem.y+(y0+.1-p.origem.y)*k+7*k*(1-k),p.origem.z+(p.z-p.origem.z)*k);
+    }else if (falta < A3D_BRASA_QUEDA && falta > 0){ const k = 1 - falta / A3D_BRASA_QUEDA; p.m.visible = true; p.m.material.opacity = .95;
       p.m.position.set(p.x + p.de.dx * (1 - k), y0 + .4 + 10 * (1 - k) * (1 - k), p.z + p.de.dz * (1 - k)); }
     if (falta > 0) continue;
     J.cena.remove(p.m); p.m.material.dispose();
     if (p.decal) p.decal.material.opacity = 0; if (p.borda) p.borda.visible = false;
     a3dFx(J, 'vfx/neutro-explosao', p.cor, new THREE.Vector3(p.x, y0 + .5, p.z), p.r * 1.9, .4);
-    a3dOnda(J, p.x, p.z, 0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
-    a3dCicatriz(J, p.x, p.z, p.r);
+    a3dOnda(J, p.x, p.z, p.boca?0x83ee45:0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
+    if(!p.boca)a3dCicatriz(J, p.x, p.z, p.r);
     if (typeof som === 'function') som('explosao', {intervalo:110});
     if (!J.acabou) for (const A of (typeof a3dHerois === 'function' ? a3dHerois(J) : [J.h])) if ((A !== J.h || !p.esquivado) && Math.hypot(A.x - p.x, A.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte}, A);
     J.perigos.splice(i, 1);
@@ -293,14 +327,20 @@ function a3dLimparPerigos(J){ (J.perigos || []).forEach(p => a3dPerigoSome(J, p)
 /* Quimera: cospe brasas para o alto; a 1ª cai onde o Hades está, as outras em volta, uma depois da outra */
 function a3dChuvaBrasas(J, e, g){
   const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, n = g.n || 5;
-  a3dFx(J, 'vfx/neutro-explosao', '#ff7a2a', new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), 2.4, .4);
-  if (typeof som === 'function') som('fogo', {intervalo:150});
-  a3dDica(J, 'brasas');
+  const bocas=g.veneno&&e.m3?.cabecas;
+  if(!bocas){
+    a3dFx(J, 'vfx/neutro-explosao', '#ff7a2a', new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), 2.4, .4);
+    if (typeof som === 'function') som('fogo', {intervalo:150});
+    a3dDica(J, 'brasas');
+  }
   for (let i = 0; i < n; i++){
     const a = Math.random() * Math.PI * 2, d = i === 0 ? 0 : 1.6 + Math.random() * 3;
     const s = J.arenaFechada, x = Math.max(s ? -s.meia + 1 : -6, Math.min(s ? s.meia - 1 : 6, H.x + Math.cos(a) * d));
     const z = Math.max(s ? s.z0 + 1 : -1e9, Math.min(s ? s.z1 - 1 : 1e9, H.z + Math.sin(a) * d));
-    a3dPerigo(J, e, x, z, 1.5, .95 + i * .2, {mult:g.mult});
+    const cab=bocas&&bocas[[3,1,5,0,6,2,4][i%7]];
+    if(cab)cab.disparo=.07+i*.2;
+    a3dPerigo(J,e,x,z,1.5,.95+i*.2,cab?
+      {mult:g.mult,veneno:cab.cadeia[6],cor:'#8eea32',corDecal:0x58ac21}:{mult:g.mult});
   }
 }
 

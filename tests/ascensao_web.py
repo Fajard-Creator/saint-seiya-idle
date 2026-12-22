@@ -93,6 +93,11 @@ with sync_playwright() as pw:
                 if(!(Math.abs(v.x)<1 && Math.abs(v.y)<1 && Math.abs(v.z)<1))
                   throw Error('fora do quadro '+h.k);
               }
+              const camera=new THREE.PerspectiveCamera(60,2,.1,100);
+              const lod=(altura,antes=false)=>a3LodDistante(camera,new THREE.Vector3(0,0,-10),altura,antes,false,false);
+              if(!lod(390)||lod(800)||lod(600)||!lod(600,true))throw Error('LOD e histerese');
+              camera.fov=25;camera.updateProjectionMatrix();
+              if(lod(390,true))throw Error('LOD durante zoom');
               // A mesma distância em velocidades diferentes mantém a fase dos pés.
               const mob=a3dCriarInimigo(J,'esqueleto',J.h.x,J.h.z+3);
               mob.entra=0;mob.estado='andar';mob.alvo=J.h;
@@ -136,12 +141,43 @@ with sync_playwright() as pw:
                 M.rig.ponta.getWorldPosition(v);
                 if(!(Math.hypot(v.x-g.x,v.z-g.z)<.15*e.b.alt&&Math.abs(v.y-e.y)<.18*e.b.alt))
                   throw Error('clava fora da marca '+[v.x-g.x,v.z-g.z,v.y-e.y]);
+                a3dCancelarGolpe(J,e);
+                a3dPreparar(J,e,0,-1);
+                if(!e.golpe.lateral || !a3dNaArea(e,e.x+1,e.z-2) || a3dNaArea(e,e.x,e.z+1))
+                  throw Error('varredura da clava');
+                a3dCancelarGolpe(J,e);
               }
               const hidra=a3dCriarInimigo(J,'hidra',J.h.x,J.h.z+5,{chefe:true});
               hidra.altSalto=0;hidra.entra=0;
               a3dVisualInimigo(J,hidra,1/30);
               if(hidra.m3.cabecas.length!==7 || !hidra.m3.m1.geometry.attributes.position.array.every(Number.isFinite))
                 throw Error('Hidra');
+              hidra.alvo=J.h;
+              hidra.fase=3;
+              for(const tipo of ['centro','trio','veneno','cauda']){
+                a3dPreparar(J,hidra,0,-1);
+                const g=hidra.golpe,M=hidra.m3;
+                if(!(g.mordida===tipo||g[tipo]))throw Error('ciclo '+tipo);
+                hidra.t=g.prep*.68;
+                a3dVisualInimigo(J,hidra,1/30);
+                const abriu=M.cabecas[3].queixo.rotation.x;
+                hidra.estado='atq';hidra.t=0;
+                a3dVisualInimigo(J,hidra,1/30);
+                if(g.mordida && !(M.cabecas[3].queixo.rotation.x<abriu*.4))throw Error('mordida '+tipo);
+                if(g.veneno){
+                  if(g.n>7)throw Error('duplo disparo');
+                  a3dAtaqueIA(J,hidra);
+                  a3dPerigos(J,.15);
+                  const p=J.perigos.find(p=>p.boca);
+                  if(!p?.lancado||!Number.isFinite(p.m.position.y))throw Error('veneno');
+                  const origem=p.origem.clone();
+                  a3dPerigos(J,.2);
+                  if(!origem.equals(p.origem)||p.m.position.distanceTo(origem)<.1)throw Error('trajetória');
+                  a3dLimparPerigos(J);
+                }
+                if(g.cauda && Math.abs(M.cauda.rotation.y)<.5)throw Error('cauda');
+                a3dCancelarGolpe(J,hidra);
+              }
               J.r.render(J.cena,J.cam);
               sairAscensao3D(true);return true;
             }""")

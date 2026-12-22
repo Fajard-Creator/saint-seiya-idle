@@ -195,6 +195,7 @@ const A3D_LONGE = {frente:89, atras:12, chama:65, fagulha:35};   /* metros; no m
 function a3dLonge(J){
   const cam = J.cam && J.cam.position; if (!cam) return;
   if(J.movel && J.h){
+    J.cam.updateMatrixWorld();
     a3Detalhe(J,J.h);
     for(const h of J.aliados||[])a3Detalhe(J,h);
   }

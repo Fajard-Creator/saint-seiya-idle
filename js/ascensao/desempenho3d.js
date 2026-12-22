@@ -20,6 +20,15 @@ function a3IndiceDistante(T,g,passo){
   forma.setIndex(faces);
   return forma;
 }
+// Altura aproximada em pixels do alvo de renderização. A banda evita trocas
+// sucessivas com o balanço da câmera. O líder mantém a malha cheia por mais tempo.
+function a3LodDistante(cam,pos,altura,distante,lider,leve){
+  const m=cam.matrixWorldInverse.elements;
+  const prof=-(m[2]*pos.x+m[6]*(pos.y+.9)+m[10]*pos.z+m[14]);
+  const pixels=.9*altura*cam.projectionMatrix.elements[5]/Math.max(.1,prof);
+  const limite=(lider?66:94)+(leve?20:0);
+  return pixels<limite+(distante?9:-9);
+}
 function a3Detalhe(J,H){
   if(!J.movel||!H.malha?.isSkinnedMesh)return;
   if(!H.detalhe){
@@ -33,8 +42,9 @@ function a3Detalhe(J,H){
     registrar(H.malha,grande?31:H.k==='hades'?40:43);
     registrar(H.malha.getObjectByName('face-'+H.k),grande?65:88);
   }
-  const d=J.cam.position.distanceToSquared(H.grp.position);
-  H.distante=d>(H.distante?28:37);
+  const longe=a3LodDistante(J.cam,H.grp.position,J.r.domElement.height,H.distante,H===J.h,J.leve);
+  if(longe===H.distante)return;
+  H.distante=longe;
   for(const item of H.detalhe)item.m.geometry=H.distante?item.longe:item.perto;
 }
 function a3LuzesPerto(J,H){
