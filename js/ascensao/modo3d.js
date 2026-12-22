@@ -211,9 +211,9 @@ function a3dMontar(J, imgs){
   r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
   const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x2a2232, 16, 58);
-  cena.add(new T.HemisphereLight(0xffe6c4, 0x483046, .56));   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
-  const contra = new T.DirectionalLight(0xc9a07a, .7); contra.position.set(-8, 6, 30); cena.add(contra);
-  const sol = J.sol = new T.DirectionalLight(0xffce91, 1.59); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006;
+  cena.add(new T.HemisphereLight(0xffebd2, 0x473857, .63));   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
+  const contra = new T.DirectionalLight(0xffc598, .83); contra.position.set(-8, 6, 30); cena.add(contra);
+  const sol = J.sol = new T.DirectionalLight(0xffce91, 1.59); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006; sol.shadow.normalBias=.025;
   Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
   /* céu e nuvens antigos: só se o entorno (cenario3d.js, v0.13) não estiver carregado */
@@ -320,6 +320,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   const ids = J.grupoIds || ['hades'];
   J.h = a3dCriarHeroi(J, T, ids[0], imgs, 0) || a3dCriarHeroi(J, T, 'hades', imgs, 0);
   J.aliados = ids.slice(1).map((k, i) => a3dCriarHeroi(J, T, k, imgs, i + 1)).filter(Boolean);
+  a3SombrasGrupo(J,T);
   const extras=J.cena.children.length;
   a3Selo(J,T);
   a3Horizonte(J,T); a3Caminho(J,T); a3AmbienteCeu(J,T);   /* v0.74: céu e névoa do domínio */
@@ -362,6 +363,30 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   a3dHud(J);
 }
 /* um herói do grupo: malha animada, aura sob os pés e o rastro da arma (i = 0 é o líder) */
+function a3SombrasGrupo(J,T){
+  // Uma chamada para a equipe inteira, inclusive no preset sem mapa de sombras.
+  const membros=[J.h,...J.aliados], base=new T.Object3D();
+  const textura=a3dTexBrilho(T,[[0,'#ffffff'],[.24,'#ffffffd0'],[.55,'#ffffff62'],[1,'#ffffff00']]);
+  const material=new T.MeshBasicMaterial({map:textura,color:0x180e20,opacity:.66,
+    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const sombras=new T.InstancedMesh(new T.PlaneGeometry(1.85,1.32),material,membros.length);
+  sombras.name='Contato dos heróis';sombras.frustumCulled=false;
+  sombras.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  J.cena.add(sombras);
+  J.atualizarSombras=()=>{
+    for(let i=0;i<membros.length;i++){
+      const h=membros[i],s=a3dSeg(J,h.z),escada=!J.solar&&s.t==='escada';
+      const angulo=escada?Math.atan2(s.y1-s.y0,s.z1-s.z0):0;
+      base.position.set(h.x,h.y+(escada?s.alto*.5:.0)+.035,h.z);
+      base.rotation.x=-Math.PI/2-angulo;
+      base.scale.setScalar(h.grp.visible===false?0:h.caido?.84:1);
+      base.updateMatrix();
+      sombras.setMatrixAt(i,base.matrix);
+    }
+    sombras.instanceMatrix.needsUpdate=true;
+  };
+  J.atualizarSombras();
+}
 function a3dCriarHeroi(J, T, k, imgs, i){
   const vistas = {frente:imgs['hades3d/frente'], costas:imgs['hades3d/costas'], esq:imgs['hades3d/perfil-esq'], dir:imgs['hades3d/perfil-dir']};
   const h = typeof criarHeroi3D === 'function' ? criarHeroi3D(T, k, vistas) : k === 'hades' ? criarHadesIA(T, vistas) : null;
@@ -898,6 +923,7 @@ function a3dPasso(J, real){
     J.solar.tempoEntrada=(J.solar.tempoEntrada||0)+real;
     a3SolVisual(J,J.chefeAtual,1);
   }
+  if(J.atualizarSombras)J.atualizarSombras();
   a3dEfeitos(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); a3dCiprestes(J); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real); a3dHud(J, real); a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
   if (J.clima) J.clima(real);   /* v0.73: clima do domínio */
