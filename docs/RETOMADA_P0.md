@@ -207,3 +207,14 @@ Base 7055bd3, merge do PR 12. A seleção de investida e a possibilidade de segu
 A regressão do Templo 37 em tests/ascensao_web.py verifica tronco, braço, perna e contato único na investida. Repita também os casos v0.41 e v0.14 de tests/testes.js no perfil de QA para checar altura da arma e encadeamento. No Chromium local passaram seis casos de movimento incluindo esses dois, os 36 gerais e o teste HTTP de toque, pausa e recompensa.
 
 Ainda falta validar em hardware móvel e em arenas estreitas, revisar a ponta da lâmina em alvos baixos, aplicar o mesmo controle de contato aos outros inimigos e estudar a oclusão dos efeitos e a transparência dos heróis no Templo 37. A lâmina usa a área marcada, sem colisão por triângulo. Para reverter, desfazer apenas o merge da 1.15.
+
+## Ascensão 1.16 · Formação e leitura no Templo 37
+
+Base 3f0f97d, após PR 13. Verificar a main e os PRs em andamento antes de continuar. As entregas 1.14 e 1.15 passaram no CI, foram integradas e tiveram HTML e scripts conferidos no Pages.
+
+- Afastamento determinístico quando os heróis ocupam a mesma coordenada, com até três passagens sobre os pares. A posição do líder fica preservada em relação aos aliados. Corrigir altura, corpo e aura no mesmo passo após colisões mantém a elevação de saltos.
+- Ajuste da mistura entre vistas da pintura e da luz em figuras distantes. A amostra no Templo 37 mostrou os seis materiais opacos com escrita de profundidade. Forçar malha completa ainda deixava ruído visível. A causa em aparelho físico continua em investigação.
+- Menos brilho e menor área de impactos aditivos em grupo. Comparação WebGL com semente 106, 100 passos de 1/30 em AUTO, seis heróis e tela de 844 × 390. [Antes](templo37-115.jpg) · [Depois](templo37-116.jpg). A contagem de pixels acima de 96% em escala de cinza nos PNG originais caiu de 2849 para 1540. A repetição local da 1.16 produziu PNG idêntico. Reproduzir com python tests/captura_templo37.py e ImageMagick com -colorspace Gray -threshold 96%. O teste mede clarões nesse quadro, sem extrapolação para FPS.
+- Passaram 36 verificações gerais, seis testes específicos de movimento, os quatro templos WebGL e toque via HTTP. Uma amostra independente do Templo 37 registrou 98 chamadas e 305846 triângulos. O custo varia com a câmera, o LOD e os personagens ativos.
+
+Pendências para a próxima sessão. Testar iPhone 15 por sessão prolongada, alternar presets e observar resolução real, temperatura e tempo de quadro. Rever silhuetas e textura das seis armaduras, assentamento das pedras nas bordas do Templo 37 e avisos de habilidades sobre chefes. Priorizar a sincronização de salto e contato do lobo e o mergulho da harpia. Reverter apenas o merge da 1.16 se necessário.
