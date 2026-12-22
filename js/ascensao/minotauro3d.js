@@ -81,6 +81,56 @@ function a3dMinotauroPose(J, e, M, dt){
     soma('cabeca', Math.abs(Math.sin(fi)) * .05, Math.sin(fi) * Q.tronco * .5, 0, wA);
   }
 
+  // O contato coincide com o fim do aviso. Não somar a pose de ataque
+  // à de preparo, que ainda tem peso durante a transição.
+  const golpe=e.golpe, prepara=e.estado==='prep', ataca=e.estado==='atq';
+  const perto=golpe && (golpe.machado || golpe.pisao) && (prepara||ataca) && !morto && !(e.stun>0);
+  if(perto){
+    const t=prepara?e.t-golpe.prep:e.t, suave=THREE.MathUtils.smoothstep;
+    const peso=suave(t,-golpe.prep,-.21)*(1-suave(t,.09,.4));
+    const bate=1-Math.pow(1-Math.max(0,Math.min(1,(t+.10)/.10))**4,2);
+    const alto=1-bate;
+    if(golpe.pisao){
+      soma('coluna',-.12-.22*bate,0,-.14*alto,peso);
+      soma('coxaE',1.22*alto+.23*bate,0,.12,peso);
+      soma('canelaE',-.94*alto-.38*bate,0,0,peso);
+      soma('peE',-.28*alto+.15*bate,0,0,peso);
+      soma('coxaD',.22*bate,0,0,peso);
+      soma('canelaD',-.39*bate,0,0,peso);
+      soma('peD',.17*bate,0,0,peso);
+      soma('bracoE',.43*alto,0,.55,peso);
+      soma('bracoD',.42,0,-.34,peso);
+      queda+=.08*bate*peso;
+    }else if(golpe.machado==='lateral'){
+      const gira=-.98*(1-suave(t,-.21,0))+.94*suave(t,0,.15);
+      soma('coluna',-.18,.42*gira,0,peso);
+      soma('peito',0,.53*gira,.09,peso);
+      soma('cabeca',0,-.54*gira,0,peso);
+      soma('ombroD',.15,.21*gira,0,peso);
+      soma('bracoD',1.1,.53*gira,-.21,peso);
+      soma('antebD',.15,.18,0,peso);
+      soma('bracoE',.36,-.25*gira,.25,peso);
+      soma('coxaD',.17+.12*gira,0,0,peso);
+      soma('coxaE',.17-.12*gira,0,0,peso);
+      soma('canelaD',-.28,0,0,peso);
+      soma('canelaE',-.28,0,0,peso);
+      queda+=.035*peso;
+    }else{
+      soma('coluna',Q.costas*alto-Q.frente*bate,0,0,peso);
+      soma('peito',.08*alto-.1*bate,.12*bate-.1*alto,0,peso);
+      soma('cabeca',.1*alto-.15*bate,0,0,peso);
+      soma('ombroD',.25*alto,0,0,peso);
+      soma('bracoD',Q.ergue*alto+Q.desce*bate,0,-.1,peso);
+      soma('antebD',.55*alto+.1*bate,0,0,peso);
+      soma('maoD',.35*alto-.25*bate,0,0,peso);
+      soma('bracoE',.9*alto-.3*bate,0,.25,peso);
+      soma('coxaD',.12+.25*bate,0,0,peso);
+      soma('canelaD',-.2-.35*bate,0,0,peso);
+      soma('peD',.08+.1*bate,0,0,peso);
+      queda+=.07*bate*peso;
+    }
+    w.atq=w.prep=0;
+  }
   /* --- preparo --- */
   if (w.prep > .01){
     const k = R.kPrep || 0, kk = k * k * (3 - 2 * k), wp = w.prep * vivo, tr = k > .75 ? Math.sin(J.tempo * 43) * .03 : 0;

@@ -325,7 +325,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     M.grp.position.x+=Math.sin(M.giro)*desloca;
     M.grp.position.z+=Math.cos(M.giro)*desloca;
     const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
-    const giro=golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
+    const giro=e.sub?0:golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
     const aereo=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
     M.grp.rotation.set(-.54*aereo+.13*bote-.12*carga-(pesado?.1:.21)*recuo,
       M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
