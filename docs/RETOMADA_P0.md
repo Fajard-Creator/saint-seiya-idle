@@ -113,3 +113,12 @@ Execute na raiz com Playwright e Chromium instalados, usando CHROMIUM para selec
 | 8 | 22 / 43 / >90 | 15839 / 16258 / 16728 | 17961 / 18657 / 19216 | 19377 / 20172 / 20848 |
 
 A saída 91 significa ausência até o fim da observação. A mediana de 30 dias não foi atingida. Próximo passo econômico é contabilizar atividades e baús gratuitos e validar ritmo de capítulos com equipes reais antes de alterar os pesos. O teste não altera a economia publicada.
+
+## 1.10 · esquiva e contra-ataque
+
+Base ffe6316. O botão de esquiva consulta o mesmo cálculo de proximidade e tempo da esquiva perfeita. O botão de ataque mostra o tempo restante do contra-ataque pelo relógio da partida. Não foram alteradas as janelas de dano ou os atributos. A checagem impede consumir duas vezes a mesma ameaça.
+
+Em Chromium com toque emulado (844 × 390), tests/toque_web.py posiciona uma área de teste junto ao líder no Templo 1 e aciona o controle do jogo. Verifica recarga, aviso, contra-ataque, limpeza do contador e duas ameaças simultâneas. O cenário é controlado. Repetir em iPhone 15 contra a varredura do Templo 12 e conferir a legibilidade com a barra do chefe. Próximo lote deve rever o tempo da estrela em combate manual. Reverter o merge da 1.10 para desfazer este lote.
+
+![Janela de esquiva](esquiva110.jpg)
+![Contra-ataque disponível](contra110.jpg)

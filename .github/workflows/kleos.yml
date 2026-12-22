@@ -48,3 +48,4 @@ jobs:
           curl --retry 5 --retry-connrefused -fsS "$KLEOS_ENTRY" >/dev/null
           python tests/checkpoint.py
           python tests/ascensao_web.py
+          python tests/toque_web.py

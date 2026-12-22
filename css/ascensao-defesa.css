@@ -1,0 +1,39 @@
+/* A janela usa o relógio da luta, inclusive na câmera lenta e na pausa. */
+#a3 .a3-b.esq.precisa {
+  --metal:#10645e;
+  color:#edfffa;
+  border-color:#baffef;
+  box-shadow:0 0 0 3px #1abda7,0 0 15px #2dfbd695,inset 0 0 10px #63ffe56b;
+}
+#a3 .a3-b.atk.contra {
+  --metal:#965019;
+  color:#fff8dc;
+  border-color:#ffebaa;
+  box-shadow:0 0 0 2px #df9d49,0 0 14px #ffad4066;
+}
+#a3 .a3-b.atk.contra span {
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+#a3 .a3-b.atk.contra span::after {
+  content:"";
+  position:absolute;
+  inset:100% 0 auto;
+  height:2px;
+  background:#ffe091;
+  transform-origin:left;
+  transform:scaleX(var(--janela));
+}
+#a3 .a3-aviso.perfeita {
+  top:32%;
+  width:max-content;
+  max-width:90%;
+  padding:5px 16px;
+  font-size:clamp(13px,2vw,20px);
+  color:#fff2c0;
+  letter-spacing:.13em;
+  background:linear-gradient(90deg,transparent,#180e1bea 18% 82%,transparent);
+  text-shadow:0 1px 3px #000;
+}

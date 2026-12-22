@@ -160,16 +160,38 @@ function a3dDesfazerProjeteis(J, raio, cone, H = J.h){
 }
 
 /* ---------- esquiva perfeita ---------- */
+// O HUD apenas consulta. Só a esquiva do líder consome as ameaças.
+const A3_CONTRA_SEGUNDOS = 3;
+function a3JanelaPerfeita(J, consumir=false){
+  const H=J.h;
+  let encontrou=false;
+  for(const e of J.inimigos){
+    const g=e.golpe;
+    if(!e.vivo || e.estado!=='prep' || !g || g.esquivado || g.tipo==='orbe') continue;
+    if(g.prep-e.t<.34 && a3dNaArea(e,H.x,H.z,.35)){
+      if(!consumir)return true;
+      g.esquivado=encontrou=true;
+    }
+  }
+  for(const p of J.projeteis){
+    if(!p.esquivado && Math.hypot(p.x-H.x,p.z-H.z)<1.8){
+      if(!consumir)return true;
+      p.esquivado=encontrou=true;
+    }
+  }
+  if(J.perigos)for(const p of J.perigos){
+    if(!p.esquivado && p.prep-p.t<.34 && Math.hypot(p.x-H.x,p.z-H.z)<p.r+.35){
+      if(!consumir)return true;
+      p.esquivado=encontrou=true;
+    }
+  }
+  return encontrou;
+}
 function a3dEsquivaPerfeita(J){
-  /* o golpe esquivado (e o orbe colado) não acerta mais: com a câmera lenta ele chega depois da invencibilidade */
-  const H = J.h; let perfeita = false;
-  for (const e of J.inimigos){ if (!e.vivo || e.estado !== 'prep' || !e.golpe || e.golpe.tipo === 'orbe') continue;
-    const falta = e.golpe.prep - e.t; if (falta < .34 && a3dNaArea(e, H.x, H.z, .35)){ perfeita = true; e.golpe.esquivado = true; } }
-  J.projeteis.forEach(p => { if (Math.hypot(p.x - H.x, p.z - H.z) < 1.8){ perfeita = true; p.esquivado = true; } });
-  (J.perigos || []).forEach(p => { if (p.prep - p.t < .34 && Math.hypot(p.x - H.x, p.z - H.z) < p.r + .35){ perfeita = true; p.esquivado = true; } });
-  if (!perfeita) return false;
-  J.lento = .9; H.contra = 3; H.inv = Math.max(H.inv, .55); H.energia = Math.min(100, H.energia + 15); J.perfeitas = (J.perfeitas || 0) + 1;
-  a3dAviso('Esquiva perfeita', 900, 'hab perfeita'); a3dOnda(J, H.x, H.z, 0xf3dc9a, 3.4, .5);   /* v1.05: dourado (era verde-azulado) */
+  if(!a3JanelaPerfeita(J,true))return false;
+  const H=J.h;
+  J.lento = .9; H.contra = A3_CONTRA_SEGUNDOS; H.inv = Math.max(H.inv, .55); H.energia = Math.min(100, H.energia + 15); J.perfeitas = (J.perfeitas || 0) + 1;
+  a3dAviso('Esquiva perfeita', 900, 'perfeita'); a3dOnda(J, H.x, H.z, 0xf3dc9a, 3.4, .5);   /* v1.05: dourado (era verde-azulado) */
   if (typeof som === 'function') som('magia', {intervalo:200});
   J.ov.classList.add('lento'); a3dDica(J, 'saida');
   return true;
