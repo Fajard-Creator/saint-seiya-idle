@@ -748,6 +748,11 @@ function a3dFerir(J, e, mult, o = {}){
   /* v0.60 (pedido do proprietário): recuo menor ao apanhar; quase nenhum em chefe e subchefe */
   const R = A3D_RECUO, dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? R.chefe : pesado ? R.pesado : e.elite ? R.elite : bloq ? R.bloq : R.comum);
   if(lider&&v>0&&!bloq&&(e.tipo==='hoplita'||e.tipo==='esqueleto')&&typeof som==='function')som('bronze',{intervalo:105,vol:o.forte?.85:.53});
+  if(v>0 && e.m3?.cabecas){
+    const M=e.m3;
+    const lado=(-dx*Math.cos(M.giro)+dz*Math.sin(M.giro))/d;
+    M.cabecas[Math.round(3+3*lado)].choque=o.forte?1:.64;
+  }
   if(v>0 && e.m3?.gesto)a3dRegistrarImpacto(e,dx,dz,o.forte,crit,bloq);
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
@@ -809,7 +814,7 @@ function a3dGolpe(J, H = J.h){
   const centro = new THREE.Vector3(H.x + fx * 1.2, H.y + 1.25, H.z + fz * 1.2);
   /* com o rastro 3D na lâmina, o corte pintado fica mais discreto (só o brilho do arco) */
   const RPc = H.rastroProt && H.rastroProt.hex;   /* v0.89: corte e impacto pintados na cor do elemento do protagonista */
-  a3dFx(J, 'vfx/hades-corte', RPc || K.corCorte || null, centro, (forte ? 4.2 : 3.2) * (H.rastro ? .85 : 1) * (K.tamCorte || 1), H.rastro ? .2 : .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
+  if(lider || forte || !H.rastro)a3dFx(J, 'vfx/hades-corte', RPc || K.corCorte || null, centro, (lider ? 1 : .68) * (forte ? 4.2 : 3.2) * (H.rastro ? .85 : 1) * (K.tamCorte || 1), H.rastro ? .2 : .28, {prop:.32, rot:(H.combo === 1 ? .5 : -.4) + (Math.random() - .5) * .3});
   if (forte && H.k === 'poseidon') a3Ressaca(J,H,3.85,.53,false);
   if (forte && H.k === 'hades'){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
@@ -819,7 +824,7 @@ function a3dGolpe(J, H = J.h){
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > G.ang) continue;
     const crit = !!(G.crit && Math.random() < G.crit); critou = critou || crit;
     a3dFerir(J, e, mult, {etapa:H.combo, empurra:forte ? 3.4 : 1.6, stun:forte ? .55 : .25, forte, de:H, crit}); acertou++;
-    a3dFx(J, 'vfx/hades-impacto', RPc || K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), forte ? 2.2 : 1.5, .26); }
+    a3dFx(J, 'vfx/hades-impacto', RPc || K.corImpacto || null, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), (lider ? 1 : .6)*(forte ? 2.2 : 1.5), lider ? .26 : .16); }
   const rebatidos = J.projeteis.length ? a3dDesfazerProjeteis(J, alc + .4, {fx, fz, ang:forte ? 2.4 : 1.35}, H) : 0;
   if (acertou && H.contra > 0){ H.contra = 0; a3dOnda(J, H.x + fx * 1.4, H.z + fz * 1.4, 0xd9a441, 3, .35); }
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, acertou ? (forte ? 'forte' : 'acerto') : 'golpe', {intervalo:50, vol:lider ? 1 : .6});
@@ -1545,7 +1550,7 @@ function a3dPreparar(J, e, fx, fz, encadeia){
     a3dNum(J,new THREE.Vector3(e.x,e.y+b.alt,e.z),g.tipo==='curar'?'Cura':'Invocação','');
   }
   else if (g.tipo === 'orbe'){ g.carga = a3dCarga(J, e); g.mira = a3dDecal(J, H.x, H.z, .95, 0x9a88ff, g.prep, {}); }   /* v1.04: anel no chão marca quem o orbe vai perseguir */
-  else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, 0xff7a2a);
+  else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, g.veneno?0x83ee45:0xff7a2a);
   else if (g.tipo === 'circulo') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {});
   else if (g.tipo === 'cone') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {cone:g.ang, rot:Math.atan2(g.fz, g.fx) * -1});
   else { const m = new THREE.Mesh(new THREE.PlaneGeometry(g.larg * 2, g.comp), new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
