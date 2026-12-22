@@ -135,3 +135,25 @@ Base 432532f. Encostas agora compartilham vértices e interpolam iluminação e 
 Captura no Chromium com SwiftShader em 844 × 390, seis heróis, AUTO, Templo 1. Execute python tests/captura_grafica.py com CHROMIUM configurado e OUT como prefixo de arquivo. Após 20 passos, a entrada passou de 85 chamadas e 279226 triângulos para 86 e 280678. Compare a entrada, pois a sequência aleatória dos combates pode divergir ao gerar objetos 3D. Estes valores não medem FPS.
 
 Passaram 36 verificações e tests/ascensao_web.py nos templos 1, 12 e 60. Revisar granulação residual nos aliados em movimento e medir tempo de quadro no aparelho. Não há malhas novas de heróis neste lote. Para reverter, desfazer o merge da 1.11 sem alterar o save.
+
+## Ascensão 1.12 · leitura da luta no Templo 37
+
+Base ca0db15. A câmera sobe ao entrar na arena ou ao encontrar inimigos a menos de oito metros. Em campo aberto, volta ao percurso depois que o último alvo se afasta onze metros. A câmera solar e as introduções mantêm a direção própria. O zoom e a vibração diminuem durante a luta. Ajustamos luz de recorte à distância, rastros dos aliados, selo, barreira e faixa de habilidades. Pedras e ruínas laterais usam a altura interpolada dos triângulos da encosta. Sem alterações no save, nos tempos de dano ou na formação.
+
+Antes, versão 1.11
+
+![Antes](ascensao112-antes.jpg)
+
+Depois, versão 1.12
+
+![Depois](ascensao112-depois.jpg)
+
+Para reproduzir no Chromium com SwiftShader, defina CHROMIUM e execute `TEMPLO=37 OUT=/tmp/templo python tests/captura_grafica.py`. Quadro 1 após 85 passos, 844 × 390, AUTO com seis heróis e Kallias na liderança. As capturas vêm do jogo local com perfil descartável. A partida real pode variar. Neste quadro a versão 1.12 renderizou 89 chamadas e 295835 triângulos. O teste de navegador agora verifica a direção da câmera e a projeção dos seis personagens no Templo 37.
+
+Pendências para o próximo lote
+
+- Medir FPS e temperatura em aparelho físico, em AUTO ×2 com Hades. A simulação em passos fixos não mede FPS.
+- Rever granulação residual das malhas, legibilidade das fileiras traseiras junto à barra inferior, passagem dos pórticos e junção da estrada com a escada. Conferir também os avisos durante a Quimera.
+- Manter as referências anteriores do projeto e reverter apenas o merge da 1.12 em caso de regressão.
+
+Validação local concluída com 36/36 verificações, WebGL nos templos 1, 37, 12 e 60, build HTTP e controles de toque, teclado, pausa e suspensão.

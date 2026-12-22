@@ -1562,7 +1562,7 @@ function a3dRoteiro(J,despertar=false){
     a3Matilha(J);
     if(J.matilha)return;
     const s = J.seg.find(s => s.t === 'arena' && !s.feita && H.z > s.z0 + 2.2);
-    if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .58;   /* v0.22: com a textura de runas, a força vem do desenho */
+    if (s){ J.arenaFechada = s; s.barreira.material.opacity = .0; J.barreiraAlvo = .35;   /* v0.22: com a textura de runas, a força vem do desenho */
       if (typeof a3dGrupoArena === 'function') a3dGrupoArena(J, s);   /* v0.21: quem ficou para trás entra junto */
       const cz = (s.z0 + s.z1) / 2, o = s.onda;
       a3dDica(J, 'esquiva');
@@ -1622,7 +1622,7 @@ function a3dEfeitos(J, dt){
       f.o.position.set(h.x,h.y+.04,h.z);
       f.o.rotation.y=f.rot*t;
       f.o.scale.set(r,.2+.88*Math.sin(t*1.86),r);
-      f.o.material.opacity=.84*Math.min(1,t*6,(1-t)*5);
+      f.o.material.opacity=(h===J.h?.64:.32)*Math.min(1,t*6,(1-t)*5);
     }
     else if(f.rastroMob) f.o.material.opacity=.74*Math.max(0,1-k);
     else if(f.raios){
@@ -1636,7 +1636,7 @@ function a3dEfeitos(J, dt){
     else if (f.lasca) a3dLascaPasso(f, dt, k);
     else if (f.decal){ f.o.material.opacity = f.enche ? .15 + .45 * Math.min(1, k) : .55 * (1 - k);
       if (f.relogio){ const q = Math.min(1, k); f.relogio.scale.setScalar(Math.max(.01, f.raio * q)); f.relogio.material.opacity = .12 + .3 * q * q; } }   /* v1.04: disco interno cresce até a borda no impacto (pesquisa Lost Ark) */
-    else if (f.selo){ f.o.material.opacity = k < .2 ? k / .2 : 1 - (k - .2) / .8; f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
+    else if (f.selo){ f.o.material.opacity = .58*(k < .2 ? k / .2 : 1 - (k - .2) / .8); f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
     else if (f.carga){ const q = Math.min(1, k), s = f.base * (.3 + .9 * q) * (1 + .08 * Math.sin(f.t * 40)); f.o.scale.set(s, s, 1); f.o.material.opacity = .3 + .7 * q; }
     else if (f.onda){ const q = Math.min(1, k), s = .3 + (f.raio - .3) * (1 - (1 - q) * (1 - q)); f.o.scale.setScalar(s); f.o.material.opacity = .7 * (1 - q); }
@@ -1692,14 +1692,19 @@ function a3dCiprestes(J){
 }
 function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
-  /* v0.13: câmera mais baixa e afastada, olhando à frente (inclinação de ~7° deitado e ~12° em pé): o Hades fica no
-     mesmo ponto da tela (pés a ~78% da altura), mas o horizonte, o panorama e o titã aparecem no alto — antes a tela era só chão */
-  /* Aproxima ao correr e abre o campo quando a arena fecha. */
+  // Ângulo de combate também nas emboscadas. Histerese evita oscilar no limite de alcance.
+  const comum=!J.solar && !J.chefeAtual && !J.intro && !J.acabou;
+  const perto=comum && a3dMaisPerto(J,J.emLuta?11:8);
+  J.emLuta=!!(comum && (J.arenaFechada || perto));
+  const nivel=comum ? (J.emLuta?1:.23) : 0;
+  J.vista=(J.vista||0)+(nivel-(J.vista||0))*(1-Math.exp(-dt*(J.emLuta?5:3)));
+  const vista=J.solar||J.intro?0:J.vista;
+  const pulso=1-.66*vista;
   const enfoque = J.arenaFechada || J.chefeAtual || H.estado==='esp' ? 0 : 1;
   J.trilho = (J.trilho ?? enfoque) + (enfoque - (J.trilho ?? enfoque)) * (1 - Math.exp(-dt*3));
-  const especial = !J.sutil && H.estado === 'esp' ? Math.sin(Math.PI * Math.min(1,H.t/H.kit.esp.fim)) : 0;
+  const especial = !J.sutil && H.estado === 'esp' ? Math.sin(Math.PI * Math.min(1,H.t/H.kit.esp.fim))*pulso : 0;
   // Suaviza a aproximação e limita a distância mínima quando a última baixa abre o portão.
-  const impulso=J.sutil ? 0 : Math.min(1,J.camZoom||0);
+  const impulso=J.sutil ? 0 : Math.min(1,J.camZoom||0)*pulso;
   J.lente=(J.lente||0)+(impulso-(J.lente||0))*(1-Math.exp(-dt*11));
   const zoom=1-.135*J.lente, dist=Math.max(ret ? 9.1 : 7.95, ((ret ? 11.5 : (J.chefeAtual?11.2:9.8)) - J.trilho*(ret ? 1.44 : 2.1) - especial*.88) * zoom),
     alt = ((ret ? 4.2 : 2.4) - J.trilho*(ret ? .56 : .9) + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
@@ -1739,19 +1744,19 @@ function a3dCamera(J, dt){
   const acima=duelo && alvo.vooCombo ? alvo.altSalto||0 : 0;
   J.duelo=(J.duelo||0)+((duelo?1:0)-(J.duelo||0))*(1-Math.exp(-dt*5));
   fy+=acima*.24;
-  const ombro=J.sutil?0:J.trilho*(ret ? .24 : .92)+J.duelo*(ret?.52:1.19);
+  const ombro=J.sutil?0:pulso*(J.trilho*(ret ? .24 : .92)+J.duelo*(ret?.52:1.19));
   const mira=J.mira || (J.mira=new THREE.Vector3());
   mira.set(fx+(H.vx||0)*.065,fy+1.4,fz+2);
   if(!J.iniciouCam){J.camAlvo.copy(mira);J.iniciouCam=true;}
   else J.camAlvo.lerp(mira,1-Math.exp(-dt*6.8));
   const acao=J.sutil||J.chefeAtual?0:(J.batida||0);
   J.batida=(J.batida||0)*Math.exp(-dt*10);
-  const fov=(ret?62:50)+(J.sutil?0:J.embalo*3.1-especial*2.2-acao*3.4);
+  const fov=(ret?62:50)+(J.sutil?0:(J.embalo*3.1-especial*2.2-acao*3.4)*pulso);
   if(Math.abs(c.fov-fov)>.04){c.fov=fov;c.updateProjectionMatrix();}
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = !J.sutil && J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
-  const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr);
+  const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr*pulso);
   c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y + (J.aliados.length===5?1.15:0) - J.aberturaPraca*1.22 + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
   c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + J.aberturaPraca*.88 + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
   if(Math.abs(J.azimute)>.001){
@@ -1776,6 +1781,21 @@ function a3dCamera(J, dt){
     c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
   }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018+acao*(J.ladoBatida||1)*.026);
+  if(vista>.001){
+    // Mantém a escala aparente e separa as fileiras sem afastar a equipe.
+    const centro=J.focoLuta||(J.focoLuta=new THREE.Vector3());
+    centro.set(J.camAlvo.x,J.camAlvo.y-.46,J.camAlvo.z-1.4);
+    const raio=c.position.distanceTo(centro);
+    const ang=(ret?.20:.38)*vista;
+    const dz=centro.z-c.position.z, dy=c.position.y-centro.y;
+    c.position.y=centro.y+dy*Math.cos(ang)+dz*Math.sin(ang);
+    c.position.z=centro.z-dz*Math.cos(ang)+dy*Math.sin(ang);
+    centro.z+=raio*.068;
+    const anterior=J.rotLuta||(J.rotLuta=new THREE.Quaternion());
+    anterior.copy(c.quaternion);
+    c.lookAt(centro);
+    c.quaternion.slerp(anterior,(1-vista)**3);
+  }
   if (J.chute) J.chute.multiplyScalar(Math.pow(.0004, dt));
   a3EnquadrarGrupo(J,dt);
   if(J.planoVia){
