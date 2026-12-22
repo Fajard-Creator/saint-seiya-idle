@@ -93,6 +93,27 @@ with sync_playwright() as pw:
                 if(!(Math.abs(v.x)<1 && Math.abs(v.y)<1 && Math.abs(v.z)<1))
                   throw Error('fora do quadro '+h.k);
               }
+              const grupo=a3dHerois(J);
+              for(const h of grupo){
+                const mat=h.malha.material;
+                if(mat.transparent || mat.opacity!==1 || !mat.depthWrite)throw Error('corpo translúcido '+h.k);
+              }
+              // Sobreposição total, com os seis na mesma coordenada. Não deslocar o líder.
+              const foco=J.h;
+              const copia=grupo.map(()=>({
+                x:foco.x,z:foco.z,y:foco.y,
+                grp:{position:new THREE.Vector3(foco.x,foco.y+.4,foco.z)},
+                aura:{position:new THREE.Vector3()}
+              }));
+              a3SepararEquipe({...J,h:copia[0]},copia);
+              if(copia[0].x!==foco.x||copia[0].z!==foco.z)throw Error('líder deslocado');
+              for(let i=1;i<copia.length;i++){
+                const h=copia[i],p=h.grp.position;
+                if(p.x!==h.x||p.z!==h.z||Math.abs(p.y-h.y-.4)>1e-5 ||
+                   h.aura.position.x!==p.x || h.aura.position.z!==p.z)throw Error('pose atrasada');
+                for(let j=0;j<i;j++)if(Math.hypot(h.x-copia[j].x,h.z-copia[j].z)<.42)
+                  throw Error('formação sobreposta');
+              }
               const camera=new THREE.PerspectiveCamera(60,2,.1,100);
               const lod=(altura,antes=false)=>a3LodDistante(camera,new THREE.Vector3(0,0,-10),altura,antes,false,false);
               if(!lod(390)||lod(800)||lod(600)||!lod(600,true))throw Error('LOD e histerese');

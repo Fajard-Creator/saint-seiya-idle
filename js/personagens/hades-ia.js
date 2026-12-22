@@ -80,7 +80,7 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
   #ifndef TRINDADE
     float longe=smoothstep(3.,8.,length(vViewPosition));
     vec3 eixo=vec3((s.x-.5)*1.2,.04,(s.z-.5)*2.);
-    n=normalize(n+eixo*longe*1.65);
+    n=normalize(n*(1.-.52*longe)+eixo*longe*1.65);
   #endif
   vec4 cF = amostra(tFrente, cFrente, s.x, s.y), cC = amostra(tCostas, cCostas, 1.0 - s.x, s.y), cE = amostra(tEsq, cEsq, 1.0 - s.z, s.y), cD = amostra(tDir, cDir, s.z, s.y);
   vec4 wq = (pow(max(vec4(n.z, -n.z, n.x, -n.x), 0.0), vec4(4.2)) + 0.002) * vec4(vale(cF), vale(cC), vale(cE), vale(cD)) + 1e-5;   /* transição curta entre vistas: evita "rosto duplo" */
@@ -111,7 +111,7 @@ float vale(vec4 c){ return uAlfa > 0.5 ? smoothstep(0.3, 0.9, c.a) : 1.0 - smoot
       float recorte=smoothstep(.24,.92,borda)*smoothstep(-.52,.72,dot(normal,vec3(-.61,.73,.29)));
       float brilho=max(cor.r,max(cor.g,cor.b));
       vec3 tinta=diffuseColor.rgb*(.74+.31*smoothstep(-.45,.65,normal.y));
-      gl_FragColor.rgb=mix(gl_FragColor.rgb,tinta+totalEmissiveRadiance,.38);
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,tinta+totalEmissiveRadiance,.38+.31*longe);
       gl_FragColor.rgb+=vec3(1.,.58,.27)*recorte*(.085+.24*brilho)*(1.-.7*smoothstep(4.,9.,length(vViewPosition)));
     #endif
     #ifdef TRINDADE

@@ -351,24 +351,53 @@ function a3dIAGrupo(J, A){
   return ent;
 }
 const A3D_CORPO_BORDA = 1;   /* v0.25: a borda sólida = raio do corpo × isto (ajuste visual) */
+// Corrigir a posição lógica e a pose já desenhada no mesmo passo, sem perder a altura do salto.
+function a3SepararEquipe(J,L){
+  for(let rodada=0;rodada<3;rodada++){
+    let mudou=false;
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+      const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d2=dx*dx+dz*dz;
+      if(d2>=.85*.85)continue;
+      const d=Math.sqrt(d2),ang=j*2.4+i;
+      const x=(d<.0001?Math.cos(ang):dx/d)*(.85-d);
+      const z=(d<.0001?Math.sin(ang):dz/d)*(.85-d);
+      const peso=a===J.h?0:.5;
+      a.x-=peso*x;a.z-=peso*z;b.x+=(1-peso)*x;b.z+=(1-peso)*z;
+      mudou=true;
+    }
+    if(!mudou)break;
+  }
+  for(const A of L){
+    const pos=A.grp?.position;
+    if(!pos || (pos.x===A.x && pos.z===A.z))continue;
+    if(J.matilha)A.z=Math.max(J.matilha.z0,Math.min(J.matilha.z1,A.z));
+    const s=J.arenaFechada;
+    if(s)A.z=Math.max(s.z0+.6,Math.min(s.z1-.6,A.z));
+    A.z=Math.max(.4,Math.min(J.fimZ-.5,A.z));
+    a3dColidirPortoes(J,A);
+    a3LimitarVia(a3dSeg(J,A.z),A,.6);
+    if(J.solar)a3SolLimitar(J.solar,A);
+    const y=a3dChao(J,A.z);
+    pos.set(A.x,pos.y+y-A.y,A.z);
+    A.y=y;
+    A.aura.position.set(A.x,y+.03,A.z);
+  }
+}
 /* a cada quadro: relógios, projéteis, efeitos, separação e quem ficou para trás */
 function a3dGrupoPasso(J, dt){
   J.dtUlt = dt;
   if (J.provoca){ J.provoca.t -= dt; if (J.provoca.t <= 0 || J.provoca.H.caido) J.provoca = null; }
   J.trocaCd = Math.max(0, (J.trocaCd || 0) - dt);
   a3dTiros(J, dt); a3dAgenda(J, dt); a3dGrupoFx(J, dt);
+  const L=a3dHerois(J);
   /* v0.25: corpos grandes (chefe, subchefe, ciclope) não se atravessam: quem entra é empurrado para a borda do corpo.
      O corpo 3D vira para a câmera e é quase tão fundo quanto largo (Quimera: 0,77 e 0,81 da altura), então a borda é um
      círculo do raio do corpo */
   for (const e of J.inimigos){ if (!e.vivo || e.voa || e.salto || e.entra > 0) continue; const R = a3dRaioCorpo(e, 0) * A3D_CORPO_BORDA; if (R < .4) continue;
-    for (const A of a3dHerois(J)){ const dx = A.x - e.x, dz = A.z - e.z, d = Math.hypot(dx, dz); if (d >= R) continue;
+    for (const A of L){ const dx = A.x - e.x, dz = A.z - e.z, d = Math.hypot(dx, dz); if (d >= R) continue;
       if (d < 1e-3){ A.z = e.z - R; continue; } A.x = e.x + dx / d * R; A.z = e.z + dz / d * R; } }
+  a3SepararEquipe(J,L);
   if (!J.aliados || !J.aliados.length) return;
-  const L = a3dHerois(J);
-  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++){
-    const a = L[i], b = L[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
-    if (d >= .85 || d < 1e-4) continue;
-    const f = (.85 - d) / d; if (a === J.h){ b.x += dx * f; b.z += dz * f; } else { a.x -= dx * f / 2; a.z -= dz * f / 2; b.x += dx * f / 2; b.z += dz * f / 2; } }
   // Ao fim da luta ninguém deve ficar preso no batente do portão.
   if(!J.arenaFechada&&!J.matilha&&!J.travessia&&!J.inimigos.some(e=>e.vivo))for(const A of J.aliados){
     if(A.caido||A.estado!=='livre')continue;

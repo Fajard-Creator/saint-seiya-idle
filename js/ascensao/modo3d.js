@@ -528,8 +528,12 @@ function a3dSprite(J, chave, cor){ const id = chave + '|' + (cor || ''); J.texFx
   return new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); }
 function a3dFx(J, chave, cor, pos, tam, dur, o = {}){
   const sp = a3dSprite(J, chave, cor); if (!sp) return;
-  sp.position.copy(pos); sp.scale.set(tam * (o.prop ? 1 : 1), tam * (o.prop || 1), 1); sp.material.rotation = o.rot || 0; J.cena.add(sp);
-  J.efeitos.push({o:sp, t:0, dur, cresce:o.cresce || 1.25, base:tam, prop:o.prop || 1, gira:o.gira || 0});
+  // Os clarões aditivos acumulavam até apagar a silhueta no combate em grupo.
+  const impacto=chave==='vfx/hades-impacto'||chave==='vfx/neutro-explosao';
+  const grupo=impacto && J.grupoIds?.length>3;
+  if(grupo)tam*=.78;
+  sp.position.copy(pos); sp.scale.set(tam, tam * (o.prop || 1), 1); sp.material.rotation = o.rot || 0; J.cena.add(sp);
+  J.efeitos.push({o:sp, t:0, dur, intensidade:grupo ? .54 : 1, cresce:o.cresce || 1.25, base:tam, prop:o.prop || 1, gira:o.gira || 0});
 }
 /* v0.42: o círculo de perigo ganha uma borda (faixa sobreposta na mesma malha, o dobro da opacidade).
    Sobre pisos claros, como o disco dourado da Coroa do Sol, só o preenchimento ficava rosado e difícil de ler. */
@@ -1699,7 +1703,7 @@ function a3dEfeitos(J, dt){
       const s = .75 * (1 - .45 * q) * (1 + .15 * Math.sin(f.t * 30)); f.o.scale.set(s, s, 1); f.o.material.opacity = q < .85 ? 1 : (1 - q) / .15;
       if (q >= 1 && J.h.aura) J.h.auraBrilho = 1; }
     else if (f.o.isSprite){ const s = f.base * (1 + (f.cresce - 1) * (f.poeira ? Math.sqrt(Math.min(1, k)) : k)); f.o.scale.set(s, s * f.prop, 1); f.o.material.rotation += f.gira * dt;
-      f.o.material.opacity = (f.poeira ? .7 * (f.op || 1) : 1) * (k < .3 ? 1 : 1 - (k - .3) / .7);
+      f.o.material.opacity = (f.poeira ? .7 * (f.op || 1) : (f.intensidade ?? 1)) * (k < .3 ? 1 : 1 - (k - .3) / .7);
       if (f.vel){ if (f.grav) f.vel.y -= f.grav * dt; f.o.position.addScaledVector(f.vel, dt); f.vel.multiplyScalar(Math.pow(f.amort != null ? f.amort : .04, dt)); }
       if (f.flutua) f.o.position.y += f.flutua * dt; }
     if (k >= 1){ J.cena.remove(f.o); if (f.comp){ J.efeitos.splice(i, 1); continue; }   /* v0.25: lascas dividem forma e material */
