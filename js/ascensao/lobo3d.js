@@ -48,10 +48,8 @@ function a3dLoboPose(J, e, M, dt){
   const soma = (n, p, y, r, k = 1) => { const v = a[n]; v[0] += p * k; v[1] += y * k; v[2] += r * k; };
   const morto = e.estado === 'morto';
   const vai = (k, alvo, r) => { w[k] += (alvo - w[k]) * Math.min(1, dt * r); };
-  vai('prep', e.estado === 'prep' ? 1 : 0, sv.prep); vai('atq', e.estado === 'atq' ? 1 : 0, sv.atq);
+  a3ContatoRig(e,M,dt,.145);
   vai('recuo', e.recuo > 0 && !morto && !(e.stun > 0) ? 1 : 0, sv.recuo); vai('tonto', e.stun > 0 && !morto ? 1 : 0, sv.tonto); vai('morte', morto ? 1 : 0, sv.morte);
-  if (e.estado === 'prep' && e.golpe) R.kPrep = Math.min(1, e.t / e.golpe.prep);
-  if (e.estado === 'atq') R.tAtq = e.t;
   const vivo = 1 - w.morte, calmo = vivo * (1 - w.prep) * (1 - w.atq);
   /* --- parada: respira de boca entreaberta, fareja, vigia e abana a cauda --- */
   const resp = Math.sin(t * 2.4), far = Math.max(0, Math.sin(t * .8)) ** 6;
@@ -65,7 +63,7 @@ function a3dLoboPose(J, e, M, dt){
   if (wA > .01){
     [['D', 0], ['E', Math.PI]].forEach(([l, d]) => {
       const oposto = l === 'D' ? 'E' : 'D';
-      let s = Math.sin(fi - d), up = Math.max(0, Math.cos(fi - d)) ** 1.5;
+      let s = Math.sin(fi - d)*(e.recuo>0?-1:1), up = Math.max(0, Math.cos(fi - d)) ** 1.5;
       soma('braco' + l, Q.passoF * s, 0, 0, wA); soma('anteb' + l, -Q.ergueF * up, 0, 0, wA); soma('mF' + l, -Q.passoF * s * .6 + Q.ergueF * up * .6, 0, 0, wA);
       soma('coxa' + oposto, Q.passoT * s, 0, 0, wA); soma('canela' + oposto, Q.ergueT * up, 0, 0, wA); soma('mT' + oposto, -Q.passoT * s * .5 - Q.ergueT * .5 * up, 0, 0, wA);
     });
@@ -86,7 +84,7 @@ function a3dLoboPose(J, e, M, dt){
   }
   /* --- o bote (estado 'atq', 0,4 s): empurra com as de trás, estica as da frente; a boca fecha no contato --- */
   if (w.atq > .01){
-    const ta = R.tAtq || 0, f = (ta < .1 ? ta / .1 : Math.max(0, 1 - (ta - .1) / .3)) * w.atq * vivo, morde = Math.min(1, Math.max(0, (ta - .08) / .07));
+    const ta = R.tAtq || 0, f = (ta < .1 ? ta / .1 : 1-THREE.MathUtils.smoothstep(ta,.208,.445)) * w.atq * vivo, morde = Math.min(1, Math.max(0, (ta - .08) / .07));
     ['D', 'E'].forEach(l => {
       soma('braco' + l, Q.estica, 0, 0, f); soma('anteb' + l, -.15, 0, 0, f); soma('mF' + l, -.25, 0, 0, f);
       soma('coxa' + l, -Q.empurra, 0, 0, f); soma('canela' + l, .35, 0, 0, f); soma('mT' + l, .3, 0, 0, f);
@@ -101,7 +99,14 @@ function a3dLoboPose(J, e, M, dt){
     soma('pescoco', -Q.recuo.cabeca, 0, 0, wr); soma('cabeca', .1, 0, 0, wr); soma('mandib', -.3 - .08 * Math.sin(J.tempo * 30), 0, 0, wr); soma('cauda1', -.4, 0, 0, wr);
   }
   /* --- reação e atordoado --- */
-  if (e.reage > 0 && !morto){ const r = Math.min(1, e.reage); soma('raiz', -.08, 0, .1, r); soma('pescoco', .22, .25, 0, r); soma('cabeca', .1, .2, 0, r); soma('mandib', -.35, 0, 0, r); soma('cauda1', -.3, 0, 0, r); }
+  if (M.tranco.z>0 && !morto){
+    const r=M.tranco.z, lado=M.ladoChoque;
+    soma('raiz',-.08*r,0,-.15*lado);
+    soma('pescoco',.22*r,.31*lado,0);
+    soma('cabeca',.1*r,.18*lado,0);
+    soma('mandib',-.35*r,0,0);
+    soma('cauda1',-.3*r,-.24*lado,0);
+  }
   if (w.tonto > .01){
     const wt = w.tonto * vivo, bal = Math.sin(J.tempo * 4.1) * .09;
     soma('pescoco', -Q.tonto, bal, 0, wt); soma('cabeca', -.12, bal, bal, wt); soma('mandib', -.25, 0, 0, wt); soma('raiz', 0, 0, bal * .6, wt);

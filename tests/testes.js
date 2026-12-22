@@ -1480,11 +1480,11 @@
         const M=e.m3;
         ok(M?.gesto && !M.m2,tipo+' troca de corpo');
         const g=e.golpe=a3dGolpeMob(J,e,0,-1,3);
-        e.estado='prep';e.t=g.pedra ? .19 : g.prep*.55;
+        e.estado='prep';e.t=g.prep*.55;
         a3dVisualInimigo(J,e,1/30);
         ok(M.acao.x>.45,tipo+' sem antecipação');
         e.stun=-.001; // o último passo do atordoamento pode passar de zero
-        e.estado=g.pedra?'prep':'atq';e.t=g.pedra ? .40 : 0;
+        e.estado='atq';e.t=0;
         a3dVisualInimigo(J,e,1/30);
         eq(M.acao.y,1,tipo+' contato');
         e.estado='atq';e.t=.4;
@@ -2490,7 +2490,7 @@
       ok(diag, 'o trote não usou pares diagonais');
       /* preparo: mandíbula arreganhada e patas de trás recolhidas como mola */
       lb.cd = 0; a3dPreparar(J, lb, 0, -1); eq(lb.estado, 'prep');
-      for (let i = 0; i < Math.round(lb.golpe.prep * 30 * .95); i++){ lb.t += 1 / 30; a3dVisualInimigo(J, lb, 1 / 30); }
+      for (let i = 0; i < Math.floor((lb.golpe.prep - M.gesto.disparo) * 30); i++){ lb.t += 1 / 30; a3dVisualInimigo(J, lb, 1 / 30); }
       ok(M.rig.ang.mandib[0] < -.3 && M.rig.ang.coxaD[0] > .25, 'o preparo do bote não abriu a boca nem recolheu as patas');
       /* bote: as patas da frente esticam */
       lb.estado = 'atq'; lb.t = 0; for (let i = 0; i < 3; i++){ lb.t += 1 / 30; a3dVisualInimigo(J, lb, 1 / 30); }
@@ -2529,7 +2529,7 @@
       ok(opostas, 'as pernas não alternaram'); ok(plano, 'o pé não pousa plano');
       /* preparo do pisão: machado acima da cabeça e joelho direito alto */
       at.cd = 0; a3dPreparar(J, at, 0, -1); eq(at.golpe.tipo, 'circulo');
-      for (let i = 0; i < Math.round(at.golpe.prep * 30 * .95); i++){ at.t += 1 / 30; a3dVisualInimigo(J, at, 1 / 30); }
+      for (let i = 0; i < Math.floor((at.golpe.prep - M.gesto.disparo) * 30); i++){ at.t += 1 / 30; a3dVisualInimigo(J, at, 1 / 30); }
       ok(M.rig.ang.bracoD[0] > 1.8 && M.rig.ang.coxaD[0] > .8, 'o machado ou o joelho não subiram');
       const mao = new THREE.Vector3(), cab = new THREE.Vector3(); M.grp.updateMatrixWorld(true);
       M.rig.por.maoD.getWorldPosition(mao); M.rig.por.cabeca.getWorldPosition(cab); ok(mao.y > cab.y, 'a mão do machado não passou da cabeça');
@@ -2561,7 +2561,7 @@
       ok(max < -.05 && max - min > .6, 'as asas não abriram nem bateram (' + min.toFixed(2) + '..' + max.toFixed(2) + ')'); ok(espelho, 'as asas não batem espelhadas');
       /* preparo do mergulho: asas no alto e garras recolhidas à frente */
       hp.cd = 0; a3dPreparar(J, hp, 0, -1); eq(hp.estado, 'prep');
-      for (let i = 0; i < Math.round(hp.golpe.prep * 30 * .95); i++){ hp.t += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); }
+      for (let i = 0; i < Math.floor((hp.golpe.prep - M.gesto.disparo) * 30); i++){ hp.t += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); }
       ok(M.rig.ang.asaD[2] < -1 && M.rig.ang.asaE[2] > 1 && M.rig.ang.coxaD[0] > .3, 'o preparo não subiu as asas nem recolheu as garras');
       /* mergulho: corpo deitado à frente e garras esticadas */
       hp.estado = 'atq'; hp.t = 0; for (let i = 0; i < 4; i++){ hp.t += 1 / 30; a3dVisualInimigo(J, hp, 1 / 30); }

@@ -13,7 +13,7 @@ const A3_TEL_DICAS = {
   harpia:'Ela sobe antes de mergulhar em linha reta. Esquive para o lado',
   gorgona:'O olhar verde cobre um leque à frente dela. Saia do leque',
   sacerdote:'O orbe persegue você. Corte-o ou esquive para o lado',
-  ciclope:'A pedra cai onde a marca aparece. Não fique parado',
+  ciclope:'Saia da marca antes que o Ciclope baixe a clava',
   chefe:'O golpe do guardião sempre vem com marca no chão. Esquive no último instante e encha a postura dele',
   sub:'O Minotauro avança em linha reta. Esquive para o lado e ataque pelas costas',
 };

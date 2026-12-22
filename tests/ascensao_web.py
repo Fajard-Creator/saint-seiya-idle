@@ -93,6 +93,56 @@ with sync_playwright() as pw:
                 if(!(Math.abs(v.x)<1 && Math.abs(v.y)<1 && Math.abs(v.z)<1))
                   throw Error('fora do quadro '+h.k);
               }
+              // A mesma distância em velocidades diferentes mantém a fase dos pés.
+              const mob=a3dCriarInimigo(J,'esqueleto',J.h.x,J.h.z+3);
+              mob.entra=0;mob.estado='andar';mob.alvo=J.h;
+              const passo=(n,dt)=>{
+                mob.x=mob.px=J.h.x;mob.pz=mob.z;mob.passo=0;
+                for(let i=0;i<n;i++){mob.x+=.6/n;a3dVisualInimigo(J,mob,dt);}
+                return mob.passo;
+              };
+              const fase=passo(9,1/30);
+              if(!(fase>0 && Math.abs(fase-passo(36,1/60))<1e-5))throw Error('cadência');
+              mob.stun=.3;mob.x+=.08;a3dVisualInimigo(J,mob,1/30);
+              if(Math.abs(mob.passo-fase)>1e-5)throw Error('passo durante o recuo');
+              for(const tipo of ['lobo','automato','harpia']){
+                const e=a3dCriarInimigo(J,tipo,J.h.x,J.h.z+3);
+                e.entra=0;e.estado='andar';e.alvo=J.h;
+                const M=e.m3;
+                if(!M?.rig)throw Error('esqueleto ausente '+tipo);
+                M.giro=Math.PI;
+                const reagir=x=>{
+                  a3dRegistrarImpacto(e,x,0,true,false,false);
+                  a3dVisualInimigo(J,e,0);
+                  return M.rig.ang.cabeca[1];
+                };
+                const a=reagir(1),b=reagir(-1);
+                if(!(Math.abs(a-b)>.1))throw Error('direção do impacto '+tipo);
+                for(let i=0;i<14;i++)a3dVisualInimigo(J,e,1/30);
+                if(M.tranco.z!==0)throw Error('recuperação '+tipo);
+              }
+              for(const chefe of [false,true]){
+                const e=a3dCriarInimigo(J,'ciclope',J.h.x,J.h.z+3,{chefe});
+                e.entra=0;e.alvo=J.h;e.altSalto=0;
+                a3dPreparar(J,e,0,-1);
+                const g=e.golpe,M=e.m3;
+                if(!g.clava||g.pedra||!M.rig.ponta||!M.m1.isSkinnedMesh)throw Error('clava');
+                e.t=g.prep*.65;
+                for(let i=0;i<20;i++)a3dVisualInimigo(J,e,1/30);
+                M.rig.ponta.getWorldPosition(v);
+                if(!(v.y>e.y+e.b.alt))throw Error('clava baixa');
+                e.estado='atq';e.t=0;
+                a3dVisualInimigo(J,e,1/30);
+                M.rig.ponta.getWorldPosition(v);
+                if(!(Math.hypot(v.x-g.x,v.z-g.z)<.15*e.b.alt&&Math.abs(v.y-e.y)<.18*e.b.alt))
+                  throw Error('clava fora da marca '+[v.x-g.x,v.z-g.z,v.y-e.y]);
+              }
+              const hidra=a3dCriarInimigo(J,'hidra',J.h.x,J.h.z+5,{chefe:true});
+              hidra.altSalto=0;hidra.entra=0;
+              a3dVisualInimigo(J,hidra,1/30);
+              if(hidra.m3.cabecas.length!==7 || !hidra.m3.m1.geometry.attributes.position.array.every(Number.isFinite))
+                throw Error('Hidra');
+              J.r.render(J.cena,J.cam);
               sairAscensao3D(true);return true;
             }""")
         else:

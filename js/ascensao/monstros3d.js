@@ -64,7 +64,7 @@ function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img);
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
 function materialMonstro(T, tex, caixa, bb){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
-  const U = {uMob:{value:0}, uBracos:{value:new T.Vector4()}, uTranco:{value:new T.Vector4()}, tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
+  const U = {uMarcha:{value:new T.Vector4()},uMob:{value:0}, uBracos:{value:new T.Vector4()}, uTranco:{value:new T.Vector4()}, tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -72,7 +72,7 @@ function materialMonstro(T, tex, caixa, bb){
        a projeção usa a posição de repouso, então a pintura acompanha */
     /* voo (harpia): a parte de fora da figura, da cintura para cima (as asas abertas), bate em volta dos ombros */
     /* pano (v0.18.2): a faixa entre a canela e a cintura ondula como tecido; os pés ficam parados (não escorregam) */
-    sh.vertexShader = 'uniform float uMob; uniform vec4 uBracos,uTranco,uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uMob; uniform vec4 uMarcha,uBracos,uTranco,uForma; uniform vec3 bMin, bMax, uAcao; uniform float uPasso, uAnda, uVoo, uBate, uPano, uT, uResp;\nvarying vec3 vP0;\nvarying vec3 vN0;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vP0 = position; vN0 = normal;
   vec3 sN = (position - bMin) / (bMax - bMin); float hT = bMax.y - bMin.y;
   float pe = 1.0 - smoothstep(0.0, 0.36, sN.y), lado = smoothstep(0.4, 0.6, sN.x);
@@ -82,8 +82,19 @@ function materialMonstro(T, tex, caixa, bb){
   f *= 1.0 - 2.0*uForma.x*(1.0-frente);
   transformed.z += uForma.x*hT*(0.086*f*pe*uAnda+frente*sN.y*(0.16*uAcao.y-0.1*uAcao.x));
   transformed.y += uForma.x*hT*sN.y*(0.03*sin(2.0*uPasso+sN.z*2.0)*uAnda-0.14*uAcao.x);
+  if(uMob>.5 && uForma.z<.5 && uVoo<.5){
+    // O pé de apoio recua em relação à raiz. O outro só sobe na fase de balanço.
+    float balanco=max(0.,cos(uPasso)*(1.-2.*lado));
+    float curso=f*(.76+.24*f*f);
+    transformed.xz+=hT*pe*uMarcha.xy*curso*uAnda;
+    transformed.y+=hT*.066*pe*pe*balanco*balanco*uAnda;
+    // Mantém os pés no lugar ao armar. O da frente acompanha parte do avanço.
+    transformed.xz-=hT*pe*uMarcha.zw*(1.-.58*lado*uAcao.y);
+    transformed.y+=hT*.027*lado*pe*sin(3.14159*uAcao.y);
+  }else{
   transformed.y += max(0.0, f) * uAnda * 0.075 * hT * pe * pe;
   transformed.z += f * uAnda * 0.05 * hT * pe;
+  }
   // Armado, avanço e recuo. A pintura continua ancorada na posição de repouso.
   float tronco = smoothstep(0.18, 0.84, sN.y);
   vec2 centro = (bMin.xz + bMax.xz) * 0.5;
@@ -184,7 +195,7 @@ const A3D_GESTOS = {
   olhar:    {disparo:.14,  volta:.32, giro:.06, passo:0,    ergue:.14, alcance:.04},
   cauda:    {disparo:.16,  volta:.35, giro:.43, passo:.04,  ergue:.06, alcance:.09},
   orbe:     {disparo:.145, volta:.36, giro:.23, passo:.02,  ergue:.21, alcance:.13},
-  pedra:    {disparo:.24,  volta:.4,  giro:.21, passo:.04,  ergue:.48, alcance:.13}
+  clava:    {disparo:.29,  volta:.4, giro:.24, passo:.065, ergue:.48, alcance:.13}
 };
 function a3dRegistrarImpacto(e, dx, dz, forte, crit, bloqueio){
   const M=e.m3;
@@ -204,11 +215,8 @@ function a3dGestoPasso(e,M,dt,g,prepara,tempo){
   const suave=THREE.MathUtils.smoothstep;
   const ativo=e.estado==='atq' && !(e.stun>0);
   const fim=ativo?suave(e.t,.048,p.volta):0;
-  const soltou=!!g?.pedra;
-  let golpe=soltou ? suave(e.t,.22,.40)*(1-suave(e.t,.49,.83))*(ativo?0:1)
-    : ativo ? 1-fim : prepara ? suave(e.t,g.prep-p.disparo,g.prep) : 0;
-  let arma=soltou ? (ativo?0:suave(e.t,0,.23)*(1-suave(e.t,.22,.40)))
-    : suave(prepara,0,.62)*(1-golpe);
+  let golpe=ativo?1-fim:prepara?suave(e.t,g.prep-p.disparo,g.prep):0;
+  let arma=suave(prepara,0,.62)*(1-golpe);
   // Quando a IA cancela um golpe, solta os braços ao longo do recuo.
   // A animação interrompida não volta a ganhar força quando termina o stun.
   if(!e.vivo || e.stun>0 || (!g && e.estado==='andar')){
@@ -230,9 +238,15 @@ function a3dGestoPasso(e,M,dt,g,prepara,tempo){
   const avanco=p.passo*e.b.alt*gesto;
   M.grp.position.x+=Math.sin(M.giro)*avanco;
   M.grp.position.z+=Math.cos(M.giro)*avanco;
+  const dir=M.rumoPasso, amplitude=e.b.pesado?.16:.18;
+  M.marcha.set(amplitude*(dir.x*c-dir.y*s),amplitude*(dir.x*s+dir.y*c),
+    Math.sin(M.perfil)*avanco/e.b.alt,Math.cos(M.perfil)*avanco/e.b.alt);
+  // Os ossos usam o eixo da criatura, sem o desvio da pintura em três quartos.
+  M.ladoChoque=(imp.x*Math.cos(M.giro)-imp.z*Math.sin(M.giro))*choque;
   const queda=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
   const pouso=e.voa && g?.sobe ? -.48*golpe : 0;
-  M.grp.rotation.set(-.54*queda+.065*gesto+pouso,rumo,0);
+  const clava=e.tipo==='ciclope'?golpe:0;
+  M.grp.rotation.set(-.54*queda+.065*gesto+pouso+.075*clava,rumo+.17*clava,0);
   if(!e.vivo){
     // A rotação de queda se dá em torno dos pés, no plano do último impacto.
     const t=suave(e.t,.038,.39), rebote=Math.sin(Math.PI*suave(e.t,.39,.55));
@@ -258,11 +272,11 @@ function a3dCorpo3D(J, e){
   const grp = new THREE.Group(); grp.rotation.order = 'YXZ';
   /* v0.26: a Quimera (chefe) ganha esqueleto (js/ascensao/quimera3d.js); v0.41: o Minotauro (subchefe) também
      (js/ascensao/minotauro3d.js). Uma forma só, animada osso a osso; rig.pose escolhe o movimento */
-  const rig = a3dRigMonstro(THREE, e, nome, g1);
+  const rig = nome==='ciclope'?a3RigClava(THREE,g1):a3dRigMonstro(THREE,e,nome,g1);
   const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, tex, m3Caixa(J, img), bb), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); grp.add(m); return m; };
   const m1 = corpo(g1, e.t1, im1, rig);
-  const gesto=!e.sub && !e.chefe && A3D_GESTOS[e.b.ia];
+  const gesto=(!e.sub && !e.chefe || nome==='ciclope') && A3D_GESTOS[e.b.ia];
   // Corpo único também na versão simplificada. Evita trocar a silhueta ao atacar.
   const g2 = rig || gesto ? null : m3Geometria(J, nome + '-ataque'), im2 = J.imgs[e.b.img + '-ataque'];
   const m2 = g2 && im2 && e.t2 ? corpo(g2, e.t2, im2) : null; if (m2) m2.visible = false;
@@ -275,6 +289,7 @@ function a3dCorpo3D(J, e){
   const perfil=gesto ? ({lobo:.77,harpia:.52,hoplita:.48,esqueleto:.46,ciclope:.45,
     satiro:.27,automato:.36,sacerdote:.34,gorgona:.41}[e.tipo]||0) : 0;
   return {grp, gesto, perfil, bracos:new THREE.Vector4(),tranco:new THREE.Vector4(),
+    rumoPasso:new THREE.Vector2(), marcha:new THREE.Vector4(),
     eixo:new THREE.Vector3(),tombo:new THREE.Quaternion(),
     impacto:{x:0,z:0,t:1,dur:1,forca:0,bloqueio:false}, acao:new THREE.Vector3(), m1, m2, l1, l2, rig, longe:false, alt:g1.userData.caixa.max.y - g1.userData.caixa.min.y, giro:null, pano:A3D_M3.pano[nome] || 0};
 }
@@ -327,7 +342,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   if (M.m2) M.m2.visible = atk && !(L && M.l2); if (M.l2) M.l2.visible = atk && L;
   /* passo nas pernas: só andando no chão (a harpia voa) */
   const anda = !e.voa && !(e.stun>0) && e.estado === 'andar' && e.passo !== M.pp ? 1 : 0; M.pp = e.passo;
-  M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * Math.min(1, dt * 8);
+  M.anda = (M.anda || 0) + (anda - (M.anda || 0)) * (1-Math.exp(-dt*12));
   if (M.rig) M.rig.pose(J, e, M, dt);   /* v0.26/v0.41: o corpo todo pelo esqueleto (o passo do shader fica desligado) */
   const dom = !e.chefe && !e.sub && J.dominioTema;   /* v0.73: criaturas no elemento do domínio */
   if (dom){ r *= dom.tinta[0]; g *= dom.tinta[1]; b *= dom.tinta[2]; }
@@ -335,7 +350,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     mt.color.setRGB(r, g, b); if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x)); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     u.uMob.value=M.gesto && !M.rig ? 1 : 0;
     if(u.uMob.value){
-      u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);
+      u.uMarcha.value.copy(M.marcha); u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);
     }else if (!M.rig) u.uAcao.value.lerp(M.acao.set(prepara,bote,recuo),1-Math.exp(-dt*24));
     u.uForma.value.set(e.tipo === "lobo" ? 1 : 0, e.sub || e.tipo === "ciclope" ? 1 : 0,e.tipo==="gorgona"?1:0,e.tipo==="automato"?1:0);
     u.uVoo.value = e.voa && e.estado !== 'morto' && !M.rig ? 1 : 0;   /* v0.48: com esqueleto as asas batem pelos ossos */ u.uBate.value = J.tempo * 8.5 + (M.faseAsa ??= e.x * 3);
@@ -384,4 +399,74 @@ function a3dAquecer3D(J){
   if (mat && typeof a3dAutomatoAquecer === 'function') J.atAquecer = a3dAutomatoAquecer(J, mat); /* v0.47: 19 ossos (autômato e Minotauro) */
   if (mat && typeof a3dHarpiaAquecer === 'function') J.hpAquecer = a3dHarpiaAquecer(J, mat);     /* v0.48: 16 ossos (harpia) */
   return mat;
+}
+
+// O arco começa no fim do aviso. O pico coincide com a resolução do dano.
+// As curvas de recuperação de cada esqueleto continuam após o contato.
+function a3ContatoRig(e,M,dt,antecipacao){
+  const R=M.rig,w=R.w;
+  if(e.estado==='prep' && e.golpe && !(e.stun>0)){
+    const dur=e.golpe.prep;
+    R.kPrep=Math.min(1,e.t/Math.max(.01,dur-M.gesto.disparo));
+    w.prep=M.acao.x;
+    w.atq=M.acao.y;
+    R.tAtq=antecipacao*w.atq;
+  }else if(e.estado==='atq' && !(e.stun>0)){
+    w.prep=0;w.atq=1;R.tAtq=e.t+antecipacao;
+  }else{
+    const k=Math.exp(-dt*18);
+    w.prep*=k;w.atq*=k;
+  }
+}
+
+// A mão e a clava da malha original formam uma ilha rígida.
+// Máscara por vértice do Ciclope (corte mínimo nas faces fundidas à coxa).
+function a3RigClava(T,g){
+  const ossos=[];
+  function osso(pai,x,y,z){
+    const b=new T.Bone();b.position.set(x,y,z);ossos.push(b);if(pai)pai.add(b);return b;
+  }
+  const raiz=osso(null,0,0,0),peito=osso(raiz,0,1.05,0);
+  const ombro=osso(peito,-.45,.65,.21),punho=osso(ombro,-.08,-.74,.3);
+  const pernaD=osso(raiz,-.27,.92,.1),pernaE=osso(raiz,.27,.92,-.1);
+  const ponta=osso(punho,.65,-.6,.16);
+  if(!g.attributes.skinWeight){
+    const mask=atob('///wOfHAwAH/gBwAAAf+AEAAMcAf4AAB+ADx8AAA/dg/gAAO+IMDgeMAAeH4BgAyADdwIAHAAcAAwAAAAAAAAAAwAEAAAAAAAAHAAAKegD4AAA4A4AABgHHB4cAcAAAYfABgAcAD8DwAH+AHAAGADAMAA+AAAAAAMAHAAHAAHgAAMAAA4+AAADgAAHAAAAAAAAOAAAAAAAOAAAAAAH84AAAA8AAAAPAAAeAAAAB+AAwAAAEAAAAAYCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6DsD4fjl2D5AjjgAgDyAAGggAAAAAAAABJAjgAAAAIIAkAAAEwDABwYgAR4AcYAAAABAAABAAAAAEAAgAAACAAAAAAAAAAAAAH9iQGAH4MFvA6MIAKAAAgAAALQBAkQAwAAAAAQAADAQAAAHAAADAAAAAAAAPCAABAACAEAB4AoBAAAAMBDwgQAYQACAAAAAAAAAAAAAAAPP/rIeoAAAAAQiAAAlgCAAAAAAAOOmADOPYc5EeGiBnw3CAtAAADAAAAAAAAAA');
+    const p=g.attributes.position,I=g.index.array,idx=[],ids=[],w=[],suave=T.MathUtils.smoothstep;
+    const arma=i=>!!(mask.charCodeAt(i>>3)&(128>>(i&7)));
+    for(let i=0;i<I.length;i+=3){
+      const a=I[i],b=I[i+1],c=I[i+2];
+      if(Math.max(p.getY(a),p.getY(b),p.getY(c))<1.35 && (arma(a)!==arma(b)||arma(b)!==arma(c)))continue;
+      idx.push(a,b,c);
+    }
+    g.setIndex(idx);
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      if(arma(i)|| (y>=1.45 && x<-.32 && z>.12)){
+        const mao=1-suave(y,1.02,1.22),braco=1-suave(y,1.47,1.89);
+        ids.push(3,2,1,0);w.push(mao,braco-mao,1-braco,0);
+      }else{
+        const pernas=1-suave(y,.63,1.03),tronco=suave(y,.93,1.42);
+        ids.push(x<0?4:5,1,0,0);w.push(pernas,tronco,1-pernas-tronco,0);
+      }
+    }
+    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
+    g.setAttribute('skinWeight',new T.Float32BufferAttribute(w,4));
+  }
+  const eixo=new T.Vector3(1,0,0).normalize(),de=ponta.position.clone().normalize();
+  const alvo=new T.Vector3(),q=new T.Quaternion(),inv=new T.Quaternion();
+  return {ossos,esq:new T.Skeleton(ossos),ponta,pose(J,e,M){
+    const a=M.acao.x,b=M.acao.y,passo=Math.sin(e.passo||0)*M.anda;
+    pernaD.quaternion.setFromAxisAngle(eixo,.34*passo);
+    pernaE.quaternion.setFromAxisAngle(eixo,-.34*passo);
+    peito.quaternion.setFromAxisAngle(eixo,-.15*a+.42*b-.13*M.tranco.z+.018*Math.sin(J.tempo*2));
+    ombro.rotation.set(-1.86*a-.62*b+.12*passo,-.1*a,-.25*a+.61*b);
+    // O punho acompanha o ombro. A cabeça da arma descreve um arco até o solo.
+    const ang=.72*a-.6*b;
+    alvo.set(.68*Math.cos(ang),Math.sin(ang),.73*Math.cos(ang)).normalize();
+    inv.copy(peito.quaternion).multiply(ombro.quaternion).invert();
+    alvo.applyQuaternion(inv);
+    q.setFromUnitVectors(de,alvo);
+    punho.quaternion.identity().slerp(q,Math.min(1,a+b));
+  }};
 }
