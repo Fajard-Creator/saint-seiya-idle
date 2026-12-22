@@ -100,3 +100,16 @@ Amostra na entrada do Templo 1 após dez passos de 1/30 s, usando boneTransform 
 | Hades | −0,045 | 1,827 |
 
 Ainda verificar os apoios em corrida e a diferença de perspectiva na formação.
+
+## 22/12 · PR 7 e economia
+
+O teste do protagonista falhou por ausência de assets/img no checkout parcial. Corrigido em 23edbf9. O lote inclui o carregamento 1.09 e a altura de Phaedra.
+
+Execute na raiz com Playwright e Chromium instalados, usando CHROMIUM para selecionar o executável. Para reproduzir, rode python tests/economia_90d.py. Foram 100 perfis por cenário, sementes 1000 a 1099, seis heróis e duas coletas AFK de 12 h por dia sujeitas ao limite do jogo. As vitórias de História são presumidas e avançam o capítulo a cada 30 fases. O cenário não verifica se o poder basta para vencer. Usa recompensas reais de História e AFK, equipa por itemPower, tenta uma fusão por tipo e raridade com sobras, um refino e uma reforja por dia quando possíveis. Não inclui compras, eventos coletados, outras atividades ou gastos opcionais com nível. Poder é a soma de charPower. Percentis indicados em ordem P10 / P50 / P90.
+
+| Vitórias/dia | Primeira Primeva, dia | Poder D30 | Poder D60 | Poder D90 |
+|---|---|---|---|---|
+| 3 | 50 / >90 / >90 | 13959 / 14197 / 14444 | 15666 / 16179 / 16781 | 17319 / 18033 / 18697 |
+| 8 | 22 / 43 / >90 | 15839 / 16258 / 16728 | 17961 / 18657 / 19216 | 19377 / 20172 / 20848 |
+
+A saída 91 significa ausência até o fim da observação. A mediana de 30 dias não foi atingida. Próximo passo econômico é contabilizar atividades e baús gratuitos e validar ritmo de capítulos com equipes reais antes de alterar os pesos. O teste não altera a economia publicada.
