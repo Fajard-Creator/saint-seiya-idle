@@ -10,7 +10,11 @@ with sync_playwright() as pw:
     p.goto(os.getenv('KLEOS_ENTRY','http://127.0.0.1:8215/')+'?semAbertura=1')
     p.evaluate("""async()=>{
       await iniciarAscensao3D(1,a3dGrupoEscolhido());
-      cancelAnimationFrame(A3.raf); A3.auto=false;
+      cancelAnimationFrame(A3.raf);
+      if(A3.auto)A3.alternarAuto();
+      if(A3.auto)A3.alternarAuto();
+      for(let i=0;i<45;i++)a3dPasso(A3,1/60);
+      a3dLonge(A3);
     }""")
     p.wait_for_selector('#a3Carr',state='detached')
     p.locator('[data-b="atk"]').tap()
@@ -28,6 +32,45 @@ with sync_playwright() as pw:
       return !j.tecla.KeyW&&!j.apertos.atk&&!j.apertos.esq;
     }""")
     p.keyboard.up('w')
+    p.touchscreen.tap(375,225)
+    # Mantém o grupo real e posiciona uma área de teste aos pés do líder.
+    assert p.evaluate("""()=>{
+      const J=A3,H=J.h;
+      if(J.auto||J.grupoIds.length!==6)return false;
+      const g={tipo:'linha',x:0,z:0,larg:1,comp:8,fx:0,fz:1,prep:1};
+      const teste={h:{x:0,z:3},inimigos:[{vivo:true,estado:'prep',t:.8,golpe:g}],
+        projeteis:[{x:0,z:4},{x:9,z:3}]};
+      if(!a3JanelaPerfeita(teste)||g.esquivado)return false;
+      if(!a3JanelaPerfeita(teste,true)||!g.esquivado||!teste.projeteis[0].esquivado||
+        teste.projeteis[1].esquivado||a3JanelaPerfeita(teste))return false;
+      H.estado='livre';H.cdEsq=0;
+      const p={x:H.x,z:H.z,prep:1,t:.4,r:1};
+      J.perigos.push(p);
+      a3dHud(J);
+      if(J.avisoEsq)return false;
+      p.t=.8;H.cdEsq=.1;a3dHud(J);
+      if(J.avisoEsq)return false;
+      H.cdEsq=0;a3dHud(J);
+      J.r.render(J.cena,J.cam);
+      return J.avisoEsq && !p.esquivado;
+    }""")
+    if os.getenv('CAPTURAS'):
+        p.screenshot(path=os.environ['CAPTURAS']+'/esquiva.jpg')
+    p.locator('[data-b="esq"]').tap()
+    assert p.evaluate("""()=>{
+      const J=A3,H=J.h;
+      a3dAtor(J,H,a3dEntrada(J),1/60);
+      a3dHud(J);
+      const p=J.perigos.pop();
+      return p.esquivado && !J.avisoEsq && H.contra===3 && J.contraHUD===30;
+    }""")
+    if os.getenv('CAPTURAS'):
+        p.screenshot(path=os.environ['CAPTURAS']+'/contra.jpg')
+    assert p.evaluate("""()=>{
+      const J=A3;
+      J.h.contra=0;a3dHud(J);
+      return J.ov.querySelector('.atk span').textContent==='Atacar';
+    }""")
     p.locator('#a3Pausa').tap()
     p.locator('#a3Intervalo .btn.gold').tap()
     assert p.evaluate('!A3.pausado')

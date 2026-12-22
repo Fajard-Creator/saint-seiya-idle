@@ -1760,6 +1760,25 @@ function a3dCamera(J, dt){
   J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
 }
+function a3IndicadorDefesa(J,H,esq){
+  const ativo=!J.acabou && !H.caido && H.hp>0 && !(H.petra>0) && !(H.preso>0);
+  const livre=H.estado==='livre' || (H.estado==='golpe' && H.bateu);
+  const agora=!!(ativo && livre && H.cdEsq<=0 && a3JanelaPerfeita(J));
+  if(J.avisoEsq!==agora){
+    J.avisoEsq=agora;
+    esq.classList.toggle('precisa',agora);
+    esq.querySelector('span').textContent=agora?'Agora!':'Esquiva';
+    esq.setAttribute('aria-label',agora?'Esquivar agora':'Esquiva');
+  }
+  const decimos=ativo && H.contra>0 ? Math.ceil(H.contra*10) : 0;
+  if(J.contraHUD!==decimos){
+    J.contraHUD=decimos;
+    const atk=J.ov.querySelector('.a3-b.atk');
+    atk.classList.toggle('contra',decimos>0);
+    atk.querySelector('span').textContent=decimos?'Contra '+(decimos/10).toFixed(1).replace('.',','):'Atacar';
+    atk.style.setProperty('--janela',decimos/(10*A3_CONTRA_SEGUNDOS));
+  }
+}
 function a3dHud(J, dt = 1 / 60){
   const H = J.h; if (!H) return;
   const f = Math.max(0, H.hp / H.max), hp = $('a3Hp'); if (hp && J.ultimoHp!==f){ J.ultimoHp=f; hp.style.width = f * 100 + '%'; }
@@ -1772,6 +1791,7 @@ function a3dHud(J, dt = 1 / 60){
   const fer = !J.acabou && f > 0 && f < .3; if (J.ferido !== fer){ J.ferido = fer; J.ov.classList.toggle('ferido', fer); }
   const en = $('a3En'); if (en && J.ultimaEn!==H.energia){ J.ultimaEn=H.energia;en.style.width = H.energia + '%'; }
   const esq = $('a3EsqCd');
+  if(esq)a3IndicadorDefesa(J,H,esq.parentElement);
   if (esq && J.esqAnt !== H.cdEsq){ J.esqAnt = H.cdEsq; esq.style.setProperty('--p', H.cdEsq / (H.cdEsqMax || .7)); }
   a3MapaVia(J);
   if (J.arenas && (J.segundo !== Math.floor(J.tempo) || J.atualizarMeta)){
