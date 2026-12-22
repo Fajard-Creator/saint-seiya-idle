@@ -65,3 +65,51 @@ Neste lote uma investida só conta como acerto se algum alvo perdeu vida. Testar
     TEMPLO=13 NIVEL=12 ESCALAS=1 SEMENTE=178 PASSOS=21000 python tests/combate_p0.py
 
 Comparar o número de ataques concluídos e a sobrevivência antes de ajustar o equilíbrio. Ainda faltam medições físicas e revisão visual.
+
+## 1.09 · carregamento e troca de aplicativo
+
+Base 3f8b890. A publicação usa o catálogo externo com as mesmas 336 imagens do catálogo embutido. Para atualizar as imagens, execute `python tools/build_web.py --sync` e versione assets/img e js/data/catalogo-web.js. O build normal confere os bytes. Preserve o arquivo embutido usado pelo PowerShell. Corrigida a resolução dos caminhos com ?v no PowerShell, ainda sem execução no Windows.
+
+Teste local de abertura em Chromium com cache frio, 844×390, servidor Python sem compressão, fontes externas bloqueadas. Na amostra de 1,5 s após load, Resource Timing registrou 31.445.685 → 7.636.385 bytes de recursos, 170 → 190 requisições e 30.145.129 → 4.810.317 bytes de scripts. Não equivale a tráfego medido no Pages ou desempenho no iPhone. Todas as imagens decodificadas. 36/36 verificações antes e depois, WebGL nos templos 1/12/60. Entradas descartadas ao ocultar a aba e contagem do próximo templo suspensa enquanto oculta.
+
+Na raiz, servir com python -m http.server 8215 --bind 127.0.0.1 e definir KLEOS_ENTRY=http://127.0.0.1:8215/ e CHROMIUM com o caminho do navegador. Executar python tests/carga_web.py, python tests/toque_web.py, python tests/checkpoint.py e python tests/ascensao_web.py. O teste de toque simula a visibilidade e força o resultado para verificar pagamento único e recarga. Não representa vitória manual.
+
+Pendências em ordem
+
+1. Validar combate manual completo e retomada no aparelho. Verificar troca de aba durante vitória e o tempo da estrela no Templo 12.
+2. Medir a silhueta da Phaedra no mesmo plano e revisar os sete arcos.
+3. Repetir economia com progressão de 30/60/90 dias e validar refino e reforja.
+4. Para desfazer a entrega, reverter o merge da 1.09 sem alterar localStorage.
+
+### Phaedra na 1.09
+
+Comparação com a função de retratos do jogo no Chromium, mantendo 120 × 170 por figura e a mesma linha de chão.
+
+![Antes](phaedra-antes.png)
+![Depois](phaedra-depois.png)
+
+Amostra na entrada do Templo 1 após dez passos de 1/30 s, usando boneTransform nos vértices e descontando a posição vertical do grupo. São unidades da cena incluindo acessórios, sem conversão antropométrica. A escala 3D já representa a postura. Corrigido o enquadramento da arte de corpo inteiro, mantendo a âncora dos pés em y=169 e a altura da pose em 76% da referência. Os retratos de rosto e a malha permanecem intactos.
+
+| Herói | Base | Topo |
+|---|---:|---:|
+| Phaedra | 0,002 | 1,392 |
+| Kallias | −0,004 | 1,818 |
+| Leandros | −0,018 | 1,964 |
+| Hélion | −0,051 | 1,818 |
+| Theron | −0,020 | 1,758 |
+| Hades | −0,045 | 1,827 |
+
+Ainda verificar os apoios em corrida e a diferença de perspectiva na formação.
+
+## 22/12 · PR 7 e economia
+
+O teste do protagonista falhou por ausência de assets/img no checkout parcial. Corrigido em 23edbf9. O lote inclui o carregamento 1.09 e a altura de Phaedra.
+
+Execute na raiz com Playwright e Chromium instalados, usando CHROMIUM para selecionar o executável. Para reproduzir, rode python tests/economia_90d.py. Foram 100 perfis por cenário, sementes 1000 a 1099, seis heróis e duas coletas AFK de 12 h por dia sujeitas ao limite do jogo. As vitórias de História são presumidas e avançam o capítulo a cada 30 fases. O cenário não verifica se o poder basta para vencer. Usa recompensas reais de História e AFK, equipa por itemPower, tenta uma fusão por tipo e raridade com sobras, um refino e uma reforja por dia quando possíveis. Não inclui compras, eventos coletados, outras atividades ou gastos opcionais com nível. Poder é a soma de charPower. Percentis indicados em ordem P10 / P50 / P90.
+
+| Vitórias/dia | Primeira Primeva, dia | Poder D30 | Poder D60 | Poder D90 |
+|---|---|---|---|---|
+| 3 | 50 / >90 / >90 | 13959 / 14197 / 14444 | 15666 / 16179 / 16781 | 17319 / 18033 / 18697 |
+| 8 | 22 / 43 / >90 | 15839 / 16258 / 16728 | 17961 / 18657 / 19216 | 19377 / 20172 / 20848 |
+
+A saída 91 significa ausência até o fim da observação. A mediana de 30 dias não foi atingida. Próximo passo econômico é contabilizar atividades e baús gratuitos e validar ritmo de capítulos com equipes reais antes de alterar os pesos. O teste não altera a economia publicada.

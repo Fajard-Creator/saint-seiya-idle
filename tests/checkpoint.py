@@ -70,6 +70,10 @@ with sync_playwright() as pw:
     }""")
     print(p.evaluate("""()=>{
       const check=(c,m)=>{if(!c)throw Error(m)};
+      const figura=document.createElement('div');
+      figura.innerHTML=retratoPintadoSVG('phaedra');
+      const img=figura.querySelector('image'), h=+img.getAttribute('height'), y=+img.getAttribute('y');
+      check(h>125&&h<133&&Math.abs(y+h-169)<1,'Phaedra agachada e apoiada');
       check(!PERFIL_QA && !CONFIG.dev.todosDesbloqueados && !CONFIG.dev.atividadesAbertas && !CONFIG.dev.percursoTeste,'atalhos');
       check(S.stage===0 && S.plevel===1 && !S.gold && !S.gems && !Object.keys(S.stars).length,'início');
       check(!S.owned.hades && S.team.filter(Boolean).length===6 && Object.values(S.owned).every(o=>o.lvl===1),'heróis');

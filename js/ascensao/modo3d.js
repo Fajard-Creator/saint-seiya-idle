@@ -452,6 +452,13 @@ function a3dControles(J){
   /* trocar de aba/app com o dedo ou uma tecla apertada não deixa o Hades andando sozinho */
   J.onBlur = () => { J.dedoAtk=null; J.filaManual=null; J.ov.querySelectorAll('.a3-b.ap').forEach(b=>b.classList.remove('ap')); J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
   addEventListener('blur', J.onBlur);
+  // O Safari pode ocultar a página sem enviar blur ou pointerup.
+  J.onVisibilidade = () => {
+    J.ult = performance.now();
+    J._limUlt = null;
+    if (document.hidden) J.onBlur();
+  };
+  document.addEventListener('visibilitychange', J.onVisibilidade);
 }
 /* v0.44 (PDF V3, requisito 14): HUD próprio do PC. Com teclado ou mouse, o joystick de toque some, os botões viram uma
    barra horizontal com a tecla de cada ação e o mouse luta: clique ataca, botão direito esquiva. Um toque na tela
@@ -1847,7 +1854,7 @@ function a3dFim(J, venceu){
       const fim = () => { clearInterval(J.seguir); J.seguir = null; b.textContent = txt; R.removeEventListener('pointerdown', parar, true); };
       const parar = ev => { if (ev.target !== b) fim(); };
       R.addEventListener('pointerdown', parar, true); b.textContent = `${txt} (${k})`;
-      J.seguir = setInterval(() => { if (A3 !== J || !R.classList.contains('on')){ fim(); return; } k--; if (k > 0) b.textContent = `${txt} (${k})`; else { fim(); b.click(); } }, 1000); } }
+      J.seguir = setInterval(() => { if (A3 !== J || !R.classList.contains('on')){ fim(); return; } if (document.hidden) return; k--; if (k > 0) b.textContent = `${txt} (${k})`; else { fim(); b.click(); } }, 1000); } }
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
   }, venceu ? (J.solar ? 4400 : J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado; v0.42: a queda inteira do Hipérion */
 }
@@ -1855,6 +1862,7 @@ function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
   J.vivo = false; cancelAnimationFrame(J.raf);
   if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(1, .3);   /* v0.23.1: o resto do jogo volta à acústica de sempre */
+  if (J.onVisibilidade) document.removeEventListener('visibilitychange', J.onVisibilidade);
   removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onTeclaPC) removeEventListener('keydown', J.onTeclaPC, true); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
   try { if (J.r){ J.r.dispose(); J.r.forceContextLoss(); } } catch (e){}
