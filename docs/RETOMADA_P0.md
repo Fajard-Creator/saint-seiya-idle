@@ -235,3 +235,9 @@ Base e24aaf8. Decisão confirmada pelo Alessandro em 22/12/2026. Preservar a ord
 - Comparativos WebGL da 1.17 à esquerda e da 1.18 à direita. [Cronos, Tifão e Kraken](titas118-a.jpg) e [Encélado, Équidna e Hecatonquiro](titas118-b.jpg). Encélado é controle de preservação. Captura com python tests/captura_titas.py em perfil descartável, saltando direto para a arena e avançando 100 passos a 1/30. Não é medida de FPS.
 - Testes locais em Chromium 133 com SwiftShader. Passaram 36 verificações gerais, nove casos de domínio, quatro templos WebGL, toque no build HTTP e abertura dos sete encontros com verificação do núcleo. As amostras dos sete chefes variaram entre 58 e 87 chamadas de desenho. Não houve medição em iPhone.
 - Próxima revisão. Conferir a escala e o alcance na tela física, observar colisão e oclusão em retrato. Refinar o encontro dos ombros com o tronco, as transições das serpentes e a articulação das faces. Os humanoides ainda compartilham parte do rig dos braços. Os apêndices de fundo são visuais. Reverter apenas o merge da 1.18 em caso de regressão.
+
+## v1.19 — Seleção livre de templos
+
+Configurações → Ascensão → Desbloquear tudo → Escolher templo. A preferência local `S.settings.a3Livre` começa desligada. Mapa, paginação, entrada e próximo templo usam `a3LimiteTemplos`. A fase acima de `max + 1` marca `J.treino` na entrada. Não gravar recompensas, estrelas, tempos ou telemetria de campanha nessas partidas. O AUTO luta no treino sem avançar sozinho. Mantida a ordem de chefes com Encélado na 60.
+
+Validação local com Chromium e SwiftShader em checkpoint.py, ascensao_web.py e toque_web.py. O teste de toque agora verifica persistência, seleção de 84 e 85, entrada no 60, vitória forçada sem prêmio e retorno ao bloqueio. Falta validar no iPhone físico. Para revisar os colossos, selecionar o domínio pelo nome e entrar no último templo do capítulo.

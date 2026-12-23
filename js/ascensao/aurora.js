@@ -181,13 +181,13 @@ function a3Dominio(n){
   return Number.isInteger(n)?A3_DOMINIOS[Math.floor((n-1)/12)]:undefined;
 }
 function a3MapaDominios(E,n){
-  const dom=a3Dominio(n);
+  const dom=a3Dominio(n), limite=a3LimiteTemplos(E);
   if(!dom)return '';
   return `<details class="a3-arcos"><summary>Domínio de ${dom.nome} · ${a3TemaDominio(n)?.elemento||"luz"} · ${n-dom.inicio+1}/12</summary>
     ${A3_DOMINIOS.map(d=>{
       let estrelas=0;
       for(let k=d.inicio;k<=d.fim;k++)estrelas+=E.estrelas[k]||0;
-      return `<button ${d.inicio>E.max+1?'disabled':''} onclick="A3=A3||{};A3.nivelSel=${Math.min(d.fim,E.max+1)};closeModal();abrirAscensao3D()">
-        <b>${d.inicio}–${d.fim}　${d.nome}</b><span>${d.inicio>E.max+1?'Bloqueado':estrelas+' / 36 ★'}</span></button>`;
+      return `<button ${d.inicio>limite?'disabled':''} onclick="A3=A3||{};A3.nivelSel=${Math.min(d.fim,limite)};closeModal();abrirAscensao3D()">
+        <b>${d.inicio}–${d.fim}　${d.nome}</b><span>${d.inicio>limite?'Bloqueado':estrelas+' / 36 ★'}</span></button>`;
     }).join('')}</details>`;
 }
