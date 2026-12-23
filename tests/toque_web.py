@@ -88,4 +88,39 @@ with sync_playwright() as pw:
     assert p.evaluate('a3dEstado().max===1 && S.gold>0')
     assert not errors, errors
     print('Resultado forçado, recompensa única e recarga OK')
+    p.evaluate("openScreen('config')")
+    livre=p.locator('#cfg-ascensao-livre')
+    assert livre.get_attribute('aria-pressed')=='false'
+    livre.tap()
+    p.reload()
+    p.evaluate("openScreen('config')")
+    assert livre.get_attribute('aria-pressed')=='true'
+    p.locator('#b-config button',has_text='Escolher templo').tap()
+    assert p.locator('.a3-arcos button:enabled').count()==7
+    p.locator('.a3-arcos summary').tap()
+    p.locator('.a3-arcos button',has_text='Hecatonquiro').tap()
+    assert p.evaluate('A3.nivelSel===84')
+    p.locator('.a3-pag button',has_text='›').tap()
+    assert p.evaluate('A3.nivelSel===85')
+    p.locator('.a3-pag button',has_text='Atual').tap()
+    p.locator('.a3-arcos summary').tap()
+    p.locator('.a3-arcos button',has_text='Encélado').tap()
+    assert p.evaluate('A3.nivelSel===60')
+    assert p.locator('.a3-niveis button:enabled').count()==12
+    estado='JSON.stringify([S.gold,S.gems,S.owned,S.a3d.max,S.a3d.tempos,S.a3d.estrelas,S.a3d.tel])'
+    antes=p.evaluate(estado)
+    p.locator('.a3-menu button',has_text='Treinar no templo').tap()
+    p.wait_for_function('A3?.nivel===60 && A3.treino && A3.h && A3.raf')
+    p.evaluate('a3dFim(A3,true)')
+    p.locator('#a3Res button',has_text='Sair').tap()
+    assert p.evaluate(estado)==antes
+    p.evaluate("openScreen('config')")
+    livre.tap()
+    p.reload()
+    p.evaluate('abrirAscensao3D()')
+    assert p.locator('.a3-niveis button:enabled').count()==2
+    p.evaluate('closeModal();iniciarAscensao3D(60)')
+    assert p.evaluate('!A3?.vivo && !S.settings.a3Livre && S.a3d.max===1')
+    assert not errors, errors
+    print('Acesso livre, treino 60, persistência e bloqueio restaurado OK')
     b.close()

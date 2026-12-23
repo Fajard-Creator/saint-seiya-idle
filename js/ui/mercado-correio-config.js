@@ -80,6 +80,12 @@ function render_config(){
       ? linha('Versão do jogo', '', '<strong class="notranslate" id="cfg-versao">v'+ABERTURA_VERSAO+'</strong>') : ''}
     ${linha('<span class="notranslate">Idioma / Language</span>', 'Textos do jogo em português ou inglês. Os gritos dos especiais são sempre em inglês.', seletorIdiomaHTML())}
   </section>
+  <section class="cfg-g"><h4 class="kicker">Ascensão</h4>
+    ${linha('Desbloquear tudo', '',
+      `<button id="cfg-ascensao-livre" class="btn sm ${S.settings.a3Livre ? 'gold' : ''}" aria-pressed="${!!S.settings.a3Livre}" onclick="S.settings.a3Livre=!S.settings.a3Livre;save();render_config()">${lig(S.settings.a3Livre,'Ligado','Desligado')}</button>`)}
+    <p class="note">Jogue qualquer templo. Fases adiantadas são treinos sem recompensas e não alteram a campanha.</p>
+    ${S.settings.a3Livre ? '<button class="btn sm" onclick="abrirAscensao3D()">Escolher templo</button>' : ''}
+  </section>
   <section class="cfg-g"><h4 class="kicker">Som</h4>
     ${linha('Efeitos', 'Sons originais gerados pelo próprio jogo (golpes, magias, recompensas, interface).',
       `<button class="btn sm ${som ? 'gold' : ''}" onclick="definirSom(${!som});render_config()">${lig(som, 'Ligado', 'Desligado')}</button><input type="range" aria-label="Volume dos efeitos" min="0" max="1" step=".05" value="${vol(S.settings.vol, .45)}" onchange="definirSom(null, this.value)">`)}

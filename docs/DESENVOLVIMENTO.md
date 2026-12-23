@@ -1,9 +1,15 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
-## v1.18 — Colossos da Ascensão
+## v1.19 — Acesso livre à Ascensão
 
-[Abrir KLEOS v1.18](https://fajard-creator.github.io/saint-seiya-idle/?v=1.18)
+[Abrir KLEOS v1.19](https://fajard-creator.github.io/saint-seiya-idle/?v=1.19)
+
+Em **Configurações → Ascensão**, ligue **Desbloquear tudo** e toque em **Escolher templo**. Abra o domínio para pular até o chefe ou use as setas e escolha a fase. O botão **Atual** volta à campanha.
+
+Fases adiantadas entram em treino, sem recompensas, recordes ou avanço automático. A preferência fica salva no dispositivo. Desligue para voltar à seleção normal.
+
+## v1.18 — Colossos da Ascensão
 
 O último templo de cada capítulo mantém a janela de ataque ao núcleo. Tifão, Kraken, Équidna e Hecatonquiro receberam corpos próprios com texturas da Caçada. Nas fases anteriores, a iluminação do caminho segue o titã do capítulo.
 
