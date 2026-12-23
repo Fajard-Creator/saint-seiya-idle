@@ -76,6 +76,8 @@ function render_config(){
   const som = S.settings.som !== false, mus = S.settings.musica !== false, voz = S.settings.vozes !== false;
   $('b-config').innerHTML = `<div class="cfg">
   <section class="cfg-g"><h4 class="kicker">Geral</h4>
+    ${typeof ABERTURA_VERSAO==='string' && /^\d+(?:\.\d+)+$/.test(ABERTURA_VERSAO)
+      ? linha('Versão do jogo', '', '<strong class="notranslate" id="cfg-versao">v'+ABERTURA_VERSAO+'</strong>') : ''}
     ${linha('<span class="notranslate">Idioma / Language</span>', 'Textos do jogo em português ou inglês. Os gritos dos especiais são sempre em inglês.', seletorIdiomaHTML())}
   </section>
   <section class="cfg-g"><h4 class="kicker">Som</h4>

@@ -218,3 +218,9 @@ Base 3f0f97d, após PR 13. Verificar a main e os PRs em andamento antes de conti
 - Passaram 36 verificações gerais, seis testes específicos de movimento, os quatro templos WebGL e toque via HTTP. Uma amostra independente do Templo 37 registrou 98 chamadas e 305846 triângulos. O custo varia com a câmera, o LOD e os personagens ativos.
 
 Pendências para a próxima sessão. Testar iPhone 15 por sessão prolongada, alternar presets e observar resolução real, temperatura e tempo de quadro. Rever silhuetas e textura das seis armaduras, assentamento das pedras nas bordas do Templo 37 e avisos de habilidades sobre chefes. Priorizar a sincronização de salto e contato do lobo e o mergulho da harpia. Reverter apenas o merge da 1.16 se necessário.
+
+## v1.17 · Identificação da versão
+
+Base b085790, após o PR 14. O README e o histórico de desenvolvimento ainda começavam na v1.07. Ambos agora apontam para a versão pública e resumem os últimos lotes. Configurações → Geral usa a mesma versão da abertura. tests/checkpoint.py confere as duas telas. Nas próximas publicações, atualizar os parâmetros de versão em index.html e as notas nos dois documentos.
+
+Esta publicação não altera as lutas. A próxima prioridade artística são os chefes da Ascensão, em particular a anatomia do tronco da Hidra, o encaixe dos sete pescoços, os membros de apoio e a transição para a cauda. Conferir o resultado de frente e de perfil na câmera de combate.
