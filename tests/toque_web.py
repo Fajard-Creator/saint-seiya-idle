@@ -107,19 +107,36 @@ with sync_playwright() as pw:
     p.locator('.a3-arcos button',has_text='Encélado').tap()
     assert p.evaluate('A3.nivelSel===60')
     assert p.locator('.a3-niveis button:enabled').count()==12
-    estado='JSON.stringify([S.gold,S.gems,S.owned,S.a3d.max,S.a3d.tempos,S.a3d.estrelas,S.a3d.tel])'
+    estado='JSON.stringify([S.gold,S.gems,S.owned,S.a3d.max,S.a3d.tempos,S.a3d.estrelas,S.a3d.dicas,S.a3d.tel])'
     antes=p.evaluate(estado)
     p.locator('.a3-menu button',has_text='Treinar no templo').tap()
     p.wait_for_function('A3?.nivel===60 && A3.treino && A3.h && A3.raf')
     p.evaluate('a3dFim(A3,true)')
     p.locator('#a3Res button',has_text='Sair').tap()
     assert p.evaluate(estado)==antes
+    # Mesmo no templo atual, o atalho nunca pode conceder a primeira vitória.
+    p.evaluate('abrirAscensao3D()')
+    p.locator('#a3TreinarChefe').tap()
+    pronto='A3?.nivel===2 && A3.treino && A3.soChefe && A3.chefeAtual && A3.raf && !A3.acabou'
+    p.wait_for_function(pronto,timeout=90000)
+    assert p.evaluate('A3.aliados.length===5 && !A3.abates')
+    p.evaluate('a3dFim(A3,true)')
+    p.locator('#a3Res.on').wait_for()
+    assert not p.locator('#a3Res .stars, #a3Res button.gold').count()
+    p.locator('#a3Res button',has_text='Repetir').tap()
+    p.wait_for_function(pronto,timeout=90000)
+    p.evaluate('sairAscensao3D(true)')
+    assert p.evaluate(estado)==antes
+    print('Treino direto no templo atual, repetição e campanha preservada OK')
     p.evaluate("openScreen('config')")
     livre.tap()
     p.reload()
     p.evaluate('abrirAscensao3D()')
     assert p.locator('.a3-niveis button:enabled').count()==2
-    p.evaluate('closeModal();iniciarAscensao3D(60)')
+    assert not p.locator('#a3TreinarChefe').count()
+    p.evaluate('closeModal();iniciarAscensao3D(2,a3dGrupoEscolhido(),true)')
+    assert p.evaluate('!A3?.vivo')
+    p.evaluate('iniciarAscensao3D(60)')
     assert p.evaluate('!A3?.vivo && !S.settings.a3Livre && S.a3d.max===1')
     assert not errors, errors
     print('Acesso livre, treino 60, persistência e bloqueio restaurado OK')

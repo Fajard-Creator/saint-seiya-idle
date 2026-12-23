@@ -14,16 +14,14 @@ with sync_playwright() as pw:
     p.route('https://**/*',lambda r:r.abort())
     p.goto(url,wait_until='domcontentloaded')
     assert p.evaluate("typeof MODELOS_MONSTROS==='undefined'")
+    p.evaluate("S.settings.a3Livre=true")
     for n in map(int,os.getenv('TEMPLOS','12 24 36 48 60 72 84').split()):
         print(n,p.evaluate("""async n=>{
-          a3dEstado().max=84;
-          await iniciarAscensao3D(n,a3dGrupoEscolhido());
+          await iniciarAscensao3D(n,a3dGrupoEscolhido(),true);
           const J=A3;
           cancelAnimationFrame(J.raf);
           J.auto=true;
-          J.arenas.slice(0,-1).forEach(a=>a.feita=true);
-          a3dLevarAoTemplo(J,J.arenas.at(-1));
-          a3dRoteiro(J,true);
+          if(!J.treino || !J.soChefe || J.aliados.length!==5 || J.abates!==0)throw Error('treino');
           for(let i=0;i<100;i++)a3dPasso(J,1/30);
           const e=J.chefeAtual,S=J.solar;
           if(!S || e.tipo!==a3Dominio(n).id || !e.b.arte.endsWith(e.tipo+'.webp'))throw Error('identidade '+n);
