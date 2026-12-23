@@ -241,3 +241,11 @@ Base e24aaf8. Decisão confirmada pelo Alessandro em 22/12/2026. Preservar a ord
 Configurações → Ascensão → Desbloquear tudo → Escolher templo. A preferência local `S.settings.a3Livre` começa desligada. Mapa, paginação, entrada e próximo templo usam `a3LimiteTemplos`. A fase acima de `max + 1` marca `J.treino` na entrada. Não gravar recompensas, estrelas, tempos ou telemetria de campanha nessas partidas. O AUTO luta no treino sem avançar sozinho. Mantida a ordem de chefes com Encélado na 60.
 
 Validação local com Chromium e SwiftShader em checkpoint.py, ascensao_web.py e toque_web.py. O teste de toque agora verifica persistência, seleção de 84 e 85, entrada no 60, vitória forçada sem prêmio e retorno ao bloqueio. Falta validar no iPhone físico. Para revisar os colossos, selecionar o domínio pelo nome e entrar no último templo do capítulo.
+
+## v1.20 — Treino direto na arena
+
+Base 446d804, branch kleos/arena120. Em Configurações → Ascensão → Desbloquear tudo, selecione um templo e use **Treinar só o chefe**. A partida marca J.soChefe e J.treino mesmo no templo atual. A travessia posiciona o grupo na arena final sem abates. O treino conserva as dicas de campanha, não grava recordes, estrelas, prêmios ou telemetria e não segue para outro templo. Repetir mantém o encontro. A entrada habitual continua disponível.
+
+- Chromium 133 com SwiftShader em 844 × 390. Rodar python tests/checkpoint.py, python tests/ascensao_web.py e OUT=/tmp/arena python tests/captura_titas.py. Foram 36 verificações gerais, quatro templos no percurso e abertura dos sete colossos pelo atalho com seis heróis, verificação de identidade, núcleo e golpes. [Encélado no 60](treino120.jpg) após 100 passos de simulação. A captura não mede FPS.
+- Gerar com python tools/build_web.py, servir .build/web em 127.0.0.1:8215 e rodar python tests/toque_web.py. O teste força vitória no templo atual, repete e verifica a proteção da campanha e a desativação do atalho.
+- Pendente testar no iPhone físico e em retrato, medir duração e aquecimento em sessões longas, conferir alcance manual por colosso e diferenciar melhor os braços de Hipérion e Encélado. O atalho ainda monta o cenário completo. Medir o custo antes de separar a sala do restante do templo. Para reverter, desfazer o merge da 1.20.

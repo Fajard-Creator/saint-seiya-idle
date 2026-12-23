@@ -235,7 +235,7 @@ const A3D_DICAS = {
   cadeia:'Sequência: acertos seguidos sem levar dano aumentam o dano (10, 25 e 50 golpes)',
 };
 function a3dDica(J, k){
-  const E = a3dEstado(); E.dicas = E.dicas || {};
+  const E = J.treino ? J : a3dEstado(); E.dicas = E.dicas || {};
   if (E.dicas[k] || !A3D_DICAS[k] || (J.filaDicas || []).includes(A3D_DICAS[k])) return;
   E.dicas[k] = 1; (J.filaDicas = J.filaDicas || []).push(A3D_DICAS[k]);
 }

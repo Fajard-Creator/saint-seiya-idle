@@ -1,9 +1,15 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
-## v1.19 — Acesso livre à Ascensão
+## v1.20 — Treino direto na arena
 
-[Abrir KLEOS v1.19](https://fajard-creator.github.io/saint-seiya-idle/?v=1.19)
+[Abrir KLEOS v1.20](https://fajard-creator.github.io/saint-seiya-idle/?v=1.20)
+
+Em **Configurações → Ascensão**, ligue **Desbloquear tudo** e toque em **Escolher templo**. Escolha um domínio ou uma fase e toque em **Treinar só o chefe**. O grupo entra direto na arena. **Repetir** reinicia o confronto com a mesma equipe.
+
+Mesmo em templos já liberados, esse atalho não concede prêmios ou estrelas e não altera recordes nem progresso. O botão habitual continua iniciando o percurso completo.
+
+## v1.19 — Acesso livre à Ascensão
 
 Em **Configurações → Ascensão**, ligue **Desbloquear tudo** e toque em **Escolher templo**. Abra o domínio para pular até o chefe ou use as setas e escolha a fase. O botão **Atual** volta à campanha.
 

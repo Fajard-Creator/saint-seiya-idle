@@ -111,6 +111,7 @@ function abrirAscensao3D(){
     ${a3MapaDominios(E,n)}
     <div class="a3-pag">${base?ir(base,'‹') : ''}<b>Templos ${base+1}–${base+12}</b>${base+12<limite?ir(base+13,'›'):''}${n!==prox?ir(prox,'Atual · '+prox):''}</div>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => base + i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > limite ? 'disabled' : ''} data-colossal="${k%5===0}" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>
+    ${S.settings.a3Livre ? `<button class="btn" id="a3TreinarChefe" onclick="closeModal();iniciarAscensao3D(${n}, a3dGrupoEscolhido(), true)">Treinar só o chefe · sem prêmios</button>` : ''}
     <div class="a3-metas"><span>★ Vida do grupo &gt; 50%</span><span>★ Menos de ${a3dTempo(rota.meta)}</span><span>${treino ? 'Treino · sem recompensas' : E.tempos[n] ? 'Recorde · ' + a3dTempo(E.tempos[n]) : n > E.max ? '1ª vitória · ' + (60 + 15*Math.min(n,12)) + ' 💎' : 'Templo concluído'}</span></div>
     </section><section class="a3-preparo">
     <h4>Bênção do grupo</h4>
@@ -136,17 +137,18 @@ function a3dFalhaGrafica(J,mensagem){
   const botao=document.createElement('button');
   botao.className='btn gold';
   botao.textContent='Tentar novamente';
-  botao.onclick=()=>{closeModal();iniciarAscensao3D(nivel,grupo);};
+  botao.onclick=()=>{closeModal();iniciarAscensao3D(nivel,grupo,J.soChefe);};
   aviso.append(texto,botao);
   $('mbox').prepend(aviso);
   $('mbox').scrollTop=0;
   botao.focus();
 }
-async function iniciarAscensao3D(nivel, grupo){
+async function iniciarAscensao3D(nivel, grupo, soChefe = false){
   if (A3 && A3.vivo) return;
   const progresso = a3dEstado();
   if (!Number.isSafeInteger(nivel) || nivel < 1 || nivel > a3LimiteTemplos(progresso)) return;
-  const treino = nivel > progresso.max + 1;
+  if (soChefe && !S.settings.a3Livre) return;
+  const treino = soChefe || nivel > progresso.max + 1;
   grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, A3D_GRUPO.limite);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
@@ -162,7 +164,7 @@ async function iniciarAscensao3D(nivel, grupo){
     <div class="a3-carregando" id="a3Carr">Preparando a escadaria…<button class="btn" onclick="sairAscensao3D()">Cancelar</button></div><div class="a3-res" id="a3Res"></div>`;
   document.body.appendChild(ov);
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
-  const J = A3 = {vivo:true, ov, nivel, treino, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
+  const J = A3 = {vivo:true, ov, nivel, treino, soChefe, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
     const cv=ov.querySelector('canvas');
     const opcoes={antialias:!(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)||devicePixelRatio<1.5};
@@ -193,7 +195,13 @@ async function iniciarAscensao3D(nivel, grupo){
     await a3dAquecer(J);
     if (!J.vivo) return;
     $('a3Carr').remove();
-    a3dAviso(`<small>Ascensão · Templo ${nivel}</small>${J.regiao}`, 2000);
+    if (J.soChefe){
+      // Usar a mesma entrada da travessia para manter formação, câmera e introdução.
+      const sala = J.arenas[J.arenas.length - 1];
+      J.arenas.slice(0, -1).forEach(a => { a.feita = true; });
+      a3dLevarAoTemplo(J, sala);
+      a3dRoteiro(J, true);
+    } else a3dAviso(`<small>Ascensão · Templo ${nivel}</small>${J.regiao}`, 2000);
     J.ult = performance.now(); J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   } catch (e){
     if(!J.vivo||A3!==J)return;
@@ -1913,8 +1921,10 @@ function a3dHud(J, dt = 1 / 60){
     J.atualizarMeta = false;
     J.segundo = Math.floor(J.tempo);
     const passo = $('a3Passo'), m = a3dMetas(J);
-    passo.textContent = `◆ ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3Restam(J,H.z)} m · ${a3dTempo(J.tempo)} · ♥ ${Math.floor(m.vida * 100)}%`;
-    passo.classList.toggle('alerta', !m.saude || !m.tempo);
+    const etapa = J.soChefe ? `Treino · Templo ${J.nivel}` :
+      `◆ ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3Restam(J,H.z)} m`;
+    passo.textContent = `${etapa} · ${a3dTempo(J.tempo)} · ♥ ${Math.floor(m.vida * 100)}%`;
+    passo.classList.toggle('alerta', !m.saude || (!J.soChefe && !m.tempo));
   }
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
   /* v1.05: quando a habilidade volta, o botão dá um lampejo dourado curto ao lado do polegar (pesquisa Black Desert Mobile) */
@@ -1974,16 +1984,16 @@ function a3dFim(J, venceu){
   if (J.quebras) feitos.push(`<span>Posturas quebradas</span> <b>${J.quebras}</b>`);
   if ((J.maiorCadeia || 0) >= 5) feitos.push(`<span>Maior sequência</span> <b>${J.maiorCadeia}</b>`);
   const gq = '[' + (J.grupoIds || ['hades']).map(k => `'${k}'`).join(',') + ']';   /* repetir/próximo com o mesmo grupo */
-  if (venceu){
+  if (venceu && !J.soChefe){
     feitos.push(`<span>${metas.saude ? '★' : '☆'} Vida &gt; 50%</span> <b>${Math.floor(metas.vida * 100)}%</b>`, `<span>${metas.tempo ? '★' : '☆'} Tempo &lt; ${a3dTempo(J.meta||A3D_META)}</span>`);
     if (!J.treino) feitos.push(`<b>${recorde ? 'Novo recorde' : 'Melhor tempo'} · ${a3dTempo(E.tempos[n])}</b>`);
   }
   setTimeout(() => { if (!J.vivo || J !== A3) return; const R = $('a3Res'); if (!R) return;
     R.innerHTML = `<div class="a3-res-box ${venceu ? 'win' : 'lose'}"><small class="kicker">Ascensão · Templo ${n}</small><h2>${venceu ? J.treino ? 'Treino concluído' : 'Templo conquistado' : grupo ? 'O grupo caiu' : (Hf.k === 'hades' ? 'O ' : '') + a3dNome(Hf) + ' caiu'}</h2>
-      ${venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
+      ${venceu && J.soChefe ? '<p>Treino de chefe · sem recompensas</p>' : venceu ? `<div class="stars">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}</div><div class="rw">${linhas.map((l, i) => `<span style="--n:${i}">${l}</span>`).join('')}</div>`
         : (typeof a3TelDica === 'function' && a3TelDica(J)) || `<p>Suba de nível ${grupo ? 'o grupo' : a3dNome(Hf)}, use a esquiva nas marcas vermelhas ou ligue o AUTO.</p>`}
       <p class="a3-feitos">${feitos.map(f => `<i>${f}</i>`).join('')}</p>
-      <div class="row">${venceu && n < a3LimiteTemplos(E) ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
+      <div class="row">${venceu && !J.soChefe && n < a3LimiteTemplos(E) ? `<button class="btn gold" onclick="sairAscensao3D(true);iniciarAscensao3D(${n + 1}, ${gq})">Próximo templo ›</button>` : ''}<button class="btn" onclick="sairAscensao3D(true);iniciarAscensao3D(${n}, ${gq}, ${!!J.soChefe})">↻ Repetir</button><button class="btn" onclick="sairAscensao3D()">Sair</button></div></div>`;
     R.classList.add('on');
     cancelAnimationFrame(J.raf);
     /* v0.22.1: cada estrela entra com um sino, no tempo da animação (.35 s, .7 s, 1,05 s) */
