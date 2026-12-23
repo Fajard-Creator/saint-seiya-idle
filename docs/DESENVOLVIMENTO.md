@@ -1,6 +1,18 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.17 — Versão visível nas configurações
+
+[Abrir KLEOS v1.17](https://fajard-creator.github.io/saint-seiya-idle/?v=1.17)
+
+A abertura e **Configurações → Geral** mostram a mesma versão do jogo. Você pode conferir a versão carregada sem reiniciar o jogo.
+
+### Atualizações recentes da Ascensão
+
+- [v1.16](https://github.com/Fajard-Creator/saint-seiya-idle/pull/14) — Separação dos seis heróis e menos clarões durante o combate.
+- [v1.15](https://github.com/Fajard-Creator/saint-seiya-idle/pull/13) — Machadadas, pisão e investida do Minotauro com dano no contato.
+- [v1.14](https://github.com/Fajard-Creator/saint-seiya-idle/pull/12) — Ataques da Hidra de Lerna, varredura do Ciclope e ajuste de detalhe dos heróis.
+
 ## v1.07 — Correções da avaliação
 - Todos os golpes do Cronos (Ceifa, foice cravada, areia e Punho das Eras) marcados em vinho escuro; o Punho ainda usava o vermelho padrão, que ficava rosado sobre a arena dourada.
 - A tela de detalhes do herói não quebra mais quando aberta sem herói escolhido: volta para Personagens.

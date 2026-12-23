@@ -24,6 +24,11 @@ with sync_playwright() as pw:
     print(p.locator('.ab-rodape').inner_text(),flush=True)
     visit()
     assert p.evaluate("""()=>{
+      render_config();
+      const versao='v'+ABERTURA_VERSAO;
+      return document.querySelector('#b-config #cfg-versao')?.textContent===versao;
+    }""")
+    assert p.evaluate("""()=>{
       const h={poder:450,x:0,z:2,cdEsq:0,inv:0},a={poder:450};
       const J={nivel:1,h,aliados:[a],projeteis:[],perigos:[]};
       if(Math.abs(a3ChanceEsquiva(J)-.66)>.001)return false;
