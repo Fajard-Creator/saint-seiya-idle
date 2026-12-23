@@ -99,7 +99,7 @@ function abrirAscensao3D(){
   const rota=a3Jornada(n),guardiao=a3Guardiao(n),base=Math.floor((n-1)/12)*12;
   const ir=(k,label)=>`<button class="btn" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${label}</button>`;
   modal(`<div class="a3-menu"><section class="a3-rota">
-    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.arte||(guardiao.tita?'assets/titas/hiperion.webp':guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]||'data:,')}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
+    <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.arte||(guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]||'data:,')}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
     <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} combates</div>
@@ -175,7 +175,8 @@ async function iniciarAscensao3D(nivel, grupo){
     const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
     J.colosso=a3TemaColosso(nivel);   /* v0.73: colosso do domínio (12, 24, 36…) */
     J.dominioTema=a3TemaDominio(nivel);   /* v0.73: cor, brilho e clima do domínio (a partir do 13) */
-    const [imgs,atlas]=await Promise.all([a3dCarregarImagens(),J.colosso?a3CarregarAtlasSolar(J.colosso):null]);
+    const [imgs,atlas,arte]=await Promise.all([a3dCarregarImagens(),J.colosso?a3CarregarAtlasSolar(J.colosso):null,a3ArteCacada(J.colosso)]);
+    J.arteCacada=arte;
     J.atlasSolar=atlas;
     if (pedraHD) await pedraHD;
     if (!J.vivo) return;
@@ -1594,7 +1595,7 @@ function a3dPreparar(J, e, fx, fz, encadeia){
     a3dNum(J,new THREE.Vector3(e.x,e.y+b.alt,e.z),g.tipo==='curar'?'Cura':'Invocação','');
   }
   else if (g.tipo === 'orbe'){ g.carga = a3dCarga(J, e); g.mira = a3dDecal(J, H.x, H.z, .95, 0x9a88ff, g.prep, {}); }   /* v1.04: anel no chão marca quem o orbe vai perseguir */
-  else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, g.veneno?0x83ee45:0xff7a2a);
+  else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, g.padrao?g.corDecal:g.veneno?0x83ee45:0xff7a2a);
   else if (g.tipo === 'circulo') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {});
   else if (g.tipo === 'cone') g.decal = a3dDecal(J, g.x, g.z, g.r, cor, g.prep, {cone:g.ang, rot:Math.atan2(g.fz, g.fx) * -1});
   else { const m = new THREE.Mesh(new THREE.PlaneGeometry(g.larg * 2, g.comp), new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));

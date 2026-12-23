@@ -29,10 +29,10 @@ function a3TipoGuardiao(n){
 function a3Guardiao(n,forcar){
   const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
   const tema=A3_COLOSSO_TEMAS[tipo];
-  if(tema){   /* v0.73: colossos de domínio no modelo do Hipérion (mesma escala, arena e golpes) */
+  if(tema){   /* O alcance e a janela de núcleo são comuns aos colossos. */
     const t=ATIV.titas.chefes.find(x=>x.cena===tipo);
     return {...A3D.chefe,tipo,nome:tema.nome,lugar:tema.lugar,tita:true,colossal:n%5===0,dica:tema.dica,
-      img:t?'inimigos2d/'+t.key:null,cor:tema.cor,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
+      arte:'assets/titas/'+tipo+'.webp',img:t?'inimigos2d/'+t.key:null,cor:tema.cor,alt:3.5,hp:34400,atk:164,vel:0,alc:32,prep:1.16,cd:2.25};
   }
   if(A3_FINAIS[tipo])return a3FinalPerfil(n,tipo);
   const b={...A3D.chefe,...p,tipo,img:'inimigos2d/'+tipo,colossal:n%5===0};
@@ -296,7 +296,7 @@ function a3HidraPose(J,e,M,dt,prepara,bote,recuo){
 function a3Caminho(J,T){
   J.marcos=[];
   J.cena.fog.color.lerp(new T.Color(J.nevoa),.68);
-  const guardiao=a3Guardiao(J.nivel);
+  const guardiao=a3Guardiao(a3Dominio(J.nivel)?.fim||J.nivel);
   if(J.nivel>1){
     J.cena.fog.color.lerp(new T.Color(guardiao.cor),.22);
     J.sol.color.lerp(new T.Color(guardiao.cor),.23);

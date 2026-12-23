@@ -224,3 +224,14 @@ Pendências para a próxima sessão. Testar iPhone 15 por sessão prolongada, al
 Base b085790, após o PR 14. O README e o histórico de desenvolvimento ainda começavam na v1.07. Ambos agora apontam para a versão pública e resumem os últimos lotes. Configurações → Geral usa a mesma versão da abertura. tests/checkpoint.py confere as duas telas. Nas próximas publicações, atualizar os parâmetros de versão em index.html e as notas nos dois documentos.
 
 Esta publicação não altera as lutas. A próxima prioridade artística são os chefes da Ascensão, em particular a anatomia do tronco da Hidra, o encaixe dos sete pescoços, os membros de apoio e a transição para a cauda. Conferir o resultado de frente e de perfil na câmera de combate.
+
+## v1.18 · Identidade dos sete colossos
+
+Base e24aaf8. Decisão confirmada pelo Alessandro em 22/12/2026. Preservar a ordem da Ascensão, com Encélado no 60. São 12 templos por capítulo, incluindo o chefe no último. A Caçada guia a aparência. O tamanho de Hipérion é a referência visual e a janela do núcleo é compartilhada.
+
+- A seleção mostra a pintura correta, o elemento e o nome do domínio. O caminho usa o tom do chefe final em vez da cor do guardião intermediário.
+- formas-titas.js usa as pinturas locais da Caçada em malhas de seção variável. Tifão ganhou chifres e serpentes. Équidna ganhou coroa, cabelos e garras. O Kraken usa tentáculos que acompanham o ataque e o selo. Hecatonquiro tem cinco cabeças e seis braços, com os dois dianteiros ativos na colisão. Cronos voltou a mostrar a armadura sob o manto. Hipérion e o Gigante do Etna mantêm seus modelos.
+- Os padrões marcados de Tifão, Kraken, Encélado, Équidna e Hecatonquiro variam com o elemento. Mantidas a foice, a quebra de postura, as vulnerabilidades e a progressão do save.
+- Comparativos WebGL da 1.17 à esquerda e da 1.18 à direita. [Cronos, Tifão e Kraken](titas118-a.jpg) e [Encélado, Équidna e Hecatonquiro](titas118-b.jpg). Encélado é controle de preservação. Captura com python tests/captura_titas.py em perfil descartável, saltando direto para a arena e avançando 100 passos a 1/30. Não é medida de FPS.
+- Testes locais em Chromium 133 com SwiftShader. Passaram 36 verificações gerais, nove casos de domínio, quatro templos WebGL, toque no build HTTP e abertura dos sete encontros com verificação do núcleo. As amostras dos sete chefes variaram entre 58 e 87 chamadas de desenho. Não houve medição em iPhone.
+- Próxima revisão. Conferir a escala e o alcance na tela física, observar colisão e oclusão em retrato. Refinar o encontro dos ombros com o tronco, as transições das serpentes e a articulação das faces. Os humanoides ainda compartilham parte do rig dos braços. Os apêndices de fundo são visuais. Reverter apenas o merge da 1.18 em caso de regressão.

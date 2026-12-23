@@ -274,14 +274,14 @@ function a3dVenenoMapa(J){
   return J.texVeneno;
 }
 function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
-  const p = {fonte, x, z, r, prep, t:0, mult:o.mult || 1, forte:!!o.forte, cor:o.cor || '#ff7a2a'};
+  const p = {elemento:o.elemento, fonte, x, z, r, prep, t:0, mult:o.mult || 1, forte:!!o.forte, cor:o.cor || '#ff7a2a'};
   p.decal = a3dDecal(J, x, z, r, o.corDecal || 0xd8381a, prep, {});
   /* borda clara: sobre o mármore claro só o preenchimento quase some */
-  const bd = new THREE.Mesh(new THREE.RingGeometry(r * .86, r, 40), new THREE.MeshBasicMaterial({color:o.veneno?0xd0ff63:0xffb45a, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
+  const bd = new THREE.Mesh(new THREE.RingGeometry(r * .86, r, 40), new THREE.MeshBasicMaterial({color:o.elemento|| (o.veneno?0xd0ff63:0xffb45a), transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
   bd.rotation.x = -Math.PI / 2; bd.position.set(x, a3dChao(J, z) + .05, z); J.cena.add(bd); J.efeitos.push({o:bd, t:0, dur:prep, decal:true, enche:true}); p.borda = bd;
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
   /* brasa que despenca do alto nos últimos instantes, vinda do lado de quem a lançou */
-  const m = new THREE.Sprite(new THREE.SpriteMaterial({map:o.veneno?a3dVenenoMapa(J):J.texPoeira, color:o.veneno?0xffffff:0xff8a3a, transparent:true, opacity:0, depthWrite:false, blending:o.veneno?THREE.NormalBlending:THREE.AdditiveBlending}));
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({map:o.veneno?a3dVenenoMapa(J):J.texPoeira, color:o.elemento|| (o.veneno?0xffffff:0xff8a3a), transparent:true, opacity:0, depthWrite:false, blending:o.veneno?THREE.NormalBlending:THREE.AdditiveBlending}));
   m.scale.set(2, 2, 1); m.visible = false; J.cena.add(m); p.m = m;
   const dx = fonte ? fonte.x - x : 0, dz = fonte ? fonte.z - z : 1, d = Math.hypot(dx, dz) || 1; p.de = {dx:dx / d * 3.5, dz:dz / d * 3.5};
   if(o.veneno){
@@ -315,8 +315,8 @@ function a3dPerigos(J, dt){
     J.cena.remove(p.m); p.m.material.dispose();
     if (p.decal) p.decal.material.opacity = 0; if (p.borda) p.borda.visible = false;
     a3dFx(J, 'vfx/neutro-explosao', p.cor, new THREE.Vector3(p.x, y0 + .5, p.z), p.r * 1.9, .4);
-    a3dOnda(J, p.x, p.z, p.boca?0x83ee45:0xff7a3a, p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
-    if(!p.boca)a3dCicatriz(J, p.x, p.z, p.r);
+    a3dOnda(J, p.x, p.z, p.elemento|| (p.boca?0x83ee45:0xff7a3a), p.r * 1.3, .35); a3dPoeira(J, p.x, p.z, 4, .5, {cor:0x5a3a2a});
+    if(!p.boca&&!p.elemento)a3dCicatriz(J, p.x, p.z, p.r);
     if (typeof som === 'function') som('explosao', {intervalo:110});
     if (!J.acabou) for (const A of (typeof a3dHerois === 'function' ? a3dHerois(J) : [J.h])) if ((A !== J.h || !p.esquivado) && Math.hypot(A.x - p.x, A.z - p.z) < p.r) a3dSofrer(J, p.mult, p.fonte, {forte:p.forte}, A);
     J.perigos.splice(i, 1);
@@ -324,9 +324,36 @@ function a3dPerigos(J, dt){
 }
 function a3dPerigoSome(J, p){ J.cena.remove(p.m); p.m.material.dispose(); if (p.decal) p.decal.visible = false; if (p.borda) p.borda.visible = false; }
 function a3dLimparPerigos(J){ (J.perigos || []).forEach(p => a3dPerigoSome(J, p)); J.perigos = []; }
+// As marcas são fixadas no começo da ação. O alvo pode sair de todas.
+function a3ChuvaDominio(J,e,g,H,n){
+  const id=g.padrao,cor=id==='equidna'?0x9ddd4d:e.b.cor;
+  const alvos=a3dHerois(J);
+  for(let i=0;i<n;i++){
+    const lado=i%2?1:-1,passo=Math.ceil(i/2);
+    let x=H.x,z=H.z;
+    switch(id){
+      case 'kraken': x+=lado*passo*2.7;break; // onda transversal
+      case 'encelado': z+=lado*passo*2.65;break; // fissura longitudinal
+      case 'tifao': x+=lado*passo*2.2;z-=passo*1.85;break;
+      case 'equidna':{
+        const a=i*Math.PI*2/n;
+        x+=3.4*Math.cos(a);z+=3.4*Math.sin(a);break;
+      }
+      case 'hecatonquiro':{
+        const alvo=alvos[i%alvos.length]||H;
+        x=alvo.x;z=alvo.z;break;
+      }
+    }
+    const alvo={x,z};
+    a3SolLimitar(J.solar,alvo);
+    a3dPerigo(J,e,alvo.x,alvo.z,1.36,1.1+i*.19,
+      {mult:g.mult,cor:'#'+cor.toString(16).padStart(6,'0'),elemento:cor,corDecal:cor});
+  }
+}
 /* Quimera: cospe brasas para o alto; a 1ª cai onde o Hades está, as outras em volta, uma depois da outra */
 function a3dChuvaBrasas(J, e, g){
   const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, n = g.n || 5;
+  if(g.padrao&&J.solar)return a3ChuvaDominio(J,e,g,H,n);
   const bocas=g.veneno&&e.m3?.cabecas;
   if(!bocas){
     a3dFx(J, 'vfx/neutro-explosao', '#ff7a2a', new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), 2.4, .4);

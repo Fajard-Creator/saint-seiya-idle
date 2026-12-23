@@ -23,7 +23,7 @@ function a3CronosVisual(J, S, T){
   const aro = new T.Mesh(new T.TorusGeometry(2.62, .12, 8, 48, Math.PI * 2 - 1.64), borda);
   aro.rotation.set(Math.PI / 2 - .55, 0, -Math.PI / 2 + .82); aro.position.set(0, .2, -.2); S.cabeca.add(aro);
   /* manto: cai das costas e dos ombros (só a metade de trás, aberto na frente) */
-  const manto = new T.Mesh(new T.CylinderGeometry(4.6, 7.2, 8, 40, 1, true, Math.PI * .5 - .9, Math.PI + 1.8), pano);
+  const manto = new T.Mesh(new T.CylinderGeometry(4.6, 7.2, 8, 40, 1, true, -Math.PI * .5 - .45, Math.PI + .9), pano);
   manto.position.set(0, -2.6, 1.6); S.torso.add(manto);
   const gola = new T.Mesh(new T.TorusGeometry(5.5, .28, 8, 48, Math.PI + 2.1), borda);
   gola.rotation.set(Math.PI / 2, 0, Math.PI * .5 - 1.05); gola.position.set(0, 1.3, 1.2);   /* a gola ficava como uma barra na frente do rosto: fora */

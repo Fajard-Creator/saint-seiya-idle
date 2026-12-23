@@ -346,6 +346,12 @@ function a3MembroSolar(T,S,d){
   bloco(0,.24,.14,1.53,.82,1.22,0,497,1022,135,156,20);
   bloco(-1.05*d,-.04,.01,.64,.82,.93,-d*.45,505,1073,68,119);
   const mao=montar(S.raiz,false);
+  const serpente=S.tema?.atlas==='equidna',fera=S.tema?.atlas==='tifao';
+  if(serpente){
+    braco.scale.x=braco.scale.z=.81;
+    ante.scale.x=ante.scale.z=.76;
+    mao.scale.set(.81,.72,.91);
+  }
   let dedos=null;
   /* v1.00: as duas mãos com falanges (antes só a esquerda; a direita era o punho fixo da "mão de apoio"); s espelha */
   const s=-d;
@@ -363,6 +369,12 @@ function a3MembroSolar(T,S,d){
           const w=r*q*(1+.09*Math.cos(b*4)-.06*Math.sin(b));
           return [w*Math.sin(a),w*Math.cos(a),-l*.5-(l*.5+.22)*Math.sin(b),
             365+48*i+44*(1-4*Math.abs(u-.5)),974+62*j+84*v];
+        });
+        // A garra herda a última falange inclusive quando o punho fecha.
+        if((serpente||fera)&&j===(i===4?1:2))faixa(10,7,(u,v)=>{
+          const a=u*2*pi,r=.32*(1-v**1.34),ext=serpente?1.17:.77;
+          return [r*Math.sin(a),r*Math.cos(a)-.48*v*v,-l+.09-ext*v,
+            424+28*Math.cos(a),1000+95*v];
         });
         juntas.push({inicio,fim:posicao(),i,j,l});
       }
@@ -432,17 +444,37 @@ function a3GrilhoesEtna(T,S){
 function a3Colosso(J,S,T){
   S.tema=J.colosso&&J.colosso.q?J.colosso:null;   /* v0.73: o Hipérion usa as cores originais */
   const raiz=S.raiz=new T.Group();raiz.position.set(0,S.piso,S.centro);J.cena.add(raiz);
-  a3Liga(T,S);a3MetalSolar(J,S,T);a3Couraca(T,S);a3FaceSolar(T,S);
+  a3Liga(T,S);a3MetalSolar(J,S,T);
+  if(S.tema&&A3_FORMAS[S.tema.atlas])a3CorpoCacada(J,S,T);
+  else{a3Couraca(T,S);a3FaceSolar(T,S);}
   const lados=[-1,1];
-  S.bracos=lados.map(d=>a3MembroSolar(T,S,d));
+  S.bracos=lados.map(d=>S.tema?.atlas==='kraken'?a3Tentaculo(T,S,d):a3MembroSolar(T,S,d));
   if(S.tema?.atlas==='encelado')a3GrilhoesEtna(T,S);
+  if(S.tema?.atlas==='hecatonquiro'){
+    // Braços da fileira posterior compartilham as falanges das mãos da frente.
+    for(const b of S.bracos)for(let i=0;i<2;i++){
+      const grupo=new T.Group(),d=b.d;
+      const alto=i?2.9:4.3;
+      const montar=(origem,x,y,z,comp,ang)=>{
+        const m=origem.clone();m.position.set(d*x,y,z);m.rotation.z=-d*ang;
+        m.scale.set(.76,comp,.76);grupo.add(m);
+      };
+      montar(b.braco,0,0,0,4.55,i?1.43:.88);
+      montar(b.ante,i?4.46:3.46,i?.64:2.84,0,alto,i?.84:.22);
+      const punho=b.mao.clone();
+      punho.position.set(d*(i?6.62:4.4),i?2.58:7.04,0);punho.scale.setScalar(.74);
+      punho.rotation.set(1.13,0,-d*.45);grupo.add(punho);
+      grupo.position.set(d*(i?4.98:2.31),i?.08:.6,1.66+i*.48);
+      S.torso.add(grupo);S.apendices.push(grupo);
+    }
+  }
   // O calor dos olhos e das juntas se espalha nas bordas sem pós-processamento.
   const luz=a3dTexBrilho(T,[[0,'#ffffff'],[.13,'#ffb34aaf'],[.42,'#fe4b0b44'],[1,'#ff300000']]);
   const halo=new T.SpriteMaterial({map:luz,color:a3TemaHex(S.tema,'brasa',0xff853d),blending:T.AdditiveBlending,depthWrite:false,transparent:true});
-  S.olhos=lados.map(d=>{
-    const olho=new T.Sprite(halo);olho.position.set(d*.694,.18,-1.575);
+  S.olhos=(S.forma?.olhos||[[.694,.18,-1.575]]).flatMap(([x,y,z])=>lados.map(d=>{
+    const olho=new T.Sprite(halo);olho.position.set(d*x,y,z);
     S.cabeca.add(olho);return olho;
-  });
+  }));
   // Núcleo do tórax. A luz só se expande durante a carga do ataque.
   S.coracao=new T.Sprite(halo);
   S.torso.add(S.coracao);S.coracao.position.set(-.27,-1.58,-3.01);
@@ -476,7 +508,12 @@ function a3Eclipse(J,S,T){
       vec3 c=mix(${a3TemaVec(S.tema,'n','vec3(.045,.025,.068)')},${S.tema&&S.tema.n?'vec3(.2,.2,.22)*'+a3TemaVec(S.tema,'q','')+'+'+a3TemaVec(S.tema,'n',''):'vec3(.28,.115,.15)'},n);
       c+=sol*(.19+1.4*n*n)*exp(-.059*abs(p.y+6.));
       ${S.tema?.atlas==='encelado'?'#define ETNA':''}
-      #ifdef ETNA
+      ${S.forma?'#define CACADA':''}
+      #ifdef CACADA
+      float faixa=sin(2.4*q.x+n*6.+t*.15);
+      c+=sol*(.035+.37*n*n)*(.6+.38*faixa)+sol*filamento*.16;
+      c+=sol*exp(-.22*abs(p.y+4.))*(.16+.36*n);
+      #elif defined(ETNA)
       float altura=p.y+10.+5.*(n-.5);
       float brasa=exp(-.085*abs(altura));
       c=c*.48+sol*brasa*(.38+1.9*n*n+.43*filamento);
@@ -551,7 +588,7 @@ function a3SolImpacto(J,e){
   if(g.tipo!=='circulo')return;
   S.impacto=J.tempo;
   /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
-  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
+  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(e.tipo==='kraken'?'Tentáculo preso! Ataque o núcleo':A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
@@ -593,7 +630,11 @@ function a3AnimarColosso(J,e){
   const y=4.15+.17*respiro-R.queda*caido+1.1*agonia-1.5*bate+braco*.76-intro*3-.42*tracao-.31*choque;
   const z=11.65-2.4*bate-1.27*poder+e.flash*.24-1.1*caido;
   S.torso.visible=quedas<1;
-  for(const b of S.bracos)b.mao.visible=b.ante.visible=b.braco.visible=quedas<1;
+  for(const b of S.bracos){
+    b.mao.visible=quedas<1;
+    if(b.tubo)b.tubo.visible=quedas<1;
+    else b.ante.visible=b.braco.visible=quedas<1;
+  }
   S.torso.position.set(x,y-F.fundo*quedas,z);
   S.torso.rotation.set(.08*levanta-.26*bate+.082*recuo-R.inclina*quebra+.2*agonia+R.costas*tomba,.19*braco-.13*bate+.13*tracao,.093*braco+.059*arco+.05*caido*Math.sin(t*2.1));
   S.cabeca.position.set(0,3.27+.115*respiro,-1.78-.59*poder);
@@ -604,14 +645,19 @@ function a3AnimarColosso(J,e){
   const entrada=J.travessia?suave(J.travessia.t,1.08,1.62)*(1-suave(J.travessia.t,1.95,2.52)):0;
   const rugido=S.rugido.value=Math.max(entrada,suave(e.ruge||0,.06,.64),poder,(chuva ? .64 : 0)*levanta,agonia);
   S.cabeca.rotation.x+=.17*rugido+.038*Math.sin(t*1.72-.7);
-  S.barba.position.set(0,-.29*rugido,.14*rugido);
+  if(S.barba)S.barba.position.set(0,-.29*rugido,.14*rugido);
   S.torso.scale.set(1+.016*respiro,1+.021*respiro,1+.032*respiro);
   S.torso.rotation.y+=.034*Math.sin(t*1.33)+.075*choque;
+  if(S.apendices)for(const [i,o] of S.apendices.entries()){
+    const d=o.position.x<0?-1:1;
+    o.rotation.z=.13*Math.sin(t*1.34+i*2.4)+d*(.28*levanta-.46*caido);
+    o.rotation.x=.13*Math.cos(t*1.53+i*1.7)-.34*levanta;
+  }
   S.carga.value=levanta*(.38+.62*suave(k,.35,.96));
   const intensidade=(.95+levanta*.8+e.fase*.12+1.1*agonia)*(1-apaga);
   for(const o of S.olhos)o.scale.set(intensidade*.84,intensidade*.43,1);
-  S.barba.rotation.x=.033*respiro+.086*levanta-.16*bate+.17*choque;
-  S.barba.rotation.z=.028*Math.sin(t*1.72-.7)-.09*arco;
+  if(S.barba)S.barba.rotation.x=.033*respiro+.086*levanta-.16*bate+.17*choque;
+  if(S.barba)S.barba.rotation.z=.028*Math.sin(t*1.72-.7)-.09*arco;
   // Na postura quebrada o núcleo do peito falha como brasa; na agonia incha e depois se apaga.
   const falha=quebra*(.55+.45*Math.sin(t*17)*Math.sin(t*5.3));
   S.coracao.scale.setScalar((1.75+.19*respiro+.46*Math.pow(Math.max(0,Math.sin(t*4.3)),6)+2.5*levanta+3*agonia)*(1-.7*falha)*(1-apaga*(morto?1:.4)));
@@ -631,7 +677,7 @@ function a3AnimarColosso(J,e){
   const Jn=S.janela,varre=g&&g.tipo==='linha'&&g.varre;
   const preso=Jn&&Jn.t>0?suave(Jn.dur-Jn.t,0,.06)*suave(Jn.t,0,.45):0;
   for(let i=0;i<2;i++){
-    S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta+.11*choque-.075*tracao);
+    if(S.crina)S.crina[i].rotation.z=(i?1:-1)*(.045*Math.sin(t*2.3+i)+.12*levanta+.11*choque-.075*tracao);
     const b=S.bracos[i],d=b.d,sx=i?-1:1;
     b.ombro.set(5.78*d,.06,0).multiply(S.torso.scale).applyQuaternion(S.torso.quaternion).add(S.torso.position);
     const p=b.pulso;
@@ -661,6 +707,7 @@ function a3AnimarColosso(J,e){
     b.mao.position.set(0,.81,-.78).multiplyScalar((1-curva)*.94);
     p.y-=F.fundo*quedas;b.cotovelo.y-=F.fundo*quedas;
     b.mao.position.add(p);
+    if(b.mover){b.mover(t,1-Math.max(curva,caido,ativa?levanta:0));continue;}
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
     if(S.atualizarElos)S.atualizarElos(b,t);
   }

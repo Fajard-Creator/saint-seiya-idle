@@ -29,6 +29,13 @@ with sync_playwright() as pw:
       return document.querySelector('#b-config #cfg-versao')?.textContent===versao;
     }""")
     assert p.evaluate("""()=>{
+      const ordem=['hiperion','cronos','tifao','kraken','encelado','equidna','hecatonquiro'];
+      for(let n=1;n<=84;n++){
+        const id=ordem[Math.floor((n-1)/12)],d=a3Dominio(n),g=a3Guardiao(n);
+        if(d.id!==id||!!g.tita!==(n%12===0))throw Error('ordem '+n);
+        if(n>12 && a3Jornada(n).elemento!==id)throw Error('domínio '+n);
+        if(g.tita && (g.arte!=='assets/titas/'+id+'.webp'||g.tipo!==id))throw Error('arte '+n);
+      }
       const h={poder:450,x:0,z:2,cdEsq:0,inv:0},a={poder:450};
       const J={nivel:1,h,aliados:[a],projeteis:[],perigos:[]};
       if(Math.abs(a3ChanceEsquiva(J)-.66)>.001)return false;
