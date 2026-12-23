@@ -9,9 +9,23 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
-## v1.17 — Versão visível nas configurações
+## v1.18 — Colossos da Ascensão
 
-[Abrir KLEOS v1.17](https://fajard-creator.github.io/saint-seiya-idle/?v=1.17)
+[Abrir KLEOS v1.18](https://fajard-creator.github.io/saint-seiya-idle/?v=1.18)
+
+O último templo de cada capítulo mantém a janela de ataque ao núcleo. Tifão, Kraken, Équidna e Hecatonquiro receberam corpos próprios com texturas da Caçada. Nas fases anteriores, a iluminação do caminho segue o titã do capítulo.
+
+| Templos | Titã | Como reagir |
+| --- | --- | --- |
+| 1–12 | Hipérion | Quebre a postura para interromper a cura. |
+| 13–24 | Cronos | Pule a Ceifa e ataque quando a foice cravar. |
+| 25–36 | Tifão | Saia da abertura em V e controle as crias. |
+| 37–48 | Kraken | Atravesse a onda e ataque o selo no tentáculo preso. |
+| 49–60 | Encélado | Desvie para os lados da fissura. |
+| 61–72 | Équidna | Elimine a ninhada para quebrar a proteção. |
+| 73–84 | Hecatonquiro | Afaste-se das marcas da equipe e alterne o elemento. |
+
+## v1.17 — Versão visível nas configurações
 
 A abertura e **Configurações → Geral** mostram a mesma versão do jogo. Você pode conferir a versão carregada sem reiniciar o jogo.
 

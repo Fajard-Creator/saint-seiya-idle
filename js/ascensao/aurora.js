@@ -183,7 +183,7 @@ function a3Dominio(n){
 function a3MapaDominios(E,n){
   const dom=a3Dominio(n);
   if(!dom)return '';
-  return `<details class="a3-arcos"><summary>Domínio de ${dom.nome} · ${n-dom.inicio+1}/12</summary>
+  return `<details class="a3-arcos"><summary>Domínio de ${dom.nome} · ${a3TemaDominio(n)?.elemento||"luz"} · ${n-dom.inicio+1}/12</summary>
     ${A3_DOMINIOS.map(d=>{
       let estrelas=0;
       for(let k=d.inicio;k<=d.fim;k++)estrelas+=E.estrelas[k]||0;

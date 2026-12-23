@@ -115,7 +115,7 @@ function a3ColossoDanoMult(J,e){
   const S=J.solar;if(!S)return 1;
   if(S.janela&&S.janela.t>0)return A3_COLOSSO_JANELA.exposto;
   if(e.quebra>0)return 1;
-  if(!(S.avisoPedra>J.tempo)){S.avisoPedra=J.tempo+6;a3dAviso(A3_COLOSSO_JANELA.avisoPedra,1300);}
+  if(!(S.avisoPedra>J.tempo)){S.avisoPedra=J.tempo+6;a3dAviso(e.tipo==="kraken"?"Espere o tentáculo cravar":A3_COLOSSO_JANELA.avisoPedra,1300);}
   return A3_COLOSSO_JANELA.pedra;
 }
 function a3SolPasso(J,e,dt){

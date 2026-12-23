@@ -1,6 +1,5 @@
-/* v0.73: cada domínio de 12 templos termina num colosso no modelo do Hipérion (mesma escultura,
-   escala, arena e golpes). O tema troca a pele (atlas pintado), as cores do brilho e os textos.
-   Cores em RGB linear 0–1, como nos shaders. Hipérion usa os valores originais (q/f/b nulos). */
+/* A arena e a janela de vulnerabilidade são comuns aos sete titãs.
+   O perfil define iluminação e dicas. A anatomia fica em formas-titas e hiperion. */
 const A3_COLOSSO_TEMAS={
   hiperion:{nome:'Hipérion',titulo:'O Senhor da Luz',lugar:'Coroa do Sol',atlas:'hiperion',cura:'Luz eterna',cor:0xffab38,
     dica:'Acerte o selo na mão de Hipérion. Quebre a postura para impedir a regeneração.'},
@@ -12,7 +11,7 @@ const A3_COLOSSO_TEMAS={
     dica:'Acerte o selo na mão de Tifão. Quebre a postura antes que o fogo o reacenda.'},
   kraken:{nome:'Kraken',titulo:'O Destruidor dos Abismos',lugar:'Fossa das Marés',atlas:'kraken',cura:'Maré viva',cor:0x38dfef,
     q:[.12,.78,.92],f:[.06,.38,1],b:[.62,1,.96],n:[.01,.05,.07],ouro:0x8ff6ff,cobre:0x1f6f80,brasa:0x7ff6ec,
-    dica:'Acerte o selo na mão do Kraken. Quebre a postura antes que a maré o cure.'},
+    dica:'Fuja do agarrão. Ataque o selo no tentáculo preso antes que a maré o cure.'},
   encelado:{nome:'Encélado',titulo:'O Gigante do Etna',lugar:'Coração do Etna',atlas:'encelado',cura:'Lava viva',cor:0xff6a2a,
     q:[1,.4,.08],f:[1,.1,.02],b:[1,.66,.3],n:[.06,.025,.02],ouro:0xff8a3a,cobre:0x5a2a1a,brasa:0xff6a1a,
     dica:'Acerte o selo na mão de Encélado. Quebre a postura antes que a lava feche as feridas.'},
@@ -40,6 +39,10 @@ function a3TemaHex(tema,k,padrao){return tema&&tema[k]!=null?tema[k]:padrao;}
    chama crias (Équidna fica protegida enquanto vivem); o Hecatonquiro troca a resistência a cada golpe (dominios.js). */
 function a3ColossoMecanico(e){return !!(e&&e.b&&e.b.tita&&e.tipo!=='hiperion'&&A3_COLOSSO_TEMAS[e.tipo]);}
 function a3MecanicaColosso(e,g,i){
+  if(g.tipo==='chuva' && !['cronos','hiperion'].includes(e.tipo)){
+    g.padrao=e.tipo;
+    g.corDecal=e.b.cor;
+  }
   switch(e.tipo){
     case 'cronos':{const furia=e.hp<=e.max*.5;return furia?{...g,prep:g.prep*.67,mult:g.mult*1.22,furia}:g;}
     case 'kraken':return g.tipo==='circulo'?{...g,agarra:true,prep:Math.max(g.prep,1.5)}:g;
