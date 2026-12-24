@@ -1,6 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.26 — Últimos toques no vinho do Hades
+
+[Abrir KLEOS v1.26](https://fajard-creator.github.io/saint-seiya-idle/?v=1.26)
+
+Na Ascensão, a seta do Hades no mapa da rota passou a vinho, e os atalhos aparecem em bronze claro. As almas que sobem dos inimigos derrotados ficaram em ouro pálido. O anel das Correntes do Estige escureceu para não ser confundido, no mármore, com o aviso de golpe de um inimigo.
+
 ## v1.25 — Hades em vinho
 
 [Abrir KLEOS v1.25](https://fajard-creator.github.io/saint-seiya-idle/?v=1.25)

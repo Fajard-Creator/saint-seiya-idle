@@ -891,7 +891,7 @@ function a3dHabilidade(J, H = J.h){
   H.cdHab = 6; H.estado = 'hab'; H.t = 0; H.habFeito = false;
   if (H === J.h) a3dAviso('<small>Hades</small>Correntes do Estige', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa');
   a3Elos(J,H);
-  a3dDecal(J, H.x, H.z, 7, 0xc8405a, .7, {enche:false});
+  a3dDecal(J, H.x, H.z, 7, 0x6e1226, .7, {enche:false});   /* v1.26: vinho escuro; claro, no mármore, parecia aviso de inimigo */
 }
 function a3dCorrentes(J, H = J.h){
   let n = 0;

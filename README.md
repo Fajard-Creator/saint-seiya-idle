@@ -9,6 +9,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.26 — Últimos toques no vinho do Hades
+
+[Abrir KLEOS v1.26](https://fajard-creator.github.io/saint-seiya-idle/?v=1.26)
+
+Na Ascensão, a seta do Hades no mapa da rota passou a vinho, e os atalhos aparecem em bronze claro. As almas que sobem dos inimigos derrotados ficaram em ouro pálido. O anel das Correntes do Estige escureceu para não ser confundido, no mármore, com o aviso de golpe de um inimigo.
+
 ## v1.25 — Hades em vinho
 
 [Abrir KLEOS v1.25](https://fajard-creator.github.io/saint-seiya-idle/?v=1.25)

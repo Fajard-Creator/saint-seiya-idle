@@ -468,9 +468,9 @@ function a3MapaVia(J){
     const guia=document.createElement('div');guia.className='a3-guia';
     guia.setAttribute('aria-hidden','true');
     guia.innerHTML=`<svg viewBox="0 0 52 160"><polyline points="${pontos.join(' ')}" stroke="#dbae6f" fill="none" stroke-width="2.5"/>
-      ${J.seg.filter(s=>s.bif).map(s=>`<polyline stroke="#68dbbf" fill="none" stroke-width="2.2" points="${Array.from({length:25},(_,i)=>{const z=s.z0+s.comp*i/24;return (26+.89*a3Eixo(s,z)).toFixed(1)+','+y(z)}).join(' ')}"/>`).join('')}
+      ${J.seg.filter(s=>s.bif).map(s=>`<polyline stroke="#c9a27a" fill="none" stroke-width="2.2" points="${Array.from({length:25},(_,i)=>{const z=s.z0+s.comp*i/24;return (26+.89*a3Eixo(s,z)).toFixed(1)+','+y(z)}).join(' ')}"/>`).join('')}
       ${J.arenas.map(s=>`<circle cx="26" cy="${y((s.z0+s.z1)/2)}" r="${s.onda.chefe?5:2.9}" fill="${s.onda.chefe?'#b33638':'#251723'}" stroke="#efcb88"/>`).join('')}
-      <path fill="#64fff1" stroke="#0a3739" d="M0 -6L5 5L0 3L-5 5Z"/></svg>`;
+      <path fill="#e0506a" stroke="#3d0f18" d="M0 -6L5 5L0 3L-5 5Z"/></svg>`;
     J.ov.appendChild(guia);J.guia={el:guia,p:guia.querySelector('path'),ultimo:-1};
   }
   const g=J.guia;

@@ -401,8 +401,8 @@ function a3dCadeiaFim(J){
   const el = document.getElementById('a3Cad'); if (el && el.classList.contains('on')) el.className = 'a3-cadeia some';
 }
 
-/* ---------- v0.14: o corpo caído se desfaz em cinzas escuras e algumas faíscas verde-água (almas) que sobem ---------- */
-function a3dCinzas(J, e, corBrasa = 0x7fe8d6){
+/* ---------- v0.14: o corpo caído se desfaz em cinzas escuras e algumas faíscas (almas) que sobem; v1.26: ouro pálido no lugar do verde-água ---------- */
+function a3dCinzas(J, e, corBrasa = 0xf0c890){
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
   const A = e.b.alt, gr = e.chefe || e.sub ? 2.2 : 1, n = Math.round(13 * gr), m = Math.round(6 * gr);
   for (let i = 0; i < n + m; i++){
