@@ -22,7 +22,7 @@
 .carta2.r-comum{--bw:3.5cqw}
 .carta2.r-comum .c2-gema{border-radius:50%;transform:translateX(-50%)}
 .carta2.r-incomum{--bw:4cqw;--frame:linear-gradient(160deg,#c9a46a,#5d4a26 30%,#7fb27a 52%,#3a4a2a 72%,#c9a46a)}
-.carta2.r-raro{--bw:4.5cqw;--frame:linear-gradient(160deg,#e6f0ff,#5d7fb8 28%,#1f3f7a 50%,#9cc4ff 70%,#203a6a)}
+.carta2.r-raro{--bw:4.5cqw;--frame:linear-gradient(160deg,#ffe6cf,#b8703d 28%,#6a3418 50%,#f0a868 70%,#4a2410)}
 .carta2.r-epico{--bw:5cqw;--frame:linear-gradient(160deg,#ffe7a8,#8a5bc4 25%,#3a1660 50%,#e0b0ff 72%,#b08a3a)}
 .carta2.r-epico .c2-mold::after,.carta2.r-lendario .c2-mold::after,.carta2.r-primevo .c2-mold::after{
   background:radial-gradient(circle at 0 0,var(--rc) 0 3cqw,transparent 3.4cqw),radial-gradient(circle at 100% 0,var(--rc) 0 3cqw,transparent 3.4cqw),

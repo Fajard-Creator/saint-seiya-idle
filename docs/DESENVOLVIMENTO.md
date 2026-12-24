@@ -1,6 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.27 — Sem azul na interface
+
+[Abrir KLEOS v1.27](https://fajard-creator.github.io/saint-seiya-idle/?v=1.27)
+
+A raridade **Rara** passou do azul para **cobre polido**. As raridades ficam assim: cinza, verde, cobre, roxo e ouro. Os painéis, botões, retratos e cartões de batalha, a tela de resultado, a Presença diária e o Mercado trocaram o azul-marinho por obsidiana e vinho. Na Ascensão e no Olimpo, as escolhas de líder, trio e tática perderam o verde-água: o fundo ficou vinho e os destaques, ouro pálido. Continuam azuis só o que é azul por natureza: o céu dos cenários, a água, o gelo, o escudo e o mar do Kraken.
+
 ## v1.26 — Últimos toques no vinho do Hades
 
 [Abrir KLEOS v1.26](https://fajard-creator.github.io/saint-seiya-idle/?v=1.26)

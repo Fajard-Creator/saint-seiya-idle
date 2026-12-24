@@ -64,7 +64,7 @@
 .a3-aviso.perfeita{top:40%;letter-spacing:.24em;text-transform:uppercase;font-size:clamp(14px,3.4vw,22px)}
 /* câmera lenta da esquiva perfeita: véu verde-água nas bordas (só uma camada, sem filtro no canvas) */
 .a3::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(40,170,150,.28) 82%,rgba(10,60,60,.55) 100%)}
+  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(141,69,87,.28) 82%,rgba(49,21,28,.55) 100%)}
 .a3.lento::before{opacity:1;transition:opacity .08s}
 /* v0.22.1: vida baixa do líder (< 30%) — bordas vermelhas pulsando como batida de coração */
 .a3-ferido{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;

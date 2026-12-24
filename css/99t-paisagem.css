@@ -1,4 +1,4 @@
-.a3-distancia{font-size:13px;color:#acede2;line-height:1.45;padding:8px 12px;border-block:1px solid #bd935d42;background:#07141988}
+.a3-distancia{font-size:13px;color:#e3d6b6;line-height:1.45;padding:8px 12px;border-block:1px solid #bd935d42;background:#07141988}
 @media (orientation:landscape) and (max-height:540px){
   :root{--esq:max(10px,env(safe-area-inset-left));--dir:max(10px,env(safe-area-inset-right));--pe:max(8px,env(safe-area-inset-bottom))}
   #app,.a3,.abertura{height:100dvh}
@@ -140,7 +140,7 @@
 #a3 .a3-meio{flex:0 1 240px;margin-inline:5px;padding:4px 8px;background:linear-gradient(90deg,#100f1c96,#100f1ce8,#100f1c96);border-color:#edc78a55}
 #a3 .a3-meio small,#a3 .a3-heroi b{color:var(--ouro)}
 #a3 .a3-al-av{border-color:var(--ouro);box-shadow:0 2px 5px #070411b0}
-#a3 .a3-al-hp i,#a3 #a3En{background:linear-gradient(#9fffe4,#29b5ad)}
+#a3 .a3-al-hp i,#a3 #a3En{background:linear-gradient(#9fffe4,#96485c)}
 #a3 #a3Hp{background:linear-gradient(#ff9179,#e55862 44%,#ad243f)}
 #a3 .a3-ctl button.on{background:#edc78a;color:#201526;border-color:#ffefc6}
 #a3 .a3-b{background:radial-gradient(ellipse at 50% 28%,var(--metal,#41354d),#100f1cf2 83%);color:var(--marfim);
@@ -149,7 +149,7 @@
 #a3 .a3-b.esp{--metal:#793971}
 #a3 .a3-b.hab{--metal:#6a4418;border-color:var(--brisa);color:#f3dc9a}
 #a3 .a3-b.ap{filter:brightness(1.6)}
-#mbox .a3-preparo .a3-gchip.on{background:linear-gradient(145deg,#193841,#121120);border-color:#50e1cd}
+#mbox .a3-preparo .a3-gchip.on{background:linear-gradient(145deg,#382227,#121120);border-color:#c07185}
 #mbox .a3-preparo .a3-gchip.lider{background:linear-gradient(145deg,#67273c,#251423);border-color:#edc78a}
 #mbox .a3-preparo .a3-gchip small{color:#deceb6}
 @media(min-height:460px){#a3 .a3-grupo{top:calc(max(10px,env(safe-area-inset-top)) + 55px)}}
@@ -169,10 +169,10 @@
 .hf-linha{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-block:7px}
 .hf .btn,#hfLista label{min-height:42px}
 .hf>small,.hf h4{color:#edc78a}
-.hf-decisao{color:#8ae7d8}
+.hf-decisao{color:#d9c698}
 #hfLista{max-height:26vh;overflow:auto;margin-block:8px}
 #hfLista label{display:flex;gap:8px;align-items:center;border-bottom:1px solid #edc78a38}
-#hfLista input{width:19px;height:19px;accent-color:#50e1cd}
+#hfLista input{width:19px;height:19px;accent-color:#c07185}
 .a3-arcos{max-height:185px;overflow:auto;padding:6px 10px;background:#100f1cda;color:#edc78a;border-radius:9px}
 .a3-arcos summary{cursor:pointer;line-height:2;font-size:13px}
 .a3-arcos button{display:flex;justify-content:space-between;align-items:center;min-height:44px;border:0;border-top:1px solid #edc78a48;background:transparent;color:#fff2d8;width:100%}

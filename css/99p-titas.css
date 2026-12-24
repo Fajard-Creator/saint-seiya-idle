@@ -155,9 +155,9 @@
 
 /* Proteção manual e contribuição individual, inclusive no treino. */
 .tt-tatica{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;color:#cfdae3}
-.tt-tatica button{pointer-events:auto;touch-action:manipulation;min-height:32px;padding:3px 10px;background:#102738;color:#9ce9ec;border:1px solid #518794;border-radius:7px;font-weight:bold}
+.tt-tatica button{pointer-events:auto;touch-action:manipulation;min-height:32px;padding:3px 10px;background:#2f191e;color:#e0cfa8;border:1px solid #856069;border-radius:7px;font-weight:bold}
 .tita-intro .tt-tatica button{pointer-events:none}
-.tt-tatica button[aria-pressed=true]{color:#09151e;background:#8af5e0;box-shadow:0 0 14px #65ead446}
+.tt-tatica button[aria-pressed=true]{color:#190e11;background:#e5ce9a;box-shadow:0 0 14px #65ead446}
 .tt-tatica button:disabled[aria-pressed=false]{opacity:.55}
 .tt-resumo{display:grid;gap:4px;font-size:13px;padding:10px;border-block:1px solid #e9b56744}
 .tt-resumo>small{color:#ffd698;margin-bottom:4px}

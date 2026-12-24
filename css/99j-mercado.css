@@ -11,18 +11,18 @@
 .mk-aba.on{background:linear-gradient(#3a2c12,#1a1208);border-color:var(--gold);color:#ffe3a0;box-shadow:0 0 12px rgba(230,184,79,.3)}
 .mk-dot{position:absolute;top:5px;right:8px;width:8px;height:8px;border-radius:50%;background:#e8473f;box-shadow:0 0 6px #e8473f}
 .mk-desc{margin:0;font-size:12.5px;color:var(--txt-dim);line-height:1.4}
-.mk-sim{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;border:1px dashed #7ec8ff;background:rgba(40,90,140,.18);font-size:12px;color:#cfe6ff;line-height:1.35}
-.mk-sim b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9ee7ff}
+.mk-sim{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;border:1px dashed #ecd191;background:rgba(118,63,76,.18);font-size:12px;color:#f8eed6;line-height:1.35}
+.mk-sim b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#f0dcad}
 .mk-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
 .mk-p{position:relative;display:flex;flex-direction:column;gap:4px;padding:9px;border-radius:14px;min-width:0;cursor:pointer;
   background:linear-gradient(170deg,#1b1626,#0c0a12 70%);border:1px solid rgba(214,170,90,.28);box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.mk-p.real{border-color:rgba(126,200,255,.35)}
+.mk-p.real{border-color:rgba(236,209,145,.35)}
 .mk-arte{position:relative;width:100%;aspect-ratio:1.45;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4f3222,#140b09)}
 .mk-arte img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .mk-arte img.ic,.mk-f-arte img.ic{object-fit:contain;padding:6%}
 .mk-sem{display:grid;place-items:center;width:100%;height:100%;font-size:28px;color:#c9a96a}
 .mk-tag{position:absolute;top:6px;left:6px;font-style:normal;font-size:var(--fs-xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:20px;
-  background:rgba(50,30,10,.88);border:1px solid #7ec8ff;color:#bfe6ff}
+  background:rgba(50,30,10,.88);border:1px solid #ecd191;color:#f5e8c9}
 .mk-tag.pv{border-color:#c9a2ff;color:#e2cfff;background:rgba(30,15,50,.88)}
 .mk-n{font-family:var(--serif);font-size:14px;line-height:1.15;color:#f3e6c4}
 .mk-cont{font-size:12px;color:#e8d9b4;line-height:1.35}
@@ -32,8 +32,8 @@
 .mk-p.off{opacity:.72}.mk-p.off .mk-disp{color:#b9a98a}
 .mk-btn{width:100%;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px}
 .mk-btn .preco-ic{width:18px;height:18px}
-.mk-btn.mk-gem{background:linear-gradient(#3b6fb6,#1c3a6e);border-color:#8fc4ff;color:#fff}
-.mk-btn.mk-real{background:linear-gradient(#2a4a5e,#382a14);border:1px dashed #7ec8ff;color:#dff3ff}
+.mk-btn.mk-gem{background:linear-gradient(#9a5768,#5c2e3a);border-color:#eed7a0;color:#fff}
+.mk-btn.mk-real{background:linear-gradient(#52363d,#382a14);border:1px dashed #ecd191;color:#faf3e4}
 .mk-nota{font-size:12px;color:var(--txt-dim);border-top:1px solid rgba(255,255,255,.08);padding-top:6px}
 .mk-nota summary{cursor:pointer;color:#d8c8a0;font-weight:700}
 .mk-nota ul{margin:6px 0 0 16px;padding:0;display:flex;flex-direction:column;gap:4px;line-height:1.4}
@@ -58,8 +58,8 @@
 .mk-trilha summary{cursor:pointer;color:#d8c8a0;font-weight:700}
 .mk-trilha table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
 .mk-trilha td,.mk-trilha th{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;vertical-align:top}
-.mk-sim-faixa{padding:6px 10px;border-radius:8px;background:repeating-linear-gradient(135deg,#483012 0 10px,#38260e 10px 20px);border:1px solid #7ec8ff;
-  color:#cfeeff;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.mk-sim-faixa{padding:6px 10px;border-radius:8px;background:repeating-linear-gradient(135deg,#483012 0 10px,#38260e 10px 20px);border:1px solid #ecd191;
+  color:#f8eed6;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center}
 .mk-f-acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .mk-saldo{margin:0;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mk-saldo .preco-ic{width:16px;height:16px}

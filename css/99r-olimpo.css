@@ -20,8 +20,8 @@
 .tita-hud{background:linear-gradient(115deg,#210b1afa,#110f19ec 70%,#2d1d21ed);border-color:#ddab68aa;border-radius:4px 14px;box-shadow:inset 0 0 0 3px #0c091170,0 4px 16px #0009}
 .tita-hud .tt-vida{height:14px;border-radius:2px;outline:1px solid #b98453a1}
 .tita-hud .tt-tatica{padding-top:5px;border-top:1px solid #94603466;color:#f5dec4}
-.tt-tatica button:not(:disabled){background:linear-gradient(150deg,#0d6263,#12242f);color:#c4fff3;border:1px solid #80eadc}
-.tt-tatica button[aria-pressed=true]:not(:disabled){background:#8af5e0;color:#09151e}
+.tt-tatica button:not(:disabled){background:linear-gradient(150deg,#50202c,#28191d);color:#f6eacd;border:1px solid #dac490}
+.tt-tatica button[aria-pressed=true]:not(:disabled){background:#e5ce9a;color:#190e11}
 .at-tita-arte.cena{box-shadow:0 0 0 2px #180f19,0 0 0 3px #c29359,0 4px 18px #16080e}
 
 /* A pintura apresenta o destino, com formação e bênção visíveis ao lado. */
@@ -42,8 +42,8 @@
 .a3-preparo .a3-gchips{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .a3-preparo .a3-gchip{justify-content:center;min-width:0;border-radius:6px;background:linear-gradient(#251d25,#130e16)}
 .a3-preparo .a3-gchip.on{background:linear-gradient(155deg,#573020,#27141a);border-color:#daa056}
-.a3-preparo .a3-gchip.lider{background:linear-gradient(#184541,#11212a);border-color:#96f6dc;box-shadow:inset 0 0 0 2px #052a29}
-.a3-preparo .a3-gchip.lider em{background:#9cecd7;color:#0e2323}
+.a3-preparo .a3-gchip.lider{background:linear-gradient(#3b2228,#24171a);border-color:#96f6dc;box-shadow:inset 0 0 0 2px #220d12}
+.a3-preparo .a3-gchip.lider em{background:#9cecd7;color:#1e1316}
 .a3-preparo .a3-gchip small{color:#cebbad}
 .a3-preparo .a3-gav{width:54px;height:54px;outline:1px solid #cd9d6680}
 .a3-dons button[data-dom=ares][aria-pressed=true]{background:linear-gradient(#692029,#2d111b);border-color:#ff8b5d;color:#ffd4b8}
@@ -91,9 +91,9 @@
 .a3.retrato .a3-passo{left:12px;translate:0;bottom:max(162px,calc(env(safe-area-inset-bottom) + 156px));font-size:11px;padding:5px 8px}
 .abertura .ab-toque{animation:none}
 @media(max-width:400px){.abertura .ab-toque{font-size:13px;letter-spacing:.16em}}
-.a3-trio{border:1px solid #589589;color:#abffe7;background:linear-gradient(#183236,#0d1e25);border-radius:5px;font:600 12px var(--sans,sans-serif);padding:7px 12px;white-space:nowrap}
+.a3-trio{border:1px solid #87666e;color:#abffe7;background:linear-gradient(#2f1f23,#201216);border-radius:5px;font:600 12px var(--sans,sans-serif);padding:7px 12px;white-space:nowrap}
 .a3-ajuste{display:flex;justify-content:center;gap:16px;margin:12px auto;font-size:14px;color:#a5edda}
-.a3-ajuste input{accent-color:#56dabc;vertical-align:middle}
+.a3-ajuste input{accent-color:#bc7486;vertical-align:middle}
 /* v0.42: níveis de gráficos (Baixa · Média · Alta · Ultra), alvo de toque de 40 px */
 .a3-graficos{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px auto 12px;flex-wrap:wrap}
 .a3-graficos small{width:100%;text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#d8c08a}

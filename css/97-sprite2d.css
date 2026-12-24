@@ -25,11 +25,11 @@
   background:radial-gradient(circle at 40% 35%,#2a2230,#0d0a12);border:1px solid rgba(214,170,90,.55);box-shadow:inset 0 0 4px rgba(0,0,0,.8)}
 .bh svg{width:12px;height:12px}
 .bh.off{color:#4a4452;border-color:rgba(255,255,255,.1);filter:grayscale(1);opacity:.6}
-.bh-ativa.on{cursor:pointer;color:#9ee7ff;border-color:rgba(158,231,255,.5)}
+.bh-ativa.on{cursor:pointer;color:#f0dcad;border-color:rgba(240,220,173,.5)}
 .bh-ativa b{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-xs);font-family:var(--serif);color:#fff;background:rgba(0,0,0,.62);border-radius:50%}
 .bh-ativa b:empty{display:none}
-.bh-ativa.pronta{box-shadow:0 0 8px rgba(158,231,255,.7),inset 0 0 4px rgba(0,0,0,.6)}
-.bh-ativa.armada{background:radial-gradient(circle,#9ee7ff,#1d4a66);color:#081420;box-shadow:0 0 12px #9ee7ff}
+.bh-ativa.pronta{box-shadow:0 0 8px rgba(240,220,173,.7),inset 0 0 4px rgba(0,0,0,.6)}
+.bh-ativa.armada{background:radial-gradient(circle,#f0dcad,#562d37);color:#1b0d11;box-shadow:0 0 12px #f0dcad}
 .fx-i.num.hab-nome{font-size:15px;letter-spacing:.04em}
 /* aba Habilidades (tela do herói) */
 .hab-painel{grid-column:1/-1;padding:14px 16px;border-radius:14px;background:linear-gradient(#141020,#0a0812);border:1px solid rgba(214,170,90,.28)}
@@ -39,7 +39,7 @@
   background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 12%,#120e18),#0c0a10 70%);border:1px solid rgba(255,255,255,.07)}
 .hab-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#e8c77a;
   background:radial-gradient(circle at 40% 35%,#2e2434,#0b0810);border:1px solid rgba(214,170,90,.6);box-shadow:inset 0 0 8px rgba(0,0,0,.8),0 0 10px color-mix(in srgb,var(--ec) 30%,transparent)}
-.hab-ativa .hab-ic{color:#9ee7ff;border-color:rgba(158,231,255,.55)}
+.hab-ativa .hab-ic{color:#f0dcad;border-color:rgba(240,220,173,.55)}
 .hab-txt small{display:block;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 60%,#d8c8a8)}
 .hab-txt b{font-family:var(--serif);font-size:15px}.hab-txt p{margin:2px 0 0;font-size:12px;color:var(--txt-dim)}
 .hab-req{text-align:right;font-size:11px;color:var(--txt-dim);min-width:74px}.hab-req b{font-size:14px;color:#e8c77a}
@@ -58,7 +58,7 @@
 .hab-esp::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ec),inset 0 0 8px color-mix(in srgb,var(--ec) 70%,transparent)}
 .hab-ic .hab-esp{width:100%!important;height:100%!important}
 .hab-especial .hab-ic{border-color:var(--ec);box-shadow:0 0 14px color-mix(in srgb,var(--ec) 55%,transparent)}
-.hab-ativa .hab-ic:has(.hab-img){box-shadow:inset 0 0 0 1px rgba(158,231,255,.5),0 0 10px rgba(158,231,255,.3)}
+.hab-ativa .hab-ic:has(.hab-img){box-shadow:inset 0 0 0 1px rgba(240,220,173,.5),0 0 10px rgba(240,220,173,.3)}
 .hab.off .hab-img,.hab.off .hab-esp{filter:grayscale(1) brightness(.55)}
 /* herói sem ilustração de especial: a figura pintada em close sobre a faixa do elemento */
 .ci-splash.ci-ret{background-image:var(--ci),linear-gradient(100deg,#05060c 8%,color-mix(in srgb,var(--ec,#c51f36) 38%,#05060c) 55%,#05060c 96%);

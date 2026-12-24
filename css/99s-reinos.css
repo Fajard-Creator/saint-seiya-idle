@@ -2,7 +2,7 @@
 .ars-filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
 .ars-filtros label{color:#d8c4aa;font:12px var(--sans);min-width:0}
 .ars-filtros select,.inv2-ferr select,.inv2-ferr input{min-width:0;width:100%;min-height:40px;color:#f5e7ca;background:#10121d;border:1px solid #795635;border-radius:5px;padding:6px 8px;font:13px var(--sans)}
-.ars-melhora{display:flex;gap:6px;font-size:13px;align-items:center;margin:10px auto;min-height:34px;accent-color:#55dac1}
+.ars-melhora{display:flex;gap:6px;font-size:13px;align-items:center;margin:10px auto;min-height:34px;accent-color:#bc7385}
 .ars-melhora small{margin-left:auto;color:#bdac96}
 .ars-vazio{grid-column:1/-1;text-align:center;color:#dacdb8;padding:22px}
 .ars-dif{font:12px var(--sans);color:#e7dccc}
@@ -36,9 +36,9 @@
 .mk-p .mk-n{color:#fbe1b5}
 .mk-p .mk-arte{background:radial-gradient(ellipse,#9c633a55,transparent 68%)}
 .mk-p .mk-cont{line-height:1.35}
-.mk-p.real .mk-tag{background:#073336;color:#abfff0;border:1px solid #588e8a}
+.mk-p.real .mk-tag{background:#2b1218;color:#f2e1b8;border:1px solid #588e8a}
 .battle.afk .afk-panel{background:linear-gradient(135deg,#251b23f7,#0b111efa);border:1px solid #b08a51;box-shadow:0 0 23px #0008,inset 0 0 0 3px #71563455}
-.battle.afk .ap-bar i{background:linear-gradient(90deg,#227975,#6df4d8)}
+.battle.afk .ap-bar i{background:linear-gradient(90deg,#653642,#e0c381)}
 .battle.afk .unit .u-plat{opacity:.6}
 .battle.afk .field{top:18%;bottom:116px}
 .battle.afk:not(.retrato) .afk-panel{top:64px;left:50%;right:auto;transform:translateX(-50%);width:min(34%,360px);padding:7px 10px}
@@ -88,13 +88,13 @@
 .mk-prova{display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(90deg,transparent,#27334699,transparent);padding:12px 0;margin:10px auto}
 .mk-prova>div{display:grid;place-items:center;gap:6px;flex:1;color:#ffdb96}
 .mk-prova .av-frame{width:76px;height:76px}
-.av-frame.mold-hidra{border:3px double #fed481;box-shadow:0 0 0 2px #154347,0 0 9px #41e6ce;background:radial-gradient(#125a5f,#091b2e)}
-.av-frame.mold-hidra:after{content:'';position:absolute;inset:-5%;border-radius:50%;background:repeating-conic-gradient(#fae1a9 0deg 3deg,#318c91 4deg 8deg,transparent 10deg 51.43deg);mask-image:radial-gradient(transparent 59%,#000 60%,#000 71%,transparent 72%);animation:anel-hidra 14s linear infinite;pointer-events:none}
+.av-frame.mold-hidra{border:3px double #fed481;box-shadow:0 0 0 2px #3c2027,0 0 9px #c1667d;background:radial-gradient(#4e232e,#261116)}
+.av-frame.mold-hidra:after{content:'';position:absolute;inset:-5%;border-radius:50%;background:repeating-conic-gradient(#fae1a9 0deg 3deg,#7b4754 4deg 8deg,transparent 10deg 51.43deg);mask-image:radial-gradient(transparent 59%,#000 60%,#000 71%,transparent 72%);animation:anel-hidra 14s linear infinite;pointer-events:none}
 @keyframes anel-hidra{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.tc-ambiente.vivo .tc-vid.idle,.tc-atmosfera:before,.tc-atmosfera i,.av-frame.mold-hidra:after{animation:none}}
 
 #a3Intervalo .a3-res-box{max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-#a3Intervalo .a3-amostra{font-size:13px;line-height:1.45;color:#90f1dc;font-variant-numeric:tabular-nums}
+#a3Intervalo .a3-amostra{font-size:13px;line-height:1.45;color:#e2ce9f;font-variant-numeric:tabular-nums}
 @media(max-height:480px){
   #a3Intervalo .a3-res-box{padding:10px 16px}
   #a3Intervalo .a3-res-box p,#a3Intervalo .a3-ajuste{margin:5px auto}

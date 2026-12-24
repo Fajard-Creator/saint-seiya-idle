@@ -1,10 +1,10 @@
 :root{color-scheme:dark}
 :root{
-  --ink:#1d2433; --bronze:#b07a3a; --bronze-2:#7d5224; --gold:#e6b84f; --gold-2:#f7dd8a;
-  --aegean:#0f2140; --aegean-2:#183563; --aegean-3:#24508f; --wine:#7a1f2b;
-  --panel:rgba(12,22,42,.9); --panel-2:rgba(20,34,62,.95); --line:rgba(230,184,79,.5);
+  --ink:#2e2225; --bronze:#b07a3a; --bronze-2:#7d5224; --gold:#e6b84f; --gold-2:#f7dd8a;
+  --aegean:#351a21; --aegean-2:#522933; --aegean-3:#773c4b; --wine:#7a1f2b;
+  --panel:rgba(35,19,23,.9); --panel-2:rgba(53,29,35,.95); --line:rgba(230,184,79,.5);
   --txt:#f4ecd8; --txt-dim:#b9b2a0; --ok:#5fbf6a; --alert:#e0453a;
-  --r-comum:#d8d8d8; --r-incomum:#4cbf5a; --r-raro:#3b82f6; --r-epico:#a855f7; --r-lendario:#f59e0b; --r-primevo:#dc2626;
+  --r-comum:#d8d8d8; --r-incomum:#4cbf5a; --r-raro:#c0703a; --r-epico:#a855f7; --r-lendario:#f59e0b; --r-primevo:#dc2626;
   --r-mitico:conic-gradient(from 0deg,#ff5f6d,#ffc371,#f9f871,#5ee7a0,#4fc3f7,#a78bfa,#ff5f6d);
   --serif:'Cinzel',Georgia,serif; --sans:'Alegreya Sans',system-ui,sans-serif;
   /* ---- tokens do sistema visual ---- */

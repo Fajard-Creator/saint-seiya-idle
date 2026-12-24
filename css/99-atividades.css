@@ -122,7 +122,7 @@
 .at-hp{display:inline-block;width:26px;height:6px;border-radius:3px;background:#5a1a1a;overflow:hidden;vertical-align:middle;margin:0 1px}.at-hp i{display:block;height:100%;background:#7fd08a}
 .at-mods{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.at-mods div{flex:1 1 180px;padding:6px 8px;border-radius:9px;background:#c48cff14;border:1px solid #c48cff44}
 .at-mods b{display:block;font-size:12px}.at-mods small{font-size:11px;color:#d8c4f0}
-.at-cond{padding:8px 10px;border-radius:10px;background:#8fb6ff14;border:1px solid #8fb6ff44}.at-cond b{display:block}.at-cond small{color:#c8d8f8;font-size:12px}
+.at-cond{padding:8px 10px;border-radius:10px;background:#8fb6ff14;border:1px solid #8fb6ff44}.at-cond b{display:block}.at-cond small{color:#f1e7cf;font-size:12px}
 .at-exaustos{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:6px 0;font-size:12px;color:#bfb291}
 .at-mini{display:inline-block;width:30px;height:30px;border-radius:50%;overflow:hidden;filter:grayscale(1) brightness(.7);border:1px solid #ffffff30}.at-mini svg{width:100%;height:100%}
 .at-pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -186,7 +186,7 @@
 /* molduras das conquistas da Central */
 .mold-muralha{--fc:#5a4a2a;--fc2:#f0c060;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 0 4px #6a5020}
 .mold-guardia{--fc:#1a1430;--fc2:#ffd27a}.mold-guardia::before{background:conic-gradient(#ffd27a,#7a5cff,#d9a441,#ffd27a)}
-.mold-infinita{--fc:#14204a;--fc2:#8fb6ff}
+.mold-infinita{--fc:#3e2028;--fc2:#eed7a0}
 
 /* lobby: acesso à Central */
 .pill-btn.ativ-btn .ib{background:radial-gradient(circle,#ffd27a33,transparent)}
@@ -218,7 +218,7 @@
 /* ===== v0.10.1: setas para trocar de herói sem sair do detalhe ===== */
 .det-palco{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;touch-action:pan-y}
 .det-seta{flex:0 0 auto;width:42px;height:68px;border-radius:12px;font-size:36px;line-height:1;display:grid;place-items:center;padding:0 0 4px;
-  font-family:var(--serif);color:var(--gold-2);background:linear-gradient(rgba(36,50,79,.75),rgba(18,28,48,.75));border:1px solid rgba(230,184,79,.4);
+  font-family:var(--serif);color:var(--gold-2);background:linear-gradient(rgba(69,46,52,.75),rgba(41,25,29,.75));border:1px solid rgba(230,184,79,.4);
   box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
 .det-seta:hover{background:linear-gradient(rgba(70,62,40,.85),rgba(36,30,18,.85));box-shadow:0 0 14px rgba(230,184,79,.35);transform:scale(1.06)}
 .det-seta:active{transform:scale(.93)}
