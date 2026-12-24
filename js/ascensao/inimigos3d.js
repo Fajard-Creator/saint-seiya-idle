@@ -23,7 +23,7 @@ function a3dGolpeMob(J, e, fx, fz, d){
     case 'lepus': {   /* v1.22: Rei Lépus — salto que esmaga, pisoteio em volta e bote curto, nessa ordem (PROVISÓRIO) */
       const ciclo = e.cicloLepus || 0; e.cicloLepus = (ciclo + 1) % 3;
       if (ciclo === 0 || (ciclo === 2 && d > 5)){ const p = noHades(7.5); return {tipo:'circulo', x:p.x, z:p.z, r:2.7, mult:1.5, prep:b.prep * 1.35, forte:true, salto:true, altSalto:3.4, cor:'#e0a040', corDecal:0xb8621c}; }
-      if (ciclo === 1) return {tipo:'circulo', x:e.x, z:e.z, r:3.3, mult:1.25, prep:b.prep, forte:true, cor:'#d08a3a', corDecal:0x9a4a14};
+      if (ciclo === 1) return {tipo:'circulo', x:e.x, z:e.z, r:3.3, mult:1.25, prep:b.prep, forte:true, cor:'#ff6a2a', corDecal:0xd8401a};
       return linha(5.2, .9, 1.15, 14, {corDecal:0xa85418});
     }
     case 'mergulho': return d < 2.2 ? cone(2.1, 1.4, .9) : linha(Math.min(8, d + 1.6), .8, 1, 24, {sobe:true});   /* harpia: sobe e mergulha */

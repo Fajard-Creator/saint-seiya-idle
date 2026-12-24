@@ -3401,7 +3401,7 @@
     eq(a3Ritual(Jr, rei), null, 'chamou o bando com a vida cheia'); rei.hp = 700; const r = a3Ritual(Jr, rei);
     ok(r && r.tipo === 'invocar' && r.rotulo === 'Chamado do bando', 'ferido não chama o bando'); rei.invocou = true; eq(a3Ritual(Jr, rei), null, 'chamou duas vezes');
     const ar = () => [0, 1, 2].map(() => ({onda:{mobs:['esqueleto', 'lobo', 'satiro', 'hoplita']}}));
-    const a3 = ar(); a3dPatrulhas(3, a3); ok(a3.some(s => s.onda.mobs[0] === 'lepus' && s.onda.mobs.filter(m => m === 'lebre').length === 2), 'templo 3 sem o Rei Lépus');
+    const a3 = ar(); a3dPatrulhas(3, a3); ok(a3.some(s => s.onda.mobs.join() === 'lepus,lebre,lebre'), 'templo 3 sem o Rei Lépus só com o bando');
     const a4 = ar(); a3dPatrulhas(4, a4); ok(!a4.some(s => s.onda.mobs.includes('lepus')), 'Rei Lépus fora do templo 3');
     const chave = SAVE_KEY + '-antes-importar', antes = localStorage.getItem(chave);
     try { localStorage.removeItem(chave); eq(temProgressoAnterior(), false); eq(askRestaurarAnterior(), false, 'abriu volta sem progresso guardado');

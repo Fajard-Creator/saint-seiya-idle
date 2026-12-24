@@ -1,6 +1,14 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.23 — Rei Lépus mais firme
+
+[Abrir KLEOS v1.23](https://fajard-creator.github.io/saint-seiya-idle/?v=1.23)
+
+O Rei Lépus agora enfrenta você só com as duas Lebres de Órion, sem outros monstros na arena. Ficou um pouco menor, para não esconder o herói, e mais resistente: dá tempo de ver o salto, o pisoteio e o chamado do bando. O aviso do pisoteio ganhou um laranja forte, que se destaca no mármore.
+
+Na Ascensão, o botão de esquiva acende em ouro claro, e não mais em verde-água, quando chega a hora da esquiva perfeita.
+
 ## v1.22 — Rei Lépus
 
 [Abrir KLEOS v1.22](https://fajard-creator.github.io/saint-seiya-idle/?v=1.22)

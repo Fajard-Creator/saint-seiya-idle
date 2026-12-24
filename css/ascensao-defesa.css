@@ -1,9 +1,10 @@
 /* A janela usa o relógio da luta, inclusive na câmera lenta e na pausa. */
+/* v1.23: ouro claro no lugar do verde-água (pedido do dono: cores mitológicas, sem azul) */
 #a3 .a3-b.esq.precisa {
-  --metal:#10645e;
-  color:#edfffa;
-  border-color:#baffef;
-  box-shadow:0 0 0 3px #1abda7,0 0 15px #2dfbd695,inset 0 0 10px #63ffe56b;
+  --metal:#7d5a0c;
+  color:#fffbe8;
+  border-color:#fff1b0;
+  box-shadow:0 0 0 3px #f2c23a,0 0 16px #ffd34a99,inset 0 0 10px #ffe7866b;
 }
 #a3 .a3-b.atk.contra {
   --metal:#965019;

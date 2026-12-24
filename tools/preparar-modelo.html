@@ -7,7 +7,7 @@
      Uso (via tools\cdp.ps1): preparar-modelo.html?m=<glb>&alvo=35000 ; resultado em window.RES -->
 <script src="../js/vendor/three-r128.min.js"></script>
 <script src="../js/vendor/GLTFLoader.js"></script>
-<script src="../js/vendor/r128/BufferGeometryUtils.js"></script>
+<script src="vendor/BufferGeometryUtils.js"></script>
 <script type="module">
 import { MeshoptSimplifier } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_simplifier.module.js';
 const P = new URLSearchParams(location.search), url = P.get('m'), alvo = +(P.get('alvo') || 35000), ALTURA = 2.25;

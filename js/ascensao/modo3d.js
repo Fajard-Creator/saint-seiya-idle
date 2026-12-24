@@ -31,7 +31,7 @@ const A3D = {
     ciclope:{img:'inimigos2d/ciclope', alt:4.4, hp:3400, atk:120, vel:1.6, alc:3.6, prep:1.15, cd:2.8, ia:'clava', pesado:true},
     /* v1.22: Rei Lépus — a lebre colossal que Órion caçava nas estrelas (inspirada no espírito de um rei-coelho de MMO, desenho original).
        Elite fixa do templo 3: salta e esmaga onde cai, pisoteia em volta e, ferido, chama as Lebres de Órion. Números PROVISÓRIOS. */
-    lepus:{img:'inimigos2d/lepus', nome:'Rei Lépus', alt:2.9, hp:1500, atk:100, vel:2.5, alc:3, prep:.85, cd:2.3, ia:'lepus', pesado:true},
+    lepus:{img:'inimigos2d/lepus', nome:'Rei Lépus', alt:2.5, hp:2600, atk:100, vel:2.5, alc:3, prep:.85, cd:2.3, ia:'lepus', pesado:true},
     lebre:{img:'inimigos2d/lepus', nome:'Lebre de Órion', alt:1.05, hp:420, atk:55, vel:4.2, alc:3.6, prep:.42, cd:1.5, ia:'bote'},
   },
   subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:4.2, hp:14000, atk:170, vel:2.4, alc:3.6, prep:.9, cd:2.2},
@@ -78,7 +78,7 @@ function a3dPatrulhas(n, arenas){
   });
   /* v1.22: no templo 3 o Rei Lépus guarda a arena do meio com duas Lebres de Órion (elite fixa) */
   const sL = n === 3 && arenas.length && arenas[Math.min(1, arenas.length - 1)];
-  if (sL && sL.onda && sL.onda.mobs && !sL.onda.sub){ const m = sL.onda.mobs; m[0] = 'lepus'; if (m.length > 1) m[1] = 'lebre'; if (m.length > 2) m[2] = 'lebre'; }
+  if (sL && sL.onda && sL.onda.mobs && !sL.onda.sub){ sL.onda.mobs = ['lepus', 'lebre', 'lebre']; }   /* v1.23: só o bando na arena dele (a crítica viu 5 inimigos e o rei sumindo no meio) */
 }
 /* v0.21: qualquer herói do grupo; sem o herói na coleção, uma PRÉVIA por classe (números provisórios) */
 const A3D_PREVIA = {guerreiro:{hp:9000, atk:520, crit:.15}, tanque:{hp:12500, atk:380, crit:.08}, curandeiro:{hp:8200, atk:340, crit:.1},
