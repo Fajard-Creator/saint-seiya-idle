@@ -85,6 +85,8 @@ function enemyWave(chapter, stage, opt = {}){
     if (list.length >= n) break;
     if (list.some(x => x.pos === pos)) continue;
     let key = pool[Math.floor(rnd() * pool.length)];
+    /* v1.35 PROVISÓRIO: no começo da História, no máx. 1 voador por onda (voadores vão direto na retaguarda; 3 na fase 2 davam ~3% à equipe inicial) */
+    if (chapter === 1 && stage <= 10 && ENEMIES[key].kind === 'flyer' && list.some(x => ENEMIES[x.key].kind === 'flyer')){ const chao = pool.filter(k => ENEMIES[k].kind !== 'flyer'); key = chao[Math.floor(rnd() * chao.length)]; }
     if (opt.elem){ const op = Object.keys(ENEMIES).filter(k => ENEMIES[k].el === opt.elem && !ENEMIES[k].boss); if (op.length) key = op[Math.floor(rnd() * op.length)]; }   /* v1.29: variedade no Desafio Elemental */
     list.push({key, pos});
   }

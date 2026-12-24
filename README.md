@@ -9,6 +9,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.35 — A fase 2 deixa de ser muro e os especiais ficam visíveis em 2x
+
+[Abrir KLEOS v1.35](https://fajard-creator.github.io/saint-seiya-idle/?v=1.35)
+
+- **Começo da História (PROVISÓRIO):** até a fase 10 do capítulo 1, cada onda traz no máximo 1 voador. Harpias e lobos vão direto na retaguarda, e com 3 deles a fase 2 dava cerca de 3% de vitória para a equipe inicial. Na simulação, a fase 2 sobe para 92% e a fase 4 de 0% para 57%.
+- **Especiais legíveis em qualquer velocidade:** as 8 assinaturas de Lendários e Épicos duram cerca de 1,2 s em 1x a 4x, sem deixar a luta mais lenta. No celular, as formas ficam maiores e acima dos números.
+- **Estrelas da vitória em ouro velho e bronze**, sem amarelo vivo.
+
 ## v1.34 — Aba Novidades, Fúria dos deuses e golpes com peso
 
 [Abrir KLEOS v1.34](https://fajard-creator.github.io/saint-seiya-idle/?v=1.34)

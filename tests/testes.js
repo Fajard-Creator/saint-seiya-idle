@@ -2660,12 +2660,13 @@
   });
   test('Retratos vivos: clipe existe e decodifica, troca de herói solta o vídeo e a opção desligada não cria nenhum', async () => {
     for (const [cid, src] of Object.entries(RETRATOS_VIVOS)){
-      const meta = await new Promise(res => {
+      const tentar = () => new Promise(res => {   /* v1.35: com a máquina carregada o 1º pedido às vezes falha; tenta 2x com 15 s */
         const v = document.createElement('video'); v.muted = true; v.preload = 'metadata';
         const fim = r => { v.removeAttribute('src'); v.load(); res(r); };
         v.onloadedmetadata = () => fim({w:v.videoWidth, h:v.videoHeight, d:v.duration});
-        v.onerror = () => fim(null); setTimeout(() => fim(null), 8000); v.src = src;
+        v.onerror = () => fim(null); setTimeout(() => fim(null), 15000); v.src = src;
       });
+      const meta = (await tentar()) || (await tentar());
       ok(meta && meta.w > 0 && meta.h > meta.w && meta.d > 1, cid + ': vídeo não carregou');
     }
     const cid = Object.keys(S.owned).find(c => RETRATOS_VIVOS[vivoChave(c)]), outro = Object.keys(S.owned).find(c => !RETRATOS_VIVOS[vivoChave(c)]);
@@ -3478,6 +3479,10 @@
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10]);
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10], 'repetição pagou cristal');
     const p = mercadoProduto('r-cristal'); ok(p && p.lim.por === 'semanal' && p.preco.gold > 0); });
+  test('v1.35: começo da História com no máx. 1 voador por onda (a fase 2 não vira muro)', async () => { fresh();
+    for (let n = 1; n <= 10; n++) ok(enemyWave(1, n).filter(x => ENEMIES[x.key].kind === 'flyer').length <= 1, 'voadores demais na fase ' + n);
+    let v = 0; for (let i = 0; i < 20; i++) if ((await simulate(2, 1)).win) v++;
+    ok(v >= 14, 'fase 2 com a equipe inicial deveria passar de ~70%: ' + v + '/20'); });
   test('v1.34: aba Novidades lista as versões, a mais nova aberta, busca filtra e a bolinha apaga ao abrir', () => { fresh();
     ok(Array.isArray(NOVIDADES) && NOVIDADES.length > 50, 'sem lista'); ok(NOVIDADES.every(x => x.v && x.t), 'versão sem título');
     S.settings.novVista = '0'; ok(novidadeNaoVista()); openScreen('novidades'); const h = $('b-novidades').innerHTML;

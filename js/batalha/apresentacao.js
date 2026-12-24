@@ -630,32 +630,32 @@ function fxSombraPasso(b, u, t){
 }
 function fxCorteX(b, z, cor){
   const s = fxEl('cortex', z.x, z.y, '<svg viewBox="-50 -50 100 100"><path d="M-38 -34 L38 34"/><path d="M38 -34 L-38 34"/></svg>'); s.style.setProperty('--ec', cor);
-  s.style.width = s.style.height = (z.w * 1.3).toFixed(0) + 'px';
+  s.style.width = s.style.height = (z.w * 1.7).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.2}, {transform:'translate(-50%,-50%) scale(1.06)', opacity:0}], 480, 'ease-out').finished.then(() => s.remove());
 }
 /* r3: balança de Anúbis: desce sobre o alvo e o prato do coração pesa */
 function fxBalanca(b, z){
-  const w = Math.max(70, z.w * 1.1);
+  const w = Math.max(110, z.w * 1.5);   /* r6: legível no celular */
   const s = fxEl('balanca', z.x, z.y - z.h * .75, '<svg viewBox="-60 -40 120 80"><path d="M0 -34 V28 M-22 28 H22"/><g class="trave"><path d="M-46 -20 H46"/><path class="prato" d="M-46 -20 L-56 2 H-36 Z M46 -20 L36 2 H56 Z"/><path class="pena" d="M-46 -8 q6 -10 0 -20 q-4 10 0 20"/></g></svg>');
   s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * .66).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) translate(0px,-14px)', opacity:0}, {transform:'translate(-50%,-50%) translate(0px,0px)', opacity:1, offset:.3}, {transform:'translate(-50%,-50%) translate(0px,0px)', opacity:1, offset:.8}, {transform:'translate(-50%,-50%) translate(0px,4px)', opacity:0}], 900, 'ease-out').finished.then(() => s.remove());
 }
 /* r3: redemoinho pintado aos pés (arte de água, sem tingir) */
 function fxRedemoinho(b, u){
-  if (!u.bd) return; const z = center(b, u), w = z.w * 2.1;
+  if (!u.bd) return; const z = center(b, u), w = z.w * 2.6;
   fxArte(b, 'vfx/agua-redemoinho', {x:z.x, y:z.y + z.h * .45}, w, w,
     [{transform:'translate(-50%,-50%) scaleY(.42) rotate(0deg) scale(.4)', opacity:0}, {transform:'translate(-50%,-50%) scaleY(.42) rotate(80deg) scale(1)', opacity:.95, offset:.4}, {transform:'translate(-50%,-50%) scaleY(.42) rotate(160deg) scale(1.1)', opacity:0}], 720);
 }
 /* r3: halo solar atrás de quem lança (miolo vazado: a figura continua visível) */
 function fxHalo(b, u, cor){
   if (!u.bd) return; const z = center(b, u), s = fxEl('halo', z.x, z.y - z.h * .1); s.style.setProperty('--ec', cor);
-  s.style.width = s.style.height = (z.w * 2.2).toFixed(0) + 'px';
+  s.style.width = s.style.height = (z.w * 2.8).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.6) rotate(0deg)', opacity:0}, {transform:'translate(-50%,-50%) scale(1) rotate(20deg)', opacity:1, offset:.35}, {transform:'translate(-50%,-50%) scale(1.1) rotate(40deg)', opacity:0}], 900, 'ease-out').finished.then(() => s.remove());
 }
 /* r3: escudo-espelho do Perseu e o feixe que petrifica o alvo por um instante */
 function fxEspelho(b, u, t){
   if (!u.bd) return; const a = center(b, u), lado = u.side === 'hero' ? 1 : -1;
-  const s = fxEl('espelho', a.x + lado * a.w * .3, a.y); s.style.width = (a.w * .55).toFixed(0) + 'px'; s.style.height = (a.w * .75).toFixed(0) + 'px';
+  const s = fxEl('espelho', a.x + lado * a.w * .3, a.y); s.style.width = (a.w * .7).toFixed(0) + 'px'; s.style.height = (a.w * .95).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.3}, {transform:'translate(-50%,-50%) scale(1)', opacity:0}], 700, 'ease-out').finished.then(() => s.remove());
   if (!t || !t.bd) return; const z = center(b, t), dx = z.x - a.x, dy = z.y - a.y;
   const f = fxEl('feixe', a.x, a.y); f.style.width = Math.hypot(dx, dy).toFixed(0) + 'px'; f.style.rotate = (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg';
@@ -688,10 +688,14 @@ function fxEgide(b, allies){
   const s = fxEl('egide', (x0 + x1) / 2, y), w = x1 - x0; s.style.width = w.toFixed(0) + 'px'; s.style.height = (Math.min(w * .5, y)).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-100%) scaleY(.15)', opacity:0}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:.85, offset:.75}, {transform:'translate(-50%,-100%) scaleY(1.03)', opacity:0}], 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
+const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros']);   /* r6 */
 function assinaturaEspecial(b, u, foes, allies){
   if (b.fast || u.side !== 'hero' || u.colosso || especialSemAnimacao()) return 0;
   const f = ESP_ASSINATURA[C(u.cid).art]; if (!f) return 0;
-  try { return f(b, u, foes, allies || []) || 0; } catch (e){ console.error(e); return 0; }
+  /* r6: as assinaturas dos lendários e épicos correm num ritmo próprio (~1,2 s em qualquer velocidade); a espera devolvida
+     continua na velocidade da luta, então a luta não fica mais lenta: o efeito só fica na tela durante o golpe */
+  const bA = ASS_LEGIVEL.has(C(u.cid).art) ? Object.create(b, {speed:{value:.75}}) : b;
+  try { return f(bA, u, foes, allies || []) || 0; } catch (e){ console.error(e); return 0; }
 }
 /* coluna que sobe do chão no alvo (sombra = rubra e escura, senão luz) */
 function fxColuna(b, z, cor, sombra){

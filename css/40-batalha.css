@@ -126,9 +126,10 @@
 .res-box.lose h2{background:linear-gradient(#ffb0a0,#a8323f);-webkit-background-clip:text;background-clip:text}
 .stars{display:flex;justify-content:center;gap:10px;margin:4px 0 8px}
 .stars span{position:relative;display:inline-block;font-size:48px;color:#2a1d16;-webkit-text-stroke:1px rgba(214,170,90,.35);text-shadow:0 1px 0 rgba(255,220,160,.15),0 -1px 0 #000}   /* não ganha: estrela gravada no bronze */
-.stars span.on{color:#ffd84a;-webkit-text-stroke:1px #7a4a00;text-shadow:0 0 18px #ffb000,0 2px 0 #7a4a00;animation:star .62s cubic-bezier(.3,0,.2,1) backwards}
-@keyframes star{0%{transform:scale(1.9);opacity:0;filter:blur(3px) brightness(2)}55%{transform:scale(.9);opacity:1;filter:none}75%{transform:scale(1.04)}100%{transform:scale(1)}}
-.stars span.on::after{content:'';position:absolute;left:50%;top:55%;width:1.4em;height:1.4em;translate:-50% -50%;border-radius:50%;border:2px solid rgba(255,216,74,.8);opacity:0;animation:starAnel .7s ease-out backwards;animation-delay:inherit;pointer-events:none}
+.stars span.on{color:#d9a441;background:linear-gradient(180deg,#f1d48c 0%,#d9a441 42%,#a8722c 72%,#7a4e1c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #5a3a12;text-shadow:none;
+  filter:drop-shadow(0 0 5px rgba(217,164,65,.4)) drop-shadow(0 2px 0 #3a2408);animation:star .62s cubic-bezier(.3,0,.2,1) backwards}   /* r6: bronze polido e ouro velho */
+@keyframes star{0%{transform:scale(1.9);opacity:0;filter:blur(3px) brightness(1.6)}55%{transform:scale(.9);opacity:1;filter:drop-shadow(0 0 9px rgba(241,212,140,.6)) drop-shadow(0 2px 0 #3a2408)}75%{transform:scale(1.04)}100%{transform:scale(1)}}
+.stars span.on::after{content:'';position:absolute;left:50%;top:55%;width:1.4em;height:1.4em;translate:-50% -50%;border-radius:50%;border:2px solid rgba(217,164,65,.7);opacity:0;animation:starAnel .7s ease-out backwards;animation-delay:inherit;pointer-events:none}
 @keyframes starAnel{0%,50%{opacity:0;scale:.6}60%{opacity:.9}100%{opacity:0;scale:1.6}}
 .res-box.lose h2{animation:derrotaPeso .8s cubic-bezier(.3,0,.2,1) backwards}
 @keyframes derrotaPeso{from{opacity:0;letter-spacing:.32em;transform:translateY(-6px)}}
@@ -216,3 +217,5 @@
 .fx-i.sombra-passo{filter:brightness(.15) saturate(0) drop-shadow(0 0 6px #b46cff) drop-shadow(0 0 14px rgba(120,40,190,.6))}
 /* r5: último turno do efeito: o número fica âmbar (sem piscar) */
 .u-st span i.ult{color:#ffd9a0;border-color:#e0a040;box-shadow:0 0 4px rgba(224,160,64,.7)}
+/* r6: as formas das assinaturas ficam acima dos números (o véu, as lascas e a sombra continuam embaixo) */
+.fx-i.balanca,.fx-i.halo,.fx-i.espelho,.fx-i.egide,.fx-i.cortex,.fx-i.anel{z-index:3}
