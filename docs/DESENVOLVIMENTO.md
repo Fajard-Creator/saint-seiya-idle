@@ -1,6 +1,26 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.34 — Aba Novidades, Fúria dos deuses e golpes com peso
+
+[Abrir KLEOS v1.34](https://fajard-creator.github.io/saint-seiya-idle/?v=1.34)
+
+- **Novidades:** nova aba, no pergaminho do topo, com o que mudou em cada atualização: versão, data e lista de mudanças, com busca. Uma bolinha avisa quando sai versão nova.
+- **Fúria dos deuses (PROVISÓRIO):** depois de 120 ações, o dano dos dois lados cresce 1,5% por ação. Acaba com o empate que travava a fase 15-30. Não vale nos Titãs nem no AFK.
+- **Tempo esgotado:** quando a luta bate no limite de ações, o resultado explica em vez de mostrar só "Derrota".
+- **Derrota com dica:** "O que melhorar" aponta uma causa provável, como peça guardada, elemento desfavorável, falta de Tanque ou de Curandeiro, ou herói abaixo do nível.
+- **Golpes com peso:** os Comuns e Raros recuam antes do bote e seguram o impacto conforme a classe. Phaedra ganhou o especial "Crepúsculo".
+- **Correções:**
+  - o silêncio antes do especial agora vale só para heróis;
+  - o AFK não rende menos ao concluir um capítulo;
+  - a diária "Evoluir" não cai quando é impossível;
+  - o Panteão salva sozinho;
+  - as estrelas vazias ficam mais claras;
+  - o selo do julgamento do Hades perdeu o verde-água e ficou em vinho luminoso;
+  - o contador aparece também no último turno de um status (em âmbar);
+  - o número crítico de quem está no alto do campo não cobre mais barras e nomes;
+  - uma bolinha no Oráculo lembra que há 3.000 diamantes ou mais guardados.
+
 ## v1.33 — Panteão, lutas mais rápidas, bolinhas só do que dá para coletar e o Kraken de corpo inteiro
 
 [Abrir KLEOS v1.33](https://fajard-creator.github.io/saint-seiya-idle/?v=1.33)

@@ -211,3 +211,8 @@
 .fx-i.gelo{width:6px;height:6px;background:linear-gradient(135deg,#fff,#cfe9f7 50%,rgba(160,205,235,.4));box-shadow:0 0 6px rgba(200,232,250,.9)}
 .fx-i.egide{border:3px solid #d9a85a;border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;transform-origin:50% 100%;
   background:radial-gradient(ellipse at 50% 100%,rgba(217,168,90,.2),transparent 70%);box-shadow:0 -4px 18px rgba(217,168,90,.45),inset 0 4px 14px rgba(247,221,138,.3)}
+/* r4: crepúsculo da Phaedra */
+.fx-i.crepusculo{left:0!important;top:0!important;width:100%;height:100%;background:linear-gradient(180deg,rgba(14,6,24,.6) 0%,rgba(30,10,40,.32) 48%,rgba(196,96,60,.22) 70%,rgba(14,6,24,.45) 100%)}
+.fx-i.sombra-passo{filter:brightness(.15) saturate(0) drop-shadow(0 0 6px #b46cff) drop-shadow(0 0 14px rgba(120,40,190,.6))}
+/* r5: último turno do efeito: o número fica âmbar (sem piscar) */
+.u-st span i.ult{color:#ffd9a0;border-color:#e0a040;box-shadow:0 0 4px rgba(224,160,64,.7)}

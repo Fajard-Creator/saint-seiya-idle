@@ -194,10 +194,10 @@ const MOV_HEROI = {
   helion:{resp:[1.8, 1.15], golpe:{prep:-.15}},                                                           /* postura nobre */
   aurelios:{bal:[.9, .85], golpe:{lunge:.9, squash:1.1}},
   leandros:{},                                                                                            /* a muralha (perfil do tanque) */
-  nikias:{peso:1.8, bal:[.6, .6]},
+  nikias:{peso:1.8, bal:[.6, .6], golpe:{prep:-.2, squash:1.5}},   /* r4: a maça pesa: recua mais e o impacto afunda */
   phaedra:{agacha:.05, bal:[1.9, .5]},                                                                    /* felina, rente ao chão */
   lykos:{passo:[15, .11, .65, .24], golpe:{lunge:1.8}},                                                   /* corre como lobo */
-  myron:{},
+  myron:{golpe:{prep:-.14}},   /* r4: puxa o arco de verdade antes de soltar */
   thalassa:{bal:[1, 1.35]},
   theron:{flutua:[1, 3], resp:[1.3, .9]},                                                                 /* frio e contido */
   eudora:{tremor:.25, bal:[1.1, 1.2]},                                                                    /* inquieta como chama */
@@ -532,10 +532,11 @@ const SP2D = (() => {
       /* retorno suave das reações */
       const vol = 1 - Math.exp(-dt * 9);
       I.sx += (I.alvoSx - I.sx) * vol; I.sy += (I.alvoSy - I.sy) * vol;
-      I.alvoSx += (1 - I.alvoSx) * (1 - Math.exp(-dt * 6)); I.alvoSy += (1 - I.alvoSy) * (1 - Math.exp(-dt * 6));
+      const segura = I.segura && I.pedido === 'preparo';   /* r4: preparo do básico: a postura fica até o golpe */
+      if (!segura){ I.alvoSx += (1 - I.alvoSx) * (1 - Math.exp(-dt * 6)); I.alvoSy += (1 - I.alvoSy) * (1 - Math.exp(-dt * 6)); }
       I.recuo *= Math.exp(-dt * 7); I.flash *= Math.exp(-dt * 14);
       const rec = I.mov.golpe.rec || 1;
-      I.incl += (I.alvoIncl - I.incl) * vol; I.alvoIncl *= Math.exp(-dt * 5 * rec);
+      I.incl += (I.alvoIncl - I.incl) * vol; if (!segura) I.alvoIncl *= Math.exp(-dt * 5 * rec);
       I.queda += (I.morto - I.queda) * (1 - Math.exp(-dt * 4.5));
       I.qv = I.queda * (I.pose === 'derrota' ? .12 : 1);   /* v0.18.1: com a pose pintada de joelhos, o corpo quase não tomba mais */
       I.vitoria += (I.vitAlvo - I.vitoria) * (1 - Math.exp(-dt * 4));
@@ -557,7 +558,7 @@ const SP2D = (() => {
         I.pesoCorpo=.023*Math.cos(passo*2)*I.corre+.023*Math.max(0,-I.torque)+.027*I.recuo;
       }
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
-      const r = Math.min(DESEMPENHO.movel ? (I.flip ? 1.25 : 1.5) : 2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round((I.cssW != null ? I.cssW : I.cv.clientWidth) * r), ch = Math.round((I.cssH != null ? I.cssH : I.cv.clientHeight) * r);
+      const r = Math.min(DESEMPENHO.movel ? ((I.inimigo || I.flip) ? DESEMPENHO.resInimigo || 1.25 : 1.5) : 2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round((I.cssW != null ? I.cssW : I.cv.clientWidth) * r), ch = Math.round((I.cssH != null ? I.cssH : I.cv.clientHeight) * r);
       if (!cw || !ch) continue;
       if (I.cv.width !== cw || I.cv.height !== ch){ I.cv.width = cw; I.cv.height = ch; }
       if (document.hidden) continue;
@@ -586,7 +587,7 @@ const SP2D = (() => {
       const def = SPRITES_2D[chave]; if (!def) return null;
       def.id = chave; sprite2dCaixa(def);
       iniciarGL(); estiloRosto();
-      const I = {cv, torque:0, fera:chave.replace('inimigo-',''), ctx:cv.getContext('2d'), def, flip:!!o.flip, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
+      const I = {cv, torque:0, fera:chave.replace('inimigo-',''), ctx:cv.getContext('2d'), def, flip:!!o.flip, inimigo:!!o.inimigo, pose:'idle', anterior:null, trocaT:0, trocaMs:.09,
         seed:Math.random() * 6.28, H:sprite2dAltura(def), res:o.res || null, ox:0, oy:0, sx:1, sy:1, alvoSx:1, alvoSy:1, incl:0, alvoIncl:0, recuo:0, flash:0, asas:0, vento:0,
         pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, qv:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0, luz:o.luz || null};
       Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */
@@ -607,7 +608,7 @@ const SP2D = (() => {
           if (nome !== I.pose){ I.anterior = I.pose; I.pose = nome; I.trocaT = t; I.trocaMs = nome === 'impacto' ? .05 : .1; }
           const falsa = nome !== pedido;   /* sem a pose pintada: a reação do corpo faz o papel dela */
           /* antecipação → execução → impacto → recuperação, no ritmo de cada perfil */
-          if (pedido === 'preparo'){ I.alvoSx = 1 + .05 * g.squash; I.alvoSy = 1 - .05 * g.squash; I.alvoIncl = g.prep * (falsa ? 1 : .45); }
+          if (pedido === 'preparo'){ I.alvoSx = 1 + .05 * g.squash; I.alvoSy = 1 - .05 * g.squash; I.alvoIncl = g.prep * (falsa ? 1 : .45); I.segura = k === 2; }   /* r4: k = 2 segura a antecipação */
           else if (pedido === 'impacto'){ I.alvoSx = 1 + .1 * g.squash; I.alvoSy = 1 - .07 * g.squash; I.alvoIncl = .07 * Math.sign(g.lunge || 1); I.flash = .25; if (falsa) I.estoque = 1; }
           else if (pedido === 'habilidade'){ I.alvoSx = .96; I.alvoSy = 1.05; if (falsa){ I.alvoIncl = -.08; I.flash = Math.max(I.flash, .35); } }
           return ctl;

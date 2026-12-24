@@ -155,6 +155,26 @@ function aplicarResultadoHistoria(n, res, kind){
   save(); renderHud();
   return {rw, extra, ch, marcos};
 }
+/* r4: derrota com UMA dica do que mais pesou. Só lê o estado; sem causa clara, o conselho geral de antes. */
+function dicaDerrota(ch, n){
+  const time = (S.team || []).filter(c => c && S.owned[c]); if (!time.length) return '';
+  const nome = c => C(c).n, cls = time.map(c => C(c).cls);
+  try {
+    const livres = (S.storage || []).filter(it => !equippedBy(it.id));
+    const semPeca = time.find(c => livres.some(it => !(S.owned[c].eq || {})[it.slot]));
+    if (semPeca) return `<b>${nome(semPeca)}</b> está com espaço de equipamento vazio e há peças guardadas. Equipe-as antes de tentar de novo.`;
+    if (ch){
+      const conta = {}; enemyWave(ch, n).forEach(e => { conta[e.elem] = (conta[e.elem] || 0) + 1; });
+      const el = Object.keys(conta).sort((a, b) => conta[b] - conta[a])[0], fracos = time.filter(c => RODA_ELEM[el] === C(c).el), forte = Object.keys(RODA_ELEM).find(k => RODA_ELEM[k] === el);
+      if (el && fracos.length >= 2) return `Os inimigos são de <b>${ELEM[el].n}</b>, que leva vantagem sobre ${fracos.slice(0, 2).map(nome).join(' e ')}.${forte ? ` Heróis de <b>${ELEM[forte].n}</b> viram o jogo.` : ''}`;
+    }
+    if (!cls.includes('tanque')) return 'Sem tanque, os golpes caem nos heróis frágeis. Ponha um <b>Tanque</b> na linha da frente.';
+    if (!cls.includes('curandeiro')) return 'Ninguém recupera a vida da equipe. Um <b>Curandeiro</b> na linha de trás aguenta lutas longas.';
+    const lv = time.map(c => S.owned[c].lvl || 1), med = lv.reduce((a, v) => a + v, 0) / lv.length, i = lv.indexOf(Math.min(...lv));
+    if (lv[i] < med * .7) return `<b>${nome(time[i])}</b> está bem abaixo do resto da equipe (Nv ${lv[i]}, média ${Math.round(med)}). Vale subir o nível ou trocar.`;
+  } catch (e){ console.error(e); }
+  return 'Evolua heróis, melhore equipamentos ou ajuste a formação.';
+}
 function storyResult(n, res, kind, out){
   const {rw, extra} = out, ch = out.ch || S.chapter, marcos = out.marcos || [], story = kind === 'story';
   const condTxt = COND_ESTRELAS;
@@ -168,12 +188,12 @@ function storyResult(n, res, kind, out){
   const dif = !res.win && story && typeof dificuldadeFase === 'function' ? dificuldadeFase(ch, n) : null;
   R.innerHTML = `<div class="res-box hist-res ${res.win ? 'win' : 'lose'}">
     <small class="kicker">${kick}</small>
-    <h2>${res.win ? 'Vitória' : 'Derrota'}</h2>
+    <h2>${res.win ? 'Vitória' : res.tempo ? 'Tempo esgotado' : 'Derrota'}</h2>${!res.win && res.tempo ? '<p class="note">Os heróis resistiram, mas não venceram a tempo.</p>' : ''}
     ${res.win && marcos.length ? `<div class="res-marcos">${marcos.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
     ${story ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
     <ul class="conds">${condTxt.map((t,i) => `<li class="${res.conds[i] ? 'ok' : ''}">${res.conds[i] ? '✔' : '✖'} ${t}</li>`).join('')}</ul>` : ''}
     ${res.win ? `<div class="rw">${rw.map((r, i) => `<span style="--n:${i}">${r}</span>`).join('')}</div>`
-      : `<p>A equipe recuou. Evolua heróis, melhore equipamentos ou ajuste a formação.</p>${dif ? `<div class="res-poder ${dif.k}"><span>Sua equipe <b>${fmt(dif.equipe)}</b></span><i></i><span>Inimigos <b>${fmt(dif.inimigo)}</b></span></div>` : ''}`}
+      : `<p>A equipe recuou.</p><p class="res-dica"><span>O que melhorar</span>${dicaDerrota(story ? ch : 0, n)}</p>${dif ? `<div class="res-poder ${dif.k}"><span>Sua equipe <b>${fmt(dif.equipe)}</b></span><i></i><span>Inimigos <b>${fmt(dif.inimigo)}</b></span></div>` : ''}`}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Especiais <b>${res.stats.specials}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
     ${extra}
     <div class="row" style="justify-content:center;margin-top:12px">

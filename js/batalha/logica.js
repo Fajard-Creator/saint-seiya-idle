@@ -239,6 +239,9 @@ function multElemento(src, tgt){
   if (RODA_ELEM[tgt.elem] === src.elem) return RODA_MULT.fraco;
   return 1;
 }
+/* v1.34 PROVISÓRIO: Fúria dos deuses — depois de 120 ações o dano dos dois lados cresce 1,5% por ação (acaba com empates no fim de jogo; fora dos Titãs e do AFK) */
+const FURIA = {desde:120, porAcao:.015};
+const furiaAtiva = b => !!b && b.mode !== 'afk' && !b.limite && b.actions > FURIA.desde;
 function calcDmg(src, tgt, mult, forceCrit, b){
   let d = eff(src,'atk') * mult * (src.emEspecial ? src.hab || 1 : 1) * (220 / (220 + eff(tgt,'def'))) * (.92 + Math.random() * .16);
   const crit = forceCrit || Math.random() < src.crit;
@@ -255,6 +258,7 @@ function calcDmg(src, tgt, mult, forceCrit, b){
   if (b && b.egide && b.egide.ativa && src.boss && src.side === 'enemy') d *= 1 - EGIDE.reducao;
   if (tgt.resistEl) d *= src.elem === tgt.resistEl ? .3 : 1.15;   /* titã que alterna resistência */
   if (tgt.mec === 'ninhada' && b && ninhadaViva(b)) d *= TITA_MEC.ninhada.reduz;   /* v0.26: Equidna protegida pelas crias */
+  if (furiaAtiva(b)) d *= 1 + FURIA.porAcao * (b.actions - FURIA.desde);
   return {d:Math.max(1, Math.round(d)), crit};
 }
 function damage(b, tgt, amount, o = {}){
@@ -504,10 +508,11 @@ async function battleLoop(b){
       if (!b.fast) renderTurnbar(b);
       await takeTurn(b, u);
       b.actions++;
+      if (b.actions === FURIA.desde + 1 && furiaAtiva(b) && !b.fast && typeof toast === 'function') toast('Fúria dos deuses: o dano cresce a cada ação');
       if (await endCheck(b)) return;
       if (b.limite && (b.chefeTurnos || 0) >= b.limite){ b.tempo = true; finish(b, false); return; }   /* Titãs: luta com tempo */
       if (b.actions > 500){   /* trava contra empate infinito; no AFK conta por onda e só reinicia a onda (antes encerrava o treino) */
-        if (b.mode !== 'afk'){ finish(b, false); return; }
+        if (b.mode !== 'afk'){ b.tempo = true; finish(b, false); return; }   /* v1.34: o resultado diz Tempo esgotado */
         b.heroes.forEach(u => { u.alive = false; }); await endCheck(b); continue;
       }
       await sleep(b, 120);

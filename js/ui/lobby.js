@@ -60,12 +60,14 @@ function renderHud(){
   const invCount = totalBaus() + (S.inv.kit_evento || 0);
   $('invInfo').textContent = `${invCount} baús/kits`;
   if (invCount < (S.invVisto || 0)) S.invVisto = invCount;
+  if ($('dotNov') && typeof novidadeNaoVista === 'function') $('dotNov').classList.toggle('on', novidadeNaoVista());   /* v1.34: versão nova não vista */
   $('dotInv').classList.toggle('on', invCount > (S.invVisto || 0));   /* v1.33: só baú novo desde a última visita */
   /* v0.12.3: o sino não repete avisos que já têm bolinha própria (correio, perfil, treino AFK) */
   $('dotNotif').classList.remove('on');
   /* v0.10: aviso da Central (tentativas, coletas e marcos pendentes) */
   if ($('dotAtiv')) $('dotAtiv').classList.toggle('on', ['torre', 'defesa', 'infinito'].some(id => atividadeLiberadaDeVerdade(id) && avisoColetavel(id)));
   /* v1.31: aviso discreto — algum herói da equipe parou no limite por falta de cristal e o Mercado ainda vende nesta semana */
+  if ($('dotOra')) $('dotOra').classList.toggle('on', (S.gems || 0) >= 3000);   /* v1.34 PROVISÓRIO: lembra que diamante vira invocação */
   if ($('dotMerc')) $('dotMerc').classList.toggle('on', faltaCristal() && mercadoTemCristal());
   renderAfk(); renderMissions();
 }

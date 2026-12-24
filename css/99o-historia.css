@@ -89,3 +89,7 @@
   .res-box.hist-res .bstats span{flex-direction:column;align-items:center;padding:3px 4px}
   .res-box.hist-res .row{margin-top:8px!important}
 }
+/* r4: dica da derrota */
+.res-dica{margin:2px auto 8px;max-width:34em;font-size:13px;line-height:1.4;color:#e8dcc0}
+.res-dica span{display:block;margin-bottom:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c9a45a}
+.res-dica b{color:#ffe6b0}

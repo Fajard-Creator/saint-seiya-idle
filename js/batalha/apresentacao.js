@@ -113,7 +113,7 @@ function placeUnit(b, u){
       cv.style.width = `${(W / 6).toFixed(3)}%`; cv.style.marginLeft = `${((cx[0] + 300) / 6).toFixed(3)}%`;
       cv.style.aspectRatio = `${W} / ${cx[3] - cx[1]}`; cv.style.marginBottom = `${(-cx[3] / 6).toFixed(3)}%`;
     }
-    u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda});
+    u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda, inimigo:u.side === 'enemy'});
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
     if (u.side === 'hero'){ const e = u.elem, c = ELEM[e].c; [VFX_ELEM.corte(e), VFX_ELEM.impacto(e), ['vfx/neutro-flecha', c], ['vfx/neutro-explosao', c]].forEach(k => vfxSrc(k[0], k[1])); }
     if (u.side === 'hero' && C(u.cid).art === 'poseidon'){ vfxAlfa('vfx/agua-mare'); vfxSrc('vfx/neutro-escudo', ELEM.agua.c); }   /* r2: assinatura da maré */
@@ -164,7 +164,7 @@ function refresh(b, u){
   u.dom.classList.toggle('full', u.energy >= 100);
   u.dom.classList.toggle('shielded', u.shield > 0);
   u.dom.classList.toggle('taunt', has(u,'provocar'));
-  u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}${s.n > 1 ? `<i>${s.n}</i>` : ''}</span>`).join('');
+  u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}<i${s.n === 1 ? ' class="ult"' : ''}>${s.n}</i></span>`).join('');
   /* r2: status no corpo (tinta e brilho por efeito, no CSS). Nos de controle a figura PARA (gelo, pedra, tentáculos) e volta ao soltar ou cair */
   ST_CORPO.forEach(k => u.dom.classList.toggle('st-' + k, u.status.some(s => s.t === k)));
   { const preso = u.alive && u.status.some(s => STATUS[s.t] && STATUS[s.t].ctrl); if (u.sp && u.sp.degelar && preso !== !!u.stPreso){ u.stPreso = preso; if (preso) u.sp.congelar(36e5); else u.sp.degelar(); } }
@@ -230,6 +230,12 @@ function fxPausaImpacto(b, us, ms){
   }));
   return ms;
 }
+/* r4: peso do ataque básico dos heróis: antecipação (recua e baixa o corpo) e pausa no impacto por classe. Só aparência. */
+const PESO_BASICO = {
+  tanque:{prep:230, recua:10, baixa:3, hs:70},
+  guerreiro:{prep:190, recua:8, baixa:2, hs:55},
+  assassino:{prep:120, recua:5, baixa:4, hs:40},
+};
 async function lunge(b, u, t, onHit, big, blink){
   if (u.colosso) return titaGolpe(b, u, t, onHit, big);   /* v0.25: o titã golpeia o chão (vídeo + impacto) */
   if (b.fast){ onHit(); return; }
@@ -240,9 +246,13 @@ async function lunge(b, u, t, onHit, big, blink){
   u.dom.style.zIndex = 500;
   const sp = u.sp;
   let a1;
+  const pb = sp && u.side === 'hero' && !big && !blink && !fxCalmo() ? PESO_BASICO[u.cls] : null;   /* r4 */
+  const r0 = pb ? `translate(${-dir * pb.recua}px,${pb.baixa}px)` : 'translate(0,0)';
+  let pa = null;
   if (sp && !blink){   /* antecipação: a pose de preparo segura um instante antes do avanço */
-    sp.acao('preparo');
-    await sleep(b, big ? 260 : 150);
+    sp.acao('preparo', pb ? 2 : 1);   /* r4: 2 = segura a inclinação até o golpe */
+    if (pb) pa = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:r0}], pb.prep * .8, 'cubic-bezier(.3,0,.2,1)');
+    await sleep(b, big ? 260 : pb ? pb.prep : 150);
   }
   if (blink) som('esquiva'); else somUnidade(u, 'golpe');   /* v0.11.1: som da arma/criatura de cada personagem */
   if (blink){
@@ -254,19 +264,19 @@ async function lunge(b, u, t, onHit, big, blink){
       if(sp)sp.acao('avanco');
       const h=Math.min(38,Math.hypot(dx,dy)*.15);
       a1=anim(b,u.bd,[
-        {transform:'translate(0,0)'},
+        {transform:r0},
         {transform:`translate(${-dir*6}px,3px) rotate(${-dir*4}deg)`,offset:.16},
         {transform:`translate(${dx*.5}px,${dy*.5-h}px) rotate(${dir*7}deg)`,offset:.58},
         {transform:`translate(${dx}px,${dy}px)`}
       ],big?300:240,'cubic-bezier(.4,0,.18,1)');
-    }else a1 = anim(b, u.bd, [{transform:'translate(0,0)'}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
+    }else a1 = anim(b, u.bd, [{transform:r0}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
     if (sp) [.3, .55, .8].forEach(f => setTimeout(() => fxRastro(b, u), (big ? 300 : 240) * f / b.speed));   /* v0.11.1: rastro no avanço (como no Hades/Poseidon) */
     await a1.finished;
   }
   if (sp) sp.acao('impacto');
   somUnidade(u, big ? 'forte' : 'acerto'); if (big) som('pesado', {intervalo:90});
   onHit();
-  const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : 50) : (big ? 55 : 25));   /* §3 dos princípios de moveset */
+  const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : pb ? pb.hs : 50) : (big ? 55 : 25));   /* §3 dos princípios de moveset */
   if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
   { const nd = Math.hypot(dx, dy) || 1; if (big) fxTremor(b, 7, dx / nd, dy / nd); else if (sp) fxTremor(b, 3, dx / nd, dy / nd); }
   t.fxPonto = null;
@@ -275,7 +285,7 @@ async function lunge(b, u, t, onHit, big, blink){
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`},
     ...(b.mode==='afk'&&!S.settings.fxReduz?[{transform:`translate(${dx*.55}px,${dy*.55-12}px)`, offset:.48}]:[]),
     {transform:'translate(0,0)'}], 230, 'ease-out');
-  await a2.finished; a1.cancel(); a2.cancel();
+  await a2.finished; a1.cancel(); a2.cancel(); if (pa) pa.cancel();
   u.dom.style.zIndex = zOf(u);
 }
 async function shoot(b, u, t, type, onHit){
@@ -283,6 +293,12 @@ async function shoot(b, u, t, type, onHit){
   if (b.fast){ onHit(); return; }
   if (t.colosso && typeof colossoAlvo === 'function') t.fxPonto = colossoAlvo(b, u, t);
   const a = center(b, u), z = center(b, t);
+  /* r4: antecipação do básico à distância (herói): o arqueiro puxa o arco e o conjurador junta a luz na mão */
+  if (u.side === 'hero' && u.sp && type !== 'heal' && !fxCalmo()){
+    if (type === 'arrow') u.sp.acao('preparo', 2);
+    else { u.sp.acao('habilidade'); fxImpactoMagico(b, {x:a.x + a.w * .28, y:a.y - a.h * .12}, ELEM[u.elem].c, 30); }
+    await sleep(b, type === 'arrow' ? 140 : 120);
+  }
   if (u.sp) u.sp.acao(type === 'arrow' ? 'impacto' : 'habilidade');   /* arqueiro: pose de disparo; mago/curandeiro: pose de conjurar */
   if (u.side === 'hero' && type !== 'heal') fxImpactoMagico(b, {x:a.x + a.w * .28, y:a.y - a.h * .12}, ELEM[u.elem].c, 46);   /* brilho na mão ao lançar */
   const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -8 : 8}px)`}, {transform:'none'}], 220);
@@ -325,10 +341,14 @@ async function volley(b, u, foes, type, onHit){
 function fxNum(b, u, txt, cls, color, peso = 0){
   const z = center(b, u), pilha = u.numPilha = (u.numPilha || 0) + 1;
   const lado = u.side === 'hero' ? -1 : 1, crit = cls.startsWith('crit'), dano = crit || cls === 'dmg';
-  const d = fxEl('num ' + cls + (dano && u.side === 'hero' ? ' sofre' : ''), z.x + lado * (4 + Math.random() * 12), z.y - z.h * .25 - Math.min(3, pilha - 1) * 18, txt);
+  /* r5: no alto do campo o crítico nasce ao lado do corpo e desce um pouco: subindo, cobria a barra, o nome e os rótulos */
+  const campo = $('field'), alto = crit && !!campo && (z.y - z.h * .5) < campo.clientHeight * .42;
+  const x0 = alto ? Math.max(48, Math.min(campo.clientWidth - 48, z.x + lado * z.w * .62)) : z.x + lado * (4 + Math.random() * 12);
+  const y0 = alto ? z.y - z.h * .05 + Math.min(3, pilha - 1) * 18 : z.y - z.h * .25 - Math.min(3, pilha - 1) * 18, vy = alto ? -.3 : 1;
+  const d = fxEl('num ' + cls + (dano && u.side === 'hero' ? ' sofre' : ''), x0, y0, txt);
   if (color) d.style.color = color;
   const e = dano ? 1 + Math.min(.3, (peso || 0) * .9) : 1, r = crit ? -6 * lado : 0;   /* r2: +45% cobria a barra do alvo e a do vizinho */
-  const T = (x, y, s, a) => `translate(-50%,0) translate(${x}px,${y}px) scale(${s}) rotate(${a}deg)`;
+  const T = (x, y, s, a) => `translate(-50%,0) translate(${x}px,${y * vy}px) scale(${s}) rotate(${a}deg)`;
   const kf = fxCalmo() ? [{transform:T(0, 0, e, 0), opacity:0}, {transform:T(0, 0, e, 0), opacity:1, offset:.1}, {transform:T(0, -12, e, 0), opacity:1, offset:.75}, {transform:T(0, -18, e, 0), opacity:0}]
     : [{transform:T(0, 6, .5 * e, r), opacity:0}, {transform:T(0, -10, 1.2 * e, r), opacity:1, offset:.08}, {transform:T(0, -14, e, r * .5), opacity:1, offset:.2},
        {transform:T(lado * 10, -26, e, 0), opacity:1, offset:.62}, {transform:T(lado * 22, -46, .9 * e, 0), opacity:0}];
@@ -371,6 +391,15 @@ function vfxGuardar(id, c){
   }
   VFX_ALFA[id] = c.toDataURL('image/png');
 }
+/* r5: decisão do dono: a chama do selo do Hades em vinho luminoso (a pintura veio verde-água). Só os pixels em que
+   verde e azul passam do vermelho mudam; o anel vermelho e os traços brancos ficam. Devolve o novo brilho (alfa). */
+const VINHO = {'vfx/hades-selo-julgamento':1};
+function vinhoPx(p, i){
+  const s = Math.min(1, Math.max(0, ((p[i + 1] + p[i + 2]) / 2 - p[i]) / 28));
+  if (s > 0){ const v = Math.max(p[i], p[i + 1], p[i + 2]) / 255, w = v < .86 ? 0 : ((v - .86) / .14) ** 2, f = v * 1.25 * (1 - w);
+    p[i] += (178 * f + 255 * w - p[i]) * s; p[i + 1] += (22 * f + 120 * w - p[i + 1]) * s; p[i + 2] += (78 * f + 165 * w - p[i + 2]) * s; }
+  return Math.max(p[i], p[i + 1], p[i + 2]) || 1;
+}
 function vfxAlfa(k){
   if (VFX_ALFA[k] !== undefined || typeof ASSETS_IMG !== 'object' || !ASSETS_IMG[k]) return VFX_ALFA[k] || null;
   VFX_ALFA[k] = null;
@@ -384,7 +413,8 @@ function vfxAlfa(k){
       for (let i = 0; i < p.length; i += 4){
         const a = Math.max(p[i], p[i + 1], p[i + 2]);
         if (a < 8){ p[i + 3] = 0; continue; }
-        p[i] = p[i] * 255 / a; p[i + 1] = p[i + 1] * 255 / a; p[i + 2] = p[i + 2] * 255 / a; p[i + 3] = a;
+        const m = VINHO[k] ? vinhoPx(p, i) : a;   /* r5: chama do selo do Hades em vinho luminoso */
+        p[i] = p[i] * 255 / m; p[i + 1] = p[i + 1] * 255 / m; p[i + 2] = p[i + 2] * 255 / m; p[i + 3] = m;
       }
       g.putImageData(d, 0, 0);
       vfxGuardar(k, c);
@@ -509,7 +539,7 @@ async function cutIn(b, u, skill){
   el.style.setProperty('--ec', ELEM[u.elem].c);
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   if (u.sp) u.sp.acao('habilidade');
-  if (SOM.silencio && !especialSemAnimacao() && !(b.cutVisto && b.cutVisto[u.cid || u.key || u.name])){ SOM.silencio(.18); await sleep(b, 180); }   /* r3: um fôlego antes do especial */
+  if (SOM.silencio && u.side === 'hero' && !especialSemAnimacao() && !(b.cutVisto && b.cutVisto[u.cid || u.key || u.name])){ SOM.silencio(.18); await sleep(b, 180); }   /* r3: um fôlego antes do especial */
   som('especial'); somUnidade(u, 'especial'); if (u.side === 'hero') SOM.falar(u.cid, {atraso:.15});   /* v0.11.1: o herói grita o nome do especial */
   /* v1.30: a faixa em tela cheia sai só no 1º especial de cada herói por luta; nos seguintes, só o nome do golpe sobre ele */
   const vk = u.cid || u.key || u.name; b.cutVisto = b.cutVisto || {}; const repetido = !!b.cutVisto[vk]; b.cutVisto[vk] = 1;
@@ -569,7 +599,9 @@ const ESP_ASSINATURA = {
   nyxara:(b, u, foes) => { fxEclipse(b, foes); return 420; },
   aurelios:(b, u, foes) => { const t = frontTarget(foes); if (t && t.bd) fxColuna(b, center(b, t), '#f3d27a', false); return 200; },
   /* r3: lendários e épicos mais usados (formas que os míticos não usam) */
-  phaedra:(b, u, foes) => { [...foes].sort((x, y) => x.hp - y.hp).slice(0, 2).forEach((t, i) => setTimeout(() => t.bd && fxCorteX(b, center(b, t), '#b46cff'), i * 110 / b.speed)); return 240; },
+  /* r4: Crepúsculo: o campo escurece, a sombra dela surge atrás de cada alvo e o X corta */
+  phaedra:(b, u, foes) => { const ts = [...foes].sort((x, y) => x.hp - y.hp).slice(0, 2); fxCrepusculo(b);
+    ts.forEach((t, i) => setTimeout(() => { if (!t.bd) return; fxSombraPasso(b, u, t); fxCorteX(b, center(b, t), '#b46cff'); }, (180 + i * 140) / b.speed)); return 380; },
   anubis:(b, u, foes) => { const t = [...foes].sort((x, y) => x.hp - y.hp)[0]; if (t && t.bd) fxBalanca(b, center(b, t)); return 380; },
   thalassa:(b, u) => { fxRedemoinho(b, u); return 260; },
   helion:(b, u) => { fxHalo(b, u, '#ffd36a'); return 280; },
@@ -579,6 +611,23 @@ const ESP_ASSINATURA = {
   leandros:(b, u, foes, allies) => { fxEgide(b, allies); return 260; },
 };
 /* r3: X de cortes (traço que se desenha; o CSS anima o stroke) */
+/* r4: crepúsculo da Phaedra: véu escuro de cima para baixo com a faixa do poente no horizonte (não pisca) */
+function fxCrepusculo(b){
+  const s = fxEl('crepusculo', 0, 0);
+  anim(b, s, [{opacity:0}, {opacity:1, offset:.25}, {opacity:1, offset:.7}, {opacity:0}], 1000, 'ease-in-out').finished.then(() => s.remove());
+}
+/* r4: a sombra dela aparece ATRÁS do alvo, virada para ele, e some (cópia escura do corpo pintado) */
+function fxSombraPasso(b, u, t){
+  if (fxCalmo() || !u.bd || !t.bd) return;
+  const cv = u.bd.querySelector('canvas'); if (!cv || !cv.width) return;
+  const f = $('field').getBoundingClientRect(), r = cv.getBoundingClientRect(), ub = u.bd.getBoundingClientRect(), tb = t.bd.getBoundingClientRect();
+  const z = center(b, t), lado = u.side === 'hero' ? 1 : -1, g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height;
+  try { g.getContext('2d').drawImage(cv, 0, 0); } catch (e){ return; }
+  g.className = 'fx-i sombra-passo';
+  g.style.cssText = `left:${(z.x + lado * z.w * .45 - r.width / 2).toFixed(0)}px;top:${(tb.bottom - f.top + (r.bottom - ub.bottom) - r.height).toFixed(0)}px;width:${r.width}px;height:${r.height}px`;
+  $('fxl').appendChild(g);
+  anim(b, g, [{opacity:0, transform:'scaleX(-1) translateX(-10px)'}, {opacity:.85, transform:'scaleX(-1) translateX(0px)', offset:.3}, {opacity:0, transform:'scaleX(-1) translateX(4px)'}], 480, 'ease-out').finished.then(() => g.remove());
+}
 function fxCorteX(b, z, cor){
   const s = fxEl('cortex', z.x, z.y, '<svg viewBox="-50 -50 100 100"><path d="M-38 -34 L38 34"/><path d="M38 -34 L-38 34"/></svg>'); s.style.setProperty('--ec', cor);
   s.style.width = s.style.height = (z.w * 1.3).toFixed(0) + 'px';

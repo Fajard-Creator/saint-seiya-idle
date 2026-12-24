@@ -8,7 +8,7 @@ const DAILY = () => {
     {k:'challenge', t:'Concluir o desafio diário', goal:1, go:() => openScreen('historia'), fixed:1},
   ];
   const todas = [
-    {k:'levelup', t:'Evoluir um personagem', goal:1, go:() => openScreen('personagens'), pode:() => Object.values(S.owned).some(o => o.lvl < CONFIG.progressao.nivelMax)},
+    {k:'levelup', t:'Evoluir um personagem', goal:1, go:() => openScreen('personagens'), pode:() => Object.values(S.owned).some(o => canLevel(o))}   /* v1.34: também no teto sem romper */,
     {k:'enhance', t:'Aprimorar um equipamento', goal:1, go:() => openDetail(S.team.find(Boolean)), pode:() => (S.storage || []).some(it => it.lvl < HEFESTO.max)},
     {k:'atividade', t:'Concluir 2 atividades da Central', goal:2, go:() => abrirAtividade()},   /* v0.10 */
     {k:'percurso', t:'Subir a Escadaria do Olimpo', goal:1, go:() => openScreen('percurso'), pode:() => S.chapter >= 2},

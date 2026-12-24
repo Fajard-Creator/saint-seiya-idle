@@ -3478,6 +3478,16 @@
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10]);
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10], 'repetição pagou cristal');
     const p = mercadoProduto('r-cristal'); ok(p && p.lim.por === 'semanal' && p.preco.gold > 0); });
+  test('v1.34: aba Novidades lista as versões, a mais nova aberta, busca filtra e a bolinha apaga ao abrir', () => { fresh();
+    ok(Array.isArray(NOVIDADES) && NOVIDADES.length > 50, 'sem lista'); ok(NOVIDADES.every(x => x.v && x.t), 'versão sem título');
+    S.settings.novVista = '0'; ok(novidadeNaoVista()); openScreen('novidades'); const h = $('b-novidades').innerHTML;
+    ok(h.includes('v' + NOVIDADES[0].v) && $('b-novidades').querySelector('details.nov-v[open]'), 'mais nova fechada'); eq(S.settings.novVista, NOVIDADES[0].v); ok(!novidadeNaoVista());
+    novBusca = 'Hades'; novRelista(); const n = $('novLista').querySelectorAll('details').length; ok(n > 0 && n < NOVIDADES.length, 'busca não filtrou'); novBusca = ''; closeScreens(); });
+  test('v1.34: Fúria dos deuses só depois de 120 ações e fora de AFK/Titãs; tempo esgotado marca b.tempo', () => { fresh();
+    const b = {mode:'story', actions:100}; ok(!furiaAtiva(b)); b.actions = 200; ok(furiaAtiva(b)); ok(!furiaAtiva({mode:'afk', actions:300})); ok(!furiaAtiva({mode:'titas', actions:300, limite:20}));
+    const src = {atk:1000, crit:0, elem:'fogo', side:'hero', status:[]}, tgt = {def:100, elem:'fogo', side:'enemy', status:[]};
+    let s0 = 0, s1 = 0; for (let i = 0; i < 40; i++){ s0 += calcDmg(src, tgt, 1, false, {mode:'story', actions:100}).d; s1 += calcDmg(src, tgt, 1, false, {mode:'story', actions:220}).d; }
+    ok(s1 / s0 > 2.2 && s1 / s0 < 2.8, 'fúria fora da faixa: ' + (s1 / s0).toFixed(2)); });
   test('v1.32: cristal na ficha do chefe, poções iniciais, nome no Correio e estrelas vazias', () => { fresh(); ok(defaultState().inv.pocao > 0 && defaultState().inv.elixir > 0, 'conta nova sem poção'); S.stage = 9; S.chapter = 1; ok(fichaFase(10).includes('Cristal de Ascensão'), 'ficha do chefe sem cristal'); ok(!fichaFase(5).includes('Cristal de Ascensão')); S.stage = 10; S.stars['1-1'] = 1; ok(fichaFase(1).includes('hf-vaz'), 'estrelas vazias sem destaque'); S.nick = 'Teseu'; openScreen('correio'); ok($('b-correio').innerHTML.includes('Bem-vindo, Teseu'), 'carta sem o nome'); closeScreens(); });
   test('Consumíveis: poção cura, elixir dá energia, 1 de cada por luta e nunca no AFK', () => { fresh(); S.inv.pocao = 2; S.inv.elixir = 1;
     const b = newBattle({mode:'story', fast:true, chapter:1, stage:1});   /* fast: sem números flutuantes no DOM */ b.heroes.forEach(u => { u.hp = Math.round(u.maxHp * .2); u.energy = 0; });

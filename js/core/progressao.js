@@ -191,7 +191,7 @@ function subirPanteao(){
   if (!panteaoLiberado()) return {ok:false, msg:`Libera no Capítulo ${PANTEAO.liberaCapitulo}`};
   if (n >= PANTEAO.teto) return {ok:false, msg:'Panteão no nível máximo'};
   const c = custoPanteao(n); if (!(S.gold >= c)) return {ok:false, msg:'Dracmas insuficientes'};
-  S.gold -= c; S.panteao = n + 1; addDaily('panteao'); return {ok:true, nivel:n + 1, custo:c};
+  S.gold -= c; S.panteao = n + 1; addDaily('panteao'); save(); return {ok:true, nivel:n + 1, custo:c};
 }
 function bonusPanteao(s){
   const n = nivelPanteao(); if (!n) return s;
