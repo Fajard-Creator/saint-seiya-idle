@@ -17,7 +17,7 @@ const hm = m => `${Math.floor(m / 60)}h${String(Math.floor(m % 60)).padStart(2, 
 function renderAfk(){
   const a = afkAmount();
   $('afkInfo').textContent = `${hm(a.mins)} · ${fmt(a.gold)} dracmas`;
-  $('dotAfk').classList.toggle('on', a.gold > 200);
+  $('dotAfk').classList.toggle('on', a.mins >= 60);   /* v1.33: só com 1 h de saque */
 }
 function openAfk(){
   if (!teamReady()) return;

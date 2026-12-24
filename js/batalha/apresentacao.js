@@ -24,6 +24,7 @@ function openBattle(o){
   $('bResult').classList.remove('on');
   $('bAuto').classList.toggle('on', b.auto); $('bAuto').style.display = o.mode === 'afk' ? 'none' : '';
   $('bSpeed').textContent = b.speed + 'x';
+  if ($('bResolver')) $('bResolver').style.display = podeResolverAgora(b) ? '' : 'none';   /* v1.31 */
   if (typeof colossoPreparar === 'function') colossoPreparar(b);   /* antes do campo: as posições dependem da pintura */
   buildField(b); buildCards(b); renderTurnbar(b);
   scr.classList.remove('palco', 'palco-hero', 'palco-enemy', 'golpe-final', 'vence');   /* P7, P9, P10: nada preso da luta anterior */
@@ -116,6 +117,7 @@ function placeUnit(b, u){
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
     if (u.side === 'hero'){ const e = u.elem, c = ELEM[e].c; [VFX_ELEM.corte(e), VFX_ELEM.impacto(e), ['vfx/neutro-flecha', c], ['vfx/neutro-explosao', c]].forEach(k => vfxSrc(k[0], k[1])); }
     if (u.side === 'hero' && C(u.cid).art === 'poseidon'){ vfxAlfa('vfx/agua-mare'); vfxSrc('vfx/neutro-escudo', ELEM.agua.c); }   /* r2: assinatura da maré */
+    if (u.side === 'hero' && C(u.cid).art === 'thalassa') vfxAlfa('vfx/agua-redemoinho');   /* r3 */
   }
   refresh(b, u);
   return d;
@@ -334,11 +336,18 @@ function fxNum(b, u, txt, cls, color, peso = 0){
 }
 /* r2: reação pelo peso (fração da vida tirada; crítico pesa mais): arranhão quase não move, golpe pesado empurra e dobra o corpo.
    Em pé o empurrão é vertical (inimigos em cima, heróis embaixo). */
+/* r3: material do alvo para o baque: armadura (tanques, autômato, hoplita), pedra (ciclope, górgona) ou carne */
+const MAT_INIMIGO = {automato:'metal', hoplita:'metal', espartoi:'metal', lamina:'metal', ciclope:'pedra', gorgona:'pedra'};
+function somImpacto(u, k){
+  const mat = u.side === 'enemy' ? (MAT_INIMIGO[u.key] || 'carne') : (u.cls === 'tanque' ? 'metal' : 'carne');
+  som('dano-' + mat, {intervalo:70, vol:Math.min(1.3, .55 + .35 * k)});
+  if (k > 1.6) som('pesado', {intervalo:220, vol:.4});   /* golpe que tira muita vida: o chão também sente */
+}
 function fxFlash(b, u, peso = 0, crit = false){
   if (u.colosso){ som('dano', {intervalo:90}); if (typeof colossoFerido === 'function') colossoFerido(b, u); return; }
   const k = Math.min(2.2, .7 + (peso || 0) * 5 + (crit ? .4 : 0));
   if (u.sp) u.sp.acao('dano', k);
-  som('dano', {intervalo:90});   /* o acerto característico vem do atacante; aqui só o baque no alvo */
+  somImpacto(u, k);   /* r3: baque pelo material do alvo e pelo peso do golpe (o acerto característico vem do atacante) */
   const r = telaRetrato(), m = fxCalmo() ? 2 : 4 + 6 * k, heroi = u.side === 'hero';
   const dx = r ? 0 : (heroi ? -m : m), dy = r ? (heroi ? m : -m) * .7 : (k > 1.4 ? 3 : 0);
   anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translate(0px,0px)'}, {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`, offset:.25}, {filter:'none', transform:'translate(0px,0px)'}], 220 + 60 * k).finished.then(a => a.cancel && a.cancel());
@@ -500,6 +509,7 @@ async function cutIn(b, u, skill){
   el.style.setProperty('--ec', ELEM[u.elem].c);
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   if (u.sp) u.sp.acao('habilidade');
+  if (SOM.silencio && !especialSemAnimacao() && !(b.cutVisto && b.cutVisto[u.cid || u.key || u.name])){ SOM.silencio(.18); await sleep(b, 180); }   /* r3: um fôlego antes do especial */
   som('especial'); somUnidade(u, 'especial'); if (u.side === 'hero') SOM.falar(u.cid, {atraso:.15});   /* v0.11.1: o herói grita o nome do especial */
   /* v1.30: a faixa em tela cheia sai só no 1º especial de cada herói por luta; nos seguintes, só o nome do golpe sobre ele */
   const vk = u.cid || u.key || u.name; b.cutVisto = b.cutVisto || {}; const repetido = !!b.cutVisto[vk]; b.cutVisto[vk] = 1;
@@ -517,7 +527,7 @@ async function cutIn(b, u, skill){
 
 /* ---------- controles ---------- */
 function toggleAuto(){ if (!BT) return; BT.auto = !BT.auto; S.settings.auto = BT.auto; save(); $('bAuto').classList.toggle('on', BT.auto); }
-function cycleSpeed(){ if (!BT) return; BT.speed = BT.speed >= 3 ? 1 : BT.speed + 1; S.settings.speed = BT.speed; save(); $('bSpeed').textContent = BT.speed + 'x'; }
+function cycleSpeed(){ if (!BT) return; BT.speed = BT.speed >= 4 ? 1 : BT.speed + 1;   /* v1.31 PROVISÓRIO: 4x */ S.settings.speed = BT.speed; save(); $('bSpeed').textContent = BT.speed + 'x'; }
 function exitBattle(){
   if (!BT) return;
   if ((BT.mode === 'story' || BT.mode === 'atividade') && !BT.over){
@@ -558,7 +568,77 @@ const ESP_ASSINATURA = {
   poseidon:(b, u, foes, allies) => { fxMare(b, allies); return 260; },
   nyxara:(b, u, foes) => { fxEclipse(b, foes); return 420; },
   aurelios:(b, u, foes) => { const t = frontTarget(foes); if (t && t.bd) fxColuna(b, center(b, t), '#f3d27a', false); return 200; },
+  /* r3: lendários e épicos mais usados (formas que os míticos não usam) */
+  phaedra:(b, u, foes) => { [...foes].sort((x, y) => x.hp - y.hp).slice(0, 2).forEach((t, i) => setTimeout(() => t.bd && fxCorteX(b, center(b, t), '#b46cff'), i * 110 / b.speed)); return 240; },
+  anubis:(b, u, foes) => { const t = [...foes].sort((x, y) => x.hp - y.hp)[0]; if (t && t.bd) fxBalanca(b, center(b, t)); return 380; },
+  thalassa:(b, u) => { fxRedemoinho(b, u); return 260; },
+  helion:(b, u) => { fxHalo(b, u, '#ffd36a'); return 280; },
+  perseu:(b, u, foes) => { fxEspelho(b, u, frontTarget(foes)); return 300; },
+  hercules:(b, u) => { fxAnelChao(b, u, ELEM.fogo.c); fxTremor(b, 6, 0, 1); return 220; },
+  theron:(b, u, foes) => { fxNevasca(b, foes); return 360; },
+  leandros:(b, u, foes, allies) => { fxEgide(b, allies); return 260; },
 };
+/* r3: X de cortes (traço que se desenha; o CSS anima o stroke) */
+function fxCorteX(b, z, cor){
+  const s = fxEl('cortex', z.x, z.y, '<svg viewBox="-50 -50 100 100"><path d="M-38 -34 L38 34"/><path d="M38 -34 L-38 34"/></svg>'); s.style.setProperty('--ec', cor);
+  s.style.width = s.style.height = (z.w * 1.3).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.2}, {transform:'translate(-50%,-50%) scale(1.06)', opacity:0}], 480, 'ease-out').finished.then(() => s.remove());
+}
+/* r3: balança de Anúbis: desce sobre o alvo e o prato do coração pesa */
+function fxBalanca(b, z){
+  const w = Math.max(70, z.w * 1.1);
+  const s = fxEl('balanca', z.x, z.y - z.h * .75, '<svg viewBox="-60 -40 120 80"><path d="M0 -34 V28 M-22 28 H22"/><g class="trave"><path d="M-46 -20 H46"/><path class="prato" d="M-46 -20 L-56 2 H-36 Z M46 -20 L36 2 H56 Z"/><path class="pena" d="M-46 -8 q6 -10 0 -20 q-4 10 0 20"/></g></svg>');
+  s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * .66).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) translate(0px,-14px)', opacity:0}, {transform:'translate(-50%,-50%) translate(0px,0px)', opacity:1, offset:.3}, {transform:'translate(-50%,-50%) translate(0px,0px)', opacity:1, offset:.8}, {transform:'translate(-50%,-50%) translate(0px,4px)', opacity:0}], 900, 'ease-out').finished.then(() => s.remove());
+}
+/* r3: redemoinho pintado aos pés (arte de água, sem tingir) */
+function fxRedemoinho(b, u){
+  if (!u.bd) return; const z = center(b, u), w = z.w * 2.1;
+  fxArte(b, 'vfx/agua-redemoinho', {x:z.x, y:z.y + z.h * .45}, w, w,
+    [{transform:'translate(-50%,-50%) scaleY(.42) rotate(0deg) scale(.4)', opacity:0}, {transform:'translate(-50%,-50%) scaleY(.42) rotate(80deg) scale(1)', opacity:.95, offset:.4}, {transform:'translate(-50%,-50%) scaleY(.42) rotate(160deg) scale(1.1)', opacity:0}], 720);
+}
+/* r3: halo solar atrás de quem lança (miolo vazado: a figura continua visível) */
+function fxHalo(b, u, cor){
+  if (!u.bd) return; const z = center(b, u), s = fxEl('halo', z.x, z.y - z.h * .1); s.style.setProperty('--ec', cor);
+  s.style.width = s.style.height = (z.w * 2.2).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.6) rotate(0deg)', opacity:0}, {transform:'translate(-50%,-50%) scale(1) rotate(20deg)', opacity:1, offset:.35}, {transform:'translate(-50%,-50%) scale(1.1) rotate(40deg)', opacity:0}], 900, 'ease-out').finished.then(() => s.remove());
+}
+/* r3: escudo-espelho do Perseu e o feixe que petrifica o alvo por um instante */
+function fxEspelho(b, u, t){
+  if (!u.bd) return; const a = center(b, u), lado = u.side === 'hero' ? 1 : -1;
+  const s = fxEl('espelho', a.x + lado * a.w * .3, a.y); s.style.width = (a.w * .55).toFixed(0) + 'px'; s.style.height = (a.w * .75).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.3}, {transform:'translate(-50%,-50%) scale(1)', opacity:0}], 700, 'ease-out').finished.then(() => s.remove());
+  if (!t || !t.bd) return; const z = center(b, t), dx = z.x - a.x, dy = z.y - a.y;
+  const f = fxEl('feixe', a.x, a.y); f.style.width = Math.hypot(dx, dy).toFixed(0) + 'px'; f.style.rotate = (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg';
+  anim(b, f, [{opacity:0}, {opacity:.9, offset:.3}, {opacity:0}], 420, 'ease-out', {delay:180 / b.speed, fill:'both'}).finished.then(() => f.remove());
+  anim(b, t.bd, [{filter:'none'}, {filter:'grayscale(1) brightness(1.3)', offset:.3}, {filter:'none'}], 520, 'ease-out', {delay:260 / b.speed}).finished.then(x => x.cancel());
+}
+/* r3: anel de choque no chão + brasas (Hércules) */
+function fxAnelChao(b, u, cor){
+  if (!u.bd) return; const z = center(b, u), s = fxEl('anel', z.x, z.y + z.h * .48); s.style.setProperty('--ec', cor);
+  s.style.width = (z.w * 3).toFixed(0) + 'px'; s.style.height = (z.w * .8).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.2)', opacity:1}, {transform:'translate(-50%,-50%) scale(1)', opacity:.8, offset:.5}, {transform:'translate(-50%,-50%) scale(1.2)', opacity:0}], 650, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+  fxCinzas(b, {x:z.x, y:z.y + z.h * .35, w:z.w, h:z.h * .5}, cor);
+}
+/* r3: nevasca: lascas de gelo caindo na diagonal sobre os inimigos (some com movimento reduzido) */
+function fxNevasca(b, foes){
+  if (fxCalmo()) return;
+  const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
+  const cs = vivos.map(t => center(b, t)), x0 = Math.min(...cs.map(c => c.x - c.w * .6)), x1 = Math.max(...cs.map(c => c.x + c.w * .6)), y1 = Math.max(...cs.map(c => c.y + c.h * .4));
+  const n = typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 10 : 16;
+  for (let i = 0; i < n; i++){
+    const s = fxEl('gelo', x0 + Math.random() * (x1 - x0), y1 - 170 - Math.random() * 60), q = 50 + Math.random() * 60;
+    anim(b, s, [{transform:'translate(0px,0px) rotate(45deg) scale(.6)', opacity:0}, {transform:`translate(${(-q * .25).toFixed(0)}px,${q.toFixed(0)}px) rotate(45deg) scale(1)`, opacity:1, offset:.4}, {transform:`translate(${(-q * .5).toFixed(0)}px,170px) rotate(45deg) scale(.8)`, opacity:0}],
+      600 + Math.random() * 300, 'ease-in', {delay:i * 25 / b.speed, fill:'both'}).finished.then(() => s.remove());
+  }
+}
+/* r3: égide de bronze sobre a equipe */
+function fxEgide(b, allies){
+  const vivos = allies.filter(a => a.alive && a.bd); if (!vivos.length) return;
+  const cs = vivos.map(a => center(b, a)), x0 = Math.min(...cs.map(c => c.x - c.w * .7)), x1 = Math.max(...cs.map(c => c.x + c.w * .7)), y = Math.max(...cs.map(c => c.y + c.h * .5));
+  const s = fxEl('egide', (x0 + x1) / 2, y), w = x1 - x0; s.style.width = w.toFixed(0) + 'px'; s.style.height = (Math.min(w * .5, y)).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-100%) scaleY(.15)', opacity:0}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:.85, offset:.75}, {transform:'translate(-50%,-100%) scaleY(1.03)', opacity:0}], 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+}
 function assinaturaEspecial(b, u, foes, allies){
   if (b.fast || u.side !== 'hero' || u.colosso || especialSemAnimacao()) return 0;
   const f = ESP_ASSINATURA[C(u.cid).art]; if (!f) return 0;
@@ -618,3 +698,7 @@ function entradaCampo(b){
       {opacity:1, transform:'translate(-50%,-100%) translate(0px,0px)', filter:'brightness(1)'}], {duration:heroi ? 520 : 700, delay:atraso, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'});
   });
 }
+/* v1.31: "Resolver agora" — o resto da luta roda no modo rápido (as mesmas regras de simulate). Só História e Central,
+   nunca no AFK nem na Caçada aos Titãs (que tem tática própria). Com o AUTO desligado, os especiais passam a ser automáticos. */
+const podeResolverAgora = b => !!b && !b.over && !b.cancel && ['story', 'atividade'].includes(b.mode) && !b.colosso && !b.limite;
+function resolverAgora(){ const b = BT; if (!podeResolverAgora(b)) return; b.auto = true; b.fast = true; b.paused = false; }

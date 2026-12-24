@@ -7,15 +7,22 @@ const DAILY = () => {
     {k:'battle', t:'Participar de 2 batalhas', goal:2, go:() => openScreen('historia'), fixed:1},
     {k:'challenge', t:'Concluir o desafio diário', goal:1, go:() => openScreen('historia'), fixed:1},
   ];
-  const pool = [
-    {k:'levelup', t:'Evoluir um personagem', goal:1, go:() => openScreen('personagens')},
-    {k:'enhance', t:'Aprimorar um equipamento', goal:1, go:() => openDetail(S.team.find(Boolean))},
+  const todas = [
+    {k:'levelup', t:'Evoluir um personagem', goal:1, go:() => openScreen('personagens'), pode:() => Object.values(S.owned).some(o => o.lvl < CONFIG.progressao.nivelMax)},
+    {k:'enhance', t:'Aprimorar um equipamento', goal:1, go:() => openDetail(S.team.find(Boolean)), pode:() => (S.storage || []).some(it => it.lvl < HEFESTO.max)},
     {k:'atividade', t:'Concluir 2 atividades da Central', goal:2, go:() => abrirAtividade()},   /* v0.10 */
+    {k:'percurso', t:'Subir a Escadaria do Olimpo', goal:1, go:() => openScreen('percurso'), pode:() => S.chapter >= 2},
+    /* v1.31: substitutas para o fim de jogo (só entram quando levelup/enhance ficam impossíveis) */
+    {k:'elemental', t:'Vencer um desafio elemental', goal:1, go:() => openScreen('historia'), reserva:true},
+    {k:'panteao', t:'Fortalecer o Panteão', goal:1, go:() => openScreen('personagens'), reserva:true, pode:() => typeof panteaoLiberado === 'function' && panteaoLiberado()},
   ];
-  if (S.chapter >= 2) pool.push({k:'percurso', t:'Subir a Escadaria do Olimpo', goal:1, go:() => openScreen('percurso')});
-  const seed = [...S.daily.date].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-  const vars = pool.length > 2 ? [pool[seed % pool.length], pool[(seed + 1) % pool.length]] : pool;
-  return [...fixed, ...vars];
+  /* v1.31: a escolha do dia fica guardada (o sorteio não muda no meio do dia) e só usa tarefas possíveis */
+  if (!Array.isArray(S.daily.vars)){
+    const ok = d => !d.pode || d.pode(), base = todas.filter(d => !d.reserva && ok(d)), pool = base.length >= 3 ? base : base.concat(todas.filter(d => d.reserva && ok(d)));
+    const seed = [...S.daily.date].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    S.daily.vars = (pool.length > 2 ? [pool[seed % pool.length], pool[(seed + 1) % pool.length]] : pool).map(d => d.k);
+  }
+  return [...fixed, ...S.daily.vars.map(k => todas.find(d => d.k === k)).filter(Boolean)];
 };
 const MILESTONES = CONFIG.missoes.marcos;
 /* coletas idempotentes: um segundo clique (ou recarga) não duplica a recompensa */

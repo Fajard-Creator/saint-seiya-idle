@@ -76,7 +76,6 @@ function renderPerfilHud(){
   $('pname').textContent = S.nick;
   const t = tituloAtual(); $('ptitulo').textContent = t ? TITULOS[t] : ''; $('ptitulo').hidden = !t;
   $('powerTxt').textContent = fmt(poderEquipe());
-  $('dotPerfil').classList.toggle('on', novidadesPerfil().length > 0);
 }
 let perfilAba = 'resumo';
 function openProfile(){ perfilAba = 'resumo'; openScreen('perfil'); }
@@ -88,7 +87,9 @@ function render_perfil(){
     corpo = `<div class="pf-cartao">${avatarHTML(cidAv, mold, 'grande')}
       <div class="pf-nome"><b>${escHTML(S.nick)}</b>${tit ? `<span class="pf-tit">${TITULOS[tit]}</span>` : '<span class="pf-tit vazio">Sem título</span>'}
       <div class="pf-nick"><input id="nickIn" class="inp" maxlength="${CONFIG.perfil.nickMax}" value="${escHTML(S.nick)}" aria-label="Nickname"><button class="btn" onclick="salvarNick()">Salvar nickname</button></div></div></div>
-      <div class="pf-stats">${estatisticasConta().map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+      ${(() => { const est = estatisticasConta(), cel = ([k, v]) => `<div><small>${k}</small><b class="${+String(v).replace(/\D/g, '') ? '' : 'zero'}">${v}</b></div>`;
+        return `<div class="pf-stats">${est.slice(0, 6).map(cel).join('')}</div>`
+          + (est.length > 6 ? `<details class="pf-mais"><summary>Recordes dos modos (${est.length - 6})</summary><div class="pf-stats">${est.slice(6).map(cel).join('')}</div></details>` : ''); })()}`;
   } else if (perfilAba === 'avatar'){
     corpo = `<p class="note">Use o retrato de qualquer personagem conquistado (não precisa estar na equipe). Personagens não obtidos ficam bloqueados.</p>
       <div class="pf-grade">${ROSTER.map(c => { const tem = !!S.owned[c.id];

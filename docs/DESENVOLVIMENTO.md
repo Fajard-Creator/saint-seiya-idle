@@ -1,6 +1,38 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.33 — Panteão, lutas mais rápidas, bolinhas só do que dá para coletar e o Kraken de corpo inteiro
+
+[Abrir KLEOS v1.33](https://fajard-creator.github.io/saint-seiya-idle/?v=1.33)
+
+Mecânicas (números PROVISÓRIOS, simulados em 90 dias):
+- **Panteão:** a partir do capítulo 4, as dracmas compram níveis da conta. Cada nível dá +0,4% de vida, ataque e defesa a todos os heróis, até o nível 60.
+- **Aviso de cristal:** uma bolinha no Mercado quando um herói da equipe trava por falta de cristal.
+- **Ritmo das lutas:** conta nova começa em 2x, há 4x e o botão "Resolver agora" na História e na Central.
+- **Diárias:** o sorteio não traz mais tarefas impossíveis no fim de jogo.
+
+Batalha:
+- 8 especiais com assinatura própria: Phaedra, Anúbis, Thalassa, Hélion, Perseu, Hércules, Theron e Leandros.
+- Baque conforme o alvo (carne, metal ou pedra) e um instante de silêncio antes do 1º especial de cada herói.
+- Estrelas da vitória caem e assentam como selos de bronze.
+- No celular, figura parada é redesenhada com menos frequência.
+
+Interface:
+- Bolinhas acendem só para o que dá para coletar agora.
+- O diamante vira mármore e ouro, sem azul.
+- Perfil com 6 números e recordes recolhidos.
+- "Evoluir" fixo no rodapé do herói e "Escadaria do Olimpo" inteira no Início deitado.
+- Fontes dentro do jogo (Cinzel e Alegreya Sans, OFL), tela de carregamento em brasa e bronze, e créditos nas Configurações.
+
+Ascensão:
+- Analógico flutuante, que vai para baixo do polegar.
+- Arena própria para cada colosso.
+- Pré-impacto no 3º golpe.
+- O número de dano não cruza mais o nome.
+- Cinzas sem materiais novos e menos travadas.
+- Monstros: vistas de lado e de costas para sátiro, espartoi, górgona e hoplita, e postura viva em combate nos tipos com esqueleto.
+- Kraken com corpo 3D pintado.
+
 ## v1.32 — Assinatura dos Míticos, status no corpo, templos por chefe e monstros pintados de todos os lados
 
 [Abrir KLEOS v1.32](https://fajard-creator.github.io/saint-seiya-idle/?v=1.32)

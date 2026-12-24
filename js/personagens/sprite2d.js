@@ -557,10 +557,13 @@ const SP2D = (() => {
         I.pesoCorpo=.023*Math.cos(passo*2)*I.corre+.023*Math.max(0,-I.torque)+.027*I.recuo;
       }
       /* tamanho do canvas acompanha o CSS (densidade até 2x) */
-      const r = Math.min(DESEMPENHO.movel?1.5:2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round((I.cssW != null ? I.cssW : I.cv.clientWidth) * r), ch = Math.round((I.cssH != null ? I.cssH : I.cv.clientHeight) * r);
+      const r = Math.min(DESEMPENHO.movel ? (I.flip ? 1.25 : 1.5) : 2, window.devicePixelRatio || 1) * (I.res ? I.res() : 1), cw = Math.round((I.cssW != null ? I.cssW : I.cv.clientWidth) * r), ch = Math.round((I.cssH != null ? I.cssH : I.cv.clientHeight) * r);
       if (!cw || !ch) continue;
       if (I.cv.width !== cw || I.cv.height !== ch){ I.cv.width = cw; I.cv.height = ch; }
       if (document.hidden) continue;
+      /* r3: figura em repouso desenha em meia cadência (pares/ímpares alternados); agindo, a cada quadro. Chave: DESEMPENHO.meiaOcioso */
+      I.quadro = (I.quadro || 0) + 1; if (I.par == null) I.par = Math.random() < .5 ? 0 : 1;
+      if (DESEMPENHO.meiaOcioso && I.pedido === 'idle' && I.corre < .02 && I.flash < .03 && Math.abs(I.recuo) < .02 && t - I.trocaT > .4 && !I.morto && (I.quadro + I.par) % 2) continue;
       if (gl) desenharGL(I, t); else desenhar2D(I, t);
     }
     if (insts.size && !raf) raf = requestAnimationFrame(passo);   /* v0.96: nunca dois laços (ver oraculo-fx) */

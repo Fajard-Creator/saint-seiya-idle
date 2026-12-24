@@ -123,7 +123,7 @@ function render_config(){
     ${linha('Prévia do cenário', 'O cenário evolui com a História. A prévia não altera o seu progresso.',
       `<button class="btn sm" onclick="previsualizarCena(1)">Cap. 1</button><button class="btn sm" onclick="previsualizarCena(2)">Cap. 2+</button>${cenaPreview ? '<button class="btn sm" onclick="previsualizarCena(null)">Atual</button>' : ''}`)}
     ${linha('Sistema visual', 'Guia de tokens e componentes reutilizáveis da interface.', `<button class="btn sm" onclick="openScreen('design')">Abrir</button>`)}
-  </details>` : ''}</div>`; }
+  </details>` : ''}<p class="cfg-cred">Ícones: Lorc, Delapouite e outros — game-icons.net — CC BY 3.0 · Fontes: Cinzel e Alegreya Sans — SIL OFL 1.1</p></div>`; }
 /* tokens de cor gerados a partir da configuração (fonte única: RAR e ELEM) */
 function applyThemeTokens(){
   const st = document.documentElement.style;

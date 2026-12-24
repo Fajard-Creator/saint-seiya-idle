@@ -22,7 +22,7 @@ function saldosOraculo(aba = oraculoAba){
   if (aba === 'historico') return '';
   const pts = `<span title="Pontos de invocação de personagens">✦ ${fmt(S.pontos.personagem)} <small>pts personagens</small></span><span title="Pontos de invocação de cartas">✧ ${fmt(S.pontos.carta)} <small>pts cartas</small></span>`;
   const bil = `<span title="Bilhetes de personagem">🎟 ${fmt(S.inv.bilhetePers || 0)}</span><span title="Bilhetes de carta">🃏 ${fmt(S.inv.bilheteCarta || 0)}</span>`;
-  return `<div class="or-saldos">${aba === 'loja' ? pts : bil}<span title="Diamantes">💎 ${fmt(S.gems)}</span></div>`;
+  return `<div class="or-saldos">${aba === 'loja' ? pts : bil}<span title="Diamantes">${GEMA} ${fmt(S.gems)}</span></div>`;
 }
 function render_gacha(){
   const abas = [['invocar', 'Invocar'], ['loja', 'Loja de pontos'], ['historico', 'Histórico']];

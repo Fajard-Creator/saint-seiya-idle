@@ -182,3 +182,18 @@ function aplicarProgressao(cid, s){
   if (o.habNv > 1 && typeof HABILIDADE_NIVEL === 'object') s.hab += (o.habNv - 1) * HABILIDADE_NIVEL.porNivel;
   return s;
 }
+/* ---------- v1.31: Nível de Panteão (dracmas → bônus da conta). Números PROVISÓRIOS em PANTEAO (economia.js) ---------- */
+const nivelPanteao = () => (S && S.panteao) || 0;
+const panteaoLiberado = () => !!S && S.chapter >= PANTEAO.liberaCapitulo;
+const custoPanteao = n => Math.round(PANTEAO.base * Math.pow(PANTEAO.cresce, n) / 1000) * 1000;
+function subirPanteao(){
+  const n = nivelPanteao();
+  if (!panteaoLiberado()) return {ok:false, msg:`Libera no Capítulo ${PANTEAO.liberaCapitulo}`};
+  if (n >= PANTEAO.teto) return {ok:false, msg:'Panteão no nível máximo'};
+  const c = custoPanteao(n); if (!(S.gold >= c)) return {ok:false, msg:'Dracmas insuficientes'};
+  S.gold -= c; S.panteao = n + 1; addDaily('panteao'); return {ok:true, nivel:n + 1, custo:c};
+}
+function bonusPanteao(s){
+  const n = nivelPanteao(); if (!n) return s;
+  const B = PANTEAO.bonus; return Object.assign({}, s, {hp:s.hp * (1 + B.hp * n), atk:s.atk * (1 + B.atk * n), def:s.def * (1 + B.def * n)});
+}

@@ -38,6 +38,24 @@ function a3dQuimeraMalha(T, g, mat, rig){
   const m = new T.SkinnedMesh(g, mat); m.add(rig.ossos[0]); m.bind(rig.esq); m.frustumCulled = false; m.userData.rig = rig;
   return m;
 }
+/* ocioso de combate (rodada 3): troca o peso do corpo, respira mais forte logo depois de golpear e vigia com
+   sacadas curtas de cabeça (olha, para, olha de novo). Vale parado e andando; some no golpe, no atordoamento e na morte.
+   os = {raiz, tronco, pesc, cab} nomes dos ossos; amp escala tudo (o lobo já tem ocioso próprio quando calmo). */
+function a3OcioCombate(a, w, t, dt, anda, os, amp = 1){
+  w.folego = Math.max((w.folego || 0) - dt * .3, w.atq || 0);
+  const k = amp * (1 - w.morte) * (1 - (w.atq || 0)) * (1 - .6 * (w.prep || 0)) * (1 - .7 * (w.tonto || 0)) * (1 - .45 * Math.min(1, anda || 0));
+  if (!(k > .001)) return;
+  const so = (n, p, y, r) => { const v = n && a[n]; if (v){ v[0] += p * k; v[1] += y * k; v[2] += r * k; } };
+  const fo = w.folego, resp = Math.sin(t * (2 + 1.6 * fo)), fr = 1 + 1.5 * fo;
+  const peso = Math.sin(t * .55) + .35 * Math.sin(t * 1.27 + 1.3);
+  const h = x => { const s = Math.sin(x * 127.1) * 43758.5453; return s - Math.floor(s) - .5; };
+  const fa = t * .62, i = Math.floor(fa), f = Math.min(1, (fa - i) / .16), e = f * f * (3 - 2 * f);
+  const gy = h(i) + (h(i + 1) - h(i)) * e, gp = h(i + 7.3) + (h(i + 8.3) - h(i + 7.3)) * e;
+  so(os.raiz, 0, peso * .03, peso * .045);
+  so(os.tronco, resp * .03 * fr, 0, -peso * .03);
+  so(os.pesc, -resp * .015 * fr, gy * .22, 0);
+  so(os.cab, gp * .14 - resp * .012 * fr, gy * (os.pesc ? .4 : .6), gy * .05);
+}
 /* pose do quadro. ang[n] = [arfagem (eixo lateral: + ergue o que aponta para a frente e leva a pata para a frente),
    guinada (eixo vertical: + vira para a esquerda do leão), rolagem (eixo do corpo: + ergue a asa esquerda)] */
 function a3dQuimeraPose(J, e, M, dt){
@@ -153,6 +171,7 @@ function a3dQuimeraPose(J, e, M, dt){
     soma('cabra', .4 * ag - .5 * q, 0, 0, wm); soma('cobra', .5 * ag - .7 * q, es, 0, wm);
     ['D', 'E'].forEach(l => { soma('braco' + l, .25 * q, 0, 0, wm); soma('anteb' + l, -.6 * q, 0, 0, wm); soma('canela' + l, -.3 * q, 0, 0, wm); soma('meta' + l, .4 * q, 0, 0, wm); });
   }
+  a3OcioCombate(a, w, t, dt, M.anda, {raiz:'raiz', tronco:'peito', pesc:'pescoco', cab:'cabeca'});
   /* aplica: guinada · arfagem · rolagem, no referencial de repouso (todos os ossos começam sem giro) */
   const E = R.E, q = R.q;
   for (const n of A3D_QM_OSSOS){

@@ -78,7 +78,7 @@ function itemAtividade(id, g){
     <span class="at-item-arte" style="${url ? `background-image:url(${url})` : ''}"></span>
     <span class="at-item-txt"><span class="at-item-nome"><b>${M.n}</b>${g && g.n === M.sub ? '' : `<small>${M.sub}</small>`}</span><span class="at-item-foco">${M.foco}</span>
       <span class="at-item-recs">${M.recursos.slice(0, 6).map(recMini).join('')}</span><span class="at-item-st">${ch.join('')}</span></span>
-    ${avisosAtividade(id) ? '<i class="dot on"></i>' : ''}</div>`;
+    ${avisoColetavel(id) ? '<i class="dot on"></i>' : ''}</div>`;
 }
 function abrirModoCentral(id){ atSel = id; atVista = 'modo'; som('abrir'); render_atividades(); const p = $('atPalco'); if (p) p.scrollTop = 0; }
 /* "‹": do detalhe volta ao mapa (no celular); do mapa (ou em tela larga) sai da Central */

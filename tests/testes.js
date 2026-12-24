@@ -51,6 +51,33 @@
   test('Repetir fase antiga não avança e guarda a melhor estrela', () => { fresh(); S.stage = 10; S.stars['1-5'] = 3; applyStageClear(5, 1); eq(S.stage, 10); eq(S.stars['1-5'], 3); });
 
   /* ---------- Percurso (desbloqueio v0.7) ---------- */
+  test('Panteão · libera no capítulo 4, custo cresce, teto e bônus para todos', () => { fresh(); S.panteao = 0; S.chapter = PANTEAO.liberaCapitulo - 1; S.gold = 1e12;
+    ok(!subirPanteao().ok, 'subiu antes de liberar'); S.chapter = PANTEAO.liberaCapitulo;
+    const p0 = heroStats('leandros'), c0 = custoPanteao(0), g = S.gold; ok(subirPanteao().ok); eq(S.panteao, 1); eq(g - S.gold, c0);
+    ok(custoPanteao(10) > custoPanteao(9), 'custo não cresce'); const p1 = heroStats('leandros');
+    ok(Math.abs(p1.atk / p0.atk - (1 + PANTEAO.bonus.atk)) < .01 && Math.abs(p1.hp / p0.hp - (1 + PANTEAO.bonus.hp)) < .01, 'bônus errado');
+    S.panteao = PANTEAO.teto; ok(!subirPanteao().ok, 'passou do teto'); eq(S.panteao, PANTEAO.teto);
+    S.panteao = 0; S.gold = custoPanteao(0) - 1; ok(!subirPanteao().ok, 'subiu sem dracmas'); eq(S.panteao, 0); });
+  test('Panteão · barra só aparece depois de liberado', () => { fresh(); S.panteao = 0; S.chapter = 1; pTab = 'meus'; openScreen('personagens');
+    ok(!$('b-personagens').innerHTML.includes('pan-barra'), 'apareceu cedo'); S.chapter = PANTEAO.liberaCapitulo; render_personagens();
+    ok($('b-personagens').innerHTML.includes('Panteão Nv 0'), 'não apareceu'); closeScreens(); });
+  test('Lobby · aviso de cristal no Mercado só quando falta cristal e o Mercado vende', () => { fresh(); const o = S.owned[S.team.find(Boolean)];
+    o.lvl = 50; o.capOpen = 40; S.inv.cristal = 0; S.gold = 1e6; ok(faltaCristal(), 'não viu a falta'); renderHud(); ok($('dotMerc').classList.contains('on'), 'sem bolinha');
+    S.gold = 0; renderHud(); ok(!$('dotMerc').classList.contains('on'), 'bolinha sem dracmas para comprar');
+    S.gold = 1e6; S.inv.cristal = 99; renderHud(); ok(!$('dotMerc').classList.contains('on'), 'bolinha com cristal de sobra'); });
+  test('Diárias · no fim de jogo não sorteia evoluir/aprimorar impossíveis e a escolha não muda no dia', () => { fresh();
+    Object.values(S.owned).forEach(o => { o.lvl = CONFIG.progressao.nivelMax; o.capOpen = CONFIG.progressao.nivelMax; }); S.storage.forEach(it => it.lvl = HEFESTO.max); S.chapter = 5;
+    for (let d = 1; d <= 40; d++){ S.daily = freshDaily(); S.daily.date = '2027-01-' + String(d % 28 + 1).padStart(2, '0') + (d > 28 ? 'x' : '');
+      const ks = DAILY().map(x => x.k); ok(!ks.includes('levelup') && !ks.includes('enhance'), 'tarefa impossível: ' + ks.join()); eq(ks.length, 5); }
+    S.daily = freshDaily(); const a = DAILY().map(x => x.k).join(); S.owned.leandros.lvl = 1; eq(DAILY().map(x => x.k).join(), a, 'sorteio mudou no meio do dia'); });
+  test('Batalha · v1.31 Resolver agora termina a luta na hora; não aparece no AFK; velocidade vai até 4x', async () => { fresh(); comProt();
+    openBattle({mode:'story', chapter:1, stage:1, title:'t', opt:{}, onEnd:() => {}}); const b = BT;
+    try { ok($('bResolver').style.display !== 'none', 'sem botão na História'); resolverAgora(); for (let i = 0; i < 40 && !b.over; i++) await new Promise(r => setTimeout(r, 50));
+      ok(b.over && b.result, 'não terminou'); } finally { b.cancel = true; closeBattle(); }
+    openBattle({mode:'afk', chapter:1, stage:1, title:'afk', opt:{noBoss:true}}); const a = BT;
+    try { ok($('bResolver').style.display === 'none', 'botão no AFK'); resolverAgora(); ok(!a.fast, 'resolveu o AFK'); BT.speed = 3; cycleSpeed(); eq(BT.speed, 4); cycleSpeed(); eq(BT.speed, 1); }
+    finally { a.cancel = true; closeBattle(); closeScreens(); } });
+  test('Conta nova começa em 2x', () => eq(estadoInicial().settings.speed, 2));
   test('Percurso: capítulo N concluído libera o nível N', () => {
     fresh(); const dev = CONFIG.dev.percursoTeste; CONFIG.dev.percursoTeste = false;
     try { S.chapter = 1; eq(percursoMaxLevel(), 0, 'antes do cap. 1'); S.chapter = 2; eq(percursoMaxLevel(), 1); S.chapter = 4; eq(percursoMaxLevel(), 3); }

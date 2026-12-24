@@ -72,6 +72,7 @@ DESEMPENHO.qualidadeModelo = DESEMPENHO.movel ? 'baixa' : 'media';
 DESEMPENHO.msaa = DESEMPENHO.movel ? 0 : 4;
 DESEMPENHO.prMax = Math.min(window.devicePixelRatio || 1, DESEMPENHO.movel ? 1.75 : 2);
 DESEMPENHO.prMin = .55;
+DESEMPENHO.meiaOcioso = DESEMPENHO.movel;   /* r3: figuras 2D paradas a 30 qps no celular (sprite2d.js, passo) */
 /* opc (v0.18.2, Ascensão 3D): alvoMax = teto do alvo de FPS (60: numa tela de 144 Hz não embaça a imagem para
    chegar a 144 quando o custo é de objetos e não de pixels); prMin/prMax = piso e teto próprios da resolução interna */
 function criarResolucaoDinamica(inicial, opc = {}){

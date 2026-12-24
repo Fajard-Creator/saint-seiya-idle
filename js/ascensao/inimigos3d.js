@@ -407,8 +407,12 @@ function a3dCinzas(J, e, corBrasa = 0xf0c890){
   const A = e.b.alt, gr = e.chefe || e.sub ? 2.2 : 1, n = Math.round(13 * gr), m = Math.round(6 * gr);
   for (let i = 0; i < n + m; i++){
     const brasa = i >= n, tam = (brasa ? .26 + Math.random() * .18 : .5 + Math.random() * .4) * Math.sqrt(gr);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:brasa ? corBrasa : 0x241a2c, transparent:true, opacity:.9, depthWrite:false,
+    const chave = brasa ? 'cinzaBrasa' : 'cinzaFumo';   /* v1.32: cinzas voltam para a reserva (uma por mistura) */
+    let sp = typeof a3dDoPool === 'function' && a3dDoPool(J, chave);
+    if (sp) sp.material.color.set(brasa ? corBrasa : 0x241a2c);
+    else sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:brasa ? corBrasa : 0x241a2c, transparent:true, opacity:.9, depthWrite:false,
       blending:brasa ? THREE.AdditiveBlending : THREE.NormalBlending}));
+    sp.userData.pool = chave;
     sp.position.set(e.x + (Math.random() - .5) * A * .9, e.y + .1 + Math.random() * A * .35, e.z + (Math.random() - .5) * .6);
     sp.scale.set(tam, tam, 1); J.cena.add(sp);
     J.efeitos.push({o:sp, t:0, dur:(brasa ? 1.1 : .9) + Math.random() * .5, cresce:brasa ? .4 : .7, base:tam, prop:1, gira:0,

@@ -150,7 +150,7 @@ function aplicarResultadoHistoria(n, res, kind){
       if (ganharDiamantes(gd, `História: fase ${n}`)) rw.push(`💎 ${gd} diamantes`);
     }
     if (kind === 'daily'){ addDaily('challenge'); S.inv.essencia += 3; rw.push('✨ 3 essências'); }
-    if (kind === 'elem'){ S.side.elemental++; S.inv.essencia += 1; rw.push('✨ 1 essência'); }
+    if (kind === 'elem'){ S.side.elemental++; addDaily('elemental'); S.inv.essencia += 1; rw.push('✨ 1 essência'); }
   }
   save(); renderHud();
   return {rw, extra, ch, marcos};
@@ -184,5 +184,5 @@ function storyResult(n, res, kind, out){
   R.classList.add('on');
   /* um sino por estrela, quando ela pousa (a animação dura .5 s a partir do atraso de cada uma) */
   const caixa = R.firstElementChild;
-  if (res.win && story) res.conds.forEach((c, i) => c && setTimeout(() => { if (R.firstElementChild === caixa && R.classList.contains('on')) som('estrela', {intervalo:0}); }, 620 + i * 250));
+  if (res.win && story) res.conds.forEach((c, i) => c && setTimeout(() => { if (R.firstElementChild === caixa && R.classList.contains('on')){ som('estrela', {intervalo:0}); if (!(typeof fxCalmo === 'function' && fxCalmo()) && caixa.animate) caixa.animate([{transform:'translateY(0)'}, {transform:'translateY(2px)'}, {transform:'translateY(0)'}], {duration:160, easing:'ease-out'}); } }, 640 + i * 250));
 }

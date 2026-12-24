@@ -33,8 +33,15 @@ async function a3ArteCacada(tema){
   if(!tema||!A3_FORMAS[tema.id])return null;
   const img=new Image();
   img.src='assets/titas/'+tema.id+'.webp';
-  try{await img.decode();return img;}catch{ return null; }
+  try{await img.decode();}catch{ return null; }
+  if(tema.id==='kraken')try{   /* moldes r3: corpo de IA (pintura recortada + forma); se faltar, fica o torno */
+    const c=new Image();c.src='assets/titas/kraken-corpo.webp';
+    await Promise.all([c.decode(),typeof MODELO_KRAKEN==='object'||typeof loadScript!=='function'?0:loadScript('js/data/modelo-kraken.js')]);
+    if(typeof MODELO_KRAKEN==='object')img.corpo=c;
+  }catch{}
+  return img;
 }
+const A3_KRAKEN_IA={esc:5.6,pos:[0,-5.2,-.4]};   /* moldes r3: tamanho e encaixe do corpo de IA no torno do Kraken (ajuste visual) */
 function a3CorpoCacada(J,S,T){
   const id=S.tema.atlas,forma=A3_FORMAS[id],mar=id==='kraken';
   const mapa=new T.Texture(J.arteCacada||J.atlasSolar);
@@ -95,6 +102,21 @@ function a3CorpoCacada(J,S,T){
   if(mar)S.cabeca.scale.set(1.33,1.4,1.23);
   else if(id==='hecatonquiro')S.cabeca.scale.setScalar(1.24);
   else S.cabeca.scale.setScalar(1.14);
+  /* moldes r3: Kraken com corpo de IA (forma do Hunyuan local + pintura recortada do Wan local, projetada pelo
+     materialMonstro com as vistas do giro). O torno fica invisível como esqueleto: olhos, selo, tentáculos e
+     ferida continuam presos a ele. Sem o modelo (ou sem monstros3d), fica o torno de antes. */
+  const ck=mar&&J.arteCacada&&J.arteCacada.corpo&&typeof materialMonstro==='function'&&typeof decodificarModeloIA==='function'?J.arteCacada.corpo:null;
+  if(ck){
+    const M=MODELO_KRAKEN,g=decodificarModeloIA(T,M);
+    g.userData.caixa=new T.Box3(new T.Vector3(...M.caixa[0]),new T.Vector3(...M.caixa[1]));
+    const tx=new T.Texture(typeof m3EspalharCor==='function'?m3EspalharCor(ck):ck);tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
+    const V=J.tex&&typeof m3Vistas==='function'?m3Vistas(J,'kraken',g):null;
+    const k=new T.Mesh(g,materialMonstro(T,tx,caixaDaVista(ck,true),g.userData.caixa,V));
+    k.name='kraken · corpo IA';k.castShadow=true;k.rotation.y=Math.PI;
+    k.scale.setScalar(A3_KRAKEN_IA.esc);k.position.set(...A3_KRAKEN_IA.pos);
+    S.torso.add(k);S.corpoIA=k;material.visible=false;   /* tronco, crânio e ombros do torno somem; os filhos ficam */
+    S.forma={...forma,olhos:[]};   /* os olhos já vêm acesos na pintura; os halos do torno boiavam em volta do bico */
+  }
   // Arcos dos ombros cobrem a inserção dos apêndices no peito.
   for(const lado of [-1,1]){
     const ombro=new T.Mesh(new T.SphereGeometry(1,24,16),material);
@@ -133,7 +155,7 @@ function a3CorpoCacada(J,S,T){
         tubo(0x221625,[[d*1.1,.86,.4],[d*(1.6+.25*i),.24,.45],[d*(2.6+i*.38),-1.46+i*.42,.62],[d*(3.4+i*.5),-3+i*.73,.15]],.32);
     }
   }
-  if(id!=='hecatonquiro')lote(S.liga,S.cabeca);
+  if(id!=='hecatonquiro'){const lc=lote(S.liga,S.cabeca);if(ck)lc.visible=false;}   /* moldes r3: faixas e dentes do torno saem com o corpo de IA */
   for(const d of [-1,1]){
     if(id==='hecatonquiro'){
       for(let i=0;i<2;i++){
@@ -146,7 +168,7 @@ function a3CorpoCacada(J,S,T){
     }
     for(let k=0;k<(mar?4:3);k++){
       const fogo=id==='tifao',x=d*(3.55+1.65*k),h=5.2-1.5*k+(d>0?.3:0);
-      const cor=mar?0x0b313c:fogo?0x521611:0x17202b;
+      const cor=mar?(ck?0x2b1d2e:0x0b313c):fogo?0x521611:0x17202b;
       tubo(cor,[[0,0,0],[d*.8,2,.4],[d*1.9,h,.1],[d*3.6,h+.6,-.7],[d*4,h-.5,-1.2],[d*3.2,h-1.1,-1.6]],mar?.84:.58);
       if(fogo){
         // As mandíbulas das serpentes cercam os chifres centrais.

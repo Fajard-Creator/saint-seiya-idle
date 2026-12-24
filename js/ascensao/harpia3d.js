@@ -105,6 +105,7 @@ function a3dHarpiaPose(J, e, M, dt){
   }
 
   /* aplica: guinada · arfagem · rolagem, no referencial de repouso */
+  a3OcioCombate(a, w, t, dt, M.anda, {raiz:'raiz', tronco:'coluna', pesc:'pescoco', cab:'cabeca'});
   const E = R.E, qq = R.q, rz = R.por.raiz;
   if (rz){ if (R.raizY0 == null) R.raizY0 = rz.position.y; rz.position.y = R.raizY0 + sobe; }
   for (const n of A3D_HP_OSSOS){

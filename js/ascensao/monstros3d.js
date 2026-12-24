@@ -107,7 +107,21 @@ const M3_VISTAS = {
          {img:'assets/gerados/monstros3d/vistas/harpia-costas-esq.webp', ang:3.84}],
   sacerdote:[{img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-costas.webp', ang:3.14},
-         {img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-dir.webp', ang:2.25}]
+         {img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-dir.webp', ang:2.25}],
+  /* rodada 3 dos moldes. O esqueleto usa a pintura espartoi (nome = arquivo) */
+  satiro:[{img:'assets/gerados/monstros3d/vistas/satiro-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/satiro-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/satiro-flanco-dir.webp', ang:2.11}],
+  espartoi:[{img:'assets/gerados/monstros3d/vistas/espartoi-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/espartoi-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/espartoi-flanco-dir.webp', ang:2.49}],
+  hoplita:[{img:'assets/gerados/monstros3d/vistas/hoplita-costas.webp', ang:3.14}],
+  gorgona:[{img:'assets/gerados/monstros3d/vistas/gorgona-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/gorgona-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/gorgona-flanco-dir.webp', ang:2.39}],
+  /* corpo de IA do Kraken na Caçada (formas-titas.js): o giro do Wan só chegou ao perfil, então são dois flancos */
+  kraken:[{img:'assets/gerados/monstros3d/vistas/kraken-flanco-esq.webp', ang:5.0},
+         {img:'assets/gerados/monstros3d/vistas/kraken-flanco-dir.webp', ang:1.28}]
 };
 function m3Vistas(J, nome, g){
   const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;

@@ -167,3 +167,71 @@
 @keyframes z-raiosEntra{from{opacity:0;scale:.5}}
 /* v1.32: estrelas vazias bem visíveis no selo Conquistada */
 .hf-est .hf-vaz{font-style:normal;color:#6e5a36;opacity:.75}
+/* v1.31: barra do Nível de Panteão (tela Personagens) */
+.pan-barra{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#ffffff08;font-size:12.5px}
+
+/* =========================================================
+   Rodada 3 · agente de MENUS E INTERFACE (24/12, base 1.30 · 7b9287f / cópia de trabalho 1.31)
+   Acrescentar AO FINAL de css/99z-interface.css. Cores só mitológicas; nenhuma letra < 11 px;
+   o ::before dos botões pequenos (área de toque) não é usado aqui.
+   ========================================================= */
+
+/* ---- [T1] Oráculo ×10: o selo de cópia vira um "+1★" pequeno no canto (não cobre a arte) e, em pé, a grade desce
+   para o meio do espaço livre entre o destaque e os botões (havia ~270 px vazios) ---- */
+.inv-c-frente em.copia{top:3px;right:3px;padding:0 4px;border-radius:4px;font-size:11px;line-height:15px;letter-spacing:0;
+  color:#2a1a08;background:linear-gradient(#ffe3a1cc,#c3823ecc);box-shadow:0 1px 2px #0008}
+@media (max-aspect-ratio:3/4){
+  .inv-cena.nm.fim .inv-cartas{translate:0 min(15vh,124px);transition:translate .5s var(--ease-out)}
+}
+
+/* ---- [T2] Forja: o número de peças fica neutro (bronze); só acende em brasa quando a fusão já é possível ---- */
+.fh-tipos i{background:#3a2616;color:#f1dfb8;border:1px solid #9b6e3a88}
+.fh-tipos i.pronto{background:radial-gradient(circle at 35% 35%,#ff8a5a,#8a2a14);color:#fff;border-color:#ffb45a}
+
+/* ---- [T3] Perfil: 6 números principais à vista; os recordes dos modos recolhidos ---- */
+.pf-mais{margin-top:var(--sp-3)}
+.pf-mais>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;color:var(--gold-2);font:600 13px var(--sans);letter-spacing:.04em}
+.pf-mais>summary::-webkit-details-marker{display:none}
+.pf-mais>summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:auto;transition:transform .2s}
+.pf-mais[open]>summary::after{transform:rotate(-135deg)}
+.pf-mais .pf-stats{margin-top:6px}
+.pf-stats b.zero{color:var(--txt-dim);font-weight:500}
+
+/* ---- [T4] Diamante sem azul: gema de mármore e ouro desenhada por máscara (ícone "cut-diamond", Lorc, game-icons.net,
+   CC BY 3.0). Serve em qualquer texto (herda o tamanho da letra) ---- */
+.ico-gema{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;flex:none;
+  background:linear-gradient(160deg,#fffaf0 0%,#f2e2b8 38%,#e6b84f 62%,#9b6e3a 100%);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M92.906 94.813l60.438 79.75 78.125-79.75H92.905zm189.25 0L359.25 173.5l58.688-78.688H282.155zm-25.344.843l-84.718 86.47H341.53l-84.717-86.47zm177.907 7.906l-58.626 78.563H494.53l-59.81-78.563zm-358.064.75l-57.78 77.813h116.78l-59-77.813zm-58.5 96.5L226.562 429.22 143.344 200.81H18.156zm145.063 0l93.593 256.844 93.593-256.844H163.22zm207.06 0L287.064 429.22 495.469 200.81H370.28z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M92.906 94.813l60.438 79.75 78.125-79.75H92.905zm189.25 0L359.25 173.5l58.688-78.688H282.155zm-25.344.843l-84.718 86.47H341.53l-84.717-86.47zm177.907 7.906l-58.626 78.563H494.53l-59.81-78.563zm-358.064.75l-57.78 77.813h116.78l-59-77.813zm-58.5 96.5L226.562 429.22 143.344 200.81H18.156zm145.063 0l93.593 256.844 93.593-256.844H163.22zm207.06 0L287.064 429.22 495.469 200.81H370.28z'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px #0009)}
+.preco-ic.ico-gema,.mat-ic.ico-gema{width:1.15em;height:1.15em}
+
+/* ---- [T5] Equipe: "Na equipe" em oliva; a barra "Seus heróis" + filtros fica presa no alto ao rolar a lista ---- */
+.bh-ok{color:#d9d08a!important}
+#b-equipe .bench-head{position:sticky;top:0;z-index:5;margin-left:-4px;margin-right:-4px;padding:8px 4px 6px;background:linear-gradient(#1c100bf7 80%,#1c100b00)}
+
+/* ---- [T6] Inventário deitado: a faixa "Você tem N baús" vira uma linha fina (a grade aparece mais cedo) ---- */
+@media (orientation:landscape) and (max-height:540px){
+  #b-inventario .bau-todos{padding:4px 6px 4px 12px;min-height:0}
+  #b-inventario .bau-todos .btn{padding:7px 14px}
+}
+
+/* ---- [T7] (crítica 1.30, item 1) Página do herói em pé: "Evoluir" fica FIXO no rodapé da tela enquanto a página estiver
+   aberta (antes: preso só enquanto a coluna do herói aparecia). Vale para a linha Evoluir/Pergaminho e para o botão
+   único "Romper limite"/"Nível máximo". O conteúdo ganha folga embaixo para nada ficar escondido. ---- */
+@media (orientation:portrait) and (max-width:640px){
+  #s-detalhe.on #b-detalhe{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #s-detalhe.on #b-detalhe .d-hero>.row:last-child{
+    position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;margin:0;justify-content:center;
+    padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    background:linear-gradient(#140b0700,#140b07f2 26%,#0d0705);box-shadow:0 -1px 0 #e6b84f2e}
+  /* botão sozinho: só a posição (mantém o ouro do próprio botão) */
+  #s-detalhe.on #b-detalhe .d-hero>.btn:last-child{position:fixed;top:auto;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;margin:0}
+}
+
+/* ---- [T8] (crítica 1.30, item 2) Início deitado: a coluna da direita usa a altura até o pé da tela (a barra de baixo
+   fica no centro e não cruza com ela) e perde a máscara de esmaecimento do M10, que cortava o último botão ---- */
+@media (orientation:landscape) and (max-height:540px) and (min-width:760px){
+  #app .hud.side-right{max-height:calc(100dvh - 57px - max(8px,env(safe-area-inset-bottom)));padding-bottom:0;-webkit-mask-image:none;mask-image:none}
+}
+.cfg-cred{font-size:11px;color:var(--txt-dim);margin-top:var(--sp-4)}

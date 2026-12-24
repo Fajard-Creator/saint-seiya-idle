@@ -53,6 +53,7 @@ function heroStats(cid){
   }
   let s = aplicarProgressao(cid, {hp, atk, def, spd, crit}); /* estrelas e cartas (cálculo central v0.9) */
   if (cid === PROT_ID && typeof bonusProtagonista === 'function') s = bonusProtagonista(s);   /* Adendo V3.1 etapa D: maestrias e árvore (provisório) */
+  if (typeof bonusPanteao === 'function') s = bonusPanteao(s);   /* v1.31 PROVISÓRIO: Nível de Panteão (toda a conta) */
   return {hp:Math.round(s.hp), atk:Math.round(s.atk), def:Math.round(s.def), spd:Math.round(s.spd), crit:Math.min(.6, s.crit), roubo:s.roubo, hab:s.hab, cura:s.cura};
 }
 function charPower(cid){ const s = heroStats(cid); return Math.round(s.hp/8 + s.atk*2.2 + s.def*1.5 + s.spd*3 + s.crit*800); }

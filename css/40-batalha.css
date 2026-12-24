@@ -125,9 +125,15 @@
 .res-box h2{margin:0;font-family:var(--serif);font-size:42px;letter-spacing:.12em;background:linear-gradient(#fff6d0,#e6b84f 55%,#8a5a20);-webkit-background-clip:text;background-clip:text;color:transparent}
 .res-box.lose h2{background:linear-gradient(#ffb0a0,#a8323f);-webkit-background-clip:text;background-clip:text}
 .stars{display:flex;justify-content:center;gap:10px;margin:4px 0 8px}
-.stars span{font-size:48px;color:#473338;text-shadow:0 2px 0 #000}
-.stars span.on{color:#ffd84a;text-shadow:0 0 18px #ffb000,0 2px 0 #7a4a00;animation:star .5s backwards}
-@keyframes star{from{transform:scale(2.4) rotate(-30deg);opacity:0}}
+.stars span{position:relative;display:inline-block;font-size:48px;color:#2a1d16;-webkit-text-stroke:1px rgba(214,170,90,.35);text-shadow:0 1px 0 rgba(255,220,160,.15),0 -1px 0 #000}   /* não ganha: estrela gravada no bronze */
+.stars span.on{color:#ffd84a;-webkit-text-stroke:1px #7a4a00;text-shadow:0 0 18px #ffb000,0 2px 0 #7a4a00;animation:star .62s cubic-bezier(.3,0,.2,1) backwards}
+@keyframes star{0%{transform:scale(1.9);opacity:0;filter:blur(3px) brightness(2)}55%{transform:scale(.9);opacity:1;filter:none}75%{transform:scale(1.04)}100%{transform:scale(1)}}
+.stars span.on::after{content:'';position:absolute;left:50%;top:55%;width:1.4em;height:1.4em;translate:-50% -50%;border-radius:50%;border:2px solid rgba(255,216,74,.8);opacity:0;animation:starAnel .7s ease-out backwards;animation-delay:inherit;pointer-events:none}
+@keyframes starAnel{0%,50%{opacity:0;scale:.6}60%{opacity:.9}100%{opacity:0;scale:1.6}}
+.res-box.lose h2{animation:derrotaPeso .8s cubic-bezier(.3,0,.2,1) backwards}
+@keyframes derrotaPeso{from{opacity:0;letter-spacing:.32em;transform:translateY(-6px)}}
+.battle:has(.res-box.lose) .bf-bg{filter:grayscale(.6) brightness(.55);transition:filter 1.2s}
+.fx-reduz .stars span.on,.fx-reduz .stars span.on::after,.fx-reduz .res-box.lose h2{animation:none}
 .conds{list-style:none;padding:0;margin:0 0 10px;font-size:13px;color:var(--txt-dim)}
 .conds li.ok{color:#9fe0a8}
 .rw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
@@ -187,3 +193,21 @@
 .unit.st-congelado .u-body{filter:saturate(.3) brightness(1.18) drop-shadow(0 0 7px rgba(200,235,255,.95))}
 .unit.st-petrificado .u-body{filter:grayscale(1) sepia(.35) brightness(.82) contrast(1.15)}
 .unit.st-agarrado .u-body{filter:saturate(.7) drop-shadow(0 0 7px rgba(80,170,210,.9))}
+/* r3: assinaturas dos lendários e épicos */
+.fx-i.cortex svg{width:100%;height:100%;overflow:visible}
+.fx-i.cortex path{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:110;stroke-dashoffset:110;filter:drop-shadow(0 0 4px var(--ec)) drop-shadow(0 0 9px var(--ec));animation:cxTraca .16s ease-out forwards}
+.fx-i.cortex path+path{animation-delay:.09s}
+@keyframes cxTraca{to{stroke-dashoffset:0}}
+.fx-i.balanca svg{width:100%;height:100%;overflow:visible}
+.fx-i.balanca path{fill:none;stroke:#e8c77a;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(232,199,122,.7))}
+.fx-i.balanca .prato{fill:rgba(232,199,122,.18)}.fx-i.balanca .pena{fill:#f3e3c0;stroke-width:1.2}
+.fx-i.balanca .trave{transform-box:view-box;transform-origin:50% 25%;animation:balPesa .45s .3s ease-in-out both}
+@keyframes balPesa{to{transform:rotate(-11deg)}}
+.fx-i.halo{border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--ec) 70%,transparent) 0 4deg,transparent 4deg 14deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 38%,#000 46%,#000 62%,transparent 72%);mask:radial-gradient(closest-side,transparent 38%,#000 46%,#000 62%,transparent 72%);mix-blend-mode:screen}
+.fx-i.espelho{border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff 0 8%,rgba(230,236,245,.7) 20%,rgba(150,160,175,.35) 55%,transparent 72%);border:2px solid rgba(220,200,150,.8);box-shadow:0 0 18px rgba(240,240,255,.6);mix-blend-mode:screen}
+.fx-i.feixe{height:6px;margin-top:-3px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(210,220,235,.35));box-shadow:0 0 10px #fff;mix-blend-mode:screen}
+.fx-i.anel{border-radius:50%;border:3px solid var(--ec);box-shadow:0 0 14px var(--ec),inset 0 0 10px var(--ec);mix-blend-mode:screen}
+.fx-i.gelo{width:6px;height:6px;background:linear-gradient(135deg,#fff,#cfe9f7 50%,rgba(160,205,235,.4));box-shadow:0 0 6px rgba(200,232,250,.9)}
+.fx-i.egide{border:3px solid #d9a85a;border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;transform-origin:50% 100%;
+  background:radial-gradient(ellipse at 50% 100%,rgba(217,168,90,.2),transparent 70%);box-shadow:0 -4px 18px rgba(217,168,90,.45),inset 0 4px 14px rgba(247,221,138,.3)}

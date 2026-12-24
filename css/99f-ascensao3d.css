@@ -301,3 +301,4 @@
 .a3-erro-gpu{border:1px solid #cd9756;border-radius:12px;background:#301b22;color:#fff0cc;padding:16px;margin:12px 0;text-align:center}
 .a3-erro-gpu p{margin:0 0 12px;line-height:1.5}
 .a3-erro-gpu button{min-height:44px}
+.a3-joy.solto{transition:none;opacity:1}   /* v1.32: nasce sob o polegar sem deslizar desde o canto */

@@ -46,9 +46,9 @@ function fhFundir(bt){
 // ---------- coluna de tipos ----------
 function fhColunaTipos(contar){
   return `<div class="fh-tipos">${SLOTS.map(s => {
-    const n = contar(s.id);
+    const n = contar(s.id), pronto = n && EQ_RAR.slice(0, 5).some((r, i) => fhLivresDe(s.id, r).length >= HEFESTO.quantidades[i]);
     return `<button class="${fhSlot === s.id ? 'on' : ''}" title="${s.n}" onclick="fhSlot='${s.id}';fhSel=null;fhPeca='';render_forja()">
-      ${itemSVG(s.id, 'comum')}<small>${s.n}</small>${n ? `<i>${n}</i>` : ''}</button>`;
+      ${itemSVG(s.id, 'comum')}<small>${s.n}</small>${n ? `<i class="${pronto ? 'pronto' : ''}">${n}</i>` : ''}</button>`;
   }).join('')}</div>`;
 }
 

@@ -19,7 +19,7 @@ function render_personagens(){
       ${!has && fr ? `<div class="meta">Fragmentos: ${fr}/30</div>` : ''}</div>`; }).join('')}</div>`;
   }
   const filtro=(label,lista,atual,k)=>`<select aria-label="${label}" onchange="${k}=this.value;render_personagens()"><option value="">${label}</option>${lista.map(([id,n])=>`<option value="${id}" ${atual===id?'selected':''}>${n}</option>`).join('')}</select>`;
-  B.innerHTML=tabs+`<div class="ars-filtros">${filtro('Todas as classes',Object.entries(CLASSES),filtroClasse,'filtroClasse')}${filtro('Todos os elementos',Object.entries(ELEM).map(([id,o])=>[id,o.n||id]),filtroElemento,'filtroElemento')}</div>`+html;
+  B.innerHTML=tabs+(pTab==='meus'&&typeof barraPanteao==='function'?barraPanteao():'')+`<div class="ars-filtros">${filtro('Todas as classes',Object.entries(CLASSES),filtroClasse,'filtroClasse')}${filtro('Todos os elementos',Object.entries(ELEM).map(([id,o])=>[id,o.n||id]),filtroElemento,'filtroElemento')}</div>`+html;
   const cards=B.querySelectorAll('.grid > .card'),lista=pTab==='meus'?owned.map(id=>C(id)):ROSTER;
   let qtd=0;
   cards.forEach((el,i)=>{
@@ -30,3 +30,11 @@ function render_personagens(){
   if(!qtd)B.insertAdjacentHTML('beforeend','<p class="ars-vazio">Nenhum herói com essa combinação.</p>');
 
 }
+/* v1.31: barra do Panteão — uma linha, só depois de liberado (telas sem excesso) */
+function barraPanteao(){
+  if (!panteaoLiberado()) return '';
+  const n = nivelPanteao(), c = custoPanteao(n), max = n >= PANTEAO.teto, pct = (n * PANTEAO.bonus.atk * 100).toFixed(1).replace('.0', '');
+  return `<div class="pan-barra"><span>🏛 <b>Panteão Nv ${n}</b> · +${pct}% vida, ataque e defesa para todos</span>
+    <button class="btn sm gold" ${max || S.gold < c ? 'disabled' : ''} onclick="subirPanteaoUI()">${max ? 'Máximo' : `Fortalecer · 🪙 ${fmt(c)}`}</button></div>`;
+}
+function subirPanteaoUI(){ const r = subirPanteao(); if (!r.ok){ toast(r.msg); return; } save(); renderHud(); render_personagens(); toast(`Panteão Nv ${r.nivel}`); }

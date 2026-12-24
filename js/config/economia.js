@@ -142,3 +142,6 @@ const CARTAS = [
 ];
 const CARTA = id => CARTAS.find(c => c.id === id);
 const ATRIB_NOMES = {hp:'Vida', atk:'Ataque', def:'Defesa', spd:'Velocidade', crit:'Crítico', roubo:'Roubo de vida', cura:'Cura', efeito:'Efeitos mágicos'};
+/* v1.31 PROVISÓRIO: Nível de Panteão — destino de dracmas em escala (sim.: 18 mi parados no dia 90 com a 1.30).
+   Bônus da conta toda (todos os personagens); custo cresce 7% por nível; teto 60. Libera no capítulo 4. */
+const PANTEAO = {liberaCapitulo:4, teto:60, base:120000, cresce:1.07, bonus:{hp:.004, atk:.004, def:.004}};

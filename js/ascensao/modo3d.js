@@ -494,10 +494,21 @@ function a3dControles(J){
     const a = a3dZonaMorta(dx, dy); J.toque.mx = a.x; J.toque.mz = a.y; jb.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
   joy.addEventListener('pointerdown', e => { id = e.pointerId; joy.setPointerCapture(id); mv(e); });
   joy.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
-  const fim = e => { if (e.pointerId !== id) return; id = null; J.toque.mx = J.toque.mz = 0; jb.style.transform = ''; };
+  const volta = () => { joy.style.left = joy.style.top = joy.style.bottom = ''; joy.classList.remove('solto'); };   /* v1.32: o círculo volta ao canto */
+  const fim = e => { if (e.pointerId !== id) return; id = null; J.toque.mx = J.toque.mz = 0; jb.style.transform = ''; volta(); };
   joy.addEventListener('pointerup', fim); joy.addEventListener('pointercancel', fim); joy.addEventListener('lostpointercapture', fim);
+  /* v1.32: analógico flutuante. No celular, o polegar pousa em qualquer ponto da metade esquerda, abaixo de 45% da altura;
+     o círculo nasce ali e volta ao canto ao soltar (Genshin, Diablo Immortal). Os botões e o próprio círculo não mudam. */
+  J.ov.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || id != null || J.pc || J.pausado || J.acabou || e.target !== J.r?.domElement) return;
+    const o = J.ov.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top;
+    if (x > o.width * A3D_JOY_SOLTO.largura || y < o.height * A3D_JOY_SOLTO.topo) return;
+    const m = joy.offsetWidth / 2;
+    joy.style.left = Math.max(4, x - m) + 'px'; joy.style.top = Math.min(o.height - 2 * m - 4, y - m) + 'px'; joy.style.bottom = 'auto'; joy.classList.add('solto');
+    id = e.pointerId; try { joy.setPointerCapture(id); } catch (_){} mv(e);
+  });
   /* trocar de aba/app com o dedo ou uma tecla apertada não deixa o Hades andando sozinho */
-  J.onBlur = () => { J.dedoAtk=null; J.filaManual=null; J.ov.querySelectorAll('.a3-b.ap').forEach(b=>b.classList.remove('ap')); J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; };
+  J.onBlur = () => { J.dedoAtk=null; J.filaManual=null; J.ov.querySelectorAll('.a3-b.ap').forEach(b=>b.classList.remove('ap')); J.tecla = {}; J.apertos = {}; J.toque.mx = J.toque.mz = 0; id = null; jb.style.transform = ''; volta(); };
   addEventListener('blur', J.onBlur);
   // O Safari pode ocultar a página sem enviar blur ou pointerup.
   J.onVisibilidade = () => {
@@ -528,6 +539,7 @@ function a3dEntradaPC(J){
   J.ov.addEventListener('contextmenu', e => { if (e.target === J.r?.domElement) e.preventDefault(); });
 }
 const A3D_ZONA_MORTA = .15;
+const A3D_JOY_SOLTO = {largura:.5, topo:.45};   /* v1.32: zona do analógico flutuante (fração da tela) */
 function a3dZonaMorta(x, y){ const m = Math.hypot(x, y); if (m < A3D_ZONA_MORTA) return {x:0, y:0};
   const k = Math.min(1, (m - A3D_ZONA_MORTA) / (1 - A3D_ZONA_MORTA)) / m; return {x:x * k, y:y * k}; }
 /* v0.15 (correção do analógico): converte "direita/cima da TELA" para o chão do mundo usando a direção real da câmera.
@@ -595,9 +607,9 @@ function a3dDecal(J, x, z, raio, cor, dur, o = {}){
   J.efeitos.push({o:m, t:0, dur, decal:true, enche:o.enche !== false, relogio, contorno, raio});
   return m;
 }
-function a3dNum(J, pos, txt, cls){
+function a3dNum(J, pos, txt, cls, o = {}){
   const v = pos.clone().project(J.cam); if (v.z > 1) return;
-  let px = (v.x + 1) / 2 * (J.W || J.ov.clientWidth), py = (1 - v.y) / 2 * (J.H || J.ov.clientHeight);
+  let px = (v.x + 1) / 2 * (J.W || J.ov.clientWidth), py = (1 - v.y) / 2 * (J.H || J.ov.clientHeight) - (o.acima || 0);
   /* v1.02: textos que nascem no mesmo ponto em pouco tempo sobem um degrau e saem para o lado (antes ficavam um sobre o outro em cima do herói) */
   const agora = performance.now(), F = J.numFila = (J.numFila || []).filter(q => agora - q.t < A3D_NUM_PILHA.ms);
   const perto = Math.min(4, F.filter(q => Math.abs(q.x - px) < A3D_NUM_PILHA.raio && Math.abs(q.y - py) < A3D_NUM_PILHA.raio * 1.6).length);
@@ -700,6 +712,7 @@ async function a3dAquecer(J){
     J.cena.traverse(o => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
       ms.forEach(m => { chaves.forEach(k => { if (m[k] && m[k].isTexture) texs.push(m[k]); });
         if (m.uniforms) Object.values(m.uniforms).forEach(u => { if (u && u.value && u.value.isTexture) texs.push(u.value); }); }); });
+    if (J.movel) new Set(texs).forEach(t => { if (t.anisotropy > A3D_ANISO_CEL) t.anisotropy = A3D_ANISO_CEL; });   /* v1.32: teto no celular, antes da 1ª subida */
     if (J.r.initTexture) new Set(texs).forEach(t => { if (!t.image || t.image.complete !== false) J.r.initTexture(t); });
     /* shaders: os do cenário e um de cada tipo criado durante a luta (cartão de monstro, efeito somado, poeira,
        marca no chão, sombra, aura). O 1º corte/explosão compilava o seu na hora (~3 s no navegador de teste). */
@@ -716,6 +729,8 @@ async function a3dAquecer(J){
       new THREE.MeshBasicMaterial({color:0xff3d39, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide}),
       new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}),
       new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:.5, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide})];
+    /* moldes r3: o 3º programa da luta era um MeshBasic de dois lados (chave: doubleSided). Aquece o par de dois lados */
+    mats.filter(m => m.isMeshBasicMaterial && m.side !== THREE.DoubleSide).forEach(m => { const c = m.clone(); c.side = THREE.DoubleSide; mats.push(c); });
     if (!J.r.initTexture) texs.forEach(t => mats.push(new THREE.SpriteMaterial({map:t, transparent:true, alphaTest:.2})));
     const m3 = typeof a3dAquecer3D === 'function' ? a3dAquecer3D(J) : null; if (m3) mats.push(m3);   /* v0.18: shader dos monstros 3D (e a sombra deles) */
     mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); if (m === m3) o.castShadow = true; grupo.add(o); });
@@ -728,8 +743,12 @@ async function a3dAquecer(J){
     J.cena.add(grupo);
     /* e um quadro do cenário inteiro sem descarte por câmera: sobe toda malha e textura (antes, a 1ª vista de cada
        trecho da subida travava ~1-2 s no navegador de teste) */
+    if (typeof a3Nuvem === 'function' && !J.nuvem) J.nuvem = a3Nuvem(J);   /* moldes r3: poeira por instâncias e rastro da arma */
+    const ocultos = [J.nuvem && J.nuvem.o].concat([J.h].concat(J.aliados || []).map(H => H && H.rastro && H.rastro.malha))
+      .filter(o => o && !o.visible); ocultos.forEach(o => { o.visible = true; });   /* compilavam no 1º golpe/poeira (+2 programas na luta) */
     const culled = []; J.cena.traverse(o => { if (o.frustumCulled){ o.frustumCulled = false; culled.push(o); } });
     J.r.render(J.cena, cam); culled.forEach(o => { o.frustumCulled = true; });
+    ocultos.forEach(o => { o.visible = false; });
     J.cena.remove(grupo);
     J.aquecidos = mats;   /* não liberar: o three apaga o shader quando o último material que o usa é liberado */
   } catch (e){ /* aquecer é só otimização */ }
@@ -771,7 +790,7 @@ function a3dFerir(J, e, mult, o = {}){
   /* v1.00: nos colossos e chefes os acertos de toda a equipe somam num número só a cada A3D_NUM_SOMA s (antes, dezenas de números cobriam o chefe) */
   if ((e.b.tita || e.chefe) && !bloq){ e.numSoma = (e.numSoma || 0) + v; e.numCrit = e.numCrit || crit;
     if (!(J.tempo - (e.numT ?? -9) < A3D_NUM_SOMA)){ a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(e.numSoma), e.numCrit ? 'crit' : ''); e.numT = J.tempo; e.numSoma = 0; e.numCrit = false; } }
-  else a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'));
+  else a3dNum(J, e.hpAlvo ? new THREE.Vector3(e.x, e.y + e.b.alt + (e.voa ? 1.3 : .15), e.z) : new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'), e.hpAlvo ? {acima:A3D_NUM_ALVO.acima} : {});   /* v1.32: no alvo com placa, o número nasce acima do nome (era em cima dele) */
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
   // Um golpe comum abre uma janela de resposta. Golpes fortes ainda
@@ -1111,13 +1130,20 @@ const A3D_SEGUIR = 5;   /* v0.95: segundos de contagem antes de seguir sozinho p
    tamanho, opacidade, subida, duração, afastamento lateral e para trás do pé (m), sopros da esquiva e cor da poeira */
 const A3D_PISADA = {velMin:3, n:3, forca:.2, tam:.5, op:.7, sobe:.35, dur:.75, lado:.2, atras:.1, esq:6, cor:0xeee2c8};   /* poeira clara: a escura sumia no mármore */
 /* um herói (líder ou aliado) num quadro: estado (golpe, esquiva, habilidade, especial, livre), movimento, limites e pose */
+/* v1.32: pré-impacto do 3º golpe do líder: nos últimos A3D_PRE.janela s antes do acerto o golpe corre a A3D_PRE.ritmo
+   (a lâmina "segura" no alto e desce com peso); o hit-stop do impacto vem logo depois */
+const A3D_PRE = {janela:.07, ritmo:.55};
+function a3dPreImpacto(J, H){
+  if (H !== J.h || H.estado !== 'golpe' || H.combo !== 2 || H.bateu) return 1;
+  const G = (H.kit || A3D_KIT_HADES).golpes[2]; return H.t > G.imp - A3D_PRE.janela ? A3D_PRE.ritmo : 1;
+}
 function a3dAtor(J, H, ent, dt){
   if(H.preso>0){
     H.preso=Math.max(0,H.preso-dt);
     if(ent)ent={mx:0,mz:0};
     H.vx=H.vz=0;
   }
-  H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt;
+  H.inv = Math.max(0, H.inv - dt); H.cdHab = Math.max(0, H.cdHab - dt); H.cdEsq = Math.max(0, H.cdEsq - dt); H.comboT = Math.max(0, H.comboT - dt); H.t += dt * a3dPreImpacto(J, H);
   H.petra = Math.max(0, (H.petra || 0) - dt); H.areia = Math.max(0, (H.areia || 0) - dt); H.contra = Math.max(0, (H.contra || 0) - dt); H.escudoT = Math.max(0, (H.escudoT || 0) - dt);
   const K = H.kit || A3D_KIT_HADES, lider = H === J.h, vel = (K.vel || 5.2) * (H.petra > 0 ? .45 : H.areia > 0 ? A3_CRONOS_LENTO : 1) * (ent && ent.pressa || 1);
   // Um acerto já confirmado pode ser cancelado em esquiva. Não interrompe o dano antes da batida.
@@ -1505,6 +1531,7 @@ function a3dPisadaGigante(J, e, pe){
 /* v1.29: o monstro tapa o herói? Mais perto da câmera que ele e com o corpo projetado por cima do peito dele (em NDC). */
 const A3D_TAPA = {comum:.5, grande:.6, vel:6, folga:.06};   /* v1.30: com .78 o ciclope atrás do herói sumia (pesquisas/ascensao/s2-05); o anel já mostra o herói */
 const A3D_BARRA = {topo:64, raio:6};   /* v1.29: px abaixo do HUD; raio da placa do alvo (m) */
+const A3D_NUM_ALVO = {acima:44};   /* v1.32: px acima da barra do alvo onde o número nasce (o nome ocupa de 14 a 25 px) */
 function a3dTapaHeroi(J, e, H, A){
   const c = J.cam.position, dE = Math.hypot(e.x - c.x, e.z - c.z), dH = Math.hypot(H.x - c.x, H.z - c.z);
   if (!(dE < dH - .3)) return false;
@@ -2041,7 +2068,7 @@ function a3dHud(J, dt = 1 / 60){
   const alvoH = !J.acabou && a3dMaisPerto(J, A3D_BARRA.raio);   /* v1.29: placa do alvo, só no mais próximo */
   if (J.cam) for (const e of J.inimigos){ if (!e.hpEl || !e.vivo) continue; v.set(e.x, e.y + e.b.alt + (e.voa ? 1.3 : .15), e.z).project(J.cam);
     const ea = e === alvoH; if (e.hpAlvo !== ea){ e.hpAlvo = ea; e.hpEl.classList.toggle('alvo', ea); }
-    const vis = v.z < 1; if (e.hpVis !== vis){ e.hpVis = vis; e.hpEl.style.display = vis ? '' : 'none'; } if (!vis) continue;
+    const vis = v.z < 1 && !((e.tapa || 0) > .5);   /* v1.33: barra do inimigo tapado não pousa na cabeça do herói */ if (e.hpVis !== vis){ e.hpVis = vis; e.hpEl.style.display = vis ? '' : 'none'; } if (!vis) continue;
     e.hpEl.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${Math.max(A3D_BARRA.topo, (1 - v.y) / 2 * Hh).toFixed(1)}px) translate(-50%,-100%)`; const f = e.hp / e.max; if (e.hpF !== f){ e.hpF = f; e.hpEl.firstElementChild.style.width = f * 100 + '%'; } }
 }
 

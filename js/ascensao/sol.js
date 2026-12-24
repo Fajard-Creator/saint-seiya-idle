@@ -43,8 +43,9 @@ function a3SolDisco(T,J){
   for(const r of [67,76,130,143,288,296,390,415,456,465,497,508]){
     g.beginPath();g.arc(0,0,r,0,tau);g.lineWidth=r%2?5:2;g.strokeStyle=r>460?'#ffdc82':'#c69256';g.stroke();
   }
-  for(let i=0;i<48;i++){
-    g.rotate(tau/48);
+  const nR=a3ArenaColosso(J).raios;   /* v1.32 */
+  for(let i=0;i<nR;i++){
+    g.rotate(tau/nR);
     const ponta=i%2?224:374;
     g.beginPath();g.moveTo(-9,145);g.lineTo(0,ponta);g.lineTo(9,145);g.lineTo(0,180);g.closePath();
     g.fillStyle=i%2?'#a46941':'#edbd74';g.fill();
@@ -59,6 +60,33 @@ function a3SolDisco(T,J){
   const amb=J.colosso&&J.colosso.q&&a3Ambiente(J);if(amb)m.material.color.setRGB(...amb.pano);   /* v0.74: piso no tema do colosso */
   m.rotation.x=-Math.PI/2;m.receiveShadow=true;return m;
 }
+/* v1.32: cada colosso tem a sua silhueta de pilar e de coroa e o seu número de raios no disco (mesma malha fundida:
+   zero chamadas de desenho a mais). O Hipérion fica como antes. */
+const A3_ARENA_COLOSSO={
+  hiperion:{n:5,lados:5,alt:[1.8,3.4],fuste:[.32,.75],coroa:'raios',raios:48},
+  cronos:{n:4,lados:4,alt:[2.6],fuste:[.42,.62],coroa:'ampulheta',raios:24},
+  tifao:{n:6,lados:6,alt:[1.4,2.6,3.8],fuste:[.28,.8],coroa:'chamas',raios:36},
+  kraken:{n:5,lados:7,alt:[2.2,3],fuste:[.36,.7],coroa:'concha',raios:32},
+  encelado:{n:5,lados:5,alt:[1.2,3.6,2],fuste:[.5,.85],coroa:'partido',raios:40},
+  equidna:{n:6,lados:8,alt:[2,2.8],fuste:[.3,.6],coroa:'serpente',raios:30},
+  hecatonquiro:{n:6,lados:6,alt:[3.2,2.4],fuste:[.34,.7],coroa:'mao',raios:50}
+};
+function a3ArenaColosso(J){return A3_ARENA_COLOSSO[J&&J.colosso&&J.colosso.id]||A3_ARENA_COLOSSO.hiperion;}
+function a3ArenaCoroa(T,tipo,por,h,cOuro,cPonta,i){
+  const pe=(geo,y,cor)=>por(geo,h+y,cor);
+  if(tipo==='ampulheta'){pe(new T.CylinderGeometry(.5,.06,.7,8),.35,cOuro);pe(new T.CylinderGeometry(.06,.5,.7,8),1.05,cOuro);pe(new T.TorusGeometry(.55,.05,5,16).rotateX(Math.PI/2),.7,cPonta);return;}
+  if(tipo==='chamas'){for(let j=0;j<3;j++){const g=new T.OctahedronGeometry(.3).scale(.5,j?3:4.4,.6).rotateZ((j-1)*.35).rotateY(j*2.1);pe(g,.9,j?cPonta:cOuro);}return;}
+  if(tipo==='concha'){pe(new T.TorusGeometry(.5,.09,5,14,Math.PI),.25,cOuro);for(let j=0;j<4;j++){const g=new T.ConeGeometry(.09,.9,5).rotateZ((j-1.5)*.5);pe(g,.75,cPonta);}return;}
+  if(tipo==='partido'){pe(new T.BoxGeometry(.8,.55,.7).rotateZ(.5).rotateY(i),.1,cPonta);pe(new T.OctahedronGeometry(.28).scale(1,1.6,1),.5,cOuro);return;}
+  if(tipo==='serpente'){for(let j=0;j<3;j++)pe(new T.TorusGeometry(.5-j*.12,.08,5,18).rotateX(Math.PI/2),.12+j*.22,j%2?cPonta:cOuro);pe(new T.ConeGeometry(.12,.5,6),.9,cOuro);return;}
+  if(tipo==='mao'){for(let j=0;j<3;j++){const g=new T.BoxGeometry(.16,1.1,.16).translate(0,.55,0).rotateZ((j-1)*.42);pe(g,.1,j===1?cOuro:cPonta);}return;}
+  for(let j=0;j<5;j++){   /* raios do sol (Hipérion, como antes) */
+    const geo=new T.OctahedronGeometry(.37).scale(.6,j===0?3.6:2.2,.8);
+    const a=j*Math.PI/2;
+    geo.translate(j?.39*Math.sin(a):0,0,j?.39*Math.cos(a):0);
+    por(geo,h+.48,j?cPonta:cOuro);
+  }
+}
 function a3SolAbrir(J,s,e){
   const T=THREE,centro=(s.z0+s.z1)/2;
   const S=J.solar={ativo:true,centro,z:centro+2.2,cura:10};
@@ -70,18 +98,14 @@ function a3SolAbrir(J,s,e){
   const disco=a3SolDisco(T,J);disco.position.set(0,s.y-.01,centro);J.cena.add(disco);
   const pecas=[],tm=S.tema,amb=tm&&a3Ambiente(J);
   const cPedra=amb?amb.terra[2]:0x382436,cAro=a3TemaHex(tm,'cobre',0xffad4b),cPonta=a3TemaHex(tm,'brasa',0xaa6328),cOuro=a3TemaHex(tm,'ouro',0xffc665);
-  for(const lado of [-1,1])for(let i=0;i<5;i++){
-    const a=.89+i*.29,x=lado*Math.sin(a)*11.4,z=centro+Math.cos(a)*11.4,h=i%2?3.4:1.8;
+  const AR=a3ArenaColosso(J);   /* v1.32 */
+  for(const lado of [-1,1])for(let i=0;i<AR.n;i++){
+    const a=.89+i*1.16/(AR.n-1),x=lado*Math.sin(a)*11.4,z=centro+Math.cos(a)*11.4,h=AR.alt[i%AR.alt.length];
     const por=(g,y,cor)=>pecas.push({g,m:new T.Matrix4().makeTranslation(x,s.y+y,z),cor:new T.Color(cor)});
-    por(new T.CylinderGeometry(.32,.75,h,5),h/2,cPedra);
-    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,5),h*k,cAro);
-    for(let j=0;j<5;j++){
-      const geo=new T.OctahedronGeometry(.37).scale(.6,j===0?3.6:2.2,.8);
-      const a=j*Math.PI/2;
-      geo.translate(j?.39*Math.sin(a):0,0,j?.39*Math.cos(a):0);
-      por(geo,h+.48,j?cPonta:cOuro);
-    }
-    for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,5),h*.72+j*.083,cOuro);
+    por(new T.CylinderGeometry(AR.fuste[0],AR.fuste[1],h,AR.lados),h/2,cPedra);
+    for(const k of [.15,.76,.93])por(new T.CylinderGeometry(.58,.62,.14,AR.lados),h*k,cAro);
+    a3ArenaCoroa(T,AR.coroa,por,h,cOuro,cPonta,i);
+    for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,AR.lados),h*.72+j*.083,cOuro);
   }
   J.cena.add(new T.Mesh(a3dJuntar(T,pecas),new T.MeshPhongMaterial({vertexColors:true})));
   const nucleo=S.nucleo=new T.Group();J.cena.add(nucleo);

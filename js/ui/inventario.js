@@ -91,6 +91,7 @@ function tileItem(x){
     <span class="inv2-ic">${x.ic}</span><span class="inv2-q">×${fmt(x.qtd)}</span><b>${x.n}</b><small>${RAR[x.r].n}</small></button>`;
 }
 function render_inventario(){
+  S.invVisto = totalBaus() + (S.inv.kit_evento || 0);
   const B = $('b-inventario');
   const cats = `<div class="inv2-cats" role="tablist">${INV_CATS.map(([k, n]) => `<button role="tab" aria-selected="${invTab===k}" class="${invTab === k ? 'on' : ''}" onclick="invTab='${k}';invBusca='';render_inventario()">${n}</button>`).join('')}</div>`;
   const ferr = ['todos', 'mat', 'cons', 'baus'].includes(invTab) ? `<div class="inv2-ferr"><input type="search" id="invBusca" placeholder="Buscar item" value="${invBusca.replace(/"/g, '')}" oninput="invBusca=this.value;render_inventario_lista()" aria-label="Buscar item">

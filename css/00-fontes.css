@@ -1,0 +1,9 @@
+/* Fontes locais (v1.32 proposta): Cinzel e Alegreya Sans servidas pelo próprio jogo, sem Google Fonts.
+   Licença SIL Open Font License 1.1 (css/fontes/LICENSE-*.txt). Subconjunto "latin" do Fontsource: cobre
+   português (á â ã à ç é ê í ó ô õ ú) e os símbolos usados. font-display:swap = o texto aparece na hora. */
+@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-700-normal.woff2) format('woff2');font-weight:600 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-900-normal.woff2) format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:600 900;font-style:normal;font-display:swap}

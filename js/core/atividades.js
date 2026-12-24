@@ -77,7 +77,8 @@ const iconeMaterial = k => { const m = MATERIAIS[k]; return m && m.img && typeof
 /* v0.11.1: ícones pintados de itens/moedas (Astra); sem a imagem, o símbolo antigo continua */
 const ICONE_ITEM = {gold:'dracma', gems:'diamante', bau_eq:'bau-eq', bau_rec:'bau-rec', bauMat:'baumat', pocao:'pocao', elixir:'elixir', pergaminho:'pergaminho', essencia:'essencia', minerio:'minerio',
   kit_evento:'kit', bilhetePers:'bilhete-pers', bilheteCarta:'bilhete-carta', fragAleat:'fragmento', cartas:'carta', equip:'equip', bauFrag:'bau-frag', seletorFrag:'seletor-frag'};
-const iconeItem = (k, reserva = '•', cls = 'mat-ic') => { const im = ICONE_ITEM[k] && typeof ASSETS_IMG === 'object' && ASSETS_IMG['icones/' + ICONE_ITEM[k]]; return im ? `<img class="${cls}" src="${im}" alt="">` : `<span class="${cls} e">${reserva}</span>`; };
+const GEMA = '<i class="ico-gema" aria-hidden="true"></i>';   /* v1.33: diamante em mármore e ouro, sem azul */
+const iconeItem = (k, reserva = '•', cls = 'mat-ic') => { if (k === 'gems') return `<i class="${cls} ico-gema" aria-hidden="true"></i>`; const im = ICONE_ITEM[k] && typeof ASSETS_IMG === 'object' && ASSETS_IMG['icones/' + ICONE_ITEM[k]]; return im ? `<img class="${cls}" src="${im}" alt="">` : `<span class="${cls} e">${reserva}</span>`; };
 const ROTULO_RW = {gold:['🪙', 'dracmas'], gems:['💎', 'diamantes'], xp:['✦', 'XP de conta'], bau_eq:['🎁', 'baú de equipamentos'], bau_rec:['🧧', 'baú de recompensas'], bauMat:['🧰', 'baú de materiais'],
   pocao:['🧪', 'poções de vida'], fragAleat:['🧩', 'fragmento aleatório'], bilhetePers:['🎟', 'bilhete de personagem'], bilheteCarta:['🃏', 'bilhete de carta']};
 /* valor fracionário vira inteiro com chance proporcional (média correta, sem "vazar" decimal) */
@@ -780,6 +781,14 @@ function bonusArmadura(cid){
 }
 
 /* ---------- indicadores (pontos vermelhos) ---------- */
+/* v1.33: bolinha = só o que dá para COLETAR agora (a lista detalhada continua em avisosAtividade) */
+function avisoColetavel(id){
+  if (!atividadeLiberada(id)) return false;
+  if (id === 'torre') return exploracaoTorre().horas >= 1;
+  if (id === 'defesa') return missoesAtivas().some(m => agoraConfiavel() >= m.fim);
+  if (id === 'infinito') return avisosAtividade('infinito');
+  return false;
+}
 function avisosAtividade(id){
   if (!atividadeLiberada(id)) return false;
   const e = estadoModo(id);

@@ -19,9 +19,7 @@ $head = @'
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>KLEOS — Glória dos Heróis</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/00-fontes.css">
 '@
 $out = New-Object Text.StringBuilder
 [void]$out.Append($head.Trim() + "`n<style>`n" + $css + "`n</style>`n" + $markup + "`n")

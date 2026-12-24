@@ -115,6 +115,7 @@ function a3dAutomatoPose(J, e, M, dt){
   }
 
   /* aplica: guinada · arfagem · rolagem, no referencial de repouso */
+  a3OcioCombate(a, w, t, dt, M.anda, {raiz:'raiz', tronco:'peito', cab:'cabeca'}, .8);
   const E = R.E, qq = R.q, rz = R.por.raiz;
   if (rz){ if (R.raizY0 == null) R.raizY0 = rz.position.y; rz.position.y = R.raizY0 - queda; }
   for (const n of A3D_AT_OSSOS){

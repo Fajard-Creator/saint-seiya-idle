@@ -103,6 +103,7 @@ const SOM = (() => {
     vivos.push(fimRamo); soltarDepois([d, e], fimRamo);
   }
   const LIMITE_SONS = 12;
+  let calarAte = 0;   /* r3: silêncio antes do especial (os sons comuns esperam) */
   const ESSENCIAL = new Set(['clique', 'abrir', 'moeda', 'diamante', 'vitoria', 'derrota', 'raro', 'invocar', 'especial', 'confirmar', 'erro', 'tecla', 'purifica']);
   /* ---------- blocos de síntese (tempo absoluto t, destino d) ---------- */
   const agora = () => G.ac.currentTime;
@@ -290,6 +291,10 @@ const SOM = (() => {
     metal:    (t, d, e) => { const s = saturador(d, 2.5); metalEm(t, e, 520, .7, [1, 2.32, 3.81, 5.1, 6.7], .05); tomEm(t, s, 150, .12, {fim:60, vol:.32}); estalos(t, d, 2, .02, {f:4000, ms:4, vol:.08}); },
     /* pesado: queda de pedra/golpe de gigante com estilhaços */
     pesado:   (t, d, e) => { const s = saturador(d, 3.5); tomEm(t, s, 72, .8, {fim:28, vol:.75}); rugido(t, e, 1.1, {f:420, fim:60, vol:.42, ataque:.004}); estalos(t + .01, d, 7, .28, {f:900, filtro:'bandpass', q:1, ms:12, vol:.12, curva:2}); taiko(t, d, 48, .28); },
+    /* r3: baque por material do alvo (o volume vem do peso do golpe, em fxFlash) */
+    'dano-carne': (t, d) => { const s = saturador(d, 2.2); ruidoEm(t, s, .12, {filtro:'lowpass', f:900, fim:180, vol:.38, ataque:.002}); tomEm(t, s, 120, .16, {fim:55, vol:.3}); },
+    'dano-metal': (t, d, e) => { const s = saturador(d, 2.8); ruidoEm(t, s, .08, {filtro:'lowpass', f:1600, fim:400, vol:.26, ataque:.001}); tomEm(t, s, 140, .1, {fim:70, vol:.22}); metalEm(t + .004, e, 1180, .35, [1, 1.47, 2.09, 2.76], .02); },
+    'dano-pedra': (t, d) => { const s = saturador(d, 3.2); tomEm(t, s, 85, .2, {fim:40, vol:.4}); estalos(t + .004, d, 4, .07, {f:1400, filtro:'bandpass', q:1.2, ms:7, vol:.13, curva:2}); ruidoEm(t, s, .1, {filtro:'lowpass', f:700, fim:150, vol:.3, ataque:.001}); },
     dano:     (t, d) => { const s = saturador(d, 2.5); ruidoEm(t, s, .1, {filtro:'lowpass', f:1400, fim:300, vol:.32, ataque:.002}); tomEm(t, s, 150, .12, {fim:70, vol:.26}); },
     magia:    (t, d, e) => { ruidoEm(t, d, .45, {f:300, fim:1800, q:3, vol:.09, ataque:.18}); metalEm(t + .05, e, 880, .7, [1, 1.5, 2.01, 3.03], .01); rugido(t, e, .5, {f:260, vol:.1, ataque:.15}); },
     trovao:   (t, d, e) => { for (let i = 0; i < 4; i++) ruidoEm(t + i * .035, d, .06, {f:3000 + Math.random() * 3000, filtro:'highpass', vol:.25}); ruidoEm(t + .05, e, 1.4, {f:420, fim:45, filtro:'lowpass', vol:.55, ataque:.04}); },
@@ -786,6 +791,13 @@ const SOM = (() => {
   document.addEventListener('visibilitychange', () => { if (G) ajustarMusica(); });
 
   return {
+    /* r3: um fôlego de silêncio: a trilha cai rápido (60 ms), os golpes comuns esperam s segundos e a música volta abafada sob a vinheta */
+    silencio(s = .18){
+      if (!G) return; const t = agora(), ms = performance.now();
+      calarAte = ms + s * 1000; MUS.abafadoAte = Math.max(MUS.abafadoAte || 0, ms + 1400);
+      for (const c of [G.mus, G.musSeco]) if (c){ c.gain.cancelScheduledValues(t); c.gain.setValueAtTime(c.gain.value, t); c.gain.linearRampToValueAtTime(.0001, t + .06); }
+      setTimeout(ajustarMusica, s * 1000);
+    },
     tocar(nome, o = {}){
       if (!ligado() || !SONS[nome]) return;
       if (!iniciar()) return;
@@ -795,6 +807,7 @@ const SOM = (() => {
       ultimo[nome] = ms;
       if (ABAFAR[nome]){ MUS.abafadoAte = ms + ABAFAR[nome] * 1000; ajustarMusica(); }   /* a trilha abaixa sob as vinhetas */
       const ess = ESSENCIAL.has(nome), n = tocando();
+      if (!ess && calarAte > ms) return;
       if (!ess && n >= LIMITE_SONS) return;                  /* luta cheia: o golpe comum excedente não entra */
       const k = ess ? 1 : densidade(ms); if (k <= 0) return;
       enxuto = Math.min(1, 6 / Math.max(1, n));

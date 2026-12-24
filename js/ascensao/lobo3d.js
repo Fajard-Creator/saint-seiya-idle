@@ -120,6 +120,7 @@ function a3dLoboPose(J, e, M, dt){
     ['D', 'E'].forEach(l => { soma('braco' + l, .35 * q, 0, 0, wm); soma('anteb' + l, -.5 * q, 0, 0, wm); soma('coxa' + l, -.35 * q, 0, 0, wm); soma('canela' + l, .4 * q, 0, 0, wm); });
     soma('cauda1', -.5 * q, 0, 0, wm); soma('cauda2', -.3 * q, 0, 0, wm);
   }
+  a3OcioCombate(a, w, t, dt, M.anda, {raiz:'raiz', tronco:'coluna', pesc:'pescoco', cab:'cabeca'}, .7);
   /* aplica: guinada · arfagem · rolagem, no referencial de repouso */
   const E = R.E, qq = R.q;
   for (const n of A3D_LB_OSSOS){
