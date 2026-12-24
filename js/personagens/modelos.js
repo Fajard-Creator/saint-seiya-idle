@@ -28,7 +28,7 @@ const MODELOS_3D = {
     alturaM:2.25,
     paleta:{ /* paleta inicial aprovada no prompt v0.8 */
       obsidiana:'#101218', negroAzul:'#171C28', grafite:'#252D38', aco:'#48545F', prata:'#A9B7C2', prataLum:'#DCE5EA',
-      verde:'#66D6C2', vinho:'#6A1020', carmesim:'#C51F36', rubro:'#FF3D39', pele:'#E9E5EC', cabelo:'#0A0B10',
+      verde:'#c8405a', vinho:'#6A1020', carmesim:'#C51F36', rubro:'#FF3D39', pele:'#E9E5EC', cabelo:'#0A0B10',
     },
     pecas:Object.keys(PECAS_3D),
     /* peça de cabeça: existe no sistema de armadura, mas a exibição é opcional */
@@ -51,7 +51,7 @@ const ILUMINACAO_3D = {
   tela:     {n:'Tela individual', fundo:['#0b0d14', '#1b2130'], chave:['#fff4e8', 1.6], preench:['#9fb4d8', .5], recorte:['#9cc8ff', 2.6], amb:.22, exp:1.0, bloom:.4, env:1.0},
   lobby:    {n:'Lobby',           fundo:['#14110d', '#2c241a'], chave:['#ffd9a8', 1.5], preench:['#8a9cc0', .45], recorte:['#b8d4ff', 2.0], amb:.28, exp:1.05, bloom:.35, env:.9},
   combate:  {n:'Combate',         fundo:['#0d0a0c', '#2a1216'], chave:['#ffe2c8', 1.4], preench:['#7c8fb0', .4],  recorte:['#ff6a5a', 2.4], amb:.2, exp:.95, bloom:.55, env:.85},
-  invocacao:{n:'Invocação',       fundo:['#05060a', '#10261f'], chave:['#e6fff8', 1.3], preench:['#66d6c2', .6],  recorte:['#66d6c2', 3.0], amb:.16, exp:1.0, bloom:.75, env:.8},
+  invocacao:{n:'Invocação',       fundo:['#05060a', '#260f14'], chave:['#ffe8ec', 1.3], preench:['#c8405a', .6],  recorte:['#c8405a', 3.0], amb:.16, exp:1.0, bloom:.75, env:.8},
   pecas:    {n:'Visualização de peças', fundo:['#101318', '#262d38'], chave:['#ffffff', 1.9], preench:['#c8d4e4', .7], recorte:['#dce5ea', 1.8], amb:.35, exp:1.05, bloom:.2, env:1.2},
 };
 

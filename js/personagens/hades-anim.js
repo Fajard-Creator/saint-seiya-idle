@@ -298,7 +298,7 @@ const HA_LAMINA = [-.27, -1.02, .01];   /* da empunhadura à ponta, no espaço d
 const HA_RASTRO_COR = {
   golpe:{cor:[.42, 0, .05], fio:[1, .58, .42]},     /* carmesim com fio incandescente */
   forte:{cor:[.5, .01, .06], fio:[1, .78, .52]},
-  hab:{cor:[.03, .4, .36], fio:[.72, 1, .92]},      /* Correntes: almas verde-água */
+  hab:{cor:[.46, .06, .16], fio:[1, .74, .8]},      /* Correntes: almas em vinho luminoso (v1.25: era verde-água) */
   esp:{cor:[.7, .06, .1], fio:[1, .9, .7]},
 };
 /* v0.21: serve a qualquer herói — ossoN = osso da arma, lamina = do cabo à ponta no espaço desse osso */

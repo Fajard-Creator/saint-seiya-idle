@@ -1,6 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.25 — Hades em vinho
+
+[Abrir KLEOS v1.25](https://fajard-creator.github.io/saint-seiya-idle/?v=1.25)
+
+O brilho do Hades trocou o verde-água por um vinho luminoso, da cor do Submundo. A mudança vale em todo lugar onde ele aparece: Correntes do Estige, aura e marcas no chão da Ascensão, golpe especial nas batalhas, Torre do Abismo, capítulo das Margens do Estige, banner do Submundo, moldura Eclipse e visualizador 3D. A pintura do Hades não mudou.
+
 ## v1.24 — A arena do Rei Lépus
 
 [Abrir KLEOS v1.24](https://fajard-creator.github.io/saint-seiya-idle/?v=1.24)

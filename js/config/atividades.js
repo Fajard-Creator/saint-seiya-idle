@@ -38,7 +38,7 @@ const BAU_MATERIAIS = {sorteios:3, tabela:[['estelar', 4, 30], ['refino', 3, 22]
    nome, descrição e cor. A aparência de cada armadura é a que o herói veste no retrato aprovado. Nomes provisórios. */
 const ARMADURA_EXCLUSIVA = {
   personagens:{
-    hades:{n:'Regalia do Eclipse Eterno', cor:'#66d6c2', d:'Placas negras de bordas prateadas, forjadas na noite em que o sol se apagou; o fogo das almas arde no peito.'},
+    hades:{n:'Regalia do Eclipse Eterno', cor:'#c8405a', d:'Placas negras de bordas prateadas, forjadas na noite em que o sol se apagou; o fogo das almas arde no peito.'},
     zeus:{n:'Égide do Trovão Soberano', cor:'#f2d46a', d:'Ouro branco e mármore celeste; cada placa guarda um relâmpago adormecido que desperta no golpe.'},
     poseidon:{n:'Couraça do Abismo Coralino', cor:'#2f8fd8', d:'Escamas de bronze azulado incrustadas de coral e pérolas negras do fundo do mar.'},
     aurelios:{n:'Regalia da Aurora Dourada', cor:'#ffd27a', d:'Ouro polido que reflete o primeiro raio do dia; o elmo coroa o portador com um halo de luz.'},
@@ -125,7 +125,7 @@ const ATIV = {
       foco:'Materiais de limite, ascensão, experiência e habilidade.', recursos:['minerio', 'cristal', 'pergaminho', 'essencia', 'gold'],
       intro:'Os guardiões elementais testam quem deseja romper seus limites. Escolha o santuário do material que precisa: as recompensas são mostradas antes da luta.',
       regras:['Escolha a categoria e a dificuldade; a recompensa aparece antes.', '5 tentativas gratuitas por dia, compartilhadas; consumidas só na vitória.', 'Dificuldades liberadas em sequência em cada categoria.', 'Nunca exige recurso premium.']},
-    torre:{n:'Torre do Abismo', sub:'Progressão permanente', cor:'#66d6c2', arte:'atividades/torre', reset:'nenhum', req:{nivel:8},
+    torre:{n:'Torre do Abismo', sub:'Progressão permanente', cor:'#c8405a', arte:'atividades/torre', reset:'nenhum', req:{nivel:8},
       foco:'Dracmas, experiência e progressão permanente.', recursos:['gold', 'pergaminho', 'essencia', 'gems', 'bilhetePers'],
       intro:'Uma torre sem fim ergue-se do abismo. O andar conquistado nunca se perde, e os espectros dos andares vencidos trabalham para você enquanto estiver fora.',
       regras:['Cada andar é uma batalha; vencer libera o próximo (sem limite diário).', 'Chefe a cada 10 andares; marcos a cada 5 andares (diamantes e bilhetes nos maiores).', 'Exploração automática acumula recompensas conforme o maior andar (até 12 h).', 'Exploração rápida gratuita 1×/dia: 2 h de exploração na hora.', 'O progresso nunca reinicia.']},

@@ -38,7 +38,7 @@ const TEMA_BANNER = {
   'perm-geral':{fundo:'templo', cor:'#e6b84f', lema:'No santuário eterno do Oráculo, todo o panteão permanente responde ao chamado.'},
   'perm-fogo':{fundo:'chama', cor:'#ff6a3a', lema:'Só os heróis do fogo respondem a esta chama.'},
   'cartas-geral':{fundo:'arcanos', cor:'#a88bff', lema:'As cartas do destino giram no observatório do Oráculo.'},
-  'saz-submundo':{fundo:'submundo', cor:'#66d6c2', lema:'O chamado de Hades está sempre disponível.'},
+  'saz-submundo':{fundo:'submundo', cor:'#c8405a', lema:'O chamado de Hades está sempre disponível.'},
   'saz-olimpico':{fundo:'olimpo',cor:'#b4dfff',lema:'O trovão de Zeus ecoa sobre a Acrópole.'},
   'saz-mares':{fundo:'mares', cor:'#3fb6c8', lema:'Poseidon e Thalassa emergem das profundezas.'},
   'saz-aurora':{fundo:'aurora', cor:'#ffd27a', lema:'A luz da aurora chama os campeões do sol.'},

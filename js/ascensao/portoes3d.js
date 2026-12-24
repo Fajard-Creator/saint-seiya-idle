@@ -9,7 +9,7 @@
    - Colunas e muros barram o Hades (círculos e limite simples, sem física).
    Pedra numa malha só (uma chamada de desenho para todos os portões); cada folha de bronze é uma malha que gira.
    ========================================================= */
-const A3D_PORTAO = {folhaAntes:4.6, folhaDepois:.6, vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0x66d6c2,
+const A3D_PORTAO = {folhaAntes:4.6, folhaDepois:.6, vao:2.7, colX:3.2, altViga:7.3, abre:1.62, durAbre:1.9, corPedra:0xd6c9ae, corFriso:0xa89a80, bronze:0x4c3420, bronzeClaro:0x8a6434, ouro:0xc49a4a, runas:0xc8405a,
   argamassa:0x7a6e5c, fiadas:5, junta:.05,   /* muros de cantaria: cor das juntas, número de fiadas e largura da junta (m) */
   reflexo:.55};   /* v0.22.1: quanto o bronze das folhas reflete o ambiente pintado */
 /* ruído fixo em [0, 1) — mesmo resultado a cada partida (sem Math.random) */
@@ -89,7 +89,7 @@ function a3dPortoes(J, T){
   };
   const matBronze = a3dMatBronze(T, J);
   const selo = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 64, 0);
-    gr.addColorStop(0, 'rgba(102,214,194,0)'); gr.addColorStop(.5, 'rgba(190,255,240,1)'); gr.addColorStop(1, 'rgba(102,214,194,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 256);
+    gr.addColorStop(0, 'rgba(200,64,90,0)'); gr.addColorStop(.5, 'rgba(255,200,210,1)'); gr.addColorStop(1, 'rgba(200,64,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 256);
     const t = new T.CanvasTexture(c); return t; })();
   for (const s of J.seg){
     if (s.t !== 'arena') continue;

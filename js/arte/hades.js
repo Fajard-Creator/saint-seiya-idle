@@ -3,10 +3,10 @@
    romã (gema no peito e no cinto), manto rasgado do Estige. */
 function hadesSVG(c, o = {}){
   if (typeof o === 'number') o = {tier:o};
-  const D = '#04030a', G = 'url(#m-silver)', A = 'url(#hd-armor)', V = '#66D6C2', W = 'url(#hd-wing)';
+  const D = '#04030a', G = 'url(#m-silver)', A = 'url(#hd-armor)', V = '#c8405a', W = 'url(#hd-wing)';
   const view = o.head ? '37 5 46 46' : '0 0 120 170';
   const f = n => (+n).toFixed(1);
-  const wisp = (x, y, s, d) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="wisp" style="animation-delay:${d}s"><path d="M0 9C-6 5-5-2 0-10C1-5 6-3 6 2C6 6 3 9 0 9Z" fill="url(#hd-soul)"/><circle cx="0" cy="3.5" r="2.1" fill="#e6fff8" opacity=".9"/></g></g>`;
+  const wisp = (x, y, s, d) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="wisp" style="animation-delay:${d}s"><path d="M0 9C-6 5-5-2 0-10C1-5 6-3 6 2C6 6 3 9 0 9Z" fill="url(#hd-soul)"/><circle cx="0" cy="3.5" r="2.1" fill="#ffe8ec" opacity=".9"/></g></g>`;
   /* pena-lâmina da asa: obsidiana com fio violeta */
   const feather = (rx, ry, tx, ty, w) => {
     const dx = tx - rx, dy = ty - ry, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
@@ -70,7 +70,7 @@ function hadesSVG(c, o = {}){
         <path d="M33.4 82 L26.5 75 L34.5 80Z" fill="${A}" stroke="${G}" stroke-width=".5"/>
         <path d="M32 95 Q37 101 42 95 L41 100 Q37 104 33 100Z" fill="#0b0912" stroke="${G}" stroke-width=".45"/>
         <ellipse cx="25" cy="93" rx="9" ry="11" fill="url(#hd-glow)"/>
-        <g class="wisp"><path d="M25 101 C19.5 97 21 90 25 82 C26 88 30.5 90 29.6 95 C29 99 27 101 25 101Z" fill="url(#hd-soul)"/><circle cx="25" cy="95" r="2.2" fill="#e6fff8"/></g>`;
+        <g class="wisp"><path d="M25 101 C19.5 97 21 90 25 82 C26 88 30.5 90 29.6 95 C29 99 27 101 25 101Z" fill="url(#hd-soul)"/><circle cx="25" cy="95" r="2.2" fill="#ffe8ec"/></g>`;
   /* braço direito segurando o bidente */
   p += `<path d="M83 60 Q87 70 86 80 L80 80 Q80 71 77 64Z" fill="#141020" stroke="${D}" stroke-width=".7"/>
         <path d="M79 80 L87 80 L87.5 96 L78.5 96Z" fill="${A}" stroke="${G}" stroke-width=".7"/>
@@ -95,7 +95,7 @@ function hadesSVG(c, o = {}){
         <circle cx="55.3" cy="28.2" r="3.2" fill="url(#hd-glow)" opacity=".45"/><circle cx="64.7" cy="28.2" r="3.2" fill="url(#hd-glow)" opacity=".45"/>
         <path d="M51.4 28 Q54.6 25.5 58.3 27.4 Q55.7 30.8 51.4 28Z M68.6 28 Q65.4 25.5 61.7 27.4 Q64.3 30.8 68.6 28Z" fill="#f4eefa"/>
         <ellipse cx="55.3" cy="28.1" rx="1.75" ry="2.05" fill="url(#hd-iris)"/><ellipse cx="64.7" cy="28.1" rx="1.75" ry="2.05" fill="url(#hd-iris)"/>
-        <ellipse cx="55.3" cy="28.3" rx=".6" ry="1.15" fill="#0f3d39"/><ellipse cx="64.7" cy="28.3" rx=".6" ry="1.15" fill="#0f3d39"/>
+        <ellipse cx="55.3" cy="28.3" rx=".6" ry="1.15" fill="#3d0f18"/><ellipse cx="64.7" cy="28.3" rx=".6" ry="1.15" fill="#3d0f18"/>
         <circle cx="55.9" cy="27.3" r=".55" fill="#fff"/><circle cx="65.3" cy="27.3" r=".55" fill="#fff"/>
         <path d="M50.9 27.9 Q54.6 24.8 58.7 27.2 M69.1 27.9 Q65.4 24.8 61.3 27.2" stroke="#0c0714" stroke-width="1.2" fill="none" stroke-linecap="round"/>
         <path d="M51 24.4 Q54.6 23 58.4 24.7 M69 24.4 Q65.4 23 61.6 24.7" stroke="#101218" stroke-width=".85" fill="none" stroke-linecap="round"/>

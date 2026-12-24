@@ -20,7 +20,7 @@ const HIST_CAPS = [
       {n:'Ágora em Ruínas', chefe:'quimera', marco:'Uma Quimera fez ninho entre as colunas caídas e queima quem tenta voltar ao mercado.'},
       {n:'Pântano de Lerna', chefe:'hidra', marco:'A Hidra de Lerna voltou a respirar sob a água negra; cada cabeça cortada é um aviso.'},
       {n:'Escadarias da Acrópole', chefe:'ciclope', marco:'Um colosso de pedra bloqueia o último lance da escadaria, sob raios que não param.'}]},
-  {n:'As Portas do Submundo', local:'Margens do Estige', mapa:'cap3', cor:'#66d6c2',
+  {n:'As Portas do Submundo', local:'Margens do Estige', mapa:'cap3', cor:'#c8405a',
     d:'O rastro das sombras termina onde começa o mundo dos mortos. Para fechar a ferida, os heróis precisam descer até os portões do Tártaro.',
     reg:[
       {n:'Campos de Asfódelos', chefe:'gorgona', marco:'Nos campos pálidos, uma Górgona transforma em pedra até as almas que passam.'},

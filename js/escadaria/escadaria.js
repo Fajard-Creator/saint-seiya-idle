@@ -69,7 +69,7 @@ function escGuardiao(t, tipo){
   return Object.assign({}, base, {n:g.n, tipo:g.tipo, golpes:g.golpes, d:g.d, alt:ESC.altGuardiao[g.tipo] || base.alt});
 }
 const ESC_KITS = {
-  hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#66d6c2', hab:{n:'Correntes do Estige', cd:6}, esp:'Julgamento do Submundo', som:'corte', somEsp:'sombra', hp:1, atk:1},
+  hades:{tipo:'corpo', alcance:200, combo:[1, 1.15, 1.9], cor:'#ff3d39', cor2:'#c8405a', hab:{n:'Correntes do Estige', cd:6}, esp:'Julgamento do Submundo', som:'corte', somEsp:'sombra', hp:1, atk:1},
   zeus:{tipo:'raio', alcance:560, combo:[1, 1, 1.7], cor:'#9ee7ff', cor2:'#f0d060', hab:{n:'Lança do Trovão', cd:5}, esp:'Ira do Trovão', som:'trovao', somEsp:'trovao', hp:.9, atk:1.12},
   poseidon:{tipo:'onda', alcance:270, combo:[1, 1.1, 1.8], cor:'#3fe0d0', cor2:'#e8fbff', hab:{n:'Onda Quebrante', cd:6}, esp:'Fúria das Marés', som:'agua', somEsp:'agua', hp:1.25, atk:.92},
 };

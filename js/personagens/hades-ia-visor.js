@@ -25,7 +25,7 @@ async function abrirHades3D(){
     cena.add(new T.HemisphereLight(0xb8c8ff, 0x251a14, .75));
     const sol = new T.DirectionalLight(0xfff0d8, 1.7); sol.position.set(2.5, 5, 3.5); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
     Object.assign(sol.shadow.camera, {left:-2, right:2, top:3, bottom:-1, near:1, far:12}); cena.add(sol);
-    const contra = new T.DirectionalLight(0x66d6c2, 1.1); contra.position.set(-3, 2.5, -3.5); cena.add(contra);   /* recorte verde-azulado (fogo das almas) */
+    const contra = new T.DirectionalLight(0xc8405a, 1.1); contra.position.set(-3, 2.5, -3.5); cena.add(contra);   /* recorte vinho (fogo das almas, v1.25: era verde-azulado) */
     const rubro = new T.PointLight(0xc51f36, 1.2, 6); rubro.position.set(0, .4, -1.2); cena.add(rubro);
     /* chão: disco de pedra escura com brilho suave */
     const ch = document.createElement('canvas'); ch.width = ch.height = 256; const cx = ch.getContext('2d'), rg = cx.createRadialGradient(128, 128, 10, 128, 128, 128);

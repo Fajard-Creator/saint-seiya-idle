@@ -287,7 +287,7 @@ function a3dMontar(J, imgs){
       const hP = 3 + A3D_PLINTO.fundo, borda = plinto(s.meia * 2 + .5, hP, s.z1 - s.z0 + .5); borda.position.set(0, s.y - .55 - hP / 2, (s.z0 + s.z1) / 2); borda.receiveShadow = true; cena.add(borda);s.borda=borda;
       /* barreira de runas (aparece quando a arena fecha) */
       const bar = new T.Mesh(new T.CylinderGeometry(Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, 3.2, 48, 1, true),
-        new T.MeshBasicMaterial({color:0x66d6c2, map:a3dTexBarreira(T, J), transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
+        new T.MeshBasicMaterial({color:0xc8405a, map:a3dTexBarreira(T, J), transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
       /* v0.22: o trecho da parede a menos de ~4 m da câmera some (não vira véu claro na frente de tudo) */
       bar.material.onBeforeCompile = sh => {
         sh.vertexShader = `varying float vProf;
@@ -425,7 +425,7 @@ function a3dCriarHeroi(J, T, k, imgs, i){
     energia:0, cdHab:0, cdEsq:0, inv:0, estado:'livre', t:0, combo:0, comboT:0, fila:false, fase0:i * 1.7};   /* fase0: cada um respira no seu tempo */
   H.tintas = a3Tintas(h);
   /* aura sob os pés: verde-água no Hades (fogo das almas); nos outros, a cor do elemento */
-  const cor = k === 'hades' ? 0x66d6c2 : new T.Color(ELEM[(C(k) || {}).el] ? ELEM[C(k).el].c : '#e6b84f').getHex();
+  const cor = k === 'hades' ? 0xc8405a : new T.Color(ELEM[(C(k) || {}).el] ? ELEM[C(k).el].c : '#e6b84f').getHex();
   const aura = new T.Mesh(new T.RingGeometry(.55, .9, 40), new T.MeshBasicMaterial({color:cor, transparent:true, opacity:.35, blending:T.AdditiveBlending, depthWrite:false}));
   aura.rotation.x = -Math.PI / 2; J.cena.add(aura); H.aura = aura;
   const ar = h.userData.arma, rig = h.userData.rig;
@@ -643,7 +643,7 @@ function a3dCriarInimigo(J, tipo, x, z, o = {}){
    (no three r128 a escala negativa de um Sprite é ignorada, então o espelho precisa ser na textura) */
 /* v0.14: manda para a placa de vídeo, ainda atrás da tela de carregamento, a arte de todos os monstros (parado e
    ataque) e os efeitos. Antes a 1ª aparição de cada tipo travava o quadro (até ~180 ms no teste com 8 tipos novos). */
-const A3D_VFX = [['vfx/hades-corte', null], ['vfx/hades-impacto', null], ['vfx/hades-impacto', '#66d6c2'], ['vfx/hades-impacto', '#ffd27a'],
+const A3D_VFX = [['vfx/hades-corte', null], ['vfx/hades-impacto', null], ['vfx/hades-impacto', '#c8405a'], ['vfx/hades-impacto', '#ffd27a'],
   ...['#b8e05a', '#ff7a2a', '#ff7a4a', '#ff5a2a', '#ffb04a', '#c9a27a', '#c8f0ff', '#8f7bff'].map(c => ['vfx/neutro-explosao', c])];
 /* v0.18.2 (PDF §13, carregamento progressivo): tingir os efeitos custa ~0,9 s na 1ª abertura da Ascensão (cada cor
    vira um PNG). Eles são preparados um por vez quando o jogo está ocioso, depois de carregar, então a Ascensão
@@ -891,13 +891,13 @@ function a3dHabilidade(J, H = J.h){
   H.cdHab = 6; H.estado = 'hab'; H.t = 0; H.habFeito = false;
   if (H === J.h) a3dAviso('<small>Hades</small>Correntes do Estige', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa');
   a3Elos(J,H);
-  a3dDecal(J, H.x, H.z, 7, 0x66d6c2, .7, {enche:false});
+  a3dDecal(J, H.x, H.z, 7, 0xc8405a, .7, {enche:false});
 }
 function a3dCorrentes(J, H = J.h){
   let n = 0;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz); if (d > 7.5) continue;
     if (!e.chefe && !e.sub && d > .001){ e.x = H.x + dx / d * 1.6; e.z = H.z + dz / d * 1.6; }
-    a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2, de:H}); a3dFx(J, 'vfx/hades-impacto', '#66d6c2', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
+    a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2, de:H}); a3dFx(J, 'vfx/hades-impacto', '#c8405a', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
   if (J.projeteis.length) a3dDesfazerProjeteis(J, 7.5, null, H);
   a3dTremor(J, .3); if (n) J.parado = Math.max(J.parado, .06);
 }
@@ -1250,7 +1250,7 @@ function a3dFantasma(J, H = J.h){
   /* Congela os ossos da pose no início da esquiva. A malha segue compartilhada. */
   const h = H.malha, T = THREE;
   H.grp.updateMatrixWorld(true);
-  const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0x66d6c2 : H.aura.material.color.getHex(),
+  const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0xc8405a : H.aura.material.color.getHex(),
     transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
   const m = h.skeleton ? new T.SkinnedMesh(h.geometry,mat) : new T.Mesh(h.geometry,mat);
   m.matrixAutoUpdate=false; m.matrix.copy(h.matrixWorld);

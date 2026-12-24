@@ -386,7 +386,7 @@ async function specialCore(b, u){
     if (!b.fast){ fxQuake(b); fxWave(b, 'enemy', '#C51F36'); fxSelo(b); som('sombra'); }
     await sleep(b, 420);
     if (u.sp) u.sp.acao('impacto');
-    foes.forEach(t => { if (!b.fast){ fxBurst(b, center(b, t), '#66D6C2', 150); if (u.sp) fxCorteArte(b, t, true); } hit(b, u, t, 1.75, .7); });
+    foes.forEach(t => { if (!b.fast){ fxBurst(b, center(b, t), '#c8405a', 150); if (u.sp) fxCorteArte(b, t, true); } hit(b, u, t, 1.75, .7); });
     if (!b.fast) fxWave(b, 'enemy', '#FF3D39');
     await sleep(b, 450);
     if (u.sp) u.sp.acao('idle');

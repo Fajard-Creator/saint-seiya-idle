@@ -77,7 +77,7 @@ async function abrirVisualizador3D(cid){
   chao.rotation.x = -Math.PI / 2; scene.add(chao);
   const sombra = new T.Mesh(new T.CircleGeometry(4, 48), new T.ShadowMaterial({opacity:.55}));
   sombra.rotation.x = -Math.PI / 2; sombra.position.y = .002; sombra.receiveShadow = true; scene.add(sombra);
-  const anel = new T.Mesh(new T.RingGeometry(.95, 1, 96), new T.MeshBasicMaterial({color:new T.Color('#66D6C2').multiplyScalar(.6), transparent:true, opacity:.35}));
+  const anel = new T.Mesh(new T.RingGeometry(.95, 1, 96), new T.MeshBasicMaterial({color:new T.Color('#c8405a').multiplyScalar(.6), transparent:true, opacity:.35}));
   anel.rotation.x = -Math.PI / 2; anel.position.y = .004; scene.add(anel);
   let pos = null;
   try { pos = criarPosProcesso(T, renderer, scene, camera, {bloom:.45}); } catch (e){ console.warn('bloom indisponível no visualizador:', e.message); }

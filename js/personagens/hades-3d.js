@@ -59,7 +59,7 @@ function criarHades3D(T, opt = {}){
   const texIris = canvasTex(192, 64, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8c93a3'); g.addColorStop(.45, '#e4e7ee'); g.addColorStop(1, '#c9ced8'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     const cx = w / 2, cy = h * .53, R = 27, gi = x.createRadialGradient(cx, cy, 2, cx, cy, R);
-    gi.addColorStop(0, '#0f3d39'); gi.addColorStop(.35, '#2f8f80'); gi.addColorStop(.7, '#66D6C2'); gi.addColorStop(.92, '#1f5a55'); gi.addColorStop(1, '#0a1a1c');
+    gi.addColorStop(0, '#3d0f18'); gi.addColorStop(.35, '#8f2f40'); gi.addColorStop(.7, '#c8405a'); gi.addColorStop(.92, '#5a1f2a'); gi.addColorStop(1, '#1c0a0e');
     x.save(); x.translate(cx, cy); x.scale(1.06, 1); x.fillStyle = gi; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
     x.strokeStyle = 'rgba(200,255,240,.18)'; x.lineWidth = 1; for (let i = 0; i < 40; i++){ const a = i / 40 * 6.283; x.beginPath(); x.moveTo(Math.cos(a) * 7, Math.sin(a) * 7); x.lineTo(Math.cos(a + .1) * (R - 3), Math.sin(a + .1) * (R - 3)); x.stroke(); }
     x.fillStyle = '#020405'; x.beginPath(); x.arc(0, 0, 8.5, 0, 7); x.fill(); x.restore();
@@ -105,7 +105,7 @@ function criarHades3D(T, opt = {}){
   const mCabelo = reg(new T.MeshStandardMaterial({color:LC('#ffffff'), map:texCabelo, roughness:.46, metalness:0, normalMap:nCabelo, normalScale:V2(.6), side:T.DoubleSide, envMapIntensity:.7}));
   const mTraco = reg(new T.MeshStandardMaterial({color:LC('#07070b'), roughness:.6}));
   const mLabio = reg(new T.MeshStandardMaterial({color:LC('#8a6a74'), roughness:.5}));
-  const mOlho = reg(new T.MeshStandardMaterial({map:texIris, roughness:.12, emissive:LC('#66D6C2'), emissiveIntensity:.12}));
+  const mOlho = reg(new T.MeshStandardMaterial({map:texIris, roughness:.12, emissive:LC('#c8405a'), emissiveIntensity:.12}));
   const mOlhoBrilho = reg(new T.MeshBasicMaterial({color:LC(PAL.verde).multiplyScalar(2.2), transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false}));
   const mVerde = reg(new T.MeshStandardMaterial({color:LC('#0c3a34'), emissive:LC(PAL.verde), emissiveIntensity:1.8, roughness:.18, metalness:.3}));
   const mVerdeLinha = reg(new T.MeshStandardMaterial({color:LC('#081c1a'), emissive:LC(PAL.verde), emissiveIntensity:.8, roughness:.3}));

@@ -16,8 +16,8 @@
 .tipo-animada::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:0;animation:avGiro 4s linear infinite}
 .mold-epica::before{background:conic-gradient(#a855f7,#f0abfc,#6d28d9,#c084fc,#a855f7)}
 .mold-eclipse{--fc:#101218;--fc2:#252D38}
-.mold-eclipse::before{background:conic-gradient(from 0deg,transparent 0 70%,#66D6C2 85%,#DCE5EA 90%,transparent 96%);animation-duration:3s}
-.mold-eclipse{box-shadow:0 0 0 2px #000,0 0 14px rgba(102,214,194,.45)}
+.mold-eclipse::before{background:conic-gradient(from 0deg,transparent 0 70%,#c8405a 85%,#DCE5EA 90%,transparent 96%);animation-duration:3s}
+.mold-eclipse{box-shadow:0 0 0 2px #000,0 0 14px rgba(200,64,90,.45)}
 .mold-brasas{--fc:#5a1a0a;--fc2:#ff8a3a}
 .mold-arco1{--fc:#2a3a6a;--fc2:#cfe0ff}
 .tipo-particulas .pt{position:absolute;z-index:2;width:4px;height:4px;border-radius:50%;background:var(--fc2);box-shadow:0 0 6px var(--fc2);bottom:10%;animation:avPt 2.4s ease-in infinite;opacity:0}
@@ -71,7 +71,7 @@
 .v3d-dir{right:var(--sp-4);width:210px}
 .v3d-bts{display:flex;flex-wrap:wrap;gap:5px}
 .v3d-bts button{padding:5px 9px;border-radius:var(--rad-sm);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:var(--fs-sm);color:var(--txt-dim)}
-.v3d-bts button.on{border-color:#66D6C2;color:#e6fff8;background:rgba(102,214,194,.14)}
+.v3d-bts button.on{border-color:#c8405a;color:#ffe8ec;background:rgba(200,64,90,.14)}
 .v3d-pecas{display:grid;grid-template-columns:1fr;gap:3px;font-size:var(--fs-sm)}
 .v3d-pecas label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .v3d-info{position:absolute;left:50%;bottom:var(--sp-4);transform:translateX(-50%);max-width:min(720px,calc(100% - 32px));text-align:center;font-size:var(--fs-sm);
