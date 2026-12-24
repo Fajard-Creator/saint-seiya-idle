@@ -251,6 +251,28 @@ with sync_playwright() as pw:
                   if(!(Math.abs(p.x-a3PunhoX(e.golpe,t))<.01 && Math.abs(p.z+S.centro-J.h.z)<.01))return false;
                 }
               }
+              // Conferir os dois punhos no mesmo instante da respiração.
+              for(const mao of [0,1]){
+                const b=S.bracos[mao],sinal=mao?-1:1;
+                S.janela=null;
+                e.golpe={tipo:'circulo',mao,x:-2*sinal,z:J.h.z,r:3.4,prep:1,crava:true};
+                e.estado='prep';e.t=.57;
+                a3AnimarColosso(J,e);
+                if(S.chama.parent!==b.mao || sinal*S.torso.rotation.y<.1)throw Error('antecipação '+mao);
+                e.estado='atq';e.t=0;
+                a3SolImpacto(J,e);
+                a3AnimarColosso(J,e);
+                if(!(Math.hypot(b.pulso.x-e.golpe.x,b.pulso.z+S.centro-e.golpe.z)<.001))throw Error('contato '+mao);
+                e.t=.18;S.janela.t-=e.t;
+                a3AnimarColosso(J,e);
+                if(!(Math.hypot(S.nucleo.position.x-e.golpe.x,S.nucleo.position.z-e.golpe.z)<.001))throw Error('núcleo '+mao);
+                if(S.correntes){
+                  const m=S.correntes.instanceMatrix.array,antes=m.slice();
+                  S.atualizarElos(b,J.tempo,0,.12);
+                  const ini=mao*128;
+                  if(!m.every(Number.isFinite)||m.slice(ini,ini+16).every((v,i)=>v===antes[ini+i]))throw Error('elos');
+                }
+              }
               return true;
             }""")
             p.evaluate('sairAscensao3D(true)')
