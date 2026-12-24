@@ -54,7 +54,7 @@
 @keyframes enfull{to{filter:brightness(1.6);box-shadow:0 0 6px #ffd84a}}
 .u-st{display:flex;justify-content:center;gap:2px;margin-top:2px;min-height:12px}
 .u-st span{display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--sc)}
-.unit.shielded .u-body::after{content:"";position:absolute;inset:-6% -14% -4%;border-radius:50%;border:2px solid rgba(160,220,255,.7);background:radial-gradient(ellipse,transparent 55%,rgba(130,200,255,.25));animation:pulse 1.6s infinite;pointer-events:none}
+.unit.shielded .u-body::after{content:"";position:absolute;inset:2% -6% 0;border-radius:50%;border:1px solid rgba(160,220,255,.5);background:radial-gradient(ellipse,transparent 68%,rgba(130,200,255,.12));box-shadow:0 0 8px rgba(160,220,255,.25);animation:pulse 1.6s infinite;pointer-events:none}
 .unit.taunt .u-plat{background:radial-gradient(ellipse,rgba(255,120,60,.8),transparent 70%)}
 .unit.dead{opacity:.28;filter:grayscale(1);transition:opacity .6s,filter .6s}
 .unit.dead .u-body{animation:none;transform:rotate(-8deg) translateY(6%);transition:transform .6s}

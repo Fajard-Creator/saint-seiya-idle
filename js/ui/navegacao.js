@@ -6,6 +6,8 @@ function openScreen(n){
   const f = window['render_' + n]; if (f) f();
   $('s-' + n).classList.add('on');
 }
+/* v1.30: o toque num "‹" marca a próxima entrada de tela como VOLTA (o CSS faz o conteúdo vir da esquerda) */
+document.addEventListener('pointerdown', e => { const a = document.getElementById('app'); if (a) a.classList.toggle('volta', !!(e.target.closest && e.target.closest('.back'))); }, true);
 function closeScreens(){ if (BT) closeBattle(); document.querySelectorAll('.screen').forEach(s => s.classList.remove('on')); resetCamera(); renderAll(); }
 let detailReturn = null;
 function closeDetail(){

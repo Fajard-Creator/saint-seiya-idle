@@ -5,7 +5,8 @@ function afkAmount(){
      Adiantar o relógio ainda não é detectável sem horário do servidor (pendência para lançamento). */
   if (!(S.lastAfk <= now)) S.lastAfk = now;
   const A = CONFIG.afk, mins = Math.min(A.capMin, (now - S.lastAfk) / 60000);
-  const rate = A.ouroBasePorMin + S.stage * A.ouroPorFase + (S.chapter - 1) * A.ouroPorCapitulo;
+  const cc = S.chapter - 1, cp = A.capituloPleno != null ? A.capituloPleno : Infinity;   /* v1.30 PROVISÓRIO: renda por capítulo desacelera */
+  const rate = A.ouroBasePorMin + S.stage * A.ouroPorFase + (Math.min(cc, cp) + Math.max(0, cc - cp) * (A.capituloDepois != null ? A.capituloDepois : 1)) * A.ouroPorCapitulo;
   /* Guardar as frações evita perder o progresso para minério, XP e diamantes a cada coleta curta. */
   const resto = S.afkResto || {};
   const unidades = (k, valor) => valor + (resto[k] > 0 && resto[k] < 1 ? resto[k] : 0);

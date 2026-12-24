@@ -52,7 +52,7 @@ function render_historia(){
         ${nevoa}${regs}${nos}</div></div>
       <aside class="hist2-ficha" id="histFicha">${fichaFase(histSel)}</aside>
     </div></div>`;
-  requestAnimationFrame(() => centralizarFase());
+  requestAnimationFrame(() => { centralizarFase(); atualizarChanceFase(histSel); });
 }
 function rolador(el){ for (let p = el && el.parentElement; p; p = p.parentElement){ const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p; } return null; }
 function centralizarFase(){
@@ -66,6 +66,15 @@ function selecionarFase(n){
   document.querySelectorAll('.hm-no.sel').forEach(x => x.classList.remove('sel'));
   const b = document.querySelector(`.hm-no[data-n="${n}"]`); if (b) b.classList.add('sel');
   const f = $('histFicha'); if (f) f.innerHTML = fichaFase(n);
+  atualizarChanceFase(n);
+}
+/* v1.29: troca a estimativa pelo resultado medido (lutas rápidas), sem travar a tela */
+async function atualizarChanceFase(n){
+  if (typeof chanceFase !== 'function' || estadoFase(n) === 'bloq') return;
+  const ch = S.chapter, p = await chanceFase(ch, n), el = document.querySelector('#histFicha .hf-dif');
+  if (!el || histSel !== n || S.chapter !== ch) return;
+  const k = rotuloChance(p); el.className = 'hf-dif ' + k[0];
+  el.querySelector('span').innerHTML = `Dificuldade: <b>${k[1]}</b> · ~${Math.round(p * 100)}% de vitória`;
 }
 function fichaFase(n){
   const ch = S.chapter, cap = capHistoria(ch), r = cap.reg[regiaoFase(n)], e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;
@@ -83,7 +92,7 @@ function fichaFase(n){
     <div class="hf-base"><details class="hf-mais"><summary>Objetivos e recompensas</summary>
       <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${objetivos[i] ? 'ok' : ''}">${objetivos[i] ? '★' : '☆'} ${t}</li>`).join('')}</ul>
       <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}${e !== 'feita' && ch === 1 && n === 10 && !S.owned.damon ? '<span>⚔ Novo aliado: Damon</span>' : ''}</div>
-      <small class="note">A dificuldade é uma estimativa pelo poder (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
+      <small class="note">A dificuldade é medida em lutas simuladas com a sua equipe atual (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }
 function startStoryBattle(n, kind = 'story'){
@@ -134,6 +143,9 @@ function aplicarResultadoHistoria(n, res, kind){
       const primeira = n === S.stage + 1;   /* antes de applyStageClear avançar a fase */
       /* v1.29: Damon (Comum, taxa 0 no Oráculo) entra pela campanha: 1º chefe do Capítulo 1 */
       if (primeira && ch === 1 && n === 10 && !S.owned.damon && ganharPersonagem('damon')) rw.push(`⚔ ${C('damon').n} se junta à sua companhia`);
+      /* v1.30 PROVISÓRIO: cristal na 1ª vitória contra os chefes da História */
+      const cr = primeira ? (CRISTAL_CHEFE_HISTORIA[n] || 0) : 0;
+      if (cr){ S.inv.cristal = (S.inv.cristal || 0) + cr; rw.push(`${iconeMaterial('cristal')} ${cr} Cristal de Ascensão`); }
       if (applyStageClear(n, res.stars).chapterDone) extra = `<div class="note" style="color:var(--gold-2)">Capítulo concluído! Escadaria do Olimpo nível ${S.chapter - 1} liberada.</div>`;
       if (ganharDiamantes(gd, `História: fase ${n}`)) rw.push(`💎 ${gd} diamantes`);
     }

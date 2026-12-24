@@ -88,6 +88,8 @@ const ARMADURA_EXCLUSIVA = {
 const HABILIDADE_NIVEL = {max:10, porNivel:.03, custo:nv => ({essencia:2 + nv * 2, gold:1000 * nv})};
 /* romper limite a partir do teto 50 exige também cristais */
 const CRISTAL_ROMPER = cap => cap >= 50 ? Math.floor((cap - 40) / 10) : 0;
+/* v1.30 PROVISÓRIO: cristal na 1ª vitória dos chefes da História (só AFK + História travava no Nv 50) */
+const CRISTAL_CHEFE_HISTORIA = {10:1, 20:1, 30:2};
 
 /* ---------- modificadores (Fendas Dimensionais e eventos futuros) ---------- */
 const MODIFICADORES = {

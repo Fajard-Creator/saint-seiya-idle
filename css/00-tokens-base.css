@@ -5,7 +5,7 @@
   --panel:rgba(35,19,23,.9); --panel-2:rgba(53,29,35,.95); --line:rgba(230,184,79,.5);
   --txt:#f4ecd8; --txt-dim:#b9b2a0; --ok:#5fbf6a; --alert:#e0453a;
   --r-comum:#d8d8d8; --r-incomum:#4cbf5a; --r-raro:#c0703a; --r-epico:#a855f7; --r-lendario:#e3b23c; --r-primevo:#dc2626;
-  --r-mitico:linear-gradient(135deg,#7d5224,#e6b84f 30%,#fff2c4 50%,#e6b84f 70%,#9b6e3a);
+  --r-mitico:linear-gradient(135deg,#6e6656,#e9e1cf 28%,#ffffff 50%,#d9cfb8 72%,#6e6656);   /* v1.30: platina, para não se confundir com o ouro do Lendário */
   --serif:'Cinzel',Georgia,serif; --sans:'Alegreya Sans',system-ui,sans-serif;
   /* ---- tokens do sistema visual ---- */
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;

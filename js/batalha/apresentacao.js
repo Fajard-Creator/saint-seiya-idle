@@ -487,7 +487,9 @@ async function cutIn(b, u, skill){
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   if (u.sp) u.sp.acao('habilidade');
   som('especial'); somUnidade(u, 'especial'); if (u.side === 'hero') SOM.falar(u.cid, {atraso:.15});   /* v0.11.1: o herói grita o nome do especial */
-  if (especialSemAnimacao()){ fxNum(b, u, skill, 'st hab-nome', ELEM[u.elem].c); await sleep(b, 260); return; }   /* v0.12: opção "pular animação do especial" */
+  /* v1.30: a faixa em tela cheia sai só no 1º especial de cada herói por luta; nos seguintes, só o nome do golpe sobre ele */
+  const vk = u.cid || u.key || u.name; b.cutVisto = b.cutVisto || {}; const repetido = !!b.cutVisto[vk]; b.cutVisto[vk] = 1;
+  if (especialSemAnimacao() || repetido){ fxNum(b, u, skill, 'st hab-nome', ELEM[u.elem].c); await sleep(b, 260); return; }   /* v0.12: opção "pular animação do especial" */
   if (sp && SP2D.temEspecial(sp)){   /* ilustração pintada do especial */
     el.classList.add('ci-ilustrada');
     el.innerHTML = `<div class="ci-splash r-${sp}"></div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;

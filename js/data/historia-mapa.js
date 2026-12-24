@@ -48,3 +48,12 @@ function dificuldadeFase(ch, n){
   const k = q >= 1.3 ? ['facil', 'Tranquila'] : q >= .95 ? ['media', 'Equilibrada'] : q >= .7 ? ['dificil', 'Difícil'] : ['extrema', 'Muito difícil'];
   return {inimigo:pe, equipe:pt, k:k[0], n:k[1]};
 }
+/* v1.30: chance medida com lutas rápidas (simulate). Cortes PROVISÓRIOS. */
+const CHANCE_FASE = {lutas:12, cache:new Map()};
+const chaveChance = (ch, n) => [ch, n, S.formation, ...(S.team || []).map(c => c && S.owned[c] ? c + ':' + charPower(c) : '-')].join('|');
+async function chanceFase(ch, n){
+  const k = chaveChance(ch, n); if (CHANCE_FASE.cache.has(k)) return CHANCE_FASE.cache.get(k);
+  let v = 0; for (let i = 0; i < CHANCE_FASE.lutas; i++){ if ((await simulate(n, ch)).win) v++; await new Promise(r => setTimeout(r, 0)); }   /* devolve a vez à tela entre as lutas (celular fraco travava até 1,8 s) */
+  const p = v / CHANCE_FASE.lutas; if (CHANCE_FASE.cache.size > 200) CHANCE_FASE.cache.clear(); CHANCE_FASE.cache.set(k, p); return p;
+}
+const rotuloChance = p => p >= .9 ? ['facil', 'Tranquila'] : p >= .6 ? ['media', 'Equilibrada'] : p >= .25 ? ['dificil', 'Difícil'] : ['extrema', 'Muito difícil'];

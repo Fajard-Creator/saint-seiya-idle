@@ -117,7 +117,7 @@ const LOBBY_X = {tras:{1:[56], 2:[49,64], 3:[43,56,69]}, meio:{1:[56], 2:[30,82]
 const LOBBY_Y = {tras:58, meio:72, frente:88};
 const LOBBY_ENCAIXE = {base:6, k:.78};   /* deitado: x' = base + k·x (ajuste visual) */
 /* v0.12: celular em pé — fileiras mais abertas (antes as plaquinhas de nome se encostavam) */
-const LOBBY_X_RET = {tras:{1:[50], 2:[31,69], 3:[20,50,80]}, meio:{1:[50], 2:[22,77], 3:[18,50,81]}, frente:{1:[50], 2:[31,69], 3:[20,50,80]}};
+const LOBBY_X_RET = {tras:{1:[46], 2:[28,64], 3:[17,45,72]}, meio:{1:[46], 2:[19,72], 3:[15,45,73]}, frente:{1:[46], 2:[28,64], 3:[17,45,72]}};   /* v1.30: o herói mais à direita para em 73% (a plaquinha passava por baixo dos botões) */
 const LOBBY_Y_RET = {tras:57, meio:72, frente:88};
 function lobbyPos(i){
   const f = curForm(), p = slotPlace(formSlots(f), i);

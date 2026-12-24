@@ -206,7 +206,7 @@ function cinematicaInvocacao(res, b){
   fx(M => { const [x, y] = centro(), R = Math.max(M.w, M.h) * .6; ofxVortice(M, x, y, tc, ofxCel() ? 70 : 130, R); });
   T(480, () => fx(M => { const [x, y] = centro(); ofxVortice(M, x, y, '#ffffff', ofxCel() ? 30 : 60, Math.max(M.w, M.h) * .45); }));
   /* 2. feixe e 3. presságio */
-  let t = ORV.cena.abrir;
+  let t = ord(topo) < ord('raro') ? Math.round(ORV.cena.abrir * .55) : ORV.cena.abrir;   /* v1.30: só comuns/incomuns: chamado curto */
   passos.forEach((p, n) => T(t + n * ORV.cena.passo, () => {
     el.style.setProperty('--oc', p.cor); el.classList.add('feixe', 'om-' + p.r); tremer();
     if (n === 0) orvSom('inv-raio', {vol:.9}); else orvSom(p.som, {vol:.95, reserva:'raro'});

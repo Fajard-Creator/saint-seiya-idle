@@ -80,3 +80,88 @@
   background:#1c120c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e6b84f' stroke-width='1.8'/%3E%3C/svg%3E") right 11px center/12px 8px no-repeat;
   border-color:#9b6e3a;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff10}
 .ars-filtros select:focus-visible,.inv2-ferr select:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+/* =========================================================
+   Rodada 2 · proposta do agente de MENUS E INTERFACE (24/12, base 1.29 · 4f7e595)
+   Acrescentar AO FINAL de css/99z-interface.css (ou num 99z2 carregado depois dele). Cores só mitológicas;
+   nenhuma letra < 11 px; ::before dos botões pequenos (área de toque) intocado.
+   ========================================================= */
+
+/* ---- [R1] Correção do M11: o .d-hero também é .d-col, que tem overflow:auto (30-telas.css:51). Em pé ele não tem altura
+   limitada (clientHeight = scrollHeight = 792), mas mesmo assim vira o "contêiner de rolagem" do sticky, e o Evoluir
+   nunca grudava. Em pé quem rola de verdade é o #b-detalhe. (Deitado o .d-hero rola sozinho e fica como está.) ---- */
+@media (orientation:portrait) and (max-width:640px){
+  #b-detalhe .d-hero{overflow:visible}
+  #b-detalhe .d-hero>.row:last-child{background:linear-gradient(#140b0700,#140b07f5 34%);box-shadow:0 -1px 0 #e6b84f22}
+}
+
+/* ---- [R2] História deitada: cabeçalho do capítulo numa linha e PRESO no alto (o título não some sob a barra) ---- */
+@media (orientation:landscape) and (max-height:540px){
+  #b-historia .hist2-cab{position:sticky;top:0;z-index:6;flex-wrap:nowrap;align-items:center;margin:0 0 2px;padding:3px 2px 7px;
+    background:linear-gradient(#1c100bfa 72%,#1c100b00)}
+  #b-historia .hist2-cab>div:first-child{display:grid;grid-template-columns:auto auto minmax(80px,220px);grid-template-areas:"k k k" "t p b";
+    align-items:center;column-gap:12px;row-gap:1px;min-width:0}
+  #b-historia .hist2-cab .kicker{grid-area:k;font-size:11px}
+  #b-historia .hist2-cab h3{grid-area:t;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #b-historia .hist2-sin{display:none}
+  #b-historia .hist2-prog{grid-area:p;flex-wrap:nowrap}
+  #b-historia .hist2-barra{grid-area:b;margin:0}
+}
+
+/* ---- [R3] Início em pé: o nível sai da plaquinha (fica na ficha do herói, como já é deitado) e a plaquinha não passa
+   por baixo da coluna da direita (largura máxima) ---- */
+@media (max-width:640px) and (orientation:portrait){
+  #app .hero .tag span{display:none}
+  #app .hero .tag{max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ---- [R4] Resultado da batalha: a luta por trás apaga; a ação principal cresce; condições em oliva/ouro ---- */
+.battle:has(#bResult.on) .b-top,.battle:has(#bResult.on) .b-cards{opacity:.22;filter:saturate(.4);pointer-events:none;transition:opacity .35s,filter .35s}
+.res-box.hist-res .row{gap:8px;flex-wrap:wrap}
+.res-box.hist-res.win .row .btn.gold{order:-1;flex:1 0 100%;padding:13px 18px;font:700 17px var(--serif);letter-spacing:.06em}
+.res-box.hist-res.win .row .btn:not(.gold),.res-box.hist-res.lose .row .btn:not(:first-child){background:linear-gradient(#2a1a12,#170e09);border-color:#9b6e3a88;color:#e8dcc0}
+.res-box.hist-res.lose .row .btn:first-child{background:linear-gradient(#ffe3a1,#e5ac57 54%,#c3823e);color:#2f140d;border-color:#ffdb95}
+.res-box.hist-res .conds li.ok{color:#e2d9a0}
+.res-box.hist-res .conds li:not(.ok){color:#a99c80}
+.res-box.hist-res.win .rw span{animation:z-rwEntra .42s var(--ease-out) backwards;animation-delay:calc(1.05s + var(--n,0) * .12s)}
+@keyframes z-rwEntra{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.res-poder{gap:8px}
+.res-poder i{flex:1;min-width:60px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e6b84f,#7a1f2b)}
+
+/* ---- [R5] Mercado: etiqueta "Simulação" sem filete verde-água; deitado, abas e avisos numa faixa fina (a vitrine aparece) ---- */
+.mk-p.real .mk-tag{border-color:#c9a06a}
+@media (orientation:landscape) and (max-height:540px){
+  #b-mercado .mk-aba{flex-direction:row;justify-content:center;gap:6px;padding:5px 4px;min-height:40px}
+  #b-mercado .mk-aba i{font-size:15px}
+  #b-mercado .mk-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #b-mercado .mk-sim{flex-direction:row;align-items:baseline;gap:8px;padding:5px 10px}
+  #b-mercado .mk-sim b{white-space:nowrap;flex:none}
+  #b-mercado .mk-sim span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+
+/* ---- [R7] Correio: um só botão de ouro ("Coletar tudo", embaixo e preso); o de cada carta vira secundário;
+   carta já coletada apaga ---- */
+#b-correio:has(>.btn.gold:first-child) .mail .btn.gold{background:linear-gradient(#2a1a12,#170e09);color:#f1dfb8;border-color:#b07a3a99;box-shadow:none}
+#b-correio>.btn.gold:first-child{order:99;position:sticky;bottom:max(10px,env(safe-area-inset-bottom));width:100%;margin-top:10px;padding:13px;font:700 16px var(--serif);letter-spacing:.06em;z-index:3}
+#b-correio:has(>.btn.gold:first-child){display:flex;flex-direction:column}
+#b-correio .mail{transition:opacity .3s}
+#b-correio .mail:not(:has(.btn)){opacity:.55}
+#b-correio .mail .mail-rw{display:inline-flex;width:fit-content;margin-top:3px;align-items:center;gap:4px;margin-right:8px;padding:2px 8px;border-radius:999px;background:#e6b84f14;border:1px solid #e6b84f33}
+
+/* ---- [R6] Transições entre telas: voltar entra pela esquerda (precisa da linha de JS em navegacao.js); o "‹" entra por último ---- */
+#app.volta .screen.on>.sb{animation:z-volta .26s var(--ease-out) backwards}
+@keyframes z-volta{from{opacity:0;transform:translateX(-14px)}}
+.screen.on>.sh .back{animation:z-voltaBotao .3s var(--ease-out) .08s backwards}
+@keyframes z-voltaBotao{from{opacity:0;transform:translateX(-8px)}}
+
+/* ---- [R8] Oráculo: verso e frente das cartas saem do violeta-noite (obsidiana e bronze); selo "Novo" em ouro e vinho
+   (era verde de aplicativo); Lendário+ ganha raios de ouro girando atrás da carta ao virar ---- */
+.inv-c{position:relative}
+.inv-c-verso{background:radial-gradient(circle at 50% 40%,#3a2616,#0d0805 70%)}
+.inv-c-frente{background:radial-gradient(ellipse 70% 55% at 50% 62%,color-mix(in srgb,var(--ec) 34%,#0000),#0000 72%),linear-gradient(180deg,#22150e,#0a0604)}
+.inv-c-frente em:not(.copia),.inv-resumo span.novo{color:#2a0f14;background:linear-gradient(#ffe3a1,#e5ac57);border-color:#ffdb95}
+.inv-c.virada.r-lendario::before,.inv-c.virada.r-mitico::before,.inv-c.virada.r-primevo::before{content:'';position:absolute;inset:-28%;z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 55%,transparent) 0 4deg,transparent 4deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%);
+  animation:z-raios 9s linear infinite,z-raiosEntra .6s var(--ease-out) backwards}
+@keyframes z-raios{to{rotate:360deg}}
+@keyframes z-raiosEntra{from{opacity:0;scale:.5}}

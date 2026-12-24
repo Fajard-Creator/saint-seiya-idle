@@ -11,7 +11,9 @@ function abrirOpcoesLuta(bt){
   const p = document.createElement('div'); p.id = 'opLuta'; p.className = 'op-luta';
   const linha = (rot, desc, on, acao, txtOn, txtOff) => `<div class="op-l"><div><b>${rot}</b><small>${desc}</small></div><button class="op-sw ${on ? 'on' : ''}" onclick="${acao}">${on ? txtOn : txtOff}</button></div>`;
   const desenhar = () => { const st = S.settings;
-    p.innerHTML = `<div class="op-topo"><b>Opções</b><button onclick="$('opLuta').remove()" aria-label="Fechar">✕</button></div>
+    const cons = typeof podeUsarConsumivel === 'function' && typeof BT !== 'undefined' && BT ? [['pocao', 'Poção de vida', 'Cura 30% da vida da equipe'], ['elixir', 'Elixir de energia', '+50 de energia para a equipe']]
+      .filter(([k]) => (S.inv[k] || 0) > 0 && ['story', 'atividade'].includes(BT.mode)).map(([k, n, d]) => `<div class="op-l"><div><b>${n} (${S.inv[k]})</b><small>${d} · 1 por luta</small></div><button class="op-sw on" ${podeUsarConsumivel(BT, k) ? '' : 'disabled'} onclick="usarConsumivel(BT,'${k}');opLutaRedesenhar()">${(BT.usados || {})[k] ? 'Usado' : 'Usar'}</button></div>`).join('') : '';
+    p.innerHTML = `<div class="op-topo"><b>Opções</b><button onclick="$('opLuta').remove()" aria-label="Fechar">✕</button></div>${cons}
       ${linha('Animação do especial', 'Tela cheia com a arte do herói', !st.pularEspecial, 'S.settings.pularEspecial=!S.settings.pularEspecial;save();opLutaRedesenhar()', 'Mostrar', 'Pular')}
       ${linha('Voz do especial', 'O herói grita o nome do golpe', st.vozes !== false, 'S.settings.vozes=S.settings.vozes===false;save();opLutaRedesenhar()', 'Ligada', 'Desligada')}
       ${linha('Música', '', st.musica !== false, 'definirMusica(S.settings.musica===false);opLutaRedesenhar()', 'Ligada', 'Desligada')}

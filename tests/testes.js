@@ -3441,6 +3441,33 @@
     eq(simularEconomia({dias:1, jogadores:1}).premissas.gratisPorDia, abertos); });
   test('Cartas: todo espaço de carta é alcançável', () => ECO.cartas.slots.forEach((s, i) => {
     ok((s.lvl || 0) <= CONFIG.progressao.nivelMax, 'espaço ' + (i + 1) + ' pede nível acima do teto'); ok((s.stars || 0) <= ECO.estrelas.teto); }));
+  test('História · chance medida: fase fácil dá Tranquila, fase impossível dá Muito difícil, e fica em cache', async () => { fresh(); comProt();
+    Object.values(S.owned).forEach(o => { o.lvl = 100; o.capOpen = 100; }); CHANCE_FASE.cache.clear();
+    const f = await chanceFase(1, 1); ok(f >= .9, 'fase 1 com Nv 100: ' + f); eq(rotuloChance(f)[1], 'Tranquila');
+    Object.values(S.owned).forEach(o => { o.lvl = 1; }); const d = await chanceFase(12, 30); ok(d <= .1, 'cap 12-30 com Nv 1: ' + d); eq(rotuloChance(d)[1], 'Muito difícil');
+    const n = CHANCE_FASE.cache.size; await chanceFase(12, 30); eq(CHANCE_FASE.cache.size, n, 'não usou o cache'); });
+  test('Cristal: chefe da História dá cristal só na 1ª vitória; Mercado vende com limite semanal', () => { S = estadoInicial(); comProt(); S.stage = 9; S.inv.cristal = 0;
+    const res = {win:true, stars:3, conds:[true,true,true], hp:1, stats:{dealt:0,taken:0,specials:0}};
+    aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10]);
+    aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10], 'repetição pagou cristal');
+    const p = mercadoProduto('r-cristal'); ok(p && p.lim.por === 'semanal' && p.preco.gold > 0); });
+  test('Consumíveis: poção cura, elixir dá energia, 1 de cada por luta e nunca no AFK', () => { fresh(); S.inv.pocao = 2; S.inv.elixir = 1;
+    const b = newBattle({mode:'story', fast:true, chapter:1, stage:1});   /* fast: sem números flutuantes no DOM */ b.heroes.forEach(u => { u.hp = Math.round(u.maxHp * .2); u.energy = 0; });
+    ok(usarConsumivel(b, 'pocao')); ok(b.heroes.every(u => u.hp >= u.maxHp * .49), 'não curou'); eq(S.inv.pocao, 1);
+    ok(!usarConsumivel(b, 'pocao'), 'usou duas na mesma luta'); ok(usarConsumivel(b, 'elixir')); ok(b.heroes.every(u => u.energy >= 50)); eq(S.inv.elixir, 0);
+    const a = newBattle({mode:'afk', fast:true, chapter:1, stage:1}); ok(!usarConsumivel(a, 'pocao'), 'funcionou no AFK'); b.cancel = a.cancel = true; });
+  test('Roda dos Elementos: forte +15%, fraco −10%, neutro e titã sem efeito', () => {
+    const u = (elem, o = {}) => Object.assign({elem, atk:1000, def:100, crit:0, status:[], side:'hero', hab:1}, o);
+    const d = (a, b) => withRandom(.5, () => calcDmg(u(a), u(b, {side:'enemy'}), 1, false, null).d);
+    const base = d('fogo', 'terra'); ok(Math.abs(d('agua', 'fogo') / d('terra', 'fogo') - 1.15) < .02);
+    ok(Math.abs(d('fogo', 'agua') / base - .9) < .02); eq(d('luz', 'sombra'), d('sombra', 'luz'));
+    eq(multElemento(u('agua'), u('fogo', {resistEl:'gelo'})), 1, 'titã com resistência própria'); });
+  test('AFK: renda por capítulo desacelera depois do teto pleno e não muda antes', () => { fresh(); const A = CONFIG.afk; S.stage = 0; S.lastAfk = Date.now() - 60 * 60e3;
+    S.chapter = 1 + A.capituloPleno; const gp = afkAmount().gold; eq(Math.round(gp / 60), A.ouroBasePorMin + A.capituloPleno * A.ouroPorCapitulo);
+    S.chapter = 11 + A.capituloPleno; const g = afkAmount().gold; eq(Math.round(g / 60), Math.round(A.ouroBasePorMin + (A.capituloPleno + 10 * A.capituloDepois) * A.ouroPorCapitulo)); ok(g > gp); });
+  test('História · chance medida não bloqueia a tela: devolve a vez entre as lutas', async () => { fresh(); comProt(); CHANCE_FASE.cache.clear();
+    let ticks = 0; const id = setInterval(() => ticks++, 0); try { await chanceFase(1, 5); } finally { clearInterval(id); }
+    ok(ticks >= CHANCE_FASE.lutas - 1, 'a tela não recebeu a vez entre as lutas: ' + ticks); });
   test('v1.21 · App instalável e cópia do progresso: manifesto, ícones, bloom local e importação validada', async () => {
     ok(document.querySelector('link[rel="manifest"]'), 'sem manifesto no index');
     ok(document.querySelector('link[rel="apple-touch-icon"]'), 'sem ícone do iPhone');

@@ -214,16 +214,36 @@ function previewOrder(b, n = 8){
 const ataqueFisico = u => u.side === 'hero' ? !['mago', 'curandeiro'].includes(u.cls) : u.kind !== 'ranged';
 /* Égide: reservar uma carga antes da vez do titã. Não afeta crias nem efeitos periódicos. */
 const EGIDE = {cargas:2, reducao:.4};
+/* v1.30: consumíveis na luta — 1 de cada por luta, só História/Central. Efeitos PROVISÓRIOS. */
+const CONSUMIVEIS_LUTA = {pocao:{cura:.3}, elixir:{energia:50}};
+const podeUsarConsumivel = (b, k) => !!b && !b.over && !b.cancel && ['story', 'atividade'].includes(b.mode)
+  && !(b.usados || {})[k] && (S.inv[k] || 0) > 0 && b.heroes.some(u => u.alive);
+function usarConsumivel(b, k){
+  if (!podeUsarConsumivel(b, k)) return false;
+  const c = CONSUMIVEIS_LUTA[k]; S.inv[k]--; (b.usados = b.usados || {})[k] = 1;
+  b.heroes.filter(u => u.alive).forEach(u => { if (c.cura) healUnit(b, u, u.maxHp * c.cura); if (c.energia) gainE(b, u, c.energia); });
+  save(); return true;
+}
 function armarEgide(b){
   if (!b || !b.egide || b.over || b.cancel || b.egide.ativa || !b.egide.cargas || b.chefeTurnos >= b.limite) return;
   b.egide.armada = !b.egide.armada;
   if (!b.fast) titaAtualizar(b);
+}
+/* v1.30 PROVISÓRIO: Roda dos Elementos (Água›Fogo›Gelo›Água · Natureza›Terra›Metal›Natureza · Luz⇄Sombra) */
+const RODA_ELEM = {agua:'fogo', fogo:'gelo', gelo:'agua', natureza:'terra', terra:'metal', metal:'natureza', luz:'sombra', sombra:'luz'};
+const RODA_MULT = {forte:1.15, fraco:.9};
+function multElemento(src, tgt){
+  if (!src || !tgt || !src.elem || !tgt.elem || tgt.resistEl) return 1;
+  if (RODA_ELEM[src.elem] === tgt.elem) return RODA_MULT.forte;
+  if (RODA_ELEM[tgt.elem] === src.elem) return RODA_MULT.fraco;
+  return 1;
 }
 function calcDmg(src, tgt, mult, forceCrit, b){
   let d = eff(src,'atk') * mult * (src.emEspecial ? src.hab || 1 : 1) * (220 / (220 + eff(tgt,'def'))) * (.92 + Math.random() * .16);
   const crit = forceCrit || Math.random() < src.crit;
   if (crit) d *= 1.6;
   if (has(tgt,'maldicao')) d *= 1.25;
+  d *= multElemento(src, tgt);   /* v1.30: Roda dos Elementos */
   const m = b && b.mods;
   if (m){
     if (src.side === 'hero'){ const fis = ataqueFisico(src);

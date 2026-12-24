@@ -18,7 +18,7 @@ const CONFIG = {
                                 Os minijogos da v0.11 (js/minijogos) ficam guardados, sem uso; false os reativa. */
   },
   progressao:{ capInicial:20, passoCap:10, nivelMax:100, materialRomper:10, custoNivelPorNivel:120 },  /* [v0.5] cap 20 e etapas de 10; custos provisórios */
-  afk:{ capMin:12 * 60, ouroBasePorMin:8, ouroPorFase:.6, ouroPorCapitulo:20, xpPorMin:1.5, minPorMaterial:20, chanceNivelPorMin:1 / 200, chanceNivelMax:.9 },
+  afk:{ capMin:12 * 60, ouroBasePorMin:8, ouroPorFase:.6, ouroPorCapitulo:20, capituloPleno:4, capituloDepois:.15, xpPorMin:1.5, minPorMaterial:20, chanceNivelPorMin:1 / 200, chanceNivelMax:.9 },
   /* LEGADO (pré-v0.9): o Oráculo agora usa ECO (js/config/economia.js); mantido só para compatibilidade */
   gacha:{ pesos:{comum:0, incomum:38, raro:34, epico:19, lendario:8, mitico:1}, custo1:300, custo10:2700, fragmentosPorDuplicata:10, fragmentosParaHeroi:30 },
   missoes:{ diariaGemas:30, diariaXp:40, marcos:[{n:2, rw:{gold:3000}}, {n:3, rw:{gems:50}}, {n:5, rw:{bau:1, gems:100}}] },  /* [v0.6] marcos 2/3/5 são exemplos */

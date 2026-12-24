@@ -9,6 +9,54 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.30 — Fim do muro do Nv 50, Roda dos Elementos, Poção e Elixir, e telas mais limpas
+
+[Abrir KLEOS v1.30](https://fajard-creator.github.io/saint-seiya-idle/?v=1.30)
+
+Esta versão foi testada com uma simulação de 90 dias, com 12 contas em cada cenário. Todos os números novos estão marcados como PROVISÓRIOS.
+
+**Balanceamento:**
+- **Cristal de Ascensão:**
+  - os chefes da História dão cristal na 1ª vitória: 1 nas fases 10 e 20 e 2 na fase 30;
+  - o Mercado vende até 3 por semana, a 60 mil dracmas cada;
+  - na simulação, quem só joga no AFK ficava travado no Nv 50 a partir do dia 13; agora passa do 50 no dia 15 e chega perto do Nv 83.
+- **Roda dos Elementos:**
+  - Água vence Fogo, Fogo vence Gelo e Gelo vence Água;
+  - Natureza vence Terra, Terra vence Metal e Metal vence Natureza;
+  - Luz e Sombra são fortes uma contra a outra;
+  - o elemento forte dá +15% de dano e o fraco dá −10%. Os titãs ficam de fora;
+  - na simulação, nenhuma fase ficou impossível nem fácil demais.
+- **Poção de vida e Elixir de energia:**
+  - agora são usados na luta, pela engrenagem ⚙, uma de cada por luta;
+  - valem só na História e na Central;
+  - a poção cura 30% da vida e o elixir dá +50 de energia.
+- **Dracmas:**
+  - depois do capítulo 4, cada capítulo novo soma só 15% na renda do AFK;
+  - no dia 90 sobram 18 milhões de dracmas, contra 33 milhões antes.
+- **Dificuldade da fase:** a ficha da fase mede a chance de vitória com 12 lutas rápidas da sua equipe e mostra "~X% de vitória". A conta antiga pelo poder errava nos dois sentidos.
+
+**Telas:**
+- **Mítico:** passou para platina, para não se confundir com o ouro do Lendário.
+- **Página do herói:** o botão "Evoluir" fica preso no rodapé, no celular em pé.
+- **História com o celular deitado:** o cabeçalho virou uma faixa fina, e o título do capítulo não é mais cortado.
+- **Início em pé:** as plaquinhas dos heróis não passam mais por baixo da coluna da direita.
+- **Vitória e derrota:**
+  - a luta apaga por trás do resultado;
+  - na vitória, "Próxima fase" é o botão principal;
+  - na derrota, o principal passa a ser "Ajustar equipe".
+- **Oráculo:**
+  - as cartas ficaram em obsidiana e bronze, e o selo "Novo" passou para ouro;
+  - quando sai Lendário ou melhor, aparecem raios atrás da carta;
+  - quando só saem Comuns e Incomuns, a abertura fica curta.
+- **Correio e Mercado:**
+  - no Correio, um único botão de ouro "Coletar tudo";
+  - no Mercado, a etiqueta "Simulação" passou para bronze.
+- **Voltar:** com "‹", a tela nova entra pela esquerda.
+- **Campo "Buscar item":** perdeu o azul-noite.
+- **Bolha do escudo:** virou um anel fino.
+
+**Batalha:** a faixa do especial em tela cheia aparece só no 1º especial de cada herói por luta; nos seguintes, aparece só o nome do golpe.
+
 ## v1.29 — Batalha com peso, Lépus de verdade em 3D, câmera da Ascensão e correções
 
 [Abrir KLEOS v1.29](https://fajard-creator.github.io/saint-seiya-idle/?v=1.29)

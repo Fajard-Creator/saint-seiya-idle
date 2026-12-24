@@ -32,6 +32,7 @@ const MERCADO = {
     {id:'r-minerio', sec:'recursos', n:'Minério de bronze', arte:'icones/minerio', rw:{mats:{minerio:20}}, preco:{gold:2500}, lim:{n:3, por:'diario'}, para:'mat:minerio'},
     {id:'r-afiar', sec:'recursos', n:'Pedras de Afiar', arte:'icones/afiar', rw:{mats:{afiar:3}}, preco:{gold:3000}, lim:{n:3, por:'diario'}, para:'mat:afiar'},
     {id:'r-selo', sec:'recursos', n:'Selos Arcanos', arte:'icones/selo', rw:{mats:{selo:2}}, preco:{gold:3500}, lim:{n:2, por:'diario'}, para:'mat:selo'},
+    {id:'r-cristal', sec:'recursos', n:'Cristal de Ascensão', arte:'icones/cristal', rw:{mats:{cristal:1}}, preco:{gold:60000}, lim:{n:3, por:'semanal'}, para:'mat:cristal'},   /* v1.30 PROVISÓRIO */
     {id:'r-essencia', sec:'recursos', n:'Essência elemental', arte:'icones/essencia', rw:{mats:{essencia:5}}, preco:{gems:150}, lim:{n:2, por:'diario'}, para:'mat:essencia'},
     {id:'r-pergaminho', sec:'recursos', n:'Pergaminhos de XP', arte:'icones/pergaminho', rw:{mats:{pergaminho:3}}, preco:{gems:90}, lim:{n:3, por:'diario'}, para:'mat:pergaminho'},
     {id:'r-baumat', sec:'recursos', n:'Baú de Materiais', arte:'icones/baumat', rw:{bauMat:1}, preco:{gems:200}, lim:{n:1, por:'diario'},
