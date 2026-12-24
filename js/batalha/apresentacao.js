@@ -342,7 +342,7 @@ function fxNum(b, u, txt, cls, color, peso = 0){
   const z = center(b, u), pilha = u.numPilha = (u.numPilha || 0) + 1;
   const lado = u.side === 'hero' ? -1 : 1, crit = cls.startsWith('crit'), dano = crit || cls === 'dmg';
   /* r5: no alto do campo o crítico nasce ao lado do corpo e desce um pouco: subindo, cobria a barra, o nome e os rótulos */
-  const campo = $('field'), alto = crit && !!campo && (z.y - z.h * .5) < campo.clientHeight * .42;
+  const campo = $('field'), alto = !!campo && ((crit && (z.y - z.h * .5) < campo.clientHeight * .42) || (dano && (u.assAte || 0) > performance.now()));   /* r8: também durante a assinatura no alvo */
   const x0 = alto ? Math.max(48, Math.min(campo.clientWidth - 48, z.x + lado * z.w * .62)) : z.x + lado * (4 + Math.random() * 12);
   const y0 = alto ? z.y - z.h * .05 + Math.min(3, pilha - 1) * 18 : z.y - z.h * .25 - Math.min(3, pilha - 1) * 18, vy = alto ? -.3 : 1;
   const d = fxEl('num ' + cls + (dano && u.side === 'hero' ? ' sofre' : ''), x0, y0, txt);
@@ -706,6 +706,9 @@ function assinaturaEspecial(b, u, foes, allies){
   /* r6: as assinaturas dos lendários e épicos correm num ritmo próprio (~1,2 s em qualquer velocidade); a espera devolvida
      continua na velocidade da luta, então a luta não fica mais lenta: o efeito só fica na tela durante o golpe */
   const bA = ASS_LEGIVEL.has(C(u.cid).art) ? Object.create(b, {speed:{value:.75}}) : b;
+  /* r8: enquanto o efeito dura, os números de dano desviam da zona dele (ao lado do corpo, descendo), em vez de atravessar o desenho */
+  const ate = performance.now() + (bA !== b ? 1400 : 1300 / Math.max(1, b.speed) + 100);
+  [...foes, ...(allies || [])].forEach(x => { if (x) x.assAte = ate; });
   try { return f(bA, u, foes, allies || []) || 0; } catch (e){ console.error(e); return 0; }
 }
 /* coluna que sobe do chão no alvo (sombra = rubra e escura, senão luz) */

@@ -182,7 +182,7 @@ function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
 function confirmarBilhetes(tipo, q, n, doAviso){
   const preco = ECO.invocacao.bilheteEmDiamantes[tipo] * q, ok = S.gems >= preco, ico = tipo === 'carta' ? '🃏' : '🎟';
   modal(`<h3>${doAviso ? 'Trocar diamantes por bilhetes' : n ? `Faltam ${q} ${ico}` : 'Comprar bilhetes'}</h3>
-    <p>${n ? `Para <b>Invocar ×${n}</b> faltam ${q} bilhete(s). ` : ''}Trocar <b>${fmt(preco)} 💎</b> por <b>${q} ${ico}</b>?</p>
+    <p>${n ? `Para <b>Invocar ×${n}</b> ${q === 1 ? 'falta 1 bilhete' : `faltam ${q} bilhetes`}. ` : ''}Trocar <b>${fmt(preco)} 💎</b> por <b>${q} ${ico}</b>?</p>
     <p class="note">Diamantes: 💎 ${fmt(S.gems)} → <b>💎 ${fmt(Math.max(0, S.gems - preco))}</b>.${ok ? '' : ` Faltam 💎 ${fmt(preco - S.gems)}.`}</p>
     <div class="row" style="justify-content:center"><button class="btn gold" ${ok ? '' : 'disabled'} onclick="${n ? `comprarEInvocar('${tipo}', ${q}, ${n})` : `comprarBilhetesUI('${tipo}', ${q})`}">${n ? 'Comprar e invocar' : 'Confirmar'}</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
 }
@@ -251,7 +251,7 @@ function abrirOraculoPeloAviso(){
 function faltamBilhetes(tipo, f, n, podeUm){
   const ico = tipo === 'carta' ? '🃏' : '🎟';
   modal(`<h3>Faltam ${f} ${ico}</h3>
-    <p>Para <b>Invocar ×${n}</b> faltam ${f} bilhete(s).</p>
+    <p>Para <b>Invocar ×${n}</b> ${f === 1 ? 'falta 1 bilhete' : `faltam ${f} bilhetes`}.</p>
     <div class="row" style="justify-content:center;flex-wrap:wrap">
       ${podeUm && n > 1 ? `<button class="btn gold" onclick="closeModal(); summon(1)">Invocar ×1</button>` : ''}
       <button class="btn${podeUm && n > 1 ? '' : ' gold'}" onclick="confirmarBilhetes('${tipo}', ${f}, ${n})">Obter bilhetes ›</button>

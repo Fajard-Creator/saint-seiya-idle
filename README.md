@@ -9,6 +9,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.37 — Ira do Olimpo visível e aviso de versão nova
+
+[Abrir KLEOS v1.37](https://fajard-creator.github.io/saint-seiya-idle/?v=1.37)
+
+- **Ira do Olimpo visível:** depois que a faixa passa, as bordas da arena ficam tingidas de vinho e pulsam devagar, para você saber que a luta segue mais dura.
+- **Crítico sempre à vista:** o número de um golpe crítico aparece ao lado do corpo mesmo durante os efeitos especiais, como a balança de Anúbis.
+- **Bilhetes no singular e no plural:** o Oráculo diz "falta 1 bilhete" ou "faltam 9 bilhetes".
+- **Aviso de versão nova:** se o jogo for atualizado bem na hora em que você abre a página, aparece um aviso com o botão Recarregar em vez de uma tela quebrada.
+
 ## v1.36 — Diamantes dourados, números em português e Tifão de corpo inteiro
 
 [Abrir KLEOS v1.36](https://fajard-creator.github.io/saint-seiya-idle/?v=1.36)
