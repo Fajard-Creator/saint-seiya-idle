@@ -181,7 +181,6 @@
 .inv-c-frente em.copia{top:3px;right:3px;padding:0 4px;border-radius:4px;font-size:11px;line-height:15px;letter-spacing:0;
   color:#2a1a08;background:linear-gradient(#ffe3a1cc,#c3823ecc);box-shadow:0 1px 2px #0008}
 @media (max-aspect-ratio:3/4){
-  .inv-cena.nm.fim .inv-cartas{translate:0 min(15vh,124px);transition:translate .5s var(--ease-out)}
 }
 
 /* ---- [T2] Forja: o número de peças fica neutro (bronze); só acende em brasa quando a fusão já é possível ---- */
@@ -252,3 +251,65 @@
 .nov-corpo p{margin:6px 0}.nov-corpo ul{margin:4px 0 6px;padding-left:18px}.nov-corpo li{margin:2px 0}
 .nov-corpo b{color:#f2d58a}.nov-corpo i{font-style:normal;color:#d9b979}.nov-corpo h5{margin:10px 0 4px;color:#c0703a;font-size:13px}
 .hf-est .hf-vaz{color:#a08a5c;opacity:1}
+
+/* =========================================================
+   Rodada 4 · agente de MENUS E INTERFACE (24/12, base 1.33 · 14c1903)
+   Acrescentar AO FINAL de css/99z-interface.css. Cores só mitológicas; nenhuma letra < 11 px.
+   ========================================================= */
+
+/* ---- [U2] Ascensão deitada: a dica do tutorial sai do meio da tela (cobria o nome e a barra dos inimigos)
+   e vira uma nota encostada à esquerda, logo abaixo do cartão do herói, como um diário de missão ---- */
+@media (orientation:landscape) and (max-height:540px){
+  #a3 .a3-dica,#a3.com-chefe .a3-dica{left:calc(var(--esq,12px) + 2px);right:auto;top:62px;bottom:auto;transform:none;
+    width:min(30vw,280px);max-width:none;padding:6px 12px 6px 10px;text-align:left;font-size:12px;line-height:1.3;
+    background:linear-gradient(90deg,#140b0be6 70%,#140b0b00);border:0;border-left:2px solid #c9a25c}
+  #a3.com-grupo .a3-dica{top:150px}
+}
+
+/* ---- [U3] Teclas (ESPAÇO/K/U/J e WASD) só com teclado: em aparelho com toque elas só aparecem depois que o
+   jogador aperta uma tecla de verdade (classe .teclado, posta pelo JS do patch U3). Vale para todos os botões
+   da Ascensão e da Escadaria 2D. Em PC sem toque nada muda. ---- */
+@media (any-pointer:coarse){
+  #a3.pc:not(.teclado) .a3-b kbd,#a3.pc:not(.teclado) .a3-teclas,
+  .screen.esc.pc:not(.teclado) .esc-b kbd,.screen.esc.pc:not(.teclado) .esc-teclas{display:none}
+}
+
+/* ---- [U4] Tela de título: sem o emblema em cima do subtítulo. O emblema é o sol alado em 3D (.aurora-sol, canvas
+   do aurora.js) que cobria "Mitos de todos os mundos"; o astrolábio 2D (.ab-astro) só ficava invisível ocupando espaço.
+   Os dois saem; o nome respira sozinho sobre a pintura. (O patch JS U4 também deixa de carregar o three.js no título.) ---- */
+#abertura .aurora-sol{display:none!important}   /* o three.js põe style="display:block" no canvas */
+.ab-logo .ab-astro{display:none}
+
+/* ---- [U5] Entrada do colosso (modo cinema): os botões ficavam a 30% sobre a arena clara (pareciam ícones pretos) e,
+   em pé, a faixa preta de baixo cortava o Atacar. Agora ficam a 55% com contorno escuro e sobem acima da faixa ---- */
+.a3.cinema .a3-bts,.a3.cinema .a3-joy{opacity:.55;filter:drop-shadow(0 0 5px #000c)}
+@media (orientation:portrait){
+  .a3.cinema .a3-bts{translate:0 calc(-1 * max(0px, 10vh - max(14px, env(safe-area-inset-bottom))))}
+  .a3 .a3-bts{transition:opacity .35s,translate .35s}
+}
+
+/* ---- [U7] "Onde ganhar diamantes": o que dá para coletar AGORA sobe para o topo e brilha; cada linha ganha o
+   diamante pintado (fonte Kleos Icones, U1) e os botões das metas semanais viram fichas de toque de 40 px ---- */
+.fontes-d li{grid-template-columns:26px 1fr auto;align-items:center;gap:2px 10px;padding:9px 12px 9px 10px}
+.fontes-d li::before{content:'💎';grid-row:1 / span 2;align-self:center;font-size:20px;line-height:1;opacity:.55}
+.fontes-d li>b{font-family:var(--serif);font-size:14px;letter-spacing:.03em;color:#f1dfb8}
+.fontes-d li small{grid-column:2 / -1;font-size:12px;line-height:1.35}
+.fontes-d li:has(.btn.gold:not([disabled])){order:-1;border-color:var(--gold-2);background:linear-gradient(90deg,#3c2414,#1a0f0a 75%);box-shadow:inset 3px 0 0 var(--gold-2),0 0 14px #e6b84f22}
+.fontes-d li:has(.btn.gold:not([disabled]))::before{opacity:1}
+.fontes-d li small:has(.btn){display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fontes-d li small .btn.sm{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
+.fontes-d li small .btn.sm[disabled]{opacity:.5}
+/* ---- [U6] Oráculo ×10 (crítica 1.32): em pé sobravam ~280 px vazios (destaque 0–314, cartas 448–644, botões 789–828).
+   Agora a cena vira uma coluna: o destaque cresce e ocupa a sobra (arte maior), a grade vem logo abaixo e os botões
+   logo abaixo da grade, no pé da tela (alcance do polegar). Substitui o deslocamento do T1 (rodada 3). ---- */
+@media (max-aspect-ratio:3/4){
+  .inv-cena.nm.fim{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .inv-cena.nm.fim .inv-topo{position:relative;inset:auto;order:1;flex:1 1 auto;min-height:0;width:100%}
+  .inv-cena.nm.fim .inv-cartas{translate:none;order:2;margin-top:14px;flex:none}
+  .inv-cena.nm.fim .inv-rodape{position:relative;inset:auto;order:3;margin-top:18px;flex:none}
+}
+/* deitado e baixo: o destaque cobria a grade (a arte do herói por cima das cartas); fica só o resumo, no alto */
+@media (orientation:landscape) and (max-height:540px){
+  .inv-cena.fim .inv-topo .inv-dest{display:none}
+  .inv-cena.fim .inv-topo{bottom:auto;justify-content:flex-start}
+}

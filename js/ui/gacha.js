@@ -39,12 +39,12 @@ const TEMA_BANNER = {
   'perm-fogo':{fundo:'chama', cor:'#ff6a3a', lema:'Só os heróis do fogo respondem a esta chama.'},
   'cartas-geral':{fundo:'arcanos', cor:'#a88bff', lema:'As cartas do destino giram no observatório do Oráculo.'},
   'saz-submundo':{fundo:'submundo', cor:'#c8405a', lema:'O chamado de Hades está sempre disponível.'},
-  'saz-olimpico':{fundo:'olimpo',cor:'#b4dfff',lema:'O trovão de Zeus ecoa sobre a Acrópole.'},
-  'saz-mares':{fundo:'mares', cor:'#3fb6c8', lema:'Poseidon e Thalassa emergem das profundezas.'},
+  'saz-olimpico':{fundo:'olimpo',cor:'#e8d9a8',lema:'O trovão de Zeus ecoa sobre a Acrópole.'},
+  'saz-mares':{fundo:'mares', cor:'#9a3d4f', lema:'Poseidon e Thalassa emergem das profundezas.'},
   'saz-aurora':{fundo:'aurora', cor:'#ffd27a', lema:'A luz da aurora chama os campeões do sol.'},
   'saz-noite':{fundo:'noite', cor:'#8f7bff', lema:'Na noite sem fim, a rainha da obsidiana desperta.'},
   /* v0.63: panteões de outras terras */
-  'saz-norte':{fundo:'norte', cor:'#8fc4e8', lema:'Sob a aurora do norte, o Pai de Todos chama os seus.'},
+  'saz-norte':{fundo:'norte', cor:'#c9a86a', lema:'Sob a aurora do norte, o Pai de Todos chama os seus.'},
   'saz-nilo':{fundo:'nilo', cor:'#e8b14a', lema:'O sol do Nilo se ergue sobre o templo dourado.'},
 };
 const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#a88bff', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
@@ -179,9 +179,9 @@ function htmlSelosInvocar(b, P, c1, c10, tk, tkIco, trava){
     </div>`;
 }
 /* compra de bilhetes com confirmação (preço e saldo antes e depois); com n, invoca logo em seguida */
-function confirmarBilhetes(tipo, q, n){
+function confirmarBilhetes(tipo, q, n, doAviso){
   const preco = ECO.invocacao.bilheteEmDiamantes[tipo] * q, ok = S.gems >= preco, ico = tipo === 'carta' ? '🃏' : '🎟';
-  modal(`<h3>${n ? `Faltam ${q} ${ico}` : 'Comprar bilhetes'}</h3>
+  modal(`<h3>${doAviso ? 'Trocar diamantes por bilhetes' : n ? `Faltam ${q} ${ico}` : 'Comprar bilhetes'}</h3>
     <p>${n ? `Para <b>Invocar ×${n}</b> faltam ${q} bilhete(s). ` : ''}Trocar <b>${fmt(preco)} 💎</b> por <b>${q} ${ico}</b>?</p>
     <p class="note">Diamantes: 💎 ${fmt(S.gems)} → <b>💎 ${fmt(Math.max(0, S.gems - preco))}</b>.${ok ? '' : ` Faltam 💎 ${fmt(preco - S.gems)}.`}</p>
     <div class="row" style="justify-content:center"><button class="btn gold" ${ok ? '' : 'disabled'} onclick="${n ? `comprarEInvocar('${tipo}', ${q}, ${n})` : `comprarBilhetesUI('${tipo}', ${q})`}">${n ? 'Comprar e invocar' : 'Confirmar'}</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
@@ -240,6 +240,14 @@ function htmlHistorico(){
 }
 /* v1.06: faltam bilhetes → aviso curto. Nada é trocado sem a segunda confirmação (confirmarBilhetes mostra preço e saldo).
    Com bilhetes para ×1, oferece invocar só um (pesquisa Arknights/Reverse: 1999). */
+/* v1.36: a bolinha do Oráculo (diamantes guardados) leva direto à troca "Trocar diamantes por bilhetes" com o que falta para o ×10 */
+function abrirOraculoPeloAviso(){
+  const aviso = !!($('dotOra') && $('dotOra').classList.contains('on'));
+  openScreen('gacha'); if (!aviso) return;
+  const b = bannerPorId(bannerSel, agoraConfiavel()); if (!b || bannerPendencia(b)) return;
+  const falta = custoInvocacao(b, 10).bilhetes - (S.inv[bilheteDe(b)] || 0);
+  if (falta > 0) confirmarBilhetes(b.tipo === 'carta' ? 'carta' : 'personagem', falta, 10, true);
+}
 function faltamBilhetes(tipo, f, n, podeUm){
   const ico = tipo === 'carta' ? '🃏' : '🎟';
   modal(`<h3>Faltam ${f} ${ico}</h3>

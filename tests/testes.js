@@ -3479,6 +3479,8 @@
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10]);
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10], 'repetição pagou cristal');
     const p = mercadoProduto('r-cristal'); ok(p && p.lim.por === 'semanal' && p.preco.gold > 0); });
+  test('v1.36: números em português e o aviso do Oráculo abre a troca de bilhetes', () => { fresh(); eq(fmt(11700), '11,7 mil'); eq(fmt(236000), '236 mil'); eq(fmt(3300000), '3,3 mi'); eq(fmt(9999), '9.999');
+    S.gems = 5000; S.inv.bilhetePers = 0; renderHud(); ok($('dotOra').classList.contains('on'), 'sem bolinha'); abrirOraculoPeloAviso(); ok(document.body.innerHTML.includes('Trocar diamantes por bilhetes'), 'não abriu a troca'); closeModal(); closeScreens(); });
   test('v1.35: começo da História com no máx. 1 voador por onda (a fase 2 não vira muro)', async () => { fresh();
     for (let n = 1; n <= 10; n++) ok(enemyWave(1, n).filter(x => ENEMIES[x.key].kind === 'flyer').length <= 1, 'voadores demais na fase ' + n);
     let v = 0; for (let i = 0; i < 20; i++) if ((await simulate(2, 1)).win) v++;

@@ -1,9 +1,23 @@
 /* Fontes locais (v1.32 proposta): Cinzel e Alegreya Sans servidas pelo próprio jogo, sem Google Fonts.
    Licença SIL Open Font License 1.1 (css/fontes/LICENSE-*.txt). Subconjunto "latin" do Fontsource: cobre
    português (á â ã à ç é ê í ó ô õ ú) e os símbolos usados. font-display:swap = o texto aparece na hora. */
-@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-700-normal.woff2) format('woff2');font-weight:600 800;font-style:normal;font-display:swap}
-@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-900-normal.woff2) format('woff2');font-weight:900;font-style:normal;font-display:swap}
-@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:600 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-700-normal.woff2) format('woff2');font-weight:600 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cinzel';src:url(fontes/cinzel-latin-900-normal.woff2) format('woff2');font-weight:900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:600 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Rodada 4 · ícones de recurso por FONTE (sem mexer no texto nem nas chaves do i18n-en).
+   "Kleos Icones" (css/fontes/kleos-icones.woff2, 1,7 KB) é uma fonte colorida COLRv0 que desenha
+   U+1F48E (diamante), U+1FA99 (dracma), U+1F39F (bilhete), U+1F0CF (carta) e U+1F4DC (pergaminho) com ícones do
+   game-icons.net (Lorc, Delapouite, Faithtoken — CC BY 3.0). Uma face por PESO, com os mesmos descritores das faces
+   de texto: o navegador escolhe o grupo de faces pelo peso e só depois pela faixa (uma face 100-900 única perdia
+   para a face 400 do Alegreya e o diamante continuava azul). As faces de texto acima precisam de unicode-range. */
+@font-face{font-family:'Cinzel';src:url(fontes/kleos-icones.woff2) format('woff2');font-weight:500;font-style:normal;font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}
+@font-face{font-family:'Cinzel';src:url(fontes/kleos-icones.woff2) format('woff2');font-weight:600 800;font-style:normal;font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}
+@font-face{font-family:'Cinzel';src:url(fontes/kleos-icones.woff2) format('woff2');font-weight:900;font-style:normal;font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/kleos-icones.woff2) format('woff2');font-weight:400;font-style:normal;font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/kleos-icones.woff2) format('woff2');font-weight:500;font-style:normal;font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}
+@font-face{font-family:'Alegreya Sans';src:url(fontes/kleos-icones.woff2) format('woff2');font-weight:600 900;font-style:normal;font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}
+@font-face{font-family:'Kleos Icones';src:url(fontes/kleos-icones.woff2) format('woff2');font-display:block;unicode-range:U+1F48E,U+1FA99,U+1F39F,U+1F0CF,U+1F4DC}

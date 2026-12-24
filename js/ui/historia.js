@@ -161,6 +161,14 @@ function dicaDerrota(ch, n){
   const nome = c => C(c).n, cls = time.map(c => C(c).cls);
   try {
     const livres = (S.storage || []).filter(it => !equippedBy(it.id));
+    /* r7: com o poder bem abaixo (< 80%), o motivo é o poder: a dica aponta o caminho (nível, peças guardadas, Panteão) */
+    const dp = ch && typeof dificuldadeFase === 'function' ? dificuldadeFase(ch, n) : null, q = dp ? dp.equipe / Math.max(1, dp.inimigo) : 1;
+    if (q < .8){
+      const vias = ['suba o nível dos heróis'];
+      if (livres.length) vias.push(`equipe ${livres.length === 1 ? 'a peça guardada' : `as ${livres.length} peças guardadas`}`);
+      if (typeof panteaoLiberado === 'function' && panteaoLiberado()) vias.push('fortaleça o Panteão');
+      return `Sua equipe tem <b>${Math.round(q * 100)}%</b> do poder dos inimigos. Para virar: ${vias.join(vias.length > 2 ? ', ' : ' e ').replace(/, ([^,]*)$/, ' e $1')}.`;
+    }
     const semPeca = time.find(c => livres.some(it => !(S.owned[c].eq || {})[it.slot]));
     if (semPeca) return `<b>${nome(semPeca)}</b> está com espaço de equipamento vazio e há peças guardadas. Equipe-as antes de tentar de novo.`;
     if (ch){
@@ -193,7 +201,7 @@ function storyResult(n, res, kind, out){
     ${story ? `<div class="stars">${[0,1,2].map(i => `<span class="${res.conds[i] ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</span>`).join('')}</div>
     <ul class="conds">${condTxt.map((t,i) => `<li class="${res.conds[i] ? 'ok' : ''}">${res.conds[i] ? '✔' : '✖'} ${t}</li>`).join('')}</ul>` : ''}
     ${res.win ? `<div class="rw">${rw.map((r, i) => `<span style="--n:${i}">${r}</span>`).join('')}</div>`
-      : `<p>A equipe recuou.</p><p class="res-dica"><span>O que melhorar</span>${dicaDerrota(story ? ch : 0, n)}</p>${dif ? `<div class="res-poder ${dif.k}"><span>Sua equipe <b>${fmt(dif.equipe)}</b></span><i></i><span>Inimigos <b>${fmt(dif.inimigo)}</b></span></div>` : ''}`}
+      : `${res.tempo ? '' : '<p>A equipe recuou.</p>'}<p class="res-dica"><span>O que melhorar</span>${dicaDerrota(story ? ch : 0, n)}</p>${dif ? `<div class="res-poder ${dif.k}"><span>Sua equipe <b>${fmt(dif.equipe)}</b></span><i></i><span>Inimigos <b>${fmt(dif.inimigo)}</b></span></div>` : ''}`}
     <div class="bstats"><span>Dano causado <b>${fmt(res.stats.dealt)}</b></span><span>Dano recebido <b>${fmt(res.stats.taken)}</b></span><span>Especiais <b>${res.stats.specials}</b></span><span>Vida restante <b>${Math.round(res.hp * 100)}%</b></span></div>
     ${extra}
     <div class="row" style="justify-content:center;margin-top:12px">

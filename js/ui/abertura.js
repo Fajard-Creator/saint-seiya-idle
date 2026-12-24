@@ -27,12 +27,11 @@ function mostrarAbertura(aoFechar, forcar){
     <div class="ab-centro" id="abCentro"></div><div class="ab-rodape">${ABERTURA_VERSAO ? 'v'+ABERTURA_VERSAO+' · ' : ''}Ascensão</div>`;
   document.body.appendChild(el);
   ABERTURA = {el, aoFechar};
-  auroraTitulo(el);
   aberturaTitulo();
 }
 function aberturaTitulo(){
   ABERTURA.el.classList.add('titulo');
-  $('abCentro').innerHTML = `<div class="ab-logo"><img class="ab-astro" src="assets/ascensao/astrolabio.webp" alt=""><small>Mitos de todos os mundos</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
+  $('abCentro').innerHTML = `<div class="ab-logo"><small>Mitos de todos os mundos</small><h1>KLEOS</h1><div class="ab-linha"></div><b>Glória dos Heróis</b></div>
     <button class="ab-toque" onclick="aberturaToque()">Toque para começar</button>${typeof seletorIdiomaHTML === 'function' ? seletorIdiomaHTML('ab-idioma') : ''}`;
 }
 function aberturaToque(){

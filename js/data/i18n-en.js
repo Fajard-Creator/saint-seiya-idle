@@ -68,7 +68,7 @@ const I18N_EN = {
 "Animada":"Animated","Animação":"Animation","Antro do Ciclope":"Cyclops' Den","Aparência máxima do protótipo":"Maximum prototype appearance","Apoio · {n}":"Support · {n}","Apolo":"Apollo",
 "Aprimora +{n} um equipamento convencional sem gastar dracmas.":"Enhances a regular piece of equipment by +{n} without spending drachmas.","Aprimoramento +{n}":"Enhancement +{n}",
 "Aprimorar as peças da armadura exclusiva.":"Enhance the exclusive armor pieces.","Aprimorar um equipamento":"Enhance a piece of equipment","Arauto do Eclipse":"Herald of the Eclipse",
-"Arcanos do Oráculo":"Oracle Arcana","Arco de Ártemis":"Bow of Artemis","Arconte":"Archon",
+"Arcanos do Oráculo":"Oracle Arcana","Arco de Ártemis":"Bow of Artemis","Arconte":"Archon","{n}\u202Fmil":"{n}K","{n}\u202Fmi":"{n}M","{n}\u202Fbi":"{n}B","Trocar diamantes por bilhetes":"Trade diamonds for tickets",
 "Arenas flutuantes se repetem até o fim do céu. Quem cai fica exausto até o próximo ciclo — use a coleção inteira para ir mais longe.":"Floating arenas repeat to the end of the sky. Whoever falls is exhausted until the next cycle — use your whole collection to go further.",
 "Arma":"Weapon","Armadura":"Armor","Armadura exclusiva bloqueada":"Exclusive armor locked","Armaduras e desenvolvimento contínuo.":"Armor and continuous growth.","Arqueiro":"Archer",
 "Arraste para girar · pinça ou roda para aproximar":"Drag to rotate · pinch or scroll to zoom","As defesas de hoje já foram feitas":"Today's defenses are done",

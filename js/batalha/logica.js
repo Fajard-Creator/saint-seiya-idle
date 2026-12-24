@@ -510,7 +510,7 @@ async function battleLoop(b){
       if (!b.fast) renderTurnbar(b);
       await takeTurn(b, u);
       b.actions++;
-      if (b.actions === FURIA.desde + 1 && furiaAtiva(b) && !b.fast && typeof toast === 'function') toast('Fúria dos deuses: o dano cresce a cada ação');
+      if (b.actions === FURIA.desde + 1 && furiaAtiva(b) && !b.fast && typeof toast === 'function') (typeof fxIra === 'function' ? fxIra(b) : toast('Ira do Olimpo: o dano cresce a cada ação'));
       if (await endCheck(b)) return;
       if (b.limite && (b.chefeTurnos || 0) >= b.limite){ b.tempo = true; finish(b, false); return; }   /* Titãs: luta com tempo */
       if (b.actions > 500){   /* trava contra empate infinito; no AFK conta por onda e só reinicia a onda (antes encerrava o treino) */

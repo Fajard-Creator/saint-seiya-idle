@@ -3,7 +3,9 @@
    ========================================================= */
 const $ = id => document.getElementById(id);
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1e4 ? (n/1e3).toFixed(1) + 'K' : Math.floor(n).toLocaleString('pt-BR');
+/* v1.36: números no padrão brasileiro: 9.999 · 11,7 mil · 236 mil · 3,3 mi · 1,2 bi (vírgula decimal, sem ",0", espaço fino que não quebra) */
+const fmt = n => { const c = (v, s) => (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10).toLocaleString('pt-BR', {maximumFractionDigits:1}) + '\u202F' + s;
+  return n >= 1e9 ? c(n / 1e9, 'bi') : n >= 1e6 ? c(n / 1e6, 'mi') : n >= 1e4 ? c(n / 1e3, 'mil') : Math.floor(n).toLocaleString('pt-BR'); };
 const C = id => id === 'protagonista' && typeof protagonistaC === 'function' ? protagonistaC() : ROSTER.find(c => c.id === id);   /* Adendo V3.1: o protagonista não está no ROSTER (gacha) */
 function itemById(id){ return S.storage.find(i => i.id === id); }
 function itemPower(it){ return Math.round(it.base * (1 + it.lvl * 0.12)); }

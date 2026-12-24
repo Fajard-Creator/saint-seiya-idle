@@ -96,6 +96,7 @@ const M3_VISTAS = {
          {img:'assets/gerados/monstros3d/vistas/lobo-costas.webp', ang:3.49},
          {img:'assets/gerados/monstros3d/vistas/lobo-flanco-dir.webp', ang:2.76}],
   ciclope:[{img:'assets/gerados/monstros3d/vistas/ciclope-flanco-esq.webp', ang:4.97},
+         {img:'assets/gerados/monstros3d/vistas/ciclope-costas.webp', ang:3.5},   /* moldes r4: costas (giro 768) */
          {img:'assets/gerados/monstros3d/vistas/ciclope-flanco-dir.webp', ang:2.22}],
   minotauro:[{img:'assets/gerados/monstros3d/vistas/minotauro-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/minotauro-costas.webp', ang:3.14},
@@ -103,8 +104,7 @@ const M3_VISTAS = {
   quimera:[{img:'assets/gerados/monstros3d/vistas/quimera-flanco-esq.webp', ang:5.06},
          {img:'assets/gerados/monstros3d/vistas/quimera-costas.webp', ang:3.93},
          {img:'assets/gerados/monstros3d/vistas/quimera-flanco-dir.webp', ang:2.41}],
-  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-costas.webp', ang:3.14},
-         {img:'assets/gerados/monstros3d/vistas/harpia-costas-esq.webp', ang:3.84}],
+  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-costas.webp', ang:3.14}],   /* moldes r4: costas novas (imagem-para-imagem); a 3/4 borrada saiu */
   sacerdote:[{img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-costas.webp', ang:3.14},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-dir.webp', ang:2.25}],
@@ -121,7 +121,16 @@ const M3_VISTAS = {
          {img:'assets/gerados/monstros3d/vistas/gorgona-flanco-dir.webp', ang:2.39}],
   /* corpo de IA do Kraken na Caçada (formas-titas.js): o giro do Wan só chegou ao perfil, então são dois flancos */
   kraken:[{img:'assets/gerados/monstros3d/vistas/kraken-flanco-esq.webp', ang:5.0},
-         {img:'assets/gerados/monstros3d/vistas/kraken-flanco-dir.webp', ang:1.28}]
+         {img:'assets/gerados/monstros3d/vistas/kraken-flanco-dir.webp', ang:1.28},
+         {img:'assets/gerados/monstros3d/vistas/kraken-costas.webp', ang:3.14}],   /* moldes r4: costas pintadas (Wan imagem-para-imagem) */
+  /* moldes r4: giro novo do autômato (semente 29, câmera andando desde o 1º quadro) */
+  automato:[{img:'assets/gerados/monstros3d/vistas/automato-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/automato-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/automato-flanco-dir.webp', ang:2.29}],
+  /* moldes r4: corpo de IA do Tifão na Caçada (formas-titas.js) */
+  tifao:[{img:'assets/gerados/monstros3d/vistas/tifao-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/tifao-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/tifao-flanco-dir.webp', ang:1.57}]
 };
 function m3Vistas(J, nome, g){
   const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;
@@ -516,7 +525,7 @@ function a3dAquecer3D(J){
     const m = matV(n); if (m === mat) continue; feitas.add(k); const o = new THREE.Mesh(new THREE.PlaneGeometry(.01, .01), m); o.castShadow = true; J.vsAquecer.push(o); } }
   if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, matV('quimera'));   /* v0.26: o shader com esqueleto */
   if (mat && typeof a3dLoboAquecer === 'function') J.lbAquecer = a3dLoboAquecer(J, matV('lobo'));         /* v0.46: o do lobo (20 ossos) */
-  if (mat && typeof a3dAutomatoAquecer === 'function') J.atAquecer = a3dAutomatoAquecer(J, mat); /* v0.47: 19 ossos (autômato e Minotauro) */
+  if (mat && typeof a3dAutomatoAquecer === 'function') J.atAquecer = a3dAutomatoAquecer(J, matV('automato'));   /* moldes r4: com as vistas */ /* v0.47: 19 ossos (autômato e Minotauro) */
   if (mat && typeof a3dAutomatoAquecer === 'function' && matV('minotauro') !== mat) J.mnAquecer = a3dAutomatoAquecer(J, matV('minotauro'));   /* moldes r2: Minotauro com vistas (19 ossos) */
   if (mat && typeof a3dHarpiaAquecer === 'function') J.hpAquecer = a3dHarpiaAquecer(J, matV('harpia'));     /* v0.48: 16 ossos (harpia) */
   return mat;

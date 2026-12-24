@@ -16,8 +16,14 @@ try:
 except Exception:
     pass
 
+def limpar(t):   # o jogador não precisa ler jargão de desenvolvimento
+    t = re.sub(r'\s*\((?:números? )?PROVIS[ÓO]RIOS?[^)]*\)', '', t, flags=re.I)
+    t = re.sub(r'\s*PROVIS[ÓO]RIOS?:?\s*', ' ', t, flags=re.I)
+    t = re.sub(r'\s+([,.;:])', r'\1', t)
+    return re.sub(r'\s{2,}', ' ', t).strip()
+
 def inline(t):
-    t = html.escape(t, quote=False)
+    t = html.escape(limpar(t), quote=False)
     t = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', t)          # links viram só o texto
     t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
     t = re.sub(r'`([^`]+)`', r'<i>\1</i>', t)
@@ -46,7 +52,7 @@ for k in range(1, len(partes) - 2, 3):
             elif s.startswith('|'): continue   # tabelas ficam só no README
             else: h.append('<p>' + inline(s) + '</p>')
     if lista: h.append('</ul>' * lista)
-    saida.append({'v': v, 't': titulo, 'd': datas.get(v, '') or ('' if saida else __import__('datetime').date.today().isoformat()), 'h': ''.join(h)})
+    saida.append({'v': v, 't': limpar(titulo), 'd': datas.get(v, '') or ('' if saida else __import__('datetime').date.today().isoformat()), 'h': ''.join(h)})
 
 js = ('/* Gerado por tools/gerar-novidades.py a partir do README.md: não editar à mão. */\n'
       'const NOVIDADES = ' + json.dumps(saida, ensure_ascii=False, separators=(',', ':')).replace('},{', '},\n{') + ';\n')

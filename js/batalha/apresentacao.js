@@ -27,7 +27,7 @@ function openBattle(o){
   if ($('bResolver')) $('bResolver').style.display = podeResolverAgora(b) ? '' : 'none';   /* v1.31 */
   if (typeof colossoPreparar === 'function') colossoPreparar(b);   /* antes do campo: as posições dependem da pintura */
   buildField(b); buildCards(b); renderTurnbar(b);
-  scr.classList.remove('palco', 'palco-hero', 'palco-enemy', 'golpe-final', 'vence');   /* P7, P9, P10: nada preso da luta anterior */
+  scr.classList.remove('palco', 'palco-hero', 'palco-enemy', 'golpe-final', 'vence', 'ira');   /* P7, P9, P10: nada preso da luta anterior */
   if (!b.fast && !b.colosso && !fxCalmo()){ [...b.heroes, ...b.enemies].forEach(u => u.dom && u.dom.classList.add('entrando')); setTimeout(() => entradaCampo(b), 3200); }   /* rede de segurança */
   if (typeof titaMontar === 'function') titaMontar(b);   /* v0.24: painel do titã (só na Caçada; fora dela remove o anterior) */
   SOM.prepararVozes(b.heroes.map(h => h.cid));
@@ -689,6 +689,17 @@ function fxEgide(b, allies){
   anim(b, s, [{transform:'translate(-50%,-100%) scaleY(.15)', opacity:0}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:.85, offset:.75}, {transform:'translate(-50%,-100%) scaleY(1.03)', opacity:0}], 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
 const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros']);   /* r6 */
+/* r7: Ira do Olimpo (depois de 120 ações o dano cresce): faixa curta no meio da arena, uma vez por luta, e véu vinho nas bordas */
+function fxIra(b){
+  if (b.fast || b.iraVista) return; b.iraVista = true;
+  const f = $('field'), scr = $('s-batalha'); if (!f) return;
+  const s = fxEl('ira', f.clientWidth / 2, f.clientHeight * .42, '<b>Ira do Olimpo</b><small>O dano cresce a cada ação</small>');
+  som('pesado', {intervalo:0, vol:.6});
+  const kf = fxCalmo() ? [{opacity:0, transform:'translate(-50%,-50%)'}, {opacity:1, transform:'translate(-50%,-50%)', offset:.15}, {opacity:1, transform:'translate(-50%,-50%)', offset:.8}, {opacity:0, transform:'translate(-50%,-50%)'}]
+    : [{opacity:0, transform:'translate(-50%,-50%) scaleX(.2)'}, {opacity:1, transform:'translate(-50%,-50%) scaleX(1)', offset:.18}, {opacity:1, transform:'translate(-50%,-50%) scaleX(1)', offset:.82}, {opacity:0, transform:'translate(-50%,-50%) scaleX(1.04)'}];
+  s.animate(kf, {duration:2000, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'}).finished.then(() => s.remove());   /* tempo próprio: legível em qualquer velocidade */
+  if (scr) scr.classList.add('ira');
+}
 function assinaturaEspecial(b, u, foes, allies){
   if (b.fast || u.side !== 'hero' || u.colosso || especialSemAnimacao()) return 0;
   const f = ESP_ASSINATURA[C(u.cid).art]; if (!f) return 0;

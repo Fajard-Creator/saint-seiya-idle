@@ -9,6 +9,24 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.36 — Diamantes dourados, números em português e Tifão de corpo inteiro
+
+[Abrir KLEOS v1.36](https://fajard-creator.github.io/saint-seiya-idle/?v=1.36)
+
+- **Sem diamante azul:** diamantes, dracmas, bilhetes, cartas e pergaminhos aparecem pintados em ouro, bronze e vinho em todo o jogo, inclusive na Presença diária, no Mercado e nas vitórias.
+- **Números em português:** "11,7 mil", "236 mil" e "3,3 mi" no lugar de "11.7K" e "3.3M".
+- **Oráculo mais direto:** com diamantes guardados, um toque no Oráculo já abre a troca por bilhetes para o ×10. No celular em pé, o resultado do ×10 ocupa a tela sem buracos.
+- **Ira do Olimpo:** quando a luta se arrasta, uma faixa vinho atravessa a arena e avisa que todos passam a golpear mais forte.
+- **Derrota mais clara:** se a equipe estiver bem abaixo do poder do inimigo, a dica diz quanto falta e o caminho: subir nível, equipar peças ou o Panteão.
+- **Tela de título limpa**, sem o emblema por cima do subtítulo.
+- **Ascensão no celular deitado:** a dica do tutorial não cobre mais o inimigo e os botões não somem na chegada dos colossos.
+- **Banners em cores dos mitos:** Poseidon no "mar cor de vinho" de Homero, o Olimpo em mármore e o Norte em âmbar.
+- **Monstros e titãs:**
+  - o Tifão ganhou corpo pintado;
+  - o Kraken ganhou costas;
+  - o Autômato, o Ciclope, o Lobo e a Harpia ganharam ou refizeram as vistas de trás e de lado.
+- **Onde ganhar diamantes:** o que dá para coletar agora aparece primeiro e brilha.
+
 ## v1.35 — A fase 2 deixa de ser muro e os especiais ficam visíveis em 2x
 
 [Abrir KLEOS v1.35](https://fajard-creator.github.io/saint-seiya-idle/?v=1.35)
