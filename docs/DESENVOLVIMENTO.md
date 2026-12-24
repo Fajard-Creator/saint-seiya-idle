@@ -1,6 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.24 — A arena do Rei Lépus
+
+[Abrir KLEOS v1.24](https://fajard-creator.github.io/saint-seiya-idle/?v=1.24)
+
+Uma regra do domínio do Hipérion trocava uma das Lebres de Órion por uma harpia. A arena do Rei Lépus agora tem de verdade só ele e as duas lebres. O aviso do pisoteio passou a um laranja mais amarelado, porque na tela o anterior saía rosado.
+
 ## v1.23 — Rei Lépus mais firme
 
 [Abrir KLEOS v1.23](https://fajard-creator.github.io/saint-seiya-idle/?v=1.23)

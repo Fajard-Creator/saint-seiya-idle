@@ -3402,6 +3402,7 @@
     ok(r && r.tipo === 'invocar' && r.rotulo === 'Chamado do bando', 'ferido não chama o bando'); rei.invocou = true; eq(a3Ritual(Jr, rei), null, 'chamou duas vezes');
     const ar = () => [0, 1, 2].map(() => ({onda:{mobs:['esqueleto', 'lobo', 'satiro', 'hoplita']}}));
     const a3 = ar(); a3dPatrulhas(3, a3); ok(a3.some(s => s.onda.mobs.join() === 'lepus,lebre,lebre'), 'templo 3 sem o Rei Lépus só com o bando');
+    for (let t = 0; t < 4; t++) ok(a3Jornada(3).arenas.some(s => s.onda.mobs.join() === 'lepus,lebre,lebre'), 'na jornada real do templo 3 a arena do Rei Lépus mudou: ' + a3Jornada(3).arenas.map(s => s.onda.mobs.join()).join(' | '));
     const a4 = ar(); a3dPatrulhas(4, a4); ok(!a4.some(s => s.onda.mobs.includes('lepus')), 'Rei Lépus fora do templo 3');
     const chave = SAVE_KEY + '-antes-importar', antes = localStorage.getItem(chave);
     try { localStorage.removeItem(chave); eq(temProgressoAnterior(), false); eq(askRestaurarAnterior(), false, 'abriu volta sem progresso guardado');

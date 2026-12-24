@@ -19,7 +19,7 @@ function a3SolDominio(n,vias,arenas){
     }
   }
   arenas.slice(0,-1).forEach((s,i)=>{
-    if(!s.onda.sub)s.onda.mobs[s.onda.mobs.length-1]=tropa[(n+i)%3];
+    if(!s.onda.sub&&!s.onda.mobs.includes('lepus'))s.onda.mobs[s.onda.mobs.length-1]=tropa[(n+i)%3];   // v1.24: a arena do Rei Lépus fica só com o bando
   });
 }
 // Pavimento em um único disco. As juntas, os raios e as incrustações

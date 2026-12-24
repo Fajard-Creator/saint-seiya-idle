@@ -9,6 +9,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.24 — A arena do Rei Lépus
+
+[Abrir KLEOS v1.24](https://fajard-creator.github.io/saint-seiya-idle/?v=1.24)
+
+Uma regra do domínio do Hipérion trocava uma das Lebres de Órion por uma harpia. A arena do Rei Lépus agora tem de verdade só ele e as duas lebres. O aviso do pisoteio passou a um laranja mais amarelado, porque na tela o anterior saía rosado.
+
 ## v1.23 — Rei Lépus mais firme
 
 [Abrir KLEOS v1.23](https://fajard-creator.github.io/saint-seiya-idle/?v=1.23)
