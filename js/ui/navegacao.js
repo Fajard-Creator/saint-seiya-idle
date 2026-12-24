@@ -1,6 +1,6 @@
 /* ---------------- NAVEGAÇÃO ---------------- */
 function openScreen(n){
-  closeModal();
+  closeModal(); { const op = document.getElementById('opLuta'); if (op) op.remove(); }   /* v1.28: trocar de tela fecha o painel Opções da luta */
   if (n !== 'batalha' && BT) closeBattle();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   const f = window['render_' + n]; if (f) f();

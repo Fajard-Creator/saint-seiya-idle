@@ -26,6 +26,8 @@ function openBattle(o){
   $('bSpeed').textContent = b.speed + 'x';
   if (typeof colossoPreparar === 'function') colossoPreparar(b);   /* antes do campo: as posições dependem da pintura */
   buildField(b); buildCards(b); renderTurnbar(b);
+  scr.classList.remove('palco', 'palco-hero', 'palco-enemy', 'golpe-final', 'vence');   /* P7, P9, P10: nada preso da luta anterior */
+  if (!b.fast && !b.colosso && !fxCalmo()){ [...b.heroes, ...b.enemies].forEach(u => u.dom && u.dom.classList.add('entrando')); setTimeout(() => entradaCampo(b), 3200); }   /* rede de segurança */
   if (typeof titaMontar === 'function') titaMontar(b);   /* v0.24: painel do titã (só na Caçada; fora dela remove o anterior) */
   SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
@@ -54,6 +56,7 @@ async function intro(b, ab){
     : ab ? `<small class="bi-k">${ab.k}</small><b>${ab.t}</b><i class="bi-orn"></i>`
     : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
   await quadroLivre(); if (b.cancel || BT !== b) return;
+  entradaCampo(b);
   void el.offsetWidth; el.classList.add('on');
   try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
 }
@@ -78,10 +81,10 @@ function arrumarCampo(){
 }
 addEventListener('resize', () => { if ($('s-batalha') && $('s-batalha').classList.contains('on')) arrumarCampo(); });
 function unitHTML(u){
-  if (u.colosso) return `<div class="u-body"></div><div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;   /* v0.25: o titã é a pintura; aqui só a área do alvo */
+  if (u.colosso) return `<div class="u-body"></div><div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><b></b><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;   /* v0.25: o titã é a pintura; aqui só a área do alvo */
   const sp = typeof sprite2dChave === 'function' && sprite2dChave(u);
   return `<div class="u-plat"></div><div class="u-body">${sp ? `<canvas class="sp2d" data-sp="${sp}"></canvas>` : unitSVG(u)}</div>
-    <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
+    <div class="u-bars"><div class="u-name">${u.name}</div><div class="u-hp"><b></b><i></i><s></s></div><div class="u-en"><i></i></div><div class="u-st"></div></div>`;
 }
 function placeUnit(b, u){
   u.flancoAFK=b.mode==='afk';
@@ -150,6 +153,7 @@ function refresh(b, u){
   if (b.fast || !u.dom) return;
   const pct = Math.max(0, u.hp / u.maxHp * 100);
   u.dom.querySelector('.u-hp i').style.width = pct + '%';
+  { const rb = u.dom.querySelector('.u-hp b'); if (rb) rb.style.width = pct + '%'; }   /* rastro: escorre depois (CSS) */
   u.dom.querySelector('.u-hp s').style.width = Math.min(100, u.shield / u.maxHp * 100) + '%';
   u.dom.querySelector('.u-en i').style.width = u.energy + '%';
   u.dom.classList.toggle('full', u.energy >= 100);
@@ -184,20 +188,41 @@ function fxEl(cls, x, y, html = ''){
   $('fxl').appendChild(d); return d;
 }
 /* v0.11.1: rastro (cópia esmaecida do herói pintado) e tremor curto da arena */
+const RASTRO_POOL = [];   /* no máximo 4 canvases guardados: antes eram 3 novos (até ~900×1200 px) a cada avanço */
 function fxRastro(b, u){
-  if (b.fast || !u.bd) return;
+  if (b.fast || !u.bd || fxCalmo()) return;
   const cv = u.bd.querySelector('canvas'); if (!cv || !cv.width) return;
   const f = $('field').getBoundingClientRect(), r = cv.getBoundingClientRect();
-  const g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height;
-  try { g.getContext('2d').drawImage(cv, 0, 0); } catch (e){ return; }
+  const g = RASTRO_POOL.pop() || document.createElement('canvas'), gx = g.getContext('2d');
+  if (g.width !== cv.width || g.height !== cv.height){ g.width = cv.width; g.height = cv.height; } else gx.clearRect(0, 0, g.width, g.height);
+  try { gx.drawImage(cv, 0, 0); } catch (e){ return; }
   g.className = 'fx-i rastro'; g.style.cssText = `left:${r.left - f.left}px;top:${r.top - f.top}px;width:${r.width}px;height:${r.height}px;--ec:${ELEM[u.elem].c}`;
   $('fxl').appendChild(g);
-  anim(b, g, [{opacity:.55}, {opacity:0}], 260, 'ease-out').finished.then(() => g.remove());
+  anim(b, g, [{opacity:.55}, {opacity:0}], 260, 'ease-out').finished.then(a => { a.cancel(); g.remove(); if (RASTRO_POOL.length < 4) RASTRO_POOL.push(g); });   /* cancel: o "fill" não fica preso no reuso */
 }
-function fxTremor(b, v){
-  if (b.fast) return; const f = $('field');
-  anim(b, f, [0, 1, 2, 3].map(i => ({transform:`translate(${(i % 2 ? 1 : -1) * v}px,${(i % 3 ? 1 : -1) * v * .5}px)`})).concat([{transform:'none'}]), 180).finished.then(a => a.cancel && a.cancel());
-}async function lunge(b, u, t, onHit, big, blink){
+/* efeitos reduzidos (opção do jogo) ou "reduzir movimento" do aparelho: o WAAPI não obedece à regra de CSS do 00-tokens-base */
+const fxCalmo = () => !!(typeof S === 'object' && S.settings && S.settings.fxReduz) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* tremor com decaimento (força ao quadrado) e empurrão no sentido do golpe (vx, vy = direção unitária); no celular em pé é vertical */
+function fxTremor(b, v, vx = 0, vy = 0){
+  if (b.fast || fxCalmo()) return; const f = $('field'), n = 6, kf = [];
+  for (let i = 0; i < n; i++){ const k = (1 - i / n) ** 2, s = i % 2 ? -1 : 1;
+    kf.push({transform:`translate(${(vx * .8 + s * .55) * v * k}px,${(vy * .8 + (i % 3 ? .35 : -.35)) * v * k}px)`}); }
+  anim(b, f, kf.concat([{transform:'none'}]), 150 + v * 10, 'linear').finished.then(a => a.cancel && a.cancel());
+}
+/* hit-stop: segura o quadro do impacto (corpo pintado e animações em curso de quem bate e de quem apanha). Devolve os ms
+   para quem chamou somar à espera. Só pausa animações "running": dar play numa terminada a faria recomeçar do início. */
+function fxPausaImpacto(b, us, ms){
+  if (b.fast || !ms) return 0;
+  const d = ms / b.speed;
+  requestAnimationFrame(() => us.forEach(x => {   /* depois do quadro em que a pose de impacto e o clarão já foram desenhados */
+    if (!x || !x.bd) return;
+    if (x.sp && x.sp.congelar) x.sp.congelar(d);
+    const an = (x.bd.getAnimations ? x.bd.getAnimations() : []).filter(a => a.playState === 'running');
+    an.forEach(a => a.pause()); setTimeout(() => an.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (e){} }), d);
+  }));
+  return ms;
+}
+async function lunge(b, u, t, onHit, big, blink){
   if (u.colosso) return titaGolpe(b, u, t, onHit, big);   /* v0.25: o titã golpeia o chão (vídeo + impacto) */
   if (b.fast){ onHit(); return; }
   const alvo = t.colosso && typeof colossoAlvo === 'function' ? colossoAlvo(b, u, t) : null;   /* herói salta até o corpo do titã */
@@ -233,10 +258,11 @@ function fxTremor(b, v){
   if (sp) sp.acao('impacto');
   somUnidade(u, big ? 'forte' : 'acerto'); if (big) som('pesado', {intervalo:90});
   onHit();
+  const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : 50) : (big ? 55 : 25));   /* §3 dos princípios de moveset */
   if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
-  if (big) fxTremor(b, 7); else if (sp) fxTremor(b, 3);
+  { const nd = Math.hypot(dx, dy) || 1; if (big) fxTremor(b, 7, dx / nd, dy / nd); else if (sp) fxTremor(b, 3, dx / nd, dy / nd); }
   t.fxPonto = null;
-  await sleep(b, big ? 320 : 200);
+  await sleep(b, (big ? 320 : 200) + hs);
   if (sp) sp.acao('idle');
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`},
     ...(b.mode==='afk'&&!S.settings.fxReduz?[{transform:`translate(${dx*.55}px,${dy*.55-12}px)`, offset:.48}]:[]),
@@ -283,11 +309,20 @@ async function volley(b, u, foes, type, onHit){
   await sleep(b, 250);
   if (u.sp) u.sp.acao('idle');
 }
-function fxNum(b, u, txt, cls, color){
-  const z = center(b, u);
-  const d = fxEl('num ' + cls, z.x + (Math.random() * 30 - 15), z.y - z.h * .25, txt);
+/* números com peso: entram com estalo (passam do tamanho e assentam), seguram um instante e saem em arco para fora do campo.
+   peso = fração da vida tirada (cresce até +45%); números seguidos no mesmo alvo se empilham; dano sofrido pelo herói em tom de sangue.
+   Todos os quadros com a mesma lista de funções (translate % + translate px + scale + rotate), senão o WAAPI não interpola. */
+function fxNum(b, u, txt, cls, color, peso = 0){
+  const z = center(b, u), pilha = u.numPilha = (u.numPilha || 0) + 1;
+  const lado = u.side === 'hero' ? -1 : 1, crit = cls.startsWith('crit'), dano = crit || cls === 'dmg';
+  const d = fxEl('num ' + cls + (dano && u.side === 'hero' ? ' sofre' : ''), z.x + lado * (4 + Math.random() * 12), z.y - z.h * .25 - Math.min(3, pilha - 1) * 18, txt);
   if (color) d.style.color = color;
-  anim(b, d, [{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-22px) scale(1.15)', opacity:1, offset:.18}, {transform:'translate(-50%,-60px) scale(1)', opacity:0}], cls.startsWith('crit') ? 1200 : 1000, 'ease-out').finished.then(() => d.remove());
+  const e = dano ? 1 + Math.min(.45, (peso || 0) * 1.2) : 1, r = crit ? -6 * lado : 0;
+  const T = (x, y, s, a) => `translate(-50%,0) translate(${x}px,${y}px) scale(${s}) rotate(${a}deg)`;
+  const kf = fxCalmo() ? [{transform:T(0, 0, e, 0), opacity:0}, {transform:T(0, 0, e, 0), opacity:1, offset:.1}, {transform:T(0, -12, e, 0), opacity:1, offset:.75}, {transform:T(0, -18, e, 0), opacity:0}]
+    : [{transform:T(0, 6, .5 * e, r), opacity:0}, {transform:T(0, -10, 1.32 * e, r), opacity:1, offset:.08}, {transform:T(0, -14, e, r * .5), opacity:1, offset:.2},
+       {transform:T(lado * 10, -26, e, 0), opacity:1, offset:.62}, {transform:T(lado * 22, -46, .9 * e, 0), opacity:0}];
+  anim(b, d, kf, crit ? 1150 : 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => { d.remove(); u.numPilha = Math.max(0, (u.numPilha || 1) - 1); });
 }
 function fxFlash(b, u){
   if (u.colosso){ som('dano', {intervalo:90}); if (typeof colossoFerido === 'function') colossoFerido(b, u); return; }
@@ -417,7 +452,21 @@ function fxDeath(b, u){
   if (u.colosso && typeof colossoQueda === 'function') colossoQueda(b);
   if (u.side === 'enemy') somUnidade(u, 'morte'); else som('morte');
   u.dom.classList.add('dead'); if (u.sp) u.sp.acao('derrota');   /* v0.17.1: o corpo desaba (perfil de cada um) */
-  fxBurst(b, center(b, u), '#222', 120);
+  const z = center(b, u);
+  fxBurst(b, z, '#222', 120);
+  /* inimigo: clarão, desfaz em brasas da cor do elemento e sai do campo (antes ficava como fantasma a 28%); herói segue caído */
+  if (u.side === 'enemy' && !u.colosso){ u.dom.classList.add('desfaz'); if (u.sp) u.sp.clarao(.9); fxCinzas(b, z, ELEM[u.elem].c); }
+  if (u.side === 'enemy' && !u.colosso && !b.ondas && b.mode !== 'afk' && !b.enemies.some(e => e.alive)) fxGolpeFinal(b, z);   /* P7 */
+}
+function fxCinzas(b, z, cor){
+  if (fxCalmo()) return;
+  const n = typeof DESEMPENHO === 'object' && DESEMPENHO.movel ? 7 : 12;
+  for (let i = 0; i < n; i++){
+    const s = fxEl('cinza', z.x + (Math.random() - .5) * z.w * .7, z.y + (Math.random() - .2) * z.h * .4); s.style.setProperty('--ec', cor);
+    const dx = (Math.random() - .5) * 50, dy = -50 - Math.random() * 70;
+    anim(b, s, [{transform:'translate(-50%,-50%) translate(0px,0px) scale(1)', opacity:0}, {transform:'translate(-50%,-50%) translate(0px,-6px) scale(1)', opacity:1, offset:.15},
+      {transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.3)`, opacity:0}], 900 + Math.random() * 500, 'ease-out', {delay:(200 + i * 30) / b.speed, fill:'both'}).finished.then(() => s.remove());
+  }
 }
 function fxWave(b, side, color){
   const f = $('field').getBoundingClientRect();
@@ -425,7 +474,11 @@ function fxWave(b, side, color){
   if (r){ w.style.width = '90%'; w.style.height = '34%'; }
   anim(b, w, [{transform:'translate(-50%,-50%) scale(.2)', opacity:.9}, {transform:'translate(-50%,-50%) scale(1)', opacity:.8, offset:.5}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 800, 'ease-out').finished.then(() => w.remove());
 }
-function fxQuake(b){ som('pesado');anim(b, $('field'), [0,1,2,3,4,5,6].map(i => ({transform:`translate(${i % 2 ? 8 : -8}px,${i % 3 ? 4 : -4}px)`})).concat([{transform:'none'}]), 500).finished.then(a => a.cancel && a.cancel()); }
+function fxQuake(b){
+  som('pesado'); if (b.fast || fxCalmo()) return;
+  const kf = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const k = (1 - i / 9) ** 1.5; return {transform:`translate(${(i % 2 ? 9 : -9) * k}px,${(i % 3 ? 5 : -5) * k}px)`}; });
+  anim(b, $('field'), kf.concat([{transform:'none'}]), 520, 'linear').finished.then(a => a.cancel && a.cancel());
+}
 async function cutIn(b, u, skill){
   if (b.fast || u.colosso) return;   /* o titã anuncia o especial na própria cena (titaEspecial) */
   const el = $('cutin');
@@ -470,4 +523,30 @@ function modsTexto(m){
   if (m.resistFis) t.push('Pele de pedra'); if (m.resistMag) t.push('Véu arcano'); if (m.cura) t.push('Ferida aberta'); if (m.atkInimigo) t.push('Fúria do abismo');
   if (m.elemental) t.push(`Maré: ${ELEM[m.elemental].n}`); if (m.classe) t.push(`Bênção: ${CLASSES[m.classe]}`); if (m.atkHerois) t.push(`Altar +${Math.round((m.atkHerois - 1) * 100)}% ataque`);
   return t.map(x => `<span class="bon mod">✶ ${x}</span>`).join('');
+}
+/* golpe final: o campo aproxima 7% do ponto da queda e o fundo escurece por ~0,9 s; usa a propriedade "scale"
+   (e não transform) para não brigar com o tremor que o lunge dispara logo depois */
+function fxGolpeFinal(b, z){
+  if (b.fast) return;
+  const scr = $('s-batalha'), f = $('field');
+  scr.classList.add('golpe-final'); setTimeout(() => scr.classList.remove('golpe-final'), 900 / b.speed);
+  if (fxCalmo() || b.colosso) return;
+  const r = f.getBoundingClientRect();
+  f.style.transformOrigin = `${(z.x / r.width * 100).toFixed(1)}% ${(z.y / r.height * 100).toFixed(1)}%`;
+  anim(b, f, [{scale:'1'}, {scale:'1.07', offset:.3}, {scale:'1.07', offset:.7}, {scale:'1'}], 900, 'cubic-bezier(.3,.7,.3,1)').finished.then(a => { a.cancel(); f.style.transformOrigin = ''; });
+}
+/* entrada (só uma vez por unidade): herói chega correndo (pose de avanço, pernas da malha), inimigo surge do escuro.
+   Deitado: pelos lados; em pé: de baixo (heróis) e de cima (inimigos). A linha da frente chega primeiro. */
+function entradaCampo(b){
+  const us = [...b.heroes, ...b.enemies].filter(u => u.dom && u.dom.classList.contains('entrando'));
+  if (!us.length) return;
+  const r = telaRetrato();
+  us.forEach(u => {
+    u.dom.classList.remove('entrando');
+    const heroi = u.side === 'hero', atraso = ({frente:0, meio:1, tras:2}[u.row] || 0) * 90 + (u.pk || 0) * 40;
+    const de = r ? `translate(-50%,-100%) translate(0px,${heroi ? 60 : -40}px)` : `translate(-50%,-100%) translate(${heroi ? -90 : 90}px,0px)`;
+    if (heroi && u.sp){ u.sp.acao('avanco'); setTimeout(() => { if (u.alive && u.sp && u.sp.pose !== 'impacto') u.sp.acao('idle'); }, 520 + atraso); }
+    u.dom.animate([{opacity:0, transform:de, filter:heroi ? 'brightness(1)' : 'brightness(0)'}, {opacity:1, offset:.45},
+      {opacity:1, transform:'translate(-50%,-100%) translate(0px,0px)', filter:'brightness(1)'}], {duration:heroi ? 520 : 700, delay:atraso, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'});
+  });
 }

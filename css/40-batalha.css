@@ -45,6 +45,7 @@
 .u-name{font-size:var(--fs-xs);font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000;margin-bottom:1px}
 .u-hp{position:relative;height:7px;border-radius:4px;background:rgba(0,0,0,.7);overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.8)}
 .u-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7fe08a,#2f9d48);transition:width .3s}
+.u-hp b{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#fff3d0,#d99a4a);transition:width .45s cubic-bezier(.4,0,.2,1) .4s}
 .unit.side-enemy .u-hp i{background:linear-gradient(#ff8a7a,#c0302a)}
 .u-hp s{position:absolute;left:0;top:0;height:3px;background:#9fe0ff;box-shadow:0 0 4px #9fe0ff;transition:width .3s}
 .u-en{height:4px;border-radius:2px;background:rgba(0,0,0,.7);margin-top:2px;overflow:hidden}
@@ -58,10 +59,15 @@
 .unit.dead{opacity:.28;filter:grayscale(1);transition:opacity .6s,filter .6s}
 .unit.dead .u-body{animation:none;transform:rotate(-8deg) translateY(6%);transition:transform .6s}
 .unit.dead .u-bars{display:none}
+.unit.side-enemy.dead.desfaz{opacity:0;filter:grayscale(.7) brightness(.45);transition:opacity .85s ease-in .45s,filter .6s .15s}
+.unit.side-enemy.dead.desfaz .u-plat{opacity:0;transition:opacity .5s}
+.fx-i.cinza{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#fff4d6 0 30%,var(--ec) 60%,transparent 75%);box-shadow:0 0 6px var(--ec);mix-blend-mode:screen}
 .fx-i{position:absolute;pointer-events:none}
 .num{font-family:var(--serif);font-weight:900;font-size:20px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,0)}
-.num.crit{font-size:30px;color:#ffd84a}
-.num.crit::before{content:"CRÍTICO ";font-size:14px}
+.num.crit{font-size:30px;color:#ffd84a;-webkit-text-stroke:1px #4a0a0a;text-shadow:0 2px 0 #2a0505,0 0 12px rgba(255,150,40,.65)}
+.num.crit::before{content:"CRÍTICO";display:block;font-size:11px;letter-spacing:.24em;text-align:center;color:#f3dca0;-webkit-text-stroke:0;margin-bottom:-2px}
+.num.dmg.sofre{color:#ff9f8a}
+.num.crit.sofre{color:#ff6a52}
 .num.heal{color:#8ff0a0}
 .num.dano-periodico{font-size:16px;color:#ffb070}.num.dano-periodico.veneno{color:#a6e06a}
 .num.st{font-size:14px;font-family:var(--sans);font-weight:700;letter-spacing:.05em}
@@ -139,3 +145,13 @@
 .ap-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:6px;flex-wrap:wrap}
 .afk-panel .btn{width:100%;margin-top:4px}
 .battle.afk .b-bonus{display:none}
+/* v1.28: animações da batalha (propostas/batalha-animacoes.md) */
+.battle .bf-bg{transition:filter .3s}
+.battle.golpe-final .bf-bg{filter:brightness(.55) contrast(1.1) saturate(.8);transition-duration:.12s}
+.battle .unit.entrando{opacity:0}
+.battle .unit:not(.dead){transition:filter .25s}
+.battle.palco .bf-bg{filter:brightness(.42) saturate(.65)}
+.battle.palco-hero .unit.side-hero:not(.lanca):not(.dead),.battle.palco-enemy .unit.side-enemy:not(.lanca):not(.dead){filter:brightness(.6) saturate(.8)}
+.battle.palco .unit.lanca .u-plat{background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 85%,#fff),transparent 70%);box-shadow:0 0 26px var(--ec)}
+.battle.vence .bf-bg{filter:brightness(1.1) sepia(.18) saturate(1.1);transition:filter .8s}
+.battle.vence .unit.side-hero:not(.dead) .sp2d{filter:drop-shadow(0 0 1px rgba(255,236,190,.8)) drop-shadow(0 0 12px rgba(230,184,79,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}

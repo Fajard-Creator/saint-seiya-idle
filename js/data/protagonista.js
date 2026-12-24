@@ -160,7 +160,10 @@ function colocarProtagonistaNaEquipe(){
   const slots = formSlots(curForm()), linha = CLASS_ROW[C(PROT_ID).cls];
   let i = slots.findIndex((r, k) => r === linha && !S.team[k]), saiu = null;
   if (i < 0){
-    const ocup = slots.map((r, k) => r === linha ? k : -1).filter(k => k >= 0).sort((a, b) => charPower(S.team[a]) - charPower(S.team[b]));
+    /* v1.29: nunca tira o ÚNICO tanque da equipe se houver outra opção na linha (a 1ª luta perdia o Leandros) */
+    const tanques = S.team.filter(c => c && C(c).cls === 'tanque').length;
+    const protege = k => (C(S.team[k]).cls === 'tanque' && tanques <= 1) ? 1 : 0;
+    const ocup = slots.map((r, k) => r === linha ? k : -1).filter(k => k >= 0).sort((a, b) => protege(a) - protege(b) || charPower(S.team[a]) - charPower(S.team[b]));
     i = ocup[0]; saiu = S.team[i];
   }
   if (i == null || i < 0) return {ok:false};

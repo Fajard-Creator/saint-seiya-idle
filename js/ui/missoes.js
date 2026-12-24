@@ -12,7 +12,7 @@ const DAILY = () => {
     {k:'enhance', t:'Aprimorar um equipamento', goal:1, go:() => openDetail(S.team.find(Boolean))},
     {k:'atividade', t:'Concluir 2 atividades da Central', goal:2, go:() => abrirAtividade()},   /* v0.10 */
   ];
-  if (S.chapter >= 2) pool.push({k:'percurso', t:'Participar do Percurso', goal:1, go:() => openScreen('percurso')});
+  if (S.chapter >= 2) pool.push({k:'percurso', t:'Subir a Escadaria do Olimpo', goal:1, go:() => openScreen('percurso')});
   const seed = [...S.daily.date].reduce((a, ch) => a + ch.charCodeAt(0), 0);
   const vars = pool.length > 2 ? [pool[seed % pool.length], pool[(seed + 1) % pool.length]] : pool;
   return [...fixed, ...vars];
@@ -27,6 +27,10 @@ function claimMain(id){ const m = mainMissions().find(x => x.id === id); if (!m 
 function claimSide(id){ const m = sideMissions().find(x => x.id === id); if (!m || S.side.claimed[id] || m.p < m.goal) return false; S.side.claimed[id] = 1; giveRw(m.rw); save(); return true; }
 function mainMissions(){
   const list = [];
+  /* v1.29: o capítulo concluído vira S.chapter+1 / S.stage 0 na hora, então p nunca chegava a 30. Mostra primeiro o
+     capítulo já concluído e ainda não coletado (um por vez); depois o capítulo atual. */
+  for (let c = 1; c < S.chapter; c++) if (!S.mainClaimed['ch' + c]){
+    list.push({id:'ch' + c, t:`Capítulo ${c} concluído`, sub:'Recompensa da campanha', p:30, goal:30, go:() => openScreen('historia'), rw:{gems:200}}); break; }
   list.push({id:'ch' + S.chapter, t:`Capítulo ${S.chapter} · Fase ${S.stage + 1}`, sub:S.chapter === 1 ? 'Avance na campanha' : 'Os ventos da Acrópole', p:S.stage, goal:30, go:() => openScreen('historia'), rw:{gems:200}});
   list.push({id:'lvl20', t:'Elevar um herói ao Nv 20', sub:'Desbloqueia nova aparência', p:Math.max(...Object.values(S.owned).map(o => o.lvl)), goal:20, go:() => openScreen('personagens'), rw:{gold:5000}});
   return list;

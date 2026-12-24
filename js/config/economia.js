@@ -42,7 +42,7 @@ const ECO = {
   cartas:{
     raridades:['comum', 'incomum', 'raro', 'epico', 'lendario', 'primevo'], /* [v0.9] seis raridades */
     tetoNivel:{comum:10, incomum:30, raro:50, epico:70, lendario:90, primevo:110}, /* sugerido no v0.9, não confirmado */
-    slots:[{lvl:20}, {lvl:70}, {lvl:90}, {lvl:100, stars:4}, {lvl:110, stars:5}], /* slot 1 provisório; 2–5 = referência do v0.9 */
+    slots:[{lvl:20}, {lvl:70}, {lvl:90}, {lvl:100, stars:4}, {lvl:100, stars:6}]   /* v1.29 PROVISÓRIO: Nv 110 não existe (teto 100); 6★ = estrela máxima */, /* slot 1 provisório; 2–5 = referência do v0.9 */
     nivelPorAtributo:.05,         /* provisório: +5% dos atributos da carta por nível */
     estrelaPorAtributo:.15,       /* provisório: +15% por estrela acima de 1★ */
     custoNivel:(lvl, r) => Math.round(120 * (lvl + 1) * RAR[r].m), /* provisório, em dracmas */

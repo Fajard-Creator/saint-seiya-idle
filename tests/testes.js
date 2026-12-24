@@ -409,7 +409,7 @@
     ok(!comprarLojaPersonagem('pers-raro-escolha', 'hades', 'tx6').ok, 'superior no catálogo');
     S.pontos.carta = 0; ok(!comprarCartaLoja('comum', 'aleatoria', null, 'tx7').ok); eq(S.pontos.carta, 0, 'saldo negativo'); save(); load(); eq(S.pontos.personagem, antes - ECO.lojaPersonagens.personagem.raro[1]); });
   test('Simulação econômica executa com as regras reais (estimativa)', () => { const r = simularEconomia({dias:60, jogadores:3});
-    ok(r.premissas && r.medianaDias); eq(r.premissas.gratisPorDia, 4); ok(r.medianaDias.invocacoes40 <= 41, 'grátis diárias não chegam a 40 em ~40 dias'); });
+    ok(r.premissas && r.medianaDias); eq(r.premissas.gratisPorDia, 3);   /* v1.29: o banner fechado não conta */ ok(r.medianaDias.invocacoes40 <= 41, 'grátis diárias não chegam a 40 em ~40 dias'); });
 
   /* ---------- equipamentos ---------- */
   test('Melhor equipamento: nenhuma peça fica em dois heróis', () => {
@@ -3412,6 +3412,35 @@
       ok(confirmarImportacao(JSON.stringify(Object.assign({}, S, {copiadoEm:Date.now()}))) && /feita em/.test($('mbox').innerHTML), 'confirmação sem a data'); closeModal();
     } finally { if (antes === null) localStorage.removeItem(chave); else localStorage.setItem(chave, antes); }
   });
+  test('v1.28 · Lendário em ouro distinto do Raro em cobre e painel Opções fechado ao trocar de tela', () => {
+    ok(RAR.raro.hex === '#c0703a' && RAR.lendario.hex === '#e3b23c', 'cores de Raro/Lendário inesperadas');
+    fresh(); abrirOpcoesLuta(document.body); ok($('opLuta'), 'o painel Opções não abriu');
+    openScreen('equipe'); ok(!$('opLuta'), 'o painel Opções continuou aberto depois de trocar de tela');
+  });
+  test('Missão do capítulo: capítulo concluído pode ser coletado uma vez', () => { fresh(); S.mainClaimed = {};
+    S.chapter = 1; S.stage = 29; applyStageClear(30, 3); const m = mainMissions().find(x => x.id === 'ch1');
+    ok(m && m.p >= m.goal, 'capítulo 1 concluído não aparece pronto'); ok(claimMain('ch1')); ok(!claimMain('ch1'), 'pagou duas vezes');
+    ok(!mainMissions().some(x => x.id === 'ch1'), 'continua na lista depois de coletada'); });
+  test('Protagonista · ao entrar na equipe não tira o único tanque', () => { S = estadoInicial(); comProt({cls:'guerreiro'});
+    ok(S.team.includes('leandros'), 'o tanque saiu: ' + S.team.join(',')); ok(S.team.includes(PROT_ID)); eq(S.team.filter(Boolean).length, 6); });
+  test('Ascensão · Trio do Olimpo não coloca deus que o jogador não tem', () => { S = estadoInicial(); comProt();
+    ['hades','zeus','poseidon'].forEach(k => delete S.owned[k]); const antes = a3dGrupoEscolhido().slice();
+    const t = window.toast; let msg = ''; window.toast = m => msg = m; const ab = window.a3dAtualizarGrupo; window.a3dAtualizarGrupo = () => {};
+    try { a3Trio(); } finally { window.toast = t; window.a3dAtualizarGrupo = ab; }
+    eq(a3dGrupoEscolhido().join(), antes.join(), 'grupo mudou sem os deuses'); ok(/Oráculo/.test(msg), 'sem aviso');
+    S.owned.zeus = {lvl:1, stars:1, eq:{}}; window.a3dAtualizarGrupo = () => {}; try { a3Trio(); } finally { window.a3dAtualizarGrupo = ab; }
+    ok(a3dGrupoEscolhido()[0] === 'zeus' && !a3dGrupoEscolhido().some(k => k === 'hades' || k === 'poseidon'), 'entrou deus emprestado'); });
+  test('Damon chega no 1º chefe da História (uma vez)', () => { S = estadoInicial(); comProt(); S.chapter = 1; S.stage = 9; ok(!S.owned.damon);
+    const res = {win:true, stars:3, conds:[true,true,true], hp:1, stats:{dealt:0,taken:0,specials:0}};
+    const o = aplicarResultadoHistoria(10, res, 'story'); ok(S.owned.damon, 'Damon não veio'); ok(o.rw.some(r => r.includes('Damon')));
+    const c = S.owned.damon.copias || 0; aplicarResultadoHistoria(10, res, 'story'); eq(S.owned.damon.copias || 0, c, 'repetir a fase deu cópia'); });
+  test('Textos: nada visível usa o nome antigo "Percurso"', () => { fresh(); S.chapter = 3;
+    ok(!DAILY().some(d => /Percurso/.test(d.t)), 'diária com nome antigo'); });
+  test('Simulação: premissa de invocações grátis ignora banner fechado', () => { const ini = Date.parse(ECO.banners.inicio + 'T12:00:00Z');
+    const abertos = bannersAtivos(ini).filter(b => b.tipo === 'personagem' && !bannerPendencia(b, ini)).length;
+    eq(simularEconomia({dias:1, jogadores:1}).premissas.gratisPorDia, abertos); });
+  test('Cartas: todo espaço de carta é alcançável', () => ECO.cartas.slots.forEach((s, i) => {
+    ok((s.lvl || 0) <= CONFIG.progressao.nivelMax, 'espaço ' + (i + 1) + ' pede nível acima do teto'); ok((s.stars || 0) <= ECO.estrelas.teto); }));
   test('v1.21 · App instalável e cópia do progresso: manifesto, ícones, bloom local e importação validada', async () => {
     ok(document.querySelector('link[rel="manifest"]'), 'sem manifesto no index');
     ok(document.querySelector('link[rel="apple-touch-icon"]'), 'sem ícone do iPhone');
@@ -3786,7 +3815,7 @@ window.runTests = async function(filtro){
     let backup = null; try { backup = localStorage.getItem(SAVE_KEY); } catch (_){}
     const out = [];
     for (const t of T){ if (filtro && !filtro.split("|").some(f => t.nome.includes(f))) continue;
-      try { await t.fn(); out.push({nome:t.nome, ok:true}); }
+      window.__testeAtual = t.nome; try { await t.fn(); out.push({nome:t.nome, ok:true}); }
       catch (e){ out.push({nome:t.nome, ok:false, erro:e.message + (e.stack ? " | " + e.stack.split("\n").slice(1,4).join(" ") : "")}); }
     }
     try { if (backup != null) localStorage.setItem(SAVE_KEY, backup); else localStorage.removeItem(SAVE_KEY); } catch (_){}

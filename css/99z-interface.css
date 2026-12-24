@@ -1,0 +1,82 @@
+/* =========================================================
+   99z-interface.css · proposta do agente de MENUS E INTERFACE (24/12, base 1.27/1.28)
+   Carregar por ÚLTIMO (depois de 99y-revisao-telas.css). Só cores mitológicas; nenhuma letra < 11 px.
+   Cada bloco é independente: dá para aplicar só os que o dono aprovar.
+   ========================================================= */
+
+/* ---- [M4] Abas numa linha só em pé (Forja, Perfil, Inventário, Oráculo, Atividades): rolagem lateral com esmaecimento ---- */
+@media (orientation:portrait) and (max-width:520px){
+  .sb>.tabs,.sb .inv2-cats,.sb .tabs.fh-abas,.sb .tabs.pf-abas{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    scroll-snap-type:x proximity;padding-right:28px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  .sb>.tabs::-webkit-scrollbar,.sb .inv2-cats::-webkit-scrollbar{display:none}
+  .sb>.tabs button,.sb .inv2-cats button{flex:none;white-space:nowrap;scroll-snap-align:start}
+}
+
+/* ---- [M5] Título do cabeçalho não quebra em duas linhas no celular em pé ---- */
+@media (max-width:430px){
+  .screen>.sh h2{font-size:clamp(16px,5.1vw,21px);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+
+/* ---- [M6] Entrada de tela: o conteúdo sobe 10 px e o meandro "se desenha" (220–320 ms, ease-out) ---- */
+.screen.on{animation:z-telaEntra .22s var(--ease-out)}
+.screen.on>.meander{animation:z-meandro .42s var(--ease-out) .05s backwards;transform-origin:0 50%}
+.screen.on>.sb{animation:z-conteudo .3s var(--ease-out) .04s backwards}
+@keyframes z-telaEntra{from{opacity:0}}
+@keyframes z-meandro{from{transform:scaleX(0);opacity:.2}}
+@keyframes z-conteudo{from{opacity:0;transform:translateY(10px)}}
+/* (o @media prefers-reduced-motion global de 00-tokens-base.css já zera estas durações) */
+
+/* ---- [M7] Toque com peso: o botão afunda e o aro acende em bronze por um instante ---- */
+.btn{transition:filter var(--dur-fast),transform 90ms var(--ease-out),box-shadow 160ms var(--ease-out)}
+.btn:not(:disabled):active{transform:translateY(1px) scale(.985);filter:brightness(.92) saturate(1.08);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 1px #f7dd8a99,0 0 12px -2px #e6b84f88}
+.btn.gold:not(:disabled):active{filter:brightness(.96) contrast(1.05)}
+.tabs button{transition:color .15s,border-color .15s,background-color .15s,transform 90ms}
+.tabs button:active{transform:translateY(1px)}
+.navb:active span{color:var(--gold-2)}
+.navb .med{transition:transform .12s var(--ease-out),box-shadow .2s}
+/* o botão de ouro principal ganha um brilho que atravessa uma vez quando a tela abre (não repete: tom sério) */
+.screen.on .btn.gold.big{position:relative;overflow:hidden}
+.screen.on .btn.gold.big::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,#fff6d955 50%,transparent 65%);transform:translateX(-120%);animation:z-brilho 1.1s .35s ease-out 1 forwards}
+@keyframes z-brilho{to{transform:translateX(120%)}}
+
+/* ---- [M8] Bolinhas: vermelho só para "há algo esperando você" (correio, grátis); o resto vira brasa de ouro discreta ---- */
+.at-item .dot,.side-right .dot{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);
+  background:radial-gradient(circle at 35% 35%,#fff2c4,#e6b84f 70%);border:1px solid #4a2616;box-shadow:0 0 6px #e6b84f80}
+.at-item .dot.on,.side-right .dot.on{animation:none}
+
+/* ---- [M9] Configurações: interruptor com lâmpada de estado; escolhas duplas viram um controle segmentado ---- */
+.cfg-c>.btn.sm:only-of-type::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;vertical-align:1px;
+  background:#2a1a12;box-shadow:inset 0 0 0 1px #7d5224}
+.cfg-c>.btn.sm.gold:only-of-type::after{background:radial-gradient(circle at 35% 35%,#fff2c4,#e6b84f);box-shadow:0 0 7px #e6b84f}
+.cfg-c>.btn.sm:only-of-type:not(.gold){background:linear-gradient(#2a1a12,#170e09);color:var(--txt-dim);border-color:#7d522488}
+.cfg-c:has(>.btn.sm+.btn.sm){gap:0}
+.cfg-c:has(>.btn.sm+.btn.sm)>.btn.sm{border-radius:0;margin:0}
+.cfg-c:has(>.btn.sm+.btn.sm)>.btn.sm:first-of-type{border-radius:999px 0 0 999px}
+.cfg-c:has(>.btn.sm+.btn.sm)>.btn.sm:last-of-type{border-radius:0 999px 999px 0}
+.cfg-c:has(>.btn.sm+.btn.sm)>.btn.sm:not(.gold){background:linear-gradient(#2a1a12,#170e09);color:var(--txt-dim)}
+
+/* ---- [M10] Coluna da direita do Início deitado: o fim esmaece, mostrando que há mais botões (rola) ---- */
+@media (orientation:landscape) and (max-height:540px){
+  #app .hud.side-right{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:22px}
+}
+
+/* ---- [M11] Página do herói em pé: "Evoluir" fica preso no rodapé enquanto se lê a ficha; pedestal de bronze ---- */
+@media (orientation:portrait) and (max-width:640px){
+  #b-detalhe .d-hero>.row:last-child{position:sticky;bottom:0;z-index:4;align-self:stretch;margin-top:6px;padding:12px 8px 8px;
+    background:linear-gradient(transparent,#140b07f2 30%)}
+}
+.pedestal{background:radial-gradient(ellipse at 50% 40%,#e9dcc0 0,#b9a684 46%,#6f5a3c 70%,#3a2616 100%);
+  box-shadow:0 8px 14px rgba(0,0,0,.6),inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 2px #7d5224,0 0 18px -4px color-mix(in srgb,var(--ec,#b07a3a) 70%,transparent)}
+
+/* ---- [M12] Selos de estado sem verde de aplicativo: oliva (folha de oliveira) ---- */
+.hf-est.prox{background:#2a2a12;color:#d9d08a;border:1px solid #8fa04a88}
+.evt-st.on{color:#e2d9a0;border-color:#8fa04a88;background:#1e1c0dcc}
+
+/* ---- [M13] Filtros de seleção com cara do jogo (sem a seta cinza do sistema) ---- */
+.ars-filtros select,.inv2-ferr select{-webkit-appearance:none;appearance:none;padding-right:30px;
+  background:#1c120c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e6b84f' stroke-width='1.8'/%3E%3C/svg%3E") right 11px center/12px 8px no-repeat;
+  border-color:#9b6e3a;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff10}
+.ars-filtros select:focus-visible,.inv2-ferr select:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}

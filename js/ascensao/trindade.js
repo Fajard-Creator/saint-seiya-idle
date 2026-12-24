@@ -134,8 +134,13 @@ function a3Relampago(J,pts,dur){
   const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));
   J.cena.add(o);(J.gfx=J.gfx||[]).push({o,dur,t:0});
 }
+/* v1.29: só os irmãos que o jogador TEM; as vagas restantes ficam com o grupo atual (heróis dele) */
 function a3Trio(){
-  a3dEstado().grupo=['hades','zeus','poseidon'];save();a3dAtualizarGrupo();
+  const trio=['hades','zeus','poseidon'], meus=trio.filter(k=>S.owned[k]&&heroi3dPronto(k)), faltam=trio.filter(k=>!meus.includes(k));
+  if(!meus.length){toast('Hades, Zeus e Poseidon ainda não estão na sua coleção. Invoque-os no Oráculo.');return;}
+  a3dEstado().grupo=meus.concat(a3dGrupoEscolhido().filter(k=>!trio.includes(k)&&S.owned[k])).slice(0,A3D_GRUPO.limite);
+  save();a3dAtualizarGrupo();
+  if(faltam.length)toast(`Ainda não estão na sua coleção: ${faltam.map(k=>C(k).n).join(', ')}`);
 }
 function a3IconeDivino(H){
   const d={

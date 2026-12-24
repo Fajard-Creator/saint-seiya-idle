@@ -4,8 +4,8 @@
   --aegean:#351a21; --aegean-2:#522933; --aegean-3:#773c4b; --wine:#7a1f2b;
   --panel:rgba(35,19,23,.9); --panel-2:rgba(53,29,35,.95); --line:rgba(230,184,79,.5);
   --txt:#f4ecd8; --txt-dim:#b9b2a0; --ok:#5fbf6a; --alert:#e0453a;
-  --r-comum:#d8d8d8; --r-incomum:#4cbf5a; --r-raro:#c0703a; --r-epico:#a855f7; --r-lendario:#f59e0b; --r-primevo:#dc2626;
-  --r-mitico:conic-gradient(from 0deg,#ff5f6d,#ffc371,#f9f871,#5ee7a0,#4fc3f7,#a78bfa,#ff5f6d);
+  --r-comum:#d8d8d8; --r-incomum:#4cbf5a; --r-raro:#c0703a; --r-epico:#a855f7; --r-lendario:#e3b23c; --r-primevo:#dc2626;
+  --r-mitico:linear-gradient(135deg,#7d5224,#e6b84f 30%,#fff2c4 50%,#e6b84f 70%,#9b6e3a);
   --serif:'Cinzel',Georgia,serif; --sans:'Alegreya Sans',system-ui,sans-serif;
   /* ---- tokens do sistema visual ---- */
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
@@ -19,7 +19,7 @@
 :where(button,[role="button"],a,input):focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#070d1a;color:var(--txt);font-family:var(--sans);font-size:15px}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0604;color:var(--txt);font-family:var(--sans);font-size:15px}
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .serif{font-family:var(--serif)}
 #app{position:fixed;inset:0;overflow:hidden}

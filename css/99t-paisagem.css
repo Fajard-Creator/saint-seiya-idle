@@ -140,7 +140,7 @@
 #a3 .a3-meio{flex:0 1 240px;margin-inline:5px;padding:4px 8px;background:linear-gradient(90deg,#100f1c96,#100f1ce8,#100f1c96);border-color:#edc78a55}
 #a3 .a3-meio small,#a3 .a3-heroi b{color:var(--ouro)}
 #a3 .a3-al-av{border-color:var(--ouro);box-shadow:0 2px 5px #070411b0}
-#a3 .a3-al-hp i,#a3 #a3En{background:linear-gradient(#9fffe4,#96485c)}
+#a3 .a3-al-hp i,#a3 #a3En{background:linear-gradient(#ffe1a0,#96485c)}
 #a3 #a3Hp{background:linear-gradient(#ff9179,#e55862 44%,#ad243f)}
 #a3 .a3-ctl button.on{background:#edc78a;color:#201526;border-color:#ffefc6}
 #a3 .a3-b{background:radial-gradient(ellipse at 50% 28%,var(--metal,#41354d),#100f1cf2 83%);color:var(--marfim);

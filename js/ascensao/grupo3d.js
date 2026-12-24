@@ -490,7 +490,8 @@ function a3dGrupoEscolhido(){
 }
 function a3CompletarGrupo(){
   const g=a3dGrupoEscolhido();
-  for(const k of ['hades','zeus','poseidon','hercules','panaceia','perseu',...HEROIS3D_PRONTOS]){
+  const ordem=['hades','zeus','poseidon','hercules','panaceia','perseu',...HEROIS3D_PRONTOS];
+  for(const k of [...ordem.filter(k=>S.owned[k]),...ordem.filter(k=>!S.owned[k])]){   /* v1.29: os seus primeiro; prévia só se sobrar vaga */
     if(g.length>=A3D_GRUPO.limite)break;
     if(!g.includes(k)&&heroi3dPronto(k))g.push(k);
   }
@@ -517,7 +518,7 @@ function a3dMenuGrupo(n){
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
       ${i === 0 ? '<em>Líder</em>' : i > 0 ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; }).join('');
   const poder = g.reduce((a, k) => a + a3dStatsHeroi(k).poder, 0);
-  return `<h4>Formação · ${g.length}/${A3D_GRUPO.limite} ${g.length<A3D_GRUPO.limite?'<button class="a3-trio" onclick="a3CompletarGrupo()">Completar 6</button>':''} <button class="a3-trio" onclick="a3Trio()">Trio do Olimpo</button></h4><p class="note">${({poseidon:'Poseidon protege o grupo, atrai os inimigos e invoca uma onda.',zeus:'Zeus ataca à distância e encadeia raios entre os inimigos.',hades:'Hades puxa os inimigos com correntes e corta em área.'})[g[0]] || 'Toque no retrato de um aliado durante a luta para trocar de líder.'}</p>
+  return `<h4>Formação · ${g.length}/${A3D_GRUPO.limite} ${g.length<A3D_GRUPO.limite?'<button class="a3-trio" onclick="a3CompletarGrupo()">Completar 6</button>':''} ${['hades','zeus','poseidon'].some(k=>S.owned[k])?'<button class="a3-trio" onclick="a3Trio()">Trio do Olimpo</button>':''}</h4><p class="note">${({poseidon:'Poseidon protege o grupo, atrai os inimigos e invoca uma onda.',zeus:'Zeus ataca à distância e encadeia raios entre os inimigos.',hades:'Hades puxa os inimigos com correntes e corta em área.'})[g[0]] || 'Toque no retrato de um aliado durante a luta para trocar de líder.'}</p>
     <div class="a3-gchips">${chips}</div>
     <p class="note">Poder recomendado: <b>${fmt(rec)}</b> · Grupo: <b style="color:${poder >= rec ? 'var(--ok)' : '#f87171'}">${fmt(poder)}</b></p>`;
 }

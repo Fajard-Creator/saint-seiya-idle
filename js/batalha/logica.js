@@ -84,7 +84,7 @@ function enemyWave(chapter, stage, opt = {}){
     if (list.length >= n) break;
     if (list.some(x => x.pos === pos)) continue;
     let key = pool[Math.floor(rnd() * pool.length)];
-    if (opt.elem){ key = Object.keys(ENEMIES).find(k => ENEMIES[k].el === opt.elem && !ENEMIES[k].boss) || key; }
+    if (opt.elem){ const op = Object.keys(ENEMIES).filter(k => ENEMIES[k].el === opt.elem && !ENEMIES[k].boss); if (op.length) key = op[Math.floor(rnd() * op.length)]; }   /* v1.29: variedade no Desafio Elemental */
     list.push({key, pos});
   }
   return list.map(x => {
@@ -249,7 +249,7 @@ function damage(b, tgt, amount, o = {}){
   }
   if (tgt.side === 'enemy' && tgt.boss) b.stats.danoChefe = (b.stats.danoChefe || 0) + real;
   if (!o.dot) gainE(b, tgt, 6 + d / tgt.maxHp * 40);
-  if (!b.fast && d > 0) fxNum(b, tgt, fmt(d), o.crit ? 'crit' : o.dot ? 'dano-periodico ' + o.dot : 'dmg');
+  if (!b.fast && d > 0) fxNum(b, tgt, fmt(d), o.crit ? 'crit' : o.dot ? 'dano-periodico ' + o.dot : 'dmg', null, d / tgt.maxHp);
   if (tgt.hp <= 0){ tgt.hp = 0; tgt.alive = false; tgt.status = []; tgt.shield = 0; if (tgt.side === 'enemy') b.stats.derrotados = (b.stats.derrotados || 0) + 1; if (!b.fast) fxDeath(b, tgt); }
   else if (!b.fast && !o.dot) fxFlash(b, tgt);
   refresh(b, tgt);
@@ -358,7 +358,14 @@ async function usarAtiva(b, u){
   gainE(b, u, 15);
 }
 /* a potência do especial cresce com as estrelas (u.hab) */
-async function special(b, u){ u.emEspecial = u.side === 'hero'; try { await specialCore(b, u); } finally { u.emEspecial = false; } }
+async function special(b, u){
+  u.emEspecial = u.side === 'hero';
+  /* luz de palco (só visual): o fundo escurece e os aliados de quem lança esmaecem; os alvos continuam legíveis */
+  const palco = !b.fast && !u.colosso && u.dom && typeof $ === 'function' ? $('s-batalha') : null;
+  if (palco){ palco.classList.add('palco', 'palco-' + u.side); u.dom.classList.add('lanca'); }
+  try { await specialCore(b, u); }
+  finally { u.emEspecial = false; if (palco){ palco.classList.remove('palco', 'palco-hero', 'palco-enemy'); if (u.dom) u.dom.classList.remove('lanca'); } }
+}
 async function specialCore(b, u){
   u.energy = 0; refresh(b, u);
   const skill = u.side === 'hero' ? heroSkill(u.cid) : u.boss ? SKILLS.boss : u.kind === 'ranged' ? SKILLS.ranged : SKILLS.enemy;
@@ -525,6 +532,7 @@ function finish(b, win){
   b.result = res;
   /* v0.17.1 (§07): quem venceu comemora no corpo (só visual, depois do resultado já calculado) */
   if (!b.fast) (win ? b.heroes : b.enemies).forEach(u => { if (u.alive && u.sp) u.sp.acao('vitoria'); });
+  if (!b.fast && win && typeof $ === 'function' && $('s-batalha')) $('s-batalha').classList.add('vence');   /* sai no próximo openBattle (P8) */
   if (typeof protagonistaPosLuta === 'function') res.maestria = protagonistaPosLuta(b, win);   /* XP das maestrias (etapa D) */
   if (b.onEnd) b.onEnd(res);
 }

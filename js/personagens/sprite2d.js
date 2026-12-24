@@ -527,6 +527,7 @@ const SP2D = (() => {
     const t = agora / 1000;
     for (const I of insts){
       if (!I.cv.isConnected){ insts.delete(I); if (I.ro) I.ro.disconnect(); continue; }
+      if (I.congela > agora){ I.ult = t; continue; }   /* hit-stop: o canvas mantém o último quadro (o do impacto) */
       const dt = Math.min(.05, Math.max(0, t - (I.ult || t))); I.ult = t;
       /* retorno suave das reações */
       const vol = 1 - Math.exp(-dt * 9);
@@ -609,6 +610,7 @@ const SP2D = (() => {
         corpo(t){ return corpo(I, t == null ? performance.now() / 1000 : t); },
         virar(v){ I.flip = !!v; return ctl; },
         clarao(v){ I.flash = Math.max(I.flash, v); return ctl; },
+        congelar(ms){ I.congela = performance.now() + ms; return ctl; },
         luz(L){ I.luz = L || null; return ctl; },
         luzAtual(){ return I.luz; },
         destruir(){ insts.delete(I); if (I.ro) I.ro.disconnect(); }

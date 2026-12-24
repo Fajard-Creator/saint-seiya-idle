@@ -72,7 +72,7 @@ const ASSETS_IMG = {
   'oraculo/nilo':'assets/img/860625dbbf3f9a53e2d5de97303d57e0.webp',
   'oraculo/noite':'assets/img/8866654c0b2999cd4694066b90b37b36.webp',
   'oraculo/norte':'assets/img/c04aec6de424b0d012be50bbaecd7428.webp',
-  'oraculo/submundo':'assets/img/6e22dd8845b74df052ea8c7351f44674.webp',
+  'oraculo/submundo':'assets/img/9e43503be97ca81f736c047831249439.webp',
   'oraculo/templo':'assets/img/750b0c9fbc1eb80f70eba57dee971b1e.webp',
   'icones/afiar':'assets/img/999b8d436e985a4d84e1ec4dadedab9a.webp',
   'icones/arm-cinturao':'assets/img/89755e785dc48a29a415be0fb76d87a4.webp',

@@ -327,6 +327,8 @@ const SOM = (() => {
     /* v0.25: pisada de gigante (Ascensão): baque grave e curto com um pouco de pedra; volume baixo (o tremor faz o resto) */
     pisada:   (t, d) => { taiko(t, d, 42, .2); ruidoEm(t + .01, d, .22, {filtro:'lowpass', f:300, fim:70, vol:.12, ataque:.008}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
+    /* v1.29: preparo de golpe pesado (Ascensão): inspiração grave que sobe e um estalo seco no fim (pesquisa MH Wilds); tom sério, sem "bip" */
+    preparo:  (t, d, e) => { rugido(t, e, .5, {f:160, fim:420, vol:.14, ataque:.32}); ruidoEm(t + .05, d, .42, {f:220, fim:1100, q:1.8, vol:.05, ataque:.34}); metalEm(t + .44, e, 1180, .22, [1, 2.41, 3.93], .012); },
   };
   const ABAFAR = {vitoria:3.2, derrota:3.4, raro:2.6, invocar:2.2, especial:1.2};
 
@@ -910,4 +912,7 @@ const som = (n, o) => SOM.tocar(n, o);
 const somUnidade = (u, acao, o) => { if (!u) return; const id = u.side === 'enemy' || u.key && !u.cid ? 'monstro:' + (u.key || u.tipo) : 'heroi:' + u.cid; SOM.ataque(id, acao, o); };
 /* 1º toque libera o áudio (e a trilha começa); cliques em botões fazem um som curto */
 document.addEventListener('pointerdown', () => SOM.destravar(), {passive:true});
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && !b.dataset.mudo) som('clique'); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && !b.dataset.mudo) som('clique');
+  /* toque com peso: 8 ms de vibração só nas ações principais e só em tela de toque (iOS não tem vibrate: nada acontece) */
+  if (b && !b.disabled && navigator.vibrate && b.matches('.btn.gold,.btn.big,.navb') && matchMedia('(pointer:coarse)').matches
+      && !(typeof S === 'object' && S && S.settings && S.settings.vibrar === false)) { try { navigator.vibrate(8); } catch (_) {} } }, true);

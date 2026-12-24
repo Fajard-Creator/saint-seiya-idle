@@ -59,13 +59,60 @@ function m3GeometriaLonge(J, nome){
   if (!(nome in J.geo3dL)){ const g = m3Geometria(J, nome); J.geo3dL[nome] = g ? m3Simplificar(THREE, g, A3D_LOD.div) : null; }
   return J.geo3dL[nome];
 }
+/* v1.2x (moldes): a cor da figura espalhada por baixo do fundo transparente da pintura (empurra-puxa em pirâmide, uma
+   vez por imagem). Sem isso a projeção que pega a silhueta de raspão vira bronze escuro e a borda do pelo fica serrilhada. */
+function m3EspalharCor(img){
+  const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+  const id = x.getImageData(0, 0, W, H), d = id.data, niveis = []; let w = W, h = H, a = new Float32Array(W * H * 4);
+  for (let i = 0; i < W * H; i++){ const k = d[i * 4 + 3] / 255, p = k > .5 ? 1 : k * k; a[i * 4] = d[i * 4] * p; a[i * 4 + 1] = d[i * 4 + 1] * p; a[i * 4 + 2] = d[i * 4 + 2] * p; a[i * 4 + 3] = p; }
+  niveis.push({w, h, a});
+  while (w > 1 || h > 1){
+    const w2 = Math.max(1, w >> 1), h2 = Math.max(1, h >> 1), b = new Float32Array(w2 * h2 * 4), src = niveis[niveis.length - 1];
+    for (let y = 0; y < h2; y++) for (let i = 0; i < w2; i++){ const o = (y * w2 + i) * 4;
+      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++){ const q = (Math.min(h - 1, y * 2 + dy) * w + Math.min(w - 1, i * 2 + dx)) * 4;
+        b[o] += src.a[q]; b[o + 1] += src.a[q + 1]; b[o + 2] += src.a[q + 2]; b[o + 3] += src.a[q + 3]; } }
+    w = w2; h = h2; niveis.push({w, h, a:b});
+  }
+  for (let l = niveis.length - 2; l >= 0; l--){ const N = niveis[l], G = niveis[l + 1];
+    for (let y = 0; y < N.h; y++) for (let i = 0; i < N.w; i++){ const o = (y * N.w + i) * 4, wt = N.a[o + 3]; if (wt >= .999) continue;
+      const q = (Math.min(G.h - 1, y >> 1) * G.w + Math.min(G.w - 1, i >> 1)) * 4, gw = G.a[q + 3] || 1e-6, f = 1 - Math.min(1, wt);
+      N.a[o] += f * G.a[q] / gw; N.a[o + 1] += f * G.a[q + 1] / gw; N.a[o + 2] += f * G.a[q + 2] / gw; N.a[o + 3] = 1; } }
+  const A = niveis[0].a;
+  for (let i = 0; i < W * H; i++){ const k = A[i * 4 + 3] || 1; d[i * 4] = A[i * 4] / k; d[i * 4 + 1] = A[i * 4 + 1] / k; d[i * 4 + 2] = A[i * 4 + 2] / k; }
+  x.putImageData(id, 0, 0); return cv;
+}
+function m3TexEspalhada(J, img){ J.texEsp = J.texEsp || new Map(); let t = J.texEsp.get(img); if (!t){ t = J.tex(m3EspalharCor(img)); J.texEsp.set(img, t); } return t; }
+/* v1.2x (moldes): outras vistas pintadas do tipo (giro do Wan 2.2 local, recortado; ver kleos-conhecimento/propostas/moldes).
+   ang = ângulo da câmera da vista em volta do corpo (0 = a pintura de frente; câmera em sen/cos). Carregam sem travar:
+   até chegar, o peso da vista é zero e fica só a frente. Até 3 por tipo. */
+const M3_VISTAS = {
+  lepus:[{img:'assets/gerados/monstros3d/vistas/lepus-flanco-esq.webp', ang:4.89},
+         {img:'assets/gerados/monstros3d/vistas/lepus-costas.webp', ang:3.84},
+         {img:'assets/gerados/monstros3d/vistas/lepus-flanco-dir.webp', ang:2.41}]
+};
+function m3Vistas(J, nome, g){
+  const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;
+  J.vistas3d = J.vistas3d || {}; if (J.vistas3d[nome]) return J.vistas3d[nome];
+  const P = g.attributes.position.array, vazio = document.createElement('canvas'); vazio.width = vazio.height = 1;
+  const V = L.slice(0, 3).map(v => { const sn = Math.sin(v.ang), cs = Math.cos(v.ang); let a = 1e9, b = -1e9;
+    for (let i = 0; i < P.length; i += 3){ const u = P[i] * cs - P[i + 2] * sn; if (u < a) a = u; if (u > b) b = u; }
+    const t = J.tex(vazio), cx = new THREE.Vector4(0, 0, 1, 1), im = new Image();
+    im.onload = () => { try { t.image = m3EspalharCor(im); t.needsUpdate = true; cx.set(...caixaDaVista(im, true)); } catch (e){} }; im.src = v.img;   /* file:// pode bloquear getImageData: fica só a frente */
+    return {t, cx, p:new THREE.Vector4(sn, cs, a, b)}; });
+  while (V.length < 3) V.push(V[0]);
+  return (J.vistas3d[nome] = {n:Math.min(3, L.length), V});
+}
 function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img); if (!c){ c = caixaDaVista(img); J.cx3d.set(img, c); } return c; }
 /* material: Phong (luz por pixel, mais leve que o Standard) com a cor vinda da arte projetada de frente.
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
-function materialMonstro(T, tex, caixa, bb){
+function materialMonstro(T, tex, caixa, bb, vistas){
   const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
   const U = {uMarcha:{value:new T.Vector4()},uMob:{value:0}, uBracos:{value:new T.Vector4()}, uTranco:{value:new T.Vector4()}, tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
+  const nV = vistas ? vistas.n : 0;
+  if (nV){ U.pV = {value:vistas.V.map(v => v.p)}; U.cV = {value:vistas.V.map(v => v.cx)}; vistas.V.forEach((v, k) => { U['tV' + k] = {value:v.t}; }); }
+  if (nV) m.customProgramCacheKey = () => 'm3v' + nV;   /* sem vistas fica a chave de sempre: o pré-aquecimento continua valendo */
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     /* passo: a parte de baixo de cada lado da figura (pernas/patas) levanta e avança alternada, no ritmo do passo;
@@ -165,18 +212,48 @@ function materialMonstro(T, tex, caixa, bb){
   transformed.x += sin(uT * 3.1 + sN.y * 9.0 + sN.x * 4.0) * 0.018 * hT * pano;
   transformed.z += sin(uT * 2.3 + sN.y * 7.0 - sN.x * 5.0) * 0.026 * hT * pano;
   float peito = smoothstep(0.45, 0.62, sN.y) * (1.0 - smoothstep(0.78, 0.92, sN.y));
-  transformed.xz += (position.xz - 0.5 * (bMin.xz + bMax.xz)) * peito * uResp * sin(uT * 2.2);`);
+  transformed.xz += (position.xz - 0.5 * (bMin.xz + bMax.xz)) * peito * uResp * sin(uT * 2.2);
+  // v1.2x: ocioso vivo. Parado, o peso passa de um lado ao outro e a cabeça vigia com atraso.
+  float ocio = step(0.001, uResp) * (1.0 - uAnda) * (1.0 - clamp(uAcao.x + uAcao.y, 0.0, 1.0));
+  transformed.x += hT * ocio * 0.014 * sN.y * sN.y * sin(uT * 1.3 - sN.y * 1.4);
+  transformed.y -= hT * ocio * 0.007 * tronco * (0.5 + 0.5 * sin(uT * 2.2 - 0.6));
+  transformed.z += hT * ocio * 0.018 * smoothstep(0.7, 0.95, sN.y) * sin(uT * 0.9 + 1.7);`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
       float faceLuz=dot(normal,vec3(-.46,.74,.49));
       float contorno=abs(dot(normal,normalize(vViewPosition)));
       vec3 plano=diffuseColor.rgb*(.48+.66*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
       gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.51),smoothstep(.04,.145,contorno));
       #include <tonemapping_fragment>`);
-    sh.fragmentShader = 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = (nV ? '#define M3_VISTAS ' + nV + '\nuniform sampler2D tV0, tV1, tV2; uniform vec4 cV[3], pV[3];\n' : '') + 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
-  vec4 c = texture2D(tArte, vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y)));
-  float costas = 1.0 - smoothstep(-0.55, 0.15, normalize(vN0).z);
-  vec3 cor = mix(vec3(0.1, 0.08, 0.07), c.rgb, smoothstep(0.12, 0.55, c.a));
+  vec3 n0 = normalize(vN0);
+  vec2 uvF = vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y));
+  // v1.2x: de lado a projeção de frente estica em listras. Ali a amostra borra (mip alto)...
+  float lat = smoothstep(0.38, 0.9, abs(n0.x)) * (1.0 - 0.5 * smoothstep(0.5, 0.95, abs(n0.y)));
+  vec4 c = texture2D(tArte, uvF, 3.4 * lat);
+  // ...e recebe só o grão do pincel, amostrado no plano lateral (a luz da pintura, não o desenho)
+  vec2 uvL = vec2(mix(cArte.x, cArte.z, 0.5 + (s.z - 0.5) * 0.85 * sign(n0.x)), uvF.y);
+  float grao = dot(texture2D(tArte, uvL).rgb, vec3(0.3, 0.59, 0.11)) / max(0.05, dot(texture2D(tArte, uvL, 4.0).rgb, vec3(0.3, 0.59, 0.11)));
+  c.rgb *= mix(1.0, clamp(grao, 0.62, 1.45), lat * 0.75);
+  float wF = (pow(max(n0.z, 0.0), 3.0) + 0.02 + 0.6 * (1.0 - lat)) * smoothstep(0.12, 0.55, c.a);
+  vec3 soma = c.rgb * wF; float pesos = wF;
+  #ifdef M3_VISTAS
+    float cab = smoothstep(0.68, 0.76, s.y);   // orelhas e chifres: o giro do Wan erra, a frente manda
+    for (int k = 0; k < M3_VISTAS; k++){
+      vec4 p = pV[k];                          // (sen, cos, u mínimo, u máximo) da câmera da vista
+      float u = (dot(vP0.xz, vec2(p.y, -p.x)) - p.z) / (p.w - p.z);
+      vec4 cv = k == 0 ? texture2D(tV0, vec2(mix(cV[0].x, cV[0].z, u), 1.0 - mix(cV[0].y, cV[0].w, 1.0 - s.y)))
+             : k == 1 ? texture2D(tV1, vec2(mix(cV[1].x, cV[1].z, u), 1.0 - mix(cV[1].y, cV[1].w, 1.0 - s.y)))
+                      : texture2D(tV2, vec2(mix(cV[2].x, cV[2].z, u), 1.0 - mix(cV[2].y, cV[2].w, 1.0 - s.y)));
+      float wv = pow(max(dot(n0, vec3(p.x, 0.0, p.y)), 0.0), 3.0) * 1.6 * smoothstep(0.3, 0.85, cv.a) * (1.0 - cab);
+      soma += cv.rgb * wv; pesos += wv;
+    }
+  #endif
+  vec3 cor = mix(c.rgb * 0.55, soma / max(pesos, 1e-4), smoothstep(0.0, 0.08, pesos));   // sem vista: a cor pintada mais próxima, escura (não bronze)
+  float costas = 1.0 - smoothstep(-0.55, 0.15, n0.z);
+  #ifdef M3_VISTAS
+    costas *= 0.35;
+  #endif
   diffuseColor.rgb *= sRGBToLinear(vec4(cor * (1.0 - 0.4 * costas), 1.0)).rgb;
   float borda = pow(1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition))),3.0);
   totalEmissiveRadiance += diffuseColor.rgb * uAuto + borda * (vec3(0.065,0.035,0.02) + uAcao.x * vec3(0.96,0.13,0.012));`);
@@ -276,7 +353,7 @@ function a3dCorpo3D(J, e){
   /* v0.26: a Quimera (chefe) ganha esqueleto (js/ascensao/quimera3d.js); v0.41: o Minotauro (subchefe) também
      (js/ascensao/minotauro3d.js). Uma forma só, animada osso a osso; rig.pose escolhe o movimento */
   const rig = nome==='ciclope'?a3RigClava(THREE,g1):a3dRigMonstro(THREE,e,nome,g1);
-  const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, tex, m3Caixa(J, img), bb), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
+  const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), bb, g === g1 ? m3Vistas(J, nome, g) : null), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); grp.add(m); return m; };
   const m1 = corpo(g1, e.t1, im1, rig);
   const gesto=(!e.sub && !e.chefe || nome==='ciclope') && A3D_GESTOS[e.b.ia];

@@ -7,7 +7,7 @@
 .ars-vazio{grid-column:1/-1;text-align:center;color:#dacdb8;padding:22px}
 .ars-dif{font:12px var(--sans);color:#e7dccc}
 .ars-dif .sobe{color:#72f4c1}.ars-dif .desce{color:#f09c82}
-#b-inventario,#b-personagens{background:radial-gradient(ellipse at 90% 4%,#4c27333d,transparent 45%),linear-gradient(150deg,#171921de,#090c16ec)}
+#b-inventario,#b-personagens{background:radial-gradient(ellipse at 90% 4%,#4c27333d,transparent 45%),linear-gradient(150deg,#1d1410de,#0b0705ec)}
 #b-inventario .inv2-cats{gap:5px}
 #b-inventario .inv2-cats button{border-radius:5px;font:12px var(--sans);padding:7px 9px;min-height:35px}
 #b-inventario .inv2-cats button.on{background:linear-gradient(#ffe7a9,#c58c41);color:#211108}
@@ -18,8 +18,8 @@
 #b-personagens .card[hidden],.esc-u[hidden]{display:none!important}
 #b-personagens .card,#b-inventario .inv2-it,.items .item{
   position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--rc) 72%,#261f23);
-  border-radius:7px;box-shadow:inset 0 0 0 2px #0a0b14,inset 0 0 0 3px #dec49438,0 5px 12px #03040a80;
-  background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--rc) 23%,#141521),transparent 59%),linear-gradient(#111521,#0b0d16 73%,#1f1820);
+  border-radius:7px;box-shadow:inset 0 0 0 2px #0d0805,inset 0 0 0 3px #dec49438,0 5px 12px #03040a80;
+  background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--rc) 23%,#1a120d),transparent 59%),linear-gradient(#1d140e,#100a07 73%,#22140f);
 }
 #b-inventario .inv2-it{padding:10px 5px;gap:5px}
 #b-personagens .portrait{position:relative;background:radial-gradient(circle at 50% 49%,transparent 48%,#f2d8a442 49%,transparent 50%,transparent 54%,#f2d8a429 55%,transparent 56%);isolation:isolate}

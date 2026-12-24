@@ -51,7 +51,7 @@ img.m-bau-ic{width:28px;height:28px;object-fit:contain;display:block;filter:drop
 .visor3d{position:fixed;inset:0;z-index:300;background:#140c0a;touch-action:none}
 .visor3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .v3-topo{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(rgba(5,6,12,.85),transparent)}
-.v3-topo small{display:block;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:#9fd8cc}.v3-topo b{font-size:20px;color:#efe2c2}
+.v3-topo small{display:block;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:#d9b979}.v3-topo b{font-size:20px;color:#efe2c2}
 .v3-dica{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-size:12px;color:rgba(232,220,192,.7);pointer-events:none}
 .v3-carregando{position:absolute;inset:0;display:grid;place-items:center;color:#e8dcc0;font-family:var(--serif)}
 

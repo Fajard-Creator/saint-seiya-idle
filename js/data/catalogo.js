@@ -6,7 +6,7 @@ const RAR = {
   incomum:{n:'Incomum',c:'var(--r-incomum)',hex:'#4cbf5a',m:1.4},
   raro:{n:'Raro',c:'var(--r-raro)',hex:'#c0703a',m:2},   /* v1.27: cobre polido (era azul #3b82f6) */
   epico:{n:'Épico',c:'var(--r-epico)',hex:'#a855f7',m:3},
-  lendario:{n:'Lendário',c:'var(--r-lendario)',hex:'#f59e0b',m:4.5},
+  lendario:{n:'Lendário',c:'var(--r-lendario)',hex:'#e3b23c',m:4.5},
   mitico:{n:'Mítico',c:'#fff',hex:'#ffffff',m:6},
   primevo:{n:'Primevo',c:'var(--r-primevo)',hex:'#dc2626',m:6.5},
 };

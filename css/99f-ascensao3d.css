@@ -81,10 +81,15 @@
 .a3-num.heroi{color:#ff6a5a;font-size:17px}
 .a3-num.bloq{font-size:14px;color:#d8c8a0;letter-spacing:.04em}
 .a3-num.petra{font-size:14px;color:#c8d8a0;letter-spacing:.12em;text-transform:uppercase}
+.a3-num.saque{font-size:13px;color:#e8c27a;letter-spacing:.06em;text-shadow:0 0 8px rgba(200,140,40,.7),0 2px 2px #000}   /* v1.29: dracmas da elite */
 .a3-num.multi{font-size:15px;color:#ffe2a0;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 12px rgba(255,170,60,.85),0 0 3px #000,0 2px 2px #000}   /* v0.22.1: abate duplo/triplo */
 .a3-hpb{position:absolute;left:0;top:0;will-change:transform;width:46px;height:5px;transform:translate(-50%,-100%);background:rgba(0,0,0,.75);border:1px solid rgba(0,0,0,.9)}
 .a3-hpb i{display:block;height:100%;background:linear-gradient(#e0533e,#8f1d15)}
 .a3-hpb.elite{width:58px;height:6px;border-color:#c9a04a;box-shadow:0 0 6px rgba(255,200,96,.55)}
+/* v1.29: placa do alvo, só no inimigo mais próximo (nome em Cinzel, sem poluir o bando) */
+.a3-hpb.alvo{width:62px;height:6px;border-color:#d9a85a}
+.a3-hpb.alvo::before{content:attr(data-n);position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;font:600 11px/1 Cinzel,serif;letter-spacing:.06em;color:#f1e2bf;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)}
+.a3-hpb.alvo.elite::before{color:#ffd27a}
 
 /* direcional (canto esquerdo) */
 .a3-joy{position:absolute;z-index:3;left:max(22px, env(safe-area-inset-left));bottom:max(26px, env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;

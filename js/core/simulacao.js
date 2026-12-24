@@ -32,7 +32,7 @@ function simularEconomia(o = {}){
   } finally { S = salvo; window.save = saveOrig; delete window.__tempoSim; }
   const med = a => { const v = a.filter(x => x != null).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : null; };
   const pct = a => Math.round(a.filter(x => x != null).length / a.length * 100);
-  return {premissas:{dias:P.dias, jogadores:P.jogadores, bilhetesPorDia:P.bilhetesPorDia, alvo, precoAlvoPontos:precoAlvo, gratisPorDia:bannersAtivos(ini).filter(b => b.tipo === 'personagem').length},
+  return {premissas:{dias:P.dias, jogadores:P.jogadores, bilhetesPorDia:P.bilhetesPorDia, alvo, precoAlvoPontos:precoAlvo, gratisPorDia:bannersAtivos(ini).filter(b => b.tipo === 'personagem' && !bannerPendencia(b, ini)).length},
     medianaDias:{invocacoes40:med(dias.d40), invocacoes120:med(dias.d120), estrela3:med(dias.est3), estrela4:med(dias.est4), estrela6:med(dias.est6)},
     alcancaram:{estrela3:pct(dias.est3), estrela4:pct(dias.est4), estrela6:pct(dias.est6)},
     comprasNaLojaMedia:Math.round(compras.reduce((a, b) => a + b, 0) / compras.length * 10) / 10};

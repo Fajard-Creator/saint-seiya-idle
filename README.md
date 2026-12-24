@@ -9,6 +9,51 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.29 — Batalha com peso, Lépus de verdade em 3D, câmera da Ascensão e correções
+
+[Abrir KLEOS v1.29](https://fajard-creator.github.io/saint-seiya-idle/?v=1.29)
+
+Esta versão junta as propostas de cinco agentes, cada um cuidando de uma área: batalha, interface, Ascensão, modelos 3D e mecânicas.
+
+**Batalha.**
+- **Golpe com peso:** o golpe corpo a corpo trava um instante no impacto, e o tremor segue a direção do golpe e vai diminuindo.
+- **Números de dano:** crescem com o tamanho do golpe, e números seguidos no mesmo alvo se empilham. O crítico aparece em ouro, com o rótulo em cima.
+- **Vida e mortes:** a barra de vida mostra por um instante quanto foi perdido. Os inimigos derrotados se desfazem em brasas e somem, e o último golpe aproxima a câmera.
+- **Entrada e especial:** as equipes entram correndo. O especial escurece o campo e ilumina quem o lança, e a vitória aquece a luz.
+- **"Efeitos reduzidos":** agora vale também para os tremores.
+
+**Interface.**
+- **Sem azul escondido:** os cartões de Personagens, Inventário e Atividades e o fundo da página trocaram o azul-noite por obsidiana. A etiqueta **Mítica** deixou o arco-íris e virou ouro branco.
+- **Celular:** no celular em pé, as abas ficam numa linha só e rolam para o lado. O título do topo não quebra mais em duas linhas.
+- **Toque:** os botões afundam e acendem em bronze ao toque, e as ações principais vibram de leve.
+- **Avisos e estados:** há menos bolinhas vermelhas de aviso, e as configurações mostram com clareza o que está ligado e desligado.
+
+**Ascensão 3D.**
+- **Monstro grande:** fica transparente quando tapa o herói, e o anel do herói aparece por cima. A câmera recua para caber o gigante inteiro.
+- **Avisos de golpe:** o aviso no chão ganhou contorno, e o golpe pesado pisca na arma e tem som de preparo.
+- **Barras e nomes:** as barras de vida ficam presas ao corpo, e o nome aparece só no alvo mais próximo. A palavra "Esquiva" aparece ao evitar um golpe.
+- **Saque:** a elite derrubada espalha dracmas que voam até o herói.
+- **Verde-água:** o último que restava, na esquiva e na alma do inimigo, virou ouro.
+
+**Modelos 3D.**
+- **Rei Lépus:** ganhou vistas pintadas de lado e de costas, geradas no próprio notebook. De lado, ele agora lê como lebre-rei, e não mais como javali.
+- **Todos os monstros:** os buracos escuros na borda da pintura sumiram.
+
+**Correções.**
+- **Missão do capítulo:** os 200 💎 de cada capítulo nunca podiam ser coletados. Agora podem, um capítulo de cada vez.
+- **Primeira luta da História:** o protagonista não tira mais o único tanque da equipe.
+- **"Trio do Olimpo":** só usa os deuses que o jogador tem, e o botão só aparece para quem tem algum deles.
+- **Damon:** antes não havia como obtê-lo. Agora ele chega na primeira vitória contra o chefe da fase 10 do Capítulo 1.
+- **Desafio Elemental:** os inimigos variam, em vez de ser todos iguais.
+- **5º espaço de carta:** pedia Nv 110, acima do teto. Agora pede Nv 100 com 6★ (PROVISÓRIO).
+- **Textos:** "Percurso" foi trocado por "Escadaria do Olimpo".
+
+## v1.28 — Ouro do Lendário, banner de Hades em vinho e painel Opções
+
+[Abrir KLEOS v1.28](https://fajard-creator.github.io/saint-seiya-idle/?v=1.28)
+
+O **Lendário** passou do âmbar para **ouro** (`#e3b23c`), para não se confundir com o cobre do Raro. Na pintura do banner **Senhor do Submundo**, as chamas dos braseiros e o rio do Estige deixaram o verde-água e agora queimam em vinho e brasa. O selo "Líder", o botão "Trio do Olimpo", o brilho das barras de vida e energia da Ascensão e os títulos pequenos do Passe e da abertura perderam o verde-água. **Correção:** o painel "Opções" da luta agora fecha ao sair da Ascensão ou ao trocar de tela; antes ele ficava aberto por cima das outras telas.
+
 ## v1.27 — Sem azul na interface
 
 [Abrir KLEOS v1.27](https://fajard-creator.github.io/saint-seiya-idle/?v=1.27)

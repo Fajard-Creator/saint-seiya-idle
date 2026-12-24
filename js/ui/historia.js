@@ -82,7 +82,7 @@ function fichaFase(n){
     <div class="hf-dif ${dif.k}"><span>Dificuldade estimada: <b>${dif.n}</b></span><small>Inimigos ~${fmt(dif.inimigo)} · sua equipe ${fmt(dif.equipe)}</small></div>
     <div class="hf-base"><details class="hf-mais"><summary>Objetivos e recompensas</summary>
       <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${objetivos[i] ? 'ok' : ''}">${objetivos[i] ? '★' : '☆'} ${t}</li>`).join('')}</ul>
-      <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}</div>
+      <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}${e !== 'feita' && ch === 1 && n === 10 && !S.owned.damon ? '<span>⚔ Novo aliado: Damon</span>' : ''}</div>
       <small class="note">A dificuldade é uma estimativa pelo poder (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }
@@ -131,7 +131,10 @@ function aplicarResultadoHistoria(n, res, kind){
         S.objetivosFase[ch + '-' + n] = res.conds.slice(0, 3);
       }
       const gd = diamantesFase(n, res.stars);   /* 1ª vitória / chefe / capítulo / 1ª vez com 3 estrelas */
-      if (applyStageClear(n, res.stars).chapterDone) extra = `<div class="note" style="color:var(--gold-2)">Capítulo concluído! Percurso nível ${S.chapter - 1} liberado.</div>`;
+      const primeira = n === S.stage + 1;   /* antes de applyStageClear avançar a fase */
+      /* v1.29: Damon (Comum, taxa 0 no Oráculo) entra pela campanha: 1º chefe do Capítulo 1 */
+      if (primeira && ch === 1 && n === 10 && !S.owned.damon && ganharPersonagem('damon')) rw.push(`⚔ ${C('damon').n} se junta à sua companhia`);
+      if (applyStageClear(n, res.stars).chapterDone) extra = `<div class="note" style="color:var(--gold-2)">Capítulo concluído! Escadaria do Olimpo nível ${S.chapter - 1} liberada.</div>`;
       if (ganharDiamantes(gd, `História: fase ${n}`)) rw.push(`💎 ${gd} diamantes`);
     }
     if (kind === 'daily'){ addDaily('challenge'); S.inv.essencia += 3; rw.push('✨ 3 essências'); }
