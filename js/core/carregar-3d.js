@@ -5,9 +5,8 @@
    ========================================================= */
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 /* pós-processamento (bloom) da mesma versão do motor; se falhar, o 3D roda sem ele */
-const THREE_EXTRAS_ARQ = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/EffectComposer.js',
-  'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'];
-const THREE_EXTRAS = THREE_EXTRAS_ARQ.map(f => 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f);   /* reserva: CDN */
+const THREE_EXTRAS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/EffectComposer.js',
+  'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'].map(f => 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f);
 function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = () => res(); s.onerror = () => rej(new Error(src)); document.head.appendChild(s); }); }
 /* Retratos, visualizador e Ascensão podem pedir o motor simultaneamente. */
 let cargaThree = null;
@@ -22,11 +21,7 @@ async function carregarMotorThree(){
     catch (e){ console.warn('Motor local indisponível, tentando a rede.'); }
   }
   if (!window.THREE){ try { await loadScript(THREE_URL); } catch (e){ throw new Error('o motor 3D não carregou'); } }
-  /* v1.21: brilho (bloom) local primeiro, para funcionar sem internet e no app; o CDN fica de reserva */
-  if (!THREE.UnrealBloomPass){
-    try { for (const f of THREE_EXTRAS_ARQ) await loadScript('js/vendor/r128/' + f.split('/').pop()); }
-    catch (e){ try { for (const u of THREE_EXTRAS) await loadScript(u); } catch (e2){ console.warn('bloom indisponível:', e2.message); } }
-  }
+  if (!THREE.UnrealBloomPass){ try { for (const u of THREE_EXTRAS) await loadScript(u); } catch (e){ console.warn('bloom indisponível:', e.message); } }
 }
 /* XP para subir de nível nos modos de ação (Escadaria e Ascensão) — provisório */
 const soloXpNeed = lvl => CONFIG.percurso.xpBase + lvl * CONFIG.percurso.xpPorNivel;

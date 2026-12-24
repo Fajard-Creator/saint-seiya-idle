@@ -1,7 +1,8 @@
-/* KLEOS v1.21: service worker (versão instalável). Rede primeiro para o código, para as atualizações chegarem na hora;
+/* KLEOS v1.21 (v1.22: limite da mídia): service worker (versão instalável). Rede primeiro para o código, para as atualizações chegarem na hora;
    a cópia guardada só entra sem internet. Mídia de assets/: cópia guardada primeiro, atualizada em segundo plano.
    Trocar VERSAO a cada versão publicada. Desligador de emergência: docs/sw-desligar.js (publicar no lugar deste). */
-const VERSAO = 'kleos-1.21';
+const VERSAO = 'kleos-1.22';
+const MIDIA_MAX = 500;   /* v1.22: limite de arquivos de mídia guardados; os mais antigos saem primeiro */
 const CODIGO = VERSAO + '-codigo', MIDIA = VERSAO + '-midia';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -25,7 +26,12 @@ async function redeAntes(req){
 async function guardadaAntes(req){
   const c = await caches.open(MIDIA), g = await c.match(req);
   /* 'opaque' = resposta de outro site sem CORS (CSS do Google Fonts): guardada também, senão a fonte some offline */
-  const rede = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => null);
+  const rede = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()).then(() => aparar(c)).catch(() => {}); return r; }).catch(() => null);
   if (g) return g;
   return (await rede) || Response.error();
+}
+let aparando = false;
+async function aparar(c){
+  if (aparando) return; aparando = true;
+  try { const ks = await c.keys(); for (let i = 0; i < ks.length - MIDIA_MAX; i++) await c.delete(ks[i]); } finally { aparando = false; }
 }

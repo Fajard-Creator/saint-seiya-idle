@@ -20,6 +20,12 @@ function a3dGolpeMob(J, e, fx, fz, d){
     case 'lanca': return linha(3.6, .55, 1.2, 9);                                  /* hoplita: estocada curta */
     case 'pisao': return {tipo:'circulo', x:e.x, z:e.z, r:2.7, mult:1.3, prep:b.prep, forte:true, cor:'#ffb04a'};   /* autômato: pisão em volta */
     case 'pulo': { const p = noHades(4.2); return {tipo:'circulo', x:p.x, z:p.z, r:1.7, mult:1.1, prep:b.prep * 1.25, salto:true, altSalto:1.8}; }   /* sátiro: salta sobre o Hades */
+    case 'lepus': {   /* v1.22: Rei Lépus — salto que esmaga, pisoteio em volta e bote curto, nessa ordem (PROVISÓRIO) */
+      const ciclo = e.cicloLepus || 0; e.cicloLepus = (ciclo + 1) % 3;
+      if (ciclo === 0 || (ciclo === 2 && d > 5)){ const p = noHades(7.5); return {tipo:'circulo', x:p.x, z:p.z, r:2.7, mult:1.5, prep:b.prep * 1.35, forte:true, salto:true, altSalto:3.4, cor:'#e0a040', corDecal:0xb8621c}; }
+      if (ciclo === 1) return {tipo:'circulo', x:e.x, z:e.z, r:3.3, mult:1.25, prep:b.prep, forte:true, cor:'#d08a3a', corDecal:0x9a4a14};
+      return linha(5.2, .9, 1.15, 14, {corDecal:0xa85418});
+    }
     case 'mergulho': return d < 2.2 ? cone(2.1, 1.4, .9) : linha(Math.min(8, d + 1.6), .8, 1, 24, {sobe:true});   /* harpia: sobe e mergulha */
     case 'olhar': return d < 2.3 ? cone(2.5, 1.9, 1, {cauda:true})                 /* górgona: cauda de perto, olhar de longe */
       : cone(7, .5, .6, {prep:b.prep, petrifica:1.8, corDecal:0xa8d84a});
@@ -228,6 +234,7 @@ const A3D_DICAS = {
   gorgona:'Górgona: o olhar verde petrifica e deixa você lento. Saia do leque',
   ciclope:'Ciclope: saia da marca antes que a clava desça',
   harpia:'Harpia: sobe antes de mergulhar em linha reta',
+  lepus:'Rei Lépus: salta e esmaga onde cai — saia do círculo. Ferido, chama as Lebres de Órion',
   postura:'Acertos seguidos enchem a barra dourada do guardião: cheia, ele cambaleia e sofre mais dano',
   elite:'Elite (aura dourada): mais forte e só para com o 3º golpe ou as habilidades. Vale dracmas extras',
   saida:'Ataque durante a esquiva para sair dela com o golpe forte',
@@ -412,6 +419,11 @@ function a3dCinzas(J, e, corBrasa = 0x7fe8d6){
 // Alterna orbe e ritual. Uma invocação por elite e no máximo duas vivas.
 // Não consumir o ritual enquanto a preparação ainda pode ser interrompida.
 function a3Ritual(J,e){
+  /* v1.22: ferido (75% da vida), o Rei Lépus bate as patas e chama duas Lebres de Órion, uma vez por luta */
+  if(e.tipo==='lepus'){
+    if(e.invocou||e.hp/e.max>.75||!a3CabeInvocacao(J))return null;
+    return {x:e.x,z:e.z,tipo:'invocar',prep:1.2,corDecal:0xe0a040,rotulo:'Chamado do bando'};
+  }
   if(e.tipo!=='sacerdote'||e.chefe||!e.orbePronto)return null;
   if(e.elite&&!e.invocou&&J.nivel>=3&&a3CabeInvocacao(J)){
     const alvo={x:e.x+(e.x>0?-1.6:1.6),z:e.z};
@@ -439,8 +451,16 @@ function a3ConcluirRitual(J,e,g){
   g.carga.visible=g.mira.visible=false;
   if(g.tipo==='invocar'){
     if(e.invocou||!a3CabeInvocacao(J))return;
+    e.invocou=true;
+    if(e.tipo==='lepus'){   /* duas lebres saltam dos lados do rei */
+      for(const lado of [-1,1]){
+        const p={x:e.x+lado*2.2,z:e.z+.6};a3LimitarVia(a3dSeg(J,e.z),p,.6);
+        const a=a3dCriarInimigo(J,'lebre',p.x,p.z);a.invocado=true;a.cd=.9;a3dOnda(J,a.x,a.z,g.corDecal,1.5,.42);
+      }
+      a3dOnda(J,e.x,e.z,g.corDecal,4,.5);return;
+    }
     const a=a3dCriarInimigo(J,'esqueleto',g.x,g.z);
-    a.invocado=true;a.cd=1.15;e.invocou=true;
+    a.invocado=true;a.cd=1.15;
     a3dOnda(J,a.x,a.z,g.corDecal,1.8,.48);
   }else{
     const a=g.alvo;

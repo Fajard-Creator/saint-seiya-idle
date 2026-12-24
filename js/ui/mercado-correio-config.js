@@ -111,8 +111,9 @@ function render_config(){
   </section>
   <section class="cfg-g"><h4 class="kicker">Conta</h4>
     ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}
-    ${linha(`${PERFIL_QA ? 'Demonstração QA · dados isolados' : 'Meu progresso'} <small>· save v${S.v}, só neste navegador</small>`, 'Guarde uma cópia em arquivo para não perder nada ou para levar a outro aparelho.',
-      `<button class="btn sm" onclick="exportarProgresso()">Salvar cópia</button><button class="btn sm" onclick="importarProgresso()">Carregar cópia</button><button class="btn sm red" onclick="askReset()">Reiniciar progresso</button>`)}
+    ${linha(`${PERFIL_QA ? 'Cópia da demonstração QA' : 'Cópia do progresso'} <small>· arquivo para não perder nada ou levar a outro aparelho</small>`, '',
+      `<button class="btn sm" onclick="exportarProgresso()">Salvar cópia</button><button class="btn sm" onclick="importarProgresso()">Carregar cópia</button>${temProgressoAnterior() ? `<button class="btn sm" onclick="askRestaurarAnterior()">Voltar ao anterior</button>` : ''}`)}
+    ${linha('Reiniciar progresso <small>· apaga tudo neste aparelho</small>', '', `<button class="btn sm red" onclick="askReset()">Reiniciar</button>`)}
   </section>
   ${PERFIL_QA || S.testeMax ? `<details class="cfg-g cfg-dev" ${S.testeMax ? 'open' : ''}><summary class="kicker">Testes e desenvolvimento</summary>
     ${CONFIG.dev.todosDesbloqueados ? `${linha('Todos os personagens (teste)', 'Desbloqueia quem você ainda não tem (marcado como teste, no nível da sua equipe) para ver a arte e jogar. Obter pelo Oráculo torna o personagem seu de verdade.',
@@ -156,9 +157,20 @@ function openNotif(){ const n = []; const nv = novidadesPerfil().length; if (nv)
 
 /* v1.21: cópia de segurança do progresso em arquivo .json (área de transferência como reserva).
    Não muda o formato do salvo: o arquivo é o mesmo texto do localStorage. Também é o caminho para levar o progresso do site para o app. */
-function textoDoProgresso(){ save(); try { return localStorage.getItem(SAVE_KEY) || JSON.stringify(S); } catch(e){ return JSON.stringify(S); } }
+/* v1.22: a cópia leva a data em que foi feita (mostrada antes de carregar) */
+function textoDoProgresso(){ save(); let txt; try { txt = localStorage.getItem(SAVE_KEY) || JSON.stringify(S); } catch(e){ txt = JSON.stringify(S); }
+  try { const o = JSON.parse(txt); o.copiadoEm = Date.now(); return JSON.stringify(o); } catch(e){ return txt; } }
 function exportarProgresso(){
   const txt = textoDoProgresso(), nome = 'kleos-progresso-' + new Date().toISOString().slice(0, 10) + '.json';
+  /* v1.22: no celular (sobretudo no iPhone com o app instalado) o download costuma falhar calado; a folha de
+     compartilhar do sistema deixa "Salvar em Arquivos" */
+  try {
+    const arq = typeof File === 'function' ? new File([txt], nome, {type:'application/json'}) : null;
+    if (arq && navigator.canShare && navigator.share && navigator.canShare({files:[arq]}) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+      navigator.share({files:[arq], title:'Cópia do progresso — KLEOS'}).then(() => toast('Cópia pronta: ' + nome), e => { if (!e || e.name !== 'AbortError') copiarProgresso(txt); });
+      return;
+    }
+  } catch(e){}
   try {
     const url = URL.createObjectURL(new Blob([txt], {type:'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
@@ -183,7 +195,8 @@ function confirmarImportacao(txt){
   if (!s || typeof s !== 'object' || typeof s.v !== 'number' || !s.owned || !Array.isArray(s.team)){ toast('Arquivo inválido: não é um progresso do KLEOS.'); return false; }
   if (s.v > SAVE_VERSION){ toast('Esta cópia é de uma versão mais nova do jogo. Atualize a página e tente de novo.'); return false; }
   progressoParaCarregar = txt;
-  modal(`<h3>Carregar esta cópia?</h3><p>O progresso atual deste aparelho será trocado pelo da cópia (nível ${s.plevel || 1}, ${Object.keys(s.owned).length} heróis). O atual fica guardado aqui por segurança.</p>
+  const quando = s.copiadoEm ? ', feita em ' + new Date(s.copiadoEm).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}) : '';
+  modal(`<h3>Carregar esta cópia?</h3><p>O progresso atual deste aparelho será trocado pelo da cópia (nível ${s.plevel || 1}, ${Object.keys(s.owned).length} heróis${quando}). O atual fica guardado aqui: dá para voltar a ele em Configurações → Conta.</p>
     <div class="row"><button class="btn gold" onclick="aplicarImportacao()">Carregar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
   return true;
 }
@@ -195,5 +208,23 @@ function aplicarImportacao(){
     localStorage.setItem(SAVE_KEY, txt);
   } catch(e){ toast('Sem espaço no navegador para carregar a cópia.'); return; }
   S = migrateSave(JSON.parse(txt));   /* se algum temporizador salvar antes de recarregar, já grava a cópia nova */
+  location.reload();
+}
+/* v1.22: o progresso guardado ao carregar uma cópia agora pode voltar (a crítica da 1.21 viu que ele ficava preso) */
+function temProgressoAnterior(){ try { return !!localStorage.getItem(SAVE_KEY + '-antes-importar'); } catch(e){ return false; } }
+function askRestaurarAnterior(){
+  let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY + '-antes-importar')); } catch(e){}
+  if (!s || !s.owned){ toast('Não há progresso anterior guardado.'); return false; }
+  modal(`<h3>Voltar ao progresso anterior?</h3><p>Volta o progresso que estava neste aparelho antes de carregar a cópia (nível ${s.plevel || 1}, ${Object.keys(s.owned).length} heróis). O progresso de agora fica guardado no lugar dele.</p>
+    <div class="row"><button class="btn gold" onclick="restaurarAnterior()">Voltar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+  return true;
+}
+function restaurarAnterior(){
+  try {
+    const ant = localStorage.getItem(SAVE_KEY + '-antes-importar'); if (!ant) return;
+    save(); const atual = localStorage.getItem(SAVE_KEY);
+    localStorage.setItem(SAVE_KEY, ant); if (atual) localStorage.setItem(SAVE_KEY + '-antes-importar', atual);
+    S = migrateSave(JSON.parse(ant));
+  } catch(e){ toast('Não foi possível voltar ao progresso anterior.'); return; }
   location.reload();
 }

@@ -195,7 +195,8 @@ const A3D_GESTOS = {
   olhar:    {disparo:.14,  volta:.32, giro:.06, passo:0,    ergue:.14, alcance:.04},
   cauda:    {disparo:.16,  volta:.35, giro:.43, passo:.04,  ergue:.06, alcance:.09},
   orbe:     {disparo:.145, volta:.36, giro:.23, passo:.02,  ergue:.21, alcance:.13},
-  clava:    {disparo:.29,  volta:.4, giro:.24, passo:.065, ergue:.48, alcance:.13}
+  clava:    {disparo:.29,  volta:.4, giro:.24, passo:.065, ergue:.48, alcance:.13},
+  lepus:    {disparo:.21,  volta:.38, giro:.18, passo:.06,  ergue:.46, alcance:.12}
 };
 function a3dRegistrarImpacto(e, dx, dz, forte, crit, bloqueio){
   const M=e.m3;
@@ -289,7 +290,7 @@ function a3dCorpo3D(J, e){
   J.cena.add(grp);
   e.sp.visible = false;
   const perfil=gesto ? ({lobo:.77,harpia:.52,hoplita:.48,esqueleto:.46,ciclope:.45,
-    satiro:.27,automato:.36,sacerdote:.34,gorgona:.41}[e.tipo]||0) : 0;
+    satiro:.27,automato:.36,sacerdote:.34,gorgona:.41,lepus:.6,lebre:.6}[e.tipo]||0) : 0;
   return {grp, gesto, perfil, bracos:new THREE.Vector4(),tranco:new THREE.Vector4(),
     rumoPasso:new THREE.Vector2(), marcha:new THREE.Vector4(),
     eixo:new THREE.Vector3(),tombo:new THREE.Quaternion(),

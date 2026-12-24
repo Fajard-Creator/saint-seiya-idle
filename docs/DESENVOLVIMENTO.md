@@ -1,6 +1,16 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.22 — Rei Lépus
+
+[Abrir KLEOS v1.22](https://fajard-creator.github.io/saint-seiya-idle/?v=1.22)
+
+**Rei Lépus.** No templo 3 da Ascensão, uma arena do caminho é guardada pela lebre colossal que Órion caçava nas estrelas. Ela tem pelo dourado, chifres de cervo e coroa de louro em bronze, e é sempre uma elite. Ataca em três tempos: salta e esmaga o chão onde cai, pisoteia tudo à sua volta e dá um bote curto. Quando perde um quarto da vida, bate as patas e chama duas Lebres de Órion, pequenas e rápidas.
+
+**Cópia do progresso.** A tela **Configurações → Conta** ficou mais clara no celular. A cópia e o botão **Reiniciar** agora ficam em linhas separadas. Ao carregar uma cópia, **Voltar ao anterior** traz de volta o progresso que estava no aparelho. A confirmação mostra a data em que a cópia foi feita. No celular, **Salvar cópia** abre o menu de compartilhar do sistema, onde dá para escolher **Salvar em Arquivos**.
+
+O app instalado guarda no máximo 500 imagens e sons para jogar sem internet; os mais antigos saem primeiro.
+
 ## v1.21 — Instale o KLEOS e guarde seu progresso
 
 [Abrir KLEOS v1.21](https://fajard-creator.github.io/saint-seiya-idle/?v=1.21)
@@ -11,7 +21,6 @@
 
 **Cópia do progresso.** Em **Configurações → Conta**, **Salvar cópia** baixa um arquivo com todo o seu progresso, e **Carregar cópia** o traz de volta, inclusive em outro aparelho. Antes de trocar, o jogo mostra o nível e os heróis da cópia e guarda o progresso atual por segurança. O jogo também pede ao navegador para não apagar o salvo quando faltar espaço.
 
-O brilho da Ascensão agora carrega junto com o jogo e não depende mais de internet.
 
 ## v1.20 — Treino direto na arena
 

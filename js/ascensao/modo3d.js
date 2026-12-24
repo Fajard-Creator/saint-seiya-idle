@@ -29,6 +29,10 @@ const A3D = {
     gorgona:{img:'inimigos2d/gorgona', alt:2.5, hp:1200, atk:75, vel:2.0, alc:6.5, prep:.9, cd:3.2, ia:'olhar', distancia:4.5},
     sacerdote:{img:'inimigos2d/sacerdote', alt:1.85, hp:900, atk:85, vel:2.2, alc:9.5, prep:.7, cd:2.8, ia:'orbe', distancia:7},
     ciclope:{img:'inimigos2d/ciclope', alt:4.4, hp:3400, atk:120, vel:1.6, alc:3.6, prep:1.15, cd:2.8, ia:'clava', pesado:true},
+    /* v1.22: Rei Lépus — a lebre colossal que Órion caçava nas estrelas (inspirada no espírito de um rei-coelho de MMO, desenho original).
+       Elite fixa do templo 3: salta e esmaga onde cai, pisoteia em volta e, ferido, chama as Lebres de Órion. Números PROVISÓRIOS. */
+    lepus:{img:'inimigos2d/lepus', nome:'Rei Lépus', alt:2.9, hp:1500, atk:100, vel:2.5, alc:3, prep:.85, cd:2.3, ia:'lepus', pesado:true},
+    lebre:{img:'inimigos2d/lepus', nome:'Lebre de Órion', alt:1.05, hp:420, atk:55, vel:4.2, alc:3.6, prep:.42, cd:1.5, ia:'bote'},
   },
   subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:4.2, hp:14000, atk:170, vel:2.4, alc:3.6, prep:.9, cd:2.2},
   chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:6, hp:32000, atk:190, vel:2.6, alc:4.4, prep:.95, cd:2},
@@ -72,6 +76,9 @@ function a3dPatrulhas(n, arenas){
     const grupo = grupos[i%grupos.length], mobs = s.onda.mobs;
     mobs[mobs.length - 1] = grupo[(n - 2 + i) % grupo.length];
   });
+  /* v1.22: no templo 3 o Rei Lépus guarda a arena do meio com duas Lebres de Órion (elite fixa) */
+  const sL = n === 3 && arenas.length && arenas[Math.min(1, arenas.length - 1)];
+  if (sL && sL.onda && sL.onda.mobs && !sL.onda.sub){ const m = sL.onda.mobs; m[0] = 'lepus'; if (m.length > 1) m[1] = 'lebre'; if (m.length > 2) m[2] = 'lebre'; }
 }
 /* v0.21: qualquer herói do grupo; sem o herói na coleção, uma PRÉVIA por classe (números provisórios) */
 const A3D_PREVIA = {guerreiro:{hp:9000, atk:520, crit:.15}, tanque:{hp:12500, atk:380, crit:.08}, curandeiro:{hp:8200, atk:340, crit:.1},
@@ -726,7 +733,7 @@ const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastam
    atordoado quando a investida não acerta ninguém. Valores PROVISÓRIOS. */
 const A3D_RITMO = {
   esqueleto:{rec:.45, combo:.5}, hoplita:{rec:.55, combo:.4, tonto:.9}, lobo:{rec:.3, combo:.35, tonto:.7}, satiro:{rec:.35},
-  automato:{rec:.8}, harpia:{rec:.35}, gorgona:{rec:.6}, sacerdote:{rec:.5}, ciclope:{rec:.9},
+  automato:{rec:.8}, harpia:{rec:.35}, gorgona:{rec:.6}, sacerdote:{rec:.5}, ciclope:{rec:.9}, lepus:{rec:.75}, lebre:{rec:.3, tonto:.6},
 };
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
@@ -1606,7 +1613,7 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   if(g.tipo==='curar'||g.tipo==='invocar'){
     g.carga=a3dCarga(J,e,g.corDecal);
     g.mira=a3dDecal(J,g.x,g.z,1,g.corDecal,g.prep,{});
-    a3dNum(J,new THREE.Vector3(e.x,e.y+b.alt,e.z),g.tipo==='curar'?'Cura':'Invocação','');
+    a3dNum(J,new THREE.Vector3(e.x,e.y+b.alt,e.z),g.rotulo||(g.tipo==='curar'?'Cura':'Invocação'),'');
   }
   else if (g.tipo === 'orbe'){ g.carga = a3dCarga(J, e); g.mira = a3dDecal(J, H.x, H.z, .95, 0x9a88ff, g.prep, {}); }   /* v1.04: anel no chão marca quem o orbe vai perseguir */
   else if (g.tipo === 'chuva') g.carga = a3dCarga(J, e, g.padrao?g.corDecal:g.veneno?0x83ee45:0xff7a2a);
@@ -1647,9 +1654,9 @@ function a3dRoteiro(J,despertar=false){
         const nEl = J.nivel >= 6 ? 2 : J.nivel >= 2 ? 1 : 0, elites = new Set();
         const vagas = o.mobs.map((_,i) => i);
         for (let i = 0; i < nEl && vagas.length; i++) elites.add(vagas.splice(Math.floor(Math.random() * vagas.length), 1)[0]);
-        (s.emboscada ? o.mobs.slice(0,-2) : o.mobs).forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4, {elite:elites.has(i)}); e.entra = .5 + i * .15; a3dDica(J, t); if (e.elite) a3dDica(J, 'elite'); });
+        (s.emboscada ? o.mobs.slice(0,-2) : o.mobs).forEach((t, i) => { const e = a3dCriarInimigo(J, t, (i % 3 - 1) * 3.2, cz + 2 + Math.floor(i / 3) * 2.4, {elite:elites.has(i) || t === 'lepus'}); e.entra = .5 + i * .15; a3dDica(J, t); if (t === 'lepus'){ a3dAviso('<small>Elite do bando</small>Rei Lépus', 1900, 'chefe'); } if (e.elite) a3dDica(J, 'elite'); });
         if (o.sub){ a3dDica(J, 'postura'); a3dIntroChefe(J, J.introPend, 1.9); J.introPend = null; }   /* depois dos mobs: a cena adia a recarga de todos */
-        if (!o.sub) a3dAviso(`<small>${s.nome}</small>A arena se fechou!`, 1400); }
+        if (!o.sub && !o.mobs.includes('lepus')) a3dAviso(`<small>${s.nome}</small>A arena se fechou!`, 1400); }
       if (typeof som === 'function') som('sombra');
     }
   } else if(J.arenaFechada.emboscada && J.inimigos.filter(e=>e.vivo).length<=2){

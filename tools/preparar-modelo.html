@@ -5,9 +5,9 @@
      simplifica com o meshoptimizer (licença MIT) mantendo a forma, normaliza (altura 2,25, pés em y=0,
      de frente para +Z) e devolve posições quantizadas (int16) + índices em base64 para o jogo.
      Uso (via tools\cdp.ps1): preparar-modelo.html?m=<glb>&alvo=35000 ; resultado em window.RES -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="../js/vendor/three-r128.min.js"></script>
+<script src="../js/vendor/GLTFLoader.js"></script>
+<script src="../js/vendor/r128/BufferGeometryUtils.js"></script>
 <script type="module">
 import { MeshoptSimplifier } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_simplifier.module.js';
 const P = new URLSearchParams(location.search), url = P.get('m'), alvo = +(P.get('alvo') || 35000), ALTURA = 2.25;

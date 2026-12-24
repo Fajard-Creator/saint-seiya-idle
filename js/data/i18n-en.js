@@ -680,4 +680,7 @@ const I18N_EN = {
 "Compara remédios com Panaceia e Ianthe. Anúbis é o guardião em quem ela mais confia.":"She compares remedies with Panacea and Ianthe. Anubis is the guardian she trusts most.",
 "Sob a aurora do norte, o Pai de Todos chama os seus.":"Under the northern aurora, the Allfather calls his own.","O sol do Nilo se ergue sobre o templo dourado.":"The sun of the Nile rises over the golden temple.",
 "Panteão nórdico":"Norse pantheon","Panteão egípcio":"Egyptian pantheon",
+/* ---- v1.22: cópia do progresso e Rei Lépus ---- */
+"Cópia do progresso":"Progress backup","Cópia da demonstração QA":"QA demo backup","· arquivo para não perder nada ou levar a outro aparelho":"· a file so nothing is lost, or to move to another device","Salvar cópia":"Save copy","Carregar cópia":"Load copy","Voltar ao anterior":"Restore previous","· apaga tudo neste aparelho":"· erases everything on this device",
+"Carregar esta cópia?":"Load this backup?","Carregar":"Load","Voltar ao progresso anterior?":"Restore previous progress?","Elite do bando":"Pack elite","Rei Lépus":"King Lepus","Lebre de Órion":"Hare of Orion","Chamado do bando":"Pack call",
 };

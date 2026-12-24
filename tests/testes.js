@@ -3388,6 +3388,29 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.22 · Rei Lépus no templo 3 (salto, pisoteio, chamado do bando) e cópia do progresso com volta ao anterior', () => {
+    const L = A3D.mobs.lepus, l = A3D.mobs.lebre; ok(L && l && L.img === 'inimigos2d/lepus' && l.img === L.img, 'sem o Rei Lépus ou a lebre');
+    ok(typeof ASSETS_IMG !== 'object' || ASSETS_IMG['inimigos2d/lepus'], 'sem a pintura do Rei Lépus');
+    ok(typeof MODELOS_MONSTROS !== 'object' || MODELOS_MONSTROS.lepus, 'sem a forma 3D do Rei Lépus');
+    ok(A3D_GESTOS.lepus && A3D_RITMO.lepus && A3D_RITMO.lebre, 'sem gesto ou ritmo');
+    const e = {b:L, x:0, z:0, rosto:1}, J = {h:{x:0, z:6}};
+    const g1 = a3dGolpeMob(J, e, 0, 1, 6), g2 = a3dGolpeMob(J, e, 0, 1, 6), g3 = a3dGolpeMob(J, e, 0, 1, 2);
+    ok(g1.salto && g1.tipo === 'circulo' && g1.r > 2, '1º golpe não é o salto'); ok(g2.tipo === 'circulo' && !g2.salto && g2.x === 0, '2º golpe não é o pisoteio');
+    ok(g3.tipo === 'linha', '3º golpe (perto) não é o bote');
+    const Jr = {inimigos:[]}, rei = {tipo:'lepus', b:L, x:0, z:0, hp:900, max:1000};
+    eq(a3Ritual(Jr, rei), null, 'chamou o bando com a vida cheia'); rei.hp = 700; const r = a3Ritual(Jr, rei);
+    ok(r && r.tipo === 'invocar' && r.rotulo === 'Chamado do bando', 'ferido não chama o bando'); rei.invocou = true; eq(a3Ritual(Jr, rei), null, 'chamou duas vezes');
+    const ar = () => [0, 1, 2].map(() => ({onda:{mobs:['esqueleto', 'lobo', 'satiro', 'hoplita']}}));
+    const a3 = ar(); a3dPatrulhas(3, a3); ok(a3.some(s => s.onda.mobs[0] === 'lepus' && s.onda.mobs.filter(m => m === 'lebre').length === 2), 'templo 3 sem o Rei Lépus');
+    const a4 = ar(); a3dPatrulhas(4, a4); ok(!a4.some(s => s.onda.mobs.includes('lepus')), 'Rei Lépus fora do templo 3');
+    const chave = SAVE_KEY + '-antes-importar', antes = localStorage.getItem(chave);
+    try { localStorage.removeItem(chave); eq(temProgressoAnterior(), false); eq(askRestaurarAnterior(), false, 'abriu volta sem progresso guardado');
+      localStorage.setItem(chave, JSON.stringify({v:SAVE_VERSION, plevel:7, owned:{a:{}}, team:[]})); ok(temProgressoAnterior());
+      ok(askRestaurarAnterior() && /Voltar ao progresso anterior/.test($('mbox').innerHTML), 'sem confirmação para voltar'); closeModal();
+      ok(JSON.parse(textoDoProgresso()).copiadoEm > 0, 'cópia sem data');
+      ok(confirmarImportacao(JSON.stringify(Object.assign({}, S, {copiadoEm:Date.now()}))) && /feita em/.test($('mbox').innerHTML), 'confirmação sem a data'); closeModal();
+    } finally { if (antes === null) localStorage.removeItem(chave); else localStorage.setItem(chave, antes); }
+  });
   test('v1.21 · App instalável e cópia do progresso: manifesto, ícones, bloom local e importação validada', async () => {
     ok(document.querySelector('link[rel="manifest"]'), 'sem manifesto no index');
     ok(document.querySelector('link[rel="apple-touch-icon"]'), 'sem ícone do iPhone');
@@ -3397,7 +3420,6 @@
     const g0 = JSON.stringify(S.owned); ok(confirmarImportacao(JSON.stringify(S)), 'recusou o próprio salvo');
     ok(/Carregar esta cópia/.test($('mbox').innerHTML), 'sem confirmação antes de trocar'); closeModal();
     eq(JSON.stringify(S.owned), g0, 'trocou o progresso sem confirmar');
-    ok(THREE_EXTRAS_ARQ.length === 6, 'lista do bloom mudou');
     const b0 = S.inv.bau_rec; delete S.inv.bau_rec; giveRw({bau:1}); eq(S.inv.bau_rec, 1, 'baú da missão virou ' + S.inv.bau_rec);
     eq(migrateSave({v:SAVE_VERSION, inv:{bau_rec:NaN}}).inv.bau_rec, 0, 'salvo com NaN não foi consertado'); S.inv.bau_rec = b0;
   });
