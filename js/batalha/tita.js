@@ -241,7 +241,7 @@ function colossoAlvo(b, u, t){
   return {x:z.x + lado * z.w * .32 + (Math.random() - .5) * z.w * .16, y:z.y + (Math.random() - .35) * z.h * .4, w:Math.min(120, z.w * .4), h:Math.min(140, z.h * .35)};
 }
 function colossoTremor(b, px, ms){
-  if (b.fast) return;
+  if (b.fast || (typeof fxCalmo === 'function' && fxCalmo())) return;   /* r2: o P1 não cobria a Caçada */
   const alvo = [$('field'), $('bColosso')].filter(Boolean), k = [1, -.8, .6, -.45, .3, -.15, 0];
   alvo.forEach(el => el.animate(k.map((v, i) => ({translate:`${(v * px).toFixed(1)}px ${(i % 2 ? -.55 : .5) * Math.abs(v) * px}px`})), {duration:ms / b.speed, easing:'ease-out'}));
 }
@@ -250,6 +250,9 @@ function colossoFerido(b, u){
   const q = $('bColosso') && $('bColosso').querySelector('.tc-quadro'); if (!q || b.fast) return;
   q.animate([{filter:'brightness(1.45) saturate(1.15)', translate:'0 0'}, {translate:'2px -1px', offset:.25}, {filter:'none', translate:'0 0'}], {duration:240 / b.speed, easing:'ease-out'});
   if (u.fxPonto) fxBurst(b, u.fxPonto, '#ffe2b0', 70);
+  if (u.fxPonto && !(typeof fxCalmo === 'function' && fxCalmo())) for (let i = 0; i < 3; i++){   /* r2: lascas do corpo do titã */
+    const pd = fxEl('tc-pedra', u.fxPonto.x, u.fxPonto.y), dx = (Math.random() - .5) * 70, dy = -20 - Math.random() * 30;
+    anim(b, pd, [{translate:'0 0', rotate:'0deg', opacity:1}, {translate:`${dx * .6}px ${dy}px`, rotate:'160deg', opacity:1, offset:.4}, {translate:`${dx}px ${-dy * .6}px`, rotate:'300deg', opacity:0}], 600, 'linear').finished.then(() => pd.remove()); }
 }
 /* vídeo do golpe: toca por cima do laço; resolve quando o vídeo de fato começou, com o tempo (ms) até o golpe
    atingir o chão — o impacto na tela sai junto com o do vídeo. 0 = sem vídeo (fica a investida em CSS). */
@@ -296,6 +299,7 @@ async function titaGolpe(b, u, t, onHit, forte){
   await sleep(b, ms || TITA_COLOSSO.golpeSemVideo);
   somUnidade(u, forte ? 'forte' : 'acerto');
   onHit();
+  if (typeof fxPausaImpacto === 'function') fxPausaImpacto(b, [t], forte ? 110 : 80);   /* r2: §3, colosso 0,08 s */
   colossoImpacto(b, [t], forte);
   await sleep(b, TITA_COLOSSO.impactoMs);
   scr.classList.remove('tc-ataca');
@@ -312,6 +316,7 @@ async function titaEspecial(b, u, foes, skill){
   const ms = await colossoVideo(b, .8);
   scr.classList.add('tc-ataca');
   await sleep(b, ms || TITA_COLOSSO.golpeSemVideo * 1.3);
+  if (typeof fxPausaImpacto === 'function') fxPausaImpacto(b, foes, 120);
   colossoImpacto(b, foes, true);
   fxWave(b, 'hero', ELEM[u.elem].c);
   scr.classList.remove('tc-especial', 'tc-ataca');

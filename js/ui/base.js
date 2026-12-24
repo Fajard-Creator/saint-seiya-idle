@@ -24,3 +24,6 @@ function faixaPoder(cid, antes){
   d.onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
   return true;
 }
+
+/* v1.32: imagem que falha em rajada (ex.: Oráculo ×10) tenta de novo até 2 vezes */
+document.addEventListener('error', e => { const i = e.target; if (!(i instanceof HTMLImageElement)) return; const s = i.getAttribute('src') || ''; const t = +(i.dataset.tent || 0); if (!s || s.startsWith('data:') || t >= 2) return; i.dataset.tent = t + 1; setTimeout(() => { i.src = s.replace(/([?&])r=\d+/, '') + (s.includes('?') ? '&' : '?') + 'r=' + (t + 1); }, 350 * (t + 1)); }, true);

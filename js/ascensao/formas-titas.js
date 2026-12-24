@@ -43,20 +43,28 @@ function a3CorpoCacada(J,S,T){
     side:T.DoubleSide,
     uniforms:{mapa:{value:mapa},ferida:S.liga.uniforms.golpe,poder:S.carga,
       luz:{value:new T.Color(S.tema.cor)}},
-    vertexShader:`varying vec3 N,V;varying vec2 st;
+    vertexShader:`varying vec3 N,V,Po,No;varying vec2 st;
       void main(){
         vec4 p=modelViewMatrix*vec4(position,1.);
-        N=normalMatrix*normal;V=-p.xyz;st=uv;
+        N=normalMatrix*normal;V=-p.xyz;st=uv;Po=position;No=normal;
         gl_Position=projectionMatrix*p;
       }`,
     fragmentShader:`uniform sampler2D mapa;uniform float ferida,poder;uniform vec3 luz;
-      varying vec3 N,V;varying vec2 st;
+      varying vec3 N,V,Po,No;varying vec2 st;
       void main(){
         vec3 n=normalize(N),v=normalize(V);
         if(dot(n,v)<0.)n=-n;
         vec3 l=normalize(vec3(-.43,.66,.61));
         float aro=pow(1.-max(0.,dot(n,v)),3.);
-        vec3 c=texture2D(mapa,st).rgb;
+        vec3 n0=normalize(No);
+        // A frente do torno olha para +z (espaço do objeto). De lado a pintura estica; atrás ela repetia o rosto.
+        float lat=smoothstep(.35,.9,abs(n0.x))*(1.-smoothstep(.55,.95,abs(n0.y)));
+        float atras=smoothstep(.05,.6,-n0.z);
+        vec3 c=texture2D(mapa,st,3.6*max(lat,atras)).rgb;
+        vec2 stL=vec2(st.x+Po.z*.026*sign(n0.x)+.23*atras,st.y+.04*atras);   // atrás: o grão vem de outra parte da pintura (nunca o rosto)
+        float grao=dot(texture2D(mapa,stL).rgb,vec3(.3,.59,.11))/max(.04,dot(texture2D(mapa,stL,4.).rgb,vec3(.3,.59,.11)));
+        c*=mix(1.,clamp(grao,.55,1.6),.8*max(lat,atras));
+        c=mix(c,c*.62+luz*.03,atras*.6);
         c*=.92+.47*max(0.,dot(l,n));
         c+=luz*(aro*.34+.14*poder)+ferida*vec3(.135,.072,.042);
         gl_FragColor=vec4(c,1.);

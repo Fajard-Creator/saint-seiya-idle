@@ -9,6 +9,48 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.32 — Assinatura dos Míticos, status no corpo, templos por chefe e monstros pintados de todos os lados
+
+[Abrir KLEOS v1.32](https://fajard-creator.github.io/saint-seiya-idle/?v=1.32)
+
+**Batalha:**
+- **Assinatura de cada Mítico no especial:** colunas rubras para Hades, raios para Zeus, maré para Poseidon, eclipse para Nyxara e coluna dourada para Aurélios.
+- **Magias e flechas:** as magias têm cauda e aceleração, e a flecha crava no alvo.
+- **Peso do golpe:** o recuo de quem apanha cresce com o peso do golpe.
+- **Status no corpo:** queimadura, veneno e maldição brilham no corpo, e congelado e petrificado deixam a figura parada. O ícone mostra quantos turnos faltam.
+- **Herói parado:** faz um gesto de tempos em tempos, fica curvado com pouca vida e ganha uma aura quando a energia enche.
+- **Caçada aos Titãs:** o impacto do colosso tem pausa, há lascas de pedra no acerto do herói e barras de cinema no especial.
+- **Ajustes da 1.29:**
+  - o número crítico ficou menor e não cobre mais as barras;
+  - a aproximação do último golpe ficou mais suave;
+  - as brasas da morte ficaram visíveis;
+  - a vitória ficou mais perceptível;
+  - o tremor do titã agora respeita "Efeitos reduzidos".
+
+**Ascensão:**
+- **Templos por chefe:** os templos de Ciclope, Górgona, Hidra e Autômato ganharam pedra, runas, halo, poeira, mosaico e objetos próprios.
+- **Esquiva:** mostra a invulnerabilidade com um anel dourado no chão e uma aura de vinho para ouro.
+- **Golpes do protagonista:** o 3º golpe tem mais antecipação, o rastro do golpe forte dura mais e o acerto forte solta faíscas na cor do elemento.
+- **Reação ao dano:** o corpo inclina para longe de onde veio o golpe.
+- **Câmera em pé:** mostra o herói mais abaixo na tela, sem a metade de baixo vazia.
+- **Correções:**
+  - o aviso no chão não afunda mais nos degraus;
+  - o gigante atrás do herói não some por completo;
+  - as dracmas da elite parecem moedas de ouro girando.
+- **Desempenho:** as faíscas e os cortes reaproveitam o material, em vez de criar um novo a cada golpe.
+
+**Modelos 3D:**
+- **Vistas pintadas:** Ciclope, Minotauro, Quimera, Sacerdote, Lobo e Harpia ganharam vistas de lado e de costas, geradas no próprio notebook.
+- **Kraken e Hecatonquiro:** as costas não repetem mais o rosto, e os flancos não esticam.
+
+Correções da crítica da 1.30:
+- a ficha dos chefes 10, 20 e 30 mostra o Cristal de Ascensão;
+- conta nova começa com 3 poções e 1 elixir (PROVISÓRIO);
+- a faixa do especial em tela cheia fica só para heróis e chefes;
+- a carta de boas-vindas usa o nome do protagonista;
+- as estrelas vazias aparecem no selo "Conquistada";
+- imagem que falha ao carregar tenta de novo até duas vezes.
+
 ## v1.31 — Os punhos de Hipérion e Encélado
 
 [Abrir KLEOS v1.31](https://fajard-creator.github.io/saint-seiya-idle/?v=1.31)
@@ -18,6 +60,8 @@ Nos socos dos colossos, o tronco acompanha o lado do ataque e o brilho indica a 
 Para comparar, use **Desbloquear tudo → Escolher templo → Treinar só o chefe** nos templos 12 e 60. As áreas de dano e o tempo para atacar o núcleo continuam os mesmos.
 
 ## v1.30 — Fim do muro do Nv 50, Roda dos Elementos, Poção e Elixir, e telas mais limpas
+
+[Abrir KLEOS v1.30](https://fajard-creator.github.io/saint-seiya-idle/?v=1.30)
 
 Esta versão foi testada com uma simulação de 90 dias, com 12 contas em cada cenário. Todos os números novos estão marcados como PROVISÓRIOS.
 

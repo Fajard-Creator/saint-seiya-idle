@@ -115,6 +115,7 @@ function placeUnit(b, u){
     u.sp = SP2D.montar(cv, cv.dataset.sp, {flip:u.side === 'enemy' && !def.olhaEsquerda});
     ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/hades-selo-julgamento'].forEach(vfxAlfa);   /* prepara os efeitos */
     if (u.side === 'hero'){ const e = u.elem, c = ELEM[e].c; [VFX_ELEM.corte(e), VFX_ELEM.impacto(e), ['vfx/neutro-flecha', c], ['vfx/neutro-explosao', c]].forEach(k => vfxSrc(k[0], k[1])); }
+    if (u.side === 'hero' && C(u.cid).art === 'poseidon'){ vfxAlfa('vfx/agua-mare'); vfxSrc('vfx/neutro-escudo', ELEM.agua.c); }   /* r2: assinatura da maré */
   }
   refresh(b, u);
   return d;
@@ -149,9 +150,11 @@ function buildCards(b){
     u.card = c; box.appendChild(c); refresh(b, u);
   });
 }
+const ST_CORPO = ['queimadura', 'veneno', 'maldicao', 'ofuscado', 'congelado', 'petrificado', 'agarrado'];
 function refresh(b, u){
   if (b.fast || !u.dom) return;
   const pct = Math.max(0, u.hp / u.maxHp * 100);
+  if (u.sp && u.sp.ferido) u.sp.ferido(u.alive && pct < 30);   /* r2: postura de ferido abaixo de 30% */
   u.dom.querySelector('.u-hp i').style.width = pct + '%';
   { const rb = u.dom.querySelector('.u-hp b'); if (rb) rb.style.width = pct + '%'; }   /* rastro: escorre depois (CSS) */
   u.dom.querySelector('.u-hp s').style.width = Math.min(100, u.shield / u.maxHp * 100) + '%';
@@ -159,7 +162,10 @@ function refresh(b, u){
   u.dom.classList.toggle('full', u.energy >= 100);
   u.dom.classList.toggle('shielded', u.shield > 0);
   u.dom.classList.toggle('taunt', has(u,'provocar'));
-  u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}</span>`).join('');
+  u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}${s.n > 1 ? `<i>${s.n}</i>` : ''}</span>`).join('');
+  /* r2: status no corpo (tinta e brilho por efeito, no CSS). Nos de controle a figura PARA (gelo, pedra, tentáculos) e volta ao soltar ou cair */
+  ST_CORPO.forEach(k => u.dom.classList.toggle('st-' + k, u.status.some(s => s.t === k)));
+  { const preso = u.alive && u.status.some(s => STATUS[s.t] && STATUS[s.t].ctrl); if (u.sp && u.sp.degelar && preso !== !!u.stPreso){ u.stPreso = preso; if (preso) u.sp.congelar(36e5); else u.sp.degelar(); } }
   if (u.tita) titaAtualizar(b);
   if (u.card){
     u.card.querySelector('.bc-hp i').style.width = pct + '%';
@@ -282,6 +288,7 @@ async function shoot(b, u, t, type, onHit){
   onHit();
   if (type !== 'heal') somUnidade(u, 'acerto', {intervalo:60});
   if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
+  else { fxBurst(b, z, '#f3e3c0', 46); fxPausaImpacto(b, [t], 30); }   /* r2: a flecha crava (faísca e pausa curta) */
   t.fxPonto = null;
   await sleep(b, 160); rec.cancel();
   if (u.sp) u.sp.acao('idle');
@@ -290,22 +297,23 @@ async function projectile(b, u, a, z, type){
   const ec = type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c;
   const ang = Math.atan2(z.y - a.y, z.x - a.x) * 180 / Math.PI;
   if (type === 'heal') som('cura', {intervalo:60}); else somUnidade(u, 'disparo', {intervalo:60});
-  const p = fxEl('proj ' + type, a.x, a.y - (type === 'arrow' ? 10 : 30));
-  p.style.setProperty('--ec', ec);
+  const p = fxEl('proj ' + type + (type === 'orb' ? ' el-' + u.elem : ''), a.x, a.y - (type === 'arrow' ? 10 : 30));
+  p.style.setProperty('--ec', ec); p.style.setProperty('--ang', ang.toFixed(1) + 'deg');
   /* v0.11.1: flecha e esfera pintadas (efeitos brancos do Astra tingidos pela cor do elemento) */
   const pint = type === 'arrow' ? vfxSrc('vfx/neutro-flecha', ec) : type === 'orb' ? vfxSrc('vfx/neutro-explosao', ec) : null;
   if (pint){ p.classList.add('pint'); p.innerHTML = `<img src="${pint}" alt="">`; }
+  if (type !== 'arrow' && !fxCalmo()) p.insertAdjacentHTML('beforeend', '<i class="cauda"></i>');   /* r2: rastro da magia */
   if (type === 'arrow') p.style.transform = `rotate(${ang}deg)`;
   const dx = z.x - a.x, dy = z.y - a.y + (type === 'arrow' ? 10 : 30);
   const tr = type === 'arrow' ? r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 40}px) rotate(${ang - 18 + r * 36}deg)` : r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 25}px)`;
-  const an = anim(b, p, [0, .25, .5, .75, 1].map(r => ({transform:tr(r)})), type === 'arrow' ? 300 : 380, 'linear');
+  const an = anim(b, p, [0, .25, .5, .75, 1].map(r => ({transform:tr(r)})), type === 'arrow' ? 300 : 380, type === 'arrow' ? 'linear' : 'cubic-bezier(.4,0,.9,.7)');
   await an.finished; p.remove();
 }
 async function volley(b, u, foes, type, onHit){
   if (b.fast){ foes.forEach(onHit); return; }
   const a = center(b, u);
   if (u.sp) u.sp.acao('habilidade');
-  await Promise.all(foes.map((t,i) => new Promise(r => setTimeout(r, i * 70 / b.speed)).then(() => projectile(b, u, a, center(b, t), type)).then(() => { onHit(t); somUnidade(u, 'acerto', {intervalo:50}); if (type !== 'arrow') fxImpactoMagico(b, center(b, t), ELEM[u.elem].c, 100); })));
+  await Promise.all(foes.map((t,i) => new Promise(r => setTimeout(r, i * 70 / b.speed)).then(() => projectile(b, u, a, center(b, t), type)).then(() => { onHit(t); somUnidade(u, 'acerto', {intervalo:50}); if (type !== 'arrow') fxImpactoMagico(b, center(b, t), ELEM[u.elem].c, 100); else fxBurst(b, center(b, t), '#f3e3c0', 46); })));
   await sleep(b, 250);
   if (u.sp) u.sp.acao('idle');
 }
@@ -317,18 +325,23 @@ function fxNum(b, u, txt, cls, color, peso = 0){
   const lado = u.side === 'hero' ? -1 : 1, crit = cls.startsWith('crit'), dano = crit || cls === 'dmg';
   const d = fxEl('num ' + cls + (dano && u.side === 'hero' ? ' sofre' : ''), z.x + lado * (4 + Math.random() * 12), z.y - z.h * .25 - Math.min(3, pilha - 1) * 18, txt);
   if (color) d.style.color = color;
-  const e = dano ? 1 + Math.min(.45, (peso || 0) * 1.2) : 1, r = crit ? -6 * lado : 0;
+  const e = dano ? 1 + Math.min(.3, (peso || 0) * .9) : 1, r = crit ? -6 * lado : 0;   /* r2: +45% cobria a barra do alvo e a do vizinho */
   const T = (x, y, s, a) => `translate(-50%,0) translate(${x}px,${y}px) scale(${s}) rotate(${a}deg)`;
   const kf = fxCalmo() ? [{transform:T(0, 0, e, 0), opacity:0}, {transform:T(0, 0, e, 0), opacity:1, offset:.1}, {transform:T(0, -12, e, 0), opacity:1, offset:.75}, {transform:T(0, -18, e, 0), opacity:0}]
-    : [{transform:T(0, 6, .5 * e, r), opacity:0}, {transform:T(0, -10, 1.32 * e, r), opacity:1, offset:.08}, {transform:T(0, -14, e, r * .5), opacity:1, offset:.2},
+    : [{transform:T(0, 6, .5 * e, r), opacity:0}, {transform:T(0, -10, 1.2 * e, r), opacity:1, offset:.08}, {transform:T(0, -14, e, r * .5), opacity:1, offset:.2},
        {transform:T(lado * 10, -26, e, 0), opacity:1, offset:.62}, {transform:T(lado * 22, -46, .9 * e, 0), opacity:0}];
   anim(b, d, kf, crit ? 1150 : 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => { d.remove(); u.numPilha = Math.max(0, (u.numPilha || 1) - 1); });
 }
-function fxFlash(b, u){
+/* r2: reação pelo peso (fração da vida tirada; crítico pesa mais): arranhão quase não move, golpe pesado empurra e dobra o corpo.
+   Em pé o empurrão é vertical (inimigos em cima, heróis embaixo). */
+function fxFlash(b, u, peso = 0, crit = false){
   if (u.colosso){ som('dano', {intervalo:90}); if (typeof colossoFerido === 'function') colossoFerido(b, u); return; }
-  if (u.sp) u.sp.acao('dano');
+  const k = Math.min(2.2, .7 + (peso || 0) * 5 + (crit ? .4 : 0));
+  if (u.sp) u.sp.acao('dano', k);
   som('dano', {intervalo:90});   /* o acerto característico vem do atacante; aqui só o baque no alvo */
-  anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translateX(0)'}, {transform:`translateX(${u.side === 'hero' ? -7 : 7}px)`, offset:.3}, {filter:'none', transform:'translateX(0)'}], 260).finished.then(a => a.cancel && a.cancel());
+  const r = telaRetrato(), m = fxCalmo() ? 2 : 4 + 6 * k, heroi = u.side === 'hero';
+  const dx = r ? 0 : (heroi ? -m : m), dy = r ? (heroi ? m : -m) * .7 : (k > 1.4 ? 3 : 0);
+  anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translate(0px,0px)'}, {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`, offset:.25}, {filter:'none', transform:'translate(0px,0px)'}], 220 + 60 * k).finished.then(a => a.cancel && a.cancel());
 }
 function fxSlash(b, t, color, big){
   const z = center(b, t);
@@ -355,8 +368,9 @@ function vfxAlfa(k){
   const im = new Image();
   im.onload = () => {
     try {
-      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const esc = Math.min(1, 1024 / Math.max(im.width, im.height));   /* r2: teto de 1024 px (a conversão travava ~170 ms no meio da luta) */
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * esc); c.height = Math.round(im.height * esc);
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
       const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
       for (let i = 0; i < p.length; i += 4){
         const a = Math.max(p[i], p[i + 1], p[i + 2]);
@@ -453,7 +467,7 @@ function fxDeath(b, u){
   if (u.side === 'enemy') somUnidade(u, 'morte'); else som('morte');
   u.dom.classList.add('dead'); if (u.sp) u.sp.acao('derrota');   /* v0.17.1: o corpo desaba (perfil de cada um) */
   const z = center(b, u);
-  fxBurst(b, z, '#222', 120);
+  fxBurst(b, z, ELEM[u.elem].c, 90);   /* r2: '#222' com mistura "screen" era invisível */
   /* inimigo: clarão, desfaz em brasas da cor do elemento e sai do campo (antes ficava como fantasma a 28%); herói segue caído */
   if (u.side === 'enemy' && !u.colosso){ u.dom.classList.add('desfaz'); if (u.sp) u.sp.clarao(.9); fxCinzas(b, z, ELEM[u.elem].c); }
   if (u.side === 'enemy' && !u.colosso && !b.ondas && b.mode !== 'afk' && !b.enemies.some(e => e.alive)) fxGolpeFinal(b, z);   /* P7 */
@@ -489,7 +503,7 @@ async function cutIn(b, u, skill){
   som('especial'); somUnidade(u, 'especial'); if (u.side === 'hero') SOM.falar(u.cid, {atraso:.15});   /* v0.11.1: o herói grita o nome do especial */
   /* v1.30: a faixa em tela cheia sai só no 1º especial de cada herói por luta; nos seguintes, só o nome do golpe sobre ele */
   const vk = u.cid || u.key || u.name; b.cutVisto = b.cutVisto || {}; const repetido = !!b.cutVisto[vk]; b.cutVisto[vk] = 1;
-  if (especialSemAnimacao() || repetido){ fxNum(b, u, skill, 'st hab-nome', ELEM[u.elem].c); await sleep(b, 260); return; }   /* v0.12: opção "pular animação do especial" */
+  if (especialSemAnimacao() || repetido || (u.side !== 'hero' && !u.boss)){   /* v1.32: faixa em tela cheia só para heróis e chefes */ fxNum(b, u, skill, 'st hab-nome', ELEM[u.elem].c); await sleep(b, 260); return; }   /* v0.12: opção "pular animação do especial" */
   if (sp && SP2D.temEspecial(sp)){   /* ilustração pintada do especial */
     el.classList.add('ci-ilustrada');
     el.innerHTML = `<div class="ci-splash r-${sp}"></div><div class="ci-txt"><small>${u.name}</small><b>${skill}</b></div>`;
@@ -534,8 +548,60 @@ function fxGolpeFinal(b, z){
   scr.classList.add('golpe-final'); setTimeout(() => scr.classList.remove('golpe-final'), 900 / b.speed);
   if (fxCalmo() || b.colosso) return;
   const r = f.getBoundingClientRect();
-  f.style.transformOrigin = `${(z.x / r.width * 100).toFixed(1)}% ${(z.y / r.height * 100).toFixed(1)}%`;
-  anim(b, f, [{scale:'1'}, {scale:'1.07', offset:.3}, {scale:'1.07', offset:.7}, {scale:'1'}], 900, 'cubic-bezier(.3,.7,.3,1)').finished.then(a => { a.cancel(); f.style.transformOrigin = ''; });
+  f.style.transformOrigin = `${(50 + (z.x / r.width * 100 - 50) * .5).toFixed(1)}% ${(50 + (z.y / r.height * 100 - 50) * .5).toFixed(1)}%`;
+  anim(b, f, [{scale:'1'}, {scale:'1.045', offset:.3}, {scale:'1.045', offset:.7}, {scale:'1'}], 900, 'cubic-bezier(.3,.7,.3,1)').finished.then(a => { a.cancel(); f.style.transformOrigin = ''; });
+}
+/* r2: assinatura visual de cada mítico no especial. Devolve a espera (ms) antes do golpe; 0 = sem assinatura */
+const ESP_ASSINATURA = {
+  hades:(b, u, foes) => { foes.forEach((t, i) => setTimeout(() => t.bd && fxColuna(b, center(b, t), '#c51f36', true), i * 60 / b.speed)); return 180; },
+  zeus:(b, u, foes) => { fxClarao(b, '#fff4d0', .2); foes.forEach((t, i) => setTimeout(() => { if (!t.bd) return; fxRaio(b, center(b, t), '#ffe9a0'); fxTremor(b, 4, 0, 1); }, (60 + i * 90) / b.speed)); return 140 + foes.length * 90; },
+  poseidon:(b, u, foes, allies) => { fxMare(b, allies); return 260; },
+  nyxara:(b, u, foes) => { fxEclipse(b, foes); return 420; },
+  aurelios:(b, u, foes) => { const t = frontTarget(foes); if (t && t.bd) fxColuna(b, center(b, t), '#f3d27a', false); return 200; },
+};
+function assinaturaEspecial(b, u, foes, allies){
+  if (b.fast || u.side !== 'hero' || u.colosso || especialSemAnimacao()) return 0;
+  const f = ESP_ASSINATURA[C(u.cid).art]; if (!f) return 0;
+  try { return f(b, u, foes, allies || []) || 0; } catch (e){ console.error(e); return 0; }
+}
+/* coluna que sobe do chão no alvo (sombra = rubra e escura, senão luz) */
+function fxColuna(b, z, cor, sombra){
+  const s = fxEl('coluna' + (sombra ? ' sombra' : ''), z.x, z.y + z.h * .5); s.style.setProperty('--ec', cor);
+  s.style.width = (z.w * .7).toFixed(0) + 'px'; s.style.height = (z.h * 1.9).toFixed(0) + 'px';
+  anim(b, s, [{transform:'scaleY(.05)', opacity:0}, {transform:'scaleY(1)', opacity:1, offset:.35}, {transform:'scaleY(1.05)', opacity:0}], 560, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+}
+/* raio do céu até o alvo: zigue-zague que converge no ponto, núcleo branco e halo; pisca uma vez */
+function fxRaio(b, z, cor){
+  const f = $('field').getBoundingClientRect(), W = Math.round(f.width), H = Math.round(f.height), n = 7;
+  let x = z.x + (Math.random() - .5) * 80, y = -10, d = `M${x.toFixed(0)} ${y}`;
+  for (let i = 1; i <= n; i++){ x += (z.x - x) / (n - i + 1) + (i < n ? (Math.random() - .5) * 36 : 0); y = -10 + (z.y + 10) * i / n; d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; }
+  const s = fxEl('raio', 0, 0, `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" stroke="${cor}" stroke-width="9" fill="none" opacity=".55" stroke-linejoin="bevel"/><path d="${d}" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="bevel"/></svg>`);
+  anim(b, s, [{opacity:1}, {opacity:.2, offset:.25}, {opacity:1, offset:.45}, {opacity:0}], 300, 'linear').finished.then(() => s.remove());
+  fxImpactoMagico(b, z, cor, 80);
+}
+/* clarão no campo inteiro (só um, curto e fraco: fotossensibilidade); some com movimento reduzido */
+function fxClarao(b, cor, a){
+  if (fxCalmo()) return;
+  const s = fxEl('clarao', 0, 0); s.style.setProperty('--ec', cor);
+  anim(b, s, [{opacity:a}, {opacity:0}], 160, 'ease-out').finished.then(() => s.remove());
+}
+/* maré de Poseidon: a onda pintada passa pela equipe e cada aliado ganha uma bolha d'água */
+function fxMare(b, allies){
+  const vivos = allies.filter(a => a.alive && a.bd); if (!vivos.length) return;
+  const cs = vivos.map(a => center(b, a)), x0 = Math.min(...cs.map(c => c.x - c.w)), x1 = Math.max(...cs.map(c => c.x + c.w)), y = Math.max(...cs.map(c => c.y + c.h * .35));
+  const w = (x1 - x0) * 1.25, cor = ELEM.agua.c;
+  fxArte(b, 'vfx/agua-mare', {x:(x0 + x1) / 2, y}, w, w * vfxProp('vfx/agua-mare'),
+    [{transform:'translate(-50%,-70%) translateX(-18%) scaleY(.4)', opacity:0}, {transform:'translate(-50%,-70%) translateX(0%) scaleY(1)', opacity:.95, offset:.4}, {transform:'translate(-50%,-70%) translateX(8%) scaleY(1.05)', opacity:0}], 760);
+  vivos.forEach((a, i) => setTimeout(() => { if (!a.bd) return; const z = center(b, a);
+    fxArte(b, ['vfx/neutro-escudo', cor], z, z.w * 1.6, z.w * 1.6, [{transform:'translate(-50%,-50%) scale(.3)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:.9, offset:.4}, {transform:'translate(-50%,-50%) scale(1.08)', opacity:0}], 640); }, (220 + i * 50) / b.speed));
+}
+/* eclipse de Nyxara: disco negro com coroa violeta sobre o grupo inimigo */
+function fxEclipse(b, foes){
+  const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
+  const cs = vivos.map(t => center(b, t)), x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = Math.max(40, Math.min(...cs.map(c => c.y - c.h * .6)));
+  const d = Math.max(90, Math.min(220, (Math.max(...cs.map(c => c.x)) - Math.min(...cs.map(c => c.x))) * .8 + 90));
+  const s = fxEl('eclipse', x, y); s.style.width = s.style.height = d + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.2)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-50%) scale(1.04)', opacity:1, offset:.75}, {transform:'translate(-50%,-50%) scale(1.3)', opacity:0}], 900, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
 /* entrada (só uma vez por unidade): herói chega correndo (pose de avanço, pernas da malha), inimigo surge do escuro.
    Deitado: pelos lados; em pé: de baixo (heróis) e de cima (inimigos). A linha da frente chega primeiro. */

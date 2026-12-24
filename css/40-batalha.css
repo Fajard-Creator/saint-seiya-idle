@@ -59,9 +59,9 @@
 .unit.dead{opacity:.28;filter:grayscale(1);transition:opacity .6s,filter .6s}
 .unit.dead .u-body{animation:none;transform:rotate(-8deg) translateY(6%);transition:transform .6s}
 .unit.dead .u-bars{display:none}
-.unit.side-enemy.dead.desfaz{opacity:0;filter:grayscale(.7) brightness(.45);transition:opacity .85s ease-in .45s,filter .6s .15s}
+.unit.side-enemy.dead.desfaz{opacity:0;filter:sepia(.5) brightness(.85) saturate(.6);transition:opacity .6s ease-in .3s,filter .3s}
 .unit.side-enemy.dead.desfaz .u-plat{opacity:0;transition:opacity .5s}
-.fx-i.cinza{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#fff4d6 0 30%,var(--ec) 60%,transparent 75%);box-shadow:0 0 6px var(--ec);mix-blend-mode:screen}
+.fx-i.cinza{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff4d6 0 35%,var(--ec) 62%,transparent 76%);box-shadow:0 0 8px 1px var(--ec);mix-blend-mode:screen}
 .fx-i{position:absolute;pointer-events:none}
 .num{font-family:var(--serif);font-weight:900;font-size:20px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,0)}
 .num.crit{font-size:30px;color:#ffd84a;-webkit-text-stroke:1px #4a0a0a;text-shadow:0 2px 0 #2a0505,0 0 12px rgba(255,150,40,.65)}
@@ -153,5 +153,37 @@
 .battle.palco .bf-bg{filter:brightness(.42) saturate(.65)}
 .battle.palco-hero .unit.side-hero:not(.lanca):not(.dead),.battle.palco-enemy .unit.side-enemy:not(.lanca):not(.dead){filter:brightness(.6) saturate(.8)}
 .battle.palco .unit.lanca .u-plat{background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 85%,#fff),transparent 70%);box-shadow:0 0 26px var(--ec)}
-.battle.vence .bf-bg{filter:brightness(1.1) sepia(.18) saturate(1.1);transition:filter .8s}
+.battle.vence .bf-bg{filter:brightness(1.16) sepia(.24) saturate(1.12);transition:filter .6s}
 .battle.vence .unit.side-hero:not(.dead) .sp2d{filter:drop-shadow(0 0 1px rgba(255,236,190,.8)) drop-shadow(0 0 12px rgba(230,184,79,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+@media (max-width:480px),(max-height:420px){.num{font-size:18px}.num.crit{font-size:25px}}
+/* r2: assinaturas dos míticos */
+.fx-i.coluna{translate:-50% -100%;transform-origin:50% 100%;background:linear-gradient(0deg,color-mix(in srgb,var(--ec) 70%,#fff) 0,var(--ec) 30%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mix-blend-mode:screen}
+.fx-i.coluna.sombra{mix-blend-mode:normal;background:linear-gradient(0deg,rgba(20,0,6,.92),color-mix(in srgb,var(--ec) 55%,transparent) 45%,transparent 100%)}
+.fx-i.raio svg{display:block;filter:drop-shadow(0 0 6px #ffe9a0)}
+.fx-i.clarao{left:0!important;top:0!important;width:100%;height:100%;background:var(--ec);mix-blend-mode:screen}
+.fx-i.eclipse{border-radius:50%;background:radial-gradient(circle,#050208 0 52%,#3a1050 56%,rgba(190,110,255,.85) 60%,rgba(120,40,190,.35) 68%,transparent 74%);box-shadow:0 0 40px rgba(150,70,230,.5)}
+/* r2: rastro e caráter da magia por elemento */
+.proj .cauda{position:absolute;right:50%;top:50%;width:48px;height:10px;margin-top:-5px;transform-origin:100% 50%;transform:rotate(var(--ang));border-radius:6px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ec) 75%,transparent));filter:blur(1px);pointer-events:none}
+.proj.orb.el-fogo img{filter:drop-shadow(0 0 8px #ff7a2a)}
+.proj.orb.el-gelo img{animation:projGira .45s linear infinite}
+.proj.orb.el-sombra img{filter:brightness(.7) drop-shadow(0 0 8px #9a50ff)}
+.proj.orb.el-luz img{filter:brightness(1.2) drop-shadow(0 0 10px #fff0c0)}
+@keyframes projGira{to{rotate:360deg}}
+.unit.full:not(.dead) .u-plat::after{content:'';position:absolute;inset:-20% -10%;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 60%,transparent),transparent 70%);animation:platCheio 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes platCheio{0%,100%{opacity:.25}50%{opacity:.9}}
+.fx-reduz .unit.full .u-plat::after{animation:none;opacity:.6}
+/* r2: status no corpo */
+.u-st span{position:relative}
+.u-st span i{position:absolute;right:-4px;bottom:-4px;min-width:9px;height:9px;padding:0 1px;border-radius:5px;background:#120a0c;border:1px solid var(--sc);font:700 7px/8px var(--sans);font-style:normal;color:#f3e6c8;text-align:center}
+.unit .u-body{transition:filter .3s}
+.unit.st-queimadura .u-body{filter:drop-shadow(0 0 5px rgba(255,110,30,.9)) sepia(.25) saturate(1.3)}
+.unit.st-queimadura .u-plat{background:radial-gradient(ellipse,rgba(255,120,40,.8),transparent 70%);animation:stBrasa .35s steps(2) infinite alternate}
+@keyframes stBrasa{to{opacity:.55}}
+.unit.st-veneno .u-body{filter:drop-shadow(0 0 5px rgba(150,200,60,.85)) hue-rotate(-18deg) saturate(.85)}
+.unit.st-maldicao .u-body{filter:drop-shadow(0 0 6px rgba(150,60,210,.9))}
+.unit.st-ofuscado .u-body{filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,245,210,.9))}
+.unit.st-congelado .u-body{filter:saturate(.3) brightness(1.18) drop-shadow(0 0 7px rgba(200,235,255,.95))}
+.unit.st-petrificado .u-body{filter:grayscale(1) sepia(.35) brightness(.82) contrast(1.15)}
+.unit.st-agarrado .u-body{filter:saturate(.7) drop-shadow(0 0 7px rgba(80,170,210,.9))}

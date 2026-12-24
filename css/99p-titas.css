@@ -166,3 +166,7 @@
 .tt-resumo meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#c58549,#ffe19e)}
 .tt-resumo b:last-child{text-align:right}
 .tita-on .res-box .row{flex-wrap:wrap}
+/* r2: barras de cinema no especial do titã */
+#s-batalha::before,#s-batalha::after{content:'';position:absolute;left:0;right:0;height:0;z-index:19;background:#050302;pointer-events:none;transition:height .35s cubic-bezier(.3,.7,.3,1)}
+#s-batalha::before{top:0}#s-batalha::after{bottom:0}
+#s-batalha.tc-especial::before,#s-batalha.tc-especial::after{height:7%}

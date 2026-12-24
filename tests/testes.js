@@ -45,7 +45,7 @@
     eq((h.match(/hm-no [a-z]+ chefe/g) || []).length, 3, 'três chefes com retrato'); ok(h.includes('hm-t-feito') && h.includes(HIST_CAPS[0].n), 'sem caminho/título');
     ok($('histFicha').innerHTML.includes('Fase 13') && $('histFicha').innerHTML.includes('Batalhar'), 'ficha não abre na próxima fase');
     selecionarFase(20); const f = $('histFicha').innerHTML; ok(f.includes(HIST_CAPS[0].reg[1].marco) && f.includes('Bloqueada') && f.includes('disabled'), 'fase bloqueada sem marco/trava');
-    selecionarFase(3); ok($('histFicha').innerHTML.includes('Repetir') && $('histFicha').innerHTML.includes('★★☆'), 'fase feita sem estrelas/repetir');
+    selecionarFase(3); ok($('histFicha').innerHTML.includes('Repetir') && $('histFicha').innerHTML.includes('★★<i class="hf-vaz">☆'), 'fase feita sem estrelas/repetir');
     ok(COND_ESTRELAS.length === 3 && $('histFicha').innerHTML.includes(COND_ESTRELAS[2]), 'critérios das estrelas');
     S.chapter = 4; render_historia(); ok($('b-historia').innerHTML.includes(HIST_CAPS[0].n) && $('b-historia').innerHTML.includes('Ciclo 2'), 'capítulo 4 não reaproveita o 1º lugar'); closeScreens(); });
   test('Repetir fase antiga não avança e guarda a melhor estrela', () => { fresh(); S.stage = 10; S.stars['1-5'] = 3; applyStageClear(5, 1); eq(S.stage, 10); eq(S.stars['1-5'], 3); });
@@ -3451,6 +3451,7 @@
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10]);
     aplicarResultadoHistoria(10, res, 'story'); eq(S.inv.cristal, CRISTAL_CHEFE_HISTORIA[10], 'repetição pagou cristal');
     const p = mercadoProduto('r-cristal'); ok(p && p.lim.por === 'semanal' && p.preco.gold > 0); });
+  test('v1.32: cristal na ficha do chefe, poções iniciais, nome no Correio e estrelas vazias', () => { fresh(); ok(defaultState().inv.pocao > 0 && defaultState().inv.elixir > 0, 'conta nova sem poção'); S.stage = 9; S.chapter = 1; ok(fichaFase(10).includes('Cristal de Ascensão'), 'ficha do chefe sem cristal'); ok(!fichaFase(5).includes('Cristal de Ascensão')); S.stage = 10; S.stars['1-1'] = 1; ok(fichaFase(1).includes('hf-vaz'), 'estrelas vazias sem destaque'); S.nick = 'Teseu'; openScreen('correio'); ok($('b-correio').innerHTML.includes('Bem-vindo, Teseu'), 'carta sem o nome'); closeScreens(); });
   test('Consumíveis: poção cura, elixir dá energia, 1 de cada por luta e nunca no AFK', () => { fresh(); S.inv.pocao = 2; S.inv.elixir = 1;
     const b = newBattle({mode:'story', fast:true, chapter:1, stage:1});   /* fast: sem números flutuantes no DOM */ b.heroes.forEach(u => { u.hp = Math.round(u.maxHp * .2); u.energy = 0; });
     ok(usarConsumivel(b, 'pocao')); ok(b.heroes.every(u => u.hp >= u.maxHp * .49), 'não curou'); eq(S.inv.pocao, 1);

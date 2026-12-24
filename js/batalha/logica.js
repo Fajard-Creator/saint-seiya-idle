@@ -271,7 +271,8 @@ function damage(b, tgt, amount, o = {}){
   if (!o.dot) gainE(b, tgt, 6 + d / tgt.maxHp * 40);
   if (!b.fast && d > 0) fxNum(b, tgt, fmt(d), o.crit ? 'crit' : o.dot ? 'dano-periodico ' + o.dot : 'dmg', null, d / tgt.maxHp);
   if (tgt.hp <= 0){ tgt.hp = 0; tgt.alive = false; tgt.status = []; tgt.shield = 0; if (tgt.side === 'enemy') b.stats.derrotados = (b.stats.derrotados || 0) + 1; if (!b.fast) fxDeath(b, tgt); }
-  else if (!b.fast && !o.dot) fxFlash(b, tgt);
+  else if (!b.fast && !o.dot) fxFlash(b, tgt, d / tgt.maxHp, o.crit);
+  else if (!b.fast && o.dot && STATUS[o.dot]) fxBurst(b, center(b, tgt), ELEM[STATUS[o.dot].el].c, 64);   /* r2: pulso do veneno/queimadura no corpo */
   refresh(b, tgt);
   return real;
 }
@@ -408,6 +409,7 @@ async function specialCore(b, u){
     await sleep(b, 350);
     return;
   }
+  { const ms = typeof assinaturaEspecial === 'function' ? assinaturaEspecial(b, u, foes, allies) : 0; if (ms) await sleep(b, ms); }   /* r2: assinatura do mítico (só visual) */
   if (C(u.cid).art === 'hades'){ /* Julgamento do Submundo: atinge todos os inimigos */
     if (u.sp) u.sp.acao('habilidade');
     if (!b.fast){ fxQuake(b); fxWave(b, 'enemy', '#C51F36'); fxSelo(b); som('sombra'); }

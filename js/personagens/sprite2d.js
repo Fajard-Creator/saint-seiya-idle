@@ -368,7 +368,7 @@ const SP2D = (() => {
   function deform(I, M, x, y, k, t, out){
     const H = I.H, h = Math.max(0, -y / H), u = H / 711, mv = I.mov;   /* amplitudes proporcionais ao tamanho da figura */
     let dx = 0, dy = 0;
-    const vivo = 1 - I.qv, br = Math.sin(t * mv.resp[0] + I.seed) * mv.resp[1] * (1 + .35 * I.vitoria) * vivo;
+    const vivo = 1 - I.qv, br = Math.sin(t * mv.resp[0] + I.seed) * mv.resp[1] * (1 + .35 * I.vitoria + .4 * (I.feridoV || 0)) * vivo;
     const kb = sm(.36, .62, h);
     dy -= br * 7 * u * kb * h;
     dx += x * .012 * br * kb * (1 - sm(.85, 1, h));
@@ -425,8 +425,8 @@ const SP2D = (() => {
     const ox = I.ox + I.estoque * 46 * g.lunge;
     const oy = I.oy + corridaOy(I, t) + flut - I.ergue * 22 * uu - salto + I.qv * 14 * uu;
     const rot = I.incl + (mv.agacha || 0) * 1.5 * (1 - I.qv) + I.corre * (mv.passo[3] + .025 * Math.sin(t * mv.passo[0] * 2))
-      + I.estoque * .16 * Math.sign(g.lunge) - I.qv * .42 - I.vitoria * .05;
-    let sy = (1 - (mv.agacha || 0)) * (1 - .2 * I.qv) * (1 + .03 * I.vitoria);
+      + I.estoque * .16 * Math.sign(g.lunge) - I.qv * .42 - I.vitoria * .05 - .05 * (I.feridoV || 0);   /* r2: ferido curva o tronco */
+    let sy = (1 - (mv.agacha || 0)) * (1 - .2 * I.qv) * (1 + .03 * I.vitoria) * (1 - .02 * (I.feridoV || 0));
     if (I.corre > .01 && mv.peso > 1) sy *= 1 - (1 - Math.abs(Math.sin(t * mv.passo[0]))) * .035 * (mv.peso - 1) * I.corre;   /* pisada pesada */
     return {ox, oy, rot, sx:1 + .06 * I.qv, sy};
   }
@@ -545,6 +545,11 @@ const SP2D = (() => {
       I.corre += ((I.pedido === 'avanco' ? (I.pose==='idle'?1:.58) : 0) - I.corre) * (1 - Math.exp(-dt * 10));
       I.estoque *= Math.exp(-dt * 6 * rec);
       I.movimento=!S.settings.fxReduz&&!I.morto;
+      I.feridoV = (I.feridoV || 0) + ((I.ferido ? 1 : 0) - (I.feridoV || 0)) * (1 - Math.exp(-dt * 3));
+      if (I.movimento && I.pedido === 'idle' && t > (I.fidT || 0)){   /* r2: gesto ocioso a cada 4–9 s (muda o peso, a capa se mexe) */
+        if (I.fidT){ I.alvoIncl += (Math.random() < .5 ? -1 : 1) * .03; I.vento = Math.max(I.vento, .45); }
+        I.fidT = t + 4 + Math.random() * 5;
+      }
       if(I.movimento){
         const passo=t*I.mov.passo[0]+I.seed;
         I.passoCorpo=Math.sin(passo)*I.corre;
@@ -583,10 +588,10 @@ const SP2D = (() => {
         pedido:'idle', corre:0, estoque:0, mov:movDe(chave), morto:0, queda:0, qv:0, vitAlvo:0, vitoria:0, vitT:0, ergue:0, luz:o.luz || null};
       Object.keys(def.poses).forEach(p => { if (ASSETS_IMG[def.poses[p].k]) imagem(def.poses[p].k); });   /* pose ainda sem imagem: não tenta carregar */
       const ctl = {
-        acao(nome){
+        acao(nome, k = 1){
           const t = performance.now() / 1000;
           const mv = I.mov, g = mv.golpe;
-          if (nome === 'dano'){ I.recuo = mv.dano; I.flash = .55; I.alvoSx = 1 - .03 * mv.dano; I.alvoSy = 1 + .02 * mv.dano; return ctl; }
+          if (nome === 'dano'){ const q = mv.dano * k; I.recuo = q; I.flash = Math.min(.8, .4 + .15 * k); I.alvoSx = 1 - .03 * q; I.alvoSy = 1 + .02 * q; if (k > 1.3) I.alvoIncl = -.05 * Math.min(1.5, k - 1); return ctl; }   /* r2: k = peso do golpe */
           /* v0.17.1: derrota (o corpo desaba e fica caído) e vitória (salto e postura altiva) */
           /* v0.18.1: com a pose pintada (de joelhos / arma erguida) ela entra no lugar da parada; sem ela, só o corpo reage */
           if (nome === 'derrota'){ I.morto = 1; I.vitAlvo = 0; I.vitT = 0; }
@@ -610,7 +615,9 @@ const SP2D = (() => {
         corpo(t){ return corpo(I, t == null ? performance.now() / 1000 : t); },
         virar(v){ I.flip = !!v; return ctl; },
         clarao(v){ I.flash = Math.max(I.flash, v); return ctl; },
-        congelar(ms){ I.congela = performance.now() + ms; return ctl; },
+        congelar(ms){ I.congela = Math.max(I.congela || 0, performance.now() + ms); return ctl; },
+        degelar(){ I.congela = 0; return ctl; },
+        ferido(v){ I.ferido = !!v; return ctl; },
         luz(L){ I.luz = L || null; return ctl; },
         luzAtual(){ return I.luz; },
         destruir(){ insts.delete(I); if (I.ro) I.ro.disconnect(); }

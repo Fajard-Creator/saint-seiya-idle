@@ -108,6 +108,7 @@ function molasHades(R, s, P, dt){
 /* ---- poses ----  s = {estado:'livre'|'golpe'|'esq'|'hab'|'esp', t, combo, vel (0–1), tempo, dt,
                         guarda (0–1: parado com inimigos perto), dano (0–1: acabou de levar um golpe)} */
 const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5, espelho:.5, orbe:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
+const HA_PESO_FINAL = 1.6;   /* v1.30: o 3º golpe do protagonista recolhe e entra 60% mais (antecipação da finalização) */
 const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
@@ -211,7 +212,7 @@ function poseHadesAlvo(R, s){
      ponto e volta). O arco e os cajados torcem menos (mirar pede o corpo quieto). */
   if (s.estado === 'golpe'){
     const k = s.k || 0, rec = HA_SUAVE(0, .26, k) * (1 - HA_SUAVE(.26, .42, k)), ent = HA_SUAVE(.28, .48, k) * (1 - HA_SUAVE(.62, 1, k));
-    const d = s.combo === 1 ? -1 : 1, q = HA_PESO_ARMA[s.arma] != null ? HA_PESO_ARMA[s.arma] : 1;
+    const d = s.combo === 1 ? -1 : 1, q = (HA_PESO_ARMA[s.arma] != null ? HA_PESO_ARMA[s.arma] : 1) * (s.classe && s.combo === 2 ? HA_PESO_FINAL : 1);
     add('raiz', 0, (-.12 * rec + .16 * ent) * d * q, .05 * d * ent * q); add('peito', (-.06 * rec + .08 * ent) * q, (.1 * rec - .06 * ent) * d * q);
     add('cabeca', (.05 * rec - .04 * ent) * q, (-.08 * rec + .05 * ent) * d * q);
     add('coxaE', (-.04 * rec - .12 * ent) * q); add('canelaE', (.12 * rec + .18 * ent) * q); add('canelaD', (.12 * rec + .1 * ent) * q);
@@ -281,7 +282,9 @@ function poseHadesAlvo(R, s){
   const dn = Math.min(1, s.dano || 0);
   if (dn > .01){
     const q = Math.sin(dn * Math.PI * .5);
-    add('coluna', -.38 * q); add('cabeca', -.3 * q, .1 * q); add('raiz', -.06 * q);
+    const fr = s.danoFrente === -1 ? -.7 : 1, la = Math.max(-1, Math.min(1, s.danoLado || 0));   /* v1.30: golpe por trás joga o tronco para a frente */
+    add('coluna', -.38 * q * fr); add('cabeca', -.3 * q * fr, .1 * q); add('raiz', -.06 * q);
+    add('peito', 0, -.2 * la * q, .16 * la * q);   /* medido (pesquisas/ascensao/s2-02): z > 0 com la > 0 inclina para longe do golpe */
     add('canelaE', .35 * q); add('canelaD', .3 * q); add('coxaE', -.12 * q); add('coxaD', -.08 * q);
     add('bracoE', .25 * q, 0, .35 * q); add('bracoD', .15 * q, 0, -.25 * q);
     add('asaE1', 0, 0, .18 * q); add('asaD1', 0, 0, -.18 * q);

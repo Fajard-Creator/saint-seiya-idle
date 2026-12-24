@@ -89,7 +89,25 @@ function m3TexEspalhada(J, img){ J.texEsp = J.texEsp || new Map(); let t = J.tex
 const M3_VISTAS = {
   lepus:[{img:'assets/gerados/monstros3d/vistas/lepus-flanco-esq.webp', ang:4.89},
          {img:'assets/gerados/monstros3d/vistas/lepus-costas.webp', ang:3.84},
-         {img:'assets/gerados/monstros3d/vistas/lepus-flanco-dir.webp', ang:2.41}]
+         {img:'assets/gerados/monstros3d/vistas/lepus-flanco-dir.webp', ang:2.41}],
+  /* rodada 2 dos moldes (giro do Wan 2.2 local). As Lebres de Órion usam a pintura do Lépus (nome = arquivo), então já
+     recebem as vistas dele sem entrada própria */
+  lobo:[{img:'assets/gerados/monstros3d/vistas/lobo-flanco-esq.webp', ang:5.06},
+         {img:'assets/gerados/monstros3d/vistas/lobo-costas.webp', ang:3.49},
+         {img:'assets/gerados/monstros3d/vistas/lobo-flanco-dir.webp', ang:2.76}],
+  ciclope:[{img:'assets/gerados/monstros3d/vistas/ciclope-flanco-esq.webp', ang:4.97},
+         {img:'assets/gerados/monstros3d/vistas/ciclope-flanco-dir.webp', ang:2.22}],
+  minotauro:[{img:'assets/gerados/monstros3d/vistas/minotauro-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/minotauro-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/minotauro-flanco-dir.webp', ang:1.57}],
+  quimera:[{img:'assets/gerados/monstros3d/vistas/quimera-flanco-esq.webp', ang:5.06},
+         {img:'assets/gerados/monstros3d/vistas/quimera-costas.webp', ang:3.93},
+         {img:'assets/gerados/monstros3d/vistas/quimera-flanco-dir.webp', ang:2.41}],
+  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/harpia-costas-esq.webp', ang:3.84}],
+  sacerdote:[{img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/sacerdote-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-dir.webp', ang:2.25}]
 };
 function m3Vistas(J, nome, g){
   const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;
@@ -474,10 +492,19 @@ function a3dAquecer3D(J){
     const img = J.imgs[b.img], t = img && a3dTexDe(J, img);
     if (!mat && g && t) mat = materialMonstro(THREE, t, m3Caixa(J, img), g.userData.caixa);
   });
-  if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, mat);   /* v0.26: o shader com esqueleto */
-  if (mat && typeof a3dLoboAquecer === 'function') J.lbAquecer = a3dLoboAquecer(J, mat);         /* v0.46: o do lobo (20 ossos) */
+  /* moldes r2: com vistas a chave do shader muda ('m3v' + quantidade). Aquece o material com vistas de cada tipo que tem
+     esqueleto, e um corpo sem esqueleto por quantidade de vistas; sem isso o 1º monstro com vistas compilava na luta */
+  const tudo = Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]);
+  const matV = n => { const b = tudo.find(x => x && m3NomeDe(x.img) === n), img = b && J.imgs[b.img], g = img && m3Geometria(J, n), V = g && m3Vistas(J, n, g);
+    return mat && V ? materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), g.userData.caixa, V) : mat; };
+  J.vsAquecer = [];
+  if (mat){ const feitas = new Set(); for (const n of Object.keys(M3_VISTAS)){ const k = Math.min(3, M3_VISTAS[n].length); if (feitas.has(k)) continue;
+    const m = matV(n); if (m === mat) continue; feitas.add(k); const o = new THREE.Mesh(new THREE.PlaneGeometry(.01, .01), m); o.castShadow = true; J.vsAquecer.push(o); } }
+  if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, matV('quimera'));   /* v0.26: o shader com esqueleto */
+  if (mat && typeof a3dLoboAquecer === 'function') J.lbAquecer = a3dLoboAquecer(J, matV('lobo'));         /* v0.46: o do lobo (20 ossos) */
   if (mat && typeof a3dAutomatoAquecer === 'function') J.atAquecer = a3dAutomatoAquecer(J, mat); /* v0.47: 19 ossos (autômato e Minotauro) */
-  if (mat && typeof a3dHarpiaAquecer === 'function') J.hpAquecer = a3dHarpiaAquecer(J, mat);     /* v0.48: 16 ossos (harpia) */
+  if (mat && typeof a3dAutomatoAquecer === 'function' && matV('minotauro') !== mat) J.mnAquecer = a3dAutomatoAquecer(J, matV('minotauro'));   /* moldes r2: Minotauro com vistas (19 ossos) */
+  if (mat && typeof a3dHarpiaAquecer === 'function') J.hpAquecer = a3dHarpiaAquecer(J, matV('harpia'));     /* v0.48: 16 ossos (harpia) */
   return mat;
 }
 

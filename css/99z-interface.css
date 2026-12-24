@@ -165,3 +165,5 @@
   animation:z-raios 9s linear infinite,z-raiosEntra .6s var(--ease-out) backwards}
 @keyframes z-raios{to{rotate:360deg}}
 @keyframes z-raiosEntra{from{opacity:0;scale:.5}}
+/* v1.32: estrelas vazias bem visíveis no selo Conquistada */
+.hf-est .hf-vaz{font-style:normal;color:#6e5a36;opacity:.75}

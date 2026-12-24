@@ -83,7 +83,7 @@ function fichaFase(n){
   const diam = [];
   if (e !== 'feita'){ diam.push(`${D.faseNova} pela 1ª vitória`); if (boss) diam.push(`${D.faseChefe} pelo chefe`); if (n === 30) diam.push(`${D.capitulo} pelo capítulo`); }
   if (st < 3) diam.push(`${D.tresEstrelas} com 3 estrelas pela 1ª vez`);
-  const estado = e === 'feita' ? `<span class="hf-est feita">Conquistada <b>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</b></span>`
+  const estado = e === 'feita' ? `<span class="hf-est feita">Conquistada <b>${'★'.repeat(st)}<i class="hf-vaz">${'☆'.repeat(3 - st)}</i></b></span>`
     : e === 'prox' ? '<span class="hf-est prox">Disponível</span>' : `<span class="hf-est bloq">🔒 Vença a fase ${S.stage + 1} primeiro</span>`;
   return `<div class="hf-topo"><div><small>${r.n}${boss ? ' · Chefe da região' : ''}</small><h4 class="serif">Fase ${n}</h4></div>${estado}</div>
     ${boss ? `<p class="hf-marco">${r.marco}</p>` : ''}
@@ -91,7 +91,7 @@ function fichaFase(n){
     <div class="hf-dif ${dif.k}"><span>Dificuldade estimada: <b>${dif.n}</b></span><small>Inimigos ~${fmt(dif.inimigo)} · sua equipe ${fmt(dif.equipe)}</small></div>
     <div class="hf-base"><details class="hf-mais"><summary>Objetivos e recompensas</summary>
       <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${objetivos[i] ? 'ok' : ''}">${objetivos[i] ? '★' : '☆'} ${t}</li>`).join('')}</ul>
-      <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}${e !== 'feita' && ch === 1 && n === 10 && !S.owned.damon ? '<span>⚔ Novo aliado: Damon</span>' : ''}</div>
+      <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}${e !== 'feita' && ch === 1 && n === 10 && !S.owned.damon ? '<span>⚔ Novo aliado: Damon</span>' : ''}${e !== 'feita' && CRISTAL_CHEFE_HISTORIA[n] ? `<span>${iconeMaterial('cristal')} ${CRISTAL_CHEFE_HISTORIA[n]} Cristal de Ascensão</span>` : ''}</div>
       <small class="note">A dificuldade é medida em lutas simuladas com a sua equipe atual (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }

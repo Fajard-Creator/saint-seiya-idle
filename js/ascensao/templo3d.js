@@ -17,6 +17,33 @@
 const A3D_TEMPLO = {colX:11.7, nCol:6, parede:15.2, fundo:2.6, alt:12.4, nicho:3.2, corPedra:0xd8ccb2, corFriso:0xa89a80, corEscura:0x7e7466,
   argamassa:0x6a5f50, runas:0xffa04a, runasFuria:0xff3a1e, furia:[0, 0, .55, 1], fachos:.12, poeira:180, mosaico:7.2,
   eco:2.3, ecoFora:.65};   /* v0.23.1: acústica (SOM.ambiente) — dentro do templo os golpes ecoam na pedra; na escadaria, ar livre */
+/* v1.30: cada guardião tem o seu templo (mesma planta e mesmas malhas): pedra, runas, brilho do nicho, poeira, fachos,
+   tom do mosaico e objetos junto às paredes, que entram na malha única da pedra */
+const A3D_TEMPLO_VAR = {
+  ciclope:{corPedra:0xb9ab95, corFriso:0x8a7a64, corEscura:0x5c5248, runas:0xffa030, poeiraCor:0xff9a50, poeira:240, fachos:.08, mosaicoCor:0xc8b090,
+    halo:[[0, 'rgba(255,140,50,.95)'], [.45, 'rgba(230,80,20,.32)'], [1, 'rgba(90,20,5,0)']], extras:'bigornas'},      /* forja: basalto e brasa */
+  gorgona:{corPedra:0xcfcabd, corFriso:0x9a9384, corEscura:0x6c675e, runas:0xe0c070, poeiraCor:0xe6ddc8, poeira:140, fachos:.1, mosaicoCor:0xd8d4c8,
+    halo:[[0, 'rgba(235,215,160,.85)'], [.45, 'rgba(180,150,90,.25)'], [1, 'rgba(60,50,30,0)']], extras:'estatuas'},   /* pedra cinza, guerreiros petrificados */
+  hidra:{corPedra:0xbfae8c, corFriso:0x8c7c5e, corEscura:0x5a5040, runas:0xd8c850, poeiraCor:0xd8d090, poeira:260, fachos:.07, mosaicoCor:0xbcb08a,
+    halo:[[0, 'rgba(225,205,90,.85)'], [.45, 'rgba(160,130,40,.26)'], [1, 'rgba(50,40,10,0)']], extras:'ruinas'},      /* Lerna: ocre úmido, ar pesado */
+  automato:{corPedra:0xe4d6b4, corFriso:0x9c7c4e, corEscura:0x7a6648, runas:0xffd070, poeiraCor:0xffe0a0, poeira:200, fachos:.16, mosaicoCor:0xffe6b8,
+    halo:[[0, 'rgba(255,215,120,.95)'], [.45, 'rgba(230,160,60,.3)'], [1, 'rgba(110,60,10,0)']], extras:'pedestais'}   /* Talos: mármore claro e bronze */
+};
+function a3dTemploTema(J){
+  const tipo = typeof a3Guardiao === 'function' && J && J.nivel ? (a3Guardiao(J.nivel) || {}).tipo : null;
+  return Object.assign({}, A3D_TEMPLO, A3D_TEMPLO_VAR[tipo] || {}, {tipo});
+}
+function a3dTemploExtras(P, peca, lista, g, y, z0, z1, zc){
+  if (!P.extras) return;
+  for (const l of [-1, 1]) for (let i = 0; i < 4; i++){
+    const z = z0 + 4 + i * (z1 - z0 - 7) / 3; if (Math.abs(z - zc) < 2.5) continue;   /* os braseiros do meio ficam livres */
+    const x = l * (13.3 + .5 * ((i + (l > 0 ? 1 : 0)) % 2)), c = new THREE.Color(P.corEscura);
+    if (P.extras === 'bigornas'){ peca(lista, g.caixa, x, y + .45, z, c, {sx:1.1, sy:.9, sz:.8}); peca(lista, g.caixa, x, y + 1.05, z, P.corFriso, {sx:1.6, sy:.3, sz:.7}); }
+    else if (P.extras === 'estatuas'){ peca(lista, g.caixa, x, y + .4, z, P.corFriso, {sx:1.2, sy:.8, sz:1.2}); peca(lista, g.cil, x, y + 1.75, z, P.corPedra, {sx:.38, sy:1.9, sz:.38}); peca(lista, g.cil, x, y + 2.9, z, P.corPedra, {sx:.27, sy:.42, sz:.27}); }
+    else if (P.extras === 'ruinas'){ peca(lista, g.fuste, x, y + .9, z, P.corPedra, {sy:1.8, rz:l * .08}); peca(lista, g.fuste, x - l * .9, y + .55, z + 1, P.corPedra, {sy:2.2, rx:Math.PI / 2, ry:.6 * l}); }
+    else if (P.extras === 'pedestais'){ peca(lista, g.caixa, x, y + .6, z, P.corFriso, {sx:1, sy:1.2, sz:1}); peca(lista, g.equino, x, y + 1.4, z, P.corFriso, {sx:1.1, sy:1, sz:1.1}); }
+  }
+}
 /* ---------- v0.25: PEDRA FOTOGRÁFICA (HD) ----------
    Textura "Marble Rock 02" do Poly Haven (CC0, domínio público; 2 m × 2 m reais): mármore bege gasto, com veios e lascas.
    Vai por PROJEÇÃO TRIPLANAR no espaço do mundo (sem UV): blocos, colunas, vigas e fachada recebem a mesma pedra na
@@ -63,7 +90,7 @@ function a3dTemploBraseiros(s){
   return [{x:-2.6, y:s.y + .6, z:s.z1 + 1.4}, {x:2.6, y:s.y + .6, z:s.z1 + 1.4}, {x:-(P.colX + P.parede) / 2 - .3, y:s.y, z:zc}, {x:(P.colX + P.parede) / 2 + .3, y:s.y, z:zc}];
 }
 function a3dTemplo(J, T, s){
-  const P = A3D_TEMPLO, y = s.y, z0 = s.z0, z1 = s.z1, zc = (z0 + z1) / 2;
+  const P = a3dTemploTema(J), y = s.y, z0 = s.z0, z1 = s.z1, zc = (z0 + z1) / 2;
   const W = P.parede + .9, zW = z1 + P.fundo + .45, zB = zW + .45, zF = z0 - .6, zCol = z0 - 2.2, JT = .05;
   const pedra = [], teto = [], fach = [], mt = new T.Quaternion(), e = new T.Euler();
   const peca = (lista, g, x, yy, z, c, o = {}) => { e.set(o.rx || 0, o.ry || 0, o.rz || 0); mt.setFromEuler(e);
@@ -154,6 +181,7 @@ function a3dTemplo(J, T, s){
   peca(fach, cil, 0, y + 13.05, zCol - .92, 0xc49a4a, {rx:Math.PI / 2, sx:.85, sy:.1, sz:.85});   /* medalhão */
   /* ---------- malhas ---------- */
   const matP = () => a3dMatPedraHD(J, T) || new T.MeshLambertMaterial({vertexColors:true});   /* v0.25: pedra fotográfica; sem ela, a lisa */
+  a3dTemploExtras(P, peca, pedra, {caixa, cil, fuste, equino}, y, z0, z1, zc);
   const mPedra = new T.Mesh(a3dJuntar(T, pedra), matP()); mPedra.castShadow = true; mPedra.receiveShadow = true; J.cena.add(mPedra);
   const mTeto = new T.Mesh(a3dJuntar(T, teto), matP()); mTeto.castShadow = true; J.cena.add(mTeto);
   const mFach = new T.Mesh(a3dJuntar(T, fach), matP()); mFach.castShadow = true; mFach.receiveShadow = true; J.cena.add(mFach);
@@ -170,7 +198,7 @@ function a3dTemplo(J, T, s){
     m.position.set(l * (P.parede - .47), y + 8.7, (zF + zB) / 2); m.receiveShadow = true; J.cena.add(m); fr.push(m); }
   /* mosaico no centro do piso */
   /* opaco com recorte: transparente, ele era desenhado por cima das marcas vermelhas de ataque */
-  const mos = new T.Mesh(new T.CircleGeometry(P.mosaico, 64), new T.MeshLambertMaterial({map:a3dTexMosaico(T), alphaTest:.5}));
+  const mos = new T.Mesh(new T.CircleGeometry(P.mosaico, 64), new T.MeshLambertMaterial({map:a3dTexMosaico(T), alphaTest:.5, color:P.mosaicoCor || 0xffffff}));
   mos.rotation.x = -Math.PI / 2; mos.position.set(0, y + .012, zc); mos.receiveShadow = true; J.cena.add(mos);
   /* disco de bronze no nicho, anéis de runas e o brilho */
   const disco = new T.Mesh(a3dJuntar(T, [{g:new T.CylinderGeometry(2.3, 2.3, .22, 48), m:new T.Matrix4(), cor:new T.Color(0x5e4226)}]), typeof a3dMatBronze === 'function' ? a3dMatBronze(T, J) : new T.MeshPhongMaterial({color:0x6a4826}));
@@ -183,7 +211,7 @@ function a3dTemplo(J, T, s){
   const anel = (r0, r1) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 64), new T.MeshBasicMaterial({color:P.runas, transparent:true, opacity:.7, depthWrite:false, blending:T.AdditiveBlending, side:T.DoubleSide}));
     m.position.set(0, y + 4.4, zN - .69); J.cena.add(m); return m; };
   const runa = anel(1.85, 2.08), runa2 = anel(1.05, 1.16);
-  const halo = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshBasicMaterial({map:a3dTexBrilho(T, [[0, 'rgba(255,170,80,.9)'], [.45, 'rgba(255,110,40,.28)'], [1, 'rgba(120,30,10,0)']]), transparent:true, opacity:.6, depthWrite:false, blending:T.AdditiveBlending}));
+  const halo = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshBasicMaterial({map:a3dTexBrilho(T, P.halo || [[0, 'rgba(255,170,80,.9)'], [.45, 'rgba(255,110,40,.28)'], [1, 'rgba(120,30,10,0)']]), transparent:true, opacity:.6, depthWrite:false, blending:T.AdditiveBlending}));
   halo.position.set(0, y + 4.4, zN - .75); J.cena.add(halo);
   /* fachos de luz pelos vãos do teto, inclinados na direção do sol (dois planos cruzados cada) */
   const d = new T.Vector3(-6, -12, 4).normalize(), cima = d.clone().negate(), Lf = 11.8 / -d.y;
@@ -197,7 +225,7 @@ function a3dTemplo(J, T, s){
   const nP = P.poeira, pp = new Float32Array(nP * 3), pv = new Float32Array(nP);
   for (let i = 0; i < nP; i++){ pp[i * 3] = (Math.random() - .5) * 18; pp[i * 3 + 1] = y + .3 + Math.random() * 10; pp[i * 3 + 2] = z0 + 1 + Math.random() * (len - 1); pv[i] = .06 + Math.random() * .16; }
   const gP = new T.BufferGeometry(); gP.setAttribute('position', new T.BufferAttribute(pp, 3));
-  const poeira = new T.Points(gP, new T.PointsMaterial({map:a3dTexBrilho(T, [[0, 'rgba(255,255,255,1)'], [.35, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]), color:0xffc878, size:.11, transparent:true, opacity:.6, depthWrite:false, blending:T.AdditiveBlending}));
+  const poeira = new T.Points(gP, new T.PointsMaterial({map:a3dTexBrilho(T, [[0, 'rgba(255,255,255,1)'], [.35, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]), color:P.poeiraCor || 0xffc878, size:.11, transparent:true, opacity:.6, depthWrite:false, blending:T.AdditiveBlending}));
   /* v0.23.1: grão perto da câmera virava uma bola branca enorme no celular em pé — agora some antes de 3,5 m e o
      tamanho na tela tem teto (2% da meia altura da tela) */
   poeira.material.onBeforeCompile = sh => {
@@ -211,7 +239,7 @@ function a3dTemplo(J, T, s){
   const selo = new T.Mesh(new T.PlaneGeometry(5.4, 7.2), new T.MeshBasicMaterial({color:P.runas, map:tS, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
   selo.position.set(0, y + 3.6, z0 + .05); J.cena.add(selo);
   s.barreira = {material:selo.material, rotation:{y:0}};   /* o roteiro e os efeitos só mexem na opacidade (e giram o cilindro) */
-  J.templo = {s, t:0, fach:1, fachada:mFach, fachoMat:fMat, poeira, pv, runa, runa2, halo, selo, seloTex:tS, seloK:.55, cz:zc + 1, sombraLarga:false, emblema, vence:null};
+  J.templo = {s, P, t:0, fach:1, fachada:mFach, fachoMat:fMat, poeira, pv, runa, runa2, halo, selo, seloTex:tS, seloK:.55, cz:zc + 1, sombraLarga:false, emblema, vence:null};
   J.templo3d = [mPedra, mTeto, mFach, ...pisos, ...fr, mos, disco, emblema, halo, runa, runa2, fachos, selo];
 }
 /* a cada quadro: fachada some/volta, fachos respiram na cor do sol, poeira sobe, runas giram e a sombra cobre o templo */
@@ -224,7 +252,7 @@ function a3dTemploPasso(J, dt){
   M.fachada.visible = op > 0 && !M.fachada.userData.longe; mt.opacity = op;
   if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; }
   if (J.sol){ const c = J.sol.color; M.fachoMat.color.setRGB(c.r * .95, c.g * .82, c.b * .66); }
-  M.fachoMat.opacity = A3D_TEMPLO.fachos * (.82 + .18 * Math.sin(M.t * .7));
+  M.fachoMat.opacity = (M.P || A3D_TEMPLO).fachos * (.82 + .18 * Math.sin(M.t * .7));
   const p = M.poeira.geometry.attributes.position, a = p.array, topo = s.y + 10.6, sobe = M.vence != null ? 1 + 2.5 * Math.min(1, M.vence / 1.6) : 1;
   for (let i = 0; i < p.count; i++){ a[i * 3 + 1] += M.pv[i] * dt * sobe; a[i * 3] += Math.sin(M.t * .5 + i) * dt * .05; if (a[i * 3 + 1] > topo) a[i * 3 + 1] = s.y + .3; }
   p.needsUpdate = true;
@@ -236,14 +264,14 @@ function a3dTemploPasso(J, dt){
   M.runa.rotation.z += dt * (.25 + .9 * fu + 2 * cl); M.runa2.rotation.z -= dt * (.45 + 1.2 * fu + 2 * cl);
   const pulso = Math.min(1, .5 + .2 * Math.sin(M.t * (2.1 + 4 * fu)) + .25 * brasa + .6 * cl); M.runa.material.opacity = pulso; M.runa2.material.opacity = pulso * .85; M.halo.material.opacity = .35 + .3 * pulso;
   if (M.vence == null){
-    const c0 = M.cR0 || (M.cR0 = new THREE.Color(A3D_TEMPLO.runas)), cF = M.cRF || (M.cRF = new THREE.Color(A3D_TEMPLO.runasFuria));
+    const c0 = M.cR0 || (M.cR0 = new THREE.Color((M.P || A3D_TEMPLO).runas)), cF = M.cRF || (M.cRF = new THREE.Color(A3D_TEMPLO.runasFuria));
     for (const r of [M.runa, M.runa2]) r.material.color.copy(c0).lerp(cF, Math.min(1, fu));
     if (M.emblema){ const k = Math.max(0, fu - .6) / .4 * (.55 + .45 * Math.sin(M.t * 5)) + cl * .8; M.emblema.material.emissive.setRGB(.55, .1, .04).multiplyScalar(Math.max(0, k)); }
   }
   M.seloTex.offset.x = (M.t * .04) % 1;
   /* selo da porta: com a câmera ainda do lado de fora (herói na metade da frente), ele fica entre ela e a luta —
      quase apagado; com a câmera dentro do templo, aceso */
-  const kS = J.cam && J.cam.position.z < s.z0 + .3 ? .05 : .55; M.seloK += (kS - M.seloK) * Math.min(1, dt * 4); M.selo.material.color.setHex(A3D_TEMPLO.runas).multiplyScalar(M.seloK);
+  const kS = J.cam && J.cam.position.z < s.z0 + .3 ? .05 : .55; M.seloK += (kS - M.seloK) * Math.min(1, dt * 4); M.selo.material.color.setHex((M.P || A3D_TEMPLO).runas).multiplyScalar(M.seloK);
   if (M.vence != null) a3dTemploPurifica(J, M, dt);
   /* sombra: perto do templo, o sol enquadra o templo inteiro (antes: só 16 m em volta do herói) */
   const dentro = H.z > s.z0 - 6;
@@ -261,7 +289,7 @@ function a3dTemploPasso(J, dt){
    - o sol entra com força pelos vãos e a poeira dourada sobe mais depressa. */
 function a3dTemploPurifica(J, M, dt){
   M.vence += dt; const k = Math.min(1, M.vence / 1.6), sm = k * k * (3 - 2 * k), fl = Math.max(0, 1 - M.vence / .5);
-  const c0 = M.cR0 || (M.cR0 = new THREE.Color(A3D_TEMPLO.runas)), c1 = M.cR1 || (M.cR1 = new THREE.Color(0xfff1c8));
+  const c0 = M.cR0 || (M.cR0 = new THREE.Color((M.P || A3D_TEMPLO).runas)), c1 = M.cR1 || (M.cR1 = new THREE.Color(0xfff1c8));
   for (const r of [M.runa, M.runa2]){ r.material.color.copy(c0).lerp(c1, sm); r.material.opacity = Math.min(1, .75 + .25 * sm + fl); r.rotation.z += dt * 2.4 * fl * (r === M.runa ? 1 : -1); }
   const pulso = 1 + .2 * Math.sin(Math.min(1, M.vence / .8) * Math.PI); M.runa.scale.setScalar(pulso); M.runa2.scale.setScalar(1 - (pulso - 1) * .6);   /* um abre, o outro fecha */
   M.halo.material.opacity = Math.min(1, .65 + .35 * sm + .4 * fl);

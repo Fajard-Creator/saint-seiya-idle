@@ -76,7 +76,7 @@ function estadoInicial(){
   const s={
     v:SAVE_VERSION, nick:'Arconte', plevel:1, pxp:0, gold:0, gems:0,
     owned:{}, team, a3d:{grupo:['kallias','leandros','theron','erebos','phaedra','chloris']}, formation:'equilibrio', showHades:false, protagonista:null,
-    stage:0, chapter:1, stars:{}, storage:[], inv:{frag:{},minerio:0,essencia:0,pergaminho:0,pocao:0,elixir:0}, cartas:[],
+    stage:0, chapter:1, stars:{}, storage:[], inv:{frag:{},minerio:0,essencia:0,pergaminho:0,pocao:3,elixir:1}, cartas:[],
     lastAfk:Date.now(), daily:freshDaily(), side:{elemental:0,epicGot:0,claimed:{}},
     mainClaimed:{}, settings:{auto:true,speed:1},
     mail:[{id:1,from:'Conselho da Ágora',t:'Bem-vindo, Arconte!',body:'Uma oferenda para começar sua jornada.',gems:300,read:false}]

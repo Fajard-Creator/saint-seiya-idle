@@ -53,7 +53,7 @@ function receberCorreio(){
 function render_correio(){
   const n = S.mail.filter(m => !m.read).length;
   $('b-correio').innerHTML = (n > 1 ? `<button class="btn gold" onclick="receberCorreio()">Coletar tudo (${n})</button>` : '') + S.mail.map(m => `<div class="mail"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.read ? '#777' : '#e6b84f'}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-  <div><b>${m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small class="mail-rw">${iconeItem('gems', '💎', 'preco-ic')} ${m.gems} diamantes</small>` : ''}${m.gold ? `<small class="mail-rw">${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(m.gold)} dracmas</small>` : ''}${m.itens ? `<small class="mail-rw">${rwEvtTxt(m.itens)}</small>` : ''}</div>
+  <div><b>${m.id === 1 && S.nick && m.t ? m.t.replace('Arconte', S.nick) : m.t}</b><small>${m.from} — ${m.body}</small>${m.gems ? `<small class="mail-rw">${iconeItem('gems', '💎', 'preco-ic')} ${m.gems} diamantes</small>` : ''}${m.gold ? `<small class="mail-rw">${iconeItem('gold', '🪙', 'preco-ic')} ${fmt(m.gold)} dracmas</small>` : ''}${m.itens ? `<small class="mail-rw">${rwEvtTxt(m.itens)}</small>` : ''}</div>
   ${m.read ? '<span style="color:var(--txt-dim);font-size:12px">Coletado</span>' : `<button class="btn gold" onclick="readMail(${m.id})">Coletar</button>`}</div>`).join(''); }
 function collectMail(id, lote = false){ const m = S.mail.find(x => x.id === id); if (!m || m.read) return false; m.read = true; if (m.gems) ganharDiamantes(m.gems, 'Correio'); if (m.gold) S.gold += m.gold;
   for (const k in m.itens || {}) S.inv[k] = (S.inv[k] || 0) + m.itens[k]; if (!lote){ save(); if (!m.gems) som('moeda'); } return true; }

@@ -118,6 +118,7 @@ function a3dHarpiaAquecer(J, mat){
   const g = typeof m3Geometria === 'function' ? m3Geometria(J, 'harpia') : null; if (!g) return null;
   const rig = a3dHarpiaRig(THREE, g); if (!rig) return null;
   const m = a3dQuimeraMalha(THREE, g, mat.clone(), rig); m.material.onBeforeCompile = mat.onBeforeCompile; m.material.userData.U = mat.userData.U;
+  m.material.customProgramCacheKey = mat.customProgramCacheKey;   /* moldes r2: o clone não copia a chave (com vistas ela muda) */
   m.castShadow = true; m.scale.setScalar(.005);
   return m;
 }
