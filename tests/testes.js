@@ -3388,6 +3388,19 @@
     ok(S.pontos.personagem >= antes + esperado, 'bônus não entrou no saldo');
     ids.forEach(id => ok(S.owned[id].copias === 0 || id === ids[0], 'cópia acumulou em herói no máximo: ' + id));
   }));
+  test('v1.21 · App instalável e cópia do progresso: manifesto, ícones, bloom local e importação validada', async () => {
+    ok(document.querySelector('link[rel="manifest"]'), 'sem manifesto no index');
+    ok(document.querySelector('link[rel="apple-touch-icon"]'), 'sem ícone do iPhone');
+    ok(typeof exportarProgresso === 'function' && typeof importarProgresso === 'function', 'sem cópia do progresso');
+    eq(confirmarImportacao('isto não é um salvo'), false, 'aceitou arquivo inválido');
+    eq(confirmarImportacao(JSON.stringify({v:SAVE_VERSION + 1, owned:{}, team:[]})), false, 'aceitou salvo de versão mais nova');
+    const g0 = JSON.stringify(S.owned); ok(confirmarImportacao(JSON.stringify(S)), 'recusou o próprio salvo');
+    ok(/Carregar esta cópia/.test($('mbox').innerHTML), 'sem confirmação antes de trocar'); closeModal();
+    eq(JSON.stringify(S.owned), g0, 'trocou o progresso sem confirmar');
+    ok(THREE_EXTRAS_ARQ.length === 6, 'lista do bloom mudou');
+    const b0 = S.inv.bau_rec; delete S.inv.bau_rec; giveRw({bau:1}); eq(S.inv.bau_rec, 1, 'baú da missão virou ' + S.inv.bau_rec);
+    eq(migrateSave({v:SAVE_VERSION, inv:{bau_rec:NaN}}).inv.bau_rec, 0, 'salvo com NaN não foi consertado'); S.inv.bau_rec = b0;
+  });
   test('v1.07 · Detalhe sem herói não quebra e Cronos todo em vinho', () => {
     const d0 = detCid; detCid = null;
     try { render_detalhe(); ok($('s-personagens').classList.contains('on'), 'não voltou para Personagens'); } finally { detCid = d0; }

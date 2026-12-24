@@ -1,0 +1,31 @@
+/* KLEOS v1.21: service worker (versão instalável). Rede primeiro para o código, para as atualizações chegarem na hora;
+   a cópia guardada só entra sem internet. Mídia de assets/: cópia guardada primeiro, atualizada em segundo plano.
+   Trocar VERSAO a cada versão publicada. Desligador de emergência: docs/sw-desligar.js (publicar no lugar deste). */
+const VERSAO = 'kleos-1.21';
+const CODIGO = VERSAO + '-codigo', MIDIA = VERSAO + '-midia';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (!k.startsWith(VERSAO)) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;   /* vídeo e áudio em pedaços: o navegador cuida */
+  const url = new URL(req.url), mesmo = url.origin === self.location.origin;
+  const externo = /(^|\.)fonts\.(googleapis|gstatic)\.com$|^cdn\.jsdelivr\.net$|^cdnjs\.cloudflare\.com$/.test(url.hostname);
+  if (!mesmo && !externo) return;
+  const midia = externo || url.pathname.includes('/assets/');
+  e.respondWith(midia ? guardadaAntes(req) : redeAntes(req));
+});
+async function redeAntes(req){
+  const c = await caches.open(CODIGO);
+  try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
+  catch (err){ const g = await c.match(req) || await c.match(req, {ignoreSearch:true}); if (g) return g; throw err; }
+}
+async function guardadaAntes(req){
+  const c = await caches.open(MIDIA), g = await c.match(req);
+  /* 'opaque' = resposta de outro site sem CORS (CSS do Google Fonts): guardada também, senão a fonte some offline */
+  const rede = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => null);
+  if (g) return g;
+  return (await rede) || Response.error();
+}

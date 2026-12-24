@@ -41,6 +41,7 @@ const MIGRATIONS = {
 function migrateSave(s){
   let v = s.v || 1;
   while (v < SAVE_VERSION){ const m = MIGRATIONS[v]; if (m) s = m(s) || s; v++; }
+  if (s.inv) Object.keys(s.inv).forEach(k => { if (typeof s.inv[k] === "number" && !isFinite(s.inv[k])) s.inv[k] = 0; });   /* v1.21: conserta contadores que viraram NaN */
   s.v = SAVE_VERSION; return s;
 }
 /* validação de consistência dos dados (usada pelos testes e no boot em modo dev) */

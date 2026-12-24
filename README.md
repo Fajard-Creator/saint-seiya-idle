@@ -9,6 +9,18 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.21 — Instale o KLEOS e guarde seu progresso
+
+[Abrir KLEOS v1.21](https://fajard-creator.github.io/saint-seiya-idle/?v=1.21)
+
+**Instalar como aplicativo.** No celular Android, abra o site no Chrome e toque em **Instalar app**. No iPhone, use o Safari: **Compartilhar → Adicionar à Tela de Início**. No computador, o Chrome e o Edge mostram o botão de instalar na barra de endereço. O KLEOS abre em tela cheia, em pé ou deitado, e volta a abrir sem internet depois da primeira visita. As atualizações continuam chegando como antes.
+
+**Baú de Recompensas.** O baú dos marcos das missões diárias volta a abrir em contas novas; salvos que já tinham o defeito são consertados ao abrir o jogo.
+
+**Cópia do progresso.** Em **Configurações → Conta**, **Salvar cópia** baixa um arquivo com todo o seu progresso, e **Carregar cópia** o traz de volta, inclusive em outro aparelho. Antes de trocar, o jogo mostra o nível e os heróis da cópia e guarda o progresso atual por segurança. O jogo também pede ao navegador para não apagar o salvo quando faltar espaço.
+
+O brilho da Ascensão agora carrega junto com o jogo e não depende mais de internet.
+
 ## v1.20 — Treino direto na arena
 
 [Abrir KLEOS v1.20](https://fajard-creator.github.io/saint-seiya-idle/?v=1.20)

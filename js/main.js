@@ -3,6 +3,8 @@ function renderAll(){ renderHeroes(); renderHud(); if (typeof renderPortalAsc ==
 document.body.insertAdjacentHTML('afterbegin', buildDefs());
 applyThemeTokens();
 load(); if (S.protagonista && S.protagonista.nome) S.nick = S.protagonista.nome;   /* v0.94: nome da conta = nome do protagonista */
+/* v1.21: pede ao navegador para não apagar o progresso por falta de espaço (Safari 17+, Chrome, Edge, Firefox) */
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(j => j || navigator.storage.persist()).catch(() => {}); } catch (e){}
 decorateScene(); renderAll(); aplicarIdioma();   /* v0.12: English traduz a tela toda */
 definirAlvoFps(); vigiarTaxaTela(); if (S.settings.mostrarFps) alternarMedidorFps(true);   /* v0.10: até 120 fps (segue a tela) */
 { const dataIssues = validateData(); if (dataIssues.length) console.warn('Dados inconsistentes:', dataIssues); }
@@ -31,3 +33,7 @@ setInterval(() => { renderAfk(); renderAfkPanel(); }, 5000);
 /* arte dos personagens com modelo 3D: gerada do próprio modelo (uma vez; depois vem do cache) */
 setTimeout(prepararArte3D, 300);
 setTimeout(() => { if (typeof prot2dAtualizar === "function") prot2dAtualizar(); }, 1800);   /* poses 2D do protagonista, geradas do modelo 3D (etapa G) */
+/* v1.21: versão instalável (PWA): ícone na tela inicial, tela cheia e jogo sem internet. Só no site publicado (https)
+   e fora do perfil QA: os testes locais em http://127.0.0.1 continuam sem service worker. */
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !PERFIL_QA)
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('modo sem internet indisponível:', e.message)));

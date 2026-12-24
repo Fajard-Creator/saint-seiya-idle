@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'cdp.ps1')
 $enc = New-Object System.Text.UTF8Encoding $false
-$url = 'file:///' + ((Join-Path $root 'index.html') -replace '\\', '/') + '?semAbertura=1'   # a tela de abertura tem teste próprio
+$url = 'file:///' + ((Join-Path $root 'index.html') -replace '\\', '/') + '?semAbertura=1&qa=1'   # a tela de abertura tem teste próprio
 $falhou = $false
 try {
   Start-Cdp $url '1280,720'

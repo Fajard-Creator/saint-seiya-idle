@@ -40,7 +40,7 @@ function sideMissions(){
 }
 function elemCount(){ const m = {}; S.team.forEach(c => { if (c){ const e = C(c).el; m[e] = (m[e] || 0) + 1; } }); return m; }
 function rwTxt(rw){ const a = []; if (rw.gold) a.push(fmt(rw.gold) + ' dracmas'); if (rw.gems) a.push(rw.gems + ' diamantes'); if (rw.bau) a.push('Baú especial'); return a.join(' + '); }
-function giveRw(rw){ if (rw.gold) S.gold += rw.gold; if (rw.gems) ganharDiamantes(rw.gems, 'Missões'); if (rw.bau) S.inv.bau_rec += rw.bau; }
+function giveRw(rw){ if (rw.gold) S.gold += rw.gold; if (rw.gems) ganharDiamantes(rw.gems, 'Missões'); if (rw.bau) S.inv.bau_rec = (S.inv.bau_rec || 0) + rw.bau; }   /* v1.21: conta nova nasce sem o contador (antes virava NaN e o baú nunca abria) */
 function setMTab(t){ mtab = t; renderMissions(); }
 function toggleMissions(){ const m = $('missions'); m.classList.toggle('collapsed'); $('mtoggle').textContent = m.classList.contains('collapsed') ? '›' : '‹'; }
 function renderMissions(){

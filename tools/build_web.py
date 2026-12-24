@@ -16,9 +16,11 @@ target.parent.mkdir(exist_ok=True)
 with TemporaryDirectory(dir=target.parent) as stage:
     out = Path(stage) / 'web'
     for path in ['js','css','assets/abertura','assets/ascensao','assets/audio',
-                 'assets/oraculo','assets/titas','assets/vivos']:
+                 'assets/oraculo','assets/titas','assets/vivos','assets/icones']:
         shutil.copytree(root/path,out/path)
     shutil.copyfile(root/'index.html',out/'index.html')
+    for extra in ['manifest.webmanifest','sw.js']:   # v1.21: versão instalável
+        shutil.copyfile(root/extra,out/extra)
     for src in re.findall(r'(?:href|src)="((?:css|js)/[^"]+)"',(out/'index.html').read_text()):
         if not (out/src.partition('?')[0]).is_file():
             raise FileNotFoundError(src)

@@ -111,7 +111,8 @@ function render_config(){
   </section>
   <section class="cfg-g"><h4 class="kicker">Conta</h4>
     ${linha('Perfil', 'Nickname, avatar, moldura, título e estatísticas.', `<button class="btn sm" onclick="openProfile()">Abrir</button>`)}
-    ${linha(`${PERFIL_QA ? 'Demonstração QA · dados isolados' : 'Meu progresso'} <small>· save v${S.v}, só neste navegador</small>`, '', `<button class="btn sm red" onclick="askReset()">Reiniciar progresso</button>`)}
+    ${linha(`${PERFIL_QA ? 'Demonstração QA · dados isolados' : 'Meu progresso'} <small>· save v${S.v}, só neste navegador</small>`, 'Guarde uma cópia em arquivo para não perder nada ou para levar a outro aparelho.',
+      `<button class="btn sm" onclick="exportarProgresso()">Salvar cópia</button><button class="btn sm" onclick="importarProgresso()">Carregar cópia</button><button class="btn sm red" onclick="askReset()">Reiniciar progresso</button>`)}
   </section>
   ${PERFIL_QA || S.testeMax ? `<details class="cfg-g cfg-dev" ${S.testeMax ? 'open' : ''}><summary class="kicker">Testes e desenvolvimento</summary>
     ${CONFIG.dev.todosDesbloqueados ? `${linha('Todos os personagens (teste)', 'Desbloqueia quem você ainda não tem (marcado como teste, no nível da sua equipe) para ver a arte e jogar. Obter pelo Oráculo torna o personagem seu de verdade.',
@@ -152,3 +153,47 @@ function render_design(){
 function askReset(){ modal(`<h3>Reiniciar progresso?</h3><p>Apenas o progresso ${PERFIL_QA?'da demonstração QA':'desta conta'} neste navegador será apagado.</p><div class="row"><button class="btn red" onclick="doReset()">Reiniciar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`); }
 function doReset(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} S = defaultState(); save(); closeModal(); closeScreens(); }
 function openNotif(){ const n = []; const nv = novidadesPerfil().length; if (nv) n.push(`🏅 ${nv} conquista(s) nova(s) no perfil.`); if (S.mail.some(m => !m.read)) n.push('📬 Você tem correspondência não coletada.'); const a = afkAmount(); if (a.gold > 500) n.push(`⏳ ${fmt(a.gold)} dracmas acumuladas no AFK.`); const d = DAILY().filter(x => (S.daily.p[x.k] || 0) < x.goal).length; if (d) n.push(`📜 ${d} missão(ões) diária(s) pendente(s).`); modal(`<h3>Notificações</h3><p>${n.join('<br>') || 'Nada novo por aqui.'}</p><button class="btn" onclick="closeModal()">Fechar</button>`); }
+
+/* v1.21: cópia de segurança do progresso em arquivo .json (área de transferência como reserva).
+   Não muda o formato do salvo: o arquivo é o mesmo texto do localStorage. Também é o caminho para levar o progresso do site para o app. */
+function textoDoProgresso(){ save(); try { return localStorage.getItem(SAVE_KEY) || JSON.stringify(S); } catch(e){ return JSON.stringify(S); } }
+function exportarProgresso(){
+  const txt = textoDoProgresso(), nome = 'kleos-progresso-' + new Date().toISOString().slice(0, 10) + '.json';
+  try {
+    const url = URL.createObjectURL(new Blob([txt], {type:'application/json'}));
+    const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('Cópia salva: ' + nome);
+  } catch(e){ copiarProgresso(txt); }
+}
+function copiarProgresso(txt){
+  txt = txt || textoDoProgresso();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('Progresso copiado. Cole num lugar seguro.'), () => toast('Não foi possível copiar.'));
+  else toast('Este navegador não deixa salvar a cópia.');
+}
+function importarProgresso(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const rd = new FileReader();
+    rd.onload = () => confirmarImportacao(String(rd.result || '')); rd.onerror = () => toast('Não foi possível ler o arquivo.'); rd.readAsText(f); };
+  inp.click();
+}
+let progressoParaCarregar = null;
+function confirmarImportacao(txt){
+  let s = null; try { s = JSON.parse(txt); } catch(e){}
+  if (!s || typeof s !== 'object' || typeof s.v !== 'number' || !s.owned || !Array.isArray(s.team)){ toast('Arquivo inválido: não é um progresso do KLEOS.'); return false; }
+  if (s.v > SAVE_VERSION){ toast('Esta cópia é de uma versão mais nova do jogo. Atualize a página e tente de novo.'); return false; }
+  progressoParaCarregar = txt;
+  modal(`<h3>Carregar esta cópia?</h3><p>O progresso atual deste aparelho será trocado pelo da cópia (nível ${s.plevel || 1}, ${Object.keys(s.owned).length} heróis). O atual fica guardado aqui por segurança.</p>
+    <div class="row"><button class="btn gold" onclick="aplicarImportacao()">Carregar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+  return true;
+}
+function aplicarImportacao(){
+  const txt = progressoParaCarregar; if (!txt) return;
+  try {
+    const atual = localStorage.getItem(SAVE_KEY);
+    if (atual) localStorage.setItem(SAVE_KEY + '-antes-importar', atual);
+    localStorage.setItem(SAVE_KEY, txt);
+  } catch(e){ toast('Sem espaço no navegador para carregar a cópia.'); return; }
+  S = migrateSave(JSON.parse(txt));   /* se algum temporizador salvar antes de recarregar, já grava a cópia nova */
+  location.reload();
+}
