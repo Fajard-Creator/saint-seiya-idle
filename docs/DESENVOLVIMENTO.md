@@ -1,9 +1,15 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
-## v1.30 — Fim do muro do Nv 50, Roda dos Elementos, Poção e Elixir, e telas mais limpas
+## v1.31 — Os punhos de Hipérion e Encélado
 
-[Abrir KLEOS v1.30](https://fajard-creator.github.io/saint-seiya-idle/?v=1.30)
+[Abrir KLEOS v1.31](https://fajard-creator.github.io/saint-seiya-idle/?v=1.31)
+
+Nos socos dos colossos, o tronco acompanha o lado do ataque e o brilho indica a mão que vai atingir a arena. Hipérion ergue a palma livre e traz o punho para a frente. Encélado mantém a guarda baixa, puxa o braço para trás e transmite o impacto pelos elos da corrente.
+
+Para comparar, use **Desbloquear tudo → Escolher templo → Treinar só o chefe** nos templos 12 e 60. As áreas de dano e o tempo para atacar o núcleo continuam os mesmos.
+
+## v1.30 — Fim do muro do Nv 50, Roda dos Elementos, Poção e Elixir, e telas mais limpas
 
 Esta versão foi testada com uma simulação de 90 dias, com 12 contas em cada cenário. Todos os números novos estão marcados como PROVISÓRIOS.
 

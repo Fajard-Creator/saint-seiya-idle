@@ -31,6 +31,15 @@ with sync_playwright() as pw:
           a3dLonge(J);J.r.render(J.cena,J.cam);
           return [J.chefeAtual.tipo,J.r.info.render.calls,J.r.info.render.triangles];
         }""",n),flush=True)
+        if os.getenv('POSE'):
+            p.evaluate("""()=>{
+              const J=A3,e=J.chefeAtual;
+              e.estado='prep';
+              e.golpe={tipo:'circulo',mao:1,x:J.h.x,z:J.h.z,prep:1,crava:true};
+              e.t=.57;
+              a3AnimarColosso(J,e);
+              J.r.render(J.cena,J.cam);
+            }""")
         p.screenshot(path=os.getenv('OUT','tita-')+f'{n}.jpg',quality=91)
         p.evaluate("""()=>{
           const J=A3,e=J.chefeAtual,S=J.solar;

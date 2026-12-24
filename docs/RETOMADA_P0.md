@@ -249,3 +249,20 @@ Base 446d804, branch kleos/arena120. Em Configurações → Ascensão → Desblo
 - Chromium 133 com SwiftShader em 844 × 390. Rodar python tests/checkpoint.py, python tests/ascensao_web.py e OUT=/tmp/arena python tests/captura_titas.py. Foram 36 verificações gerais, quatro templos no percurso e abertura dos sete colossos pelo atalho com seis heróis, verificação de identidade, núcleo e golpes. [Encélado no 60](treino120.jpg) após 100 passos de simulação. A captura não mede FPS.
 - Gerar com python tools/build_web.py, servir .build/web em 127.0.0.1:8215 e rodar python tests/toque_web.py. O teste força vitória no templo atual, repete e verifica a proteção da campanha e a desativação do atalho.
 - Pendente testar no iPhone físico e em retrato, medir duração e aquecimento em sessões longas, conferir alcance manual por colosso e diferenciar melhor os braços de Hipérion e Encélado. O atalho ainda monta o cenário completo. Medir o custo antes de separar a sala do restante do templo. Para reverter, desfazer o merge da 1.20.
+
+## v1.31 — Antecipação dos socos dos colossos
+
+Base 7b9287f (1.30), branch kleos/punhos131. A mão do golpe recebe a luz e orienta a rotação do tronco durante o soco. Hipérion abre a guarda e projeta o braço. Encélado abaixa a mão de apoio e os elos reagem ao impulso com atraso progressivo. Os ajustes usam o relógio da luta e o mesmo sprite. Sem alterações em dano, alcance, economia ou progressão.
+
+| Templo | Antes | Depois |
+|---|---|---|
+| 12 | [Hipérion](hiperion130.jpg) | [Hipérion](hiperion131.jpg) |
+| 60 | [Encélado](encelado130.jpg) | [Encélado](encelado131.jpg) |
+
+Capturas do jogo em Chromium 133 com SwiftShader, 844 × 390. Após 100 passos de 1/30, o teste posiciona o chefe em 57% da preparação de um soco para comparar a pose. Não mede FPS. Reproduzir com `POSE=1 OUT=/tmp/pose TEMPLOS="12 60" python tests/captura_titas.py`. Para reproduzir a base, usar o mesmo script na árvore da 1.30.
+
+Repetir `python tests/checkpoint.py`, `python tests/ascensao_web.py` e `python tools/build_web.py`. Servir .build/web em 127.0.0.1:8215 para `python tests/toque_web.py`. Os testes de contato conferem os dois lados, o pulso sobre a marca e o núcleo após o impacto.
+
+Pendências para a próxima sessão. Conferir a leitura em retrato e em iPhone físico, testar sessões longas e medir o custo do cenário no treino. Revisar os demais colossos individualmente, começando por Cronos no 24. A corrente usa uma onda amortecida, sem colisão física por elo. Reverter o merge da 1.31 se necessário.
+
+Resultado local em 24/12/2026. Passaram 40 verificações gerais, os percursos e arenas dos templos 1, 37, 12 e 60, o teste de toque no pacote HTTP, a repetição e o isolamento do treino. A posição final do punho de Hipérion foi revista na captura para evitar a barra de vida.

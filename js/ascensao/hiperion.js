@@ -423,14 +423,17 @@ function a3GrilhoesEtna(T,S){
     b.grilhao=aro;
   }
   S.correntes=elos;
-  S.atualizarElos=(b,t)=>{
+  S.atualizarElos=(b,t,impulso,idade)=>{
     const aro=b.grilhao;
     aro.position.lerpVectors(b.cotovelo,b.pulso,.89);
     aro.quaternion.copy(b.ante.quaternion);
     direcao.set(b.d*1.56,0,0).applyQuaternion(aro.quaternion);
     matriz.position.copy(aro.position).add(direcao);
     for(let i=0;i<8;i++){
-      const ang=b.d*(.17+.22*Math.sin(t*2.1-i*.34));
+      // A onda passa do grilhão à ponta depois do contato, sem integrar por quadro.
+      const atraso=idade-i*.036;
+      const onda=atraso>0&&atraso<1.5 ? Math.sin(atraso*14)*Math.exp(-3.9*atraso) : 0;
+      const ang=b.d*(.17+.22*Math.sin(t*2.1-i*.34)+impulso*(1-i/10)+.86*onda);
       matriz.rotation.set(0,(i%2)*1.47+.33,ang,'ZXY');
       matriz.scale.set(1,1.56,1);
       matriz.updateMatrix();
@@ -587,6 +590,7 @@ function a3SolImpacto(J,e){
   const S=J.solar,g=e.golpe;
   if(g.tipo!=='circulo')return;
   S.impacto=J.tempo;
+  S.bracos[g.mao??0].ultimoImpacto=J.tempo;
   /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
   if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(e.tipo==='kraken'?'Tentáculo preso! Ataque o núcleo':A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
@@ -610,6 +614,11 @@ function a3AnimarColosso(J,e){
   const arco=golpe?Math.sin(Math.PI*bate):0;
   const choque=atq&&golpe?Math.sin(Math.PI*suave(e.t,0,.31)):0;
   const braco=levanta-bate;
+  const etna=e.tipo==='encelado', solar=e.tipo==='hiperion';
+  const maoGolpe=g?.mao??0, lado=golpe&&maoGolpe===1?-1:1;
+  // O mesmo sprite acompanha o punho que vai atingir a marca.
+  const emissor=S.bracos[golpe||g?.varre?maoGolpe:0].mao;
+  if(S.chama.parent!==emissor)emissor.add(S.chama);
   // Derrota em três tempos: agonia (urra com o braço erguido e as fendas em brasa), tomba para trás de rosto
   // para o eclipse apagando os olhos e, por fim, afunda devagar no abismo.
   const F=A3_SOL_FIM,R=A3_SOL_REACAO,morto=!e.vivo;
@@ -626,7 +635,7 @@ function a3AnimarColosso(J,e){
   const respiro=Math.sin(t*1.72)*(1-.6*caido),poder=raio?levanta:0;
   const recuo=Math.sin(Math.PI*Math.min(1,e.flash||0))*(1-caido);
   const cede=suave(quedas,0,.48),cai=suave(quedas,.24,1);
-  const x=.18*recuo+J.h.x*.092+.24*Math.sin(t*.75)-bate*.8+.36*tracao;
+  const x=.18*recuo+J.h.x*.092+.24*Math.sin(t*.75)+lado*(-bate*.8+.36*tracao);
   const y=4.15+.17*respiro-R.queda*caido+1.1*agonia-1.5*bate+braco*.76-intro*3-.42*tracao-.31*choque;
   const z=11.65-2.4*bate-1.27*poder+e.flash*.24-1.1*caido;
   S.torso.visible=quedas<1;
@@ -636,9 +645,9 @@ function a3AnimarColosso(J,e){
     else b.ante.visible=b.braco.visible=quedas<1;
   }
   S.torso.position.set(x,y-F.fundo*quedas,z);
-  S.torso.rotation.set(.08*levanta-.26*bate+.082*recuo-R.inclina*quebra+.2*agonia+R.costas*tomba,.19*braco-.13*bate+.13*tracao,.093*braco+.059*arco+.05*caido*Math.sin(t*2.1));
+  S.torso.rotation.set(.08*levanta-.26*bate+.082*recuo-R.inclina*quebra+.2*agonia+R.costas*tomba,lado*(.19*braco-.13*bate+.13*tracao),lado*(.093*braco+.059*arco)+.05*caido*Math.sin(t*2.1));
   S.cabeca.position.set(0,3.27+.115*respiro,-1.78-.59*poder);
-  S.cabeca.rotation.set(-.22-R.cabeca*quebra+.38*agonia+.3*tomba+.14*braco-.13*tracao+.115*choque+e.flash*.074+.3*quedas+.145*recuo,-.043*J.h.x*(1-caido)-.18*braco,.043*Math.sin(t*1.5)+.12*caido);
+  S.cabeca.rotation.set(-.22-R.cabeca*quebra+.38*agonia+.3*tomba+.14*braco-.13*tracao+.115*choque+e.flash*.074+.3*quedas+.145*recuo,-.043*J.h.x*(1-caido)-.18*braco*lado,.043*Math.sin(t*1.5)+.12*caido);
   S.liga.uniforms.calor.value=Math.max(agonia,Math.min(1,(e.fase-1)*.29+levanta*.52)*(1-R.calor*caido));
   S.liga.uniforms.golpe.value=Math.max(e.flash,.55*agonia*(.5+.5*Math.sin(t*31)));
   S.pulso.value=t;
@@ -647,7 +656,7 @@ function a3AnimarColosso(J,e){
   S.cabeca.rotation.x+=.17*rugido+.038*Math.sin(t*1.72-.7);
   if(S.barba)S.barba.position.set(0,-.29*rugido,.14*rugido);
   S.torso.scale.set(1+.016*respiro,1+.021*respiro,1+.032*respiro);
-  S.torso.rotation.y+=.034*Math.sin(t*1.33)+.075*choque;
+  S.torso.rotation.y+=.034*Math.sin(t*1.33)+.075*choque*lado;
   if(S.apendices)for(const [i,o] of S.apendices.entries()){
     const d=o.position.x<0?-1:1;
     o.rotation.z=.13*Math.sin(t*1.34+i*2.4)+d*(.28*levanta-.46*caido);
@@ -686,9 +695,24 @@ function a3AnimarColosso(J,e){
     const bat=ativa&&golpe?bate:0,trac=ativa&&golpe?tracao:0,arc=ativa&&golpe?arco:0,br=lev-bat;
     const repouso=(-6.38+.47*Math.sin(t*.82+i*1.9))*sx;
     const gesto=i===0?(chuva?levanta:.68*poder):0;
-    const abrir=(.87+.059*Math.sin(t*1.72-.42+i)+.19*gesto)*(1-suave(k,.12,.68)*(ativa&&golpe?1-ret:0))*(1-.8*plantada);
+    // Guarda baixa e mãos semicerradas do Etna. O Sol abre as palmas para reunir luz.
+    const livre=(1-Math.max(lev,plantada,caido,agonia))*(1-intro);
+    const guarda=etna?livre:0;
+    const abrir=(.87-.50*guarda+.059*Math.sin(t*1.72-.42+i)+.19*gesto)*(1-suave(k,.12,.68)*(ativa&&golpe?1-ret:0))*(1-.8*plantada);
     b.dedos(abrir*(1-cede)+.24*cede+.05*recuo,t);
     p.set(repouso+.75*br*sx,3.37+.34*respiro+.3*Math.sin(t*1.1+i*2.4)+br*(chuva?4.1:5.87),3.4+1.04*br-.85*abrir);
+    // Preparações diferentes convergem no mesmo ponto de impacto, sem alterar a área de dano.
+    const apoio=golpe&&!ativa?levanta*livre:0;
+    const carga=ativa&&golpe?br:0;
+    if(etna){
+      p.x+=sx*(.66*guarda-1.14*trac);
+      p.y-=1.06*guarda+.83*trac+.74*apoio;
+      p.z+=.68*guarda+1.28*trac-1.36*apoio;
+    }else if(solar){
+      p.x+=sx*(-.32*carga+.84*apoio);
+      p.y+=-.32*carga+1.16*apoio;
+      p.z-=1.16*carga+.75*apoio;
+    }
     if(ativa&&golpe)p.lerp(S.aux.set(g.x,1.17,g.z-S.centro),bat);
     p.y+=arc*(prep?2.5:1.16);p.x-=1.22*trac*sx;p.z+=1.45*trac;
     let curva=Math.max(bat,plantada);
@@ -699,6 +723,14 @@ function a3AnimarColosso(J,e){
     if(plantada)p.lerp(S.aux.set(Jn.x,1.12,Jn.z-S.centro),plantada);
     b.mao.rotation.set(.22*br+.29*arc+2.03*abrir+.6*plantada,(.28*(1-bat)-.21*trac-.53*abrir)*sx,(-.49*br+.18*arc-.22*abrir)*sx,'ZYX');
     b.cotovelo.set((-11.28+.34*br)*sx,1.88+br*3.1+1.25*trac,9.75+1.48*trac);
+    if(etna){
+      b.cotovelo.y-=.72*guarda+.64*apoio;
+      b.cotovelo.z+=1.32*trac;
+      b.mao.rotation.z+=sx*(.39*guarda-.31*trac);
+    }else if(solar){
+      b.cotovelo.y+=1.33*carga+.68*apoio;
+      b.mao.rotation.y+=sx*(.64*apoio-.32*carga);
+    }
     if(curva>0)b.cotovelo.lerp(S.aux.set((p.x+b.ombro.x)*.5-3.7*sx,3.82,(p.z+b.ombro.z)*.5+1.43),curva);
     p.lerp(S.aux.set(R.apoio[0]*sx,R.apoio[1],R.apoio[2]),quebra);b.cotovelo.lerp(S.aux.set(R.cotApoio[0]*sx,R.cotApoio[1],R.cotApoio[2]),quebra);
     const ergue=i===0?Math.max(agonia,.7*tomba):.45*tomba;
@@ -709,7 +741,7 @@ function a3AnimarColosso(J,e){
     b.mao.position.add(p);
     if(b.mover){b.mover(t,1-Math.max(curva,caido,ativa?levanta:0));continue;}
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
-    if(S.atualizarElos)S.atualizarElos(b,t);
+    if(S.atualizarElos)S.atualizarElos(b,t,.42*trac-.61*arc,J.tempo-(b.ultimoImpacto??-10));
   }
   /* o núcleo: preso na mão cravada durante a janela; senão, no peito (desce com o corpo quando a postura quebra) */
   if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
