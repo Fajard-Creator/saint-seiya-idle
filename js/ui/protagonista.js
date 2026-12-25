@@ -78,8 +78,7 @@ function desenharCriacaoProtagonista(msg){
     <div class="pc-grade pc-el">${Object.keys(ELEM).map(k => `<button class="pc-op ${k === r.el ? 'on' : ''}" style="--oc:${ELEM[k].c}" onclick="protRascunho.el='${k}';desenharCriacaoProtagonista()">${emblemIcon(k, 14)} ${ELEM[k].n}</button>`).join('')}</div>
     <details class="pc-info"><summary>Como funciona</summary>
       <p>Seu protagonista não sai em invocações e não ocupa um 7º lugar: na <b>História</b> ele é obrigatório e luta com mais 5 aliados.
-      Nos outros modos é opcional. Classe, elemento e aparência podem ser trocados depois, de graça e fora de combate (pela Ágora), sem perder progresso.</p>
-      <p class="pc-prov">Provisório: o Estágio da Armadura, as peças e os golpes próprios de cada classe chegam na próxima etapa. Os números de maestria e habilidades ainda serão balanceados.</p></details>`;
+      Nos outros modos é opcional. Classe, elemento e aparência podem ser trocados depois, de graça e fora de combate (pela Ágora), sem perder progresso.</p></details>`;
   modal(`<div class="pc-cria aba-${r.aba}" style="--ec:${ELEM[r.el].c}">
     <small class="kicker">${editando ? 'Seu protagonista' : 'Crie seu protagonista'}</small>
     <div class="pc-topo"><div class="pc-prev${pint ? ' pint' : ''}" id="pcPrev">${prev}</div>
@@ -163,12 +162,12 @@ function painelProgresso(){
   return `<div class="pm-ms">${barraMaestria('Classe · ' + CLASSES[p.cls], M.cls[p.cls])}${barraMaestria('Elemento · ' + ELEM[p.el].n, M.el[p.el])}</div>
     <details class="pc-info"><summary>Todas as maestrias</summary><div class="pm-todas">
       ${Object.keys(CLASSES).map(k => `<span>${CLASSES[k]} <b>${M.cls[k].n}</b></span>`).join('')}${Object.keys(ELEM).map(k => `<span>${ELEM[k].n} <b>${M.el[k].n}</b></span>`).join('')}</div>
-      <p class="pc-prov">Provisório: cada luta com o protagonista dá XP à classe e ao elemento que ele usa; cada nível dá um pequeno bônus. Trocar de classe ou elemento não apaga nada.</p></details>
+      <p class="pc-prov">Cada luta com o protagonista dá XP à classe e ao elemento que ele usa; cada nível dá um pequeno bônus. Trocar de classe ou elemento não apaga nada.</p></details>
     ${painelTecnicas(p)}
     <div class="pm-pts"><span>Habilidades · <b>${pt.livres}</b> ponto${pt.livres === 1 ? '' : 's'} livre${pt.livres === 1 ? '' : 's'}</span>
       <button class="pc-rest" onclick="protRedistribuir()" ${ab.length ? '' : 'disabled'}>↺ Redistribuir (grátis)</button></div>
     <div class="pm-arv">${ramos.map(r => `<div class="pm-ramo"><small>${r}</small>${PROT_ARVORE.filter(n => n.ramo === r).map(no).join('')}</div>`).join('')}</div>
-    <small class="pc-dica">Pontos: 1 a cada 2 níveis do protagonista (provisório). Valem na hora, fora de luta.</small>`;
+    <small class="pc-dica">Pontos: 1 a cada 2 níveis do protagonista. Valem na hora, fora de luta.</small>`;
 }
 /* v0.75: técnicas da classe em 3 graus, abertas pela maestria da classe */
 function painelTecnicas(p){
@@ -178,7 +177,7 @@ function painelTecnicas(p){
     <em>${i <= g ? 'Grau ' + (i + 1) : 'Maestria ' + nv}</em>
     <span title="${T.hab[i].d}"><b>${T.hab[i].n}</b><small>${T.hab[i].d}</small></span>
     <span title="${T.esp[i].d}"><b>${T.esp[i].n}</b><small>${T.esp[i].d}</small></span></div>`).join('')}
-    <p class="pc-prov">Cada grau soma o seu golpe ao anterior e encurta a recarga da habilidade. Dano, alcance e recarga ainda são provisórios.</p></div>`;
+    <p class="pc-prov">Cada grau soma o seu golpe ao anterior e encurta a recarga da habilidade.</p></div>`;
 }
 function protAbrirNo(id){ const r = abrirNoProtagonista(id); if (!r.ok){ toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
 function protRedistribuir(){ const r = redistribuirProtagonista(); if (!r.ok){ if (r.msg) toast(r.msg); return; } save(); desenharCriacaoProtagonista(); }
@@ -199,7 +198,7 @@ function painelArmadura(){
       ${a.liberados.filter(x => x !== a.estagio).map(x => `<option value="${x}" ${v === x ? 'selected' : ''}>${estagioN(x)}</option>`).join('')}
       <option value="oculto" ${v === 'oculto' ? 'selected' : ''}>Oculta</option></select></label>`; };
   return `<div class="pa-topo"><small class="pc-l">Estágio da Armadura</small><b>${estagioN(a.estagio)}</b>
-      <small>${bon ? `+${Math.round(bon * 100)}% vida, ataque e defesa` : 'Sem bônus'} <i class="pc-prov">(provisório)</i></small></div>
+      <small>${bon ? `+${Math.round(bon * 100)}% vida, ataque e defesa` : 'Sem bônus'}</small></div>
     <div class="pa-trilha">${trilha}</div>
     ${ck.fim ? '<p class="pc-dica">A armadura chegou ao último estágio.</p>' : `<button class="btn gold pa-forjar" ${ck.ok ? '' : 'disabled'} onclick="protForjar()">⚒ Forjar ${estagioN(ck.id)}</button>${custo}
       ${ck.ok ? '' : `<small class="pc-dica">${ck.msg}</small>`}`}
@@ -218,7 +217,7 @@ function painelAprimorar(){
       ${custo}<button class="btn sm" ${ck.ok ? '' : 'disabled'} title="${ck.msg || 'Aprimorar'}" onclick="protAprimorar('${pc.id}')">+</button></div>`; };
   return `<details class="pc-info"><summary>Aprimorar peças</summary>
     <div class="pa-aprs">${PROT_CFG.pecas.map(linha).join('')}</div>
-    <p class="pc-prov">Cada peça sobe de nível sozinha, até +${lim} neste estágio (o teto sobe ao forjar). Valores provisórios.</p></details>`;
+    <p class="pc-prov">Cada peça sobe de nível sozinha, até +${lim} neste estágio (o teto sobe ao forjar).</p></details>`;
 }
 function protAprimorar(id){ const fp = fotoPoder('protagonista'); const r = aprimorarPeca(id); if (!r.ok){ toast(r.msg); return; } save(); if (!faixaPoder('protagonista', fp)) toast(`⬆ Peça aprimorada: +${r.n}`); desenharCriacaoProtagonista(); }
 function protForjar(){ const fp = fotoPoder('protagonista'); const r = forjarEstagio(); if (!r.ok){ toast(r.msg); return; } save(); prot2dAtualizar(); toast(`⚒ Armadura forjada: ${estagioN(r.id)}`); faixaPoder('protagonista', fp); desenharCriacaoProtagonista(); }

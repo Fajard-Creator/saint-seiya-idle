@@ -105,7 +105,7 @@ function textoReinicio(tipo){
 function palcoAtividade(id){
   const M = ATIV.modos[id], lib = atividadeLiberada(id), faltas = faltasAtividade(id);
   if (!lib) return `<div class="at-card bloqueado"><h3>🔒 Atividade bloqueada</h3><p>${M.foco}</p>
-    <ul class="at-req">${requisitosLista(id)}</ul><p class="note">Requisitos provisórios: cada atividade abre quando os recursos que ela fornece passam a ser úteis.</p>
+    <ul class="at-req">${requisitosLista(id)}</ul><p class="note">Cada atividade abre quando os recursos que ela dá passam a ser úteis.</p>
     <div class="at-acoes"><button class="btn" onclick="regrasAtividade('${id}')">📜 Regras e recompensas</button></div></div>`;
   const U = UI_ATIV[id], t = tentativasMax(id);
   const corpo = U.corpo();   /* primeiro o corpo: ele fixa a dificuldade/etapa escolhida que as ações usam */
@@ -403,7 +403,7 @@ function regrasAtividade(id){
   if (id === 'titas') extra = `<table class="at-tab"><tr><th>Faixa</th><th>Dano no titã</th><th>Recompensa</th></tr>${ATIV.titas.faixas.map(x => `<tr><td>${x.n}</td><td>${Math.round(x.f * 100)}%</td><td>${textoRw(x.rw)}</td></tr>`).join('')}</table><p class="note">Cartas da Caçada: ${ECO.cartas.raridades.map(r => `${RAR[r].n} ${ATIV.titas.pesosCartas[r]}%`).join(' · ')}</p>`;
   if (id === 'fendas') extra = `<p><b>Modificadores possíveis:</b> ${Object.values(MODIFICADORES).map(m => m.n).join(' · ')}</p>`;
   modal(`<h3>${M.n}</h3><p>${M.foco}</p><ul class="at-regras">${M.regras.map(r => `<li>${r}</li>`).join('')}</ul>${extra}
-    <p class="note">Valores provisórios (parâmetros de teste). Reinício: ${M.reset === 'diario' ? 'diário' : M.reset === 'semanal' ? 'semanal (segunda-feira)' : 'nenhum (permanente)'}, pelo relógio protegido do jogo.</p>
+    <p class="note">${PERFIL_QA ? 'Parâmetros de teste. ' : ''}Reinício: ${M.reset === 'diario' ? 'diário' : M.reset === 'semanal' ? 'semanal (segunda-feira)' : 'nenhum (permanente)'}, pelo relógio protegido do jogo.</p>
     <div class="row"><button class="btn" onclick="closeModal();mostrarIntro('${id}',true)">▶ Rever apresentação</button><button class="btn gold" onclick="closeModal()">Fechar</button></div>`);
 }
 function mostrarIntro(id, forcar){

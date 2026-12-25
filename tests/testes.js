@@ -1262,10 +1262,10 @@
     try { eq($('escIcHab').getAttribute('src'), ASSETS_IMG['habs/ativa-' + C('kallias').cls]); } finally { escFechar(true); closeScreens(); }
   });
   /* ---------- v0.16: Conquista do Vale (§16) ---------- */
-  test('Conquista v0.16: modo nos Desafios especiais, mapa com postos aliado/neutro/inimigo, regras e valores provisórios', () => {
+  test('Conquista v0.16: modo nos Desafios especiais, mapa com postos aliado/neutro/inimigo, regras e valores', () => {
     fresh(); S.plevel = 30; const A = ATIV.conquista, M = ATIV.modos.conquista;
     ok(ATIV.grupos.find(g => g.id === 'desafios').modos.includes('conquista'), 'fora dos Desafios especiais'); ok(ATIV.ordem.dir.includes('conquista'));
-    ok(M.intro && M.regras.length >= 5 && M.regras.some(r => /PROVISÓRI/.test(r)), 'regras sem aviso de provisório'); eq(tentativasMax('conquista'), A.tentativas);
+    ok(M.intro && M.regras.length >= 5 && !M.regras.some(r => /provis/i.test(r)), 'regra com "provisório" à vista'); eq(tentativasMax('conquista'), A.tentativas);
     ['aliado', 'neutro', 'inimigo'].forEach(d => ok(A.postos.some(p => p.dono === d), 'sem posto ' + d));
     ok(A.postos.some(p => p.tipo === 'presenca') && A.postos.some(p => p.tipo === 'comandante'), 'faltam os dois jeitos de capturar');
     A.postos.forEach(p => { ok(p.x > 0 && p.x < A.portaoX, 'posto além do portão: ' + p.id); (p.guarda || []).concat(p.tropa || []).forEach(t => ok(ESC.inimigos[t] && SPRITES_2D['inimigo-' + t], 'tropa sem arte: ' + t));
@@ -1274,7 +1274,7 @@
     ok(ASSETS_IMG['atividades/conquista'] && ASSETS_IMG['escadaria/fundo4'] && ASSETS_IMG['escadaria/posto'] && ASSETS_IMG['escadaria/fortaleza'], 'artes da Conquista faltando');
     abrirAtividade('conquista');
     try { const h = $('atPalco').innerHTML;
-      ok(h.includes(A.missao.n) && h.includes('Iniciar a conquista') && h.includes('provisórios'), 'painel incompleto');
+      ok(h.includes(A.missao.n) && h.includes('Iniciar a conquista') && h.includes('cada estrela nova'), 'painel incompleto');
       eq((h.match(/class="cq-fp /g) || []).length, A.postos.length + 1, 'mapa do vale no painel');
       ok($('atHub').innerHTML.includes('Conquista do Vale'), 'não aparece no mapa da Central');
     } finally { closeScreens(); }
@@ -2184,9 +2184,10 @@
       eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
       const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
       /* v0.23.1: fúria da Quimera — na fase 3 as runas ficam vermelhas e o emblema arde; passada a luta, voltam */
+      const rBase = M.runa.material.color.clone();   /* v1.39: cada tema tem a sua cor de runa (a Quimera é laranja) */
       J.chefeAtual = {chefe:true, vivo:true, fase:3}; M.clarao = 1; for (let i = 0; i < 90; i++) a3dTemploPasso(J, 1 / 30);
       const rf = M.runa.material.color; ok(rf.r > .95 && rf.g < .35, `runas sem fúria (${rf.g.toFixed(2)})`); ok(M.emblema.material.emissive.r > 0, 'emblema sem brasa');
-      J.chefeAtual = null; for (let i = 0; i < 150; i++) a3dTemploPasso(J, 1 / 30); ok(M.runa.material.color.g > .55 && M.emblema.material.emissive.r < .01, 'a fúria não passou');
+      J.chefeAtual = null; for (let i = 0; i < 150; i++) a3dTemploPasso(J, 1 / 30); ok(Math.abs(M.runa.material.color.g - rBase.g) < .08 && M.emblema.material.emissive.r < .01, 'a fúria não passou');
       /* v0.23.1: vitória = templo purificado (runas de ouro, emblema aceso, selo desfeito, fachos mais fortes) */
       J.h.z = s.z0 + 4; const fA = M.fachoMat.opacity; M.vence = 0; for (let i = 0; i < 60; i++) a3dTemploPasso(J, 1 / 30);
       const cr = M.runa.material.color, ouro = new THREE.Color(0xfff1c8);
@@ -3579,6 +3580,22 @@
   test('AFK: renda por capítulo desacelera depois do teto pleno e não muda antes', () => { fresh(); const A = CONFIG.afk; S.stage = 0; S.lastAfk = Date.now() - 60 * 60e3;
     S.chapter = 1 + A.capituloPleno; const gp = afkAmount().gold; eq(Math.round(gp / 60), A.ouroBasePorMin + A.capituloPleno * A.ouroPorCapitulo);
     S.chapter = 11 + A.capituloPleno; const g = afkAmount().gold; eq(Math.round(g / 60), Math.round(A.ouroBasePorMin + (A.capituloPleno + 10 * A.capituloDepois) * A.ouroPorCapitulo)); ok(g > gp); });
+  test('v1.39: nenhuma tela, aba ou modal mostra "provisório" ao jogador', () => { fresh(); comProt(); S.plevel = 60;
+    const visto = onde => { const t = document.body.innerText; ok(!/provis/i.test(t), '"provisório" em ' + onde + ': …' + (t.match(/.{0,60}provis.{0,40}/i) || [''])[0]); };
+    try {
+      ['historia', 'personagens', 'equipe', 'inventario', 'forja', 'mercado', 'correio', 'eventos', 'percurso', 'config', 'perfil'].forEach(t => { openScreen(t); visto('tela ' + t); });
+      openScreen('historia'); selecionarFase(1); visto('ficha da fase');
+      ['invocar', 'loja', 'historico'].forEach(a => { oraculoAba = a; openScreen('gacha'); visto('Oráculo · ' + a); });
+      lojaAba = 'personagens'; oraculoAba = 'loja'; openScreen('gacha'); visto('Oráculo · loja de personagens');
+      MERCADO.secoes.forEach(s => { mkSec = s.id; openScreen('mercado'); visto('Mercado · ' + s.id); });
+      MERCADO.produtos.slice(0, 40).forEach(p => { try { mkFicha(p.id); visto('ficha ' + p.id); if (p.preco && p.preco.brl != null){ mkSimular(p.id); visto('simulação ' + p.id); } } finally { closeModal(); } });
+      const cid = S.team.find(c => c && c !== PROT_ID);
+      ['equip', 'habilidades', 'cartas', 'estrelas', 'bio', 'armadura'].forEach(a => { detAba = a; detAbaPedida = null; openDetail(cid); visto('detalhe · ' + a); });
+      detAba = 'bio'; detAbaPedida = null; openDetail(PROT_ID); visto('biografia do protagonista');
+      ['id', 'ap', 'pr', 'ar'].forEach(a => { abrirCriacaoProtagonista(null, a); visto('protagonista · ' + a); closeModal(); });
+      ATIV.ordem.esq.concat(ATIV.ordem.dir).forEach(id => { abrirAtividade(id); visto('atividade ' + id); });
+      abrirFontesDiamantes(); visto('onde ganhar diamantes'); closeModal();
+    } finally { closeModal(); closeScreens(); } });
   test('História · chance medida não bloqueia a tela: devolve a vez entre as lutas', async () => { fresh(); comProt(); CHANCE_FASE.cache.clear();
     let ticks = 0; const id = setInterval(() => ticks++, 0); try { await chanceFase(1, 5); } finally { clearInterval(id); }
     ok(ticks >= CHANCE_FASE.lutas - 1, 'a tela não recebeu a vez entre as lutas: ' + ticks); });

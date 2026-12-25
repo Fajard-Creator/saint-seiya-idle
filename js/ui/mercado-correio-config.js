@@ -39,7 +39,7 @@ function cartaoEvento(e){
   const locais = e.tipo === 'destaque' ? [{t:'Ir ao Oráculo', f:"irEvento('oraculo')"}, ...(cid === 'hades' && typeof MODELO_HADES === 'object' ? [{t:'Jogar a Ascensão', f:"irEvento('ascensao3d')"}] : [])] : (e.locais || []);
   const acoes = locais.map((l, i) => `<button class="btn ${i ? '' : 'gold'}" ${st.k !== 'ativo' ? 'disabled' : ''} onclick="${l.f}">${l.t}</button>`).join('');
   return `<article class="evt evt2 ${st.k}" style="--ec:${e.cor}">${arte}<div class="evt-txt">${estado}<h4>${tit}</h4><p>${heroi ? `${heroi.n} tem chance aumentada no banner sazonal enquanto ele durar.` : e.d}</p>
-    ${corpo}<div class="evt-acoes">${acoes}</div>${e.marcos ? '<small class="evt-prov">Pontos, marcos e recompensas provisórios</small>' : ''}</div></article>`;
+    ${corpo}<div class="evt-acoes">${acoes}</div></div></article>`;
 }
 function render_eventos(){ $('b-eventos').innerHTML = EVENTOS.lista.map(cartaoEvento).join(''); }
 /* v0.15: opção de menos efeitos decorativos (o PDF pede; respeita também o "reduzir movimento" do sistema) */
@@ -95,7 +95,7 @@ function render_config(){
       `<button class="btn sm ${S.settings.trilhaGravada !== false ? 'gold' : ''}" onclick="S.settings.trilhaGravada=true;definirMusica();render_config()">Orquestra</button><button class="btn sm ${S.settings.trilhaGravada === false ? 'gold' : ''}" onclick="S.settings.trilhaGravada=false;definirMusica();render_config()">Sintetizada</button>`)}
     ${linha('Efeitos dos golpes', 'Gravados: cada herói e monstro com sons próprios de arma, elemento e especial. Sintetizados: os sons leves criados na hora. Tocar um botão dá uma amostra.',
       `<button class="btn sm ${S.settings.efeitosGravados !== false ? 'gold' : ''}" onclick="S.settings.efeitosGravados=true;save();render_config();SOM.efeitos.demo()">Gravados</button><button class="btn sm ${S.settings.efeitosGravados === false ? 'gold' : ''}" onclick="S.settings.efeitosGravados=false;save();render_config();SOM.efeitos.demo()">Sintetizados</button>`)}
-    ${linha('Vozes dos heróis', 'Cada herói grita o nome do especial (vozes provisórias, criadas por um modelo aberto de voz).',
+    ${linha('Vozes dos heróis', 'Cada herói grita o nome do especial.',
       `<button class="btn sm ${voz ? 'gold' : ''}" onclick="S.settings.vozes=${!voz};save();render_config();if(S.settings.vozes!==false){SOM.prepararVozes(['hades']);setTimeout(()=>SOM.falar('hades'),400)}">${lig(voz, 'Ligadas', 'Desligadas')}</button>`)}
   </section>
   <section class="cfg-g"><h4 class="kicker">Desempenho</h4>

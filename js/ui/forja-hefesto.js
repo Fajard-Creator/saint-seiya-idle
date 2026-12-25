@@ -144,7 +144,7 @@ function fhDesafios(){
     ${card('chefe', '', jogar('chefe'))}
     ${card('semanal', `<div class="fh-meta"><i style="width:${Math.min(100, ops / D.meta * 100)}%"></i></div><p>${Math.min(ops, D.meta)} / ${D.meta} operações (fusão, refino ou reforja)</p>`,
       e.semanal ? '<span class="fh-ok">Entregue nesta semana</span>' : `<button class="btn gold" ${ops < D.meta ? 'disabled' : ''} onclick="fhSemanal()">Entregar</button>`)}
-  </div><p class="fh-nota">Você tem ${afiar} Pedra${afiar === 1 ? '' : 's'} de Afiar: cada uma refina +1 sem gastar dracmas. Recompensas provisórias.</p>`;
+  </div><p class="fh-nota">Você tem ${afiar} Pedra${afiar === 1 ? '' : 's'} de Afiar: cada uma refina +1 sem gastar dracmas.</p>`;
 }
 function fhDesafio(tipo){ const r = hfDesafioJogar(tipo); if (!r.ok) toast(r.msg); }
 function fhSemanal(){ const r = hfDesafioSemanal(); if (!r.ok){ toast(r.msg); return; } modal(`<h3>Encomenda entregue</h3><div class="rw">${r.rw.map(x => `<span>${x}</span>`).join('')}</div><button class="btn gold" onclick="closeModal()">OK</button>`); render_forja(); }
@@ -171,5 +171,5 @@ function render_forja(){
     ${corpo}
     <details class="fh-regras"><summary>Chances e custos</summary>
       ${EQ_RAR.slice(0, 5).map((r, i) => `<div>${RAR[r].n} ×${HEFESTO.quantidades[i]} → ${RAR[EQ_RAR[i + 1]].n} · ${HEFESTO.chances[i]}% · ${HEFESTO.custos[i].toLocaleString('pt-BR')} dracmas · capítulo ${HEFESTO.capitulos[i]}</div>`).join('')}
-      <p>Refino garantido até +15; a cada três níveis uma linha de bônus aparece ou melhora. Peças equipadas e protegidas nunca entram numa fusão. Valores provisórios, em calibragem.</p></details>`;
+      <p>Refino garantido até +15; a cada três níveis uma linha de bônus aparece ou melhora. Peças equipadas e protegidas nunca entram numa fusão.</p></details>`;
 }

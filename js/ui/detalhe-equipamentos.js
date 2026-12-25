@@ -96,7 +96,7 @@ function render_detalhe(){
        : selSlot ? `<h4>${SLOTS.find(s => s.id === selSlot).n}</h4><div style="color:var(--txt-dim)">Escolha uma peça disponível ao lado para equipar.</div>`
        : `<div style="color:var(--txt-dim)">Toque em um espaço ou em uma peça para ver detalhes. Use “Melhor equipamento” para equipar automaticamente.</div>`}</div>
      <div class="legend">${EQ_RAR.map(r => `<span style="background:${RAR[r].hex}">${RAR[r].n}</span>`).join('')}</div>
-     <div class="note">Raridade do equipamento é independente da do personagem. Equipamentos não funcionam como coringa elemental. Atributos, slots e custos são provisórios.</div>
+     <div class="note">Raridade do equipamento é independente da do personagem. Equipamentos não funcionam como coringa elemental.</div>
    </div>
    <div class="d-col">
      <div class="row" style="justify-content:space-between"><b class="serif">Armazenamento</b><small style="color:var(--txt-dim)">${avail.length} peças livres</small></div>

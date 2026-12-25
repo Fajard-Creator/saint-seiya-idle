@@ -149,7 +149,7 @@ function protagonistaC(){
   _protChave = chave;
   return _protC = {id:PROT_ID, n:p.nome || 'Protagonista', cls:p.cls, el:p.el, r:PROT_CFG.raridadeCalculo, prot:true,
     hair:PROT_APARENCIA.cabelos[ap.corCabelo] || PROT_APARENCIA.cabelos[1], skin:PROT_APARENCIA.peles[ap.pele] || PROT_APARENCIA.peles[2],
-    art, skill:protTecnica('esp', p).n, lore:'(Texto provisório) O guerreiro criado por você.'};
+    art, skill:protTecnica('esp', p).n, lore:'Sem linhagem divina nem profecia, ergueu-se das cinzas de Micenas quando os deuses se calaram. Cada vitória escreve a lenda que nenhum oráculo previu.'};
 }
 /* ---------- formação: obrigatório SOMENTE na História ---------- */
 const protagonistaNaEquipe = () => S.team.includes(PROT_ID);

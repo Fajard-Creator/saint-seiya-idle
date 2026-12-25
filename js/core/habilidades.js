@@ -88,7 +88,7 @@ function htmlAbaHabilidades(cid){
       <div class="hab-ic">${habIcone(h, cid, 26)}</div>
       <div class="hab-txt"><small>${h.tipo}${h.id === 'ativa' && h.ef ? ` · recarga ${h.ef.cd} turnos` : ''}</small><b>${h.n}</b><p>${h.d}</p></div>
       <div class="hab-req">${h.livre ? '<span class="ok">Liberada</span>' : `<span>Libera em<br><b>${h.req}</b></span>`}</div></li>`).join('')}</ol>
-    <div class="note">Novas habilidades liberam ao subir de nível e de estrelas: passiva da classe (Nv ${HAB_REQ.passiva.lvl}), ativa com recarga (Nv ${HAB_REQ.ativa.lvl}), passiva do elemento (${HAB_REQ.elemento.stars}★) e Despertar (Nv ${HAB_REQ.despertar.lvl}). No combate, a ativa é usada sozinha no AUTO; no manual, toque no ícone dela na carta do herói. Níveis e efeitos provisórios.</div></div>`;
+    <div class="note">Novas habilidades liberam ao subir de nível e de estrelas: passiva da classe (Nv ${HAB_REQ.passiva.lvl}), ativa com recarga (Nv ${HAB_REQ.ativa.lvl}), passiva do elemento (${HAB_REQ.elemento.stars}★) e Despertar (Nv ${HAB_REQ.despertar.lvl}). No combate, a ativa é usada sozinha no AUTO; no manual, toque no ícone dela na carta do herói.</div></div>`;
 }
 /* ícones das habilidades: traço dourado sobre medalhão escuro (sem emoji) */
 const HAB_GLIFO = {

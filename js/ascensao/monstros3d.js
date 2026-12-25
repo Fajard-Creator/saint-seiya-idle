@@ -93,10 +93,10 @@ const M3_VISTAS = {
   /* rodada 2 dos moldes (giro do Wan 2.2 local). As Lebres de Órion usam a pintura do Lépus (nome = arquivo), então já
      recebem as vistas dele sem entrada própria */
   lobo:[{img:'assets/gerados/monstros3d/vistas/lobo-flanco-esq.webp', ang:5.06},
-         {img:'assets/gerados/monstros3d/vistas/lobo-costas.webp', ang:3.49},
+         {img:'assets/gerados/monstros3d/vistas/lobo-costas2.webp', ang:3.91},   /* moldes r5: costas de verdade (imagem-para-imagem; ângulo = perfil + pi) */
          {img:'assets/gerados/monstros3d/vistas/lobo-flanco-dir.webp', ang:2.76}],
   ciclope:[{img:'assets/gerados/monstros3d/vistas/ciclope-flanco-esq.webp', ang:4.97},
-         {img:'assets/gerados/monstros3d/vistas/ciclope-costas.webp', ang:3.5},   /* moldes r4: costas (giro 768) */
+         {img:'assets/gerados/monstros3d/vistas/ciclope-costas2.webp', ang:3.59},   /* moldes r5: costas de verdade (imagem-para-imagem; ângulo = perfil + pi) */
          {img:'assets/gerados/monstros3d/vistas/ciclope-flanco-dir.webp', ang:2.22}],
   minotauro:[{img:'assets/gerados/monstros3d/vistas/minotauro-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/minotauro-costas.webp', ang:3.14},
@@ -104,7 +104,9 @@ const M3_VISTAS = {
   quimera:[{img:'assets/gerados/monstros3d/vistas/quimera-flanco-esq.webp', ang:5.06},
          {img:'assets/gerados/monstros3d/vistas/quimera-costas.webp', ang:3.93},
          {img:'assets/gerados/monstros3d/vistas/quimera-flanco-dir.webp', ang:2.41}],
-  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-costas.webp', ang:3.14}],   /* moldes r4: costas novas (imagem-para-imagem); a 3/4 borrada saiu */
+  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-flanco-esq.webp', ang:4.71},   /* moldes r5: flancos por imagem-para-imagem de perfil */
+         {img:'assets/gerados/monstros3d/vistas/harpia-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/harpia-flanco-dir.webp', ang:2.61}],
   sacerdote:[{img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-costas.webp', ang:3.14},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-dir.webp', ang:2.25}],
@@ -130,7 +132,13 @@ const M3_VISTAS = {
   /* moldes r4: corpo de IA do Tifão na Caçada (formas-titas.js) */
   tifao:[{img:'assets/gerados/monstros3d/vistas/tifao-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/tifao-costas.webp', ang:3.14},
-         {img:'assets/gerados/monstros3d/vistas/tifao-flanco-dir.webp', ang:1.57}]
+         {img:'assets/gerados/monstros3d/vistas/tifao-flanco-dir.webp', ang:1.57}],
+  equidna:[{img:'assets/gerados/monstros3d/vistas/equidna-flanco-esq.webp', ang:5.06},
+         {img:'assets/gerados/monstros3d/vistas/equidna-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/equidna-flanco-dir.webp', ang:1.22}],
+  hecatonquiro:[{img:'assets/gerados/monstros3d/vistas/hecatonquiro-flanco-esq.webp', ang:5.06},
+         {img:'assets/gerados/monstros3d/vistas/hecatonquiro-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/hecatonquiro-flanco-dir.webp', ang:1.22}]   /* moldes r5: corpos de IA da Équidna e do Hecatonquiro (formas-titas.js) */
 };
 function m3Vistas(J, nome, g){
   const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;
@@ -140,7 +148,7 @@ function m3Vistas(J, nome, g){
     for (let i = 0; i < P.length; i += 3){ const u = P[i] * cs - P[i + 2] * sn; if (u < a) a = u; if (u > b) b = u; }
     const t = J.tex(vazio), cx = new THREE.Vector4(0, 0, 1, 1), im = new Image();
     im.onload = () => { try { t.image = m3EspalharCor(im); t.needsUpdate = true; cx.set(...caixaDaVista(im, true)); } catch (e){} }; im.src = v.img;   /* file:// pode bloquear getImageData: fica só a frente */
-    return {t, cx, p:new THREE.Vector4(sn, cs, a, b)}; });
+    return {t, cx, p:new THREE.Vector4(sn, cs, a, b), k:/-costas/.test(v.img) ? 1 : 0}; });   /* moldes r5: k = vista de costas */
   while (V.length < 3) V.push(V[0]);
   return (J.vistas3d[nome] = {n:Math.min(3, L.length), V});
 }
@@ -152,7 +160,7 @@ function materialMonstro(T, tex, caixa, bb, vistas){
   const U = {uMarcha:{value:new T.Vector4()},uMob:{value:0}, uBracos:{value:new T.Vector4()}, uTranco:{value:new T.Vector4()}, tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   const nV = vistas ? vistas.n : 0;
-  if (nV){ U.pV = {value:vistas.V.map(v => v.p)}; U.cV = {value:vistas.V.map(v => v.cx)}; vistas.V.forEach((v, k) => { U['tV' + k] = {value:v.t}; }); }
+  if (nV){ U.pV = {value:vistas.V.map(v => v.p)}; U.kV = {value:vistas.V.map(v => v.k || 0)}; U.cV = {value:vistas.V.map(v => v.cx)}; vistas.V.forEach((v, k) => { U['tV' + k] = {value:v.t}; }); }
   if (nV) m.customProgramCacheKey = () => 'm3v' + nV;   /* sem vistas fica a chave de sempre: o pré-aquecimento continua valendo */
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -265,7 +273,7 @@ function materialMonstro(T, tex, caixa, bb, vistas){
       vec3 plano=diffuseColor.rgb*(.48+.66*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
       gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.51),smoothstep(.04,.145,contorno));
       #include <tonemapping_fragment>`);
-    sh.fragmentShader = (nV ? '#define M3_VISTAS ' + nV + '\nuniform sampler2D tV0, tV1, tV2; uniform vec4 cV[3], pV[3];\n' : '') + 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = (nV ? '#define M3_VISTAS ' + nV + '\nuniform sampler2D tV0, tV1, tV2; uniform vec4 cV[3], pV[3]; uniform float kV[3];\n' : '') + 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
   vec3 n0 = normalize(vN0);
   vec2 uvF = vec2(mix(cArte.x, cArte.z, s.x), 1.0 - mix(cArte.y, cArte.w, 1.0 - s.y));
@@ -277,6 +285,9 @@ function materialMonstro(T, tex, caixa, bb, vistas){
   float grao = dot(texture2D(tArte, uvL).rgb, vec3(0.3, 0.59, 0.11)) / max(0.05, dot(texture2D(tArte, uvL, 4.0).rgb, vec3(0.3, 0.59, 0.11)));
   c.rgb *= mix(1.0, clamp(grao, 0.62, 1.45), lat * 0.75);
   float wF = (pow(max(n0.z, 0.0), 3.0) + 0.02 + 0.6 * (1.0 - lat)) * smoothstep(0.12, 0.55, c.a);
+  #ifdef M3_VISTAS
+    wF *= mix(1.0, 0.2, 1.0 - smoothstep(-0.6, 0.0, n0.z));   // moldes r5: de costas a vista de costas manda
+  #endif
   vec3 soma = c.rgb * wF; float pesos = wF;
   #ifdef M3_VISTAS
     float cab = smoothstep(0.68, 0.76, s.y);   // orelhas e chifres: o giro do Wan erra, a frente manda
@@ -286,7 +297,7 @@ function materialMonstro(T, tex, caixa, bb, vistas){
       vec4 cv = k == 0 ? texture2D(tV0, vec2(mix(cV[0].x, cV[0].z, u), 1.0 - mix(cV[0].y, cV[0].w, 1.0 - s.y)))
              : k == 1 ? texture2D(tV1, vec2(mix(cV[1].x, cV[1].z, u), 1.0 - mix(cV[1].y, cV[1].w, 1.0 - s.y)))
                       : texture2D(tV2, vec2(mix(cV[2].x, cV[2].z, u), 1.0 - mix(cV[2].y, cV[2].w, 1.0 - s.y)));
-      float wv = pow(max(dot(n0, vec3(p.x, 0.0, p.y)), 0.0), 3.0) * 1.6 * smoothstep(0.3, 0.85, cv.a) * (1.0 - cab);
+      float wv = pow(max(dot(n0, vec3(p.x, 0.0, p.y)), 0.0), 3.0) * 1.6 * smoothstep(0.3, 0.85, cv.a) * (1.0 - cab * (1.0 - kV[k]));   // moldes r5: na cabeça, só a vista de costas vale
       soma += cv.rgb * wv; pesos += wv;
     }
   #endif

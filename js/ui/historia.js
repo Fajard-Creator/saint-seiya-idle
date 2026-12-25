@@ -96,7 +96,7 @@ function fichaFase(n){
     <div class="hf-base"><details class="hf-mais"><summary>Objetivos e recompensas</summary>
       <ul class="hf-obj">${COND_ESTRELAS.map((t, i) => `<li class="${objetivos[i] ? 'ok' : ''}">${objetivos[i] ? '★' : '☆'} ${t}</li>`).join('')}</ul>
       <div class="hf-rw"><span>🪙 ${fmt(400 + n * 40)} dracmas</span><span>✦ 30 XP</span><span>⚔ 1 equipamento aleatório</span>${diam.length ? `<span>💎 ${diam.join(' · ')}</span>` : ''}${e !== 'feita' && ch === 1 && n === 10 && !S.owned.damon ? '<span>⚔ Novo aliado: Damon</span>' : ''}${e !== 'feita' && CRISTAL_CHEFE_HISTORIA[n] ? `<span>${iconeMaterial('cristal')} ${CRISTAL_CHEFE_HISTORIA[n]} Cristal de Ascensão</span>` : ''}</div>
-      <small class="note">A dificuldade é medida em lutas simuladas com a sua equipe atual (provisória). Recompensas e critérios das estrelas não mudaram.</small></details>
+      <small class="note">A dificuldade é medida em lutas simuladas com a sua equipe atual.</small></details>
     <button class="btn gold big hf-bt" ${e === 'bloq' ? 'disabled' : ''} onclick="startStoryBattle(${n})">${e === 'bloq' ? '🔒 Bloqueada' : e === 'feita' ? '↻ Repetir' : '⚔ Batalhar'}</button></div>`;
 }
 function startStoryBattle(n, kind = 'story'){

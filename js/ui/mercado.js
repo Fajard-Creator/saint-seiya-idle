@@ -52,7 +52,7 @@ function render_mercado(){
     ${sec.id === 'passe' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nenhum pagamento é feito e nada é creditado. Pagamento real só depois de um servidor seguro e da aprovação do dono do jogo.</span></div>` : ''}
     <div class="mk-grade">${MERCADO.produtos.filter(p => p.sec === sec.id).map(mkCard).join('')}</div>
     <details class="mk-nota"><summary>Como funciona o Mercado</summary><ul>
-      <li>Preços, quantidades, limites e durações são provisórios, em aprovação.</li>
+      <li>Ofertas, limites e durações podem mudar nas atualizações.</li>
       <li>Sem promoção falsa: nenhum preço "de/por" e nenhum cronômetro de urgência. O valor de cada pacote de diamantes aparece em 💎 por R$ 1.</li>
       <li>O que é sorteado mostra as chances na ficha (toque no produto).</li>
       <li>Cosméticos só mudam a aparência: nenhum atributo, alcance ou visibilidade em combate.</li>
@@ -74,7 +74,7 @@ function mkFicha(id){
     ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
     <dl class="mk-dl"><dt>Para que serve</dt><dd>${mkParaTxt(p)}</dd><dt>Preço</dt><dd>${mkPrecoHTML(p)} · <span>${mkMoedaNome(p)}</span></dd><dt>Disponibilidade</dt><dd>${mkDispTxt(p)}</dd>
       ${real ? '<dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd>' : ''}</dl>
-    ${chances}${p.passe ? mkTrilhaHTML() : ''}<p class="note">Valores provisórios, em aprovação.</p>
+    ${chances}${p.passe ? mkTrilhaHTML() : ''}
     <div class="mk-f-acoes">${mkBotao(p, true)}<button class="btn" onclick="closeModal()">Fechar</button></div></div>`);
 }
 function mkComprar(id){
@@ -110,7 +110,7 @@ function mkSimular(id){
   modal(`<div class="mk-ficha"><div class="mk-sim-faixa">${mkFaixaSim(p)}</div>
     <div class="mk-f-topo"><div class="mk-f-arte">${mkArte(p.arte)}</div><div><h3>${p.n}</h3><div class="mk-cont">${mercadoConteudo(p)}</div></div></div>
     ${p.moldura?`<div class="mk-prova"><div>${avatarHTML(avatarCid(),molduraAtual())}<small>Atual</small></div><div>${avatarHTML(avatarCid(),p.moldura)}<small>Prévia no seu avatar</small></div></div>`:''}
-    <dl class="mk-dl"><dt>Preço</dt><dd>${fmtBRL(p.preco.brl)} (provisório)</dd><dt>Limite</dt><dd>${mkDispTxt(p).replace('Limite: ', '')}</dd>
+    <dl class="mk-dl"><dt>Preço</dt><dd>${fmtBRL(p.preco.brl)}</dd><dt>Limite</dt><dd>${mkDispTxt(p).replace('Limite: ', '')}</dd>
       <dt>Condições</dt><dd>Entrega logo após a loja confirmar o pagamento. Reembolso e impostos seguirão a política da loja e a lei local (a definir).</dd></dl>
     <div class="mk-f-acoes"><button class="btn gold" onclick="mkSimularOk('${id}')">Simular pagamento</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>`);
 }

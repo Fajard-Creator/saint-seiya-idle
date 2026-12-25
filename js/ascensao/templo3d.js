@@ -27,8 +27,12 @@ const A3D_TEMPLO_VAR = {
   hidra:{corPedra:0xbfae8c, corFriso:0x8c7c5e, corEscura:0x5a5040, runas:0xd8c850, poeiraCor:0xd8d090, poeira:260, fachos:.07, mosaicoCor:0xbcb08a,
     halo:[[0, 'rgba(225,205,90,.85)'], [.45, 'rgba(160,130,40,.26)'], [1, 'rgba(50,40,10,0)']], extras:'ruinas'},      /* Lerna: ocre úmido, ar pesado */
   automato:{corPedra:0xe4d6b4, corFriso:0x9c7c4e, corEscura:0x7a6648, runas:0xffd070, poeiraCor:0xffe0a0, poeira:200, fachos:.16, mosaicoCor:0xffe6b8,
-    halo:[[0, 'rgba(255,215,120,.95)'], [.45, 'rgba(230,160,60,.3)'], [1, 'rgba(110,60,10,0)']], extras:'pedestais'}   /* Talos: mármore claro e bronze */
+    halo:[[0, 'rgba(255,215,120,.95)'], [.45, 'rgba(230,160,60,.3)'], [1, 'rgba(110,60,10,0)']], extras:'pedestais'},   /* Talos: mármore claro e bronze */
+  quimera:{corPedra:0xc9a486, corFriso:0x8e5f44, corEscura:0x5e3c2c, runas:0xff6a2a, poeiraCor:0xff8a4a, poeira:220, fachos:.09, mosaicoCor:0xd0a080,
+    halo:[[0, 'rgba(255,120,50,.95)'], [.45, 'rgba(200,60,25,.32)'], [1, 'rgba(80,15,5,0)']], extras:'quimera'}   /* v1.39: Lícia: pedra ocre avermelhada, runas de fogo */
 };
+/* v1.39: o mosaico do chão e o emblema do altar escrevem o nome do guardião do templo (antes era ΧΙΜΑΙΡΑ em todos) */
+const A3D_TEMPLO_NOME = {quimera:'ΧΙΜΑΙΡΑ', ciclope:'ΚΥΚΛΩΨ', gorgona:'ΓΟΡΓΩ', hidra:'ΥΔΡΑ', automato:'ΤΑΛΩΣ'};
 function a3dTemploTema(J){
   const tipo = typeof a3Guardiao === 'function' && J && J.nivel ? (a3Guardiao(J.nivel) || {}).tipo : null;
   return Object.assign({}, A3D_TEMPLO, A3D_TEMPLO_VAR[tipo] || {}, {tipo});
@@ -42,6 +46,43 @@ function a3dTemploExtras(P, peca, lista, g, y, z0, z1, zc){
     else if (P.extras === 'estatuas'){ peca(lista, g.caixa, x, y + .4, z, P.corFriso, {sx:1.2, sy:.8, sz:1.2}); peca(lista, g.cil, x, y + 1.75, z, P.corPedra, {sx:.38, sy:1.9, sz:.38}); peca(lista, g.cil, x, y + 2.9, z, P.corPedra, {sx:.27, sy:.42, sz:.27}); }
     else if (P.extras === 'ruinas'){ peca(lista, g.fuste, x, y + .9, z, P.corPedra, {sy:1.8, rz:l * .08}); peca(lista, g.fuste, x - l * .9, y + .55, z + 1, P.corPedra, {sy:2.2, rx:Math.PI / 2, ry:.6 * l}); }
     else if (P.extras === 'pedestais'){ peca(lista, g.caixa, x, y + .6, z, P.corFriso, {sx:1, sy:1.2, sz:1}); peca(lista, g.equino, x, y + 1.4, z, P.corFriso, {sx:1.1, sy:1, sz:1.1}); }
+    else if (P.extras === 'quimera'){ peca(lista, g.caixa, x, y + .5, z, P.corFriso, {sx:1, sy:1, sz:1}); peca(lista, g.cil, x, y + 1.6, z, c, {sx:.22, sy:1.2, sz:.22}); peca(lista, g.equino, x, y + 2.3, z, P.corFriso, {sx:1.2, sy:1, sz:1.2}); }   /* v1.39: trípodes de fogo */
+  }
+  a3dTemploFundo(P, peca, lista, g, y, z1);
+}
+/* v1.39: dois objetos do tema ao lado do nicho, na parede do fundo — é para lá que a câmera olha na luta */
+const A3D_TEMPLO_FUNDO = {x:5.4, recuo:1.5};
+function a3dTemploFundo(P, peca, lista, g, y, z1){
+  const z = z1 + P.fundo + .45 - A3D_TEMPLO_FUNDO.recuo, cE = new THREE.Color(P.corEscura), bronze = 0x8a6236;
+  for (const l of [-1, 1]){ const x = l * A3D_TEMPLO_FUNDO.x;
+    if (P.extras === 'bigornas'){   /* bigorna de forja com o martelo encostado: a cabeça fica na ponta do cabo, de través */
+      peca(lista, g.caixa, x, y + .8, z, cE, {sx:1.6, sy:1.6, sz:1.2}); peca(lista, g.caixa, x, y + 1.8, z, P.corFriso, {sx:2.8, sy:.45, sz:1.1});
+      peca(lista, g.caixa, x - l * 1.5, y + 2.25, z, P.corFriso, {sx:.7, sy:.3, sz:.6});
+      peca(lista, g.cil, x + l * .5, y + 2.9, z - .3, cE, {sx:.12, sy:1.8, sz:.12, rz:-l * .55}); peca(lista, g.caixa, x + l * 1.07, y + 3.84, z - .3, cE, {sx:.85, sy:.48, sz:.5, rz:-l * .55}); }
+    else if (P.extras === 'estatuas'){   /* guerreiro petrificado de escudo e lança */
+      peca(lista, g.caixa, x, y + .5, z, P.corFriso, {sx:1.6, sy:1, sz:1.6}); peca(lista, g.cil, x, y + 2.35, z, P.corPedra, {sx:.5, sy:2.7, sz:.5}); peca(lista, g.cil, x, y + 4.05, z, P.corPedra, {sx:.34, sy:.6, sz:.34});
+      peca(lista, g.cil, x - l * .55, y + 2.6, z - .35, P.corPedra, {sx:.75, sy:.14, sz:.75, rx:Math.PI / 2}); peca(lista, g.cil, x + l * .6, y + 3.2, z - .1, P.corPedra, {sx:.07, sy:4.2, sz:.07, rz:-l * .12}); }
+    else if (P.extras === 'ruinas'){   /* coluna partida e tambor caído, úmidos */
+      peca(lista, g.fuste, x, y + 1.6, z, P.corPedra, {sy:3.2, rz:l * .1}); peca(lista, g.fuste, x - l * 1.3, y + .5, z - 1.2, P.corPedra, {sy:2.4, rx:Math.PI / 2, ry:.5 * l}); peca(lista, g.caixa, x + l * .6, y + .25, z - .9, cE, {sx:.9, sy:.5, sz:.7, ry:.4}); }
+    else if (P.extras === 'pedestais'){   /* autômato de bronze no pedestal */
+      peca(lista, g.caixa, x, y + .8, z, P.corFriso, {sx:1.4, sy:1.6, sz:1.4}); peca(lista, g.cil, x, y + 2.75, z, bronze, {sx:.45, sy:2.3, sz:.45}); peca(lista, g.equino, x, y + 4.05, z, bronze, {sx:.9, sy:1.2, sz:.9});
+      for (const b of [-1, 1]) peca(lista, g.cil, x + b * .62, y + 2.9, z, bronze, {sx:.13, sy:1.7, sz:.13, rz:b * .18}); }
+    else if (P.extras === 'quimera'){   /* estela da Quimera: cabeça de leão saliente (rosto claro, olhos em brasa) numa juba de mechas, chifres de cabra e cauda de serpente */
+      const yh = y + 2.95, zf = z - .35;
+      peca(lista, g.caixa, x, y + .9, z, P.corFriso, {sx:1.5, sy:1.8, sz:1.2}); peca(lista, g.caixa, x, y + 1.89, z, P.corPedra, {sx:1.7, sy:.18, sz:1.35});   /* pedestal e cornija */
+      peca(lista, g.cil, x, yh, z + .05, P.corFriso, {sx:.95, sy:.3, sz:.95, rx:Math.PI / 2});   /* fundo da juba */
+      for (let k = 0; k < 12; k++){ const a = k / 12 * Math.PI * 2; peca(lista, g.caixa, x + Math.cos(a) * .98, yh + Math.sin(a) * .98, z - .1, P.corFriso, {sx:.34, sy:.6, sz:.42, rz:a - Math.PI / 2}); }   /* mechas: o contorno recortado não deixa virar mó */
+      peca(lista, g.caixa, x, yh + .02, zf - .1, P.corPedra, {sx:.82, sy:.92, sz:.5});   /* rosto claro, à frente da juba */
+      peca(lista, g.caixa, x, yh + .2, zf - .4, P.corFriso, {sx:.86, sy:.14, sz:.2});   /* sobrancelha */
+      for (const b of [-1, 1]) peca(lista, g.caixa, x + b * .2, yh + .08, zf - .38, P.runas, {sx:.15, sy:.09, sz:.06});   /* olhos em brasa */
+      peca(lista, g.caixa, x, yh - .2, zf - .45, P.corPedra, {sx:.48, sy:.42, sz:.42});   /* focinho */
+      peca(lista, g.caixa, x, yh - .07, zf - .68, cE, {sx:.22, sy:.13, sz:.08});   /* nariz */
+      peca(lista, g.caixa, x, yh - .36, zf - .69, cE, {sx:.36, sy:.07, sz:.06});   /* boca */
+      for (const b of [-1, 1]){ peca(lista, g.cil, x + b * .42, yh + .88, z - .45, cE, {sx:.1, sy:.75, sz:.1, rz:-b * .45}); peca(lista, g.cil, x + b * .78, yh + 1.32, z - .3, cE, {sx:.07, sy:.45, sz:.07, rz:-b * 1.1}); }   /* chifres de cabra, curvos para fora */
+      const cobra = [[.85, .08], [1.08, .55], [1.12, 1.02], [.95, 1.48], [.92, 1.9], [1.1, 2.25]];   /* cauda de serpente do lado de fora: afina e serpenteia */
+      for (let k = 0; k < cobra.length - 1; k++){ const [a0, b0] = cobra[k], [a1, b1] = cobra[k + 1], dx = l * (a1 - a0), dy = b1 - b0, r = .17 - k * .022;
+        peca(lista, g.cil, x + l * (a0 + a1) / 2, y + (b0 + b1) / 2, z - .2, cE, {sx:r, sy:Math.hypot(dx, dy) + .06, sz:r, rz:Math.atan2(-dx, dy)}); }
+      peca(lista, g.caixa, x + l * 1.14, y + 2.36, z - .36, cE, {sx:.2, sy:.16, sz:.36, rx:.25}); }   /* cabeça da serpente, virada para a sala */
   }
 }
 /* ---------- v0.25: PEDRA FOTOGRÁFICA (HD) ----------
@@ -198,13 +239,13 @@ function a3dTemplo(J, T, s){
     m.position.set(l * (P.parede - .47), y + 8.7, (zF + zB) / 2); m.receiveShadow = true; J.cena.add(m); fr.push(m); }
   /* mosaico no centro do piso */
   /* opaco com recorte: transparente, ele era desenhado por cima das marcas vermelhas de ataque */
-  const mos = new T.Mesh(new T.CircleGeometry(P.mosaico, 64), new T.MeshLambertMaterial({map:a3dTexMosaico(T), alphaTest:.5, color:P.mosaicoCor || 0xffffff}));
+  const mos = new T.Mesh(new T.CircleGeometry(P.mosaico, 64), new T.MeshLambertMaterial({map:a3dTexMosaico(T, A3D_TEMPLO_NOME[P.tipo]), alphaTest:.5, color:P.mosaicoCor || 0xffffff}));
   mos.rotation.x = -Math.PI / 2; mos.position.set(0, y + .012, zc); mos.receiveShadow = true; J.cena.add(mos);
   /* disco de bronze no nicho, anéis de runas e o brilho */
   const disco = new T.Mesh(a3dJuntar(T, [{g:new T.CylinderGeometry(2.3, 2.3, .22, 48), m:new T.Matrix4(), cor:new T.Color(0x5e4226)}]), typeof a3dMatBronze === 'function' ? a3dMatBronze(T, J) : new T.MeshPhongMaterial({color:0x6a4826}));
   disco.rotation.x = Math.PI / 2; disco.position.set(0, y + 4.4, zN - .56); disco.castShadow = false; J.cena.add(disco);
   /* v0.23.1: a face do disco ganha o emblema em relevo (o aro do cilindro continua visível em volta) */
-  const em = a3dTexEmblema(T), mEm = J.matBronze;
+  const em = a3dTexEmblema(T, A3D_TEMPLO_NOME[P.tipo]), mEm = J.matBronze;
   const emblema = new T.Mesh(new T.CircleGeometry(2.24, 72), new T.MeshPhongMaterial({map:em.mapa, bumpMap:em.relevo, bumpScale:.025, shininess:55, specular:0x6a5030,
     envMap:mEm && mEm.envMap || null, combine:T.AddOperation, reflectivity:.12}));
   emblema.rotation.y = Math.PI; emblema.position.set(0, y + 4.4, zN - .68); J.cena.add(emblema);
@@ -310,7 +351,7 @@ function a3dTexMeandro(T){
   const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
 }
 /* mosaico redondo: borda escura, faixa de meandro, anel de letras gregas e estrela de 16 raios, com tesselas */
-function a3dTexMosaico(T){
+function a3dTexMosaico(T, nome = 'ΧΙΜΑΙΡΑ'){
   const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), R = N / 2;
   g.translate(R, R);
   const disco = (r, cor) => { g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fillStyle = cor; g.fill(); };
@@ -323,7 +364,7 @@ function a3dTexMosaico(T){
   for (let k = 0; k < 48; k++){ g.beginPath(); U.forEach(([u, v], i) => { const [x, yy] = pol(k + u, v); i ? g.lineTo(x, yy) : g.moveTo(x, yy); }); g.stroke(); }
   /* letras gregas em anel */
   g.fillStyle = '#d8b46a'; g.font = '700 46px Cinzel, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const txt = 'ΚΛΕΟΣ · ΧΙΜΑΙΡΑ · ΑΘΑΝΑΤΟΙ · ΜΟΙΡΑ · ', n = 56;
+  const txt = `ΚΛΕΟΣ · ${nome} · ΑΘΑΝΑΤΟΙ · ΜΟΙΡΑ · ${nome} · `, n = txt.length;   /* v1.39: o nome do guardião duas vezes; uma letra por posição, sem palavra cortada na emenda */
   for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; g.save(); g.rotate(a); g.translate(0, -356); g.fillText(txt[i % txt.length], 0, 0); g.restore(); }
   /* estrela de 16 raios alternados */
   for (let i = 0; i < 16; i++){ const a = i / 16 * Math.PI * 2, L = i % 2 ? 210 : 292, w = i % 2 ? .1 : .13;
@@ -355,12 +396,12 @@ function a3dTexFacho(T){
    Depois a luz é calculada pixel a pixel, vinda de cima e da esquerda, com pátina verde nos fundos e brilho nas quinas.
    A altura também serve de mapa de relevo, para a luz dos braseiros. */
 let A3D_EMBLEMA = null;   /* os dois canvas ficam guardados: só a 1ª subida da sessão paga o desenho */
-function a3dTexEmblema(T){
-  if (!A3D_EMBLEMA) A3D_EMBLEMA = a3dDesenharEmblema();
+function a3dTexEmblema(T, nome = 'ΧΙΜΑΙΡΑ'){
+  if (!A3D_EMBLEMA || A3D_EMBLEMA.nome !== nome) A3D_EMBLEMA = a3dDesenharEmblema(nome);   /* v1.39: só redesenha quando o guardião muda */
   const mapa = new T.CanvasTexture(A3D_EMBLEMA.cor); mapa.encoding = T.sRGBEncoding; mapa.anisotropy = 4;
   return {mapa, relevo:new T.CanvasTexture(A3D_EMBLEMA.alt)};
 }
-function a3dDesenharEmblema(){
+function a3dDesenharEmblema(nome = 'ΧΙΜΑΙΡΑ'){
   /* desenhado em coordenadas de 512 e rasterizado em 320 (o disco ocupa ~150 px no celular) */
   const N = 320, R = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true}); g.scale(N / 512, N / 512);   /* leitura na CPU: sem esperar a GPU */
   const cinza = v => { const k = Math.round(v * 255); return `rgb(${k},${k},${k})`; };
@@ -368,7 +409,7 @@ function a3dDesenharEmblema(){
   g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
   disco(256, .62); disco(250, .9); disco(240, .55); disco(236, .38);   /* aro com chanfro e faixa das letras */
   g.fillStyle = cinza(.86); g.font = '700 25px Cinzel, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const txt = 'ΠΥΡ · ΧΙΜΑΙΡΑ · ΚΛΕΟΣ · ΑΘΑΝΑΤΟΣ · ', nL = 44;
+  const txt = `ΚΛΕΟΣ · ${nome} · ΑΘΑΝΑΤΟΣ · ${nome} · `, nL = txt.length;   /* v1.39: nome do guardião */
   for (let i = 0; i < nL; i++){ g.save(); g.translate(R, R); g.rotate(i / nL * Math.PI * 2); g.translate(0, -216); g.fillText(txt[i % txt.length], 0, 0); g.restore(); }
   disco(198, .92); disco(191, .42);
   /* gomos: cada um com o perfil abaulado (escuro nas bordas, claro no meio), do anel interno até perto da borda */
@@ -409,5 +450,5 @@ function a3dDesenharEmblema(){
   }
   g.putImageData(cor, 0, 0);
   const c2 = document.createElement('canvas'); c2.width = c2.height = N; c2.getContext('2d').putImageData(alt, 0, 0);
-  return {cor:c, alt:c2};
+  return {cor:c, alt:c2, nome};
 }

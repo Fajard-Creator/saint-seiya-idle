@@ -23,12 +23,12 @@ function htmlAbaBiografia(cid){
       <section><h4>Em batalha</h4><p>${m.batalha}</p><div class="bio-fichas"><span>${CLASSES[c.cls]}</span><span style="border-color:${ELEM[c.el].c}88;color:${ELEM[c.el].c}">${ELEM[c.el].n}</span><span>Linha ${ROW_NAME[CLASS_ROW[c.cls]]}</span><span>Especial: ${heroSkill(cid)}</span></div></section>
       <section><h4>Vínculos</h4><p>${m.lacos}</p></section>
       ${A ? `<section class="bio-arm"><h4>Armadura exclusiva</h4><b class="serif">${A.n}</b><p>${A.d}</p><button class="btn sm" onclick="detAba='armadura';detAbaPedida=null;render_detalhe()">🛡 Ver a armadura</button></section>` : ''}
-    </div><div class="note">Textos originais e provisórios, aguardando a aprovação da identidade narrativa.</div></div>`;
+    </div></div>`;
 }
 /* ----- aba Cartas: cinco espaços, requisitos, seleção, comparação e equipar/desequipar ----- */
 function htmlAbaCartas(cid){
   const o = garantirPersonagem(S.owned[cid]);
-  if (!sistemaLiberado(cid, 'cartas')) return `<div class="d-col"><b class="serif">Cartas</b><div class="note">Sistema bloqueado. Requer <b>${reqTexto(sistema('cartas').req)}</b> (requisito provisório).</div></div>`;
+  if (!sistemaLiberado(cid, 'cartas')) return `<div class="d-col"><b class="serif">Cartas</b><div class="note">Sistema bloqueado. Requer <b>${reqTexto(sistema('cartas').req)}</b>.</div></div>`;
   const slots = ECO.cartas.slots.map((rq, i) => { const lib = slotCartaLiberado(cid, i), uid = o.cartas[i], k = uid && cartaPorUid(uid);
     return `<button class="cslot ${lib ? '' : 'bloq'} ${cartaSlotSel === i ? 'sel' : ''}" ${lib ? `onclick="cartaSlotSel=${i};cartaSel=null;render_detalhe()"` : 'disabled'}>
       ${!lib ? `<span class="cs-lock">🔒</span><small>${reqTexto(rq)}</small>` : k ? `${cartaSVG(k.id)}<small>${CARTA(k.id).n}</small><span class="cs-lv">Nv${k.lvl} ${'★'.repeat(k.stars)}</span>` : `<span class="cs-add">+</span><small>Espaço ${i + 1}</small>`}</button>`; }).join('');
@@ -44,7 +44,7 @@ function htmlAbaCartas(cid){
       <div class="row">${cand ? (emOutro ? `<span class="note">Equipada em ${C(cartaEquipadaEm(cand.uid)).n}: desequipe lá antes.</span>` : `<button class="btn gold" onclick="equiparCartaUI('${cid}')">Equipar no espaço ${cartaSlotSel + 1}</button>`) : ''}
         ${atual ? `<button class="btn" onclick="desequiparCarta('${cid}',${cartaSlotSel});render_detalhe()">Desequipar</button>` : ''}
         ${cand ? botoesEvolucaoCarta(cand, 'render_detalhe()') : ''}</div>
-      <div class="note">Requisitos dos espaços são provisórios (2–5 vêm da referência discutida; ainda serão ajustados à curva de níveis). Atributos e efeitos das cartas são provisórios.</div></div>
+      <div class="note">Os espaços abrem conforme o herói sobe de nível.</div></div>
     <div class="d-col"><div class="row" style="justify-content:space-between"><b class="serif">Suas cartas</b><small style="color:var(--txt-dim)">${(S.cartas || []).length} cartas</small></div>
       <div class="citems">${lista || '<div class="note">Nenhuma carta. Obtenha na Provação de Equipe, no Oráculo de cartas ou na loja de pontos.</div>'}</div></div>`;
 }
@@ -78,15 +78,15 @@ function htmlAbaEstrelas(cid){
       <div class="est-grande">${estrelasHTML(o.stars)}</div>
       <div class="est-info">Cópias idênticas guardadas: <b>${o.copias}</b>${v.max ? '' : ` · próxima estrela exige <b>${copiasParaProxima(o)}</b>`}</div>
       <button class="btn gold" ${v.ok ? '' : 'disabled'} onclick="evoluirEstrelaUI('${cid}')">${v.max ? 'Estrela máxima (6★)' : v.ok ? `Evoluir para ${o.stars + 1}★` : v.msg}</button>
-      <div class="note">Ganho por estrela (${CLASSES[c.cls]}, provisório): ${Object.keys(bc).map(k => `${ATRIB_NOMES[k]} +${(bc[k] * 100).toFixed(1)}%`).join(' · ')} · especial +${ECO.estrelas.habilidadePorEstrela * 100}%.
+      <div class="note">Ganho por estrela (${CLASSES[c.cls]}): ${Object.keys(bc).map(k => `${ATRIB_NOMES[k]} +${(bc[k] * 100).toFixed(1)}%`).join(' · ')} · especial +${ECO.estrelas.habilidadePorEstrela * 100}%.
         Tabela [v0.9]: 1★ na obtenção; 1/2/3/4/5 cópias para 2★…6★ (16 obtenções).</div>
       ${htmlHabilidade(cid)}
       <b class="serif" style="margin-top:10px">Fragmentos</b>
       <div class="frag-bar"><i style="width:${Math.min(100, q / need * 100)}%"></i><span>${q}/${need}</span></div>
       <button class="btn" ${q >= need ? '' : 'disabled'} onclick="formarUI('${cid}')">Formar cópia com fragmentos</button>
-      <small style="color:var(--txt-dim)">Fontes: ${ECO.fragmentos.fontes.join(' · ')}. Quantidade necessária provisória.</small></div>
+      <small style="color:var(--txt-dim)">Fontes: ${ECO.fragmentos.fontes.join(' · ')}.</small></div>
     <div class="d-col"><b class="serif">Sistemas do personagem</b><div class="desb-lista">${desb}</div>
-      <div class="note">Desbloqueio gradual (níveis provisórios, ~20 níveis entre sistemas como referência). Sistemas de desbloqueio narrativo ficam ocultos até serem conquistados.</div></div>`;
+      <div class="note">Novos sistemas abrem conforme o herói evolui. Alguns só aparecem quando a história os revela.</div></div>`;
 }
 /* v0.10: nível da habilidade especial (essência elemental, das Provações de Ascensão) */
 function htmlHabilidade(cid){
@@ -117,7 +117,7 @@ function vitrineArmadura(cid, bloq){
 }
 function htmlAbaArmadura(cid){
   const A = ARMADURA_EXCLUSIVA, d = A.personagens[cid];
-  if (!sistemaLiberado(cid, 'armadura')) return `<div class="d-col arm-col">${vitrineArmadura(cid, true)}<div class="note">🔒 Requer <b>${reqTexto(sistema('armadura').req)}</b> (provisório). Enquanto isso, junte materiais nos <a href="#" onclick="abrirAtividade('forja');return false">Templos da Forja</a>: eles servem para a armadura de qualquer herói.</div></div>`;
+  if (!sistemaLiberado(cid, 'armadura')) return `<div class="d-col arm-col">${vitrineArmadura(cid, true)}<div class="note">🔒 Requer <b>${reqTexto(sistema('armadura').req)}</b>. Enquanto isso, junte materiais nos <a href="#" onclick="abrirAtividade('forja');return false">Templos da Forja</a>: eles servem para a armadura de qualquer herói.</div></div>`;
   const P = pecasArmadura(cid), b = bonusArmadura(cid);
   const acao = (pid, a, rot) => { const c = custoPeca(cid, pid, a); return c ? `<button class="btn sm ${custoOk(c) ? 'gold' : ''}" onclick="melhorarPecaUI('${cid}','${pid}','${a}')">${rot}<small>${textoCusto(c)}</small></button>` : ''; };
   const pecas = A.pecas.map(x => { const p = P[x.id];
@@ -128,7 +128,7 @@ function htmlAbaArmadura(cid){
   const tot = Object.keys(b).filter(k => b[k] > 0).map(k => `${ATRIB_NOMES[k]} +${(b[k] * 100).toFixed(1)}%`).join(' · ') || 'nenhuma peça forjada';
   return `<div class="d-col arm-col">${vitrineArmadura(cid)}<div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="abrirAtividade('forja')">⚒ Templos da Forja</button></div>
       <div class="arm-grade">${pecas}</div>
-      <div class="note">Bônus total: <b>${tot}</b>. Materiais universais (servem a qualquer personagem com armadura exclusiva). Valores provisórios.</div></div>
+      <div class="note">Bônus total: <b>${tot}</b>. Materiais universais (servem a qualquer personagem com armadura exclusiva).</div></div>
     <div class="d-col"><b class="serif">Materiais</b><div class="arm-mats">${['lingote', 'brasa', 'refino', 'estelar', 'centelha'].map(k => `<button class="arm-mat" onclick="ondeObter('${k}')">${iconeMaterial(k)}<b>${S.inv[k] || 0}</b><small>${MATERIAIS[k].n}</small></button>`).join('')}</div>
       <div class="note">Forjar → subir nível → refinar e aprimorar → despertar (no nível máximo; aumenta o teto em ${A.nivel.porDespertar}). Toque num material para ver onde obter.</div></div>`;
 }

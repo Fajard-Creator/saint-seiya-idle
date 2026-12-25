@@ -294,7 +294,7 @@ UI_ATIV.conquista = {
         <span class="cq-fp forte" style="left:${pc(A.portaoX + 330)}%"><b>☠</b><small>Fortaleza</small></span></div>
       <div class="cq-est">${[0, 1, 2].map(i => `<span class="${i < est ? 'on' : ''}">★</span>`).join('')}<small>vencer · nenhum posto perdido · menos de ${Math.round(A.tempoEstrela / 60)} min</small></div>
       ${previa('Cada vitória com 3 estrelas (até 3 por dia)', A.rwVitoria(3))}
-      <p class="note cq-nota">1ª vitória: 💎 ${A.rwPrimeira.gems} · cada estrela nova: 💎 ${A.gemsEstrela}. <b>Valores provisórios</b>, aguardando aprovação.</p>
+      <p class="note cq-nota">1ª vitória: 💎 ${A.rwPrimeira.gems} · cada estrela nova: 💎 ${A.gemsEstrela}.</p>
       <details class="cq-det"><summary>Postos, contra-ataque e general</summary><ul class="cq-lista">
         ${A.postos.map(p => `<li style="--dono:${CQ_COR[p.dono]}"><b>${CQ_ICONE[p.tipo]} ${p.n}</b> <em>${rot[p.dono]}</em><small>${p.d}</small></li>`).join('')}
         <li style="--dono:#ff9a5a"><b>⚠ Contra-ataque</b><small>${A.contra.d}</small></li>

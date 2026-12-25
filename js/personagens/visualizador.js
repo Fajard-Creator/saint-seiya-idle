@@ -123,9 +123,10 @@ async function abrirVisualizador3D(cid){
   };
   V3D.raf = requestAnimationFrame(quadro);
   const d = MODELOS_3D[cid];
-  $('v3dInfo').innerHTML = `<b>Modelo ${modelo.origem === 'glb' ? 'importado (.glb)' : 'procedural provisório'}</b> · ${modelo.info ? fmt(modelo.info.triangulos) + ' triângulos · ' + modelo.info.malhas + ' malhas' : ''}
-    <br>${modelo.origem === 'glb' ? '' : 'Não é o resultado gráfico definitivo: o modelo profissional (.glb) ainda não existe. Requisitos em docs/ASSETS-HADES.md.'}
-    <br><small>Armadura: ${d.nomes.armadura} · Espada: ${d.nomes.espada} (nomes provisórios)</small>`;
+  /* v1.39: dados técnicos do modelo só no modo de teste (?qa=1) */
+  $('v3dInfo').innerHTML = (PERFIL_QA ? `<b>Modelo ${modelo.origem === 'glb' ? 'importado (.glb)' : 'procedural'}</b> · ${modelo.info ? fmt(modelo.info.triangulos) + ' triângulos · ' + modelo.info.malhas + ' malhas' : ''}
+    <br>${modelo.origem === 'glb' ? '' : 'Não é o resultado gráfico definitivo: o modelo profissional (.glb) ainda não existe. Requisitos em docs/ASSETS-HADES.md.'}<br>` : '')
+    + `<small>Armadura: ${d.nomes.armadura} · Espada: ${d.nomes.espada}</small>`;
 }
 function montarPainel3D(){
   const v = V3D, m = v.modelo;

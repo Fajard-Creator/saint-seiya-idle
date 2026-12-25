@@ -101,7 +101,7 @@ function htmlInvocar(){
   const pend = bannerPendencia(b), trava = pend || summoning ? 'disabled' : '';
   const lista = bs.map(x => { const px = bannerPendencia(x); return `<button class="or-ban ${x.tipo === 'carta' ? 'carta' : 'pers'} ${x.id === bannerSel ? 'on' : ''} ${x.destaque ? 'saz' : ''} ${px ? 'breve' : ''}" style="--tc:${temaBanner(x).cor};${fundoBanner(x, '#05070ff2')}" onclick="escolherBanner('${x.id}')">
     <span class="or-mini">${miniBanner(x)}</span><span class="or-bt"><b>${x.n}</b>
-    <small>${x.tipo === 'carta' ? 'Cartas · permanente' : x.sazonal ? 'Sazonal · termina em ' + tempoRestante(x.fim) : 'Permanente' + (x.elemento ? ' · ' + ELEM[x.elemento].n : '')}</small>
+    <small>${x.tipo === 'carta' ? 'Cartas · permanente' : x.sazonal ? 'Sazonal · <span class="or-fim-l">termina em </span>' + tempoRestante(x.fim) : 'Permanente' + (x.elemento ? ' · ' + ELEM[x.elemento].n : '')}</small>
     ${px ? '<span class="or-free or-breve">Em breve</span>' : !estadoDiaBanner(x.id).gratis ? '<span class="or-free">Grátis hoje</span>' : ''}</span></button>`; }).join('');
   const pool = b.tipo === 'carta' ? `<div class="or-pool">${ECO.cartas.raridades.map(r => `<span style="color:${RAR[r].hex}">${RAR[r].n}: ${CARTAS.filter(c => c.r === r).length}</span>`).join(' · ')}</div>`
     : `<div class="or-pool"><small>Personagens disponíveis (${poolBanner(b).length}):</small> ${poolBanner(b).map(id => `<span style="color:${RAR[C(id).r].hex}">${C(id).n}</span>`).join(', ')}</div>`;
@@ -121,13 +121,13 @@ function htmlInvocar(){
       ${b.sazonal ? `<div class="note">Rotação a cada ${ECO.banners.duracaoSazonal} dias. Termina em <b>${tempoRestante(b.fim)}</b>. Estreias entram no permanente após dois banners sazonais (exceto a categoria superior).</div>` : ''}
       ${b.id==='saz-submundo'?'<p>Hades está disponível por tempo indeterminado. A garantia de Hades é exclusiva deste banner. As garantias de raridade acompanham a família sazonal.</p>':''}
       ${pool}
-      <div class="or-taxas"><b>Taxas (provisórias):</b> ${rs.filter(x => x.w).map(x => `<span style="color:${RAR[x.r].hex}">${RAR[x.r].n} ${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</span>`).join(' · ')}</div>
+      <div class="or-taxas"><b>Taxas:</b> ${rs.filter(x => x.w).map(x => `<span style="color:${RAR[x.r].hex}">${RAR[x.r].n} ${(x.w / tot * 100).toFixed(x.w / tot < .02 ? 1 : 0)}%</span>`).join(' · ')}</div>
       <div class="or-gar"><div>Múltipla ×10: ao menos 1 ${b.tipo === 'carta' ? 'carta' : 'personagem completo'} <b>${RAR[P.multiplaMinimo].n}</b> ou superior</div>
         ${P.lendario ? `<div>Lendário garantido em <b>${Math.max(0, P.lendario - st.lend)}</b> invocação(ões) <small>(${st.lend}/${P.lendario})</small></div>` : ''}
         ${dm ? `<div><b>${C(dm).n}</b> (${RAR[P.raridadeSuperior].n} em destaque) garantido em <b>${fd}</b> invocação(ões) neste banner <small>(${contDestaque(b)}/${P.destaqueMitico}; zera quando ${C(dm).n} vem)</small></div>` : ''}
         ${sup ? `<div>${RAR[P.raridadeSuperior].n} garantido em <b>${Math.max(0, P.superior - st.sup)}</b> <small>(${st.sup}/${P.superior}, contador independente)</small></div>` : ''}
         <small>Contadores da família "${b.familia}"${b.sazonal ? ' — preservados entre banners sazonais' : ''}.</small></div>
-      <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC, provisório) e não acumulam.</small>
+      <small class="note">A invocação grátis tem as mesmas taxas, gera pontos e conta para as garantias. Benefícios renovam a cada dia (00:00 UTC) e não acumulam.</small>
     </details></div></div>`;
 }
 /* v0.24: trocar de banner tem entrada (cenário chega com um clarão, o herói sobe da névoa, a placa se revela) */
@@ -212,7 +212,7 @@ const molduraLoja = (r, sim) => `<span class="carta-svg carta2 r-${r} loja-mold"
 function htmlLoja(){
   S.pontos = S.pontos || {personagem:0, carta:0};
   const sub = `<div class="tabs"><button class="${lojaAba === 'cartas' ? 'on' : ''}" onclick="lojaAba='cartas';render_gacha()">Cartas (✧ ${fmt(S.pontos.carta)})</button><button class="${lojaAba === 'personagens' ? 'on' : ''}" onclick="lojaAba='personagens';render_gacha()">Personagens (✦ ${fmt(S.pontos.personagem)})</button></div>`;
-  if (lojaAba === 'cartas') return sub + `<p class="note">Pontos de cartas vêm de cada invocação de cartas (1 por resultado, inclusive grátis). Sem limite de compras: o saldo é o limite. Preços provisórios; só a ordem foi aprovada.</p>
+  if (lojaAba === 'cartas') return sub + `<p class="note">Pontos de cartas vêm de cada invocação de cartas (1 por resultado, inclusive grátis). Sem limite de compras: o saldo é o limite.</p>
     <div class="loja-grade">${ECO.cartas.raridades.map(r => ['aleatoria', 'escolha'].map((m, i) => { const p = ECO.lojaCartas[r][i];
       return `<div class="loja-it" style="--rc:${RAR[r].hex}">${molduraLoja(r, m === 'escolha' ? '★' : '?')}<b>Carta ${RAR[r].n} ${m === 'escolha' ? 'à escolha' : 'aleatória'}</b><small>${CARTAS.filter(c => c.r === r).length} cartas elegíveis${m === 'escolha' ? ' · você escolhe' : ' · sorteada'}</small>
         <button class="btn ${S.pontos.carta >= p ? 'gold' : ''}" ${S.pontos.carta < p ? 'disabled' : ''} onclick="${m === 'escolha' ? `escolherCartaLoja('${r}')` : `confirmarLoja('carta','${r}','aleatoria')`}">✧ ${fmt(p)}</button>${faltaPontos(S.pontos.carta, p)}</div>`; }).join('')).join('')}</div>`;

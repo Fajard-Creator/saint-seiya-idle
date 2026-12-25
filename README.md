@@ -9,6 +9,17 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.39 — Titãs com corpo novo, textos de jogo e Oráculo deitado
+
+[Abrir KLEOS v1.39](https://fajard-creator.github.io/saint-seiya-idle/?v=1.39)
+
+- **Équidna e Hecatonquiro com corpo novo:** os dois colossos da Caçada ganharam corpo esculpido como o do Tifão, com vistas de frente, lado e costas.
+- **Costas de verdade:** o Ciclope e o Lobo de costas mostram as costas, e o rosto dos monstros não aparece mais na nuca. A Harpia ganhou flancos próprios.
+- **Templo da Quimera:** os templos guardados pela Quimera ganharam pedra ocre, runas de fogo e estelas com cabeça de leão ao lado do nicho. Cada templo escreve no mosaico o nome do seu guardião, e a forja do Ciclope mostra bigorna e martelo.
+- **Textos de jogo:** os avisos de "valores provisórios" saíram de todas as telas, e o protagonista ganhou uma lenda própria.
+- **Oráculo com o celular deitado:** a arte do banner aparece inteira, e o tempo da oferta sazonal não sai mais cortado.
+- **Forja mais nobre:** a Fusão ganhou régua de raridade em bronze e, com o celular deitado, o botão Forjar fica sempre à vista.
+
 ## v1.38 — Golpes com peso, Conquistas novas e chance de vitória mais honesta
 
 [Abrir KLEOS v1.38](https://fajard-creator.github.io/saint-seiya-idle/?v=1.38)

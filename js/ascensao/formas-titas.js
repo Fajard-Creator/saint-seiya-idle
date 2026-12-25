@@ -46,7 +46,9 @@ async function a3ArteCacada(tema){
    tamanho e encaixe no torno (ajuste visual); modelo() lê a constante do js/data/modelo-<id>.js quando já carregou */
 const A3_CORPO_IA={
   kraken:{esc:5.6,pos:[0,-5.2,-.4],modelo:()=>typeof MODELO_KRAKEN==='object'?MODELO_KRAKEN:null},
-  tifao:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_TIFAO==='object'?MODELO_TIFAO:null}
+  tifao:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_TIFAO==='object'?MODELO_TIFAO:null},
+  equidna:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_EQUIDNA==='object'?MODELO_EQUIDNA:null},   /* moldes r5 */
+  hecatonquiro:{esc:6,pos:[0,-3.4,-.4],modelo:()=>typeof MODELO_HECATONQUIRO==='object'?MODELO_HECATONQUIRO:null}   /* moldes r5: as cabeças extras do torno somem com o material */
 };
 function a3CorpoCacada(J,S,T){
   const id=S.tema.atlas,forma=A3_FORMAS[id],mar=id==='kraken';
