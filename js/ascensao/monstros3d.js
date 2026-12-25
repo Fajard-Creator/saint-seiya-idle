@@ -87,9 +87,9 @@ function m3TexEspalhada(J, img){ J.texEsp = J.texEsp || new Map(); let t = J.tex
    ang = ângulo da câmera da vista em volta do corpo (0 = a pintura de frente; câmera em sen/cos). Carregam sem travar:
    até chegar, o peso da vista é zero e fica só a frente. Até 3 por tipo. */
 const M3_VISTAS = {
-  lepus:[{img:'assets/gerados/monstros3d/vistas/lepus-flanco-esq.webp', ang:4.89},
-         {img:'assets/gerados/monstros3d/vistas/lepus-costas.webp', ang:3.84},
-         {img:'assets/gerados/monstros3d/vistas/lepus-flanco-dir.webp', ang:2.41}],
+  lepus:[{img:'assets/gerados/monstros3d/vistas/lepus-flanco-esq2.webp', ang:4.89},
+         {img:'assets/gerados/monstros3d/vistas/lepus-costas2.webp', ang:3.84},
+         {img:'assets/gerados/monstros3d/vistas/lepus-flanco-dir2.webp', ang:2.41}],
   /* rodada 2 dos moldes (giro do Wan 2.2 local). As Lebres de Órion usam a pintura do Lépus (nome = arquivo), então já
      recebem as vistas dele sem entrada própria */
   lobo:[{img:'assets/gerados/monstros3d/vistas/lobo-flanco-esq.webp', ang:5.06},
@@ -99,7 +99,7 @@ const M3_VISTAS = {
          {img:'assets/gerados/monstros3d/vistas/ciclope-costas2.webp', ang:3.59},   /* moldes r5: costas de verdade (imagem-para-imagem; ângulo = perfil + pi) */
          {img:'assets/gerados/monstros3d/vistas/ciclope-flanco-dir.webp', ang:2.22}],
   minotauro:[{img:'assets/gerados/monstros3d/vistas/minotauro-flanco-esq.webp', ang:4.71},
-         {img:'assets/gerados/monstros3d/vistas/minotauro-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/minotauro-costas2.webp', ang:3.14},
          {img:'assets/gerados/monstros3d/vistas/minotauro-flanco-dir.webp', ang:1.57}],
   quimera:[{img:'assets/gerados/monstros3d/vistas/quimera-flanco-esq.webp', ang:5.06},
          {img:'assets/gerados/monstros3d/vistas/quimera-costas.webp', ang:3.93},
@@ -142,9 +142,9 @@ const M3_VISTAS = {
   encelado:[{img:'assets/gerados/monstros3d/vistas/encelado-flanco-esq.webp', ang:5.06},
          {img:'assets/gerados/monstros3d/vistas/encelado-costas.webp', ang:3.14},
          {img:'assets/gerados/monstros3d/vistas/encelado-flanco-dir.webp', ang:1.22}],
-  cronos:[{img:'assets/gerados/monstros3d/vistas/cronos-flanco-esq.webp', ang:4.71},
-         {img:'assets/gerados/monstros3d/vistas/cronos-costas.webp', ang:3.14},
-         {img:'assets/gerados/monstros3d/vistas/cronos-flanco-dir.webp', ang:1.57}]   /* moldes r6: corpos de IA do Encélado e do Cronos */
+  cronos:[{img:'assets/gerados/monstros3d/vistas/cronos-flanco-esq2.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/cronos-costas2.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/cronos-flanco-dir2.webp', ang:1.57}]   /* moldes r6: corpos de IA do Encélado e do Cronos */
 };
 function m3Vistas(J, nome, g){
   const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;

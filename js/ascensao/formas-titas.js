@@ -64,8 +64,8 @@ const A3_CORPO_IA={
   tifao:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_TIFAO==='object'?MODELO_TIFAO:null},
   equidna:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_EQUIDNA==='object'?MODELO_EQUIDNA:null},   /* moldes r5 */
   hecatonquiro:{esc:6,pos:[0,-3.4,-.4],modelo:()=>typeof MODELO_HECATONQUIRO==='object'?MODELO_HECATONQUIRO:null},   /* moldes r5: as cabeças extras do torno somem com o material */
-  encelado:{esc:5.8,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_ENCELADO==='object'?MODELO_ENCELADO:null},
-  cronos:{esc:5.8,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_CRONOS==='object'?MODELO_CRONOS:null}   /* moldes r6 */
+  encelado:{esc:5.8,pos:[0,-7.2,-.4],modelo:()=>typeof MODELO_ENCELADO==='object'?MODELO_ENCELADO:null},
+  cronos:{esc:6.4,pos:[0,-7.6,-.4],modelo:()=>typeof MODELO_CRONOS==='object'?MODELO_CRONOS:null}   /* moldes r6 */
 };
 function a3CorpoCacada(J,S,T){
   const id=S.tema.atlas,forma=A3_FORMAS[id],mar=id==='kraken';

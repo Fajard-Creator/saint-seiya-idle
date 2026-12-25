@@ -537,7 +537,7 @@ function a3dMenuGrupo(n){
   const chip = k => { const c = C(k); if (!c) return ''; const st = a3dStatsHeroi(k), i = g.indexOf(k), meu = a3dMeu(k), prot = k === 'protagonista';
     return `<div class="a3-gchip${i >= 0 ? ' on' : ''}${i === 0 ? ' lider' : ''}${prot ? ' prot' : ''}" role="button" tabindex="0" aria-pressed="${i >= 0}" onkeydown="if(event.target===this && ['Enter',' '].includes(event.key)){event.preventDefault();this.click()}" onclick="a3dGrupoAlternar('${k}')">
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${prot ? 'Você · ' : ''}${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
-      ${i === 0 ? '<em>Líder</em>' : meu ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; };
+      ${i === 0 ? '<em>Líder</em>' : meu && (i > 0 || prot) ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; };
   /* v1.42 (crítica 1.40): o grupo (os N de N do título) em cima; os seus heróis de fora logo abaixo, o protagonista primeiro; as prévias recolhidas */
   const fora = lista.filter(k => !g.includes(k)), reserva = fora.filter(a3dMeu).sort((a, b) => (b === 'protagonista') - (a === 'protagonista')), previas = fora.filter(k => !a3dMeu(k));
   const chips = `<div class="a3-gchips">${g.filter(k => lista.includes(k)).map(chip).join('')}</div>`

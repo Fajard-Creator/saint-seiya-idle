@@ -375,7 +375,8 @@ function fxNum(b, u, txt, cls, color, peso = 0){
   const kf = fxCalmo() ? [{transform:T(0, 0, e, 0), opacity:0}, {transform:T(0, 0, e, 0), opacity:1, offset:.1}, {transform:T(0, -12, e, 0), opacity:1, offset:.75}, {transform:T(0, -18, e, 0), opacity:0}]
     : [{transform:T(0, 6, .5 * e, r), opacity:0}, {transform:T(0, -10, 1.2 * e, r), opacity:1, offset:.08}, {transform:T(0, -14, e, r * .5), opacity:1, offset:.2},
        {transform:T(lado * 10, -26, e, 0), opacity:1, offset:.62}, {transform:T(lado * 22, -46, .9 * e, 0), opacity:0}];
-  anim(b, d, kf, crit ? 1150 : 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => { d.remove(); u.numPilha = Math.max(0, (u.numPilha || 1) - 1); });
+  /* r14: tempo mínimo de leitura (a 4x o dano durava 240 ms) */
+  d.animate(kf, {duration:Math.max((crit ? 1150 : 950) / b.speed, crit ? 650 : 520), easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'}).finished.then(() => { d.remove(); u.numPilha = Math.max(0, (u.numPilha || 1) - 1); });
 }
 /* r2: reação pelo peso (fração da vida tirada; crítico pesa mais): arranhão quase não move, golpe pesado empurra e dobra o corpo.
    Em pé o empurrão é vertical (inimigos em cima, heróis embaixo). */
@@ -537,7 +538,7 @@ function fxDeath(b, u){
 }
 /* r11: poeira baixa nos pés (golpe pesado, pouso do chefe): um elemento só, abre para os lados e some */
 function fxPoeira(b, u, k = 1){
-  if (b.fast || fxCalmo() || !u.bd) return;
+  if (b.fast || fxCalmo() || !u.bd || b.speed > 2 || b.mode === 'afk') return;   /* r14: em velocidade alta e no AFK a poeira só somava elementos */
   const z = center(b, u), w = z.w * (1 + .35 * Math.min(2, k));
   const s = fxEl('poeira', z.x, z.y + z.h * .5); s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * .28).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.4,.6)', opacity:.8}, {transform:'translate(-50%,-50%) scale(1,1)', opacity:.5, offset:.45}, {transform:'translate(-50%,-62%) scale(1.15,1.2)', opacity:0}], 520, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
@@ -644,6 +645,10 @@ const ESP_ASSINATURA = {
   kallias:(b, u, foes) => { const t = frontTarget(foes); if (t && t.bd){ fxSolNascente(b, center(b, t)); fxTremor(b, 4, 0, 1); } return 300; },
   chloris:(b, u, foes, allies) => { fxLotus(b, allies); return 320; },
   erebos:(b, u, foes) => { fxVortice(b, foes); return 380; },
+  /* r14: os três míticos que ainda usavam o especial genérico */
+  odin:(b, u, foes) => { fxRunas(b, foes); const t = frontTarget(foes); if (t && t.bd) setTimeout(() => t.bd && fxLanca(b, center(b, t), '#d8eaf0'), 260 / b.speed); return 400; },
+  ra:(b, u, foes) => { fxBarca(b, foes); return 420; },
+  panaceia:(b, u, foes, allies) => { fxTaca(b, allies); return 380; },
 };
 /* r3: X de cortes (traço que se desenha; o CSS anima o stroke) */
 /* r4: crepúsculo da Phaedra: véu escuro de cima para baixo com a faixa do poente no horizonte (não pisca) */
@@ -689,6 +694,46 @@ function fxVortice(b, foes){
   anim(b, s, [{transform:T(0, .3), opacity:0}, {transform:T(140, 1), opacity:1, offset:.35}, {transform:T(320, .9), opacity:.9, offset:.8}, {transform:T(400, .4), opacity:0}], 1100, 'cubic-bezier(.3,.6,.4,1)').finished.then(() => s.remove());
   if (g) vivos.forEach((t, i) => { const dx = (x - cs[i].x) * .08;
     anim(b, t.bd, [{translate:'0px 0px'}, {translate:`${dx.toFixed(1)}px 0px`, offset:.5}, {translate:'0px 0px'}], 900, 'ease-in-out').finished.then(a => a.cancel()); });
+}
+/* r14: Odin: círculo de runas deitado no chão sob os inimigos (sem giro com movimento reduzido) */
+function fxRunas(b, foes){
+  const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
+  const cs = vivos.map(t => center(b, t)), x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = cs.reduce((s, c) => s + c.y + c.h * .45, 0) / cs.length;
+  const w = Math.max(170, (Math.max(...cs.map(c => c.x)) - Math.min(...cs.map(c => c.x))) + 130);
+  const runas = Array.from({length:12}, (_, i) => `<g transform="rotate(${i * 30}) translate(0,-40)"><path d="M0-5V5${i % 3 === 0 ? 'M0-5L3-2' : i % 3 === 1 ? 'M0-1L3-4M0 1L3 4' : 'M-2-3L2 3'}"/></g>`).join('');
+  const s = fxEl('runas', x, y, `<svg viewBox="-50 -50 100 100"><circle r="46"/><circle r="33"/>${runas}</svg>`); s.style.width = s.style.height = w.toFixed(0) + 'px';
+  const g = fxCalmo() ? 0 : 1, T = (a, k) => `translate(-50%,-50%) scaleY(.4) rotate(${a * g}deg) scale(${k})`;
+  anim(b, s, [{transform:T(0, .6), opacity:0}, {transform:T(30, 1), opacity:1, offset:.3}, {transform:T(60, 1), opacity:1, offset:.8}, {transform:T(75, 1.05), opacity:0}], 1100, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+}
+/* r14: Odin: lança de luz fria que risca do alto, do lado dos heróis, até o alvo (reta: o raio de Zeus é que ziguezagueia) */
+function fxLanca(b, z, cor){
+  const W = $('field').clientWidth, x0 = z.x - Math.min(W * .35, 260), y0 = -20, dx = z.x - x0, dy = z.y - y0;
+  const s = fxEl('lanca', x0, y0); s.style.width = Math.hypot(dx, dy).toFixed(0) + 'px'; s.style.rotate = (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg'; s.style.setProperty('--ec', cor);
+  anim(b, s, [{clipPath:'inset(0 100% 0 0)', opacity:1}, {clipPath:'inset(0 0% 0 0)', opacity:1, offset:.3}, {clipPath:'inset(0 0 0 70%)', opacity:.9, offset:.7}, {clipPath:'inset(0 0 0 100%)', opacity:0}], 520, 'cubic-bezier(.6,0,.4,1)').finished.then(() => s.remove());
+  setTimeout(() => fxImpactoMagico(b, z, cor, 90), 160 / b.speed);
+}
+/* r14: Rá: a barca solar atravessa o céu sobre os inimigos e deixa brasas em cada um quando passa */
+function fxBarca(b, foes){
+  const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
+  const W = $('field').clientWidth, cs = vivos.map(t => center(b, t)), y = Math.max(46, Math.min(...cs.map(c => c.y - c.h * .75)));
+  const x0 = Math.min(...cs.map(c => c.x)) - 90, x1 = Math.max(...cs.map(c => c.x)) + 90, w = Math.max(90, Math.min(150, W * .16)), L = x1 - x0;
+  const s = fxEl('barca', x0, y, '<svg viewBox="-40 -34 80 44"><circle class="disco" cy="-14" r="12"/><path class="casco" d="M-38 0Q0 14 38 0L32-4Q0 6-32-4Z"/><path class="proa" d="M-38 0Q-40-10-32-14M38 0Q40-10 32-14"/></svg>');
+  s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * 44 / 80).toFixed(0) + 'px';
+  const X = q => `translate(-50%,-50%) translateX(${(L * q).toFixed(0)}px)`;
+  anim(b, s, [{transform:X(0), opacity:0}, {transform:X(.15), opacity:1, offset:.15}, {transform:X(.85), opacity:1, offset:.85}, {transform:X(1), opacity:0}], 1200, 'linear').finished.then(() => s.remove());
+  vivos.forEach((t, i) => { const c = cs[i], q = (c.x - x0) / Math.max(1, L);
+    setTimeout(() => { if (t.bd) fxCinzas(b, {x:c.x, y:c.y - c.h * .2, w:c.w, h:c.h * .5}, ELEM.fogo.c); }, 1200 * (.15 + q * .7) / b.speed); });
+}
+/* r14: Panaceia: a taça de ouro inclina sobre a equipe e verte uma gota de luz para cada aliado */
+function fxTaca(b, allies){
+  const vivos = allies.filter(a => a.alive && a.bd); if (!vivos.length) return;
+  const cs = vivos.map(a => center(b, a)), x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = Math.max(44, Math.min(...cs.map(c => c.y - c.h * .8)));
+  const s = fxEl('taca', x, y, '<svg viewBox="-30 -20 60 40"><path d="M-24-12H24Q20 6 0 8Q-20 6-24-12Z"/><path class="pe" d="M0 8V16M-10 18H10"/></svg>');
+  s.style.width = '64px'; s.style.height = '43px';
+  const g = fxCalmo() ? 0 : 1, R = a => `translate(-50%,-50%) rotate(${a * g}deg)`;
+  anim(b, s, [{transform:R(0), opacity:0}, {transform:R(0), opacity:1, offset:.2}, {transform:R(-28), opacity:1, offset:.5}, {transform:R(-28), opacity:0}], 1200, 'ease-in-out').finished.then(() => s.remove());
+  vivos.forEach((a, i) => setTimeout(() => { if (!a.bd) return; const z = center(b, a), d = fxEl('gota-luz', x, y), P = `${(z.x - x).toFixed(0)}px,${(z.y - y).toFixed(0)}px`;
+    anim(b, d, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.15}, {transform:`translate(-50%,-50%) translate(${P}) scale(.8)`, opacity:1, offset:.85}, {transform:`translate(-50%,-50%) translate(${P}) scale(1.6)`, opacity:0}], 520, 'cubic-bezier(.5,0,.8,.5)').finished.then(() => d.remove()); }, (480 + i * 70) / b.speed));
 }
 function fxCorteX(b, z, cor){
   const s = fxEl('cortex', z.x, z.y, '<svg viewBox="-50 -50 100 100"><path d="M-38 -34 L38 34"/><path d="M38 -34 L-38 34"/></svg>'); s.style.setProperty('--ec', cor);
@@ -750,7 +795,7 @@ function fxEgide(b, allies){
   const s = fxEl('egide', (x0 + x1) / 2, y), w = x1 - x0; s.style.width = w.toFixed(0) + 'px'; s.style.height = (Math.min(w * .5, y)).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-100%) scaleY(.15)', opacity:0}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:.85, offset:.75}, {transform:'translate(-50%,-100%) scaleY(1.03)', opacity:0}], 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
-const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros', 'kallias', 'chloris', 'erebos']);   /* r6, r13 */
+const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros', 'kallias', 'chloris', 'erebos', 'odin', 'ra', 'panaceia']);   /* r6, r13, r14 */
 /* r7: Ira do Olimpo (depois de 120 ações o dano cresce): faixa curta no meio da arena, uma vez por luta, e véu vinho nas bordas */
 function fxIra(b){
   if (b.fast || b.iraVista) return; b.iraVista = true;
@@ -767,9 +812,11 @@ function assinaturaEspecial(b, u, foes, allies){
   const f = ESP_ASSINATURA[C(u.cid).art]; if (!f) return 0;
   /* r6: as assinaturas dos lendários e épicos correm num ritmo próprio (~1,2 s em qualquer velocidade); a espera devolvida
      continua na velocidade da luta, então a luta não fica mais lenta: o efeito só fica na tela durante o golpe */
-  const bA = ASS_LEGIVEL.has(C(u.cid).art) ? Object.create(b, {speed:{value:.75}}) : b;
+  const fxl = $('fxl'); if (fxl && fxl.childElementCount > 36) return 0;   /* r14: tela já cheia (4x, AFK): pula só o enfeite; a luta segue igual */
+  const rit = b.mode === 'afk' ? Math.max(1, b.speed) : b.speed <= 2 ? .75 : 1.5;   /* r14: legível até 2x; mais curto a 3x/4x; o AFK no ritmo da luta */
+  const bA = ASS_LEGIVEL.has(C(u.cid).art) ? Object.create(b, {speed:{value:rit}}) : b;
   /* r8: enquanto o efeito dura, os números de dano desviam da zona dele (ao lado do corpo, descendo), em vez de atravessar o desenho */
-  const ate = performance.now() + (bA !== b ? 1400 : 1300 / Math.max(1, b.speed) + 100);
+  const ate = performance.now() + (bA !== b ? 1050 / bA.speed + 100 : 1300 / Math.max(1, b.speed) + 100);   /* r14: segue o ritmo escolhido */
   [...foes, ...(allies || [])].forEach(x => { if (x) x.assAte = ate; });
   try { return f(bA, u, foes, allies || []) || 0; } catch (e){ console.error(e); return 0; }
 }

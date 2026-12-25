@@ -35,7 +35,7 @@ function mkBotao(p, ficha){
 }
 function mkCard(p){
   const d = mercadoDisp(p), real = mercadoReal(p);
-  return `<article class="mk-p ${d.pode || real || d.tem ? '' : 'off'} ${p.previa ? 'previa' : ''} ${real ? 'real' : ''}" onclick="mkFicha('${p.id}')">
+  return `<article class="mk-p ${d.pode || real || d.tem ? '' : 'off'} ${p.previa ? 'previa' : ''} ${real ? 'real' : ''}" data-sec="${p.sec}" onclick="mkFicha('${p.id}')">
     <div class="mk-arte">${mkArte(p.arte)}${real ? '<em class="mk-tag">Simulação</em>' : p.previa ? '<em class="mk-tag pv">Prévia</em>' : ''}</div>
     <b class="mk-n">${p.n}</b><div class="mk-cont">${mercadoConteudo(p)}</div>
     <small class="mk-para">${p.gems ? `${(p.gems / p.preco.brl).toFixed(1).replace('.', ',')} 💎 por R$ 1` : mkParaTxt(p)}</small>

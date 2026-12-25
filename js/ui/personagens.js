@@ -1,9 +1,11 @@
 /* ---------------- PERSONAGENS / COLEÇÃO ---------------- */
 let pTab = 'meus';
-let filtroClasse='',filtroElemento='';
+let filtroClasse='',filtroElemento='',pOrdem='poder';   /* v1.43: ordem de "Meus personagens" (poder, raridade, nível, nome) */
 function render_personagens(){
   const B = $('b-personagens');
-  const owned = Object.keys(S.owned).sort((a,b) => charPower(b) - charPower(a));
+  const ORD = {poder:(a,b) => charPower(b) - charPower(a), raridade:(a,b) => CHAR_RAR.indexOf(C(b).r) - CHAR_RAR.indexOf(C(a).r) || charPower(b) - charPower(a),
+    nivel:(a,b) => S.owned[b].lvl - S.owned[a].lvl || charPower(b) - charPower(a), nome:(a,b) => C(a).n.localeCompare(C(b).n, 'pt-BR')};
+  const owned = Object.keys(S.owned).sort(ORD[pOrdem] || ORD.poder);
   const tabs = `<div class="tabs"><button class="${pTab === 'meus' ? 'on' : ''}" onclick="pTab='meus';render_personagens()">Meus personagens (${owned.length})</button><button class="${pTab === 'colecao' ? 'on' : ''}" onclick="pTab='colecao';render_personagens()">Coleção (${owned.length}/${ROSTER.length})</button></div>`;
   let html = '';
   if (pTab === 'meus'){
@@ -19,7 +21,7 @@ function render_personagens(){
       ${!has && fr ? `<div class="meta">Fragmentos: ${fr}/30</div>` : ''}</div>`; }).join('')}</div>`;
   }
   const filtro=(label,lista,atual,k)=>`<select aria-label="${label}" onchange="${k}=this.value;render_personagens()"><option value="">${label}</option>${lista.map(([id,n])=>`<option value="${id}" ${atual===id?'selected':''}>${n}</option>`).join('')}</select>`;
-  B.innerHTML=tabs+(pTab==='meus'&&typeof barraPanteao==='function'?barraPanteao():'')+`<div class="ars-filtros">${filtro('Todas as classes',Object.entries(CLASSES),filtroClasse,'filtroClasse')}${filtro('Todos os elementos',Object.entries(ELEM).map(([id,o])=>[id,o.n||id]),filtroElemento,'filtroElemento')}</div>`+html;
+  B.innerHTML=tabs+(pTab==='meus'&&typeof barraPanteao==='function'?barraPanteao():'')+`<div class="ars-filtros${pTab==='meus'?' tres':''}">${filtro('Classes',Object.entries(CLASSES),filtroClasse,'filtroClasse')}${filtro('Elementos',Object.entries(ELEM).map(([id,o])=>[id,o.n||id]),filtroElemento,'filtroElemento')}${pTab==='meus'?`<select aria-label="Ordenar por" onchange="pOrdem=this.value;render_personagens()">${[['poder','Mais forte'],['raridade','Raridade'],['nivel','Nível'],['nome','Nome (A–Z)']].map(([id,n])=>`<option value="${id}" ${pOrdem===id?'selected':''}>${n}</option>`).join('')}</select>`:''}</div>`+html;
   const cards=B.querySelectorAll('.grid > .card'),lista=pTab==='meus'?owned.map(id=>C(id)):ROSTER;
   let qtd=0;
   cards.forEach((el,i)=>{
@@ -27,7 +29,9 @@ function render_personagens(){
     el.hidden=!!((filtroClasse&&c.cls!==filtroClasse)||(filtroElemento&&c.el!==filtroElemento));
     if(!el.hidden)qtd++;
   });
-  if(!qtd)B.insertAdjacentHTML('beforeend','<p class="ars-vazio">Nenhum herói com essa combinação.</p>');
+  const limpar = '<button class="btn-link" onclick="filtroClasse=\'\';filtroElemento=\'\';render_personagens()">Limpar filtros</button>';   /* v1.43: quantos sobraram e um jeito rápido de voltar */
+  if(!qtd)B.insertAdjacentHTML('beforeend','<p class="ars-vazio">Nenhum herói com essa combinação. '+limpar+'</p>');
+  else if(filtroClasse||filtroElemento)B.querySelector('.ars-filtros').insertAdjacentHTML('afterend',`<p class="ars-qtd">${qtd} de ${cards.length} heróis · ${limpar}</p>`);
 
 }
 /* v1.31: barra do Panteão — uma linha, só depois de liberado (telas sem excesso) */

@@ -9,6 +9,18 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.43 — Cronos de foice única, especiais de Odin, Rá e Panaceia e telas mais limpas
+
+[Abrir KLEOS v1.43](https://fajard-creator.github.io/saint-seiya-idle/?v=1.43)
+
+- **Cronos com uma foice só:** o titã segurava duas foices sobrepostas; agora empunha uma única foice, como no mito.
+- **Minotauro e Rei Lépus de costas e de lado:** ganharam arte pintada nesses ângulos, sem o corte seco de antes.
+- **Especiais dos Míticos:** o Odin traça um círculo de runas no chão e crava uma lança de luz fria; o Rá cruza o céu na barca do sol deixando brasas; a Panaceia inclina uma taça de ouro que verte luz sobre cada aliado.
+- **Luta rápida legível:** em 3x e 4x os especiais duram metade do tempo e não se amontoam na tela, e os números de dano ficam tempo suficiente para serem lidos em qualquer velocidade.
+- **Mercado de obsidiana e bronze:** as fichas dos produtos ficam mais escuras e douradas, sem o roxo, e o botão de preço já aparece na primeira tela com o celular deitado.
+- **Personagens:** 3 heróis por linha no celular em pé (9 por tela), novo "Ordenar por" (mais forte, raridade, nível ou nome) e "Limpar filtros" com a contagem de quantos sobraram.
+- **Formação da Ascensão:** o "Liderar" não cobre mais o retrato, só aparece onde faz sentido e o título "Formação" cabe inteiro numa linha.
+
 ## v1.42 — Golpe carregado, avisos na luta de chefe e Cronos e Encélado com corpo novo
 
 [Abrir KLEOS v1.42](https://fajard-creator.github.io/saint-seiya-idle/?v=1.42)
