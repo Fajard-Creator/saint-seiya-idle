@@ -181,7 +181,7 @@ function invArsenal(){
   const menu=(nome,opts,valor,acao)=>`<label>${nome}<select onchange="${acao}=this.value;render_inventario()">${opts.map(([id,n])=>`<option value="${id}" ${id===valor?'selected':''}>${n}</option>`).join('')}</select></label>`;
   return `<div class="ars-filtros">${menu('Comparar com',ids.map(id=>[id,C(id).n]),arsenalHeroi,'arsenalHeroi')}
     ${menu('Tipo',[['','Todos'],...SLOTS.map(s=>[s.id,s.n])],arsenalSlot,'arsenalSlot')}</div>
-    <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} peças livres</small></label>
+    <label class="ars-melhora"><input type="checkbox" ${arsenalMelhora?'checked':''} onchange="arsenalMelhora=this.checked;render_inventario()"> Só melhorias <small>${lista.length} de ${livres.length} ${plural(livres.length, 'peça livre', 'peças livres')}</small></label>
     <button class="btn fh-atalho" onclick="openScreen('forja')">Abrir a Forja de Hefesto ›</button>
     <details class="hf-taxas"><summary>Forja de Hefesto · chances e custos</summary>
     <p>Capítulo ${S.chapter} · distribuição dos drops comuns de equipamento</p>

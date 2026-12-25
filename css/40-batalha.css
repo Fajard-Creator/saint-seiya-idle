@@ -294,3 +294,20 @@
 .fx-i.taca .pe{fill:none;stroke:#e0b860;stroke-width:3;stroke-linecap:round}
 .fx-i.taca{filter:drop-shadow(0 0 8px rgba(241,212,140,.6))}
 .fx-i.gota-luz{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#f1d48c 60%,transparent 72%);box-shadow:0 0 10px rgba(241,212,140,.8)}
+/* r15: Kallias, Chloris e Érebo legíveis no celular; cura em louro com sinal próprio */
+.fx-i.sol-nasc{mix-blend-mode:normal;filter:drop-shadow(0 0 2px rgba(60,14,0,.9)) drop-shadow(0 0 16px rgba(255,150,40,.55))}
+.fx-i.sol-nasc::before{background:radial-gradient(circle,#fff8dc 0 17%,#ffc24a 33%,#e2531d 51%,rgba(150,30,0,.55) 60%,rgba(150,30,0,0) 68%)}
+.fx-i.sol-nasc::after{background:repeating-conic-gradient(from 0deg,rgba(255,214,140,.9) 0 4deg,transparent 4deg 15deg)}
+.fx-i.lotus path{fill:#f8dde4;stroke:#7a2c44;stroke-width:1.3}
+.fx-i.lotus circle{fill:#f1c85a;stroke:#6a3c10;stroke-width:1}
+.fx-i.lotus{filter:drop-shadow(0 0 2px rgba(40,10,20,.8)) drop-shadow(0 0 10px rgba(241,212,140,.75))}
+.fx-i.vortice{background:none;-webkit-mask:none;mask:none;filter:drop-shadow(0 0 6px rgba(138,79,208,.9))}
+.fx-i.vortice svg{width:100%;height:100%;overflow:visible}
+.fx-i.vortice .aura{fill:rgba(14,6,24,.32)}
+.fx-i.vortice .nucleo{fill:#06030a;stroke:#b98ae8;stroke-width:1.5}
+.fx-i.vortice path{fill:none;stroke:#ead9ff;stroke-width:3.4;stroke-linecap:round}
+.num.heal{color:#edf29a;-webkit-text-stroke:1px #26320c;text-shadow:0 2px 0 #141c06,0 0 10px rgba(222,236,120,.85)}
+.num.heal::before{content:'';display:inline-block;width:.8em;height:.9em;margin-right:3px;vertical-align:-.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 21V3' stroke='%2326320c' stroke-width='1.8'/%3E%3Cpath d='M10 6C6 5 4 2 4 2s4-1 6 2zM10 6c4-1 6-4 6-4s-4-1-6 2zM10 11C6 10 3 7 3 7s4-1 7 2zM10 11c4-1 7-4 7-4s-4-1-7 2zM10 16c-4-1-6-4-6-4s4-1 6 2zM10 16c4-1 6-4 6-4s-4-1-6 2z' fill='%23edf29a' stroke='%2326320c' stroke-width='.9'/%3E%3C/svg%3E") center/contain no-repeat}
+.spark{color:#edf29a;text-shadow:0 0 6px #7a8a2a,0 1px 0 #141c06}
+.proj.heal{background:radial-gradient(circle,#fff 0 25%,#d6e08c 55%,transparent 72%);box-shadow:0 0 16px #d6e08c}
+.fx-i.cura-anel{border-radius:50%;border:2px solid rgba(230,236,164,.9);box-shadow:0 0 12px rgba(214,226,140,.7),inset 0 0 10px rgba(214,226,140,.5)}

@@ -9,6 +9,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.44 — Especiais que se leem no celular, cura em louro e plurais certos
+
+[Abrir KLEOS v1.44](https://fajard-creator.github.io/saint-seiya-idle/?v=1.44)
+
+- **Especiais visíveis no celular:** o sol nascente do Kallias ficou maior, com contorno e raios firmes, e não some mais na areia. O lótus da Chloris cresceu, com borda vinho e miolo de ouro, sem cobrir o herói. O vórtice do Érebo virou um redemoinho de três braços em volta de um poço negro.
+- **Cura em louro:** o número da cura agora é dourado, com um raminho de louro antes do "+". Ele sobe reto e devagar, sem o estalo do dano, e acende um anel de louro aos pés de quem é curado. O verde também saiu da Ascensão e da Escadaria.
+- **Plurais certos:** "1 ramo de oliveira", "falta 1", "1 abate", "1 peça livre", "1 conquista nova" e cerca de 20 outras contagens agora usam o singular quando o número é 1.
+
 ## v1.43 — Cronos de foice única, especiais de Odin, Rá e Panaceia e telas mais limpas
 
 [Abrir KLEOS v1.43](https://fajard-creator.github.io/saint-seiya-idle/?v=1.43)

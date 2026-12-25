@@ -328,14 +328,14 @@ async function shoot(b, u, t, type, onHit){
   await projectile(b, u, a, z, type);
   onHit();
   if (type !== 'heal') somUnidade(u, 'acerto', {intervalo:60});
-  if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c, 90);
+  if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#d6e08c' : ELEM[u.elem].c, 90);
   else { fxBurst(b, z, '#f3e3c0', 46); fxPausaImpacto(b, [t], 30); }   /* r2: a flecha crava (faísca e pausa curta) */
   t.fxPonto = null;
   await sleep(b, 160); rec.cancel();
   if (u.sp) u.sp.acao('idle');
 }
 async function projectile(b, u, a, z, type){
-  const ec = type === 'heal' ? '#8ff0a0' : ELEM[u.elem].c;
+  const ec = type === 'heal' ? '#d6e08c' : ELEM[u.elem].c;
   const ang = Math.atan2(z.y - a.y, z.x - a.x) * 180 / Math.PI;
   if (type === 'heal') som('cura', {intervalo:60}); else somUnidade(u, 'disparo', {intervalo:60});
   const p = fxEl('proj ' + type + (type === 'orb' ? ' el-' + u.elem : ''), a.x, a.y - (type === 'arrow' ? 10 : 30));
@@ -375,6 +375,7 @@ function fxNum(b, u, txt, cls, color, peso = 0){
   const kf = fxCalmo() ? [{transform:T(0, 0, e, 0), opacity:0}, {transform:T(0, 0, e, 0), opacity:1, offset:.1}, {transform:T(0, -12, e, 0), opacity:1, offset:.75}, {transform:T(0, -18, e, 0), opacity:0}]
     : [{transform:T(0, 6, .5 * e, r), opacity:0}, {transform:T(0, -10, 1.2 * e, r), opacity:1, offset:.08}, {transform:T(0, -14, e, r * .5), opacity:1, offset:.2},
        {transform:T(lado * 10, -26, e, 0), opacity:1, offset:.62}, {transform:T(lado * 22, -46, .9 * e, 0), opacity:0}];
+  if (cls === 'heal' && !fxCalmo()) kf.splice(0, kf.length, {transform:T(0, 8, .85, 0), opacity:0}, {transform:T(0, 0, 1.08, 0), opacity:1, offset:.18}, {transform:T(0, -22, 1, 0), opacity:1, offset:.7}, {transform:T(0, -40, .96, 0), opacity:0});   /* r15: a cura sobe reta e devagar, sem o estalo nem o arco do dano */
   /* r14: tempo mínimo de leitura (a 4x o dano durava 240 ms) */
   d.animate(kf, {duration:Math.max((crit ? 1150 : 950) / b.speed, crit ? 650 : 520), easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'}).finished.then(() => { d.remove(); u.numPilha = Math.max(0, (u.numPilha || 1) - 1); });
 }
@@ -520,6 +521,8 @@ function fxBurst(b, z, color, size){
 }
 function fxHeal(b, u){
   som('cura', {intervalo:120});
+  { const z0 = center(b, u), wa = Math.max(70, z0.w * 1.2); if (!fxCalmo() && u.bd){ const a = fxEl('cura-anel', z0.x, z0.y + z0.h * .46); a.style.width = wa.toFixed(0) + 'px'; a.style.height = (wa * .32).toFixed(0) + 'px';
+    anim(b, a, [{transform:'translate(-50%,-50%) scale(.3)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 800, 'ease-out').finished.then(() => a.remove()); } }   /* r15: anel de louro aos pés */
   const z = center(b, u);
   for (let i = 0; i < 6; i++){
     const s = fxEl('spark', z.x + (Math.random() * 50 - 25), z.y + Math.random() * 30, '+');
@@ -669,31 +672,33 @@ function fxSombraPasso(b, u, t){
   anim(b, g, [{opacity:0, transform:'scaleX(-1) translateX(-10px)'}, {opacity:.85, transform:'scaleX(-1) translateX(0px)', offset:.3}, {opacity:0, transform:'scaleX(-1) translateX(4px)'}], 480, 'ease-out').finished.then(() => g.remove());
 }
 /* r13: sol nascente de Kallias: meio disco de brasa e ouro que nasce no chão atrás do alvo, sobe e se apaga */
-function fxSolNascente(b, z){
-  const w = Math.max(120, z.w * 2.2), s = fxEl('sol-nasc', z.x, z.y + z.h * .45);
+function fxSolNascente(b, z){   /* r15: maior e mais longo para ler no celular */
+  const W = $('field').clientWidth, w = Math.min(W * .62, Math.max(190, z.w * 3)), s = fxEl('sol-nasc', z.x, z.y + z.h * .45);
   s.style.width = w.toFixed(0) + 'px'; s.style.height = (w / 2).toFixed(0) + 'px';
-  anim(b, s, [{transform:'translate(-50%,-100%) translateY(40%)', opacity:0}, {transform:'translate(-50%,-100%) translateY(0%)', opacity:1, offset:.4}, {transform:'translate(-50%,-100%) translateY(-6%)', opacity:1, offset:.75}, {transform:'translate(-50%,-100%) translateY(-10%)', opacity:0}], 900, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+  anim(b, s, [{transform:'translate(-50%,-100%) translateY(40%)', opacity:0}, {transform:'translate(-50%,-100%) translateY(0%)', opacity:1, offset:.3}, {transform:'translate(-50%,-100%) translateY(-6%)', opacity:1, offset:.8}, {transform:'translate(-50%,-100%) translateY(-10%)', opacity:0}], 1300, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
 /* r13: lótus de Chloris: um lótus abre aos pés de cada aliado, em sequência */
 function fxLotus(b, allies){
   const p = '<path d="M0 0C-6-8-4-18 0-24C4-18 6-8 0 0Z"/>';
   allies.filter(a => a.alive && a.bd).forEach((a, i) => setTimeout(() => { if (!a.bd) return;
-    const z = center(b, a), w = Math.max(56, z.w * .95);
-    const s = fxEl('lotus', z.x, z.y + z.h * .46, `<svg viewBox="-30 -28 60 32">${[-60, -30, 0, 30, 60].map(r => `<g transform="rotate(${r})">${p}</g>`).join('')}<circle r="3.2" cy="-2"/></svg>`);
+    const z = center(b, a), w = Math.min(124, Math.max(84, z.w * 1.15));   /* r15: maior, com teto (em 390×844 cobria os heróis) */
+    const s = fxEl('lotus', z.x, z.y + z.h * .46, `<svg viewBox="-30 -28 60 32">${[-60, -30, 0, 30, 60].map(r => `<g transform="rotate(${r})">${p}</g>`).join('')}<circle r="4.5" cy="-2"/></svg>`);
     s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * 32 / 60).toFixed(0) + 'px';
-    anim(b, s, [{transform:'translate(-50%,-80%) scale(.2)', opacity:0}, {transform:'translate(-50%,-80%) scale(1)', opacity:1, offset:.4}, {transform:'translate(-50%,-80%) scale(1.05)', opacity:.9, offset:.75}, {transform:'translate(-50%,-95%) scale(1.1)', opacity:0}], 1000, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+    anim(b, s, [{transform:'translate(-50%,-80%) scale(.2)', opacity:0}, {transform:'translate(-50%,-80%) scale(1)', opacity:1, offset:.3}, {transform:'translate(-50%,-80%) scale(1.05)', opacity:1, offset:.8}, {transform:'translate(-50%,-95%) scale(1.1)', opacity:0}], 1400, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
   }, i * 90 / b.speed));
 }
 /* r13: vórtice de Érebo: redemoinho escuro no chão, no centro do grupo inimigo; puxa cada inimigo alguns px para dentro (sem giro com movimento reduzido) */
 function fxVortice(b, foes){
   const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
   const cs = vivos.map(t => center(b, t)), x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = cs.reduce((s, c) => s + c.y + c.h * .45, 0) / cs.length;
-  const w = Math.max(160, (Math.max(...cs.map(c => c.x)) - Math.min(...cs.map(c => c.x))) + 120), g = fxCalmo() ? 0 : 1;
-  const s = fxEl('vortice', x, y); s.style.width = s.style.height = w.toFixed(0) + 'px';
-  const T = (a, k) => `translate(-50%,-50%) scaleY(.42) rotate(${a * g}deg) scale(${k})`;
-  anim(b, s, [{transform:T(0, .3), opacity:0}, {transform:T(140, 1), opacity:1, offset:.35}, {transform:T(320, .9), opacity:.9, offset:.8}, {transform:T(400, .4), opacity:0}], 1100, 'cubic-bezier(.3,.6,.4,1)').finished.then(() => s.remove());
-  if (g) vivos.forEach((t, i) => { const dx = (x - cs[i].x) * .08;
-    anim(b, t.bd, [{translate:'0px 0px'}, {translate:`${dx.toFixed(1)}px 0px`, offset:.5}, {translate:'0px 0px'}], 900, 'ease-in-out').finished.then(a => a.cancel()); });
+  const W = $('field').clientWidth, w = Math.min(W * .8, Math.max(220, (Math.max(...cs.map(c => c.x)) - Math.min(...cs.map(c => c.x))) + 170)), g = fxCalmo() ? 0 : 1;
+  /* r15: forma clara: três braços claros em volta de um poço negro com aro (o borrão escuro sumia no chão escuro) */
+  const bracos = [0, 120, 240].map(r => `<path transform="rotate(${r})" d="M0-9C14-11 26-3 30 13C33 25 27 37 15 44"/>`).join('');
+  const s = fxEl('vortice', x, y, `<svg viewBox="-50 -50 100 100"><circle class="aura" r="47"/>${bracos}<circle class="nucleo" r="10"/></svg>`); s.style.width = s.style.height = w.toFixed(0) + 'px';
+  const T = (a, k) => `translate(-50%,-50%) scaleY(.5) rotate(${a * g}deg) scale(${k})`;
+  anim(b, s, [{transform:T(0, .3), opacity:0}, {transform:T(-140, 1), opacity:1, offset:.3}, {transform:T(-320, .92), opacity:1, offset:.8}, {transform:T(-400, .4), opacity:0}], 1500, 'cubic-bezier(.3,.6,.4,1)').finished.then(() => s.remove());
+  if (g) vivos.forEach((t, i) => { const dx = (x - cs[i].x) * .1;
+    anim(b, t.bd, [{translate:'0px 0px'}, {translate:`${dx.toFixed(1)}px 0px`, offset:.5}, {translate:'0px 0px'}], 1200, 'ease-in-out').finished.then(a => a.cancel()); });
 }
 /* r14: Odin: círculo de runas deitado no chão sob os inimigos (sem giro com movimento reduzido) */
 function fxRunas(b, foes){

@@ -79,8 +79,8 @@ function estatisticasConta(){
     ['Conquistas concluídas', `${conquistasFeitas().length}/${CONQUISTAS.length}`],
     ['Ascensão 3D', `${S.a3d?.max || 0} templos · ${Object.values(S.a3d?.estrelas || {}).reduce((a,b) => a + b, 0)} ★`],
     ['Titãs na faixa Titânica', `${ATIV.titas.chefes.filter(t => (_hist(S, 'titas').rec || {})[t.id]?.f >= 1).length}/${ATIV.titas.chefes.length}`],
-    ['Torre do Abismo', `andar ${_hist(S, 'torre').max || 0}`], ['Defesa do Reino', `recorde ${_hist(S, 'defesa').recorde || 0} ondas`],
-    ['Desafio Infinito', `recorde ${_hist(S, 'infinito').recorde || 0} etapas`], ['Caminho dos Guardiões', `${_hist(S, 'guardioes').max || 0}/${ATIV.guardioes.etapas}`],
+    ['Torre do Abismo', `andar ${_hist(S, 'torre').max || 0}`], ['Defesa do Reino', `recorde ${_hist(S, 'defesa').recorde || 0} ${plural(_hist(S, 'defesa').recorde || 0, 'onda', 'ondas')}`],
+    ['Desafio Infinito', `recorde ${_hist(S, 'infinito').recorde || 0} ${plural(_hist(S, 'infinito').recorde || 0, 'etapa', 'etapas')}`], ['Caminho dos Guardiões', `${_hist(S, 'guardioes').max || 0}/${ATIV.guardioes.etapas}`],
   ];
 }
 function avatarHTML(cid, moldura, extra = ''){

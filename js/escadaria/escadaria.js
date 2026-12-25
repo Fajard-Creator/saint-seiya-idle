@@ -910,7 +910,7 @@ function escCriar(templo, equipe, modo){
     scr.querySelector('.esc-b.hab').classList.toggle('pronto', H.cdHab <= 0);
     $('escAuto').classList.toggle('on', J.auto);
     const m = Math.floor(J.tempo / 60), sec = Math.floor(J.tempo % 60);
-    const rel = `${m}:${String(sec).padStart(2, '0')} · ${J.abates} abates`; if (J.relTxt !== rel){ J.relTxt = rel; $('escRel').textContent = rel; }
+    const rel = `${m}:${String(sec).padStart(2, '0')} · ${J.abates} ${plural(J.abates, 'abate', 'abates')}`; if (J.relTxt !== rel){ J.relTxt = rel; $('escRel').textContent = rel; }
     if (modo && modo.quadro) modo.quadro(ctx);
     if (J.chefe){ const C2 = J.chefe; $('escChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%';
       $('escPostI').style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%';

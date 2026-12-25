@@ -115,7 +115,7 @@ function abrirAscensao3D(){
     <div class="a3-pintura" style="background-image:linear-gradient(transparent 25%,#1e1019f5 97%),url(${guardiao.arte||(guardiao.tipo==='quimera'?'assets/ascensao/carga-quimera.webp':ASSETS_IMG[guardiao.img]||'data:,')}),radial-gradient(ellipse at 75% 30%,#345364,#141626);background-size:cover,contain,cover;background-position:center,84% 25%,center;background-repeat:no-repeat"><small class="kicker">Ascensão 3D · ${guardiao.lugar}</small>
       <h3 class="serif">Templo ${String(n).padStart(2,'0')}</h3>
       <p>${guardiao.nome} · ${guardiao.dica}</p></div>
-    <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} combates</div>
+    <div class="a3-distancia">${rota.regiao} · ${rota.metros} m · ${rota.encontros} ${plural(rota.encontros, 'combate', 'combates')}</div>
     ${a3MapaDominios(E,n)}
     <div class="a3-pag">${base?ir(base,'‹') : ''}<b>Templos ${base+1}–${base+12}</b>${base+12<limite?ir(base+13,'›'):''}${n!==prox?ir(prox,'Atual · '+prox):''}</div>
     <div class="a3-niveis">${Array.from({length:12}, (_, i) => base + i + 1).map(k => `<button class="${k === n ? 'on' : ''}" ${k > limite ? 'disabled' : ''} data-colossal="${k%5===0}" onclick="A3=A3||{};A3.nivelSel=${k};closeModal();abrirAscensao3D()">${k}${E.estrelas[k] ? '<i>' + '★'.repeat(Math.max(0, Math.min(3, E.estrelas[k]))) + '</i>' : ''}</button>`).join('')}</div>

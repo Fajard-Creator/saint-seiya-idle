@@ -88,7 +88,7 @@ MINIJOGOS.ruinas = {
     }
     $('mjPalco').innerHTML = `<div class="ru"><div class="ru-grade" style="--n:${N}">${h}</div></div>`;
     const alvo = s.chefe ? 'derrote o guardião no covil' : `${s.restantes} monstro(s) restantes`;
-    mjHud(`<span title="Vida do grupo">♥ ${mjBarra(s.hp / s.max, 'vida')}</span><span>♨ <b>${s.tochas}</b> tochas</span><span>✦ +${Math.round((s.bonus - 1) * 100)}%</span><span>${alvo}</span>`);
+    mjHud(`<span title="Vida do grupo">♥ ${mjBarra(s.hp / s.max, 'vida')}</span><span>♨ <b>${s.tochas}</b> ${plural(s.tochas, 'tocha', 'tochas')}</span><span>✦ +${Math.round((s.bonus - 1) * 100)}%</span><span>${alvo}</span>`);
   },
   tecla(J, e, desce){
     if (!desce) return false; const s = J.s, [x, y] = s.pos;

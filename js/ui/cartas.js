@@ -45,7 +45,7 @@ function htmlAbaCartas(cid){
         ${atual ? `<button class="btn" onclick="desequiparCarta('${cid}',${cartaSlotSel});render_detalhe()">Desequipar</button>` : ''}
         ${cand ? botoesEvolucaoCarta(cand, 'render_detalhe()') : ''}</div>
       <div class="note">Os espaços abrem conforme o herói sobe de nível.</div></div>
-    <div class="d-col"><div class="row" style="justify-content:space-between"><b class="serif">Suas cartas</b><small style="color:var(--txt-dim)">${(S.cartas || []).length} cartas</small></div>
+    <div class="d-col"><div class="row" style="justify-content:space-between"><b class="serif">Suas cartas</b><small style="color:var(--txt-dim)">${(S.cartas || []).length} ${plural((S.cartas || []).length, 'carta', 'cartas')}</small></div>
       <div class="citems">${lista || '<div class="note">Nenhuma carta. Obtenha na Provação de Equipe, no Oráculo de cartas ou na loja de pontos.</div>'}</div></div>`;
 }
 function botoesEvolucaoCarta(k, refaz){

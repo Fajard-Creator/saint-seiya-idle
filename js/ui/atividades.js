@@ -186,7 +186,7 @@ const UI_ATIV = {
     acoes(){ const a = torreMax() + 1; return [{t:`⚔ Desafiar andar ${a}`, cls:'gold', f:`iniciarLutaAtiv('torre',{andar:${a}})`, dis:a > ATIV.torre.andares}]; },
   },
   defesa:{
-    chips(){ const h = estadoModo('defesa').hist; return [`<span class="at-chip">🏆 Recorde <b>${h.recorde || 0}</b> ondas</span>`]; },
+    chips(){ const h = estadoModo('defesa').hist; return [`<span class="at-chip">🏆 Recorde <b>${h.recorde || 0}</b> ${plural(h.recorde || 0, 'onda', 'ondas')}</span>`]; },
     corpo(){
       const h = estadoModo('defesa').hist, D = ATIV.defesa, ofs = ofertasMissoes(), ativas = missoesAtivas(), agora = agoraConfiavel(), env = estadoModo('defesa').dd.enviadas || [];
       return `<div class="at-marcos">${D.marcos.map(m => `<span class="at-marco ${txFeita('defesa:marco:' + m.o) ? 'feito' : ''}" title="${textoRw(m.rw).replace(/<[^>]+>/g, '')}"><b>${m.o}</b><small>ondas</small></span>`).join('')}</div>
@@ -245,7 +245,7 @@ const UI_ATIV = {
     },
   },
   infinito:{
-    chips(){ const e = estadoModo('infinito'); return [`<span class="at-chip">🏆 Recorde histórico <b>${e.hist.recorde || 0}</b> etapas</span>`, `<span class="at-chip">Pontos da rodada <b>${pontosInfinito(e)}</b></span>`]; },
+    chips(){ const e = estadoModo('infinito'); return [`<span class="at-chip">🏆 Recorde histórico <b>${e.hist.recorde || 0}</b> ${plural(e.hist.recorde || 0, 'etapa', 'etapas')}</span>`, `<span class="at-chip">Pontos da rodada <b>${pontosInfinito(e)}</b></span>`]; },
     corpo(){
       const e = estadoModo('infinito'), R = rodadaInfinito(), cond = condicaoInfinito(), pts = pontosInfinito(e);
       return `<div class="at-cond"><b>Condição do ciclo: ${cond.n}</b><small>${cond.d}</small></div>

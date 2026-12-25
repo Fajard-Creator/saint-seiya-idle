@@ -7,6 +7,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => { const c = (v, s) => (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10).toLocaleString('pt-BR', {maximumFractionDigits:1}) + '\u202F' + s;
   return n >= 1e9 ? c(n / 1e9, 'bi') : n >= 1e6 ? c(n / 1e6, 'mi') : n >= 1e4 ? c(n / 1e3, 'mil') : Math.floor(n).toLocaleString('pt-BR'); };
 const C = id => id === 'protagonista' && typeof protagonistaC === 'function' ? protagonistaC() : ROSTER.find(c => c.id === id);   /* Adendo V3.1: o protagonista não está no ROSTER (gacha) */
+const plural = (n, um, varios) => Math.abs(n) === 1 ? um : varios;   /* r15: "1 ramo", "2 ramos" */
 function itemById(id){ return S.storage.find(i => i.id === id); }
 function itemPower(it){ return Math.round(it.base * (1 + it.lvl * 0.12)); }
 function equippedBy(itemId){ for (const cid in S.owned){ for (const sl in S.owned[cid].eq){ if (S.owned[cid].eq[sl] === itemId) return cid; } } return null; }

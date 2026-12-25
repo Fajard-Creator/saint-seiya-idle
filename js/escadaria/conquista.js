@@ -303,7 +303,7 @@ UI_ATIV.conquista = {
       <div class="esc-slots cq-slots">${[0, 1, 2].map(i => { const cid = eq[i], c = cid && C(cid);
         return c ? `<button class="esc-slot on" style="--ec:${ELEM[c.el].c}" onclick="conqAlternar('${cid}')" title="Tirar da equipe"><i>${i + 1}</i>${heroSVG(c, {head:true})}<b>${c.n}</b><small>${CLASSES[c.cls]} · ${escKit(cid).hab.n}</small></button>`
           : `<div class="esc-slot vazio"><i>${i + 1}</i><small>vazio</small></div>`; }).join('')}</div>
-      <details class="cq-det"><summary>Trocar heróis (${escCandidatos().length} disponíveis)</summary>
+      <details class="cq-det"><summary>Trocar heróis (${escCandidatos().length} ${plural(escCandidatos().length, 'disponível', 'disponíveis')})</summary>
         <div class="esc-eq cq-eq">${escCandidatos().map(cid => { const c = C(cid), i = eq.indexOf(cid), s = escStats(cid);
           return `<button class="esc-deus ${i >= 0 ? 'on' : ''}" style="--ec:${ELEM[c.el].c}" onclick="conqAlternar('${cid}')" title="${c.n} · ${CLASSES[c.cls]} · ${ELEM[c.el].n}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${heroSVG(c, {head:true})}<b>${c.n}</b><small>Nv ${s.lvl}${s.previa ? ' · prévia' : ''}</small><em>${CLASSES[c.cls]}</em></button>`; }).join('')}</div></details>
       <details class="cq-det"><summary>Controles</summary><div class="note">Os mesmos da Escadaria: mover (WASD/setas ou direcional), <b>J</b> combo, <b>K</b> habilidade, <b>U</b> especial, <b>Espaço</b> esquiva, <b>1–3</b> troca de herói, <b>T</b> AUTO. O mapa no alto mostra os postos (azul aliado, vermelho inimigo, claro neutro) e onde você está; dá para voltar pelo vale para defender um posto.</div></details>
@@ -311,7 +311,7 @@ UI_ATIV.conquista = {
   },
   chips(){
     const h = cqHist(), r = h.recorde;
-    return [r && r.abates ? `<span class="at-chip">🏆 Recorde <b>${r.abates} abates</b>${r.tempo ? ` · <b>${Math.floor(r.tempo / 60)}:${String(r.tempo % 60).padStart(2, '0')}</b>` : ''}</span>` : '',
+    return [r && r.abates ? `<span class="at-chip">🏆 Recorde <b>${r.abates} ${plural(r.abates, 'abate', 'abates')}</b>${r.tempo ? ` · <b>${Math.floor(r.tempo / 60)}:${String(r.tempo % 60).padStart(2, '0')}</b>` : ''}</span>` : '',
       `<span class="at-chip">⏱ Limite <b>${Math.round(ATIV.conquista.limite / 60)} min</b></span>`];
   },
   acoes(){

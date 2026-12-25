@@ -49,7 +49,7 @@ function hfDesafioConcluir(p, res){
 function hfDesafioSemanal(){
   const D = HF_DESAFIOS.semanal, e = hfDesafiosEstado();
   if (e.semanal) return {ok:false, msg:'Encomenda já entregue nesta semana.'};
-  if (hfOperacoesSemana() < D.meta) return {ok:false, msg:`Faltam ${D.meta - hfOperacoesSemana()} operações.`};
+  if (hfOperacoesSemana() < D.meta) return {ok:false, msg:`${plural(D.meta - hfOperacoesSemana(), 'Falta 1 operação', `Faltam ${D.meta - hfOperacoesSemana()} operações`)}.`};
   e.semanal = true; const rw = darRecompensas(D.rw, 'Forja de Hefesto'); save();
   return {ok:true, rw};
 }

@@ -99,7 +99,7 @@ function render_detalhe(){
      <div class="note">Raridade do equipamento é independente da do personagem. Equipamentos não funcionam como coringa elemental.</div>
    </div>
    <div class="d-col">
-     <div class="row" style="justify-content:space-between"><b class="serif">Armazenamento</b><small style="color:var(--txt-dim)">${avail.length} peças livres</small></div>
+     <div class="row" style="justify-content:space-between"><b class="serif">Armazenamento</b><small style="color:var(--txt-dim)">${avail.length} ${plural(avail.length, 'peça livre', 'peças livres')}</small></div>
      <div class="tabs" style="margin:8px 0">${['todos', ...SLOTS.map(s => s.id)].map(f => `<button class="${eqFilter === f ? 'on' : ''}" style="padding:4px 8px;font-size:11px" onclick="eqFilter='${f}';render_detalhe()">${f === 'todos' ? 'Todos' : SLOTS.find(s => s.id === f).n}</button>`).join('')}</div>
      <div class="items">${avail.map(it => { const cur = o.eq[it.slot] ? itemById(o.eq[it.slot]) : null; const up = !cur || itemPower(it) > itemPower(cur);
        return `<button class="item ${it.r === 'primevo' ? 'primevo' : ''}" style="--rc:${RAR[it.r].hex};${selItem === it.id ? 'outline:2px solid var(--gold-2)' : ''}" onclick="selectItem('${it.id}')">${up ? '<span class="up">▲</span>' : ''}${itemSVG(it.slot, it.r)}<span>${it.name}</span><span class="pw">${itemPower(it)}</span></button>`; }).join('') || '<div style="color:var(--txt-dim)">Nada disponível. Obtenha peças no farm, baús ou AFK.</div>'}</div>

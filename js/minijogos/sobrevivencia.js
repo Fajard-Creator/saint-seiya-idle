@@ -97,7 +97,7 @@ MINIJOGOS.infinito = {
     const s = J.s; s.escolhendo = true; s.proxMelhoria += 8 + Math.floor(s.abates / 16) * 2;
     const op = SOBREV.MELHORIAS.slice().sort(() => Math.random() - .5).slice(0, 3);
     som('confirmar');
-    $('mjComo').innerHTML = `<div class="mj-como-box orn"><small class="kicker">${s.abates} abates</small><h3>Escolha uma melhoria</h3><div class="mj-melhorias">${op.map(o => `<button class="btn gold" onclick="MINIJOGOS.infinito.melhorar(MJ,'${o.id}')">${o.n}</button>`).join('')}</div></div>`;
+    $('mjComo').innerHTML = `<div class="mj-como-box orn"><small class="kicker">${s.abates} ${plural(s.abates, 'abate', 'abates')}</small><h3>Escolha uma melhoria</h3><div class="mj-melhorias">${op.map(o => `<button class="btn gold" onclick="MINIJOGOS.infinito.melhorar(MJ,'${o.id}')">${o.n}</button>`).join('')}</div></div>`;
     $('mjComo').classList.add('on');
   },
   melhorar(J, id){

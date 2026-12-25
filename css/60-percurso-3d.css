@@ -56,7 +56,7 @@
 .dn{position:absolute;left:0;top:0;font-family:var(--serif);font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap;will-change:transform}
 .dn.crit{color:#ffd84a;font-size:32px}
 .dn.crit::before{content:"CRÍTICO ";font-size:13px}
-.dn.heal{color:#8ff0a0}
+.dn.heal{color:#edf29a}
 .dn.hurt{color:#ff6a5a;font-size:19px}
 .dn.loot{font:700 13px var(--sans);color:#f7dd8a}
 .dn.skill{font-size:15px;color:#fff6d0;letter-spacing:.06em}

@@ -83,7 +83,7 @@
 .esc-gota,.esc-fagulha{margin:-3px 0 0 -3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:860}
 .esc-gota{background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95) 0 14%,color-mix(in srgb,var(--c) 70%,transparent) 40%,transparent 70%);opacity:.85}
 .esc-fagulha{border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 48%,transparent 72%);filter:drop-shadow(0 0 4px var(--c))}
-.esc-num.cura{color:#8ff0a0;font-size:28px}
+.esc-num.cura{color:#edf29a;font-size:28px}
 .esc-alvo{border-radius:50%;border:4px solid var(--c);background:radial-gradient(ellipse,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%);z-index:60;box-shadow:0 0 18px var(--c)}
 .esc-orbe-i{left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,#f0eaff 0 14%,#f0daa7 30%,rgba(206,124,144,.55) 52%,transparent 72%);box-shadow:0 0 22px rgba(233,203,132,.7);animation:escOrbeI .18s infinite alternate}

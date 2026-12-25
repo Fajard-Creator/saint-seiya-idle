@@ -161,7 +161,7 @@ function htmlRevelacao(res){
         <div class="portrait">${carta ? cartaSVG(x.id) : heroSVG(C(x.id))}</div><div class="nm">${nm}</div><div class="meta">${rbadge(x.r)}</div>
         <div class="meta">${x.entrega === 'novo' ? '<b style="color:var(--ok)">NOVO!</b>' : x.entrega === 'copia' ? 'Cópia +1 (estrelas)' : x.entrega === 'maximo' ? `<b style="color:var(--gold-2)">+${x.bonus} pts</b> · estrela máxima` : 'Carta'}${x.garantia ? ' · <b style="color:var(--gold-2)">garantia</b>' : ''}</div></div>`; }).join('');
 }
-function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} bilhetes` : r.msg); renderHud(); render_gacha(); return r.ok; }
+function comprarBilhetesUI(tipo, q){ closeModal(); const r = comprarBilhetes(tipo, q, novaTx()); toast(r.ok ? `+${q} ${plural(q, 'bilhete', 'bilhetes')}` : r.msg); renderHud(); render_gacha(); return r.ok; }
 /* v0.23.1: os botões de invocar viram dois selos grandes (×1 e ×10). O custo fica num selo próprio, a múltipla mostra a
    garantia e o desconto do dia, e quem não tem bilhetes suficientes vê quantos faltam e pode comprá-los (com confirmação)
    em vez de tocar num botão morto. A compra avulsa de +10 fica como ação secundária, também com confirmação. */

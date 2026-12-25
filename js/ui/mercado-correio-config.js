@@ -31,10 +31,10 @@ function cartaoEvento(e){
   else if (e.marcos){
     const s = virarEdicaoEvento(e), max = e.marcos[e.marcos.length - 1].p;
     corpo = `<div class="evt-prog"><div class="evt-barra"><i style="width:${Math.min(100, s.p / max * 100)}%"></i>${e.marcos.map(m => `<em class="${s.p >= m.p ? 'ok' : ''}" style="left:${m.p / max * 100}%"></em>`).join('')}</div>
-      <small><b>${s.p}</b> ${e.ponto} nesta edição</small></div>
+      <small><b>${s.p}</b> ${plural(s.p, e.ponto1 || e.ponto, e.ponto)} nesta edição</small></div>
       <div class="evt-marcos">${e.marcos.map((m, i) => { const ok = s.p >= m.p, feito = s.res[i];
-        return `<div class="evt-marco ${feito ? 'feito' : ok ? 'pronto' : ''}"><span><b>${m.p}</b> ${e.ponto}</span><span class="evt-rw">${rwEvtTxt(m.rw)}</span>
-          ${feito ? '<span class="evt-ok">✔ Resgatado</span>' : ok ? `<button class="btn gold sm" onclick="resgatarEventoUI('${e.id}',${i})">Resgatar</button>` : `<span class="evt-falta">faltam ${m.p - s.p}</span>`}</div>`; }).join('')}</div>`;
+        return `<div class="evt-marco ${feito ? 'feito' : ok ? 'pronto' : ''}"><span><b>${m.p}</b> ${plural(m.p, e.ponto1 || e.ponto, e.ponto)}</span><span class="evt-rw">${rwEvtTxt(m.rw)}</span>
+          ${feito ? '<span class="evt-ok">✔ Resgatado</span>' : ok ? `<button class="btn gold sm" onclick="resgatarEventoUI('${e.id}',${i})">Resgatar</button>` : `<span class="evt-falta">${plural(m.p - s.p, 'falta', 'faltam')} ${m.p - s.p}</span>`}</div>`; }).join('')}</div>`;
   }
   const locais = e.tipo === 'destaque' ? [{t:'Ir ao Oráculo', f:"irEvento('oraculo')"}, ...(cid === 'hades' && typeof MODELO_HADES === 'object' ? [{t:'Jogar a Ascensão', f:"irEvento('ascensao3d')"}] : [])] : (e.locais || []);
   const acoes = locais.map((l, i) => `<button class="btn ${i ? '' : 'gold'}" ${st.k !== 'ativo' ? 'disabled' : ''} onclick="${l.f}">${l.t}</button>`).join('');
@@ -153,7 +153,7 @@ function render_design(){
 }
 function askReset(){ modal(`<h3>Reiniciar progresso?</h3><p>Apenas o progresso ${PERFIL_QA?'da demonstração QA':'desta conta'} neste navegador será apagado.</p><div class="row"><button class="btn red" onclick="doReset()">Reiniciar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`); }
 function doReset(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} S = defaultState(); save(); closeModal(); closeScreens(); }
-function openNotif(){ const n = []; const nv = novidadesPerfil().length; if (nv) n.push(`🏅 ${nv} conquista(s) nova(s) no perfil.`); if (S.mail.some(m => !m.read)) n.push('📬 Você tem correspondência não coletada.'); const a = afkAmount(); if (a.gold > 500) n.push(`⏳ ${fmt(a.gold)} dracmas acumuladas no AFK.`); const d = DAILY().filter(x => (S.daily.p[x.k] || 0) < x.goal).length; if (d) n.push(`📜 ${d} missão(ões) diária(s) pendente(s).`); modal(`<h3>Notificações</h3><p>${n.join('<br>') || 'Nada novo por aqui.'}</p><button class="btn" onclick="closeModal()">Fechar</button>`); }
+function openNotif(){ const n = []; const nv = novidadesPerfil().length; if (nv) n.push(`🏅 ${nv} ${plural(nv, 'conquista nova', 'conquistas novas')} no perfil.`); if (S.mail.some(m => !m.read)) n.push('📬 Você tem correspondência não coletada.'); const a = afkAmount(); if (a.gold > 500) n.push(`⏳ ${fmt(a.gold)} dracmas acumuladas no AFK.`); const d = DAILY().filter(x => (S.daily.p[x.k] || 0) < x.goal).length; if (d) n.push(`📜 ${d} ${plural(d, 'missão diária pendente', 'missões diárias pendentes')}.`); modal(`<h3>Notificações</h3><p>${n.join('<br>') || 'Nada novo por aqui.'}</p><button class="btn" onclick="closeModal()">Fechar</button>`); }
 
 /* v1.21: cópia de segurança do progresso em arquivo .json (área de transferência como reserva).
    Não muda o formato do salvo: o arquivo é o mesmo texto do localStorage. Também é o caminho para levar o progresso do site para o app. */
