@@ -1,0 +1,46 @@
+name: KLEOS iPhone
+on:
+  pull_request:
+    paths: ["tools/ios.sh", ".github/workflows/ios.yml"]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kleos-ipa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pacote:
+    if: github.event.repository.visibility == 'public'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            js
+            css
+            tools
+            tests
+            assets/abertura
+            assets/ascensao
+            assets/audio
+            assets/img
+            assets/oraculo
+            assets/titas
+            assets/vivos
+            assets/icones
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compilar pacote local para assinatura pessoal
+        run: bash tools/ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KLEOS-iPhone
+          path: .build/KLEOS.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
