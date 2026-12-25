@@ -9,6 +9,21 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.40 — Mortes que se desfazem, chefes que caem do alto e Missões em bronze
+
+[Abrir KLEOS v1.40](https://fajard-creator.github.io/saint-seiya-idle/?v=1.40)
+
+- **Mortes com peso:** o inimigo derrotado se desfaz em cinzas dos pés à cabeça, e o herói caído fica acinzentado no chão em vez de virar um fantasma.
+- **Golpes pesados:** levantam poeira nos pés do alvo, e os especiais corpo a corpo dão um tranco de câmera em direção ao inimigo.
+- **Entrada dos chefes:** o chefe espera a faixa com o nome fechar e então cai do alto, faz o chão tremer e levanta poeira.
+- **Seus heróis na Ascensão:** sem grupo escolhido, o grupo começa pelo seu protagonista e pelos heróis que você tem, e só os seus podem liderar. O contorno do herói atrás de um gigante agora é dourado de verdade e mais visível.
+- **Missões em bronze:** o painel não fica mais por baixo do cartão da Ascensão, e as recompensas viraram fichas (💎 30, 🪙 5.000).
+- **Conquistas com progresso:** cada conquista pendente mostra quanto falta, por exemplo 0/4 ou 12/30.
+- **Perfil no celular:** as cinco abas cabem numa linha e a barra não desliza mais para o lado.
+- **Formações:** etiquetas em vinho, bronze e ouro, e o bônus escrito com vírgula ("+4,0%").
+- **Oráculo:** o selo "Chance aumentada" ocupa uma linha só e não cobre mais o herói.
+- **Conexão instável:** se algum arquivo do jogo não chegar, o jogo recarrega sozinho uma vez e, se falhar de novo, avisa em vez de abrir quebrado.
+
 ## v1.39 — Titãs com corpo novo, textos de jogo e Oráculo deitado
 
 [Abrir KLEOS v1.39](https://fajard-creator.github.io/saint-seiya-idle/?v=1.39)

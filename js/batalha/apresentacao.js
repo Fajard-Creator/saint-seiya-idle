@@ -57,6 +57,7 @@ async function intro(b, ab){
     : ab ? `<small class="bi-k">${ab.k}</small><b>${ab.t}</b><i class="bi-orn"></i>`
     : `<b>Batalha!</b><small>${b.title.replace(/<[^>]+>/g,'')}</small>`;
   await quadroLivre(); if (b.cancel || BT !== b) return;
+  b.chefeIntro = !!chefe;   /* r11: o chefe pousa quando a faixa com o nome dele fecha */
   entradaCampo(b);
   void el.offsetWidth; el.classList.add('on');
   try { await sleep(b, chefe ? 2300 : 1100); } catch(e){}
@@ -279,6 +280,10 @@ async function lunge(b, u, t, onHit, big, blink){
   const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : pb ? pb.hs : 50) : (big ? 55 : 25));   /* §3 dos princípios de moveset */
   if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
   { const nd = Math.hypot(dx, dy) || 1; if (big) fxTremor(b, 7, dx / nd, dy / nd); else if (sp) fxTremor(b, 3, dx / nd, dy / nd); }
+  if (big && u.side === 'hero' && !fxCalmo()){   /* r11: "soco" de câmera no golpe forte (scale, sem brigar com o tremor no transform) */
+    const fc = $('field'); fc.style.transformOrigin = `${z.x.toFixed(0)}px ${z.y.toFixed(0)}px`;
+    anim(b, fc, [{scale:'1'}, {scale:'1.035', offset:.25}, {scale:'1'}], 340, 'ease-out').finished.then(a => a.cancel());
+  }
   t.fxPonto = null;
   await sleep(b, (big ? 320 : 200) + hs);
   if (sp) sp.acao('idle');
@@ -367,7 +372,8 @@ function fxFlash(b, u, peso = 0, crit = false){
   if (u.colosso){ som('dano', {intervalo:90}); if (typeof colossoFerido === 'function') colossoFerido(b, u); return; }
   const k = Math.min(2.2, .7 + (peso || 0) * 5 + (crit ? .4 : 0));
   if (u.sp) u.sp.acao('dano', k);
-  somImpacto(u, k);   /* r3: baque pelo material do alvo e pelo peso do golpe (o acerto característico vem do atacante) */
+  somImpacto(u, k);
+  if (k > 1.4) fxPoeira(b, u, k);   /* r11: golpe pesado levanta poeira nos pés do alvo */   /* r3: baque pelo material do alvo e pelo peso do golpe (o acerto característico vem do atacante) */
   const r = telaRetrato(), m = fxCalmo() ? 2 : 4 + 6 * k, heroi = u.side === 'hero';
   const dx = r ? 0 : (heroi ? -m : m), dy = r ? (heroi ? m : -m) * .7 : (k > 1.4 ? 3 : 0);
   anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translate(0px,0px)'}, {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`, offset:.25}, {filter:'none', transform:'translate(0px,0px)'}], 220 + 60 * k).finished.then(a => a.cancel && a.cancel());
@@ -510,6 +516,13 @@ function fxDeath(b, u){
   /* inimigo: clarão, desfaz em brasas da cor do elemento e sai do campo (antes ficava como fantasma a 28%); herói segue caído */
   if (u.side === 'enemy' && !u.colosso){ u.dom.classList.add('desfaz'); if (u.sp) u.sp.clarao(.9); fxCinzas(b, z, ELEM[u.elem].c); }
   if (u.side === 'enemy' && !u.colosso && !b.ondas && b.mode !== 'afk' && !b.enemies.some(e => e.alive)) fxGolpeFinal(b, z);   /* P7 */
+}
+/* r11: poeira baixa nos pés (golpe pesado, pouso do chefe): um elemento só, abre para os lados e some */
+function fxPoeira(b, u, k = 1){
+  if (b.fast || fxCalmo() || !u.bd) return;
+  const z = center(b, u), w = z.w * (1 + .35 * Math.min(2, k));
+  const s = fxEl('poeira', z.x, z.y + z.h * .5); s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * .28).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-50%) scale(.4,.6)', opacity:.8}, {transform:'translate(-50%,-50%) scale(1,1)', opacity:.5, offset:.45}, {transform:'translate(-50%,-62%) scale(1.15,1.2)', opacity:0}], 520, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
 function fxCinzas(b, z, cor){
   if (fxCalmo()) return;
@@ -761,6 +774,14 @@ function entradaCampo(b){
     const heroi = u.side === 'hero', atraso = ({frente:0, meio:1, tras:2}[u.row] || 0) * 90 + (u.pk || 0) * 40;
     const de = r ? `translate(-50%,-100%) translate(0px,${heroi ? 60 : -40}px)` : `translate(-50%,-100%) translate(${heroi ? -90 : 90}px,0px)`;
     if (heroi && u.sp){ u.sp.acao('avanco'); setTimeout(() => { if (u.alive && u.sp && u.sp.pose !== 'impacto') u.sp.acao('idle'); }, 520 + atraso); }
+    if (u.boss && !heroi && !fxCalmo()){   /* r11: o chefe chega por último, cai do alto com peso e o chão sente */
+      const dl = atraso + (b.chefeIntro ? 1500 : 380), base = 'translate(-50%,-100%)';
+      u.dom.animate([{opacity:0, transform:`${base} translate(0px,-70px) scale(1.08)`, filter:'brightness(0)', easing:'cubic-bezier(.55,0,.9,.5)'},
+        {opacity:1, transform:`${base} translate(0px,6px) scale(1.02,.97)`, filter:'brightness(.7)', offset:.62, easing:'ease-out'},
+        {opacity:1, transform:`${base} translate(0px,0px)`, filter:'brightness(1)'}], {duration:820, delay:dl, fill:'backwards'});
+      setTimeout(() => { if (b.cancel || BT !== b || !u.alive) return; fxTremor(b, 9, 0, 1); som('pesado', {intervalo:0, vol:.8}); fxPoeira(b, u, 2.2); }, dl + 820 * .62);
+      return;
+    }
     u.dom.animate([{opacity:0, transform:de, filter:heroi ? 'brightness(1)' : 'brightness(0)'}, {opacity:1, offset:.45},
       {opacity:1, transform:'translate(-50%,-100%) translate(0px,0px)', filter:'brightness(1)'}], {duration:heroi ? 520 : 700, delay:atraso, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'});
   });

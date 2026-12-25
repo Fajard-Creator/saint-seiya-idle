@@ -413,3 +413,58 @@
   .fh-palco:has(>.fh-receita) .fh-result{width:96px;height:96px}
   .fh-palco:has(>.fh-receita) .fh-result svg{width:56px;height:56px}
 }
+/* Rodada 7 · base 1.39 (em teste). Acrescentar AO FINAL de css/99z-interface.css */
+/* [X1] Oráculo, palco estreito (deitado): "▲ Chance aumentada" vira uma fita de uma linha, e "Em destaque" sai (a fita já diz) */
+@media (orientation:landscape) and (max-height:500px){
+  .or-placa .or-up{white-space:nowrap;font-size:11px;letter-spacing:.08em;line-height:1.3;padding:1px 7px 1px 5px;margin:0 0 2px}
+  .or-placa:has(.or-up) small{display:none}
+  .or-palco.saz .or-placa{max-width:calc(100% - 20px);padding:2px 6px 2px 2px}
+  .or-palco.saz .or-placa b{font-size:17px}
+}
+/* [X2] Missões (painel do Início): em pé o painel desce para baixo do card da Ascensão (o card cobria o título e as abas);
+   abas e botões em bronze e vinho; recompensa vira ficha; "Coletar" em ouro de verdade; deitado, os baús não cobrem mais a lista */
+@media (max-width:640px){
+  #missions.hud{top:calc(max(10px,env(safe-area-inset-top)) + 218px);max-height:calc(100dvh - 218px - 104px - env(safe-area-inset-top))}
+}
+#missions .mtabs{gap:3px;padding:5px;background:#0e0807aa;border-bottom:1px solid #7a553066}
+#missions .mtabs button{background:transparent;color:#cbb592;border:1px solid transparent}
+#missions .mtabs button.on{color:#2a1206;background:linear-gradient(180deg,#f0cf8a,#c98a3e 60%,#8a5420);border-color:#ffd58a;box-shadow:0 1px 4px #0008}
+#missions .mitem{background:linear-gradient(180deg,#26180f,#180f09);border:1px solid #5a3d22;border-left:3px solid #7a5530;border-radius:9px}
+#missions .mitem .t{color:#efe0c2}
+#missions .mitem small{color:#b9a585}
+#missions .mitem .m-rw{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;color:#f0d49a;background:#3a2412;border:1px solid #8a6230}
+#missions .mitem .prog{color:#e0b464}
+#missions .mitem .go{min-width:44px;min-height:30px;padding:4px 10px;border-radius:8px;font-weight:700;color:#f3dcb0;background:linear-gradient(180deg,#5a2a1c,#3a1610);border:1px solid #a0603a}
+#missions .mitem .go.claim{color:#2a1206;border-color:#ffe2a0;background:linear-gradient(180deg,#ffe7a8,#e8a848 55%,#a8641e);box-shadow:0 0 10px #e8a84877}
+#missions .mitem:has(.claim){border-left-color:#e0b464;background:linear-gradient(180deg,#30200f,#1c120a)}
+#missions .mitem.done{opacity:.55}
+#missions .mitem.done .go{background:transparent;border-color:#5a3d22;color:#a89070}
+#missions .mprog{height:5px;background:#0a0604;box-shadow:inset 0 0 0 1px #3a2618}
+#missions .mprog i{background:linear-gradient(90deg,#8a5a26,#e0b464)}
+#missions .mlist{flex:1 1 auto;min-height:0;overflow-y:auto}
+#missions .milestones{flex:none;position:relative;z-index:1;background:linear-gradient(180deg,#1a100bf2,#120a07f7);border-top:1px solid #7a553066}
+.ms-h b{color:#f0cf8a}
+/* [X3] Equipe: etiquetas de formação sem verde e sem vermelho de aplicativo; bônus de elemento com aro de bronze */
+.ftype{color:#fbe9c6;border:1px solid #0006;letter-spacing:.02em}
+.t-of{background:linear-gradient(180deg,#8e2a33,#5e1620);border-color:#c0605a99}
+.t-de{background:linear-gradient(180deg,#6a5236,#3e2e1c);border-color:#b8925a99}
+.t-eq{background:linear-gradient(180deg,#a07a2a,#6a4c14);border-color:#e6c06a99}
+.forms .fcard:not(.lock):not(.on){border-color:#7a5530}
+.forms .fcard.lock .fmini i{background:#5a4632}
+#b-equipe .team-head .bon{border-color:#8a6230;background:linear-gradient(180deg,#24160d,#140b07);color:#ecd8b4;border-left:3px solid var(--ec)}
+/* [X4] Perfil a 390 px: as 5 abas cabem numa linha (sem a aba cortada) e a página não desliza para o lado */
+@media (orientation:portrait) and (max-width:520px){
+  .sb .tabs.pf-abas{gap:4px;padding-right:0;-webkit-mask-image:none;mask-image:none;justify-content:space-between}
+  .sb .tabs.pf-abas button{flex:1 1 auto;padding:7px 6px;font-size:12px;letter-spacing:0;scroll-snap-align:none}
+  .sb .tabs.pf-abas .pf-novo{margin-left:3px;padding:0 4px}
+  #b-perfil{overflow-x:clip}
+}
+/* [X5] Conquistas: progresso de cada item com meta numérica (7/10 e barrinha) */
+.pf-cq-pr{display:flex;align-items:center;gap:8px;margin-top:5px;max-width:260px}
+.pf-cq-prog{flex:1;height:6px;border-radius:99px;background:#0e0806;border:1px solid #5a3d22;overflow:hidden}
+.pf-cq-prog i{display:block;height:100%;background:linear-gradient(90deg,#8a5a26,#e0b464)}
+.pf-cq-num{font-style:normal;font-size:11.5px;font-weight:700;color:#f0d49a;white-space:nowrap}
+/* [X6] Falha de carga: aviso discreto quando algum arquivo do jogo não chegou (ver patch do index.html) */
+.falha-carga{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;
+  max-width:min(92vw,520px);padding:10px 14px;border-radius:12px;font-size:13px;color:#f3e2c4;background:linear-gradient(180deg,#3a1a14f7,#1c0d0af7);border:1px solid #c0884a;box-shadow:0 8px 24px #000c}
+.falha-carga button{flex:none;padding:6px 12px;border-radius:8px;font-weight:700;color:#2a1206;background:linear-gradient(180deg,#ffe29a,#c98a3e);border:1px solid #ffd58a}

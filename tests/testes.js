@@ -1614,7 +1614,7 @@
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Seis heróis · formação, troca e orçamento móvel',async()=>{
-    fresh();S.settings.a3Auto=false;a3dEstado().max=12;
+    fresh();S.settings.a3Auto=false;a3dEstado().max=12;['hades','zeus','poseidon','hercules','panaceia'].forEach(k=>{S.owned[k]=S.owned[k]||{lvl:1,stars:1,copias:0,eq:{}};});   /* v1.40: só heróis da conta lideram */
     try{
       a3dEstado().grupo=['poseidon','hades','zeus','hercules','panaceia'];
       a3CompletarGrupo();closeModal();
@@ -2856,7 +2856,7 @@
     }finally{sairAscensao3D(true);fresh();}
   });
   test('Olimpo · trio inicial, troca de líder, proteção e onda de Poseidon', async () => {
-    fresh();
+    fresh(); S.owned={}; ['hades','zeus','poseidon',].forEach(k=>{S.owned[k]=S.owned[k]||{lvl:1,stars:1,copias:0,eq:{}};}); if (S.protagonista) S.protagonista=null;   /* v1.40: o trio do Olimpo vem dos heróis da conta */
     try {
       const grupo=a3dGrupoEscolhido(); eq(grupo.join(','),'hades,zeus,poseidon');
       await iniciarAscensao3D(1,grupo); const J=A3; cancelAnimationFrame(J.raf); J.auto=false;

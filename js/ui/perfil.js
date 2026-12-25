@@ -26,6 +26,25 @@ const CONQUISTAS = [
   {id:'titanica', n:'Caçador de titãs', d:'Alcance a faixa Divina (75%) em qualquer titã.', cond:s => Object.values(_hist(s, 'titas').rec || {}).some(r => r.f >= .75), rw:{titulo:'cacador'}},
 ];
 function _hist(s, id){ return (s.atividades && s.atividades.modos && s.atividades.modos[id] && s.atividades.modos[id].hist) || {}; }
+/* progresso das conquistas que têm meta numérica: [atual, meta, sufixo] */
+const PROG_CONQ = {
+  lerna:s => [s.a3d?.max || 0, 4],
+  reinos:s => [Array.from({length:12}, (_, i) => Math.min(3, s.a3d?.estrelas?.[i + 1] || 0)).reduce((a, b) => a + b, 0), 36],
+  cap1:s => [s.chapter > 1 ? 30 : s.stage || 0, 30],
+  cap2:s => [s.chapter > 2 ? 30 : s.chapter === 2 ? s.stage || 0 : 0, 30],
+  arco1:s => [s.chapter - 1, CONFIG.perfil.capitulosPorArco],
+  col10:s => [_qtdPersonagens(s), 10],
+  col15:s => [_qtdPersonagens(s), 15],
+  torre25:s => [_hist(s, 'torre').max || 0, 25],
+  defesa15:s => [_hist(s, 'defesa').recorde || 0, 15],
+  guardioes14:s => [_hist(s, 'guardioes').max || 0, 14],
+  infinito30:s => [_hist(s, 'infinito').recorde || 0, ATIV.infinito.recordeCosmetico],
+  titanica:s => [Math.round(Math.max(0, ...Object.values(_hist(s, 'titas').rec || {}).map(r => r.f || 0)) * 100), 75, '%'],
+};
+function progConq(id){
+  const [a, m, suf = ''] = PROG_CONQ[id](S), v = Math.max(0, Math.min(a, m));
+  return `<span class="pf-cq-pr"><span class="pf-cq-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${v}"><i style="width:${(v / m * 100).toFixed(1)}%"></i></span><em class="pf-cq-num">${fmt(v)}/${fmt(m)}${suf}</em></span>`;
+}
 /* tipo: estatica | animada | particulas (suporte preparado para as três) */
 const MOLDURAS = {
   hidra:{n:'Escamas de Lerna',tipo:'animada'},
@@ -106,7 +125,7 @@ function render_perfil(){
   } else {
     const item = c => { const ok = feitas.includes(c.id), nv = novas.includes(c.id), d = typeof c.d === 'function' ? c.d() : c.d,
         rw = [c.rw.moldura && 'Moldura ' + MOLDURAS[c.rw.moldura].n, c.rw.titulo && 'Título ' + TITULOS[c.rw.titulo]].filter(Boolean);
-      return `<div class="pf-cq ${ok ? 'ok' : ''} ${nv ? 'nova' : ''}"><i class="pf-cq-selo" aria-hidden="true"></i><div class="pf-cq-tx"><b>${c.n}</b>${nv ? '<span class="pf-novo">Novo</span>' : ''}<small>${d}</small>${rw.length ? `<small class="rw">${rw.map(r => `<span>${r}</span>`).join('')}</small>` : ''}</div></div>`; };
+      return `<div class="pf-cq ${ok ? 'ok' : ''} ${nv ? 'nova' : ''}"><i class="pf-cq-selo" aria-hidden="true"></i><div class="pf-cq-tx"><b>${c.n}</b>${nv ? '<span class="pf-novo">Novo</span>' : ''}<small>${d}</small>${!ok && PROG_CONQ[c.id] ? progConq(c.id) : ''}${rw.length ? `<small class="rw">${rw.map(r => `<span>${r}</span>`).join('')}</small>` : ''}</div></div>`; };
     const recentes = CONQUISTAS.filter(c => novas.includes(c.id)), pend = CONQUISTAS.filter(c => !feitas.includes(c.id)), antigas = CONQUISTAS.filter(c => feitas.includes(c.id) && !novas.includes(c.id));
     corpo = `<div class="pf-cq-topo"><b>${feitas.length}/${CONQUISTAS.length}</b> conquistas<span class="pf-cq-barra"><i style="width:${Math.round(feitas.length / CONQUISTAS.length * 100)}%"></i></span></div>
       ${recentes.length ? `<h4 class="pf-cq-sec">Recém-conquistadas</h4><div class="pf-lista">${recentes.map(item).join('')}</div>` : ''}

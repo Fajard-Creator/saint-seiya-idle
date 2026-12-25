@@ -61,9 +61,15 @@
 @media (prefers-reduced-motion:reduce){.unit.shielded .u-plat::before{animation:none}}
 .unit.taunt .u-plat{background:radial-gradient(ellipse,rgba(255,120,60,.8),transparent 70%)}
 .unit.dead{opacity:.28;filter:grayscale(1);transition:opacity .6s,filter .6s}
+.unit.side-hero.dead{opacity:.62;filter:grayscale(.85) brightness(.7)}   /* r11: o herói caído continua um corpo de joelhos */
 .unit.dead .u-body{animation:none;transform:rotate(-8deg) translateY(6%);transition:transform .6s}
 .unit.dead .u-bars{display:none}
-.unit.side-enemy.dead.desfaz{opacity:0;filter:sepia(.5) brightness(.85) saturate(.6);transition:opacity .6s ease-in .3s,filter .3s}
+.unit.side-enemy.dead.desfaz{opacity:0;filter:sepia(.5) brightness(.85) saturate(.6);transition:opacity .45s ease-in .75s,filter .3s}
+/* r11: o corpo se desfaz dos pés para a cabeça enquanto as brasas sobem (folga de 50% para a capa e a arma que passam da caixa) */
+.unit.side-enemy.dead.desfaz .u-body{animation:desfazSobe .9s cubic-bezier(.5,0,.8,.6) .2s forwards}
+@keyframes desfazSobe{from{clip-path:inset(-50% -50% 0% -50%)}to{clip-path:inset(-50% -50% 150% -50%)}}
+.fx-reduz .unit.side-enemy.dead.desfaz .u-body{animation:none}
+@media (prefers-reduced-motion:reduce){.unit.side-enemy.dead.desfaz .u-body{animation:none}}
 .unit.side-enemy.dead.desfaz .u-plat{opacity:0;transition:opacity .5s}
 .fx-i.cinza{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff4d6 0 35%,var(--ec) 62%,transparent 76%);box-shadow:0 0 8px 1px var(--ec);mix-blend-mode:screen}
 .fx-i{position:absolute;pointer-events:none}
@@ -237,3 +243,5 @@
 @keyframes iraPulso{from{opacity:1}to{opacity:.55}}
 .fx-reduz .battle.ira .field::before,.fx-reduz.battle.ira .field::before{animation:none;opacity:.8}
 @media (prefers-reduced-motion:reduce){.battle.ira .field::before{animation:none;opacity:.8}}
+/* r11: poeira dos golpes pesados e do pouso do chefe (cor da areia da arena) */
+.fx-i.poeira{border-radius:50%;background:radial-gradient(ellipse,rgba(196,176,140,.6),rgba(150,130,100,.28) 45%,transparent 70%)}

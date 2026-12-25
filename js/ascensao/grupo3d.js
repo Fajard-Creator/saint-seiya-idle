@@ -482,10 +482,17 @@ function a3dGrupoHud(J){
 }
 
 /* ---------- escolha do grupo (menu da Ascensão) ---------- */
+/* v1.39 (crítica 1.38): só lidera quem a conta tem, ou o protagonista. Herói que a conta não tem entra só como prévia, atrás do líder. */
+const a3dMeu = k => k === 'protagonista' || !!(S.owned && S.owned[k]);
 function a3dGrupoEscolhido(){
   const E = a3dEstado(), ok = k => typeof heroi3dPronto !== 'function' || heroi3dPronto(k);
+  const meus = (typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : ['hades']).filter(k => ok(k) && a3dMeu(k));   /* o protagonista vem primeiro na lista */
   let g = (Array.isArray(E.grupo) ? E.grupo : []).filter((k, i, a) => ok(k) && a.indexOf(k) === i);
-  if (!g.length) g = ['hades','zeus','poseidon'].filter(ok);
+  if (!g.length) g = meus.slice(0, 3);
+  if (!g.length) g = ['hades','zeus','poseidon'].filter(ok);   /* conta sem nenhum herói 3D: só prévia */
+  const L = g.findIndex(a3dMeu);
+  if (L > 0) g.unshift(...g.splice(L, 1));
+  else if (L < 0 && meus.length) g.unshift(meus[0]);
   return g.slice(0, A3D_GRUPO.limite);
 }
 function a3CompletarGrupo(){
@@ -503,6 +510,7 @@ function a3dGrupoAlternar(k){
   E.grupo = g; save(); a3dAtualizarGrupo();
 }
 function a3dGrupoLider(k){
+  if (!a3dMeu(k)) return toast('Só um herói seu lidera. A prévia luta ao lado do líder.');
   const E = a3dEstado(), g = a3dGrupoEscolhido().filter(x => x !== k); g.unshift(k);
   E.grupo = g.slice(0, A3D_GRUPO.limite); save(); a3dAtualizarGrupo();
 }
@@ -512,11 +520,11 @@ function a3dAtualizarGrupo(){
   $('mbox').scrollTop = rolagem;
 }
 function a3dMenuGrupo(n){
-  const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS.filter(heroi3dPronto) : ['hades'];
+  const g = a3dGrupoEscolhido(), rec = A3D.recomendado(n), lista = typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS.filter(heroi3dPronto).sort((a, b) => a3dMeu(b) - a3dMeu(a)) : ['hades'];   /* v1.39: os heróis da conta vêm antes das prévias */
   const chips = lista.map(k => { const c = C(k); if (!c) return ''; const st = a3dStatsHeroi(k), i = g.indexOf(k);
     return `<div class="a3-gchip${i >= 0 ? ' on' : ''}${i === 0 ? ' lider' : ''}" role="button" tabindex="0" onkeydown="if(event.target===this && ['Enter',' '].includes(event.key)){event.preventDefault();this.click()}" onclick="a3dGrupoAlternar('${k}')">
       <span class="a3-gav">${typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><b>${c.n}</b><small>${(typeof CLASSES === 'object' && CLASSES[c.cls]) || c.cls}${st.previa ? ' · prévia' : ''}</small>
-      ${i === 0 ? '<em>Líder</em>' : i > 0 ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; }).join('');
+      ${i === 0 ? '<em>Líder</em>' : i > 0 && a3dMeu(k) ? `<button class="a3-glider" onclick="event.stopPropagation();a3dGrupoLider('${k}')">Liderar</button>` : ''}</div>`; }).join('');
   const poder = g.reduce((a, k) => a + a3dStatsHeroi(k).poder, 0);
   return `<h4>Formação · ${g.length}/${A3D_GRUPO.limite} ${g.length<A3D_GRUPO.limite?'<button class="a3-trio" onclick="a3CompletarGrupo()">Completar 6</button>':''} ${['hades','zeus','poseidon'].some(k=>S.owned[k])?'<button class="a3-trio" onclick="a3Trio()">Trio do Olimpo</button>':''}</h4><p class="note">${({poseidon:'Poseidon protege o grupo, atrai os inimigos e invoca uma onda.',zeus:'Zeus ataca à distância e encadeia raios entre os inimigos.',hades:'Hades puxa os inimigos com correntes e corta em área.'})[g[0]] || 'Toque no retrato de um aliado durante a luta para trocar de líder.'}</p>
     <div class="a3-gchips">${chips}</div>

@@ -66,7 +66,7 @@ function teamBonus(team){
 }
 function bonusText(bon){
   return Object.entries(bon).map(([e,x]) => { const k = Object.keys(x.b).find(k => k !== 't'); const v = x.b[k] * x.f * 100;
-    return `<span class="bon" style="--ec:${ELEM[e].c}">${emblemIcon(e,12)} ${ELEM[e].n} ×${x.count}: +${v.toFixed(v < 10 ? 1 : 0)}% ${x.b.t}</span>`; }).join('');
+    return `<span class="bon" style="--ec:${ELEM[e].c}">${emblemIcon(e,12)} ${ELEM[e].n} ×${x.count}: +${v.toFixed(v < 10 ? 1 : 0).replace('.', ',')}% ${x.b.t}</span>`; }).join('');
 }
 
 /* ---------- geração de inimigos ---------- */

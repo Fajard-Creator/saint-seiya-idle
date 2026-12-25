@@ -1051,10 +1051,10 @@ const A3D_MORDE = .35;   /* fração do avanço pós-impacto que sobra quando o 
 /* v1.34 (crítica 1.32): quando um gigante cobre o herói, o contorno dele aparece por cima em ouro translúcido.
    Desenha só os pixels do herói que ficam ATRÁS de alguma coisa (depthFunc = GreaterDepth): onde ele está visível nada muda.
    Mesma geometria e mesmo esqueleto do corpo (nenhuma malha nova na memória, 1 chamada de desenho quando aparece). */
-const A3D_SILHUETA = {cor:0xe0b060, opac:.5, vel:6, perto:1.2};   /* perto: m além do raio do gigante em que o contorno já liga */
+const A3D_SILHUETA = {cor:0xe8a646, opac:.72, opacTapa:.3, vel:6, perto:1.2};   /* perto: m além do raio do gigante em que o contorno já liga. v1.39 (crítica 1.38): ouro quente e mais forte; opacTapa: com o gigante já transparente */
 function a3dSilhueta(H){
   const m = H.malha; if (!m || !m.isSkinnedMesh) return null;
-  const mat = new THREE.MeshBasicMaterial({color:A3D_SILHUETA.cor, transparent:true, opacity:0, depthWrite:false, depthFunc:THREE.GreaterDepth, skinning:true, fog:false, toneMapped:false});
+  const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(A3D_SILHUETA.cor).convertSRGBToLinear(), transparent:true, opacity:0, depthWrite:false, depthFunc:THREE.GreaterDepth, skinning:true, fog:false, toneMapped:false});
   const s = new THREE.SkinnedMesh(m.geometry, mat); s.bind(m.skeleton, m.bindMatrix); s.renderOrder = 5; s.frustumCulled = false; s.visible = false; s.name = 'Silhueta do herói';
   m.add(s); return s;
 }
@@ -1066,7 +1066,8 @@ function a3dSilhuetaPasso(J, dt){
   J.silAtual = s; if (!s) return;
   const quer = !J.acabou && J.inimigos.some(e => e.vivo && e.b.alt >= A3D_PISADA_GIG.desde &&
     ((e.tapa || 0) > .5 || Math.hypot(e.x - H.x, e.z - H.z) < a3dRaioCorpo(e, .3) + A3D_SILHUETA.perto));
-  const M = s.material; M.opacity = Math.max(0, Math.min(A3D_SILHUETA.opac, M.opacity + (quer ? 1 : -1) * dt * A3D_SILHUETA.vel * A3D_SILHUETA.opac));
+  const teto = J.inimigos.some(e => e.vivo && (e.tapa || 0) > .5) ? A3D_SILHUETA.opacTapa : A3D_SILHUETA.opac;   /* v1.39: gigante já transparente: o contorno só tinge e o herói mantém as cores */
+  const M = s.material; M.opacity = Math.max(0, Math.min(teto, M.opacity + (quer ? 1 : -1) * dt * A3D_SILHUETA.vel * A3D_SILHUETA.opac));
   s.visible = M.opacity > .01;
 }
 function a3dPasso(J, real){

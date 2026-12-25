@@ -39,7 +39,7 @@ function mainMissions(){
   for (let c = 1; c < S.chapter; c++) if (!S.mainClaimed['ch' + c]){
     list.push({id:'ch' + c, t:`Capítulo ${c} concluído`, sub:'Recompensa da campanha', p:30, goal:30, go:() => openScreen('historia'), rw:{gems:200}}); break; }
   list.push({id:'ch' + S.chapter, t:`Capítulo ${S.chapter} · Fase ${S.stage + 1}`, sub:S.chapter === 1 ? 'Avance na campanha' : capHistoria(S.chapter).n, p:S.stage, goal:30, go:() => openScreen('historia'), rw:{gems:200}});
-  list.push({id:'lvl20', t:'Elevar um herói ao Nv 20', sub:'Recompensa: 5.000 dracmas', p:Math.max(...Object.values(S.owned).map(o => o.lvl)), goal:20, go:() => openScreen('personagens'), rw:{gold:5000}});
+  list.push({id:'lvl20', t:'Elevar um herói ao Nv 20', sub:'Herói mais forte da conta', p:Math.max(...Object.values(S.owned).map(o => o.lvl)), goal:20, go:() => openScreen('personagens'), rw:{gold:5000}});
   return list;
 }
 function sideMissions(){
@@ -51,6 +51,7 @@ function sideMissions(){
 }
 function elemCount(){ const m = {}; S.team.forEach(c => { if (c){ const e = C(c).el; m[e] = (m[e] || 0) + 1; } }); return m; }
 function rwTxt(rw){ const a = []; if (rw.gold) a.push(fmt(rw.gold) + ' dracmas'); if (rw.gems) a.push(rw.gems + ' diamantes'); if (rw.bau) a.push('Baú especial'); return a.join(' + '); }
+function rwFicha(rw){ const a = []; if (rw.gems) a.push('💎 ' + fmt(rw.gems)); if (rw.gold) a.push('🪙 ' + fmt(rw.gold)); if (rw.bau) a.push('Baú especial'); return a.join(' · '); }
 function giveRw(rw){ if (rw.gold) S.gold += rw.gold; if (rw.gems) ganharDiamantes(rw.gems, 'Missões'); if (rw.bau) S.inv.bau_rec = (S.inv.bau_rec || 0) + rw.bau; }   /* v1.21: conta nova nasce sem o contador (antes virava NaN e o baú nunca abria) */
 function setMTab(t){ mtab = t; renderMissions(); }
 function toggleMissions(){ const m = $('missions'); m.classList.toggle('collapsed'); $('mtoggle').textContent = m.classList.contains('collapsed') ? '›' : '‹'; }
@@ -66,7 +67,7 @@ function renderMissions(){
   $('dotMS').classList.toggle('on', sides.some(m => m.p >= m.goal && !S.side.claimed[m.id]));
   const mk = (o, done, claimed, onClaim) => {
     const b = document.createElement('div'); b.className = 'mitem' + (claimed ? ' done' : '');
-    b.innerHTML = `<div class="t">${o.t}<small>${o.sub}</small><div class="mprog"><i style="width:${Math.min(1, o.p / o.goal) * 100}%"></i></div></div><span class="prog">${Math.min(o.p, o.goal)}/${o.goal}</span>`;
+    b.innerHTML = `<div class="t">${o.t}<small>${o.sub}</small>${o.rwh ? `<span class="m-rw">${o.rwh}</span>` : ''}<div class="mprog"><i style="width:${Math.min(1, o.p / o.goal) * 100}%"></i></div></div><span class="prog">${Math.min(o.p, o.goal)}/${o.goal}</span>`;
     const btn = document.createElement('button');
     if (claimed){ btn.className = 'go'; btn.textContent = '✓'; btn.disabled = true; }
     else if (done){ btn.className = 'go claim'; btn.textContent = 'Coletar'; btn.onclick = e => { e.stopPropagation(); onClaim(); }; }
@@ -77,11 +78,11 @@ function renderMissions(){
   };
   if (mtab === 'diaria'){
     const dg = CONFIG.missoes.diariaGemas;
-    daily.forEach(d => { const p = S.daily.p[d.k] || 0; mk({...d, p, sub:(d.fixed ? 'Fixa' : 'Variável') + ` · ${dg} 💎`}, p >= d.goal, S.daily.claimed[d.k], () => { if (claimDaily(d.k)){ toast(`+${dg} diamantes`); renderAll(); } }); });
+    daily.forEach(d => { const p = S.daily.p[d.k] || 0; mk({...d, p, sub:d.fixed ? 'Fixa' : 'Variável', rwh:`💎 ${dg}`}, p >= d.goal, S.daily.claimed[d.k], () => { if (claimDaily(d.k)){ toast(`+${dg} diamantes`); renderAll(); } }); });
   } else if (mtab === 'principal'){
-    mains.forEach(m => mk({...m, sub:m.sub + ' · ' + rwTxt(m.rw)}, m.p >= m.goal, S.mainClaimed[m.id], () => { if (claimMain(m.id)){ toast('Recompensa: ' + rwTxt(m.rw)); renderAll(); } }));
+    mains.forEach(m => mk({...m, rwh:rwFicha(m.rw)}, m.p >= m.goal, S.mainClaimed[m.id], () => { if (claimMain(m.id)){ toast('Recompensa: ' + rwTxt(m.rw)); renderAll(); } }));
   } else {
-    sides.forEach(m => mk({...m, sub:m.sub + ' · ' + rwTxt(m.rw)}, m.p >= m.goal, S.side.claimed[m.id], () => { if (claimSide(m.id)){ toast('Recompensa: ' + rwTxt(m.rw)); renderAll(); } }));
+    sides.forEach(m => mk({...m, rwh:rwFicha(m.rw)}, m.p >= m.goal, S.side.claimed[m.id], () => { if (claimSide(m.id)){ toast('Recompensa: ' + rwTxt(m.rw)); renderAll(); } }));
   }
   const M = $('milestones');
   if (mtab !== 'diaria'){ M.style.display = 'none'; return; }
