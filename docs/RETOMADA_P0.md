@@ -283,3 +283,16 @@ Reproduzir com `python tests/checkpoint.py`, `python tests/ascensao_web.py`, `py
 Validação local em 25/12/2026. Passaram 42 verificações gerais, toque no build HTTP e as verificações dos templos 1, 37 e 12. Depois de atualizar a matriz mundial antes de medir sem renderizar, os testes de 24 e 60 passaram em uma segunda execução. O CI repete os cinco em sequência.
 
 Pendências. Revisar Tifão no 36, validar as animações em retrato e no iPhone físico, verificar oclusão da lâmina em guarda sob os retratos e avaliar estabilidade de quadros em sessão longa. Não houve medição de FPS físico. Para reverter, desfazer o merge da 1.46.
+
+## v1.47 — Pedra sobre as escadas da Ascensão
+
+Correção solicitada para as capturas do celular. Base 52a6c0b, branch kleos/escadas147. A rotação do bloco de 34 m em torno do centro deslocava o topo cerca de 7 m para a via anterior. Agora o plinto da escada se inclina pela altura dos vértices, sem expansão longitudinal. O topo acompanha a altura de a3dChao com 4 cm de folga. Patamares, movimento e lógica de combate permanecem iguais.
+
+| Templo 72 | Antes | Depois |
+|---|---|---|
+| Paisagem | [1.46](escada146-0.jpg) | [1.47](escada147-0.jpg) |
+| Retrato | [1.46](escada146-1.jpg) | [1.47](escada147-1.jpg) |
+
+Capturas do próprio jogo em Chromium 133 com SwiftShader em 844 × 390 e 390 × 844. Teste com seis heróis posicionados perto do segundo e quarto lances e câmera estabilizada. Para repetir, usar `OUT=/tmp/escada python tests/escadas_web.py` e, na árvore antiga com o mesmo script, adicionar BASELINE=1. Sondagem vertical a cada 10 cm no centro do trajeto. A maior diferença entre a base e a altura dos heróis passou de +1,107 m para −0,040 m. O teste de regressão em tests/ascensao_web.py verifica todos os vértices das bases nos templos 1, 37, 12, 24 e 60, incluindo limites e apoio nas duas pontas.
+
+Validação local em 25/12/2026. Passaram os cinco percursos de tests/ascensao_web.py, a reprodução do templo 72 no pacote HTTP e tests/toque_web.py. Falta conferir no Safari do iPhone físico. Para reverter, desfazer o merge da 1.47.

@@ -23,6 +23,22 @@ with sync_playwright() as pw:
           cancelAnimationFrame(J.raf);
           const carga=performance.now()-t;
           if(J.grupoIds.length!==6||!J.terreno.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)))throw Error('grupo/terreno');
+          // Uma base não pode invadir a via anterior nem atravessar o piso dos heróis.
+          // O piso é linear por lance, então basta conferir todos os vértices.
+          const v=new THREE.Vector3();
+          for(const s of J.seg.filter(s=>s.t==='escada')){
+            const b=s.base,P=b.geometry.attributes.position;
+            b.updateWorldMatrix(true,false);
+            let inicio=Infinity,fim=-Infinity;
+            for(let i=0;i<P.count;i++){
+              v.fromBufferAttribute(P,i).applyMatrix4(b.matrixWorld);
+              if(!(v.z>=s.z0-.001 && v.z<=s.z1+.001 && v.y<a3dChao(J,v.z)-.01))
+                throw Error('base exposta no templo '+n+' em '+v.toArray());
+              if(Math.abs(v.z-s.z0)<.001)inicio=Math.max(inicio,v.y);
+              if(Math.abs(v.z-s.z1)<.001)fim=Math.max(fim,v.y);
+            }
+            if(inicio<s.y0-.1 || fim<s.y1-.1)throw Error('base afastada da escada '+s.z0);
+          }
           if(n===37)J.auto=true;
           if(n===12||n===24||n===60){
             J.arenas.slice(0,-1).forEach(a=>a.feita=true);
