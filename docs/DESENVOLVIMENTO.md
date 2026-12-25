@@ -1,9 +1,15 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
-## v1.36 — Diamantes dourados, números em português e Tifão de corpo inteiro
+## v1.46 — A foice de Cronos no templo 24
 
-[Abrir KLEOS v1.36](https://fajard-creator.github.io/saint-seiya-idle/?v=1.36)
+[Abrir KLEOS v1.46](https://fajard-creator.github.io/saint-seiya-idle/?v=1.46)
+
+A ponta da foice acompanha a faixa de dano da Ceifa nos dois sentidos. Quando Cronos cravar a lâmina, ataque o núcleo que aparece na marca do chão. O golpe com o outro punho continua abrindo o ponto fraco na mão.
+
+Para praticar, ative **Desbloquear tudo** em **Configurações → Ascensão**, selecione o templo 24 e toque em **Treinar só o chefe**.
+
+## v1.36 — Diamantes dourados, números em português e Tifão de corpo inteiro
 
 - **Sem diamante azul:** diamantes, dracmas, bilhetes, cartas e pergaminhos aparecem pintados em ouro, bronze e vinho em todo o jogo, inclusive na Presença diária, no Mercado e nas vitórias.
 - **Números em português:** "11,7 mil", "236 mil" e "3,3 mi" no lugar de "11.7K" e "3.3M".

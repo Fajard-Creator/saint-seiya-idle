@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p.route('https://**/*',lambda r:r.abort())
     p.goto(url,wait_until='domcontentloaded')
     assert p.evaluate("typeof MODELOS_MONSTROS==='undefined'")
-    for n in [1,37,12,60]:
+    for n in [1,37,12,24,60]:
         result=p.evaluate("""async n=>{
           const t=performance.now();
           a3dEstado().max=60;
@@ -24,10 +24,17 @@ with sync_playwright() as pw:
           const carga=performance.now()-t;
           if(J.grupoIds.length!==6||!J.terreno.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)))throw Error('grupo/terreno');
           if(n===37)J.auto=true;
-          if(n===12||n===60){
+          if(n===12||n===24||n===60){
             J.arenas.slice(0,-1).forEach(a=>a.feita=true);
             a3dLevarAoTemplo(J,J.arenas.at(-1));a3dRoteiro(J,true);
-            if(J.chefeAtual.tipo!==(n===12?'hiperion':'encelado')||J.solar.torso.material!==J.solar.forjado)throw Error('colosso');
+            const id=a3Dominio(n).id,S=J.solar;
+            if(J.chefeAtual.tipo!==id)throw Error('identidade '+id);
+            if(n===12){
+              if(S.torso.material!==S.forjado)throw Error('material solar');
+            }else{
+              if(S.forma?.tronco!==A3_FORMAS[id].tronco || !S.torso.material.isShaderMaterial)throw Error('tronco '+id);
+              if(J.arteCacada?.corpo && (S.corpoIA?.parent!==S.torso || !S.corpoIA.visible || S.torso.material.visible))throw Error('escultura '+id);
+            }
           }
           for(let i=0;i<100;i++)a3dPasso(J,1/30);
           if(n===60&&(J.solar.tema?.atlas!=='encelado'||J.solar.correntes?.count!==16||!J.solar.bracos.every(b=>b.grilhao&&b.dedos)))throw Error('Gigante do Etna');
@@ -237,6 +244,37 @@ with sync_playwright() as pw:
               J.r.render(J.cena,J.cam);
               sairAscensao3D(true);return true;
             }""")
+        elif n==24:
+            assert p.evaluate("""()=>{
+              const J=A3,e=J.chefeAtual,S=J.solar;
+              if(S.harpe.parent!==S.bracos[1].mao)throw Error('empunhadura');
+              J.intro=null;
+              S.janela=null;
+              const verificar=(x,y,z)=>{
+                a3SolVisual(J,e,1);
+                S.harpe.updateWorldMatrix(true,false);
+                const p=S.harpe.localToWorld(S.pontaHarpe.clone());
+                if(!(Math.hypot(p.x-x,p.y-S.piso-y,p.z-z)<.01))throw Error('ponta fora da marca '+p.toArray());
+              };
+              for(const lado of [-1,1]){
+                e.estado='atq';
+                e.golpe={tipo:'linha',varre:lado,mao:1,ceifa:true,z:J.h.z};
+                for(const t of [0,.07,.14,.21,.28]){
+                  e.t=t;
+                  verificar(a3PunhoX(e.golpe,t),.55,J.h.z);
+                }
+              }
+              const g=e.golpe=a3CronosAtaque(J,e,J.h,1,{});
+              e.t=0;
+              a3SolImpacto(J,e);
+              verificar(g.x,.06,g.z);
+              e.golpe=null;e.estado='andar';S.janela.t-=.6;
+              verificar(g.x,.06,g.z);
+              if(!(Math.hypot(S.nucleo.position.x-g.x,S.nucleo.position.z-g.z)<.01))throw Error('núcleo da foice');
+              S.janela=null;a3SolVisual(J,e,1);
+              return S.harpeQ.peso===0;
+            }""")
+            p.evaluate('sairAscensao3D(true)')
         else:
             assert p.evaluate("""()=>{
               const J=A3,e=J.chefeAtual,S=J.solar;

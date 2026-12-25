@@ -154,9 +154,15 @@ function a3TitaCenario(J, S, e){
     (o.brilho ? B : P).push({g, m, cor:new T.Color(cor), plano:!!o.plano}); };
   const volta = (n, a0, a1, r) => Array.from({length:n}, (_, i) => { const a = a0 + (a1 - a0) * (n > 1 ? i / (n - 1) : .5); return [Math.sin(a) * r, cz + Math.cos(a) * r, a]; });
   const [r0, r1] = A3_TITA_CENARIO.r;
+  // Posicionar a extremidade do arco no topo do cabo inclinado.
+  const foice = (x,y,z,h,ang,r,esp)=>{
+    peca(new T.CylinderGeometry(esp*.8,esp,h,8),x,y,z,0x3a2a1c,{rz:ang});
+    const a=.28;
+    peca(new T.TorusGeometry(r,esp,5,22,2.2),x-h*.5*Math.sin(ang)-r*Math.cos(a),
+      y+h*.5*Math.cos(ang)-r*Math.sin(a),z,0xd8c8a0,{rz:a,s:[1,1,.45]});
+  };
   if (e.tipo === 'cronos'){   /* a foice gigante cravada à esquerda, lâmina para cima; dunas baixas */
-    peca(new T.CylinderGeometry(.16, .2, 9, 8), -8.6, 3.6, cz + 4.5, 0x3a2a1c, {rz:.32});
-    peca(new T.TorusGeometry(3.1, .2, 5, 18, 2.1), -9.9, 7.4, cz + 4.5, 0xc9b890, {rz:1.1, s:[1, 1, .45]});
+    foice(-8.6,3.6,cz+4.5,9,.32,3.1,.2);
     for (const [x, z] of volta(leve ? 4 : 7, .7, 2.3, r1).map(v => [v[0], v[1]]).concat(volta(leve ? 3 : 5, -2.3, -.7, r1).map(v => [v[0], v[1]])))
       peca(new T.SphereGeometry(1.6, 9, 5), x, -.55, z, 0xb89a62, {s:[1.5, .45, 1.1], plano:true}); }
   else if (e.tipo === 'tifao'){   /* respiradouros: cone de rocha com a boca em brasa */
@@ -182,8 +188,7 @@ function a3TitaCenario(J, S, e){
   /* ao fundo, dos dois lados da cabeça do titã: é o que o retrato enxerga na luta (o anel em volta só aparece na paisagem) */
   const fundo = [[-1, .44], [-1, .27], [1, .3], [1, .47]].map(([l, a]) => [l, Math.sin(a) * l * A3_TITA_CENARIO.fundo, cz + Math.cos(a) * A3_TITA_CENARIO.fundo]);
   if (e.tipo === 'cronos'){   /* a foice inteira, enorme, cravada atrás à esquerda; à direita, areia escorrendo do céu */
-    peca(new T.CylinderGeometry(.35, .45, 22, 8), fundo[0][1], 6, fundo[0][2], 0x3a2a1c, {rz:.22});
-    peca(new T.TorusGeometry(6.5, .45, 5, 22, 2.2), fundo[0][1] - 3.2, 16.5, fundo[0][2], 0xd8c8a0, {rz:1.15, s:[1, 1, .4]});
+    foice(fundo[0][1],6,fundo[0][2],22,.22,6.5,.45);
     for (const k of [2, 3]) peca(new T.CylinderGeometry(.35, .6, 26, 6, 1, true), fundo[k][1], 8, fundo[k][2], 0xc9a26a, {brilho:true}); }
   else if (e.tipo === 'tifao'){   /* agulhas de rocha vulcânica com a boca em brasa */
     for (const [l, x, z] of fundo){ const h = 9 + Math.abs(x) * .6; peca(new T.CylinderGeometry(.7, 2.4, h, 7), x, h / 2 - 3, z, 0x24120e, {plano:true});
