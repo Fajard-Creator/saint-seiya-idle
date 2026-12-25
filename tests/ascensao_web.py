@@ -102,8 +102,10 @@ with sync_playwright() as pw:
               if(a3CabeInvocacao(J))throw Error('limite de crias');
               J.inimigos=elenco;J.nivel=nivel;
               const antes=localStorage.getItem(SAVE_KEY);
+              const geo=A3.geoSprite;
+              if (!geo?.hasAttribute('position') || !geo._listeners?.dispose?.length) throw Error('sprite sem renderer');
               A3.r.domElement.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
-              const ok=!A3&&!!document.querySelector('.a3-erro-gpu')&&localStorage.getItem(SAVE_KEY)===antes;
+              const ok=!A3&&!geo._listeners.dispose.length&&!!document.querySelector('.a3-erro-gpu')&&localStorage.getItem(SAVE_KEY)===antes;
               closeModal();return ok;
             }""")
         elif n==37:

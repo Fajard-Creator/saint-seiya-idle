@@ -138,6 +138,13 @@ with sync_playwright() as pw:
     assert p.evaluate('!A3?.vivo')
     p.evaluate('iniciarAscensao3D(60)')
     assert p.evaluate('!A3?.vivo && !S.settings.a3Livre && S.a3d.max===1')
+    assert p.evaluate("""async()=>{
+      const carregando=iniciarAscensao3D(1,a3dGrupoEscolhido());
+      const gl=A3.contexto;
+      sairAscensao3D(true);
+      await carregando;
+      return gl.isContextLost() && !A3 && !document.querySelector('#a3');
+    }""")
     assert not errors, errors
     print('Acesso livre, treino 60, persistência e bloqueio restaurado OK')
     b.close()
