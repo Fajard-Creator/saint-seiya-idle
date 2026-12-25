@@ -9,9 +9,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
-## v1.45 — Titãs com entrada de cinema, Hecatonquiro de bronze e a luta de chefe mais limpa
+## v1.46 — A foice de Cronos no templo 24
 
-[Abrir KLEOS v1.45](https://fajard-creator.github.io/saint-seiya-idle/?v=1.45)
+[Abrir KLEOS v1.46](https://fajard-creator.github.io/saint-seiya-idle/?v=1.46)
+
+A ponta da foice acompanha a faixa de dano da Ceifa nos dois sentidos. Quando Cronos cravar a lâmina, ataque o núcleo que aparece na marca do chão. O golpe com o outro punho continua abrindo o ponto fraco na mão.
+
+Para praticar, ative **Desbloquear tudo** em **Configurações → Ascensão**, selecione o templo 24 e toque em **Treinar só o chefe**.
+
+## v1.45 — Titãs com entrada de cinema, Hecatonquiro de bronze e a luta de chefe mais limpa
 
 - **Entrada dos titãs:** a câmera abre e mostra o titã inteiro, em pé ou deitado. Ele cresce, ruge e solta uma rajada do seu elemento, e o nome some antes de a luta começar.
 - **Cada titã com o seu cenário:** foices e areia em volta do Cronos, agulhas em brasa no Tifão, mar e mastros no Kraken, rochedos de lava no Encélado, ninhos com ovos na Équidna e correntes no Hecatonquiro.

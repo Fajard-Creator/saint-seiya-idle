@@ -25,12 +25,26 @@ with sync_playwright() as pw:
           for(let i=0;i<100;i++)a3dPasso(J,1/30);
           const e=J.chefeAtual,S=J.solar;
           if(!S || e.tipo!==a3Dominio(n).id || !e.b.arte.endsWith(e.tipo+'.webp'))throw Error('identidade '+n);
-          if(A3_FORMAS[e.tipo] && (!J.arteCacada || S.forma!==A3_FORMAS[e.tipo] || S.barba))throw Error('anatomia '+n);
+          if(A3_FORMAS[e.tipo] && (!J.arteCacada || S.forma?.tronco!==A3_FORMAS[e.tipo].tronco || (S.corpoIA && S.corpoIA.parent!==S.torso) || S.barba))throw Error('anatomia '+n);
           if(e.tipo==='kraken' && S.bracos.some(b=>!b.tubo))throw Error('tentáculos');
           if(e.tipo==='hecatonquiro' && S.apendices.length!==8)throw Error('braços e cabeças');
           a3dLonge(J);J.r.render(J.cena,J.cam);
           return [J.chefeAtual.tipo,J.r.info.render.calls,J.r.info.render.triangles];
         }""",n),flush=True)
+        if n==24 and os.getenv('FOICE'):
+            for pose in ['guarda','ceifa','crava']:
+                print(pose,p.evaluate("""pose=>{
+                  const J=A3,S=J.solar,e=J.chefeAtual;
+                  J.intro=null;S.janela=null;
+                  e.golpe=pose==='ceifa'?{tipo:'linha',ceifa:true,mao:1,varre:1,z:J.h.z}: {tipo:'circulo',foice:true,crava:true,mao:1,x:J.h.x,z:J.h.z,prep:1};
+                  e.estado=pose==='guarda'?'andar':'atq';
+                  e.t=pose==='ceifa'?.11:0;
+                  a3SolVisual(J,e,1);
+                  J.r.render(J.cena,J.cam);
+                  const ponta=S.harpe.localToWorld(S.pontaHarpe?.clone()||new THREE.Vector3(-6.47,15.07,0));
+                  return [ponta.x,ponta.y-S.piso,ponta.z-J.h.z,J.r.info.render.calls];
+                }""",pose),flush=True)
+                p.screenshot(path=os.getenv('OUT','tita-')+pose+'.jpg',quality=91)
         if os.getenv('POSE'):
             p.evaluate("""()=>{
               const J=A3,e=J.chefeAtual;

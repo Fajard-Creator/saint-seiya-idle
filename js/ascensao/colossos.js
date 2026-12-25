@@ -5,7 +5,7 @@ const A3_COLOSSO_TEMAS={
     dica:'Acerte o selo na mão de Hipérion. Quebre a postura para impedir a regeneração.'},
   cronos:{nome:'Cronos',titulo:'O Devorador das Eras',lugar:'Salão das Eras',atlas:'cronos',cura:'O tempo volta',cor:0xe2ad60,
     q:[.95,.72,.3],f:[1,.42,.12],b:[1,.9,.62],n:[.06,.05,.04],ouro:0xf0d08a,cobre:0x9c7a3e,brasa:0xffd98a,
-    dica:'Pule a Ceifa, fuja da areia que atrasa e bata na mão quando a foice cravar.'},
+    dica:'Pule a Ceifa, fuja da areia que atrasa e ataque o núcleo quando a foice cravar.'},
   tifao:{nome:'Tifão',titulo:'O Pai dos Monstros',lugar:'Caldeira de Tifão',atlas:'tifao',cura:'Chama renovada',cor:0xff5820,
     q:[1,.32,.06],f:[.95,.07,.02],b:[1,.62,.22],n:[.07,.02,.02],ouro:0xff9a3a,cobre:0x8a2a12,brasa:0xff7a2a,
     dica:'Acerte o selo na mão de Tifão. Quebre a postura antes que o fogo o reacenda.'},

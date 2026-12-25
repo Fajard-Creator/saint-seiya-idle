@@ -592,7 +592,7 @@ function a3SolImpacto(J,e){
   S.impacto=J.tempo;
   S.bracos[g.mao??0].ultimoImpacto=J.tempo;
   /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
-  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0};a3dAviso(e.tipo==='kraken'?'Tentáculo preso! Ataque o núcleo':A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
+  if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0,foice:!!g.foice};a3dAviso(g.foice?'Foice presa! Ataque o núcleo':e.tipo==='kraken'?'Tentáculo preso! Ataque o núcleo':A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
@@ -699,7 +699,7 @@ function a3AnimarColosso(J,e){
     const livre=(1-Math.max(lev,plantada,caido,agonia))*(1-intro);
     const guarda=etna?livre:0;
     const abrir=(.87-.50*guarda+.059*Math.sin(t*1.72-.42+i)+.19*gesto)*(1-suave(k,.12,.68)*(ativa&&golpe?1-ret:0))*(1-.8*plantada);
-    b.dedos(abrir*(1-cede)+.24*cede+.05*recuo,t);
+    b.dedos(i===1 && S.harpe ? .12 : abrir*(1-cede)+.24*cede+.05*recuo,t);
     p.set(repouso+.75*br*sx,3.37+.34*respiro+.3*Math.sin(t*1.1+i*2.4)+br*(chuva?4.1:5.87),3.4+1.04*br-.85*abrir);
     // Preparações diferentes convergem no mesmo ponto de impacto, sem alterar a área de dano.
     const apoio=golpe&&!ativa?levanta*livre:0;
@@ -739,12 +739,14 @@ function a3AnimarColosso(J,e){
     b.mao.position.set(0,.81,-.78).multiplyScalar((1-curva)*.94);
     p.y-=F.fundo*quedas;b.cotovelo.y-=F.fundo*quedas;
     b.mao.position.add(p);
+    if(i===1 && S.harpe)a3CronosHarpe(S,e,b,plantada,caido);
     if(b.mover){b.mover(t,1-Math.max(curva,caido,ativa?levanta:0));continue;}
     a3Segmento(S,b.braco,b.ombro,b.cotovelo);a3Segmento(S,b.ante,b.cotovelo,p);
     if(S.atualizarElos)S.atualizarElos(b,t,.42*trac-.61*arc,J.tempo-(b.ultimoImpacto??-10));
   }
   /* o núcleo: preso na mão cravada durante a janela; senão, no peito (desce com o corpo quando a postura quebra) */
-  if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
+  if(preso>0 && Jn.foice)S.nucleo.position.set(Jn.x,S.piso+1.05,Jn.z);
+  else if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
   else S.nucleo.position.set(x*.6,S.piso+y-.55-1.2*quebra,S.z-.12+.9*(1-quebra));
   if(typeof a3TitaCenaPasso==='function')a3TitaCenaPasso(J,e,S);   /* v1.44: entrada, reação e morte do titã (titas-cena.js) */
   S.raio.visible=raio&&(prep&&k>.5||atq);

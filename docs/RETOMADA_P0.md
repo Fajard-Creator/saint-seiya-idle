@@ -266,3 +266,20 @@ Repetir `python tests/checkpoint.py`, `python tests/ascensao_web.py` e `python t
 Pendências para a próxima sessão. Conferir a leitura em retrato e em iPhone físico, testar sessões longas e medir o custo do cenário no treino. Revisar os demais colossos individualmente, começando por Cronos no 24. A corrente usa uma onda amortecida, sem colisão física por elo. Reverter o merge da 1.31 se necessário.
 
 Resultado local em 24/12/2026. Passaram 40 verificações gerais, os percursos e arenas dos templos 1, 37, 12 e 60, o teste de toque no pacote HTTP, a repetição e o isolamento do treino. A posição final do punho de Hipérion foi revista na captura para evitar a barra de vida.
+
+## v1.46 — Ceifa e foice cravada no templo 24
+
+Base 1088d0c, branch kleos/foice146. Preservados o corpo, a entrada e a arma única da 1.45. A nova lâmina curva usa a ponta como referência para deslocar mão, pulso e cotovelo antes da montagem do antebraço. A Ceifa usa a mesma curva horizontal do dano. Ao cravar, o núcleo fica sobre a marca durante a abertura. O outro punho mantém o comportamento anterior. Os arcos de cenário agora encostam nos cabos. Sem mudança nos tempos, alcance ou dano.
+
+| Pose de teste | Base 1.45 | 1.46 |
+|---|---|---|
+| Ceifa | [Antes](cronos145-ceifa.jpg) | [Depois](cronos146-ceifa.jpg) |
+| Cravar | [Antes](cronos145-crava.jpg) | [Depois](cronos146-crava.jpg) |
+
+Capturas do jogo com poses controladas. O script avança 100 passos e fixa o instante do golpe, sem atualizar os avisos do HUD. Usar `TEMPLOS=24 FOICE=1 OUT=/tmp/cronos python tests/captura_titas.py` em ambas as árvores com o script novo. A estimativa da extremidade do fio antigo usou (-6.47,15.07,0) em coordenadas locais. Na cravada ela passava 8,51 unidades além da marca em profundidade. A nova ponta ficou no alvo em X e Z e a 0,06 acima do chão. Ambas as capturas de cravada registraram 73 chamadas de desenho em Chromium 133, SwiftShader, 844 × 390. Esses passos não medem FPS.
+
+Reproduzir com `python tests/checkpoint.py`, `python tests/ascensao_web.py`, `python tools/build_web.py` e, servindo .build/web em 127.0.0.1:8215, `python tests/toque_web.py`. O teste distingue o material solar dos corpos esculpidos. Em Cronos verifica as duas direções da Ceifa, a posição da ponta e a permanência do núcleo após a animação de ataque.
+
+Validação local em 25/12/2026. Passaram 42 verificações gerais, toque no build HTTP e as verificações dos templos 1, 37 e 12. Depois de atualizar a matriz mundial antes de medir sem renderizar, os testes de 24 e 60 passaram em uma segunda execução. O CI repete os cinco em sequência.
+
+Pendências. Revisar Tifão no 36, validar as animações em retrato e no iPhone físico, verificar oclusão da lâmina em guarda sob os retratos e avaliar estabilidade de quadros em sessão longa. Não houve medição de FPS físico. Para reverter, desfazer o merge da 1.46.

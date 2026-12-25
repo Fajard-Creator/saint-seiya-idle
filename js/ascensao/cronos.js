@@ -1,6 +1,6 @@
 /* =========================================================
    CRONOS, O DEVORADOR DAS ERAS (v1.01) — pedido do proprietário: "refaça tbm o khronos, ta praticamente so copiando o
-   hiperion so que com outras cores". Mesmo esqueleto e mesma animação das mãos (hiperion.js), mas silhueta, arma,
+   hiperion so que com outras cores". Mesmo esqueleto e controle de braços compartilhado (hiperion.js), mas silhueta, arma,
    núcleo, cenário e golpes próprios: capuz e manto, a harpe (foice) na mão direita, a ampulheta no peito, o Relógio das
    Eras atrás dele no lugar do sol, e os golpes Ceifa, Cravar a foice e Areia do tempo. Desenho original do KLEOS.
    Medidas em metros locais do colosso (olhando para -Z); valores de forma e de ritmo são de ajuste (PROVISÓRIOS).
@@ -31,9 +31,18 @@ function a3CronosVisual(J, S, T){
   const harpe = S.harpe = new T.Group();
   const cabo = new T.Mesh(new T.CylinderGeometry(.22, .26, 15, 10), bronze); cabo.position.y = 3.5; harpe.add(cabo);
   for (const y of [-3.6, 2, 10.6]){ const anel = new T.Mesh(new T.TorusGeometry(.32, .1, 6, 16), bronze); anel.rotation.x = Math.PI / 2; anel.position.y = y; harpe.add(anel); }
-  const lamina = new T.Mesh(new T.TorusGeometry(4.2, .55, 4, 40, 2.25), bronze); lamina.scale.set(1, 1, .28);
-  lamina.position.set(-4.2, 10.9, 0); lamina.rotation.z = -.15; harpe.add(lamina);
-  const fio = new T.Mesh(new T.TorusGeometry(4.75, .09, 4, 40, 2.2), gume); fio.position.copy(lamina.position); fio.rotation.z = -.13; harpe.add(fio);
+  // O mesmo vértice que fecha a lâmina guia o contato com o piso.
+  const ponta = S.pontaHarpe = new T.Vector3(-8, 8, 0);
+  const perfil = new T.Shape();
+  perfil.moveTo(.38, 10);
+  perfil.lineTo(.38, 11.45);
+  perfil.bezierCurveTo(-2.8, 13.6, -7.2, 12.5, ponta.x, ponta.y);
+  perfil.quadraticCurveTo(-5.1, 11.35, .38, 10);
+  const metal = new T.ExtrudeGeometry(perfil, {depth:.26, bevelThickness:.08, bevelSize:.06, bevelSegments:1, curveSegments:16});
+  metal.translate(0, 0, -.13);
+  harpe.add(new T.Mesh(metal, bronze));
+  const curva = new T.QuadraticBezierCurve3(ponta, new T.Vector3(-5.1,11.35,0), new T.Vector3(.38,10,0));
+  harpe.add(new T.Mesh(new T.TubeGeometry(curva, 20, .10, 5, false), gume));
   S.gumeHarpe = gume;
   harpe.position.set(0, -.2, -.5); harpe.scale.setScalar(.58); S.bracos[1].mao.add(harpe);
   /* ampulheta no peito no lugar do coração de sol */
@@ -65,13 +74,12 @@ function a3CronosAnimar(J, S, e){
   const t = J.tempo, furia = e && e.hp <= e.max * .5 ? 1 : 0, vel = 1 + 2.5 * furia;
   S.ponteiroM.rotation.z = -t * .35 * vel; S.ponteiroH.rotation.z = -t * .03 * vel;
   if (S.ampulheta) S.ampulheta.rotation.y = t * .4;
-  a3CronosHarpe(S, e);
-  if (S.gumeHarpe) S.gumeHarpe.opacity = .55 + .3 * Math.sin(t * 3) + (e && e.estado === 'prep' ? .3 : 0);
+  if (S.gumeHarpe) S.gumeHarpe.opacity = .63 + .16 * Math.sin(t * 3) + .21 * (S.harpeQ?.peso || 0);
 }
 
 /* ---------- golpes próprios (ciclo de 4; tempos PROVISÓRIOS) ----------
    Ceifa: a harpe (mão direita) varre a plataforma de um lado ao outro, rente ao chão.
-   Cravar a foice: a lâmina desce onde o herói está e fica presa (abre a janela do ponto fraco na mão da foice).
+   Cravar a foice: a lâmina desce onde o herói está e fica presa (abre a janela do ponto fraco na ponta da foice).
    Areia do tempo: a mão esquerda espalha areia; onde ela cai o chão deixa lento por alguns segundos.
    Punho das Eras: soco da mão esquerda que crava (segunda janela). */
 function a3CronosAtaque(J, e, H, i, base){
@@ -101,17 +109,32 @@ function a3CronosPasso(J, e, dt){
     for (const H of a3dHerois(J)) if (Math.hypot(H.x - z.x, H.z - z.z) < A.r) H.areia = Math.max(H.areia || 0, .25);
     if (z.t <= 0){ J.cena.remove(z.m); z.m.geometry.dispose(); z.m.material.dispose(); J.areias.splice(i, 1); } }
 }
-/* a harpe segue a mão, mas a orientação é fixada no mundo: de pé com a lâmina no alto; na Ceifa deita para varrer e
-   no Cravar a foice tomba para a frente (ângulos em radianos, de apresentação) */
-const A3_HARPE_POSE = {pe:[-.15, 0, .2], ceifa:[-1.35, 0, 1.2], crava:[-1.7, 0, .15]};
-function a3CronosHarpe(S, e){
-  if (!S.harpe || !S.harpe.parent) return;
-  const T = THREE, g = e && e.golpe, P = A3_HARPE_POSE;
-  const k = !g ? 0 : e.estado === 'prep' ? Math.min(1, e.t / g.prep) : e.estado === 'atq' ? 1 : 0;
-  const alvo = g && g.ceifa ? P.ceifa : g && g.foice ? P.crava : P.pe, m = THREE.MathUtils.smoothstep(k, .35, 1);
-  S.harpeQ = S.harpeQ || {q:new T.Quaternion(), p:new T.Quaternion(), e:new T.Euler()};
-  const H = S.harpeQ;
-  H.e.set(P.pe[0] + (alvo[0] - P.pe[0]) * m, P.pe[1] + (alvo[1] - P.pe[1]) * m, P.pe[2] + (alvo[2] - P.pe[2]) * m);
-  S.harpe.parent.updateWorldMatrix(true, false); S.harpe.parent.getWorldQuaternion(H.p);
-  S.harpe.quaternion.copy(H.p.invert().multiply(H.q.setFromEuler(H.e)));
+// A Ceifa acompanha a mesma curva que o dano. Ao cravar, a ponta permanece
+// no alvo durante a janela inteira, mesmo depois de e.golpe ser descartado.
+function a3CronosHarpe(S, e, b, plantada, caido){
+  const T=THREE, ss=T.MathUtils.smoothstep, g=e.golpe, j=S.janela;
+  const preso=j?.foice && plantada>0;
+  const ceifa=!preso && g?.ceifa;
+  const golpe=ceifa || g?.foice;
+  const prep=golpe && e.estado==='prep', atq=golpe && e.estado==='atq';
+  const k=prep ? e.t/g.prep : 0;
+  const volta=atq ? 1-ss(e.t,ceifa?A3_VARREDURA:.095,.4) : 0;
+  const H=S.harpeQ ||= {q:new T.Quaternion(), ang:new T.Euler(), giro:new T.Quaternion(), eixo:S.pontaHarpe.clone().normalize(), delta:new T.Vector3(), ponta:new T.Vector3()};
+  const livre=e.vivo ? 1-caido : 0;
+  const m=H.peso=Math.max(preso?plantada:0,prep?ss(k,.30,1):volta)*livre;
+  const contato=Math.max(preso?plantada:0,prep?ss(k,ceifa ? .45 : .7,1):volta)*livre;
+  // Girar pela empunhadura, com o fio voltado para o sentido da varredura.
+  H.ang.set(-.55-(ceifa?1.34:1.47)*m,(ceifa?g.varre*.65:.82)*m,-.04+(.04-Math.PI/4)*m,'YXZ');
+  H.q.setFromEuler(H.ang).multiply(H.giro.setFromAxisAngle(H.eixo,-.26*m));
+  S.harpe.quaternion.copy(b.mao.quaternion).invert().multiply(H.q);
+  if(!contato)return;
+  // Resolver no espaço da arena antes de montar o antebraço. Sem alocação por quadro.
+  const a=preso?j:g;
+  H.ponta.copy(S.pontaHarpe).multiply(S.harpe.scale).applyQuaternion(S.harpe.quaternion)
+    .add(S.harpe.position).multiply(b.mao.scale).applyQuaternion(b.mao.quaternion).add(b.mao.position);
+  H.delta.set(ceifa?a3PunhoX(g,atq?e.t:0):a.x,ceifa ? .55 : .06,a.z-S.centro)
+    .sub(H.ponta).multiplyScalar(contato);
+  b.mao.position.add(H.delta);
+  b.pulso.add(H.delta);
+  b.cotovelo.addScaledVector(H.delta,.48);
 }
