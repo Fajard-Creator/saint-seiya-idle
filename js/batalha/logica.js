@@ -73,7 +73,7 @@ function bonusText(bon){
 function enemyWave(chapter, stage, opt = {}){
   const rnd = seeded(chapter*1000 + stage*7 + (opt.wave||0)*131 + (opt.seed||0) + 1);
   const pool = ENEMY_POOLS[Math.min(2, chapter)];
-  const L = (opt.level != null ? opt.level : 5 + stage * .7 + (chapter - 1) * 18) + (opt.wave||0) * .25;
+  const L = (opt.level != null ? opt.level : 5 + stage * .7 + (chapter - 1) * 18 - (chapter === 1 && stage <= 3 ? (4 - stage) * .9 : 0)) + (opt.wave||0) * .25;   /* v1.38 PROVISÓRIO: fases 1–3 mais leves (a 1ª dava 3★ em 15%) */
   const boss = !opt.noBoss && stage % 10 === 0;
   const order = [4,5,2,3,0,1];
   const n = boss ? 3 + Math.floor(stage / 10) : Math.min(6, 3 + Math.ceil(stage / 8));

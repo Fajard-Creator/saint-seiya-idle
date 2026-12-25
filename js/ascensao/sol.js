@@ -205,7 +205,7 @@ function a3SolEstrada(J,T){
     g.globalCompositeOperation='overlay';g.globalAlpha=.78;g.drawImage(J.pedraHD.cor,0,0,1024,1024);
   }
   const mapa=new T.CanvasTexture(c);mapa.wrapT=T.RepeatWrapping;mapa.encoding=T.sRGBEncoding;
-  mapa.anisotropy=Math.min(J.movel?4:8,J.r.capabilities.getMaxAnisotropy());
+  mapa.anisotropy=Math.min(J.movel?A3D_ANISO_CEL:8,J.r.capabilities.getMaxAnisotropy());
   const m=J.lajes=new T.MeshPhongMaterial({map:mapa,specular:0x433449,shininess:23});
   if(!J.leve&&J.pedraHD){
     const n=new T.Texture(J.pedraHD.relevo);n.wrapT=T.RepeatWrapping;n.needsUpdate=true;

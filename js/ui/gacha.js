@@ -37,17 +37,17 @@ function render_gacha(){
 const TEMA_BANNER = {
   'perm-geral':{fundo:'templo', cor:'#e6b84f', lema:'No santuário eterno do Oráculo, todo o panteão permanente responde ao chamado.'},
   'perm-fogo':{fundo:'chama', cor:'#ff6a3a', lema:'Só os heróis do fogo respondem a esta chama.'},
-  'cartas-geral':{fundo:'arcanos', cor:'#a88bff', lema:'As cartas do destino giram no observatório do Oráculo.'},
+  'cartas-geral':{fundo:'arcanos', cor:'#c9884a', lema:'As cartas do destino giram no observatório do Oráculo.'},
   'saz-submundo':{fundo:'submundo', cor:'#c8405a', lema:'O chamado de Hades está sempre disponível.'},
   'saz-olimpico':{fundo:'olimpo',cor:'#e8d9a8',lema:'O trovão de Zeus ecoa sobre a Acrópole.'},
   'saz-mares':{fundo:'mares', cor:'#9a3d4f', lema:'Poseidon e Thalassa emergem das profundezas.'},
   'saz-aurora':{fundo:'aurora', cor:'#ffd27a', lema:'A luz da aurora chama os campeões do sol.'},
-  'saz-noite':{fundo:'noite', cor:'#8f7bff', lema:'Na noite sem fim, a rainha da obsidiana desperta.'},
+  'saz-noite':{fundo:'noite', cor:'#bdb5a6', lema:'Na noite sem fim, a rainha da obsidiana desperta.'},
   /* v0.63: panteões de outras terras */
   'saz-norte':{fundo:'norte', cor:'#c9a86a', lema:'Sob a aurora do norte, o Pai de Todos chama os seus.'},
   'saz-nilo':{fundo:'nilo', cor:'#e8b14a', lema:'O sol do Nilo se ergue sobre o templo dourado.'},
 };
-const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#a88bff', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
+const temaBanner = b => TEMA_BANNER[b.id] || (b.tipo === 'carta' ? {fundo:'arcanos', cor:'#c9884a', lema:''} : {fundo:'templo', cor:'#e6b84f', lema:''});
 const fundoBanner = (b, esc = '#05070fd9') => { const u = typeof ASSETS_IMG === 'object' && ASSETS_IMG[temaBanner(b).fundo==='olimpo'?'lobby/acropole':'oraculo/' + temaBanner(b).fundo];
   return u ? `background-image:linear-gradient(180deg,#0000 30%,${esc} 100%),url(${u})` : ''; };
 /* v0.25: FUNDO VIVO — vídeo em laço feito no computador com o Wan 2.2 (grátis) a partir da própria pintura do fundo:

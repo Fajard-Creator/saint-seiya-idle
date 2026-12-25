@@ -41,7 +41,8 @@ const MIGRATIONS = {
 function migrateSave(s){
   let v = s.v || 1;
   while (v < SAVE_VERSION){ const m = MIGRATIONS[v]; if (m) s = m(s) || s; v++; }
-  if (s.inv) Object.keys(s.inv).forEach(k => { if (typeof s.inv[k] === "number" && !isFinite(s.inv[k])) s.inv[k] = 0; });   /* v1.21: conserta contadores que viraram NaN */
+  if (s.inv) Object.keys(s.inv).forEach(k => { if (typeof s.inv[k] === "number" && !isFinite(s.inv[k])) s.inv[k] = 0; });
+  ['gold', 'gems'].forEach(k => { if (k in s){ s[k] = Number(s[k]); if (!isFinite(s[k]) || s[k] < 0) s[k] = 0; } });   /* v1.38: dracmas salvas como texto viravam concatenação */   /* v1.21: conserta contadores que viraram NaN */
   s.v = SAVE_VERSION; return s;
 }
 /* validação de consistência dos dados (usada pelos testes e no boot em modo dev) */
@@ -132,7 +133,7 @@ function load(){
   }
   if (!S){ S = defaultState(); PRIMEIRO_ACESSO = true; }   /* Adendo V3.1: no 1º acesso a criação do protagonista vem antes de tudo */
   if (!S.settings) S.settings = {auto:true, speed:1};
-  if (S.daily.date !== today()) S.daily = freshDaily();
+  if (!S.daily || S.daily.date !== today()) S.daily = freshDaily();
   if (!S.formation || !FORMATIONS.some(f => f.id === S.formation)) S.formation = 'equilibrio';
   if (PERFIL_QA && !S.owned.hades){ /* saves antigos: Hades chega e entra na linha da frente */
     S.owned.hades = {lvl:22, stars:1, eq:{}, capOpen:20}; S.showHades = true;
@@ -145,6 +146,7 @@ function load(){
   if (typeof prepararProtagonista === 'function') prepararProtagonista(S);   /* Adendo V3.1: idempotente */
   S.team = arrangeTeam(S.team);
   if (!S.perfil) S.perfil = perfilPadrao(S);
+  S.side = S.side || {elemental:0, epicGot:0, claimed:{}}; S.mainClaimed = S.mainClaimed || {};   /* v1.38: saves muito antigos */
   prepararV09(S); prepararDiamantes(S); prepararAtividades(S); if (typeof prepararEventos === 'function') prepararEventos(S); if (typeof prepararMercado === 'function') prepararMercado(S);   /* v0.10: só acrescenta (nada é apagado) */
   if (typeof prepararEscadaria === 'function') prepararEscadaria(S);
   if (typeof aplicarFxReduz === 'function') aplicarFxReduz();

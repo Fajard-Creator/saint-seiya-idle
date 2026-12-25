@@ -47,14 +47,18 @@
 .u-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7fe08a,#2f9d48);transition:width .3s}
 .u-hp b{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#fff3d0,#d99a4a);transition:width .45s cubic-bezier(.4,0,.2,1) .4s}
 .unit.side-enemy .u-hp i{background:linear-gradient(#ff8a7a,#c0302a)}
-.u-hp s{position:absolute;left:0;top:0;height:3px;background:#9fe0ff;box-shadow:0 0 4px #9fe0ff;transition:width .3s}
+.u-hp s{position:absolute;left:0;top:0;height:3px;background:#e8d6a0;box-shadow:0 0 4px rgba(232,214,160,.8);transition:width .3s}   /* r10: mesmo tom do anel */
 .u-en{height:4px;border-radius:2px;background:rgba(0,0,0,.7);margin-top:2px;overflow:hidden}
 .u-en i{display:block;height:100%;background:linear-gradient(90deg,#f0c048,#fff2b0);transition:width .3s}
 .unit.full .u-en i{animation:enfull .6s infinite alternate}
 @keyframes enfull{to{filter:brightness(1.6);box-shadow:0 0 6px #ffd84a}}
 .u-st{display:flex;justify-content:center;gap:2px;margin-top:2px;min-height:12px}
 .u-st span{display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--sc)}
-.unit.shielded .u-body::after{content:"";position:absolute;inset:2% -6% 0;border-radius:50%;border:1px solid rgba(160,220,255,.5);background:radial-gradient(ellipse,transparent 68%,rgba(130,200,255,.12));box-shadow:0 0 8px rgba(160,220,255,.25);animation:pulse 1.6s infinite;pointer-events:none}
+/* r10: escudo como anel no chão, contido na largura da unidade (a bolha no corpo cobria os vizinhos no celular deitado) */
+.unit.shielded .u-plat::before{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:150%;translate:0 -50%;border-radius:50%;border:2px solid rgba(232,214,160,.75);box-shadow:0 0 8px rgba(232,214,160,.45),inset 0 0 6px rgba(232,214,160,.35);animation:escudoAnel 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes escudoAnel{50%{opacity:.55}}
+.fx-reduz .unit.shielded .u-plat::before{animation:none}
+@media (prefers-reduced-motion:reduce){.unit.shielded .u-plat::before{animation:none}}
 .unit.taunt .u-plat{background:radial-gradient(ellipse,rgba(255,120,60,.8),transparent 70%)}
 .unit.dead{opacity:.28;filter:grayscale(1);transition:opacity .6s,filter .6s}
 .unit.dead .u-body{animation:none;transform:rotate(-8deg) translateY(6%);transition:transform .6s}
@@ -71,7 +75,7 @@
 .num.heal{color:#8ff0a0}
 .num.dano-periodico{font-size:16px;color:#ffb070}.num.dano-periodico.veneno{color:#a6e06a}
 .num.st{font-size:14px;font-family:var(--sans);font-weight:700;letter-spacing:.05em}
-.num.shieldn{font-size:15px;color:#9fe0ff}
+.num.shieldn{font-size:15px;color:#efdcaa}
 .slash{width:150px;height:150px}
 .slash svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #fff)}
 .burst{border-radius:50%;background:radial-gradient(circle,#fff 0 12%,var(--ec) 30%,color-mix(in srgb,var(--ec) 40%,transparent) 55%,transparent 70%);mix-blend-mode:screen}

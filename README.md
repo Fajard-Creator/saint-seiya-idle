@@ -9,6 +9,22 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.38 — Golpes com peso, Conquistas novas e chance de vitória mais honesta
+
+[Abrir KLEOS v1.38](https://fajard-creator.github.io/saint-seiya-idle/?v=1.38)
+
+- **Golpes com peso na Ascensão:** no celular, cada acerto dá uma vibração curta (desliga em Configurações). O inimigo atingido estremece no instante do impacto, e o herói não desliza mais através de quem acertou.
+- **Herói visível atrás de gigantes:** quando um colosso encosta e cobre o herói, o contorno dourado dele aparece através do corpo do gigante.
+- **Conquistas refeitas:** barra de progresso, medalhas de bronze e ouro, primeiro o que falta conquistar e as concluídas recolhidas.
+- **Onde ganhar diamantes:** se houver diamantes no Correio, a linha sobe ao topo com o botão Coletar. O botão Fechar não sai mais cortado.
+- **Escudo sem cobrir ninguém:** o escudo virou um anel prata e ouro aos pés de cada herói; com o celular deitado, as bolhas não escondem mais os vizinhos.
+- **Arcanos em bronze:** o banner das cartas do Oráculo trocou o lilás pelo bronze de Delfos.
+- **Chance de vitória mais honesta:** em fases incertas, a ficha mostra uma faixa (por exemplo, "55–75% de vitória") e as estrelas mais comuns.
+- **Começo mais justo:** as três primeiras fases do capítulo 1 ficaram mais leves, e dá para tirar 3★ logo de saída.
+- **Resolver agora:** a luta resolvida na hora volta a dar experiência ao protagonista.
+- **Saves antigos protegidos:** jogos salvos em versões bem antigas abrem sem travar as missões nem a coleta do AFK. A missão principal mostra o nome certo do capítulo, e o Panteão escreve "+0,4%" com vírgula.
+- **Atualizações mais seguras:** todos os arquivos do jogo carregam juntos na mesma versão, sem misturar a nova com a antiga.
+
 ## v1.37 — Ira do Olimpo visível e aviso de versão nova
 
 [Abrir KLEOS v1.37](https://fajard-creator.github.io/saint-seiya-idle/?v=1.37)

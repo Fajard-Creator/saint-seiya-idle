@@ -1,7 +1,7 @@
 /* KLEOS v1.21 (v1.22: limite da mídia): service worker (versão instalável). Rede primeiro para o código, para as atualizações chegarem na hora;
    a cópia guardada só entra sem internet. Mídia de assets/: cópia guardada primeiro, atualizada em segundo plano.
    Trocar VERSAO a cada versão publicada. Desligador de emergência: docs/sw-desligar.js (publicar no lugar deste). */
-const VERSAO = 'kleos-1.37';
+const VERSAO = 'kleos-1.38';
 const MIDIA_MAX = 500;   /* v1.22: limite de arquivos de mídia guardados; os mais antigos saem primeiro */
 const CODIGO = VERSAO + '-codigo', MIDIA = VERSAO + '-midia';
 self.addEventListener('install', () => self.skipWaiting());

@@ -33,7 +33,7 @@ function render_personagens(){
 /* v1.31: barra do Panteão — uma linha, só depois de liberado (telas sem excesso) */
 function barraPanteao(){
   if (!panteaoLiberado()) return '';
-  const n = nivelPanteao(), c = custoPanteao(n), max = n >= PANTEAO.teto, pct = (n * PANTEAO.bonus.atk * 100).toFixed(1).replace('.0', '');
+  const n = nivelPanteao(), c = custoPanteao(n), max = n >= PANTEAO.teto, pct = (n * PANTEAO.bonus.atk * 100).toLocaleString('pt-BR', {maximumFractionDigits:1});
   return `<div class="pan-barra"><span>🏛 <b>Panteão Nv ${n}</b> · +${pct}% vida, ataque e defesa para todos</span>
     <button class="btn sm gold" ${max || S.gold < c ? 'disabled' : ''} onclick="subirPanteaoUI()">${max ? 'Máximo' : `Fortalecer · 🪙 ${fmt(c)}`}</button></div>`;
 }

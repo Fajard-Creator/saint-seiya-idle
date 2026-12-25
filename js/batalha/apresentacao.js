@@ -740,7 +740,7 @@ function fxMare(b, allies){
   fxArte(b, 'vfx/agua-mare', {x:(x0 + x1) / 2, y}, w, w * vfxProp('vfx/agua-mare'),
     [{transform:'translate(-50%,-70%) translateX(-18%) scaleY(.4)', opacity:0}, {transform:'translate(-50%,-70%) translateX(0%) scaleY(1)', opacity:.95, offset:.4}, {transform:'translate(-50%,-70%) translateX(8%) scaleY(1.05)', opacity:0}], 760);
   vivos.forEach((a, i) => setTimeout(() => { if (!a.bd) return; const z = center(b, a);
-    fxArte(b, ['vfx/neutro-escudo', cor], z, z.w * 1.6, z.w * 1.6, [{transform:'translate(-50%,-50%) scale(.3)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:.9, offset:.4}, {transform:'translate(-50%,-50%) scale(1.08)', opacity:0}], 640); }, (220 + i * 50) / b.speed));
+    fxArte(b, ['vfx/neutro-escudo', cor], z, z.w * 1.15, z.w * 1.15, [{transform:'translate(-50%,-50%) scale(.3)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:.9, offset:.4}, {transform:'translate(-50%,-50%) scale(1.08)', opacity:0}], 640); }, (220 + i * 50) / b.speed));
 }
 /* eclipse de Nyxara: disco negro com coroa violeta sobre o grupo inimigo */
 function fxEclipse(b, foes){
@@ -768,4 +768,4 @@ function entradaCampo(b){
 /* v1.31: "Resolver agora" — o resto da luta roda no modo rápido (as mesmas regras de simulate). Só História e Central,
    nunca no AFK nem na Caçada aos Titãs (que tem tática própria). Com o AUTO desligado, os especiais passam a ser automáticos. */
 const podeResolverAgora = b => !!b && !b.over && !b.cancel && ['story', 'atividade'].includes(b.mode) && !b.colosso && !b.limite;
-function resolverAgora(){ const b = BT; if (!podeResolverAgora(b)) return; b.auto = true; b.fast = true; b.paused = false; }
+function resolverAgora(){ const b = BT; if (!podeResolverAgora(b)) return; b.auto = true; b.fast = true; b.resolvida = true; b.paused = false; }

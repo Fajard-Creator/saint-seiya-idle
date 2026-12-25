@@ -49,11 +49,17 @@ function dificuldadeFase(ch, n){
   return {inimigo:pe, equipe:pt, k:k[0], n:k[1]};
 }
 /* v1.30: chance medida com lutas rápidas (simulate). Cortes PROVISÓRIOS. */
-const CHANCE_FASE = {lutas:12, cache:new Map()};
+const CHANCE_FASE = {lutas:12, extra:28, cache:new Map(), estrelas:new Map()};   /* v1.38 PROVISÓRIO: +28 lutas só quando o resultado está em dúvida */
 const chaveChance = (ch, n) => [ch, n, S.formation, ...(S.team || []).map(c => c && S.owned[c] ? c + ':' + charPower(c) : '-')].join('|');
 async function chanceFase(ch, n){
   const k = chaveChance(ch, n); if (CHANCE_FASE.cache.has(k)) return CHANCE_FASE.cache.get(k);
-  let v = 0; for (let i = 0; i < CHANCE_FASE.lutas; i++){ if ((await simulate(n, ch)).win) v++; await new Promise(r => setTimeout(r, 0)); }   /* devolve a vez à tela entre as lutas (celular fraco travava até 1,8 s) */
-  const p = v / CHANCE_FASE.lutas; if (CHANCE_FASE.cache.size > 200) CHANCE_FASE.cache.clear(); CHANCE_FASE.cache.set(k, p); return p;
+  let v = 0, t = 0; const e = [0, 0, 0, 0];
+  const lote = async q => { for (let i = 0; i < q; i++){ const r = await simulate(n, ch); t++; if (r.win){ v++; e[r.stars]++; } await new Promise(r => setTimeout(r, 0)); } };   /* devolve a vez à tela entre as lutas (celular fraco travava até 1,8 s) */
+  await lote(CHANCE_FASE.lutas);
+  if (v / t > .1 && v / t < .97) await lote(CHANCE_FASE.extra);   /* v1.38: com 12 lutas, "92%" podia ser 60%; perto do muro completa até 40 */
+  const p = v / t; if (CHANCE_FASE.cache.size > 200){ CHANCE_FASE.cache.clear(); CHANCE_FASE.estrelas.clear(); }
+  CHANCE_FASE.cache.set(k, p); CHANCE_FASE.estrelas.set(k, {n:t, e}); return p;
 }
+/* faixa de Wilson (80%) da chance medida em n lutas */
+const faixaChance = (p, n, z = 1.28) => { const d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - m), Math.min(1, c + m)]; };
 const rotuloChance = p => p >= .9 ? ['facil', 'Tranquila'] : p >= .6 ? ['media', 'Equilibrada'] : p >= .25 ? ['dificil', 'Difícil'] : ['extrema', 'Muito difícil'];

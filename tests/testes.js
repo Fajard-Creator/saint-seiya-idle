@@ -1546,6 +1546,73 @@
       J.r.render(J.cena,J.cam);
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('v1.39: saves antigos sem daily, side, mainClaimed ou mclaimed carregam e abrem as missões', () => {
+    const casos = [s => delete s.daily, s => { delete s.side; delete s.mainClaimed; }, s => delete s.daily.mclaimed];
+    casos.forEach((mut, i) => { const s = estadoInicial(); s.chapter = 2; mut(s); localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      load(); comProt(); renderMissions(); S.lastAfk = Date.now() - 3600e3; collectAfk(); ok(S.daily && S.side && S.mainClaimed, 'caso ' + i); }); fresh(); });
+  test('v1.39: missão principal usa o nome do capítulo atual', () => { fresh(); S.chapter = 3; eq(mainMissions().find(m => m.id === 'ch3').sub, capHistoria(3).n); });
+  test('v1.38: a fase 1 dá 3★ com folga para a equipe nova', async () => { fresh(); comProt();
+    let t = 0; for (let i = 0; i < 20; i++){ const r = await simulate(1, 1); if (r.win && r.stars === 3) t++; }
+    ok(t >= 14, 'fase 1 com 3★ em ' + t + '/20'); });
+  test('v1.38: chance perto do muro mede 40 lutas, guarda as estrelas e mostra faixa', async () => { fresh(); comProt();
+    Object.values(S.owned).forEach(o => { o.lvl = 6; }); CHANCE_FASE.cache.clear();
+    const p = await chanceFase(1, 10), i = CHANCE_FASE.estrelas.get(chaveChance(1, 10));
+    ok(i && i.e.length === 4, 'sem estrelas guardadas'); if (p > .1 && p < .97) eq(i.n, 40, 'não completou as lutas');
+    const [a, b] = faixaChance(.63, 40); ok(a < .63 && b > .63 && b - a < .3, 'faixa estranha ' + a + '–' + b); });
+  test('Ascensão · v1.32 analógico flutuante: nasce sob o polegar, anda, volta ao canto e ignora botões', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3; cancelAnimationFrame(J.raf); J.auto = false; a3dModoPC(J, false);
+      for (let i = 0; i < 5; i++) a3dPasso(J, 1 / 60);
+      const cv = J.r.domElement, joy = document.getElementById('a3Joy'), o = J.ov.getBoundingClientRect(), canto = joy.getBoundingClientRect();
+      const ev = (alvo, tipo, x, y, id) => alvo.dispatchEvent(new PointerEvent(tipo, {bubbles:true, cancelable:true, pointerId:id, pointerType:'touch', isPrimary:true, clientX:x, clientY:y}));
+      const x = o.left + o.width * .3, y = o.top + o.height * .7;
+      ev(cv, 'pointerdown', x, y, 7);
+      ok(joy.classList.contains('solto'), 'o círculo não nasceu sob o dedo');
+      eq(J.pc, false, 'o toque devia manter o layout de celular');
+      const r = joy.getBoundingClientRect();
+      ok(Math.abs(r.left + r.width / 2 - x) < 2 && Math.abs(r.top + r.height / 2 - y) < 2, `círculo em ${r.left + r.width / 2},${r.top + r.height / 2}; dedo em ${x},${y}`);
+      ev(joy, 'pointermove', x, y - r.height * .5, 7);
+      ok(J.toque.mz < -.3 && Math.abs(J.toque.mx) < .05, `eixo do arraste para cima: ${J.toque.mx},${J.toque.mz}`);
+      const z0 = J.h.z; for (let i = 0; i < 30; i++) a3dPasso(J, 1 / 60);
+      ok(J.h.z - z0 > .5, 'o herói não andou para a frente: ' + (J.h.z - z0).toFixed(2));
+      ev(joy, 'pointerup', x, y - r.height * .5, 7);
+      ok(!joy.classList.contains('solto') && !joy.style.left && !joy.style.top, 'o círculo não voltou ao canto');
+      eq(J.toque.mx === 0 && J.toque.mz === 0, true, 'o eixo não zerou ao soltar');
+      const v = joy.getBoundingClientRect(); ok(Math.abs(v.left - canto.left) < 1 && Math.abs(v.top - canto.top) < 1, 'o canto mudou de lugar');
+      ev(cv, 'pointerdown', o.left + o.width * .8, o.top + o.height * .7, 8); ok(!joy.classList.contains('solto'), 'a metade direita pegou o analógico');
+      ev(cv, 'pointerdown', o.left + o.width * .3, o.top + o.height * .2, 9); ok(!joy.classList.contains('solto'), 'o topo da tela pegou o analógico');
+      const atk = J.ov.querySelector('[data-b="atk"]'), ra = atk.getBoundingClientRect();
+      atk.setPointerCapture = () => {};   /* evento sintético: não há ponteiro real para capturar */
+      try {
+        ev(atk, 'pointerdown', ra.left + ra.width / 2, ra.top + ra.height / 2, 10); ok(!joy.classList.contains('solto'), 'o botão de ataque pegou o analógico');
+        ev(atk, 'pointerup', ra.left + ra.width / 2, ra.top + ra.height / 2, 10);
+      } finally { delete atk.setPointerCapture; }
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('Ascensão · v1.32 número de dano do alvo nasce acima do nome da placa', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await iniciarAscensao3D(1, ['hades']);
+      const J = A3, H = J.h; cancelAnimationFrame(J.raf); J.auto = false; a3dModoPC(J, false);
+      const e = a3dCriarInimigo(J, 'lobo', H.x + 1.2, H.z + 2.6); e.entra = 0;
+      const quietos = () => J.inimigos.forEach(x => { x.cd = 99; x.stun = 99; });
+      for (let i = 0; i < 30; i++){ quietos(); a3dPasso(J, 1 / 60); }
+      const numero = (alvo) => {
+        document.querySelectorAll('#a3Flut .a3-num').forEach(d => d.remove()); J.numFila = [];
+        e.hpAlvo = alvo; e.hpEl.classList.toggle('alvo', alvo); quietos(); a3dPasso(J, 1 / 60);
+        e.hpAlvo = alvo; a3dFerir(J, e, .01, {});   /* a placa é escolhida pelo HUD; aqui o teste fixa o caso */
+        const n = [...document.querySelectorAll('#a3Flut .a3-num')].pop(); ok(n, 'nenhum número apareceu');
+        return {top:parseFloat(n.style.top), alt:n.offsetHeight || 18};
+      };
+      const comPlaca = numero(true), b = e.hpEl.getBoundingClientRect(), o = J.ov.getBoundingClientRect();
+      const topoNome = b.top - o.top - 19;   /* nome: ::before a 8 px da barra, 11 px de altura */
+      ok(comPlaca.top + comPlaca.alt <= topoNome + 1, `o número (${comPlaca.top}+${comPlaca.alt}) invade o nome (topo ${topoNome.toFixed(1)})`);
+      const semPlaca = numero(false);
+      ok(semPlaca.top > comPlaca.top + 30, `sem placa o número devia ficar no corpo: ${semPlaca.top} x ${comPlaca.top}`);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
   test('Seis heróis · formação, troca e orçamento móvel',async()=>{
     fresh();S.settings.a3Auto=false;a3dEstado().max=12;
     try{
@@ -2062,11 +2129,13 @@
       /* golpe final: faíscas com gravidade e pausa de impacto maior; dois abates seguidos mostram "Abate duplo" */
       const e1 = a3dCriarInimigo(J, 'esqueleto', 0, J.h.z + 2), e2 = a3dCriarInimigo(J, 'esqueleto', 1, J.h.z + 2); e1.entra = e2.entra = 0;
       a3dCamera(J, .016); J.r.render(J.cena, J.cam);   /* o texto flutuante projeta pela câmera do último quadro */
-      const n0 = J.efeitos.length; J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
-      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0); ok(fs.length >= 12, 'faíscas no abate: ' + fs.length);
+      const n0 = J.efeitos.length, b0 = J.brasas ? J.brasas.i : 0; J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
+      /* v1.38: as faíscas viraram brasas por instâncias (a3Brasas); conta as duas formas */
+      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0), nb = J.brasas ? (J.brasas.i - b0 + J.brasas.limite) % J.brasas.limite : 0; ok(fs.length + nb >= 12, 'faíscas no abate: ' + (fs.length + nb));
       ok(J.parado >= .09 - 1e-9, 'pausa de impacto do abate: ' + J.parado);
       ok(!$('a3Flut').querySelector('.a3-num.multi'), 'um abate só não é "duplo"');
       const vy = fs.map(f => f.vel.y); a3dEfeitos(J, .1); ok(fs.every((f, i) => f.vel.y < vy[i]), 'faíscas sem gravidade');
+      if (nb) ok(J.brasas.o.material.uniforms.grav.value > 0 && J.brasas.o.visible, 'brasas sem gravidade ou ocultas');   /* v1.38: gravidade no shader */
       e2.hp = 1; a3dFerir(J, e2, 1, {de:J.h}); const mt = $('a3Flut').querySelector('.a3-num.multi');
       ok(mt && /duplo/i.test(mt.textContent), 'sem "Abate duplo"');
       /* entrada do chefe: faixas de cinema, ninguém ataca durante a cena e tudo volta ao normal no fim */

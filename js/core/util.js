@@ -25,7 +25,7 @@ function applyStageClear(n, stars){
   return out;
 }
 function renovarDiarias(){
-  if (S.daily.date < today()) S.daily = freshDaily();
+  if (!S.daily || S.daily.date < today()) S.daily = freshDaily(); S.daily.mclaimed = S.daily.mclaimed || {}; S.daily.claimed = S.daily.claimed || {}; S.daily.p = S.daily.p || {};
 }
 function addDaily(k, n = 1){ renovarDiarias(); S.daily.p[k] = (S.daily.p[k] || 0) + n; }
 /* nunca devolve uma raridade de peso 0 (antes, um sorteio exatamente 0 podia cair nela) */

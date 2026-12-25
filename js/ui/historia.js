@@ -71,10 +71,14 @@ function selecionarFase(n){
 /* v1.29: troca a estimativa pelo resultado medido (lutas rápidas), sem travar a tela */
 async function atualizarChanceFase(n){
   if (typeof chanceFase !== 'function' || estadoFase(n) === 'bloq') return;
-  const ch = S.chapter, p = await chanceFase(ch, n), el = document.querySelector('#histFicha .hf-dif');
+  const ch = S.chapter, kc = chaveChance(ch, n), p = await chanceFase(ch, n), el = document.querySelector('#histFicha .hf-dif');
   if (!el || histSel !== n || S.chapter !== ch) return;
   const k = rotuloChance(p); el.className = 'hf-dif ' + k[0];
-  el.querySelector('span').innerHTML = `Dificuldade: <b>${k[1]}</b> · ~${Math.round(p * 100)}% de vitória`;
+  /* v1.38 PROVISÓRIO: perto do muro mostra a faixa; e as estrelas mais comuns nas vitórias medidas */
+  const info = CHANCE_FASE.estrelas.get(kc), faixa = info && p > .1 && p < .97 ? faixaChance(p, info.n) : null;
+  const txt = faixa ? `${Math.round(faixa[0] * 20) * 5}–${Math.round(faixa[1] * 20) * 5}% de vitória` : `~${Math.round(p * 100)}% de vitória`;
+  const tip = info && info.e.some(x => x) ? info.e.indexOf(Math.max(...info.e)) : 0;
+  el.querySelector('span').innerHTML = `Dificuldade: <b>${k[1]}</b> · ${txt}${tip ? ` · geralmente ${'★'.repeat(tip)}` : ''}`;
 }
 function fichaFase(n){
   const ch = S.chapter, cap = capHistoria(ch), r = cap.reg[regiaoFase(n)], e = estadoFase(n), boss = n % 10 === 0, st = S.stars[ch + '-' + n] || 0;

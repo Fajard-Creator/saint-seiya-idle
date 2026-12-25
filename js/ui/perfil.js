@@ -13,7 +13,7 @@ const CONQUISTAS = [
   {id:'chamado', n:'Primeiro chamado', d:'Comece sua jornada na Ágora.', cond:() => true, rw:{moldura:'bronze', titulo:'aspirante'}},
   {id:'cap1', n:'Capítulo I', d:'Conclua o Capítulo 1 da História.', cond:s => s.chapter > 1, rw:{moldura:'prata', titulo:'desbravador'}},
   {id:'cap2', n:'Capítulo II', d:'Conclua o Capítulo 2 da História.', cond:s => s.chapter > 2, rw:{moldura:'ouro'}},
-  {id:'arco1', n:'Primeiro arco', d:() => `Conclua o primeiro arco narrativo (${CONFIG.perfil.capitulosPorArco} capítulos, valor provisório).`, cond:s => s.chapter > CONFIG.perfil.capitulosPorArco, rw:{moldura:'arco1', titulo:'veterano'}},
+  {id:'arco1', n:'Primeiro arco', d:() => `Conclua o primeiro arco narrativo (${CONFIG.perfil.capitulosPorArco} capítulos).`, cond:s => s.chapter > CONFIG.perfil.capitulosPorArco, rw:{moldura:'arco1', titulo:'veterano'}},
   {id:'col10', n:'Colecionador', d:'Conquiste 10 personagens.', cond:s => _qtdPersonagens(s) >= 10, rw:{moldura:'brasas', titulo:'colecionador'}},
   {id:'col15', n:'Grande coleção', d:'Conquiste 15 personagens.', cond:s => _qtdPersonagens(s) >= 15, rw:{titulo:'curador'}},
   {id:'epico', n:'Brilho épico', d:'Tenha um personagem Épico ou de raridade superior.', cond:s => Object.keys(s.owned || {}).some(c => ['epico', 'lendario', 'mitico'].includes(C(c).r)), rw:{moldura:'epica'}},
@@ -104,9 +104,14 @@ function render_perfil(){
       ${Object.keys(TITULOS).map(id => { const ok = lib.includes(id), cq = conquistaDe('titulo', id);
         return `<button class="pf-tit-op ${id === tit ? 'on' : ''}" ${ok ? `onclick="escolherTitulo('${id}')"` : 'disabled'}>${ok ? TITULOS[id] : '🔒 ' + TITULOS[id]}<small>${ok ? 'Exibido no perfil, ao lado do nickname e acima do seu personagem representativo no lobby' : (cq ? 'Conquista: ' + cq.n : '')}</small></button>`; }).join('')}</div>`;
   } else {
-    corpo = `<div class="pf-lista">${CONQUISTAS.map(c => { const ok = feitas.includes(c.id), d = typeof c.d === 'function' ? c.d() : c.d, rw = [c.rw.moldura && 'Moldura ' + MOLDURAS[c.rw.moldura].n, c.rw.titulo && 'Título ' + TITULOS[c.rw.titulo]].filter(Boolean).join(' · ');
-      return `<div class="pf-cq ${ok ? 'ok' : ''}">${ok ? '✔' : '○'} <b>${c.n}</b>${novas.includes(c.id) ? '<span class="pf-novo">Novo</span>' : ''}<small>${d}</small><small class="rw">${rw}</small></div>`; }).join('')}</div>
-      <p class="note">Conquistas, molduras e títulos são exemplos provisórios para validar o sistema.</p>`;
+    const item = c => { const ok = feitas.includes(c.id), nv = novas.includes(c.id), d = typeof c.d === 'function' ? c.d() : c.d,
+        rw = [c.rw.moldura && 'Moldura ' + MOLDURAS[c.rw.moldura].n, c.rw.titulo && 'Título ' + TITULOS[c.rw.titulo]].filter(Boolean);
+      return `<div class="pf-cq ${ok ? 'ok' : ''} ${nv ? 'nova' : ''}"><i class="pf-cq-selo" aria-hidden="true"></i><div class="pf-cq-tx"><b>${c.n}</b>${nv ? '<span class="pf-novo">Novo</span>' : ''}<small>${d}</small>${rw.length ? `<small class="rw">${rw.map(r => `<span>${r}</span>`).join('')}</small>` : ''}</div></div>`; };
+    const recentes = CONQUISTAS.filter(c => novas.includes(c.id)), pend = CONQUISTAS.filter(c => !feitas.includes(c.id)), antigas = CONQUISTAS.filter(c => feitas.includes(c.id) && !novas.includes(c.id));
+    corpo = `<div class="pf-cq-topo"><b>${feitas.length}/${CONQUISTAS.length}</b> conquistas<span class="pf-cq-barra"><i style="width:${Math.round(feitas.length / CONQUISTAS.length * 100)}%"></i></span></div>
+      ${recentes.length ? `<h4 class="pf-cq-sec">Recém-conquistadas</h4><div class="pf-lista">${recentes.map(item).join('')}</div>` : ''}
+      ${pend.length ? `<h4 class="pf-cq-sec">A conquistar · ${pend.length}</h4><div class="pf-lista">${pend.map(item).join('')}</div>` : ''}
+      ${antigas.length ? `<details class="pf-mais pf-cq-feitas"><summary>Concluídas (${antigas.length})</summary><div class="pf-lista">${antigas.map(item).join('')}</div></details>` : ''}`;
   }
   $('b-perfil').innerHTML = `<div class="tabs pf-abas">${abas.map(([k, n]) => `<button class="${perfilAba === k ? 'on' : ''}" onclick="perfilAba='${k}';render_perfil()">${n}${k === 'conquistas' && novas.length ? ' <span class="pf-novo">' + novas.length + '</span>' : ''}</button>`).join('')}</div>${corpo}`;
   if (perfilAba === 'conquistas' && novas.length){ S.perfil.vistos = [...new Set([...(S.perfil.vistos || []), ...novas])]; save(); renderPerfilHud(); }

@@ -313,3 +313,48 @@
   .inv-cena.fim .inv-topo .inv-dest{display:none}
   .inv-cena.fim .inv-topo{bottom:auto;justify-content:flex-start}
 }
+/* =========================================================
+   Rodada 5 · agente de MENUS E INTERFACE (24/12, base 1.36 publicada / cópia de trabalho 1.37)
+   Acrescentar AO FINAL de css/99z-interface.css. Cores só mitológicas; nenhuma letra < 11 px.
+   ========================================================= */
+
+/* ---- [V1] "Onde ganhar diamantes": o "Fechar" fica preso no pé da janela (antes saía cortado em 390×844) e as
+   linhas sem nada para coletar ficam mais baixas, para a lista caber melhor ---- */
+.mbox:has(>.fontes-d)>.btn:last-child{position:sticky;bottom:0;z-index:2;display:block;width:100%;margin-top:12px;
+  box-shadow:0 -10px 16px 4px #1c100bf2,0 2px 6px #0008}
+.fontes-d li:not(:has(.btn.gold:not([disabled]))){padding-top:7px;padding-bottom:7px}
+.fontes-d li:not(:has(.btn.gold:not([disabled]))) small{font-size:12px;line-height:1.3}
+
+/* ---- [V2] Arcanos do Oráculo sem lilás: o tema das cartas passa a ser o BRONZE dos tripés de Delfos (a Pítia
+   profetizava sentada num tripé de bronze). A borda/brilho vem de --tc (patch JS em gacha.js:40 e :50); aqui saem o
+   título lilás e o selo "Invocar ×1" roxo ---- */
+.or-det.carta .or-topo h3{color:#f0d7a8}
+.or-det.carta .or-selo.vivo{color:#2a1604;text-shadow:0 1px 0 #fff5;border-color:#f3d6a4;
+  background:radial-gradient(90% 70% at 50% 0%,#fff1d6cc,#0000 70%),linear-gradient(180deg,#e9bb7c 0%,#c9884a 48%,#6a3a16 100%)}
+.or-det.carta .or-selo.vivo .or-sl-g,.or-det.carta .or-selo.vivo .or-sl-olho{color:#3a1f08}/* [V3] Perfil > Conquistas: medalhas de bronze/ouro, barra de progresso, recompensas como fichas, "Novo" em vinho */
+.pf-novo{background:linear-gradient(180deg,#8e2a33,#5e1620);color:#f6e3c0;border:1px solid #d9a86a66;letter-spacing:.02em}
+.pf-cq-topo{display:flex;align-items:center;gap:10px;max-width:640px;margin:2px 0 12px;font-size:13px;color:#d8c7a6}
+.pf-cq-topo b{font-family:var(--font-titulo,inherit);font-size:18px;color:#f3d59a}
+.pf-cq-barra{flex:1;height:8px;border-radius:99px;background:#140b07;border:1px solid #6a4a2a;overflow:hidden}
+.pf-cq-barra i{display:block;height:100%;background:linear-gradient(90deg,#8a5a26,#e0b464 70%,#fff0c8)}
+.pf-cq-sec{max-width:640px;margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#bfa57a;
+  display:flex;align-items:center;gap:8px}
+.pf-cq-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#8a6a3a88,#0000)}
+.pf-cq{display:grid;grid-template-columns:40px 1fr;gap:0 12px;align-items:center;padding:10px 12px;
+  background:linear-gradient(180deg,#24170f,#1a110b);border:1px solid #4a3220;border-left:3px solid #5a3d22}
+.pf-cq .pf-cq-tx{min-width:0}
+.pf-cq b{font-size:15px;color:#e9dcc2}
+.pf-cq small{color:#bba98b}
+.pf-cq-selo{width:40px;height:40px;border-radius:50%;position:relative;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 35%,#3a2818,#1a100a 70%);border:2px solid #6a4a2c;box-shadow:inset 0 0 0 3px #0006}
+.pf-cq-selo::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed #8a6a4255}
+.pf-cq.ok{border-color:#7a5a2a;border-left-color:#e0b464;background:linear-gradient(180deg,#2c1c10,#1d130b)}
+.pf-cq.ok .pf-cq-selo{border-color:#f3d59a;background:radial-gradient(circle at 40% 30%,#fff1c8,#e0b464 38%,#9a6424 78%,#5a3410);
+  box-shadow:0 0 10px #e0b46455,inset 0 -3px 5px #0005}
+.pf-cq.ok .pf-cq-selo::before{inset:auto;left:13px;top:8px;width:9px;height:16px;border:0;border-radius:0;
+  border-right:3px solid #3a1f08;border-bottom:3px solid #3a1f08;transform:rotate(42deg)}
+.pf-cq.nova{box-shadow:0 0 0 1px #e0b46455,0 0 18px #e0b46422}
+.pf-cq .rw{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:6px 0 0}
+.pf-cq .rw span{display:inline-block;font-size:11px;font-weight:700;color:#f0d49a;padding:2px 8px;border-radius:99px;background:#3a2412;border:1px solid #8a6230}
+.pf-cq:not(.ok) .rw span{color:#cdb68c;background:#2a1a0e;border-color:#5e4224}
+.pf-cq-feitas>summary{cursor:pointer;max-width:640px}

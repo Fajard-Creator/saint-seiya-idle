@@ -38,8 +38,8 @@ function mainMissions(){
      capítulo já concluído e ainda não coletado (um por vez); depois o capítulo atual. */
   for (let c = 1; c < S.chapter; c++) if (!S.mainClaimed['ch' + c]){
     list.push({id:'ch' + c, t:`Capítulo ${c} concluído`, sub:'Recompensa da campanha', p:30, goal:30, go:() => openScreen('historia'), rw:{gems:200}}); break; }
-  list.push({id:'ch' + S.chapter, t:`Capítulo ${S.chapter} · Fase ${S.stage + 1}`, sub:S.chapter === 1 ? 'Avance na campanha' : 'Os ventos da Acrópole', p:S.stage, goal:30, go:() => openScreen('historia'), rw:{gems:200}});
-  list.push({id:'lvl20', t:'Elevar um herói ao Nv 20', sub:'Desbloqueia nova aparência', p:Math.max(...Object.values(S.owned).map(o => o.lvl)), goal:20, go:() => openScreen('personagens'), rw:{gold:5000}});
+  list.push({id:'ch' + S.chapter, t:`Capítulo ${S.chapter} · Fase ${S.stage + 1}`, sub:S.chapter === 1 ? 'Avance na campanha' : capHistoria(S.chapter).n, p:S.stage, goal:30, go:() => openScreen('historia'), rw:{gems:200}});
+  list.push({id:'lvl20', t:'Elevar um herói ao Nv 20', sub:'Recompensa: 5.000 dracmas', p:Math.max(...Object.values(S.owned).map(o => o.lvl)), goal:20, go:() => openScreen('personagens'), rw:{gold:5000}});
   return list;
 }
 function sideMissions(){

@@ -100,9 +100,9 @@ function abrirFontesDiamantes(){
       <li><b>Treino AFK</b><span>acumula sozinho</span><small>1 a cada ${D.afkMinPorDiamante} min (até ${Math.floor(CONFIG.afk.capMin / D.afkMinPorDiamante)} em 12 h)</small></li>
       <li><b>Nível da conta</b><span>Nv ${S.plevel}</span><small>${D.nivelConta} a cada nível</small></li>
       <li><b>Escadaria do Olimpo</b><span>1ª conquista</span><small>${D.escadaria.base + D.escadaria.porTemplo}–${D.escadaria.base + 12 * D.escadaria.porTemplo} por templo · +${D.escadaria.semBaixas} sem baixas</small></li>
-      <li><b>Correio e missões principais</b><span>eventos</span><small>recompensas pontuais</small></li>
+      ${(() => { const g = (S.mail || []).filter(m => !m.read && m.gems).reduce((a, m) => a + m.gems, 0);
+        return `<li><b>Correio e missões principais</b><span>${g ? `<button class="btn gold sm" onclick="closeModal();openScreen('correio')">Coletar 💎 ${fmt(g)}</button>` : 'eventos'}</span><small>${g ? 'diamantes esperando no Correio' : 'recompensas pontuais'}</small></li>`; })()}
     </ul>
     ${S.diamLog.length ? `<details><summary>Últimos ganhos</summary><ul class="diam-log">${S.diamLog.slice(0, 10).map(x => `<li>${x.d} · +${x.n} · ${x.o}</li>`).join('')}</ul></details>` : ''}
-    <div class="note">Valores provisórios, para balanceamento.</div>
     <button class="btn" onclick="closeModal()">Fechar</button>`);
 }

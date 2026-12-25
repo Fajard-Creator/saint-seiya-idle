@@ -238,7 +238,7 @@ function ganharMaestria(xp){
 }
 /* depois de cada luta com o protagonista em campo (não conta simulação) */
 function protagonistaPosLuta(b, win){
-  if (!temProtagonista() || !b || b.fast || !b.heroes.some(u => u.cid === PROT_ID)) return [];
+  if (!temProtagonista() || !b || (b.fast && !b.resolvida) || !b.heroes.some(u => u.cid === PROT_ID)) return [];
   const sub = ganharMaestria(win ? PROT_MAESTRIA.xpVitoria : PROT_MAESTRIA.xpDerrota);
   if (sub.length && typeof toast === 'function') setTimeout(() => sub.forEach(s => toast(`✦ Maestria de ${s.t === 'cls' ? CLASSES[s.k] : ELEM[s.k].n}: nível ${s.n}`)), 900);
   return sub;
