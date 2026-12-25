@@ -58,7 +58,8 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
     else if(ciclo===1){const lado=Math.random()<.5?-1:1,zb=Math.max(c-8.5,Math.min((S?S.z:c)-.6,H.z));
       g={...base,tipo:'linha',x:lado*11,z:zb,fx:-lado,fz:0,comp:22,larg:1.35+.12*fase,mult:1.3,dash:.001,prep:b.prep*1.1,varre:lado,mao:lado<0?0:1,corDecal:b.cor||0xff621a};}
     else g=(i>>2)%2===0?{...base,tipo:'chuva',n:3+fase,mult:1,forte:false}:{...base,tipo:'cone',r:13,ang:.74+.1*fase,corDecal:b.cor||0xff621a};
-    return a3ColossoCurva(J,a3MecanicaColosso(e,g,i));
+    const gc=a3ColossoCurva(J,a3MecanicaColosso(e,g,i));
+    return typeof a3TitaForma==='function'?a3TitaForma(J,e,gc,i):gc;   /* v1.44: assinatura do titã nos golpes */
   }
   if(t==='hidra'){
     const ciclo=i%4;

@@ -1728,8 +1728,10 @@
       J.cam.position.set(0,J.cam.position.y,gz+6);a3dPortoesPasso(J,0);ok(p.fE.visible,'depois do vão: voltam');
       const cp=J.ciprestes[0],cx=cp.position.x,cz=cp.position.z;J.h.x=cx;J.h.z=cz+4;J.cam.position.set(cx,J.cam.position.y,cz-4);a3dCiprestes(J);ok(!cp.visible,'cipreste entre a câmera e o herói some');
       J.h.x=-cx;a3dCiprestes(J);ok(cp.visible,'fora do corredor de visão, volta');
-      const o=J.porticos[1];J.cam.position.set(0,o.y+6,o.z-3);a3dPortoesPasso(J,0);ok(!o.m.visible,'câmera alta a 3 m: o pórtico não vira placa translúcida');
-      J.cam.position.set(0,o.y+6,o.z-12);a3dPortoesPasso(J,0);ok(o.m.visible&&o.m.material.opacity>.99);
+      /* v1.45 (Ascensão r11): o pórtico some por QUEM ELE TAPA (líder além do vão, câmera antes), com transição curta no tempo */
+      const o=J.porticos[1],hz=J.h.z;J.h.z=o.z+2;J.cam.position.set(0,o.y+6,o.z-3);a3dPortoesPasso(J,1);ok(!o.m.visible,'câmera alta a 3 m com o líder além: o pórtico não vira placa translúcida');
+      J.cam.position.set(0,o.y+6,o.z-12);a3dPortoesPasso(J,1);ok(!o.m.visible,'a 12 m, ainda tapando o líder: some por inteiro');
+      J.h.z=o.z-6;a3dPortoesPasso(J,1);ok(o.m.visible&&o.m.material.opacity>.99,'líder antes do vão: o pórtico volta inteiro');J.h.z=hz;
       const d=a3dDecal(J,J.h.x,J.h.z,3,0xff3d39,1);
       const pos=d.geometry.attributes.position;ok(pos.count>40*2+64*2,'anel com borda');
       ok(d.geometry.index.array.every(i=>i<pos.count));

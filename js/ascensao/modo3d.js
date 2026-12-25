@@ -623,8 +623,14 @@ function a3dNum(J, pos, txt, cls, o = {}){
   { const fl = $('a3Flut'); while (fl.children.length >= A3D_NUM_MAX) fl.firstChild.remove(); }   /* v1.04: no máximo A3D_NUM_MAX textos na tela (avaliação: nuvem de números nos colossos) */
   $('a3Flut').appendChild(d); d.animate([{transform:'translate(-50%,0) scale(.6)', opacity:0}, {transform:'translate(-50%,-26px) scale(1.15)', opacity:1, offset:.2}, {transform:'translate(-50%,-64px)', opacity:0}], {duration:900, easing:'ease-out'}).finished.then(() => d.remove());
 }
+/* v1.44 (crítica 1.42: "a tela do chefe empilha avisos"): PRIORIDADE. Enquanto um aviso maior está aceso, um menor não o cobre
+   (o título do titã não some mais sob o nome de uma habilidade). Sem classe = 1. */
+const A3D_AVISO_PRIO = {chefe:3, quebra:3, esp:2, perfeita:2};
 function a3dAviso(html, ms = 1600, cls = ''){
-  const a = $('a3Aviso'); if (!a) return; a.className = 'a3-aviso ' + cls; a.innerHTML = html; a.getAnimations().forEach(x => x.cancel());
+  const a = $('a3Aviso'); if (!a) return;
+  const pr = A3D_AVISO_PRIO[String(cls).split(' ')[0]] || 1, agora = performance.now();
+  if (a.prioAte > agora && pr < a.prio) return;
+  a.prio = pr; a.prioAte = agora + ms * .8; a.className = 'a3-aviso ' + cls; a.innerHTML = html; a.getAnimations().forEach(x => x.cancel());
   a.animate([{opacity:0, transform:'translate(-50%,-50%) scale(1.2)'}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.15}, {opacity:1, offset:.8}, {opacity:0}], {duration:ms, fill:'forwards'});
 }
 /* v0.22: desenho da barreira de runas — brilho forte no chão que some para cima, faixa de runas gregas e fios
@@ -765,6 +771,9 @@ function a3dPose(e, atk){ e.poseAtk = !!atk; const base = atk && e.t2 ? e.t2 : e
 /* v0.24: batida do último abate de uma arena comum (s reais de câmera lenta, aproximação 0–1, raio da onda em m, tremor) */
 const A3D_ULTIMO = {lento:.55, zoom:.6, onda:5, tremor:.3};
 /* fração do empurrão que cada tipo de inimigo sofre ao ser atingido (v0.60: antes comum 1, pesado .4, chefe/subchefe .2) */
+/* v1.44 (crítica 1.42: "os números caem no rosto do titã"): no titã o número nasce baixo, ao lado de quem bateu e à frente do
+   corpo (lado/frente em m; alt em m acima do chão). PROVISÓRIO. */
+const A3D_NUM_TITA = {lado:2.4, alt:1.2, frente:1.6};
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
 const A3D_NUM_MAX = 8;
 const A3D_PESO = {aliado:.4, crit:.03};   /* v1.05 PROVISÓRIO: fração do hit-stop no golpe forte do aliado; segundos a mais no crítico do líder */
@@ -794,7 +803,7 @@ function a3dFerir(J, e, mult, o = {}){
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
   /* v1.00: nos colossos e chefes os acertos de toda a equipe somam num número só a cada A3D_NUM_SOMA s (antes, dezenas de números cobriam o chefe) */
   if ((e.b.tita || e.chefe) && !bloq){ e.numSoma = (e.numSoma || 0) + v; e.numCrit = e.numCrit || crit;
-    if (!(J.tempo - (e.numT ?? -9) < A3D_NUM_SOMA)){ a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(e.numSoma), e.numCrit ? 'crit' : ''); e.numT = J.tempo; e.numSoma = 0; e.numCrit = false; } }
+    if (!(J.tempo - (e.numT ?? -9) < A3D_NUM_SOMA)){ a3dNum(J, e.b.tita ? new THREE.Vector3(H.x + (H.x < e.x ? -1 : 1) * A3D_NUM_TITA.lado, e.y + A3D_NUM_TITA.alt, Math.min(e.z - 3, H.z + A3D_NUM_TITA.frente)) : new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), fmt(e.numSoma), e.numCrit ? 'crit' : ''); e.numT = J.tempo; e.numSoma = 0; e.numCrit = false; } }
   else a3dNum(J, e.hpAlvo ? new THREE.Vector3(e.x, e.y + e.b.alt + (e.voa ? 1.3 : .15), e.z) : new THREE.Vector3(e.x, e.y + e.b.alt * .8, e.z), bloq ? fmt(v) + ' · escudo' : fmt(v), (bloq ? 'bloq' : crit ? 'crit' : '') + (lider ? '' : ' aliado'), e.hpAlvo ? {acima:A3D_NUM_ALVO.acima} : {});   /* v1.32: no alvo com placa, o número nasce acima do nome (era em cima dele) */
   if (bloq){ a3dFx(J, 'vfx/hades-impacto', '#ffd27a', new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 1, .2); if (typeof som === 'function') som('escudo', {intervalo:90}); }
   const pesado = e.chefe || e.sub || e.b.pesado;
@@ -888,7 +897,7 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
 /* v1.42 (rodada 9): GOLPE CARREGADO do protagonista. Segurar ATACAR depois do 3º golpe carrega (nível 1 em .35 s, 2 em .8 s);
    soltar dispara o golpe da classe com a animação do 3º golpe. A esquiva cancela. Números PROVISÓRIOS. */
 const A3D_SEGURA = {n1:.35, n2:.8, mult:[0, 1, 1.5]};
-function a3dSeguraPode(J, H){ return H === J.h && H.k === 'protagonista' && H.combo === 2 && !H.cargaSoltou && !!(J.tecla.KeyJ || J.dedoAtk != null); }
+function a3dSeguraPode(J, H){ return H === J.h && H.combo === 2 && !H.cargaSoltou && !!(J.tecla.KeyJ || J.dedoAtk != null); }
 function a3dSeguraCor(H){ if (H.rastroProt && H.rastroProt.hex != null) return H.rastroProt.hex;
   return typeof ELEM === 'object' && S.protagonista && ELEM[S.protagonista.el] ? new THREE.Color(ELEM[S.protagonista.el].c).getHex() : 0xffd27a; }
 /* pose: o 3º golpe "segura" no alto, logo antes do impacto, tremendo de leve no nível 2 */
@@ -2123,12 +2132,13 @@ function a3dCamera(J, dt){
     const f=v?1-THREE.MathUtils.smoothstep(v.t,2.42,3.56):0;
     if(f){
       const t=v.t-.76;
-      c.position.lerp(S.aux.set((ret?.65:3.34)-t*.95,S.piso+3.63+t*.91,S.centro+(ret?-2:1.12)-t*1.37),f);
+      c.position.lerp(typeof a3TitaCamEntrada==='function'?a3TitaCamEntrada(J,S,ret,t):S.aux.set((ret?.65:3.34)-t*.95,S.piso+3.63+t*.91,S.centro+(ret?-2:1.12)-t*1.37),f);   /* v1.44: no titã o plano inteiro entra no lugar do voo */
       S.cabeca.rotation.y=-.21+.103*t;
       S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29)+.16*S.rugido.value;
       S.halo.rotation.z=t*.086;
     }
     c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
+    if(typeof a3TitaCamPlano==='function')a3TitaCamPlano(J,S,c,ret,f);   /* v1.44: titã inteiro na entrada e na morte (titas-cena.js) */
   }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018+acao*(J.ladoBatida||1)*.026);
   if(vista>.001){
@@ -2185,8 +2195,10 @@ function a3IndicadorDefesa(J,H,esq){
    folga: margem da área (m, a mesma da esquiva perfeita); janela: s finais em que o aviso vira "Esquive"; perto: fração de vida antes
    dos 70% e dos 35% em que a marca da fase pisca. Números PROVISÓRIOS. */
 const A3D_AVISO_AREA = {folga:.35, janela:.34, perto:.04};
+/* v1.44 (crítica 1.42: "'Saia da área' fica aceso quase o tempo todo"): só acende no último trecho da preparação (s) e mostra o tempo. */
+const A3D_AVISO_MOSTRA = 1.2;
 function a3dAmeacaChefe(J, H){
-  let m = null; const ve = (falta, ox, oz) => { if (falta > 0 && (!m || falta < m.falta)) m = {falta, ox, oz}; };
+  let m = null; const ve = (falta, ox, oz) => { if (falta > 0 && falta < A3D_AVISO_MOSTRA && (!m || falta < m.falta)) m = {falta, ox, oz}; };
   for (const e of J.inimigos){ const g = e.golpe;
     if (!e.vivo || !(e.chefe || e.sub) || e.estado !== 'prep' || !g || g.esquivado || !a3dNaArea(e, H.x, H.z, A3D_AVISO_AREA.folga)) continue;
     if (g.tipo === 'circulo') ve(g.prep - e.t, H.x - g.x, H.z - g.z);
@@ -2198,8 +2210,9 @@ function a3dAvisoArea(J, H){
   const el = $('a3Sair'); if (!el) return;
   const c = J.chefeAtual, m = !J.acabou && !J.intro && c && c.vivo && !H.caido && H.hp > 0 ? a3dAmeacaChefe(J, H) : null;
   const modo = !m ? '' : m.falta < A3D_AVISO_AREA.janela && H.cdEsq <= 0 ? 'esq' : 'sair';
-  if (J.avisoArea !== modo){ J.avisoArea = modo; el.className = 'a3-sair ' + modo;
-    el.innerHTML = modo === 'sair' ? '<i></i>Saia da área' : modo === 'esq' ? 'Esquive!' : ''; }
+  const seg = modo === 'sair' ? (Math.ceil(m.falta * 10) / 10).toFixed(1).replace('.', ',') : '';
+  if (J.avisoArea !== modo || J.avisoSeg !== seg){ if (J.avisoArea !== modo) el.className = 'a3-sair ' + modo; J.avisoArea = modo; J.avisoSeg = seg;
+    el.innerHTML = modo === 'sair' ? `<i></i>Saia da área · ${seg} s` : modo === 'esq' ? 'Esquive!' : ''; }
   if (modo === 'sair'){   /* seta na tela: projeta o herói e um ponto 2 m na direção da saída */
     const d = Math.hypot(m.ox, m.oz) || 1, a = new THREE.Vector3(H.x, H.y + .2, H.z).project(J.cam), b = new THREE.Vector3(H.x + m.ox / d * 2, H.y + .2, H.z + m.oz / d * 2).project(J.cam);
     const ang = Math.round(Math.atan2(-(b.y - a.y) * (J.H || 1), (b.x - a.x) * (J.W || 1)) * 180 / Math.PI / 15) * 15;

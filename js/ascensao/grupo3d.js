@@ -502,6 +502,12 @@ function a3dGrupoEscolhido(){
   let g = (Array.isArray(E.grupo) ? E.grupo : []).filter((k, i, a) => ok(k) && a.indexOf(k) === i);
   if (!g.length) g = meus.slice(0, 3);
   if (!g.length) g = ['hades','zeus','poseidon'].filter(ok);   /* conta sem nenhum herói 3D: só prévia */
+  /* v1.44 (crítica 1.42): o protagonista criado depois do grupo ficava de fora (e o golpe carregado era só dele). Na primeira vez
+     em que existe, entra como líder; com o grupo cheio, sai quem a3dGrupoQuemSai escolher. Depois, quem decide é o jogador. */
+  if (!E.protEntrou && typeof heroi3dPronto === 'function' && heroi3dPronto('protagonista')){ E.protEntrou = true;
+    if (!g.includes('protagonista')){ if (g.length >= A3D_GRUPO.limite) g.splice(g.indexOf(a3dGrupoQuemSai(g, 'protagonista')), 1); g.unshift('protagonista'); }
+    else g.unshift(...g.splice(g.indexOf('protagonista'), 1));
+    if (Array.isArray(E.grupo) && E.grupo.length) E.grupo = g.slice(0, A3D_GRUPO.limite); }
   const L = g.findIndex(a3dMeu);
   if (L > 0) g.unshift(...g.splice(L, 1));
   else if (L < 0 && meus.length) g.unshift(meus[0]);
@@ -516,14 +522,34 @@ function a3CompletarGrupo(){
   }
   a3dEstado().grupo=g; save(); a3dAtualizarGrupo();
 }
+/* v1.44 (críticas 1.42 e 1.43: "Liderar tira a única curandeira sem avisar"; "tocar com o grupo cheio não faz nada"): com o grupo
+   cheio, entrar alguém de fora (tocando nele ou em Liderar) PERGUNTA quem sai: uma faixa no topo da formação diz "toque em quem sai",
+   e o próximo toque num herói do grupo faz a troca. a3dGrupoQuemSai só decide sozinho na entrada automática do protagonista:
+   primeiro uma prévia, depois quem tem a classe repetida (o último da fila); nunca o único da classe enquanto houver outra escolha. */
+let a3dGrupoEntra = null;   /* {k, lider}: quem espera a vaga */
+function a3dGrupoQuemSai(g, novo){
+  const cls = k => ((typeof HEROIS3D === 'object' && HEROIS3D[k]) || C(k) || {}).cls || '?', conta = {};
+  [...g, novo].forEach(k => conta[cls(k)] = (conta[cls(k)] || 0) + 1);
+  const nota = k => !a3dMeu(k) ? 0 : conta[cls(k)] > 1 ? 1 : 2;
+  let sai = null; for (const k of g) if (k !== novo && (sai == null || nota(k) <= nota(sai))) sai = k;
+  return sai;
+}
+function a3dGrupoUnico(g, k){ const c = (C(k) || {}).cls; return c === 'curandeiro' && g.filter(x => (C(x) || {}).cls === c).length === 1; }
 function a3dGrupoAlternar(k){
-  const E = a3dEstado(), g = a3dGrupoEscolhido().slice(), i = g.indexOf(k);
-  if (i >= 0){ if (g.length > 1) g.splice(i, 1); } else { if (g.length >= A3D_GRUPO.limite) return toast('Toque em um herói selecionado para abrir uma vaga.'); g.push(k); }
+  const E = a3dEstado(), g = a3dGrupoEscolhido().slice(), i = g.indexOf(k), P = a3dGrupoEntra;
+  if (i >= 0 && P && P.k !== k){   /* a troca pedida: k sai, P.k entra (na frente, se veio do Liderar) */
+    const unico = a3dGrupoUnico(g, k); g.splice(i, 1); if (P.lider) g.unshift(P.k); else g.push(P.k); a3dGrupoEntra = null;
+    E.grupo = g.slice(0, A3D_GRUPO.limite); save(); a3dAtualizarGrupo();
+    const a = C(k), b = C(P.k); toast(`${a ? a.n : k} saiu e ${b ? b.n : P.k} entrou${unico ? '. O grupo ficou sem curandeiro' : ''}.`); return; }
+  a3dGrupoEntra = null;
+  if (i >= 0){ if (g.length > 1) g.splice(i, 1); } else { if (g.length >= A3D_GRUPO.limite){ a3dGrupoEntra = {k, lider:false}; return a3dAtualizarGrupo(); } g.push(k); }
   E.grupo = g; save(); a3dAtualizarGrupo();
 }
 function a3dGrupoLider(k){
   if (!a3dMeu(k)) return toast('Só um herói seu lidera. A prévia luta ao lado do líder.');
-  const E = a3dEstado(), g = a3dGrupoEscolhido().filter(x => x !== k); g.unshift(k);
+  const E = a3dEstado(), g0 = a3dGrupoEscolhido();
+  if (!g0.includes(k) && g0.length >= A3D_GRUPO.limite){ a3dGrupoEntra = {k, lider:true}; return a3dAtualizarGrupo(); }
+  a3dGrupoEntra = null; const g = g0.filter(x => x !== k); g.unshift(k);
   E.grupo = g.slice(0, A3D_GRUPO.limite); save(); a3dAtualizarGrupo();
 }
 function a3dAtualizarGrupo(){
@@ -545,6 +571,7 @@ function a3dMenuGrupo(n){
     + (previas.length ? `<details class="a3-gprev"${a3dPreviasAbertas ? ' open' : ''} ontoggle="a3dPreviasAbertas=this.open"><summary>Ver prévias · ${previas.length}</summary><p class="note">Heróis que você ainda não tem: lutam ao lado do líder, mas não lideram.</p><div class="a3-gchips">${previas.map(chip).join('')}</div></details>` : '');
   const poder = g.reduce((a, k) => a + a3dStatsHeroi(k).poder, 0);
   return `<h4>Formação · ${g.length}/${A3D_GRUPO.limite} ${g.length<A3D_GRUPO.limite?'<button class="a3-trio" onclick="a3CompletarGrupo()">Completar 6</button>':''} ${['hades','zeus','poseidon'].some(k=>S.owned[k])?'<button class="a3-trio" onclick="a3Trio()">Trio do Olimpo</button>':''}</h4><p class="note">${({poseidon:'Poseidon protege o grupo, atrai os inimigos e invoca uma onda.',zeus:'Zeus ataca à distância e encadeia raios entre os inimigos.',hades:'Hades puxa os inimigos com correntes e corta em área.'})[g[0]] || 'Toque no retrato de um aliado durante a luta para trocar de líder.'}</p>
+    ${a3dGrupoEntra && C(a3dGrupoEntra.k) ? `<p class="a3-gtroca" role="status" style="border:1px solid #d9a441;background:rgba(110,52,18,.4);padding:7px 10px;border-radius:8px;margin:6px 0">Grupo cheio: toque em <b>quem sai</b> para ${C(a3dGrupoEntra.k).n} ${a3dGrupoEntra.lider ? 'entrar como líder' : 'entrar'}. <button class="a3-trio" onclick="a3dGrupoEntra=null;a3dAtualizarGrupo()">Cancelar</button></p>` : ''}
     ${chips}
     <p class="note">Poder recomendado: <b>${fmt(rec)}</b> · Grupo: <b style="color:${poder >= rec ? 'var(--ok)' : '#f87171'}">${fmt(poder)}</b></p>`;
 }

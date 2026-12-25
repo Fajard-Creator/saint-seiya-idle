@@ -19,7 +19,7 @@ const A3_COLOSSO_TEMAS={
     q:[.86,.32,.95],f:[.5,.95,.18],b:[1,.68,1],n:[.05,.02,.06],ouro:0xe0a0ff,cobre:0x5a2a6a,brasa:0xd989ff,
     dica:'Acerte o selo na mão de Équidna. Quebre a postura antes que o veneno a regenere.'},
   hecatonquiro:{nome:'Hecatonquiro',titulo:'O de Cem Braços',lugar:'Pórtico dos Cem Braços',atlas:'hecatonquiro',cura:'Tempestade',cor:0x95aff8,
-    q:[.45,.68,1],f:[.86,.92,1],b:[.82,.92,1],n:[.02,.03,.07],ouro:0xc8dcff,cobre:0x3a4a6a,brasa:0xb8d0ff,
+    q:[.45,.68,1],f:[.86,.92,1],b:[.82,.92,1],n:[.02,.03,.07],ouro:0xb08850,cobre:0x3a2c22,brasa:0xb8d0ff,
     dica:'Acerte o selo na mão do Hecatonquiro. Quebre a postura antes que a tempestade o restaure.'}
 };
 /* O colosso do domínio guarda o último templo de cada bloco de 12 (12, 24, 36…). */

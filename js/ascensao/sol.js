@@ -125,6 +125,7 @@ function a3SolAbrir(J,s,e){
     }
     nucleo.add(m);return m;
   });
+  if(typeof a3TitaCenario==='function')a3TitaCenario(J,S,e);   /* v1.44: cenário próprio do titã (titas-cena.js) */
   a3SolVisual(J,e,1);
 }
 function a3SolLimitar(S,H){

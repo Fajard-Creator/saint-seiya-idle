@@ -48,11 +48,12 @@ function render_mercado(){
   $('b-mercado').innerHTML = `<div class="mk">
     <nav class="mk-abas">${MERCADO.secoes.map(s => `<button class="mk-aba ${s.id === sec.id ? 'on' : ''}" onclick="mkAbrir('${s.id}')"><i>${s.ic}</i><span>${s.n}</span>${s.id === 'gratis' && temGratis ? '<em class="mk-dot"></em>' : ''}</button>`).join('')}</nav>
     <p class="mk-desc">${sec.d}</p>
-    ${sec.id === 'diamantes' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nenhum pagamento é feito: os diamantes simulados entram direto na sua conta. Pagamento real só depois de um servidor seguro e da aprovação do dono do jogo.</span></div>` : ''}
-    ${sec.id === 'passe' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nenhum pagamento é feito e nada é creditado. Pagamento real só depois de um servidor seguro e da aprovação do dono do jogo.</span></div>` : ''}
+    ${sec.id === 'diamantes' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nada é cobrado: os diamantes simulados entram direto na sua conta.</span></div>` : ''}
+    ${sec.id === 'passe' ? `<div class="mk-sim"><b>Compra simulada</b><span>Nada é cobrado e nada é creditado.</span></div>` : ''}
     <div class="mk-grade">${MERCADO.produtos.filter(p => p.sec === sec.id).map(mkCard).join('')}</div>
     <details class="mk-nota"><summary>Como funciona o Mercado</summary><ul>
       <li>Ofertas, limites e durações podem mudar nas atualizações.</li>
+      <li>Compra com dinheiro real só depois de um servidor seguro e da aprovação do dono do jogo; até lá, tudo é simulação.</li>
       <li>Sem promoção falsa: nenhum preço "de/por" e nenhum cronômetro de urgência. O valor de cada pacote de diamantes aparece em 💎 por R$ 1.</li>
       <li>O que é sorteado mostra as chances na ficha (toque no produto).</li>
       <li>Cosméticos só mudam a aparência: nenhum atributo, alcance ou visibilidade em combate.</li>

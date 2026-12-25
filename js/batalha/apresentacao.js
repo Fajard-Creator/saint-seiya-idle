@@ -640,8 +640,8 @@ const ESP_ASSINATURA = {
   anubis:(b, u, foes) => { const t = [...foes].sort((x, y) => x.hp - y.hp)[0]; if (t && t.bd) fxBalanca(b, center(b, t)); return 380; },
   thalassa:(b, u) => { fxRedemoinho(b, u); return 260; },
   helion:(b, u) => { fxHalo(b, u, '#ffd36a'); return 280; },
-  perseu:(b, u, foes) => { fxEspelho(b, u, frontTarget(foes)); return 300; },
-  hercules:(b, u) => { fxAnelChao(b, u, ELEM.fogo.c); fxTremor(b, 6, 0, 1); return 220; },
+  perseu:(b, u, foes) => { fxGorgona(b, u, frontTarget(foes)); return 340; },   /* r16 */
+  hercules:(b, u, foes) => { fxTrabalhos(b, u, foes); fxTremor(b, 6, 0, 1); return 260; },   /* r16 */
   theron:(b, u, foes) => { fxNevasca(b, foes); return 360; },
   leandros:(b, u, foes, allies) => { fxEgide(b, allies); return 260; },
   /* r13: equipe inicial: Kallias, Chloris e Érebo (formas que ninguém mais usa) */
@@ -718,16 +718,18 @@ function fxLanca(b, z, cor){
   setTimeout(() => fxImpactoMagico(b, z, cor, 90), 160 / b.speed);
 }
 /* r14: Rá: a barca solar atravessa o céu sobre os inimigos e deixa brasas em cada um quando passa */
+/* r16: a barca atravessa o campo inteiro, maior, à altura do meio do grupo inimigo, com rastro e facho de sol */
 function fxBarca(b, foes){
   const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
-  const W = $('field').clientWidth, cs = vivos.map(t => center(b, t)), y = Math.max(46, Math.min(...cs.map(c => c.y - c.h * .75)));
-  const x0 = Math.min(...cs.map(c => c.x)) - 90, x1 = Math.max(...cs.map(c => c.x)) + 90, w = Math.max(90, Math.min(150, W * .16)), L = x1 - x0;
-  const s = fxEl('barca', x0, y, '<svg viewBox="-40 -34 80 44"><circle class="disco" cy="-14" r="12"/><path class="casco" d="M-38 0Q0 14 38 0L32-4Q0 6-32-4Z"/><path class="proa" d="M-38 0Q-40-10-32-14M38 0Q40-10 32-14"/></svg>');
+  const F = $('field'), W = F.clientWidth, cs = vivos.map(t => center(b, t)), med = k => cs.reduce((s, c) => s + k(c), 0) / cs.length;
+  const w = Math.min(260, Math.max(160, W * .4)), y = Math.max(w * .3, Math.min(F.clientHeight * .45, med(c => c.y - c.h * .6)));
+  const x0 = -w * .6, L = W + w * 1.2, D = 1500;
+  const s = fxEl('barca', x0, y, '<svg viewBox="-40 -34 80 44"><circle class="halo" cy="-14" r="19"/><circle class="disco" cy="-14" r="12"/><path class="casco" d="M-38 0Q0 14 38 0L32-4Q0 6-32-4Z"/><path class="proa" d="M-38 0Q-40-10-32-14M38 0Q40-10 32-14"/></svg>');
   s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * 44 / 80).toFixed(0) + 'px';
-  const X = q => `translate(-50%,-50%) translateX(${(L * q).toFixed(0)}px)`;
-  anim(b, s, [{transform:X(0), opacity:0}, {transform:X(.15), opacity:1, offset:.15}, {transform:X(.85), opacity:1, offset:.85}, {transform:X(1), opacity:0}], 1200, 'linear').finished.then(() => s.remove());
-  vivos.forEach((t, i) => { const c = cs[i], q = (c.x - x0) / Math.max(1, L);
-    setTimeout(() => { if (t.bd) fxCinzas(b, {x:c.x, y:c.y - c.h * .2, w:c.w, h:c.h * .5}, ELEM.fogo.c); }, 1200 * (.15 + q * .7) / b.speed); });
+  const X = (q, dy) => `translate(-50%,-50%) translate(${(L * q).toFixed(0)}px,${dy}px)`;
+  anim(b, s, [{transform:X(0, 0), opacity:0}, {transform:X(.1, 0), opacity:1, offset:.1}, {transform:X(.35, -4), opacity:1, offset:.35}, {transform:X(.65, 3), opacity:1, offset:.65}, {transform:X(.9, 0), opacity:1, offset:.9}, {transform:X(1, 0), opacity:0}], D, 'linear').finished.then(() => s.remove());
+  vivos.forEach((t, i) => { const c = cs[i], q = Math.max(0, Math.min(1, (c.x - x0) / L));
+    setTimeout(() => { if (t.bd) fxCinzas(b, {x:c.x, y:c.y - c.h * .2, w:c.w, h:c.h * .5}, ELEM.fogo.c); }, D * q / b.speed); });
 }
 /* r14: Panaceia: a taça de ouro inclina sobre a equipe e verte uma gota de luz para cada aliado */
 function fxTaca(b, allies){

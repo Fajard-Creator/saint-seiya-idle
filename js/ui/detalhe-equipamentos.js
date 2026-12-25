@@ -85,7 +85,7 @@ function render_detalhe(){
        return it ? `<button class="slot filled ${it.r === 'primevo' ? 'primevo' : ''} ${selSlot === sl.id ? 'sel' : ''}" style="--rc:${RAR[it.r].hex}" onclick="selectSlot('${sl.id}')">${itemSVG(sl.id, it.r)}<span class="lv">+${it.lvl}</span><span>${it.name}</span></button>`
        : `<button class="slot vazio ${selSlot === sl.id ? 'sel' : ''}" onclick="selectSlot('${sl.id}')"><span class="slot-sil" aria-hidden="true">${itemSVG(sl.id, 'comum')}</span>${sl.n}<br><small>vazio</small></button>`; }).join('')}</div>
      <div class="sel-info">${sel ? `<h4 style="color:${RAR[sel.r].hex}">${sel.name} +${sel.lvl}</h4>
-        <div>${rbadge(sel.r)} · ${SLOTS.find(s => s.id === sel.slot).n} · Poder <b>${itemPower(sel)}</b> · +${sel.lvl} ${sel.lvl>=HEFESTO.max?"(máximo)":""}<small> ${(sel.sub||[]).map(hfTexto).join(" · ")}</small>
+        <div>${rbadge(sel.r)} · ${SLOTS.find(s => s.id === sel.slot).n} · Poder <b>${itemPower(sel)}</b> · +${sel.lvl} ${sel.lvl>=HEFESTO.max?"(máximo)":""}<span class="eq-subs">${(sel.sub||[]).map(x => `<i>${hfTexto(x)}</i>`).join("")}</span>
         ${!isEquipped && cur ? ` <span style="color:${itemPower(sel) >= itemPower(cur) ? 'var(--ok)' : 'var(--alert)'}">(${itemPower(sel) >= itemPower(cur) ? '+' : ''}${itemPower(sel) - itemPower(cur)} vs. equipado)</span>` : ''}</div>
         ${sel.r === 'primevo' ? '<div style="color:#f87171;font-size:12px;margin-top:4px">Relíquia Primeva — forjada antes dos deuses.</div>' : ''}
         <div class="row" style="margin-top:8px">

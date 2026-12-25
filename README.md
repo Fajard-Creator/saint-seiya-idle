@@ -9,6 +9,23 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.45 — Titãs com entrada de cinema, Hecatonquiro de bronze e a luta de chefe mais limpa
+
+[Abrir KLEOS v1.45](https://fajard-creator.github.io/saint-seiya-idle/?v=1.45)
+
+- **Entrada dos titãs:** a câmera abre e mostra o titã inteiro, em pé ou deitado. Ele cresce, ruge e solta uma rajada do seu elemento, e o nome some antes de a luta começar.
+- **Cada titã com o seu cenário:** foices e areia em volta do Cronos, agulhas em brasa no Tifão, mar e mastros no Kraken, rochedos de lava no Encélado, ninhos com ovos na Équidna e correntes no Hecatonquiro.
+- **Golpes de titã com marca própria:** anel de fogo, fenda no chão, dois punhos, tentáculo largo e poças de veneno. A Équidna finalmente usa o seu.
+- **Reação e morte:** o titã solta faíscas e tomba para o lado do golpe; na postura quebrada a câmera fica lenta; ao morrer, cai em quatro tempos com a câmera aberta.
+- **Hecatonquiro repintado:** em vez da escultura cinza, um colosso de bronze e pedra com correntes partidas e braços de bronze, também de lado e de costas.
+- **Protagonista na frente:** na primeira vez, o seu herói entra como líder do grupo da Ascensão, e o golpe carregado agora vale para qualquer líder.
+- **Grupo cheio:** ao pôr um herói de fora, o jogo pergunta quem sai, depois diz quem saiu e quem entrou, e avisa se o grupo ficou sem curandeiro.
+- **Luta de chefe sem empilhar:** um aviso grande por vez, o nome do chefe não fica mais coberto, os números de dano não caem no rosto do titã e o "Saia da área" só acende no último instante, com o tempo que falta.
+- **Templo 1:** o frontão de mármore não fica mais translúcido na frente da câmera durante a luta.
+- **Especiais:** a barca do Rá atravessa a tela inteira, maior e com facho de sol; o Hércules racha o chão e solta uma onda de choque; o Perseu ergue o escudo da Górgona e transforma o alvo em pedra.
+- **Caçada aos Titãs:** cada titã vira uma estela de pedra na escolha, o nome aparece grande na abertura e a barra de vida vira uma viga de bronze.
+- **Telas:** a borda do cartão da Ascensão no lobby fica sempre bronze; os bônus dos equipamentos viram plaquetas; a Fusão da Forja ganha seta de bronze; o Mercado deitado mostra os botões de compra já na primeira tela.
+
 ## v1.44 — Especiais que se leem no celular, cura em louro e plurais certos
 
 [Abrir KLEOS v1.44](https://fajard-creator.github.io/saint-seiya-idle/?v=1.44)

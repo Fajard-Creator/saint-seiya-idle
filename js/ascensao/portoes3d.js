@@ -234,6 +234,11 @@ function a3dEstandartes(J, T, pontos){
     sh.fragmentShader = 'varying float vOnda;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n      diffuseColor.rgb *= .86 + .22 * vOnda;'); };
   const m = new T.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; J.cena.add(m); J.estandartes = m;
 }
+/* v1.43 (rodada 11): o pórtico some por QUEM ELE TAPA, e não pela distância da câmera. Com o líder já além do pórtico e a
+   câmera ainda antes dele, a menos de "dist" m (cobre a câmera mais afastada, a do grupo de 6), ele some em ~0,2 s ("vel"); "antes": o líder a menos disso do vão já conta.
+   Antes a opacidade seguia a distância: com o grupo de 6 a câmera ficava parada entre 5,5 e 7,5 m e o frontão
+   ficava semitransparente cobrindo metade da tela durante a luta (crítica 1.41). */
+const A3D_PORTICO_SOME = {dist:24, antes:1, vel:14};
 /* por quadro: selo pulsa (mais forte com a arena fechada); vencido o patamar, as folhas abrem */
 function a3dPortoesPasso(J, dt){
   if (!J.portoes) return;
@@ -241,13 +246,13 @@ function a3dPortoesPasso(J, dt){
   if (J.estandartes) J.estandartes.material.userData.U.uT.value += dt;   /* vento nos estandartes (segue no especial) */
   /* pórtico perto da câmera: some aos poucos para não tapar a tela */
   if (cam) for (const o of J.porticos || []){
-    const dz = o.z - cam.z, alto = cam.y > o.y + 4.4 || Math.abs(cam.x) > P.colX - .9;
-    /* câmera alta (na altura da viga): some entre 7,5 m e 5,5 m. Baixa (paisagem): some entre 8,5 m e 7 m (transição curta).
-       v0.22: antes ficava translúcida até 25% e, colada na câmera, virava uma placa cinzenta enorme na tela.
-       v0.42: no celular em pé a câmera é sempre alta, e a transição de 8 m a 1,5 m deixava o pórtico inteiro
-       semitransparente sobre a tela por vários segundos. */
-    const q = v => Math.max(0, Math.min(1, v));
-    const op = dz < -1.5 || dz > (alto ? 8 : 8.5) ? 1 : alto ? q((dz - 5.5) / 2) : q((dz - 7) / 1.5), mt = o.m.material, tr = op < .99;
+    const dz = o.z - cam.z, PS = A3D_PORTICO_SOME;
+    /* v0.22/v0.42: a transição por distância deixava o pórtico semitransparente enquanto a câmera parava na faixa.
+       v1.43: some por inteiro quando tapa o líder (ele além do vão, a câmera antes), com uma transição curta no tempo. */
+    const tapa = dz > -1.5 && dz < PS.dist && J.h.z > o.z - PS.antes;
+    o.op = o.op == null ? (tapa ? 0 : 1) : o.op + ((tapa ? 0 : 1) - o.op) * (1 - Math.exp(-dt * PS.vel));
+    if (o.op < .02) o.op = 0; else if (o.op > .98) o.op = 1;
+    const op = o.op, mt = o.m.material, tr = op < .99;
     o.m.visible = op > .02; mt.opacity = op;
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; }
   }

@@ -654,3 +654,109 @@
   #b-personagens .card .nm{font-size:13px}
   #b-personagens .card .pw{margin:3px 6px 0;padding-top:3px}
 }
+
+/* Rodada 12 · base 1.43. Acrescentar AO FINAL de css/99z-interface.css. Nenhuma letra abaixo de 11 px. */
+
+/* [AF] Caçada aos Titãs · escolha do titã: estelas de pedra com o nome gravado sobre a pintura */
+.at-tita-sel{gap:6px}
+.at-ts{padding:0;overflow:hidden;border-radius:6px;border:1px solid #6b4a2a;background:#0d0806;
+  box-shadow:inset 0 0 0 1px #00000080,0 4px 10px #0009}
+.at-ts img{aspect-ratio:3/4;border-radius:0;filter:saturate(.55) brightness(.62) contrast(1.05)}
+.at-ts b{position:absolute;left:0;right:0;bottom:0;padding:18px 4px 6px;background:linear-gradient(transparent,#070403e6 58%);
+  font:700 12px/1.1 var(--sans,system-ui);letter-spacing:.04em;color:#f0dcae;text-shadow:0 1px 3px #000}
+.at-ts em{top:5px;right:auto;left:50%;translate:-50% 0;padding:1px 7px;border-radius:2px;background:linear-gradient(#f3d08a,#b9802f);color:#241405;
+  font-weight:800;letter-spacing:.12em;box-shadow:0 0 8px #e0a04a99}
+.at-ts.on{border-color:#e0b464;box-shadow:0 0 0 1px #e0b464,0 0 16px #e0a04a73,0 6px 14px #000a}
+.at-ts.on b{color:#ffe7b0}
+.at-ts.on img{filter:saturate(1.05) brightness(1)}
+/* o titã escolhido: a pintura vira um estandarte largo, o nome em letras de pedra por cima */
+.at-tita:has(.at-tita-arte.cena){position:relative;flex-direction:column;align-items:stretch;gap:0;border-radius:8px;overflow:hidden;
+  border:1px solid #8a6a3a;background:#0b0605;box-shadow:inset 0 0 0 2px #140a08,0 8px 22px #000b}
+.at-tita-arte.cena{flex:none;width:100%;height:clamp(150px,44vw,230px);border:0;border-radius:0;box-shadow:none;background-position:center 16%}
+.at-tita:has(.at-tita-arte.cena)>div:last-child{position:relative;margin-top:-58px;padding:10px 14px 12px;
+  background:linear-gradient(transparent,#0b0605f2 40px)}
+.at-tita:has(.at-tita-arte.cena) b.serif{display:block;font-size:clamp(26px,8vw,40px);line-height:1;letter-spacing:.08em;text-transform:uppercase;
+  background:linear-gradient(#fff3d8,#e8b468 55%,#8a5220);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000)}
+.at-tita:has(.at-tita-arte.cena) .at-tita-ep{margin-top:3px;font-size:13px;font-style:italic;letter-spacing:.08em;color:#f0c890}
+.at-tita:has(.at-tita-arte.cena) p{font-size:13px;color:#eadcc0}
+@media (orientation:landscape) and (max-height:540px){
+  .at-tita:has(.at-tita-arte.cena){flex-direction:row}
+  .at-tita-arte.cena{width:42%;height:auto;min-height:150px}
+  .at-tita:has(.at-tita-arte.cena)>div:last-child{margin:0 0 0 -40px;padding:12px 14px;background:linear-gradient(90deg,transparent,#0b0605f2 40px)}
+}
+
+/* [AG] Abertura da Caçada: nome colossal entre dois filetes de bronze */
+#bIntro.tita{background:radial-gradient(ellipse 120% 30% at 50% 50%,#0a0302f0,#0a030299 55%,transparent 80%)}
+#bIntro.tita b{font-size:clamp(40px,min(14vw,17dvh),108px);letter-spacing:.08em;line-height:1;filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 22px #ff8a3a66)}
+#bIntro.tita .bi-k{display:flex;align-items:center;gap:.8em}
+#bIntro.tita .bi-k::before,#bIntro.tita .bi-k::after{content:"";width:clamp(28px,12vw,90px);height:1px;background:linear-gradient(90deg,transparent,#e0b464)}
+#bIntro.tita .bi-k::after{background:linear-gradient(90deg,#e0b464,transparent)}
+#bIntro.tita .bi-ep{font-size:clamp(15px,4.2vw,24px);font-style:italic}
+
+/* [AH] Painel do titã na luta: nome maior e a barra de vida como uma viga de bronze com remates em losango */
+.tita-hud{border-color:#a8823f99;background:linear-gradient(180deg,#1c0906e6,#0b0606d9);box-shadow:inset 0 0 0 1px #00000099,inset 0 1px 0 #ffdca022,0 8px 20px #000b}
+.tt-n{font-size:19px;letter-spacing:.1em;text-transform:uppercase}
+.tt-vida{height:16px;margin:7px 8px 4px;border-radius:2px;border:1px solid #c9a46a;background:#140707;box-shadow:0 0 0 2px #120806,inset 0 2px 4px #000}
+.tt-vida::before,.tt-vida::after{content:"";position:absolute;z-index:3;top:50%;width:11px;height:11px;translate:0 -50%;rotate:45deg;
+  background:linear-gradient(135deg,#ffe6a8,#a06c2a);border:1px solid #2a1606;box-shadow:0 0 6px #e0a04a88}
+.tt-vida::before{left:-8px}.tt-vida::after{right:-8px}
+.tt-hp,.tt-rec{border-radius:1px}
+.tt-hp{background:linear-gradient(#ff8a5a,#b8241a 50%,#5e0c08)}
+.tt-m::after{width:8px;height:8px;top:-5px;background:#3a2a1a;border-color:#c9a46a}
+.tt-m.feita::after{background:#ffd27a;border-color:#fff0c0}
+/* contadores das marcas de estado na luta: eram de 7 px */
+.u-st span i{min-width:13px;height:13px;right:-6px;bottom:-6px;padding:0 2px;border-radius:7px;font:700 11px/12px var(--sans)}
+
+/* [AI] Ascensão · entrada e barra do chefe titã */
+/* a barra do titã (o grupo está na arena solar): nome maior e remates em losango nas pontas */
+#a3.solar .a3-chefe b{font-size:17px;letter-spacing:.2em;margin-bottom:6px;color:#ffe9b8;
+  text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #1a0604,0 2px 3px #000}   /* sobre o halo do sol, só a sombra escura garante a leitura */
+#a3.solar .a3-chefe-bar{height:16px}
+#a3.solar .a3-fases::before,#a3.solar .a3-fases::after{content:"";position:absolute;z-index:3;top:8px;width:12px;height:12px;translate:0 -50%;rotate:45deg;
+  background:linear-gradient(135deg,#ffe6a8,#a06c2a);border:1px solid #2a1606;box-shadow:0 0 8px #e0a04a99}
+#a3.solar .a3-fases::before{left:-4px}#a3.solar .a3-fases::after{right:-4px}
+/* deitado, durante a entrada (faixas de cinema), a barra descia por baixo da faixa preta de cima */
+@media (orientation:landscape) and (max-height:540px){
+  #a3.cinema .a3-chefe{top:calc(12vh + 6px)}
+  #a3 .a3-trav-txt small{font-size:clamp(11px,2.8dvh,14px)}
+}
+/* tela de entrada do templo de um titã: o nome do titã bem maior e com filetes */
+#a3 .a3-tita .a3-trav-txt b{font-size:clamp(40px,min(13vw,16dvh),96px);letter-spacing:.08em;filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 20px #ff8a3a55)}
+#a3 .a3-tita .a3-trav-txt small{display:flex;align-items:center;gap:.7em}
+#a3 .a3-tita .a3-trav-txt small::before,#a3 .a3-tita .a3-trav-txt small::after{content:"";width:clamp(22px,9vw,70px);height:1px;background:linear-gradient(90deg,transparent,#e0b464)}
+#a3 .a3-tita .a3-trav-txt small::after{background:linear-gradient(90deg,#e0b464,transparent)}
+/* botões de ação: os rótulos eram de 8 e 9 px */
+.a3 .a3-b span{font-size:11px;letter-spacing:0;text-transform:none;font-weight:700}
+.a3 .a3-b.hab span{font-size:11px;letter-spacing:-.02em}
+
+/* [AJ] Cartão da Ascensão no lobby: borda e brilho sempre em bronze e ouro (Medusa #5bffbd e Hidra #43ede6 deixavam verde-água) */
+.pa-card{border-color:#c9a46a;box-shadow:inset 0 0 0 2px #0d070bcc,inset 0 0 0 3px #e6b84f40,0 8px 22px #000b,0 0 18px #e0a04a33}
+.pa-txt b{text-shadow:0 2px 6px #000,0 0 14px #e0a04a80}
+
+/* [AK] Equipamentos: os bônus da peça viram pequenas plaquetas; os botões em grade */
+.sel-info .eq-subs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.sel-info .eq-subs i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:3px;border:1px solid #8a6a3a80;background:#1a0f08;color:#ecd6a2}
+.sel-info:has(h4) .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sel-info:has(h4) .row .btn{min-width:0;justify-content:center}
+.sel-info:has(h4) .row .btn:last-child:nth-child(odd){grid-column:1/-1}
+
+/* [AL] Forja · Fusão: o metal corre do material para a peça (seta de bronze com brilho), vagas e resultado em bronze */
+.fh-seta{color:#e0b464;filter:drop-shadow(0 0 6px #e0a04a);animation:r12Seta 1.8s ease-in-out infinite}
+@keyframes r12Seta{0%,100%{translate:-3px 0;opacity:.75}50%{translate:3px 0;opacity:1}}
+.fx-reduz .fh-seta{animation:none}
+.fh-mat.vazio{border-color:#8a6a3a;color:#c9a46a;background:radial-gradient(circle,#2a1a0e,#0e0807 70%)}
+.fh-result{border:1px solid #c9a46a;box-shadow:inset 0 0 0 3px #140a06,inset 0 0 22px color-mix(in srgb,var(--rc) 45%,transparent),0 0 16px #000a}
+
+/* [AM] Mercado deitado (crítica 1.43): a faixa "Compra simulada" inteira, sem "…", e os botões de compra já na primeira tela.
+   O texto da faixa fica curto (patch M2) e o cartão vira horizontal: arte à esquerda, nome, conteúdo e botão à direita. */
+@media (orientation:landscape) and (max-height:540px){
+  #b-mercado .mk-sim span{white-space:normal;overflow:visible;text-overflow:clip}
+  #b-mercado .mk-grade{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  #b-mercado .mk-p{display:grid;grid-template-columns:38% minmax(0,1fr);column-gap:9px;row-gap:3px;align-content:start;padding:7px}
+  #b-mercado .mk-p>.mk-arte{grid-row:1 / span 6;aspect-ratio:auto;height:100%;min-height:104px}
+  #b-mercado .mk-p>*:not(.mk-arte){grid-column:2;min-width:0}
+  #b-mercado .mk-p .mk-n{font-size:13px}
+  #b-mercado .mk-p .mk-disp{border-top:0;padding-top:0}
+  #b-mercado .mk-btn{min-height:34px;margin-top:2px}
+  #b-mercado .mk-p[data-sec="diamantes"] .mk-para{justify-self:start}
+}

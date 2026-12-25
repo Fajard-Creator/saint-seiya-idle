@@ -311,3 +311,25 @@
 .spark{color:#edf29a;text-shadow:0 0 6px #7a8a2a,0 1px 0 #141c06}
 .proj.heal{background:radial-gradient(circle,#fff 0 25%,#d6e08c 55%,transparent 72%);box-shadow:0 0 16px #d6e08c}
 .fx-i.cura-anel{border-radius:50%;border:2px solid rgba(230,236,164,.9);box-shadow:0 0 12px rgba(214,226,140,.7),inset 0 0 10px rgba(214,226,140,.5)}
+/* r16: barca do Rá maior, no meio do campo, com rastro e facho de sol */
+.fx-i.barca .halo{fill:rgba(255,190,80,.28)}
+.fx-i.barca .casco{stroke-width:1.4}
+.fx-i.barca{filter:drop-shadow(0 0 2px rgba(60,20,0,.9)) drop-shadow(0 0 12px rgba(255,170,60,.55))}
+.fx-i.barca::before{content:'';position:absolute;right:62%;top:64%;width:150%;height:9%;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,206,110,.9))}
+.fx-i.barca::after{content:'';position:absolute;left:28%;width:44%;top:78%;height:130%;background:linear-gradient(rgba(255,214,120,.5),transparent);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+/* r16: Hércules (chão rachado e onda de choque) e Perseu (escudo da Górgona e olhar que petrifica) */
+.fx-i.rachadura svg{width:100%;height:100%;overflow:visible}
+.fx-i.rachadura path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fx-i.rachadura .fundo{stroke:#1c0a03;stroke-width:3.6}
+.fx-i.rachadura .brasa{stroke:#ffb347;stroke-width:1.5;filter:drop-shadow(0 0 3px #e2531d)}
+.fx-i.onda-choque{border-radius:50%;border:4px solid #ffcf7a;box-shadow:0 0 0 2px rgba(40,14,0,.7),0 0 16px rgba(255,140,40,.8),inset 0 0 12px rgba(255,170,60,.6)}
+.fx-i.gorgona svg{width:100%;height:100%;overflow:visible}
+.fx-i.gorgona .aro{fill:#3a2410}
+.fx-i.gorgona .bronze{fill:#b9823c;stroke:#e8c27a;stroke-width:1.4}
+.fx-i.gorgona .friso{fill:none;stroke:#5a3a16;stroke-width:2}
+.fx-i.gorgona .cobras path{fill:none;stroke:#3a2410;stroke-width:2.4;stroke-linecap:round}
+.fx-i.gorgona .rosto{fill:#e8d3a0;stroke:#3a2410;stroke-width:2}
+.fx-i.gorgona{filter:drop-shadow(0 0 2px rgba(0,0,0,.8)) drop-shadow(0 0 12px rgba(246,236,208,.55))}
+.fx-i.olhar{height:9px;margin-top:-4.5px;transform-origin:0 50%;border-radius:5px;background:linear-gradient(90deg,#fffaf0,#f0e2b8 60%,rgba(240,226,184,.4));box-shadow:0 0 0 1.5px rgba(40,30,10,.7),0 0 14px rgba(255,248,225,.9)}
+.fx-i.petra svg{width:100%;height:100%;overflow:visible;transform:translate(-50%,-50%)}
+.fx-i.petra path{fill:none;stroke:#2a2622;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}

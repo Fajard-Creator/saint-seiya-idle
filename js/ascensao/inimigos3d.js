@@ -241,6 +241,9 @@ const A3D_DICAS = {
   brasas:'Chuva de brasas: cada marca cai na sua vez. Continue se movendo',
   cadeia:'Sequência: acertos seguidos sem levar dano aumentam o dano (10, 25 e 50 golpes)',
 };
+/* v1.44 (crítica 1.43: "no Minotauro aparece a dica do hoplita"): dica de inimigo só sai com ele em campo; se ele já se foi, a dica
+   volta para a próxima vez. E, na luta, uma coisa por vez: a dica espera o aviso central e o "Saia da área". */
+const A3D_DICAS_INIMIGO = ['hoplita', 'sacerdote', 'gorgona', 'ciclope', 'harpia', 'lepus'];
 function a3dDica(J, k){
   const E = J.treino ? J : a3dEstado(); E.dicas = E.dicas || {};
   if (E.dicas[k] || !A3D_DICAS[k] || (J.filaDicas || []).includes(A3D_DICAS[k])) return;
@@ -252,6 +255,9 @@ function a3dDicas(J, dt){
   if (performance.now() < (J.dicaChk || 0)) return; J.dicaChk = performance.now() + 250;   /* getAnimations recalcula estilos: basta olhar 4× por segundo */
   /* espera o aviso central (arena fechou, nome do chefe) terminar, para não sobrepor */
   const av = $('a3Aviso'); if (av && av.getAnimations().some(a => a.playState === 'running')) return;
+  if (J.avisoArea) return;
+  const k = Object.keys(A3D_DICAS).find(x => A3D_DICAS[x] === J.filaDicas[0]);
+  if (k && A3D_DICAS_INIMIGO.includes(k) && !J.inimigos.some(e => e.vivo && e.tipo === k)){ J.filaDicas.shift(); const E = J.treino ? J : a3dEstado(); if (E.dicas) delete E.dicas[k]; return; }
   const d = J.filaDicas.shift(), el = $('a3Dica'); if (!el) return;
   el.textContent = d; el.getAnimations().forEach(a => a.cancel());
   el.animate([{opacity:0, transform:'translate(-50%,8px)'}, {opacity:1, transform:'translate(-50%,0)', offset:.08}, {opacity:1, offset:.88}, {opacity:0}], {duration:4600, fill:'forwards'});

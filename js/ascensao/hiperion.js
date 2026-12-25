@@ -746,6 +746,7 @@ function a3AnimarColosso(J,e){
   /* o núcleo: preso na mão cravada durante a janela; senão, no peito (desce com o corpo quando a postura quebra) */
   if(preso>0){const mp=S.bracos[Jn.mao].pulso;S.nucleo.position.set(mp.x,S.piso+mp.y+1.05,mp.z+S.centro);}
   else S.nucleo.position.set(x*.6,S.piso+y-.55-1.2*quebra,S.z-.12+.9*(1-quebra));
+  if(typeof a3TitaCenaPasso==='function')a3TitaCenaPasso(J,e,S);   /* v1.44: entrada, reação e morte do titã (titas-cena.js) */
   S.raio.visible=raio&&(prep&&k>.5||atq);
   if(S.raio.visible){
     const a=S.aux.set(x,y+2.9,z-2.45),r=atq?9:1.5;
