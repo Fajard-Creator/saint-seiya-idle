@@ -423,6 +423,7 @@ function a3dGrupoArena(J, s){
 function a3dGrupoLevantar(J){
   let n = 0; for (const A of J.aliados || []) if (a3dLevantar(J, A, A3D_GRUPO.levanta)) n++;
   if (n) a3dAviso(n > 1 ? 'O grupo se levanta' : 'Aliado de pé', 1100, 'ok');
+  if (n && J.h && !a3dMeu(J.h.k)){ const A = (J.aliados || []).find(x => !x.caido && a3dMeu(x.k)); if (A) a3dTrocar(J, A); }   /* v1.41: a prévia devolve a liderança */
 }
 
 /* ---------- queda e troca de líder ---------- */
@@ -431,12 +432,13 @@ function a3dCair(J, H){
   if (J.provoca && J.provoca.H === H) J.provoca = null;
   const de = [J.h, ...(J.aliados || [])].filter(A => !A.caido);
   if (!de.length){ a3dFim(J, false); return; }
-  if (H === J.h) a3dTrocar(J, de[0], true);
+  if (H === J.h) a3dTrocar(J, de.find(A => a3dMeu(A.k)) || de[0], true);   /* v1.41: um herói da conta assume; a prévia só se não sobrar nenhum */
   else a3dAviso(`<small>${a3dNome(H)}</small>caiu`, 1000, 'chefe');
   if (typeof som === 'function') som('derrota', {vol:.5, intervalo:400});
 }
 function a3dTrocar(J, A, caiu){
   if (!A || A === J.h || A.caido || J.acabou || J.pausado || !J.aliados) return false;
+  if (!caiu && !a3dMeu(A.k)){ a3dAviso('<small>Prévia</small>só um herói seu lidera', 900, 'hab'); return false; }   /* v1.41 (crítica 1.38) */
   const i = J.aliados.indexOf(A); if (i < 0) return false;
   J.filaManual=null; const velho = J.h; J.aliados[i] = velho; J.h = A; J.trocaCd = 1.2;
   a3dOnda(J, A.x, A.z, A.aura.material.color.getHex(), 2.6, .4);
@@ -463,14 +465,15 @@ function a3dHudLider(J){
   J.grupoEls = {}; J.ov.classList.toggle('com-grupo', !!(J.aliados && J.aliados.length));   /* v0.22.1: em pé, o HUD do chefe desce para baixo dos retratos */
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }
   el.innerHTML = J.aliados.map(A => { const c = typeof C === 'function' && C(A.k);
-    return `<button class="a3-al" data-k="${A.k}" aria-label="Trocar para ${a3dNome(A)}"><span class="a3-al-av">${c && typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><span class="a3-al-hp"><i></i></span></button>`; }).join('');
+    const pv = !a3dMeu(A.k);   /* v1.41: o retrato da prévia fica apagado e não troca o líder */
+    return `<button class="a3-al${pv ? ' previa' : ''}" data-k="${A.k}" aria-label="${pv ? a3dNome(A) + ' (prévia: não lidera)' : 'Trocar para ' + a3dNome(A)}"${pv ? ' style="opacity:.6;filter:saturate(.45)"' : ''}><span class="a3-al-av">${c && typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><span class="a3-al-hp"><i></i></span></button>`; }).join('');
   el.querySelectorAll('.a3-al').forEach(b => {
     J.grupoEls[b.dataset.k] = {el:b, hp:b.querySelector('.a3-al-hp i'), f:-1, c:''};
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const A = (J.aliados || []).find(x => x.k === b.dataset.k); if (A && !(J.trocaCd > 0)) a3dTrocar(J, A); });
   });
   if (!J.onQ){ J.onQ = e => { if (e.code !== 'KeyQ' || e.repeat || A3 !== J || !J.vivo || J.trocaCd > 0) return; const ordem=J.grupoIds, i=ordem.indexOf(J.h.k);
     for(let n=1;n<ordem.length;n++){
-      const A=J.aliados.find(x=>!x.caido && x.k===ordem[(i+n)%ordem.length]);
+      const A=J.aliados.find(x=>!x.caido && a3dMeu(x.k) && x.k===ordem[(i+n)%ordem.length]);   /* v1.41: Q pula as prévias */
       if(A){ a3dTrocar(J,A); break; }
     } };
     addEventListener('keydown', J.onQ); }
@@ -484,6 +487,15 @@ function a3dGrupoHud(J){
 /* ---------- escolha do grupo (menu da Ascensão) ---------- */
 /* v1.39 (crítica 1.38): só lidera quem a conta tem, ou o protagonista. Herói que a conta não tem entra só como prévia, atrás do líder. */
 const a3dMeu = k => k === 'protagonista' || !!(S.owned && S.owned[k]);
+/* v1.41: se nenhum herói da conta carregou na frente, outro herói da conta assume (o protagonista primeiro). Sem nenhum, fica quem carregou. */
+async function a3dLiderReserva(ids){
+  const g = ids.slice(), L = g.findIndex(a3dMeu);
+  if (L > 0) g.unshift(...g.splice(L, 1));
+  if (L >= 0) return g;
+  for (const k of (typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : []).filter(k => a3dMeu(k) && !g.includes(k) && heroi3dPronto(k)))
+    if (await carregarHeroi3D(k)) return [k, ...g].slice(0, A3D_GRUPO.limite);
+  return g;
+}
 function a3dGrupoEscolhido(){
   const E = a3dEstado(), ok = k => typeof heroi3dPronto !== 'function' || heroi3dPronto(k);
   const meus = (typeof HEROIS3D_PRONTOS === 'object' ? HEROIS3D_PRONTOS : ['hades']).filter(k => ok(k) && a3dMeu(k));   /* o protagonista vem primeiro na lista */

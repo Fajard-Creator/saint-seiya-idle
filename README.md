@@ -9,6 +9,19 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.41 — Resultado de cinema, Inventário em bronze e só os seus heróis lideram
+
+[Abrir KLEOS v1.41](https://fajard-creator.github.io/saint-seiya-idle/?v=1.41)
+
+- **Fim de luta com cinema:** a tela de resultado ganha barras de cinema e vinheta. Na vitória, a câmera se aproxima devagar dos heróis; na derrota, a arena perde a cor e o painel desce pesado.
+- **Caídos e poeira à vista:** o herói caído tem contorno e uma mancha vinho no chão, e a poeira dos golpes pesados aparece clara sobre a areia.
+- **Líder da Ascensão:** tocar no retrato de um herói de prévia não o põe para liderar, e a tecla Q pula as prévias. Se o líder cair, quem assume é outro herói seu.
+- **Equipamentos:** cada espaço vazio mostra a silhueta da peça em bronze, e a raridade vira uma gema.
+- **Inventário:** com o celular deitado, aparecem duas fileiras de itens, e a quantidade vira uma ficha de bronze.
+- **Missões deitado:** três missões à vista em vez de uma.
+- **Forja no celular:** as cinco abas cabem numa linha.
+- **Pílula Mítico:** texto escuro e legível sobre a platina.
+
 ## v1.40 — Mortes que se desfazem, chefes que caem do alto e Missões em bronze
 
 [Abrir KLEOS v1.40](https://fajard-creator.github.io/saint-seiya-idle/?v=1.40)

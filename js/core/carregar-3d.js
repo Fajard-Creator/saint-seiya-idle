@@ -7,7 +7,9 @@ const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.mi
 /* pós-processamento (bloom) da mesma versão do motor; se falhar, o 3D roda sem ele */
 const THREE_EXTRAS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/EffectComposer.js',
   'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'].map(f => 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f);
-function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = () => res(); s.onerror = () => rej(new Error(src)); document.head.appendChild(s); }); }
+/* v1.41: scripts sob demanda levam a mesma versão do index (evita misturar arquivo novo com antigo do cache) */
+const KLEOS_V = ((document.currentScript && /[?&]v=([^&]+)/.exec(document.currentScript.src)) || [])[1] || '';
+function loadScript(src){ if (KLEOS_V && !/^(https?:|data:|blob:)|\?/.test(src)) src += '?v=' + KLEOS_V; return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = () => res(); s.onerror = () => rej(new Error(src)); document.head.appendChild(s); }); }
 /* Retratos, visualizador e Ascensão podem pedir o motor simultaneamente. */
 let cargaThree = null;
 function loadThree(){

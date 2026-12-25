@@ -83,7 +83,7 @@ function render_detalhe(){
        <div class="row"><button class="btn" onclick="autoEquip()">⚡ Melhor equipamento</button><button class="btn" onclick="unequipAll()">Remover tudo</button></div></div>
      <div class="slots">${SLOTS.map(sl => { const it = o.eq[sl.id] ? itemById(o.eq[sl.id]) : null;
        return it ? `<button class="slot filled ${it.r === 'primevo' ? 'primevo' : ''} ${selSlot === sl.id ? 'sel' : ''}" style="--rc:${RAR[it.r].hex}" onclick="selectSlot('${sl.id}')">${itemSVG(sl.id, it.r)}<span class="lv">+${it.lvl}</span><span>${it.name}</span></button>`
-       : `<button class="slot ${selSlot === sl.id ? 'sel' : ''}" onclick="selectSlot('${sl.id}')"><span style="font-size:24px;opacity:.4">+</span>${sl.n}<br><small>vazio</small></button>`; }).join('')}</div>
+       : `<button class="slot vazio ${selSlot === sl.id ? 'sel' : ''}" onclick="selectSlot('${sl.id}')"><span class="slot-sil" aria-hidden="true">${itemSVG(sl.id, 'comum')}</span>${sl.n}<br><small>vazio</small></button>`; }).join('')}</div>
      <div class="sel-info">${sel ? `<h4 style="color:${RAR[sel.r].hex}">${sel.name} +${sel.lvl}</h4>
         <div>${rbadge(sel.r)} · ${SLOTS.find(s => s.id === sel.slot).n} · Poder <b>${itemPower(sel)}</b> · +${sel.lvl} ${sel.lvl>=HEFESTO.max?"(máximo)":""}<small> ${(sel.sub||[]).map(hfTexto).join(" · ")}</small>
         ${!isEquipped && cur ? ` <span style="color:${itemPower(sel) >= itemPower(cur) ? 'var(--ok)' : 'var(--alert)'}">(${itemPower(sel) >= itemPower(cur) ? '+' : ''}${itemPower(sel) - itemPower(cur)} vs. equipado)</span>` : ''}</div>
@@ -95,7 +95,7 @@ function render_detalhe(){
         </div>`
        : selSlot ? `<h4>${SLOTS.find(s => s.id === selSlot).n}</h4><div style="color:var(--txt-dim)">Escolha uma peça disponível ao lado para equipar.</div>`
        : `<div style="color:var(--txt-dim)">Toque em um espaço ou em uma peça para ver detalhes. Use “Melhor equipamento” para equipar automaticamente.</div>`}</div>
-     <div class="legend">${EQ_RAR.map(r => `<span style="background:${RAR[r].hex}">${RAR[r].n}</span>`).join('')}</div>
+     <div class="legend">${EQ_RAR.map(r => `<span style="--rc:${RAR[r].hex}">${RAR[r].n}</span>`).join('')}</div>
      <div class="note">Raridade do equipamento é independente da do personagem. Equipamentos não funcionam como coringa elemental.</div>
    </div>
    <div class="d-col">

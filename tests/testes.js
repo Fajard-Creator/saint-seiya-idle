@@ -12,6 +12,7 @@
   const fresh = () => { S = estadoDemonstracao(); S.showHades = false; };
   const withRandom = (val, fn) => { const r = Math.random; Math.random = () => val; try { return fn(); } finally { Math.random = r; } };
   const comProt = (o = {}) => { const r = criarProtagonista(Object.assign({nome:"Teste", cls:"guerreiro", el:"fogo"}, o)); if (!r.ok) throw new Error(r.msg); colocarProtagonistaNaEquipe(); };   /* Adendo V3.1: a História exige o protagonista */
+  const donoTodos = () => ROSTER.forEach(c => { S.owned[c.id] = S.owned[c.id] || {lvl:1, stars:1, copias:0, eq:{}}; });   /* v1.41: só heróis da conta lideram a Ascensão; os testes antigos usam qualquer herói */
 
   /* ---------- dados e regras do documento ---------- */
   test('Dados consistentes (classe, elemento, raridade, categoria, formações)', () => { const e = validateData(); eq(e.length, 0, e.join('; ')); });
@@ -1819,7 +1820,7 @@
     }finally{R.vias=antes;}
   });
   test('Marés · Poseidon percorre curvas, volta ao centro e enfrenta o quinto colosso',async()=>{
-    fresh();S.settings.a3Auto=true;a3dEstado().max=24;
+    fresh(); donoTodos();S.settings.a3Auto=true;a3dEstado().max=24;
     try{
       await iniciarAscensao3D(25,['poseidon','zeus','hades']);
       const J=A3;cancelAnimationFrame(J.raf);J.auto=true;
@@ -2302,7 +2303,7 @@
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Ascensão em grupo v0.21: líder + 2 aliados com IA, alvo por inimigo, provocação, cura, queda/troca de líder e subida no AUTO', async () => {
-    fresh(); S.settings.a3Auto = false;
+    fresh(); donoTodos(); S.settings.a3Auto = false;
     /* menu: um retrato por herói pronto, 3 escolhidos, o 1º é o líder */
     abrirAscensao3D(); const chips = document.querySelectorAll('.a3-gchip');
     eq(chips.length, HEROIS3D_PRONTOS.filter(heroi3dPronto).length, 'retratos no menu'); eq(heroi3dPronto(PROT_ID), false, 'sem protagonista criado'); eq(document.querySelectorAll('.a3-gchip.on').length, 3, 'grupo padrão'); closeModal();
@@ -2689,9 +2690,9 @@
     } finally { sairAscensao3D(true); fresh(); }
   });
   test('Ascensão v0.24: correndo, cada pisada levanta uma poeira baixa (alternando os pés); o arranque da esquiva também', async () => {
-    fresh(); S.settings.a3Auto = false; const orig = a3dPoeira, chamadas = [];
+    fresh(); donoTodos(); S.settings.a3Auto = false; const orig = a3dPoeira, chamadas = [];
     try {
-      await iniciarAscensao3D(1);
+      await iniciarAscensao3D(1, ['hades']);   /* v1.41: o grupo padrão agora traz aliados, que também pisam */
       const J = A3; ok(J && J.h && J.h.malha.userData.rig, '3D não montou (ou Hades sem esqueleto)'); cancelAnimationFrame(J.raf);
       a3dPoeira = (...a) => { chamadas.push(a); return orig(...a); };
       for (let i = 0; i < 60; i++){ J.tecla = {KeyW:true}; a3dPasso(J, 1 / 30); }
@@ -2901,7 +2902,7 @@
     }finally{sairAscensao3D(true);fresh();}
   });
   test('Olimpo · segurar ataque encadeia golpes e a esquiva antecipada espera o impacto', async () => {
-    fresh(); S.settings.a3Auto=false;
+    fresh(); donoTodos(); S.settings.a3Auto=false;
     try {
       await iniciarAscensao3D(1,['poseidon']); const J=A3; cancelAnimationFrame(J.raf); J.auto=false;
       const H=J.h, passo=()=>a3dPasso(J,1/60);

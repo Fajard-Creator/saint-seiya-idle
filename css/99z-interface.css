@@ -468,3 +468,66 @@
 .falha-carga{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;
   max-width:min(92vw,520px);padding:10px 14px;border-radius:12px;font-size:13px;color:#f3e2c4;background:linear-gradient(180deg,#3a1a14f7,#1c0d0af7);border:1px solid #c0884a;box-shadow:0 8px 24px #000c}
 .falha-carga button{flex:none;padding:6px 12px;border-radius:8px;font-weight:700;color:#2a1206;background:linear-gradient(180deg,#ffe29a,#c98a3e);border:1px solid #ffd58a}
+/* Rodada 8 · base 1.40 (em teste). Acrescentar AO FINAL de css/99z-interface.css. Nenhuma letra abaixo de 11 px. */
+/* [Y0] Correção da X1 (rodada 7): a fita "Chance aumentada" estava em 9,5 px; passa a 11 px, ainda numa linha só */
+@media (orientation:landscape) and (max-height:500px){
+  .or-placa .or-up{font-size:11px;letter-spacing:.03em;padding:1px 6px 1px 4px}
+}
+/* [Y1] Pílula "Mítico" legível: a placa do Oráculo pintava o texto de creme (.or-placa span) por cima da platina */
+.rbadge{color:#1a120a;text-shadow:none}
+.rbadge.mitico,.or-placa .rbadge.mitico{color:#1a120a;font-weight:800;text-shadow:0 1px 0 #ffffff80;
+  background:linear-gradient(135deg,#8a826f,#e9e1cf 30%,#fbf8ef 50%,#d9cfb8 70%,#8a826f);box-shadow:inset 0 0 0 1px #5a5242,0 0 0 1px #000a}
+.or-placa .rbadge{color:#1a120a;text-shadow:none}
+/* [Y2] Missões com o celular deitado: os marcos viram uma linha só (contador + barra com baús pequenos) e cabem 3 missões */
+@media (orientation:landscape) and (max-height:500px){
+  #missions .milestones{display:flex;align-items:center;gap:8px;min-height:34px;padding:5px 8px}
+  #missions .ms-h{flex:none;font-size:11px;white-space:nowrap}
+  #missions .mbar{flex:1;height:6px;margin:0 14px 0 10px}
+  #missions .chest{width:24px;height:24px;border-radius:7px}
+  #missions .chest svg,#missions .chest img{width:17px;height:17px}
+  #missions .chest em{top:auto;bottom:-6px;right:-8px;left:auto;min-width:14px;height:14px;line-height:14px;padding:0 2px;border-radius:7px;
+    font-size:11px;font-weight:700;color:#f0d49a;background:#1a100b;border:1px solid #7a5530;text-align:center}
+  #missions .mitem{padding:5px 7px;margin-top:4px;gap:6px}
+  #missions .mitem .t{font-size:12px}
+  #missions .mitem .t small{display:inline;margin:0 6px 0 0}
+  #missions .mitem .t small::before{content:"";display:block}
+  #missions .mitem .m-rw{display:inline-block;margin:2px 0 0;padding:0 6px;vertical-align:1px}
+  #missions .mprog{display:none}
+  #missions .mh{padding:2px 8px}
+  #missions .mtabs{padding:3px}
+  #missions .mtabs button{padding:4px 2px}
+  #missions .mitem .go{min-height:28px;padding:3px 8px}
+}
+/* [Y3] Herói > Equipamentos: espaço vazio mostra a silhueta da peça (não "+ vazio" cinza); dica curta numa faixa; legenda de raridade
+   com gema (sem as pílulas de cor chapada); armazenamento e botões no tom bronze */
+.slots .slot.vazio{border:1px dashed #8a6a4299!important;background:radial-gradient(circle at 50% 40%,#2a1a10,#0e0806 75%)!important;color:#c9ad80;font-size:12px;line-height:1.15}
+.slots .slot.vazio small{font-size:11px;color:#9c8462;font-style:italic}
+.slot .slot-sil{display:grid;place-items:center;margin-bottom:2px}
+.slot .slot-sil svg{width:44px;height:44px;filter:grayscale(1) sepia(.6) brightness(.55);opacity:.55}
+.slots .slot.vazio:hover,.slots .slot.vazio.sel{border-color:#e0b464!important;color:#f0d49a}
+.sel-info:not(:has(h4)){min-height:0;padding:8px 12px;font-size:12px;font-style:italic;color:#bba98b;text-align:center;background:#0e0806aa;border:1px solid #5a3d2266}
+.sel-info:not(:has(h4)) div{color:inherit!important}
+.sel-info:has(h4){background:linear-gradient(180deg,#24170f,#160d08);border:1px solid #6a4a2a;border-left:3px solid #e0b464}
+.legend{gap:4px 10px;margin:6px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px;padding:0;background:none!important;color:#d8c4a0;font-size:11px;font-weight:700}
+.legend span::before{content:"";width:8px;height:8px;transform:rotate(45deg);border-radius:2px;background:var(--rc,#888);box-shadow:0 0 0 1px #000a}
+/* [Y4] Inventário: deitado, a busca e o "Abrir todos os baús" dividem uma linha (os itens sobem ~60 px; cabem 2 fileiras);
+   em pé, os cartões ganham um pé de bronze e a quantidade vira ficha */
+@media (orientation:landscape) and (max-height:500px){
+  #b-inventario{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+  #b-inventario>*{flex:1 1 100%;min-width:0}
+  #b-inventario>.inv2-cats{margin-bottom:6px}
+  #b-inventario>.inv2-ferr{flex:1 1 320px;margin:0 0 6px}
+  #b-inventario>.inv2-ferr input,#b-inventario>.inv2-ferr select{height:34px;min-height:34px}
+  #b-inventario>.bau-todos{flex:0 1 auto;margin:0 0 6px;padding:3px 4px 3px 10px;gap:10px}
+  #b-inventario>.bau-todos .btn{min-height:34px;padding:4px 12px}
+}
+.inv2-it .inv2-q{font-size:11px;font-weight:800;color:#f0d49a;background:#1a100bdd;border:1px solid #7a5530;border-radius:99px;padding:0 6px}
+.inv2-it small{font-size:11px;letter-spacing:.06em}
+/* [Y5] Forja a 390 px: as 5 abas (Fusão, Refino, Reforja, Desafios, Histórico) cabem numa linha, como no Perfil (X4) */
+@media (orientation:portrait) and (max-width:520px){
+  .sb .tabs.fh-abas{flex:1 1 100%;gap:4px;padding-right:0;-webkit-mask-image:none;mask-image:none;justify-content:space-between;overflow-x:visible}
+  .sb .tabs.fh-abas button{flex:1 1 auto;padding:7px 5px;font-size:12px;letter-spacing:0;scroll-snap-align:none}
+  #b-forja{overflow-x:clip}
+  .fh-tipos{padding-right:26px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+}

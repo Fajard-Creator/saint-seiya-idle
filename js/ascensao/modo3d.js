@@ -156,7 +156,7 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
   if (!Number.isSafeInteger(nivel) || nivel < 1 || nivel > a3LimiteTemplos(progresso)) return;
   if (soChefe && !S.settings.a3Livre) return;
   const treino = soChefe || nivel > progresso.max + 1;
-  grupo = (grupo && grupo.length ? grupo : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, A3D_GRUPO.limite);
+  grupo = (grupo && grupo.length ? grupo : typeof a3dGrupoEscolhido === 'function' ? a3dGrupoEscolhido() : ['hades']).filter((k, i, a) => a.indexOf(k) === i).slice(0, A3D_GRUPO.limite);
   const ov = document.createElement('div'); ov.className = 'a3'; ov.id = 'a3';
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
     <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
@@ -183,7 +183,9 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
     if (typeof vfxSrc === 'function' && grupo.includes('protagonista') && S.protagonista && ELEM[S.protagonista.el])   /* v0.89: o corte do protagonista na cor dele */
       ['vfx/hades-corte', 'vfx/hades-impacto', 'vfx/neutro-explosao'].forEach(k => { try { vfxSrc(k, ELEM[S.protagonista.el].c); } catch (e){} });
     await Promise.all([loadThree(),carregarMalhasAscensao()]); if (!J.vivo) return;
-    if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]); if (!J.grupoIds.length) J.grupoIds = ['hades']; }
+    if (typeof carregarHeroi3D === 'function'){ const ok = await Promise.all(grupo.map(carregarHeroi3D)); J.grupoIds = grupo.filter((k, i) => ok[i]);
+      if (typeof a3dLiderReserva === 'function') J.grupoIds = await a3dLiderReserva(J.grupoIds);   /* v1.41: líder que não carregou cede a vez a outro herói da conta */
+      if (!J.grupoIds.length) J.grupoIds = ['hades']; }   /* o Hades embutido é o último recurso */
     if (!J.vivo) return;
     if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
     if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */

@@ -61,7 +61,8 @@
 @media (prefers-reduced-motion:reduce){.unit.shielded .u-plat::before{animation:none}}
 .unit.taunt .u-plat{background:radial-gradient(ellipse,rgba(255,120,60,.8),transparent 70%)}
 .unit.dead{opacity:.28;filter:grayscale(1);transition:opacity .6s,filter .6s}
-.unit.side-hero.dead{opacity:.62;filter:grayscale(.85) brightness(.7)}   /* r11: o herói caído continua um corpo de joelhos */
+.unit.side-hero.dead{opacity:.7;filter:grayscale(.75) brightness(.62) contrast(1.15) drop-shadow(0 0 1.5px rgba(0,0,0,.85))}
+.unit.side-hero.dead .u-plat{background:radial-gradient(ellipse,rgba(96,12,26,.7),transparent 70%)}   /* r12: caído = mancha vinho no chão */   /* r11: o herói caído continua um corpo de joelhos */
 .unit.dead .u-body{animation:none;transform:rotate(-8deg) translateY(6%);transition:transform .6s}
 .unit.dead .u-bars{display:none}
 .unit.side-enemy.dead.desfaz{opacity:0;filter:sepia(.5) brightness(.85) saturate(.6);transition:opacity .45s ease-in .75s,filter .3s}
@@ -129,7 +130,13 @@
 #bIntro small{font-family:var(--serif);letter-spacing:.3em;color:#fff;text-shadow:0 2px 4px #000}
 @keyframes intro{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.95)}}
 .b-result{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
-.b-result.on{display:flex;animation:fadeIn .3s}
+.b-result.on{display:flex;animation:fadeIn .3s;background:radial-gradient(ellipse 80% 70% at 50% 48%,rgba(0,0,0,.28),rgba(0,0,0,.78) 100%)}
+/* r12: barras de cinema no resultado (dentro do #bResult, acima do topo e dos cartões) */
+.b-result::before,.b-result::after{content:'';position:absolute;left:0;right:0;height:8%;background:#050302;pointer-events:none;z-index:0}
+.b-result::before{top:0}.b-result::after{bottom:0}
+.b-result.on::before,.b-result.on::after{animation:resBarra .45s cubic-bezier(.3,.7,.3,1) backwards}
+@keyframes resBarra{from{height:0}}
+.b-result>*{position:relative;z-index:1}
 .res-box{width:min(520px,100%);max-height:100%;overflow:auto;text-align:center;border-radius:18px;padding:18px 20px;background:linear-gradient(#46272f,#211115);border:2px solid var(--gold);box-shadow:0 0 60px rgba(230,184,79,.3),0 20px 60px #000}
 .res-box.lose{border-color:#8a2a2a;box-shadow:0 0 40px rgba(180,40,40,.3),0 20px 60px #000}
 .res-box h2{margin:0;font-family:var(--serif);font-size:42px;letter-spacing:.12em;background:linear-gradient(#fff6d0,#e6b84f 55%,#8a5a20);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -144,6 +151,7 @@
 .res-box.lose h2{animation:derrotaPeso .8s cubic-bezier(.3,0,.2,1) backwards}
 @keyframes derrotaPeso{from{opacity:0;letter-spacing:.32em;transform:translateY(-6px)}}
 .battle:has(.res-box.lose) .bf-bg{filter:grayscale(.6) brightness(.55);transition:filter 1.2s}
+.battle:has(.res-box.lose) .field{filter:saturate(.45) brightness(.72);transition:filter 1.2s}   /* r12: a cena inteira perde a cor atrás do painel */
 .fx-reduz .stars span.on,.fx-reduz .stars span.on::after,.fx-reduz .res-box.lose h2{animation:none}
 .conds{list-style:none;padding:0;margin:0 0 10px;font-size:13px;color:var(--txt-dim)}
 .conds li.ok{color:#9fe0a8}
@@ -244,4 +252,16 @@
 .fx-reduz .battle.ira .field::before,.fx-reduz.battle.ira .field::before{animation:none;opacity:.8}
 @media (prefers-reduced-motion:reduce){.battle.ira .field::before{animation:none;opacity:.8}}
 /* r11: poeira dos golpes pesados e do pouso do chefe (cor da areia da arena) */
-.fx-i.poeira{border-radius:50%;background:radial-gradient(ellipse,rgba(196,176,140,.6),rgba(150,130,100,.28) 45%,transparent 70%)}
+.fx-i.poeira{border-radius:50%;background:radial-gradient(ellipse,rgba(250,240,218,.9),rgba(226,210,178,.5) 42%,transparent 70%);mix-blend-mode:screen}   /* r12: clareia a areia em vez de sumir nela */
+/* r12: o painel do resultado entra com peso (vitória sobe e assenta; derrota desce, mais lenta, sem rebote) */
+.b-result.on .res-box{animation:resEntra .55s cubic-bezier(.2,.7,.3,1) .12s backwards}
+.b-result.on .res-box.lose{animation:resDesce .7s cubic-bezier(.3,0,.2,1) .12s backwards}
+@keyframes resEntra{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(4px)}}
+@keyframes resDesce{from{opacity:0;transform:translateY(-14px);filter:blur(3px);box-shadow:0 0 0 rgba(180,40,40,0),0 20px 60px #000}}
+.fx-reduz .b-result.on,.fx-reduz .b-result.on::before,.fx-reduz .b-result.on::after,.fx-reduz .b-result.on .res-box{animation:none}
+@media (prefers-reduced-motion:reduce){.b-result.on,.b-result.on::before,.b-result.on::after,.b-result.on .res-box{animation:none}}
+/* r12: vitória: depois do golpe final, a câmera se aproxima devagar dos heróis (a transição só existe com .vence: na próxima luta volta na hora) */
+.battle.vence .field{scale:1.035;transform-origin:28% 62%;transition:scale 2.4s cubic-bezier(.2,.6,.2,1) .8s}
+@media (orientation:portrait){.battle.vence .field{transform-origin:50% 80%}}
+.fx-reduz .battle.vence .field{scale:none;transition:none}
+@media (prefers-reduced-motion:reduce){.battle.vence .field{scale:none;transition:none}}
