@@ -9,9 +9,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
-## v1.46 — A foice de Cronos no templo 24
+## v1.47 — Escadarias da Ascensão
 
-[Abrir KLEOS v1.46](https://fajard-creator.github.io/saint-seiya-idle/?v=1.46)
+[Abrir KLEOS v1.47](https://fajard-creator.github.io/saint-seiya-idle/?v=1.47)
+
+Corrigida a faixa de pedra que cobria o início de algumas escadas e escondia parte dos heróis. A base agora acompanha os degraus em cada lance. O trajeto, as alturas de movimento e a formação continuam iguais.
+
+## v1.46 — A foice de Cronos no templo 24
 
 A ponta da foice acompanha a faixa de dano da Ceifa nos dois sentidos. Quando Cronos cravar a lâmina, ataque o núcleo que aparece na marca do chão. O golpe com o outro punho continua abrindo o ponto fraco na mão.
 

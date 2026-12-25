@@ -267,13 +267,19 @@ function a3dMontar(J, imgs){
        cantaria (topo) ela se alarga e as faces ficam irregulares, como uma encosta que nasce da montanha. */
     cantaria:.08, talude:1.7, expoente:1.15, rugas:2.6};   /* fração lisa do topo; alargamento no pé; forma do alargamento; desvio (m) das faces */
   const matPlinto = J.matPlinto || (J.matPlinto = (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));
-  const plinto = (w, h, d) => { const g = new T.BoxGeometry(w, h, d, 6, 22, 6), P = g.attributes.position, c = new Float32Array(P.count * 3), tom = new T.Color(A3D_PLINTO.tom);
+  const plinto = (w, h, d, inclinacao = 0) => { const g = new T.BoxGeometry(w, h, d, 6, 22, 6), P = g.attributes.position, c = new Float32Array(P.count * 3), tom = new T.Color(A3D_PLINTO.tom);
     const L = A3D_PLINTO, ruido = (a, b, k) => { const v = Math.sin(a * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v) - .5; };
     for (let i = 0; i < P.count; i++){ const x = P.getX(i), y = P.getY(i), z = P.getZ(i), t = Math.max(0, ((h / 2 - y) / h - L.cantaria) / (1 - L.cantaria));
       if (t > 0){ const abre = 1 + L.talude * t ** L.expoente, r = L.rugas * Math.min(1, t * 4), qx = Math.round(x * 4), qy = Math.round(y * 4), qz = Math.round(z * 4);
-        P.setX(i, x * abre + Math.sign(x) * r * ruido(qy, qz, 1)); P.setZ(i, z * abre + Math.sign(z) * r * ruido(qx, qy, 2)); } }
+        P.setX(i, x * abre + Math.sign(x) * r * ruido(qy, qz, 1));
+        if (!inclinacao) P.setZ(i, z * abre + Math.sign(z) * r * ruido(qx, qy, 2));
+      }
+    }
     for (let i = 0; i < P.count; i++){ const k = A3D_PLINTO.pe + (1 - A3D_PLINTO.pe) * Math.min(1, Math.max(0, (P.getY(i) + h / 2) / h)) ** A3D_PLINTO.curva; c[i * 3] = tom.r * k; c[i * 3 + 1] = tom.g * k; c[i * 3 + 2] = tom.b * k; }
     if (typeof a3dLinear === 'function') a3dLinear(c);   /* cor por vértice em linear, como as outras peças de pedra */
+    // Nas escadas, elevar cada seção em Y sem deslocar as extremidades em Z.
+    // A largura ainda se abre na encosta. Os patamares mantêm o talude original.
+    if (inclinacao) for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) + P.getZ(i) * inclinacao);
     g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals(); return new T.Mesh(g, matPlinto); };
   /* degraus: uma malha instanciada por lance */
   for (const s of seg){
@@ -281,9 +287,12 @@ function a3dMontar(J, imgs){
     if (s.t === 'escada'){
       const g = new T.BoxGeometry(s.meia * 2, s.alto, s.fundo), m = new T.InstancedMesh(g, marm([3, .4]), s.n), mt = new T.Matrix4();
       for (let i = 0; i < s.n; i++){ mt.makeTranslation(0, s.y0 + s.alto * (i + .5) - s.alto * .5 + s.alto / 2, s.z0 + s.fundo * (i + .5)); m.setMatrixAt(i, mt); }
-      /* base maciça sob a escada */
-      const hB = 4 + A3D_PLINTO.fundo, base = plinto(s.meia * 2 + .6, hB, s.z1 - s.z0);
-      base.position.set(0, s.y0 - hB / 2 + (s.y1 - s.y0) * .35, (s.z0 + s.z1) / 2); base.rotation.x = -Math.atan2(s.y1 - s.y0, s.z1 - s.z0); base.receiveShadow = true; cena.add(base);
+      // Girar o bloco inteiro empurrava o topo cerca de 7 m para o caminho anterior.
+      // A face superior acompanha a linha dos pés, com 4 cm de folga sob os degraus.
+      const hB = 4 + A3D_PLINTO.fundo;
+      const base = plinto(s.meia * 2 + .6, hB, s.z1 - s.z0, s.alto / s.fundo);
+      base.position.set(0, (s.y0 + s.y1 - hB) / 2 - .04, (s.z0 + s.z1) / 2);
+      base.receiveShadow = true; cena.add(base);
       m.receiveShadow = true; cena.add(m);s.degraus=m;s.base=base;
     } else {
       const p = new T.Mesh(new T.BoxGeometry(s.meia * 2, .5, s.z1 - s.z0), marm([s.meia / 2.5, (s.z1 - s.z0) / 5])); p.position.set(0, s.y - .25, (s.z0 + s.z1) / 2); p.receiveShadow = true; cena.add(p);s.patamar=p;
