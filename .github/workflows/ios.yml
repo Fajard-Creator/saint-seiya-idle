@@ -12,7 +12,7 @@ concurrency:
 jobs:
   pacote:
     if: github.event.repository.visibility == 'public'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
