@@ -28,7 +28,7 @@ test -x Payload/App.app/App
 diff -q www/index.html Payload/App.app/public/index.html
 test -f Payload/App.app/public/js/ascensao/modo3d.js
 diff -qr www/assets Payload/App.app/public/assets
-lipo -verify_arch arm64 Payload/App.app/App
+lipo Payload/App.app/App -verify_arch arm64
 plutil -lint Payload/App.app/Info.plist
 zip -qry KLEOS.ipa Payload
 unzip -tq KLEOS.ipa
