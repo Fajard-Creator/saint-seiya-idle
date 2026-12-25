@@ -134,7 +134,7 @@ function abrirAscensao3D(){
 function a3dFalhaGrafica(J,mensagem){
   if(A3!==J || !J.vivo || J.falhaGrafica)return;
   J.falhaGrafica=true;
-  const grupo=J.grupoIds.slice(),nivel=J.nivel;
+  const grupo=J.grupoIds.slice(),nivel=J.nivel,soChefe=J.soChefe;
   sairAscensao3D(true);
   abrirAscensao3D();
   const aviso=document.createElement('section');
@@ -145,7 +145,7 @@ function a3dFalhaGrafica(J,mensagem){
   const botao=document.createElement('button');
   botao.className='btn gold';
   botao.textContent='Tentar novamente';
-  botao.onclick=()=>{closeModal();iniciarAscensao3D(nivel,grupo,J.soChefe);};
+  botao.onclick=()=>{closeModal();iniciarAscensao3D(nivel,grupo,soChefe);};
   aviso.append(texto,botao);
   $('mbox').prepend(aviso);
   $('mbox').scrollTop=0;
@@ -200,8 +200,9 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
     if (!J.vivo) return;
     const estatuas=auroraLer(THREE);
     a3dMontar(J, imgs);
-    auroraInstalar(J,THREE,await estatuas);
+    const modelos = await estatuas;
     if(!J.vivo)return;
+    auroraInstalar(J,THREE,modelos);
     await a3dAquecer(J);
     if (!J.vivo) return;
     $('a3Carr').remove();
@@ -713,17 +714,22 @@ async function a3dAquecer(J){
      aparecia e a geração travava o jogo logo depois). Gera todas aqui, esperando no máximo 3 s. */
   if (typeof vfxSrc === 'function'){
     const ate = performance.now() + 3000;
-    while (performance.now() < ate && A3D_VFX.some(([k, c]) => !vfxSrc(k, c) && typeof ASSETS_IMG === 'object' && ASSETS_IMG[k])) await new Promise(r => setTimeout(r, 60));
+    while (J.vivo && performance.now() < ate && A3D_VFX.some(([k, c]) => !vfxSrc(k, c) && typeof ASSETS_IMG === 'object' && ASSETS_IMG[k])) await new Promise(r => setTimeout(r, 60));
+    if (!J.vivo) return;
     A3D_VFX.forEach(([k, c]) => { const sp = a3dSprite(J, k, c); if (sp) sp.material.dispose(); });
     await new Promise(r => setTimeout(r, 120));   /* deixa as imagens decodificarem antes de subir para a placa */
   }
+  if (!J.vivo) return;
   try {
     const ks = [], texs = [];
     /* v0.18.2: monstro com forma 3D esconde o cartão, então o espelho do cartão nunca é desenhado: não sobe para a placa */
     const so3d = new Set();
     Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]).forEach(b => { ks.push(b.img, b.img + '-ataque');
       if (!J.sem3d && typeof m3Modelo === 'function' && m3Modelo(m3NomeDe(b.img))) so3d.add(b.img).add(b.img + '-ataque'); });
-    ks.forEach(k => { const t = a3dTexDe(J, J.imgs[k]); if (t){ texs.push(t); if (!so3d.has(k)) texs.push(a3dEspelho(t)); } });   /* cartão: virado para os dois lados */
+    // No celular, o cartão oculto pelo corpo 3D só sobe se o fallback for desenhado.
+    ks.forEach(k => {
+      if (J.movel && (J.soChefe || so3d.has(k))) return;
+      const t = a3dTexDe(J, J.imgs[k]); if (t){ texs.push(t); if (!so3d.has(k)) texs.push(a3dEspelho(t)); } });   /* cartão: virado para os dois lados */
     if (J.texFx) J.texFx.forEach(t => { if (t.image && t.image.complete){ t.needsUpdate = true; texs.push(t); } });
     /* texturas do cenário: as que estão longe só subiam quando a câmera chegava perto (travada no meio da subida) */
     const chaves = ['map', 'alphaMap', 'normalMap', 'emissiveMap', 'bumpMap', 'roughnessMap'];
@@ -751,7 +757,7 @@ async function a3dAquecer(J){
     mats.filter(m => m.isMeshBasicMaterial && m.side !== THREE.DoubleSide).forEach(m => { const c = m.clone(); c.side = THREE.DoubleSide; mats.push(c); });
     if (!J.r.initTexture) texs.forEach(t => mats.push(new THREE.SpriteMaterial({map:t, transparent:true, alphaTest:.2})));
     const m3 = typeof a3dAquecer3D === 'function' ? a3dAquecer3D(J) : null; if (m3) mats.push(m3);   /* v0.18: shader dos monstros 3D (e a sombra deles) */
-    mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite) o.scale.set(.01, .01, 1); if (m === m3) o.castShadow = true; grupo.add(o); });
+    mats.forEach(m => { const o = m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(geo, m); o.position.copy(fr); if (o.isSprite){ J.geoSprite = o.geometry; o.scale.set(.01, .01, 1); } if (m === m3) o.castShadow = true; grupo.add(o); });
     if (J.qmAquecer){ J.qmAquecer.position.copy(fr); grupo.add(J.qmAquecer); mats.push(J.qmAquecer.material); }   /* v0.26: Quimera com esqueleto */
     if (J.lbAquecer){ J.lbAquecer.position.copy(fr); grupo.add(J.lbAquecer); mats.push(J.lbAquecer.material); }   /* v0.46: lobo */
     if (J.atAquecer){ J.atAquecer.position.copy(fr); grupo.add(J.atAquecer); mats.push(J.atAquecer.material); }   /* v0.47: autômato */
@@ -2356,7 +2362,18 @@ function sairAscensao3D(silencioso){
   if (J.onVisibilidade) document.removeEventListener('visibilitychange', J.onVisibilidade);
   removeEventListener('keydown', J.onKey); removeEventListener('keyup', J.onKey); if (J.onTeclaPC) removeEventListener('keydown', J.onTeclaPC, true); if (J.onQ) removeEventListener('keydown', J.onQ); if (J.onBlur) removeEventListener('blur', J.onBlur); if (J.tam) removeEventListener('resize', J.tam);
   /* forceContextLoss: devolve a memória de vídeo na hora (sem isso, entrar e sair várias vezes acumulava contextos WebGL até o coletor passar) */
-  try { if (J.r){ J.r.dispose(); J.r.forceContextLoss(); } } catch (e){}
+  clearInterval(J.seguir);
+  // O Three compartilha a geometria de Sprite entre renderers. Os eventos de
+  // dispose dela e das malhas reutilizadas retêm o contexto de cada partida.
+  const geometrias = new Set();
+  if (J.geoSprite) geometrias.add(J.geoSprite);
+  J.cena?.traverse(o => { if (o.geometry) geometrias.add(o.geometry); });
+  for (const g of geometrias){ try { g.dispose(); } catch (e){} }
+  try { J.r?.dispose(); } catch (e){}
+  // Cancelar antes de montar o renderer também precisa devolver o contexto.
+  try {
+    if (J.contexto && !J.contexto.isContextLost()) J.contexto.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch (e){}
   J.ov.remove(); A3 = null; { const op = document.getElementById('opLuta'); if (op) op.remove(); }   /* v1.28: o painel Opções da luta não sobrevive à saída */
   if (!silencioso) openScreen('percurso');
 }

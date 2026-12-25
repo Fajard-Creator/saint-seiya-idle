@@ -296,3 +296,9 @@ Correção solicitada para as capturas do celular. Base 52a6c0b, branch kleos/es
 Capturas do próprio jogo em Chromium 133 com SwiftShader em 844 × 390 e 390 × 844. Teste com seis heróis posicionados perto do segundo e quarto lances e câmera estabilizada. Para repetir, usar `OUT=/tmp/escada python tests/escadas_web.py` e, na árvore antiga com o mesmo script, adicionar BASELINE=1. Sondagem vertical a cada 10 cm no centro do trajeto. A maior diferença entre a base e a altura dos heróis passou de +1,107 m para −0,040 m. O teste de regressão em tests/ascensao_web.py verifica todos os vértices das bases nos templos 1, 37, 12, 24 e 60, incluindo limites e apoio nas duas pontas.
 
 Validação local em 25/12/2026. Passaram os cinco percursos de tests/ascensao_web.py, a reprodução do templo 72 no pacote HTTP e tests/toque_web.py. Falta conferir no Safari do iPhone físico. Para reverter, desfazer o merge da 1.47.
+
+## v1.48 — Recarregamento do Safari
+
+No Chromium 133 com SwiftShader e tela móvel 844 × 390, o snapshot após sair do Templo 72 e coletar lixo mostrou a geometria compartilhada de Sprite retendo o contexto WebGL pelo listener dispose, o canvas e a partida. Após a correção, zero objetos com grupoIds no snapshot de saída. A primeira entrada regular no 72 passou de 144 a 122 texturas. A soma estimada dos uploads RGBA de nível zero passou de 130,7 a 111,8 MiB, sem contar mipmaps. Não é uma medida da RAM do iPhone.
+
+Regressões em tests/ascensao_web.py e tests/toque_web.py cobrem a liberação em perda de contexto e cancelamento. Repetir no iPhone 15 em AUTO 2× no 72, alternar com treino 60 e observar recargas. Ainda falta confirmar a causa de cada encerramento no aparelho.

@@ -153,7 +153,7 @@ function m3Vistas(J, nome, g){
   const V = L.slice(0, 3).map(v => { const sn = Math.sin(v.ang), cs = Math.cos(v.ang); let a = 1e9, b = -1e9;
     for (let i = 0; i < P.length; i += 3){ const u = P[i] * cs - P[i + 2] * sn; if (u < a) a = u; if (u > b) b = u; }
     const t = J.tex(vazio), cx = new THREE.Vector4(0, 0, 1, 1), im = new Image();
-    im.onload = () => { try { t.image = m3EspalharCor(im); t.needsUpdate = true; cx.set(...caixaDaVista(im, true)); } catch (e){} }; im.src = v.img;   /* file:// pode bloquear getImageData: fica só a frente */
+    im.onload = () => { if (J.vivo === false) return; try { t.image = m3EspalharCor(im); t.needsUpdate = true; cx.set(...caixaDaVista(im, true)); } catch (e){} }; im.src = v.img;   /* file:// pode bloquear getImageData: fica só a frente */
     return {t, cx, p:new THREE.Vector4(sn, cs, a, b), k:/-costas/.test(v.img) ? 1 : 0}; });   /* moldes r5: k = vista de costas */
   while (V.length < 3) V.push(V[0]);
   return (J.vistas3d[nome] = {n:Math.min(3, L.length), V});

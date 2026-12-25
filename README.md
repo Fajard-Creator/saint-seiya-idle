@@ -9,9 +9,13 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
-## v1.47 — Escadarias da Ascensão
+## v1.48 — Memória da Ascensão
 
-[Abrir KLEOS v1.47](https://fajard-creator.github.io/saint-seiya-idle/?v=1.47)
+[Abrir KLEOS v1.48](https://fajard-creator.github.io/saint-seiya-idle/?v=1.48)
+
+Ao sair ou repetir um templo, o jogo libera as geometrias compartilhadas que retinham a partida anterior. Cancelar o carregamento também libera o contexto gráfico. No celular, os cartões ocultos dos monstros 3D passam a carregar na GPU apenas se usados.
+
+## v1.47 — Escadarias da Ascensão
 
 Corrigida a faixa de pedra que cobria o início de algumas escadas e escondia parte dos heróis. A base agora acompanha os degraus em cada lance. O trajeto, as alturas de movimento e a formação continuam iguais.
 
