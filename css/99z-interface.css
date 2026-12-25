@@ -531,3 +531,73 @@
   #b-forja{overflow-x:clip}
   .fh-tipos{padding-right:26px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
 }
+/* Rodada 9 · base 1.41 (em teste). Acrescentar AO FINAL de css/99z-interface.css. Nenhuma letra abaixo de 11 px. */
+/* [Z1] Forja a 390 px: os 6 tipos de peça (Arma … Amuleto) cabem numa linha; o esmaecimento da Y5 deixava só uma lasca do 6º */
+@media (max-width:640px){
+  .fh-tipos{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;overflow:visible!important;padding-right:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .fh-tipos button{width:auto!important;min-width:0;min-height:56px;padding:4px 2px}
+  .fh-tipos button svg{width:26px!important;height:26px!important}
+  .fh-tipos button small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fh-tipos i{top:2px;right:2px;min-width:16px;height:16px;line-height:16px;font-size:11px;padding:0 3px}
+}
+/* [Z2] Eventos: trilha de bronze com marcos em losango (acendem ao alcançar), marcos como linhas com medalhão do número,
+   recompensa em ficha e "faltam N" em bronze; selo de estado e "Resgatado" sem verde */
+.evt-st.on{color:#f3dca8;border-color:#c98a3e99;background:linear-gradient(180deg,#2c1a0ecc,#170d07cc)}
+.evt-st.on::before{content:"⏳ "}
+.evt-prog small{font-size:12px;color:#d8c4a0}
+.evt-prog small b{font-size:15px;color:#f3d59a;font-family:var(--serif)}
+.evt-barra{height:9px;border-radius:99px;background:#0e0806;border:1px solid #6a4a2a;box-shadow:inset 0 1px 3px #000c;margin:8px 0 6px}
+.evt-barra i{border-radius:99px;background:linear-gradient(90deg,#8a5a26,#e0b464 70%,#fff0c8);box-shadow:0 0 8px #e0b46466}
+.evt-barra em{top:50%;width:12px;height:12px;border-radius:2px;background:#1a100b;border:1px solid #a07a4a;transform:translate(-50%,-50%) rotate(45deg)}
+.evt-barra em.ok{background:linear-gradient(135deg,#fff0c8,#e0b464 50%,#8a5a26);border-color:#ffe2a0;box-shadow:0 0 8px #e0b46488}
+.evt-barra em:last-child{transform:translate(-100%,-50%) rotate(45deg)}
+.evt-marco{gap:10px;padding:6px 10px;background:linear-gradient(180deg,#1f140dd9,#140c08d9);border:1px solid #5a3d22;border-left:3px solid #7a5530}
+.evt-marco > span:first-child{min-width:0;flex:0 0 auto;color:#d8c4a0;font-size:12px}
+.evt-marco > span:first-child b{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-right:6px;padding:0 4px;border-radius:99px;
+  font:700 13px var(--serif);color:#f3d59a;background:radial-gradient(circle at 40% 30%,#4a2e18,#1a100b);border:1px solid #a07a4a}
+.evt-rw{display:inline-flex;align-items:center;gap:4px;flex:1 1 auto;color:#f0dcb8;font-size:12px}
+.evt-falta{font-size:11px;font-weight:700;color:#c9a46a;padding:1px 8px;border-radius:99px;border:1px solid #5a3d22;background:#0e0806aa}
+.evt-marco.pronto{border-color:#e0b464;border-left-color:#ffe2a0;box-shadow:0 0 12px -4px #e0b464}
+.evt-marco.pronto > span:first-child b{color:#2a1206;background:linear-gradient(180deg,#ffe29a,#c98a3e);border-color:#ffe2a0}
+.evt-marco.feito{opacity:.6}
+.evt-ok{color:#e0c48a;font-size:12px;font-weight:700}
+/* [Z3] Correio: cada carta com selo de lacre vinho (lido: cera apagada), remetente em versalete acima do título,
+   cartão de pergaminho escuro com filete; recompensas já são fichas (R7) */
+#b-correio .mail{gap:12px;padding:10px 12px;border-radius:10px;background:linear-gradient(180deg,#26180f,#180f09);border:1px solid #5a3d22;border-left:3px solid #8e2a33}
+#b-correio .mail:not(:has(.btn)){border-left-color:#5a3d22}
+.mail-selo{flex:none;position:relative;width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#c0505a,#8e2a33 45%,#4a0f16 100%);box-shadow:0 2px 4px #000a,inset 0 -2px 3px #0006,inset 0 2px 2px #ffffff30}
+.mail-selo::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid #f0b0a066;box-shadow:inset 0 0 0 3px #00000022}
+.mail-selo::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%) rotate(45deg);
+  background:linear-gradient(135deg,#ffd8b0,#e0a070);border-radius:2px;box-shadow:0 0 0 1px #4a0f16}
+.mail-selo.lido{background:radial-gradient(circle at 38% 32%,#6a5a4a,#3a2e24 60%,#1e1610);filter:saturate(.4)}
+.mail-selo.lido::after{background:#8a7a68}
+#b-correio .mail .mail-de{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c9a46a;margin-bottom:1px}
+#b-correio .mail b{color:#f3e2c4;font-size:14px}
+#b-correio .mail small{color:#bba98b}
+/* Rodada 10 · base 1.42. Acrescentar AO FINAL de css/99z-interface.css. Nenhuma letra abaixo de 11 px. */
+/* [AA1] Formação da Ascensão: grupo em cima, "Seus heróis fora do grupo" e as prévias recolhidas em "Ver prévias · N" */
+.a3-gsec{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font:700 11px var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:#c9a46a}
+.a3-gsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#8a6a3a88,#0000)}
+.a3-gprev{margin:10px 0 4px;border:1px solid #5a3d22;border-radius:8px;background:#0e0806aa}
+.a3-gprev>summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;cursor:pointer;list-style:none;
+  font:700 12px var(--sans,system-ui);letter-spacing:.06em;color:#e6cf9e}
+.a3-gprev>summary::-webkit-details-marker{display:none}
+.a3-gprev>summary::before{content:"›";display:inline-block;font-size:16px;color:#e0b464;transition:transform .2s}
+.a3-gprev[open]>summary::before{transform:rotate(90deg)}
+.a3-gprev>.note,.a3-gprev>.a3-gchips{margin-left:8px;margin-right:8px}
+.a3-gprev .a3-gchip{opacity:.8}
+.a3-gprev .a3-gchip.on{opacity:1}
+/* [AA2] Protagonista com destaque (aro de ouro e "Você"); o líder em ouro, sem o aro verde-água da 99r-olimpo.css:45 */
+.a3-gchip.prot{border-color:#e0b464!important;box-shadow:inset 0 0 0 1px #e0b46466,0 0 12px -4px #e0b464}
+.a3-gchip.prot .a3-gav{outline:2px solid #e0b464!important;outline-offset:1px}
+.a3-gchip.prot small{color:#f0d49a}
+.a3-preparo .a3-gchip.lider,.a3-gchip.lider{border-color:#f1d79a;box-shadow:inset 0 0 0 2px #220d12,0 0 10px -3px #f1d79a}
+/* [AA3] Cabeçalho do Início em pé: o título do jogador ("Aspirante da Ágora") pode ir para 2 linhas em vez de cortar */
+@media (max-width:640px){
+  .profile .pname{white-space:normal}
+  .profile #pname{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profile .ptitulo{white-space:normal;letter-spacing:.03em;line-height:1.15;overflow-wrap:normal}
+}
+/* [AA4] Selo da formação ("Equilibrada · 2-2-2") inteiro numa linha */
+.ftype{white-space:nowrap;max-width:100%}

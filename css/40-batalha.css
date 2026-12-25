@@ -21,9 +21,10 @@
 .b-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(rgba(5,10,22,.85),transparent)}
 .b-title{font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.06em;white-space:nowrap;text-shadow:0 2px 4px #000;min-width:120px}
 .turnbar{flex:1;display:flex;gap:5px;justify-content:center;align-items:center}
-.tb-i{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid #b2687b;background:radial-gradient(#683e48,#2a161b);flex:none;transition:all .2s}
-.tb-i.tb-enemy{border-color:#d04a4a;background:radial-gradient(#5a2030,#1a0a10)}
-.tb-i.now{width:50px;height:50px;border-color:var(--gold-2);box-shadow:0 0 12px var(--gold)}
+.tb-i{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid #c9a45a;background:radial-gradient(#5a4630,#21160e);flex:none;transition:all .2s;opacity:calc(1 - var(--i, 0) * .07)}   /* r13: heróis em bronze */
+.tb-i.tb-enemy{border-color:#a8323f;background:radial-gradient(#5a2030,#1a0a10)}   /* inimigos em vinho */
+.tb-i.now{width:50px;height:50px;border-color:var(--gold-2);box-shadow:0 0 12px var(--gold);outline:2px solid rgba(241,212,140,.45);outline-offset:3px;opacity:1}
+.tb-i.prox{border-color:#e0b860;margin-left:4px}
 .tb-i svg{width:100%;height:100%}
 .b-ctrl{display:flex;gap:6px}
 .b-ctrl button{min-width:46px;height:38px;border-radius:10px;font-weight:900;font-family:var(--serif);font-size:13px;padding:0 10px;background:linear-gradient(#452e34,#29191d);border:1px solid var(--line)}
@@ -53,7 +54,9 @@
 .unit.full .u-en i{animation:enfull .6s infinite alternate}
 @keyframes enfull{to{filter:brightness(1.6);box-shadow:0 0 6px #ffd84a}}
 .u-st{display:flex;justify-content:center;gap:2px;margin-top:2px;min-height:12px}
-.u-st span{display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--sc)}
+.u-st span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle,#2a1d14,#120a08);border:1.5px solid var(--sc);color:var(--sc);box-shadow:0 1px 2px rgba(0,0,0,.7)}   /* r13: desenho do efeito na cor dele */
+.u-st span.ctrl{box-shadow:0 0 0 1.5px #120a08,0 0 0 3px var(--sc),0 0 6px var(--sc)}   /* controle (congelado, petrificado, agarrado): anel duplo */
+.u-st span.esc{background:radial-gradient(circle,#3a2c18,#160e08)}
 /* r10: escudo como anel no chão, contido na largura da unidade (a bolha no corpo cobria os vizinhos no celular deitado) */
 .unit.shielded .u-plat::before{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:150%;translate:0 -50%;border-radius:50%;border:2px solid rgba(232,214,160,.75);box-shadow:0 0 8px rgba(232,214,160,.45),inset 0 0 6px rgba(232,214,160,.35);animation:escudoAnel 2.4s ease-in-out infinite;pointer-events:none}
 @keyframes escudoAnel{50%{opacity:.55}}
@@ -265,3 +268,14 @@
 @media (orientation:portrait){.battle.vence .field{transform-origin:50% 80%}}
 .fx-reduz .battle.vence .field{scale:none;transition:none}
 @media (prefers-reduced-motion:reduce){.battle.vence .field{scale:none;transition:none}}
+/* r13: assinaturas da equipe inicial */
+.fx-i.sol-nasc{overflow:hidden;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent);mix-blend-mode:screen}
+.fx-i.sol-nasc::before{content:'';position:absolute;left:0;right:0;top:0;height:200%;border-radius:50%;background:radial-gradient(circle,#fff6d0 0 16%,#ffb347 32%,rgba(226,83,29,.75) 50%,rgba(226,83,29,0) 68%)}
+.fx-i.sol-nasc::after{content:'';position:absolute;left:-20%;right:-20%;top:-100%;height:200%;background:repeating-conic-gradient(from 0deg,rgba(255,200,120,.45) 0 3deg,transparent 3deg 12deg);
+  -webkit-mask:radial-gradient(circle,transparent 30%,#000 40%,transparent 70%);mask:radial-gradient(circle,transparent 30%,#000 40%,transparent 70%)}
+.fx-i.lotus svg{width:100%;height:100%;overflow:visible}
+.fx-i.lotus path{fill:rgba(246,214,222,.85);stroke:#fff2f4;stroke-width:.8}
+.fx-i.lotus circle{fill:#f1d48c}
+.fx-i.lotus{filter:drop-shadow(0 0 6px rgba(246,200,214,.7))}
+.fx-i.vortice{border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(20,8,32,.85) 0 18deg,rgba(120,60,180,.55) 26deg,rgba(20,8,32,.85) 34deg 45deg);
+  -webkit-mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.9) 40%,transparent 70%);mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.9) 40%,transparent 70%)}

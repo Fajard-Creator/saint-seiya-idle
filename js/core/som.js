@@ -480,7 +480,7 @@ const SOM = (() => {
   const gravadosLigados = () => cfg('efeitosGravados', true) !== false;
   function pedirArquivoSons(){
     if (SG.pedido || typeof SONS_GRAV === 'object' || typeof document === 'undefined') return; SG.pedido = true;
-    const s = document.createElement('script'); s.src = 'js/data/sons-embutidos.js'; s.async = true;
+    const s = document.createElement('script'); s.src = 'js/data/sons-embutidos.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : '');   /* v1.42: mesma versão do resto */ s.async = true;
     s.onload = () => { const f = [...SG.fila]; SG.fila.clear(); f.forEach(carregarSom); };
     s.onerror = () => { SG.falhou = true; };
     document.head.appendChild(s);

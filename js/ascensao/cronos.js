@@ -43,6 +43,7 @@ function a3CronosVisual(J, S, T){
   for (const y of [-1.15, 1.15]){ const t = new T.Mesh(new T.CylinderGeometry(.95, .95, .14, 16), bronze); t.position.y = y; amp.add(t); }
   for (let i = 0; i < 3; i++){ const a = i / 3 * Math.PI * 2, h = new T.Mesh(new T.CylinderGeometry(.06, .06, 2.3, 6), bronze); h.position.set(Math.cos(a) * .9, 0, Math.sin(a) * .9); amp.add(h); }
   amp.position.copy(S.coracao.position).add(new T.Vector3(.27, .2, -.35)); amp.scale.setScalar(1.25); S.torso.add(amp);
+  if (S.corpoIA){ capuz.visible = aro.visible = manto.visible = amp.visible = false; }   /* moldes r6: o corpo de IA já traz a armadura e o manto pintados; a harpe e o relógio ficam */
   S.coracao.material = S.coracao.material.clone(); S.coracao.material.color.setHex(C.areia);
   /* Relógio das Eras: aro de pedra com 12 marcas e dois ponteiros, onde o Hipérion tem o sol */
   const rel = S.relogio = new T.Group(), pedra = new T.MeshStandardMaterial({color:C.pedra, roughness:.85, metalness:.1, emissive:0x120c06});

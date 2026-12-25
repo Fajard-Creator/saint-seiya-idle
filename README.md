@@ -9,6 +9,22 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.42 — Golpe carregado, avisos na luta de chefe e Cronos e Encélado com corpo novo
+
+[Abrir KLEOS v1.42](https://fajard-creator.github.io/saint-seiya-idle/?v=1.42)
+
+- **Ascensão volta a abrir no celular:** na 1.41, tocar em "Subir ao templo" no celular dava "Falha ao carregar o templo". Está corrigido, e um teste novo abre a Ascensão em modo celular a cada versão.
+- **Golpe carregado do protagonista:** na Ascensão, segure ATACAR depois do 3º golpe para carregar. Cada classe solta o seu: a estocada do guerreiro, o escudo do tanque, os quatro cortes do assassino, a flecha que prende do arqueiro, a lança que explode do mago e a onda que fere e cura do curandeiro.
+- **Avisos na luta de chefe:** um aviso vermelho "Saia da área" com seta para a saída e um dourado "Esquive!" no instante certo da esquiva perfeita.
+- **Fases do chefe visíveis:** losangos dourados aos 70% e 35% da vida; quando a fase muda, a barra troca de tom e o nome ganha "II" ou "III".
+- **Inimigos com peso:** chefes tombam para o lado de onde vem o golpe, e elites de armadura brilham em bronze quando o golpe leve não os derruba.
+- **Cronos e Encélado com corpo novo:** os dois últimos titãs feitos de cilindros ganharam corpo esculpido. O Lobo e a Harpia vistos de costas e de lado ganharam arte pintada, sem cara de foto.
+- **Leitura da luta:** cada estado (veneno, gelo, atordoado, escudo) tem um ícone próprio; a fila de turnos fica em bronze e vinho; a cura aparece em louro, separada do dano.
+- **Especiais novos:** o sol nascente do Kallias, o lótus da Chloris e o vórtice do Érebo.
+- **Formação da Ascensão arrumada:** o grupo fica em cima, depois os seus heróis de fora, com o protagonista em destaque, e as prévias recolhidas.
+- **Correio e Eventos:** as cartas ganham lacre de cera vinho; os eventos, uma trilha de bronze com marcos que acendem.
+- **Pequenos acertos:** o título do perfil cabe inteiro, o selo da formação não quebra e os tipos de peça da Forja cabem numa linha.
+
 ## v1.41 — Resultado de cinema, Inventário em bronze e só os seus heróis lideram
 
 [Abrir KLEOS v1.41](https://fajard-creator.github.io/saint-seiya-idle/?v=1.41)

@@ -38,3 +38,76 @@
   background:linear-gradient(90deg,transparent,#180e1bea 18% 82%,transparent);
   text-shadow:0 1px 3px #000;
 }
+/* v1.43 (rodada 10): avisos da luta de chefe e fases na barra */
+#a3 .a3-sair {
+  position:absolute;
+  z-index:4;
+  left:50%;
+  top:57%;
+  transform:translate(-50%,-50%);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 16px;
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+  font-family:var(--serif);
+  font-size:clamp(13px,3.4vw,18px);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  background:linear-gradient(90deg,transparent,#14060ae6 16% 84%,transparent);
+  transition:opacity .12s;
+}
+#a3 .a3-sair.sair {
+  opacity:1;
+  color:#ffd6c8;
+  text-shadow:0 0 12px #e0201c,0 1px 3px #000;
+  animation:a3Sair .45s ease-in-out infinite alternate;
+}
+#a3 .a3-sair.esq {
+  opacity:1;
+  color:#fff4c8;
+  font-size:clamp(15px,4vw,22px);
+  text-shadow:0 0 14px #f2b52a,0 1px 3px #000;
+}
+#a3 .a3-sair i {
+  width:0;
+  height:0;
+  border-style:solid;
+  border-width:7px 0 7px 13px;
+  border-color:transparent transparent transparent #ff5a44;
+  transform:rotate(var(--seta,0deg));
+  filter:drop-shadow(0 0 4px #e0201c);
+}
+@keyframes a3Sair { to { opacity:.62; } }
+@media (max-height:500px) { #a3 .a3-sair { top:64%; font-size:14px; padding:3px 12px; } }
+#a3:has(.a3-tita.on) .a3-sair { visibility:hidden; }
+.fx-reduz #a3 .a3-sair.sair { animation:none; }
+@media (prefers-reduced-motion:reduce) { #a3 .a3-sair.sair { animation:none; } }
+#a3 .a3-fases { position:relative; }
+#a3 .a3-fases u {
+  position:absolute;
+  z-index:3;
+  top:50%;
+  width:9px;
+  height:9px;
+  transform:translate(-50%,-50%) rotate(45deg);
+  background:#1a0e0c;
+  border:1px solid #e9cf8e;
+  box-shadow:0 0 3px #000;
+  pointer-events:none;
+}
+#a3 .a3-chefe[data-fase="2"] .a3-fases u:nth-of-type(1),
+#a3 .a3-chefe[data-fase="3"] .a3-fases u {
+  background:#ff6a2a;
+  border-color:#ffe6b0;
+  box-shadow:0 0 8px #ff5a1e;
+}
+#a3 .a3-chefe[data-perto="1"] .a3-fases u:nth-of-type(1),
+#a3 .a3-chefe[data-perto="2"] .a3-fases u:nth-of-type(2) { animation:a3FasePerto .4s ease-in-out infinite alternate; }
+@keyframes a3FasePerto { to { background:#ffe6a8; box-shadow:0 0 10px #ffd27a; } }
+#a3 .a3-chefe[data-fase="2"] .a3-chefe-bar i { background:linear-gradient(#f05a26,#8a1a0a); }
+#a3 .a3-chefe[data-fase="3"] .a3-chefe-bar i { background:linear-gradient(#ff3424,#5c0606); }
+#a3 .a3-chefe[data-fase="2"] b::after { content:" · II"; color:#ffb070; }
+#a3 .a3-chefe[data-fase="3"] b::after { content:" · III"; color:#ff7a5a; }

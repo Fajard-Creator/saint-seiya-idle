@@ -93,7 +93,7 @@ const M3_VISTAS = {
   /* rodada 2 dos moldes (giro do Wan 2.2 local). As Lebres de Órion usam a pintura do Lépus (nome = arquivo), então já
      recebem as vistas dele sem entrada própria */
   lobo:[{img:'assets/gerados/monstros3d/vistas/lobo-flanco-esq.webp', ang:5.06},
-         {img:'assets/gerados/monstros3d/vistas/lobo-costas2.webp', ang:3.91},   /* moldes r5: costas de verdade (imagem-para-imagem; ângulo = perfil + pi) */
+         {img:'assets/gerados/monstros3d/vistas/lobo-costas3.webp', ang:3.91},   /* moldes r6: costas pintadas (sem corrente cromada); ângulo = perfil + pi */
          {img:'assets/gerados/monstros3d/vistas/lobo-flanco-dir.webp', ang:2.76}],
   ciclope:[{img:'assets/gerados/monstros3d/vistas/ciclope-flanco-esq.webp', ang:4.97},
          {img:'assets/gerados/monstros3d/vistas/ciclope-costas2.webp', ang:3.59},   /* moldes r5: costas de verdade (imagem-para-imagem; ângulo = perfil + pi) */
@@ -104,9 +104,9 @@ const M3_VISTAS = {
   quimera:[{img:'assets/gerados/monstros3d/vistas/quimera-flanco-esq.webp', ang:5.06},
          {img:'assets/gerados/monstros3d/vistas/quimera-costas.webp', ang:3.93},
          {img:'assets/gerados/monstros3d/vistas/quimera-flanco-dir.webp', ang:2.41}],
-  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-flanco-esq.webp', ang:4.71},   /* moldes r5: flancos por imagem-para-imagem de perfil */
+  harpia:[{img:'assets/gerados/monstros3d/vistas/harpia-flanco-esq2.webp', ang:4.71},   /* moldes r6: flancos pintados, rosto escondido no cabelo */
          {img:'assets/gerados/monstros3d/vistas/harpia-costas.webp', ang:3.14},
-         {img:'assets/gerados/monstros3d/vistas/harpia-flanco-dir.webp', ang:2.61}],
+         {img:'assets/gerados/monstros3d/vistas/harpia-flanco-dir2.webp', ang:2.61}],
   sacerdote:[{img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-esq.webp', ang:4.71},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-costas.webp', ang:3.14},
          {img:'assets/gerados/monstros3d/vistas/sacerdote-flanco-dir.webp', ang:2.25}],
@@ -138,7 +138,13 @@ const M3_VISTAS = {
          {img:'assets/gerados/monstros3d/vistas/equidna-flanco-dir.webp', ang:1.22}],
   hecatonquiro:[{img:'assets/gerados/monstros3d/vistas/hecatonquiro-flanco-esq.webp', ang:5.06},
          {img:'assets/gerados/monstros3d/vistas/hecatonquiro-costas.webp', ang:3.14},
-         {img:'assets/gerados/monstros3d/vistas/hecatonquiro-flanco-dir.webp', ang:1.22}]   /* moldes r5: corpos de IA da Équidna e do Hecatonquiro (formas-titas.js) */
+         {img:'assets/gerados/monstros3d/vistas/hecatonquiro-flanco-dir.webp', ang:1.22}]   /* moldes r5: corpos de IA da Équidna e do Hecatonquiro (formas-titas.js) */,
+  encelado:[{img:'assets/gerados/monstros3d/vistas/encelado-flanco-esq.webp', ang:5.06},
+         {img:'assets/gerados/monstros3d/vistas/encelado-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/encelado-flanco-dir.webp', ang:1.22}],
+  cronos:[{img:'assets/gerados/monstros3d/vistas/cronos-flanco-esq.webp', ang:4.71},
+         {img:'assets/gerados/monstros3d/vistas/cronos-costas.webp', ang:3.14},
+         {img:'assets/gerados/monstros3d/vistas/cronos-flanco-dir.webp', ang:1.57}]   /* moldes r6: corpos de IA do Encélado e do Cronos */
 };
 function m3Vistas(J, nome, g){
   const L = M3_VISTAS[nome]; if (!L || J.sem3d) return null;
@@ -327,6 +333,9 @@ const A3D_GESTOS = {
   clava:    {disparo:.29,  volta:.4, giro:.24, passo:.065, ergue:.48, alcance:.13},
   lepus:    {disparo:.21,  volta:.38, giro:.18, passo:.06,  ergue:.46, alcance:.12}
 };
+/* v1.42 (rodada 9): nos corpos sem gesto (chefes, subchefes e modelos com esqueleto) a inclinação do acerto segue a direção do golpe.
+   lado: força do tombo para o lado; chefeLeve: fração no chefe quando o golpe não é forte */
+const A3D_INCLINA = {lado:1.2, chefeLeve:.35};
 function a3dRegistrarImpacto(e, dx, dz, forte, crit, bloqueio){
   const M=e.m3;
   if(!M?.gesto)return;
@@ -457,8 +466,12 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
     const braco=e.tipo==='automato'||e.tipo==='ciclope'||e.sub;
     const giro=e.sub?0:golpe?.revide?-.26:braco?.34:e.voa?.16:.07;
     const aereo=e.vooCombo?Math.min(1,e.altSalto/1.25):0;
-    M.grp.rotation.set(-.54*aereo+.13*bote-.12*carga-(pesado?.1:.21)*recuo,
-      M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+.06*recuo);
+    // De frente recua, de costas tomba para a frente, de lado tomba para o lado (sem direção conhecida, como antes).
+    const ix=e.impX||0, iz=e.impZ||0, tem=!!(ix||iz), sg=Math.sin(M.giro), cg=Math.cos(M.giro);
+    const fr=tem?-(ix*sg+iz*cg):1, la=tem?ix*cg-iz*sg:0;
+    const kr=(pesado?.1:.21)*recuo*((e.chefe||e.sub)&&!e.impForte?A3D_INCLINA.chefeLeve:1);
+    M.grp.rotation.set(-.54*aereo+.13*bote-.12*carga-kr*fr,
+      M.giro+giro*(bote-carga), rot*(pesado?.58:.82)+(tem?-A3D_INCLINA.lado*kr*la:.06*recuo));
     if(pesado){sx=1+(sx-1)*.36;sy=1+(sy-1)*.42-.052*carga-.03*bote;}
   }
   M.grp.scale.set(k*sx, k*sy, k*sx);

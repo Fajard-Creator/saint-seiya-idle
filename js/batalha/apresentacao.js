@@ -154,6 +154,23 @@ function buildCards(b){
   });
 }
 const ST_CORPO = ['queimadura', 'veneno', 'maldicao', 'ofuscado', 'congelado', 'petrificado', 'agarrado'];
+/* r13: um desenho por efeito (antes era o emblema do elemento) e paleta mitológica, sem verde nem azul de aplicativo */
+const STATUS_COR = {queimadura:'#e8743a', veneno:'#a3b03c', congelado:'#d8eaf0', petrificado:'#b3a58e', encharcado:'#9fb3ad', fratura:'#c08a4a',
+  ofuscado:'#f2d47a', maldicao:'#a874e0', provocar:'#d0603e', agarrado:'#8a9e88'};
+const STATUS_ICO = {
+  queimadura:'<path fill="currentColor" stroke="none" d="M0-7c2 3 5 4 5 8a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 1 2 1 3 1-1 2-3 2-5z"/>',
+  veneno:'<path fill="currentColor" stroke="none" d="M0-7C3-3 5-1 5 2a5 5 0 0 1-10 0c0-3 2-5 5-9z"/><path stroke="#160c0c" d="M-1.6 1v2.4M1.6 1v2.4"/>',
+  congelado:'<path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5M-1.8-5.4L0-3.6 1.8-5.4M-1.8 5.4L0 3.6 1.8 5.4"/>',
+  petrificado:'<path fill="currentColor" stroke="none" d="M-5-3L0-7 5-3 4 5-4 5z"/><path stroke="#160c0c" d="M0-5L-1-1 1.5 1.5-.5 4.5"/>',
+  encharcado:'<path d="M-6-2q1.5-2 3 0t3 0 3 0 3 0M-6 3q1.5-2 3 0t3 0 3 0 3 0"/>',
+  fratura:'<path d="M0-7L6-4V1C6 4 3 6 0 7-3 6-6 4-6 1V-4z"/><path d="M0-7L-1-2 2 1-1 7"/>',
+  ofuscado:'<circle r="2.8" fill="currentColor" stroke="none"/><path d="M0-7v2M0 5v2M-7 0h2M5 0h2M-5-5l1.4 1.4M3.6 3.6L5 5M-5 5l1.4-1.4M3.6-3.6L5-5"/>',
+  maldicao:'<path d="M-7 0Q0-7 7 0Q0 7-7 0z"/><circle r="2.2" fill="currentColor" stroke="none"/>',
+  provocar:'<path d="M-6-6L6 6M6-6L-6 6M-6-6h2.5M-6-6v2.5M6-6h-2.5M6-6v2.5"/>',
+  agarrado:'<path d="M-5 6C-5 0 5 2 4-3C3-7-3-6-2-2"/>',
+  escudo:'<path fill="currentColor" stroke="none" d="M0-7L6-4.5V0C6 4 3 6 0 7-3 6-6 4-6 0V-4.5z"/>',
+};
+const statusIcone = t => STATUS_ICO[t] ? `<svg viewBox="-8 -8 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${STATUS_ICO[t]}</svg>` : '';
 function refresh(b, u){
   if (b.fast || !u.dom) return;
   const pct = Math.max(0, u.hp / u.maxHp * 100);
@@ -165,7 +182,8 @@ function refresh(b, u){
   u.dom.classList.toggle('full', u.energy >= 100);
   u.dom.classList.toggle('shielded', u.shield > 0);
   u.dom.classList.toggle('taunt', has(u,'provocar'));
-  u.dom.querySelector('.u-st').innerHTML = u.status.map(s => `<span title="${STATUS[s.t].n}" style="--sc:${ELEM[STATUS[s.t].el].c}">${emblemIcon(STATUS[s.t].el, 11)}<i${s.n === 1 ? ' class="ult"' : ''}>${s.n}</i></span>`).join('');
+  u.dom.querySelector('.u-st').innerHTML = (u.shield > 0 ? `<span class="esc" title="Escudo" style="--sc:#e8d6a0">${statusIcone('escudo')}</span>` : '')   /* r13: o escudo também aparece entre os estados */
+    + u.status.map(s => `<span class="${STATUS[s.t].ctrl ? 'ctrl' : ''}" title="${STATUS[s.t].n}" style="--sc:${STATUS_COR[s.t] || ELEM[STATUS[s.t].el].c}">${statusIcone(s.t) || emblemIcon(STATUS[s.t].el, 11)}<i${s.n === 1 ? ' class="ult"' : ''}>${s.n}</i></span>`).join('');
   /* r2: status no corpo (tinta e brilho por efeito, no CSS). Nos de controle a figura PARA (gelo, pedra, tentáculos) e volta ao soltar ou cair */
   ST_CORPO.forEach(k => u.dom.classList.toggle('st-' + k, u.status.some(s => s.t === k)));
   { const preso = u.alive && u.status.some(s => STATUS[s.t] && STATUS[s.t].ctrl); if (u.sp && u.sp.degelar && preso !== !!u.stPreso){ u.stPreso = preso; if (preso) u.sp.congelar(36e5); else u.sp.degelar(); } }
@@ -182,7 +200,7 @@ function refresh(b, u){
 }
 function renderTurnbar(b){
   const tb = $('turnbar'); if (!tb) return;
-  tb.innerHTML = previewOrder(b, 8).map((u,i) => `<div class="tb-i tb-${u.side}${i === 0 ? ' now' : ''}">${unitSVG(u, true)}</div>`).join('');
+  tb.innerHTML = previewOrder(b, 8).map((u,i) => `<div class="tb-i tb-${u.side}${i === 0 ? ' now' : i === 1 ? ' prox' : ''}" style="--i:${i}">${unitSVG(u, true)}</div>`).join('');   /* r13: atual, próximo e a fila esmaecendo */
 }
 
 /* ---------- efeitos ---------- */
@@ -622,6 +640,10 @@ const ESP_ASSINATURA = {
   hercules:(b, u) => { fxAnelChao(b, u, ELEM.fogo.c); fxTremor(b, 6, 0, 1); return 220; },
   theron:(b, u, foes) => { fxNevasca(b, foes); return 360; },
   leandros:(b, u, foes, allies) => { fxEgide(b, allies); return 260; },
+  /* r13: equipe inicial: Kallias, Chloris e Érebo (formas que ninguém mais usa) */
+  kallias:(b, u, foes) => { const t = frontTarget(foes); if (t && t.bd){ fxSolNascente(b, center(b, t)); fxTremor(b, 4, 0, 1); } return 300; },
+  chloris:(b, u, foes, allies) => { fxLotus(b, allies); return 320; },
+  erebos:(b, u, foes) => { fxVortice(b, foes); return 380; },
 };
 /* r3: X de cortes (traço que se desenha; o CSS anima o stroke) */
 /* r4: crepúsculo da Phaedra: véu escuro de cima para baixo com a faixa do poente no horizonte (não pisca) */
@@ -640,6 +662,33 @@ function fxSombraPasso(b, u, t){
   g.style.cssText = `left:${(z.x + lado * z.w * .45 - r.width / 2).toFixed(0)}px;top:${(tb.bottom - f.top + (r.bottom - ub.bottom) - r.height).toFixed(0)}px;width:${r.width}px;height:${r.height}px`;
   $('fxl').appendChild(g);
   anim(b, g, [{opacity:0, transform:'scaleX(-1) translateX(-10px)'}, {opacity:.85, transform:'scaleX(-1) translateX(0px)', offset:.3}, {opacity:0, transform:'scaleX(-1) translateX(4px)'}], 480, 'ease-out').finished.then(() => g.remove());
+}
+/* r13: sol nascente de Kallias: meio disco de brasa e ouro que nasce no chão atrás do alvo, sobe e se apaga */
+function fxSolNascente(b, z){
+  const w = Math.max(120, z.w * 2.2), s = fxEl('sol-nasc', z.x, z.y + z.h * .45);
+  s.style.width = w.toFixed(0) + 'px'; s.style.height = (w / 2).toFixed(0) + 'px';
+  anim(b, s, [{transform:'translate(-50%,-100%) translateY(40%)', opacity:0}, {transform:'translate(-50%,-100%) translateY(0%)', opacity:1, offset:.4}, {transform:'translate(-50%,-100%) translateY(-6%)', opacity:1, offset:.75}, {transform:'translate(-50%,-100%) translateY(-10%)', opacity:0}], 900, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+}
+/* r13: lótus de Chloris: um lótus abre aos pés de cada aliado, em sequência */
+function fxLotus(b, allies){
+  const p = '<path d="M0 0C-6-8-4-18 0-24C4-18 6-8 0 0Z"/>';
+  allies.filter(a => a.alive && a.bd).forEach((a, i) => setTimeout(() => { if (!a.bd) return;
+    const z = center(b, a), w = Math.max(56, z.w * .95);
+    const s = fxEl('lotus', z.x, z.y + z.h * .46, `<svg viewBox="-30 -28 60 32">${[-60, -30, 0, 30, 60].map(r => `<g transform="rotate(${r})">${p}</g>`).join('')}<circle r="3.2" cy="-2"/></svg>`);
+    s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * 32 / 60).toFixed(0) + 'px';
+    anim(b, s, [{transform:'translate(-50%,-80%) scale(.2)', opacity:0}, {transform:'translate(-50%,-80%) scale(1)', opacity:1, offset:.4}, {transform:'translate(-50%,-80%) scale(1.05)', opacity:.9, offset:.75}, {transform:'translate(-50%,-95%) scale(1.1)', opacity:0}], 1000, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
+  }, i * 90 / b.speed));
+}
+/* r13: vórtice de Érebo: redemoinho escuro no chão, no centro do grupo inimigo; puxa cada inimigo alguns px para dentro (sem giro com movimento reduzido) */
+function fxVortice(b, foes){
+  const vivos = foes.filter(t => t.alive && t.bd); if (!vivos.length) return;
+  const cs = vivos.map(t => center(b, t)), x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = cs.reduce((s, c) => s + c.y + c.h * .45, 0) / cs.length;
+  const w = Math.max(160, (Math.max(...cs.map(c => c.x)) - Math.min(...cs.map(c => c.x))) + 120), g = fxCalmo() ? 0 : 1;
+  const s = fxEl('vortice', x, y); s.style.width = s.style.height = w.toFixed(0) + 'px';
+  const T = (a, k) => `translate(-50%,-50%) scaleY(.42) rotate(${a * g}deg) scale(${k})`;
+  anim(b, s, [{transform:T(0, .3), opacity:0}, {transform:T(140, 1), opacity:1, offset:.35}, {transform:T(320, .9), opacity:.9, offset:.8}, {transform:T(400, .4), opacity:0}], 1100, 'cubic-bezier(.3,.6,.4,1)').finished.then(() => s.remove());
+  if (g) vivos.forEach((t, i) => { const dx = (x - cs[i].x) * .08;
+    anim(b, t.bd, [{translate:'0px 0px'}, {translate:`${dx.toFixed(1)}px 0px`, offset:.5}, {translate:'0px 0px'}], 900, 'ease-in-out').finished.then(a => a.cancel()); });
 }
 function fxCorteX(b, z, cor){
   const s = fxEl('cortex', z.x, z.y, '<svg viewBox="-50 -50 100 100"><path d="M-38 -34 L38 34"/><path d="M38 -34 L-38 34"/></svg>'); s.style.setProperty('--ec', cor);
@@ -701,7 +750,7 @@ function fxEgide(b, allies){
   const s = fxEl('egide', (x0 + x1) / 2, y), w = x1 - x0; s.style.width = w.toFixed(0) + 'px'; s.style.height = (Math.min(w * .5, y)).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-100%) scaleY(.15)', opacity:0}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:.85, offset:.75}, {transform:'translate(-50%,-100%) scaleY(1.03)', opacity:0}], 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
-const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros']);   /* r6 */
+const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros', 'kallias', 'chloris', 'erebos']);   /* r6, r13 */
 /* r7: Ira do Olimpo (depois de 120 ações o dano cresce): faixa curta no meio da arena, uma vez por luta, e véu vinho nas bordas */
 function fxIra(b){
   if (b.fast || b.iraVista) return; b.iraVista = true;

@@ -27,6 +27,21 @@ const A3_FORMAS={
     tronco:[247,101,[[2.7,1.3,1,0,71],[1.75,4.3,2,0,94],[.27,7.2,2.81,0,116],
       [-1.45,6.2,3,0,145],[-3.32,4.4,2.3,0,178],[-6,4.15,2.6,0,224]]],
     olhos:[[.58,.28,-1.56]]
+  },
+  /* moldes r6: esqueleto para o corpo de IA (o torno fica invisível; ver A3_CORPO_IA) */
+  encelado:{
+    face:[249,34,[[1.89,.1,.1,0,16],[1.11,1.35,1.2,0,26],[.15,1.61,1.61,0,44],
+      [-1,1.44,1.6,0,69],[-2.33,.9,1,.1,93],[-2.65,.1,.2,.2,98]]],
+    tronco:[247,101,[[2.7,1.3,1,0,71],[1.75,4.3,2,0,94],[.27,7.2,2.81,0,116],
+      [-1.45,6.2,3,0,145],[-3.32,4.4,2.3,0,178],[-6,4.15,2.6,0,224]]],
+    olhos:[]
+  },
+  cronos:{
+    face:[249,34,[[1.89,.1,.1,0,16],[1.11,1.35,1.2,0,26],[.15,1.61,1.61,0,44],
+      [-1,1.44,1.6,0,69],[-2.33,.9,1,.1,93],[-2.65,.1,.2,.2,98]]],
+    tronco:[247,101,[[2.7,1.3,1,0,71],[1.75,4.3,2,0,94],[.27,7.2,2.81,0,116],
+      [-1.45,6.2,3,0,145],[-3.32,4.4,2.3,0,178],[-6,4.15,2.6,0,224]]],
+    olhos:[]
   }
 };
 async function a3ArteCacada(tema){
@@ -48,7 +63,9 @@ const A3_CORPO_IA={
   kraken:{esc:5.6,pos:[0,-5.2,-.4],modelo:()=>typeof MODELO_KRAKEN==='object'?MODELO_KRAKEN:null},
   tifao:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_TIFAO==='object'?MODELO_TIFAO:null},
   equidna:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_EQUIDNA==='object'?MODELO_EQUIDNA:null},   /* moldes r5 */
-  hecatonquiro:{esc:6,pos:[0,-3.4,-.4],modelo:()=>typeof MODELO_HECATONQUIRO==='object'?MODELO_HECATONQUIRO:null}   /* moldes r5: as cabeças extras do torno somem com o material */
+  hecatonquiro:{esc:6,pos:[0,-3.4,-.4],modelo:()=>typeof MODELO_HECATONQUIRO==='object'?MODELO_HECATONQUIRO:null},   /* moldes r5: as cabeças extras do torno somem com o material */
+  encelado:{esc:5.8,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_ENCELADO==='object'?MODELO_ENCELADO:null},
+  cronos:{esc:5.8,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_CRONOS==='object'?MODELO_CRONOS:null}   /* moldes r6 */
 };
 function a3CorpoCacada(J,S,T){
   const id=S.tema.atlas,forma=A3_FORMAS[id],mar=id==='kraken';
@@ -174,6 +191,7 @@ function a3CorpoCacada(J,S,T){
       }
       continue;
     }
+    if(id==='encelado'||id==='cronos')continue;   /* moldes r6: sem tubos de serpente nos ombros */
     for(let k=0;k<(mar?4:3);k++){
       const fogo=id==='tifao',x=d*(3.55+1.65*k),h=5.2-1.5*k+(d>0?.3:0);
       const cor=mar?(ck?0x2b1d2e:0x0b313c):fogo?(ck?0x3a1a12:0x521611):0x17202b;

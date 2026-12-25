@@ -1560,6 +1560,11 @@
     const p = await chanceFase(1, 10), i = CHANCE_FASE.estrelas.get(chaveChance(1, 10));
     ok(i && i.e.length === 4, 'sem estrelas guardadas'); if (p > .1 && p < .97) eq(i.n, 40, 'não completou as lutas');
     const [a, b] = faixaChance(.63, 40); ok(a < .63 && b > .63 && b - a < .3, 'faixa estranha ' + a + '–' + b); });
+  test('v1.42 · a Ascensão abre no modo celular (DESEMPENHO.movel) sem erro', async () => {
+    fresh(); S.settings.a3Auto = false; const antes = DESEMPENHO.movel; DESEMPENHO.movel = true;
+    try { await iniciarAscensao3D(1, ['hades']); const J = A3; ok(J && J.movel === true && J.h, 'a Ascensão não montou no modo celular'); cancelAnimationFrame(J.raf); a3dPasso(J, 1 / 60); }
+    finally { DESEMPENHO.movel = antes; sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão · v1.32 analógico flutuante: nasce sob o polegar, anda, volta ao canto e ignora botões', async () => {
     fresh(); S.settings.a3Auto = false;
     try {

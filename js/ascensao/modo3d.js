@@ -1,3 +1,4 @@
+const A3D_ANISO_CEL = 4;   /* v1.42: teto da anisotropia no celular (usado aqui e em sol.js); faltava a declaração e a Ascensão não abria no celular */
 /* =========================================================
    ASCENSÃO 3D (v0.12, primeira versão jogável) — só o HADES.
    Caminho fechado (nada de mapa aberto): lances de escada da Grécia → patamares-ARENA que se
@@ -162,8 +163,8 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
     <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">${treino ? 'Treino · ' : ''}Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
       <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button><button id="a3Vel" aria-label="Velocidade dobrada no automático" onclick="A3&&A3.alternarVel()">×2</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">❚❚</button></div></div>
-    <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
-    <div class="a3-aviso" id="a3Aviso"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
+    <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-fases"><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><u style="left:70%"></u><u style="left:35%"></u></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
+    <div class="a3-aviso" id="a3Aviso"></div><div class="a3-sair" id="a3Sair" aria-live="assertive"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div><div class="a3-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover</small></div>
     <div class="a3-bts"><button class="a3-b esq" data-b="esq"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h8L7 5l13 7-13 7 3-4H2m0-3h12"/></svg><span>Esquiva</span><kbd>Espaço</kbd><i class="cd" id="a3EsqCd"></i></button><button class="a3-b hab" data-b="hab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 13 5 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 11l3-3a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4M8 16l8-8"/></svg><span id="a3HabN">Correntes</span><kbd>K</kbd><i class="cd" id="a3HabCd"></i></button>
       <button class="a3-b esp" data-b="esp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l2 8 7-4-5 7 5 7-7-4-2 8-2-8-7 4 5-7-5-7 7 4z"/></svg><span id="a3EspN">Julgamento</span><kbd>U</kbd><i class="en" id="a3EspEn"></i></button><button class="a3-b atk" data-b="atk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4l4-1-1 4L9 18M4 13l7 7M3 21l4-4M13 6 5 3l2 6m8 5 6 7m-7-1 6-7"/></svg><span>Atacar</span><kbd>J</kbd></button></div>
@@ -777,6 +778,8 @@ const A3D_RITMO = {
 };
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
+/* v1.42 (rodada 9): armadura — elite e pesado comum não param com golpe leve: lampejo dourado curto, faíscas e som seco (intervalo s, faíscas, volume, queda do lampejo por s) */
+const A3D_ARMADURA = {intervalo:.25, faiscas:4, vol:.7, decai:12};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
   /* v0.21: o.de = quem bateu (padrão: o líder); a sequência de golpes e o contra-ataque são só do líder */
@@ -811,6 +814,9 @@ function a3dFerir(J, e, mult, o = {}){
     if(!(e.descanso>0)){e.cd=Math.min(e.cd,.21);e.revidar=true;}
   }
   a3dPostura(J, e, mult, o);
+  if (lider && v > 0 && !bloq && e.hp > 0 && !o.forte && !(e.quebra > 0) && (e.elite || e.b.pesado && !e.chefe && !e.sub) && !(J.tempo - (e.armT ?? -9) < A3D_ARMADURA.intervalo)){
+    e.arm = 1; e.armT = J.tempo; e.flash = Math.min(e.flash, .4); a3dFaiscas(J, new THREE.Vector3(e.x, e.y + e.b.alt * .6, e.z), A3D_ARMADURA.faiscas, 0xffd78a, .5);
+    if (typeof som === 'function') som('bronze', {intervalo:120, vol:A3D_ARMADURA.vol}); }   /* v1.42: golpe que não interrompe avisa */
   /* v0.60 (pedido do proprietário): recuo menor ao apanhar; quase nenhum em chefe e subchefe */
   const R = A3D_RECUO, dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, k = (o.empurra || 2) * (e.chefe || e.sub ? R.chefe : pesado ? R.pesado : e.elite ? R.elite : bloq ? R.bloq : R.comum);
   if(lider&&v>0&&!bloq&&(e.tipo==='hoplita'||e.tipo==='esqueleto')&&typeof som==='function')som('bronze',{intervalo:105,vol:o.forte?.85:.53});
@@ -820,6 +826,7 @@ function a3dFerir(J, e, mult, o = {}){
     M.cabecas[Math.round(3+3*lado)].choque=o.forte?1:.64;
   }
   if(v>0 && e.m3?.gesto)a3dRegistrarImpacto(e,dx,dz,o.forte,crit,bloq);
+  e.impX = dx / d; e.impZ = dz / d; e.impForte = !!o.forte;   /* v1.42: direção do golpe, para a inclinação do corpo */
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if(o.etapa!=null && !bloq && v>0)a3Sequencia(J,H,e,o.etapa);
@@ -878,8 +885,71 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
   if (H.hp <= 0){ H.hp = 0; if (typeof a3dCair === 'function' && J.aliados && J.aliados.length) a3dCair(J, H); else a3dFim(J, false); }
 }
 
+/* v1.42 (rodada 9): GOLPE CARREGADO do protagonista. Segurar ATACAR depois do 3º golpe carrega (nível 1 em .35 s, 2 em .8 s);
+   soltar dispara o golpe da classe com a animação do 3º golpe. A esquiva cancela. Números PROVISÓRIOS. */
+const A3D_SEGURA = {n1:.35, n2:.8, mult:[0, 1, 1.5]};
+function a3dSeguraPode(J, H){ return H === J.h && H.k === 'protagonista' && H.combo === 2 && !H.cargaSoltou && !!(J.tecla.KeyJ || J.dedoAtk != null); }
+function a3dSeguraCor(H){ if (H.rastroProt && H.rastroProt.hex != null) return H.rastroProt.hex;
+  return typeof ELEM === 'object' && S.protagonista && ELEM[S.protagonista.el] ? new THREE.Color(ELEM[S.protagonista.el].c).getHex() : 0xffd27a; }
+/* pose: o 3º golpe "segura" no alto, logo antes do impacto, tremendo de leve no nível 2 */
+function a3dSeguraPose(H){ const G = (H.kit || A3D_KIT_HADES).golpes[2]; return G.imp * (.8 + .12 * Math.min(1, H.t / A3D_SEGURA.n2)) + Math.sin(H.t * 38) * .004 * (H.cargaN || 0); }
+function a3dSeguraBotao(J, n){ const b = J.ov.querySelector('.a3-b.atk'); if (!b) return;
+  b.style.filter = n ? (n > 1 ? 'brightness(1.4)' : 'brightness(1.2)') : ''; b.style.boxShadow = n ? `0 0 ${n > 1 ? 22 : 12}px ${n > 1 ? 6 : 2}px #${new THREE.Color(a3dSeguraCor(J.h)).getHexString()}` : ''; }
+function a3dSeguraPasso(J, H, ent, dt){
+  const fr = Math.exp(-dt * 10); H.vx *= fr; H.vz *= fr;
+  if (Math.hypot(ent.mx, ent.mz) > .2) H.rot = Math.atan2(ent.mx, ent.mz);   /* mira com o analógico enquanto carrega */
+  const n = H.t >= A3D_SEGURA.n2 ? 2 : H.t >= A3D_SEGURA.n1 ? 1 : 0;
+  if (n > (H.cargaN || 0)){ H.cargaN = n; a3dOnda(J, H.x, H.z, a3dSeguraCor(H), n > 1 ? 2.4 : 1.6, .35); a3dSeguraBotao(J, n);
+    if (typeof som === 'function') som('magia', {intervalo:120, vol:n > 1 ? .8 : .5}); if (n > 1) a3dVibrar(J, A3D_VIBRA.leve); }
+  if (ent.esq){ H.estado = 'livre'; H.cargaN = 0; a3dSeguraBotao(J, 0); J.filaManual = {k:'esq', ate:J.tempo + .19}; return; }
+  if (J.tecla.KeyJ || J.dedoAtk != null) return;
+  const nv = H.cargaN || 0; H.cargaN = 0; a3dSeguraBotao(J, 0);
+  if (!nv){ H.estado = 'livre'; H.comboT = 0; return; }
+  H.cargaSolta = nv; H.cargaSoltou = true; H.combo = 2; const tp = a3dSeguraPose(H); a3dIniciarGolpe(J, H); H.t = tp;   /* solta de onde segurou: o impacto vem logo */
+}
+/* o impacto do golpe carregado, por classe (no lugar do 3º golpe comum) */
+function a3dCarregado(J, H, n){
+  const k = A3D_SEGURA.mult[n], cor = a3dSeguraCor(H), cs = '#' + new THREE.Color(cor).getHexString(), fx = Math.sin(H.rot), fz = Math.cos(H.rot);
+  const linha = (e, alc, larg) => { const dx = e.x - H.x, dz = e.z - H.z, ao = dx * fx + dz * fz, r = a3dRaioCorpo(e, .3); return ao > -.5 && ao < alc + r && Math.abs(dx * fz - dz * fx) < larg + r; };
+  const cone = (e, alc, ang) => { const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1; return d - a3dRaioCorpo(e, .3) < alc && Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / d))) < ang; };
+  const bate = (e, mult, o = {}) => { a3dFerir(J, e, mult * k, Object.assign({forte:true, stun:.6, empurra:2.4, de:H}, o));
+    a3dFx(J, 'vfx/hades-impacto', cs, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), 2.2 + .4 * n, .3); return 1; };
+  const vivos = J.inimigos.filter(e => e.vivo && e.entra <= 0); let acertou = 0;
+  if (H.cls === 'tanque'){   /* golpe de escudo: abre a guarda (muita postura) */
+    for (const e of vivos) if (cone(e, 3.2, 1.2)) acertou += bate(e, 1.9, {postura:22 * k, empurra:4});
+    a3dOnda(J, H.x + fx * 1.6, H.z + fz * 1.6, cor, 3.4, .4); a3dTremor(J, .5); a3dPoeira(J, H.x + fx * 1.6, H.z + fz * 1.6, 12, 1); }
+  else if (H.cls === 'assassino'){   /* quatro cortes e termina atrás do alvo */
+    const a = a3dMaisPerto(J, 5.5, H);
+    if (a){ for (let i = 0; i < 4; i++) acertou += bate(a, .75, {crit:i === 3, stun:.3, empurra:.4});
+      const d = Math.hypot(a.x - H.x, a.z - H.z) || 1, ux = (a.x - H.x) / d, uz = (a.z - H.z) / d, r = a3dRaioCorpo(a, .3) + 1.1;
+      a3dFantasma(J, H); H.x = a.x + ux * r; H.z = a.z + uz * r; H.rot = Math.atan2(-ux, -uz);
+      for (const e of vivos) if (e !== a && Math.hypot(e.x - a.x, e.z - a.z) < 2.2) acertou += bate(e, .9, {stun:.3}); } }
+  else if (H.cls === 'arqueiro'){   /* flecha perfurante: atravessa a linha e prende os pequenos */
+    for (const e of vivos) if (linha(e, 12, .7)){ acertou += bate(e, 2.3, {empurra:.6}); if (!(e.chefe || e.sub || e.b.pesado)) e.stun = Math.max(e.stun || 0, .8); }
+    a3dFx(J, 'vfx/hades-corte', cs, new THREE.Vector3(H.x + fx * 6, H.y + 1.2, H.z + fz * 6), 6, .25, {prop:.12, rot:Math.atan2(fx, fz)}); }
+  else if (H.cls === 'mago'){   /* lança que explode em cruz no alvo */
+    const a = a3dMaisPerto(J, 10, H), px = a ? a.x : H.x + fx * 6, pz = a ? a.z : H.z + fz * 6;
+    for (const e of vivos){ const dx = e.x - px, dz = e.z - pz;
+      if (e === a) acertou += bate(e, 2.2); else if (Math.min(Math.abs(dx), Math.abs(dz)) < .9 + a3dRaioCorpo(e, .3) && Math.hypot(dx, dz) < 4.2) acertou += bate(e, 1.3, {empurra:1.6}); }
+    a3dFx(J, 'vfx/neutro-explosao', cs, new THREE.Vector3(px, H.y + 1, pz), 4.5, .45); a3dDecal(J, px, pz, 3.6, cor, .5, {enche:false}); a3dTremor(J, .35); }
+  else if (H.cls === 'curandeiro'){   /* onda: fere à frente e cura o grupo por perto */
+    for (const e of vivos) if (cone(e, 4.2, 1)) acertou += bate(e, 1.6, {empurra:3});
+    for (const A of [H, ...(J.aliados || [])]) if (!A.caido && Math.hypot(A.x - H.x, A.z - H.z) < 7 && typeof a3dCurar === 'function') a3dCurar(J, A, .05 * k);
+    a3dOnda(J, H.x, H.z, cor, 4.4, .5); }
+  else {   /* guerreiro (e padrão): estocada que atravessa a linha e para no primeiro grande */
+    let alc = 5; const grande = vivos.filter(e => (e.chefe || e.sub || e.b.pesado) && linha(e, 5, .8)).sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z))[0];
+    if (grande) alc = Math.max(.5, Math.hypot(grande.x - H.x, grande.z - H.z) - a3dRaioCorpo(grande, .3));
+    for (const e of vivos) if (linha(e, alc, .8)) acertou += bate(e, e === grande ? 2.6 : 1.8, {empurra:1});
+    H.vx += fx * alc * 3.2; H.vz += fz * alc * 3.2;
+    a3dFx(J, 'vfx/hades-corte', cs, new THREE.Vector3(H.x + fx * alc * .5, H.y + 1.2, H.z + fz * alc * .5), 4.4, .25, {prop:.18, rot:Math.atan2(fx, fz)}); }
+  if (acertou){ J.parado = Math.max(J.parado, .08 + .03 * n); a3dTremor(J, .3 + .15 * n); a3dVibrar(J, A3D_VIBRA.forte); }
+  if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, acertou ? 'forte' : 'golpe', {vol:1});
+  a3dNum(J, new THREE.Vector3(H.x, H.y + 2.4, H.z), n > 1 ? 'Carga máxima' : 'Carga', 'multi');
+  return acertou;
+}
 /* ---------- ações do Hades (corpo inteiro: investida, giro, salto; o esqueleto vem na próxima etapa) ---------- */
 function a3dGolpe(J, H = J.h){
+  if (H.cargaSolta){ const n = H.cargaSolta; H.cargaSolta = 0; return a3dCarregado(J, H, n); }   /* v1.42: golpe carregado */
   const K = H.kit || A3D_KIT_HADES, G = K.golpes[H.combo], lider = H === J.h;
   if (H.k === 'protagonista' && H.combo === 2 && typeof a3dFinalProt === 'function') a3dFinalProt(J, H);   /* v0.90: finalização da classe */
   if (K.tiro && typeof a3dTiro === 'function'){ a3dTiro(J, H, G); return; }   /* v0.21: arqueira, mago e curandeira atiram */
@@ -1252,7 +1322,7 @@ function a3dAtor(J, H, ent, dt){
     if (liga || H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++;
       const alvo=a3dMaisPerto(J,K.tiro ? K.alcance : 4.7,H);
       if(alvo) H.rot=Math.atan2(alvo.x-H.x,alvo.z-H.z);
-      a3dIniciarGolpe(J, H); } else { H.estado = 'livre'; H.comboT = .4; } }
+      a3dIniciarGolpe(J, H); } else if (a3dSeguraPode(J, H)){ H.estado = 'carga'; H.t = 0; H.cargaN = 0; } else { H.estado = 'livre'; H.comboT = .4; } }   /* v1.42: segurou depois do 3º golpe: carrega */
   } else if (H.estado === 'esq'){
     if (ent.atk) H.saida = true;   /* v0.14: corte de saída — atacar durante a esquiva emenda direto no golpe forte */
     if (H.t > .32){ H.estado = 'livre';
@@ -1261,6 +1331,7 @@ function a3dAtor(J, H, ent, dt){
     const A = K[H.estado], fk = H.estado === 'hab' ? 'habFeito' : 'espFeito';
     if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); if (typeof a3dTecnicaGrau === 'function') a3dTecnicaGrau(J, H, H.estado); if (typeof a3dMarcaElemento === 'function') a3dMarcaElemento(J, H, H.estado); }
     if (H.t > A.fim) H.estado = 'livre'; }
+  else if (H.estado === 'carga') a3dSeguraPasso(J, H, ent, dt);   /* v1.42 */
   else {
     if (ent.esq && H.cdEsq <= 0){ const m = Math.hypot(ent.mx, ent.mz); const dx = m ? ent.mx / m : -Math.sin(H.rot), dz = m ? ent.mz / m : -Math.cos(H.rot);
       H.estado = 'esq'; H.t = 0; H.inv = .38; H.cdEsq = H.cdEsqMax = .7 * (J.dom && J.dom.recarga || 1); H.vx = dx * 15; H.vz = dz * 15; if (typeof som === 'function') som('esquiva', {vol:lider ? 1 : .5}); a3dFantasma(J, H); if (lider){ a3dEsquivaPerfeita(J); a3dOnda(J, H.x, H.z, A3D_IFRAME.cor, A3D_IFRAME.anel, A3D_IFRAME.dur); }
@@ -1336,7 +1407,7 @@ function a3dAtor(J, H, ent, dt){
     const deslocamento=H.passoX==null?0:Math.hypot(H.x-H.passoX,H.z-H.passoZ);
     H.passoX=H.x;H.passoZ=H.z;
     const passo=({hercules:1.62,panaceia:1.27,perseu:1.36,poseidon:1.54,zeus:1.5})[H.k]||1.48;
-    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado, t:H.t, k:kG, combo:H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
+    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado === 'carga' ? 'golpe' : H.estado, t:H.estado === 'carga' ? a3dSeguraPose(H) : H.t, k:H.estado === 'carga' ? a3dSeguraPose(H) / durG : kG, combo:H.estado === 'carga' ? 2 : H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
@@ -1389,7 +1460,7 @@ function a3dAtor(J, H, ent, dt){
   for (const t of H.tintas || []){ t.m.emissive.copy(em); if (t.cor) t.m.color.setRGB(t.cor.r * (1 - .38 * pk), t.cor.g * (1 - .4 * pk), t.cor.b * (1 - .36 * pk)); }
 }
 
-function a3dIniciarGolpe(J, H = J.h){ H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
+function a3dIniciarGolpe(J, H = J.h){ if (H.combo === 0) H.cargaSoltou = false; H.giroSaida = false; H.estado = 'golpe'; H.t = 0; H.bateu = false; H.fila = false; H.zuniu = false; }
 function a3dMaisPerto(J, r, H = J.h){ let m = null, md = r; for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d < md){ md = d; m = e; } } return m; }
 function a3dFantasma(J, H = J.h){
   if (J.sutil) return;
@@ -1698,6 +1769,7 @@ function a3dVisualInimigo(J, e, dt){
       const luz=e.flash*e.flash;
       r+=luz*.85;g+=luz*.64;b+=luz*.43;
     }else{r += e.flash * 2; g -= e.flash * .3; b -= e.flash * .3;} }
+  if (e.arm > 0){ e.arm = Math.max(0, e.arm - dt * A3D_ARMADURA.decai); const q = e.arm * e.arm; r += q * 1.2; g += q * .9; b += q * .25; }   /* v1.42: lampejo dourado da armadura */
   if (brasaM > 0){ g *= 1 - .28 * brasaM; b *= 1 - .55 * brasaM; }   /* brasa por dentro (morte do chefe) */
   e.sp.material.color.setRGB(r, g, b);
   if(e.b.tita)a3SolVisual(J,e,op);
@@ -2108,6 +2180,41 @@ function a3IndicadorDefesa(J,H,esq){
     atk.style.setProperty('--janela',decimos/(10*A3_CONTRA_SEGUNDOS));
   }
 }
+/* v1.43 (rodada 10): AVISOS NA LUTA DE CHEFE. Dentro da área marcada de um golpe do chefe ou do subchefe: VERMELHO enquanto
+   dá tempo de sair andando (a seta aponta a borda mais perto); DOURADO na janela da esquiva perfeita. Fora da luta de chefe, nada.
+   folga: margem da área (m, a mesma da esquiva perfeita); janela: s finais em que o aviso vira "Esquive"; perto: fração de vida antes
+   dos 70% e dos 35% em que a marca da fase pisca. Números PROVISÓRIOS. */
+const A3D_AVISO_AREA = {folga:.35, janela:.34, perto:.04};
+function a3dAmeacaChefe(J, H){
+  let m = null; const ve = (falta, ox, oz) => { if (falta > 0 && (!m || falta < m.falta)) m = {falta, ox, oz}; };
+  for (const e of J.inimigos){ const g = e.golpe;
+    if (!e.vivo || !(e.chefe || e.sub) || e.estado !== 'prep' || !g || g.esquivado || !a3dNaArea(e, H.x, H.z, A3D_AVISO_AREA.folga)) continue;
+    if (g.tipo === 'circulo') ve(g.prep - e.t, H.x - g.x, H.z - g.z);
+    else { const s = (H.x - g.x) * g.fz - (H.z - g.z) * g.fx >= 0 ? 1 : -1; ve(g.prep - e.t, g.fz * s, -g.fx * s); } }   /* cone e linha: sai pelo lado */
+  for (const p of J.perigos || []) if (!p.esquivado && Math.hypot(p.x - H.x, p.z - H.z) < p.r + A3D_AVISO_AREA.folga) ve(p.prep - p.t, H.x - p.x, H.z - p.z);
+  return m;
+}
+function a3dAvisoArea(J, H){
+  const el = $('a3Sair'); if (!el) return;
+  const c = J.chefeAtual, m = !J.acabou && !J.intro && c && c.vivo && !H.caido && H.hp > 0 ? a3dAmeacaChefe(J, H) : null;
+  const modo = !m ? '' : m.falta < A3D_AVISO_AREA.janela && H.cdEsq <= 0 ? 'esq' : 'sair';
+  if (J.avisoArea !== modo){ J.avisoArea = modo; el.className = 'a3-sair ' + modo;
+    el.innerHTML = modo === 'sair' ? '<i></i>Saia da área' : modo === 'esq' ? 'Esquive!' : ''; }
+  if (modo === 'sair'){   /* seta na tela: projeta o herói e um ponto 2 m na direção da saída */
+    const d = Math.hypot(m.ox, m.oz) || 1, a = new THREE.Vector3(H.x, H.y + .2, H.z).project(J.cam), b = new THREE.Vector3(H.x + m.ox / d * 2, H.y + .2, H.z + m.oz / d * 2).project(J.cam);
+    const ang = Math.round(Math.atan2(-(b.y - a.y) * (J.H || 1), (b.x - a.x) * (J.W || 1)) * 180 / Math.PI / 15) * 15;
+    if (J.avisoSeta !== ang){ J.avisoSeta = ang; el.style.setProperty('--seta', ang + 'deg'); } }
+}
+/* fases na barra do chefe: losangos nos 70% e 35% acendem quando a fase chega, a barra muda de tom e o nome ganha II ou III */
+function a3dFaseBarra(J){
+  const el = $('a3Chefe'); if (!el) return;
+  const c = J.chefeAtual, f = c && c.vivo ? c.fase || 1 : 0, q = c && c.max ? c.hp / c.max : 1, P = A3D_AVISO_AREA.perto;
+  const perto = f === 1 && q - .7 < P ? 1 : f === 2 && q - .35 < P ? 2 : 0, k = f + '|' + perto;
+  if (J.faseBarra === k) return;
+  const subiu = J.faseBarra && f > +J.faseBarra.split('|')[0] && f > 1; J.faseBarra = k;
+  el.dataset.fase = f; el.dataset.perto = perto;
+  if (subiu){ const bar = el.querySelector('.a3-fases'); if (bar && bar.animate) bar.animate([{filter:'brightness(2.4)'}, {filter:'none'}], {duration:700, easing:'ease-out'}); }
+}
 function a3dHud(J, dt = 1 / 60){
   const H = J.h; if (!H) return;
   const f = Math.max(0, H.hp / H.max), hp = $('a3Hp'); if (hp && J.ultimoHp!==f){ J.ultimoHp=f; hp.style.width = f * 100 + '%'; }
@@ -2121,6 +2228,7 @@ function a3dHud(J, dt = 1 / 60){
   const en = $('a3En'); if (en && J.ultimaEn!==H.energia){ J.ultimaEn=H.energia;en.style.width = H.energia + '%'; }
   const esq = $('a3EsqCd');
   if(esq)a3IndicadorDefesa(J,H,esq.parentElement);
+  a3dAvisoArea(J, H); a3dFaseBarra(J);   /* v1.43 */
   if (esq && J.esqAnt !== H.cdEsq){ J.esqAnt = H.cdEsq; esq.style.setProperty('--p', H.cdEsq / (H.cdEsqMax || .7)); }
   a3MapaVia(J);
   if (J.arenas && (J.segundo !== Math.floor(J.tempo) || J.atualizarMeta)){
