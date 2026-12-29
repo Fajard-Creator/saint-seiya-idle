@@ -69,8 +69,11 @@ function a3dGEsp(J, H){
   H.energia = 0; H.estado = 'esp'; H.t = pula ? A.pulo || 0 : 0; H.inv = A.fim + .4; H.espFeito = false;
   if (lider){ J.cine = pula ? .28 : A.cine || A.imp + .1; J.camZoom = pula ? 0 : 1.2; }   /* o especial de um aliado não para a luta */
   if (typeof som === 'function') som('especial', {vol:lider ? 1 : .6});
-  if (typeof SOM === 'object'){ SOM.ataque('heroi:' + H.k, 'especial'); if (lider) SOM.falar(H.k, {atraso:.1}); }
   const nome = A.nome || (typeof C === 'function' && C(H.k) || {}).skill || 'Especial';
+  if (typeof SOM === 'object'){ SOM.ataque('heroi:' + H.k, 'especial');
+    /* C3PO C5: líder tem prioridade; aliado fala mais baixo só quando a trava deixa, com legenda curta */
+    if (lider) SOM.falar(H.k, {atraso:.1, prioridade:true});
+    else if (SOM.falar(H.k, {vol:.55})) a3dAviso(`<small>${a3dNome(H)}</small>${nome}`, 900, 'hab'); }
   if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${nome}`, lider && !pula ? 1600 : 900, lider && !pula ? 'esp' : 'hab');
   else if (!J.sutil && typeof a3dOnda === 'function') a3dOnda(J, H.x, H.z, ({tanque:0xffb04a,assassino:0xb48cff,arqueiro:0x7fd6ee,mago:0x9cc4ff,curandeiro:0xf2d46a}[H.cls] || 0xffd27a), 2.2, .45);   /* C3PO: aliado assina o especial com onda na cor da classe, sem cine */
 }
@@ -155,8 +158,12 @@ function a3dTiros(J, dt){
     if (p.P.flecha) p.o.rotation.set(0, Math.atan2(p.fx, p.fz), 0);
     p.rastro -= dt;
     if (p.rastro <= 0 && dt > 0){ p.rastro = .035;
-      const r = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:p.P.rastroCor, transparent:true, opacity:.6, depthWrite:false, blending:THREE.AdditiveBlending}));
-      const s = .55 * p.escala; r.position.set(p.x, y, p.z); r.scale.set(s, s, 1); J.cena.add(r); J.efeitos.push({o:r, t:0, dur:.28, cresce:.3, base:s, prop:1, gira:0}); }
+      /* C3PO A10: rastro reusando pool de sprites (material próprio de cada um, cor trocada no reuso) */
+      const pool = J.poolRastroTiro || (J.poolRastroTiro = []);
+      const r = pool.pop() || new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+      r.material.color.setHex(p.P.rastroCor); r.material.opacity = .6;
+      const s = .55 * p.escala; r.position.set(p.x, y, p.z); r.scale.set(s, s, 1); J.cena.add(r);
+      J.efeitos.push({o:r, t:0, dur:.28, cresce:.3, base:s, prop:1, gira:0, poolTiro:true}); }
     let fim = p.dist >= p.alc;
     for (const e of J.inimigos){
       if (fim) break;

@@ -305,6 +305,6 @@
 
 /* C3PO (juiz): alvos de toque do combate a 44px — os mais tocados sob pressão não podem ser os menores */
 #a3 .a3-ctl button{min-width:44px;height:44px}
-@media(max-width:380px){#a3.retrato .a3-ctl button{min-width:40px;height:44px;padding:0 6px}}
+@media(max-width:380px){#a3.retrato .a3-ctl button{min-width:44px;height:44px;padding:0 4px}}   /* C3PO C2: 44px também no celular estreito */
 .op-sw{height:40px}
 .op-topo button{width:40px;height:40px}

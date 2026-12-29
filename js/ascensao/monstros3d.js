@@ -320,6 +320,7 @@ function materialMonstro(T, tex, caixa, bb, vistas, tipo){
     costas *= 0.35;
   #endif
   diffuseColor.rgb *= sRGBToLinear(vec4(cor * (1.0 - 0.4 * costas), 1.0)).rgb;
+  diffuseColor.rgb *= 0.72 + 0.28 * smoothstep(0.0, 0.35, s.y);   /* C3PO B4: AO de base (pé assenta no chão) */
   float borda = pow(1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition))),3.0);
   totalEmissiveRadiance += diffuseColor.rgb * uAuto + borda * (vec3(0.065,0.035,0.02) + uAcao.x * vec3(0.96,0.13,0.012));`);
   };
@@ -499,7 +500,10 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const dom = !e.chefe && !e.sub && J.dominioTema;   /* v0.73: criaturas no elemento do domínio */
   if (dom){ r *= dom.tinta[0]; g *= dom.tinta[1]; b *= dom.tinta[2]; }
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
-    mt.color.setRGB(r, g, b); if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x)); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
+    mt.color.setRGB(r, g, b);
+    if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x));
+    else if ((e.chefe || e.sub) && J.dominioTema) mt.emissive.setHex(J.dominioTema.brilho).multiplyScalar(.045 + .02 * Math.sin(J.tempo * 3 + e.x));   /* C3PO B4: chefe/sub no domínio, sem tinta cheia */
+    mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     u.uMob.value=M.gesto && !M.rig ? 1 : 0;
     if(u.uMob.value){
       u.uMarcha.value.copy(M.marcha); u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);

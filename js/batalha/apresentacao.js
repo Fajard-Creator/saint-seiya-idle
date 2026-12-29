@@ -221,8 +221,10 @@ function fxRastro(b, u){
   const cv = u.bd.querySelector('canvas'); if (!cv || !cv.width) return;
   const f = $('field').getBoundingClientRect(), r = cv.getBoundingClientRect();
   const g = RASTRO_POOL.pop() || document.createElement('canvas'), gx = g.getContext('2d');
-  if (g.width !== cv.width || g.height !== cv.height){ g.width = cv.width; g.height = cv.height; } else gx.clearRect(0, 0, g.width, g.height);
-  try { gx.drawImage(cv, 0, 0); } catch (e){ return; }
+  /* C3PO B9: fantasma em meia resolução (mesmo tamanho na tela, metade do fill-rate) */
+  const gw = Math.max(1, Math.round(cv.width / 2)), gh = Math.max(1, Math.round(cv.height / 2));
+  if (g.width !== gw || g.height !== gh){ g.width = gw; g.height = gh; } else gx.clearRect(0, 0, g.width, g.height);
+  try { gx.drawImage(cv, 0, 0, gw, gh); } catch (e){ return; }
   g.className = 'fx-i rastro'; g.style.cssText = `left:${r.left - f.left}px;top:${r.top - f.top}px;width:${r.width}px;height:${r.height}px;--ec:${ELEM[u.elem].c}`;
   $('fxl').appendChild(g);
   anim(b, g, [{opacity:.55}, {opacity:0}], 260, 'ease-out').finished.then(a => { a.cancel(); g.remove(); if (RASTRO_POOL.length < 4) RASTRO_POOL.push(g); });   /* cancel: o "fill" não fica preso no reuso */
