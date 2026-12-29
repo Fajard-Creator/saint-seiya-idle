@@ -1,14 +1,30 @@
 // Reutiliza os atributos do modelo. Em plano aberto a GPU só precisa do
 // índice reduzido. Não junta vértices de ossos diferentes nem muda a textura.
 function a3IndiceDistante(T,g,passo){
-  const p=g.attributes.position,b=g.attributes.skinIndex,idx=g.index;
-  if(!p||!idx)return null;
-  const mapa=new Map(),vert=new Uint32Array(p.count),faces=[];
+  const p=g.attributes.position,idx=g.index;
+  // Um índice global não preserva os intervalos de materiais ou de desenho.
+  if(!p||!idx||g.groups?.length||g.drawRange?.start||g.drawRange?.count<idx.count)return null;
+  const proteger=Object.keys(g.attributes)
+    .filter(nome=>/^(uv[0-9]*|skinIndex|skinWeight)$/.test(nome))
+    .map(nome=>g.attributes[nome]);
+  if(proteger.some(a=>a.count!==p.count||a.itemSize>4))return null;
+  function compativel(i,j){
+    for(const a of proteger){
+      if(a.getX(i)!==a.getX(j) || (a.itemSize>1 && a.getY(i)!==a.getY(j)) ||
+         (a.itemSize>2 && a.getZ(i)!==a.getZ(j)) || (a.itemSize>3 && a.getW(i)!==a.getW(j)))return false;
+    }
+    return true;
+  }
+  // Cada célula pode ter vários representantes em costuras e articulações.
+  const mapa=new Map(),vert=new Uint32Array(p.count),anterior=new Int32Array(p.count),faces=[];
   for(let i=0;i<p.count;i++){
     const x=Math.round(p.getX(i)*passo),y=Math.round(p.getY(i)*passo),z=Math.round(p.getZ(i)*passo);
-    const chave=(((b?b.getX(i):0)*1024+x)*1024+y)*1024+z;
-    if(!mapa.has(chave))mapa.set(chave,i);
-    vert[i]=mapa.get(chave);
+    const chave=x+','+y+','+z;
+    const primeiro=mapa.get(chave)??-1;
+    let j=primeiro;
+    while(j>=0&&!compativel(i,j))j=anterior[j];
+    if(j<0){anterior[i]=primeiro;mapa.set(chave,i);j=i;}
+    vert[i]=j;
   }
   for(let i=0;i<idx.count;i+=3){
     const a=vert[idx.array[i]],b=vert[idx.array[i+1]],c=vert[idx.array[i+2]];

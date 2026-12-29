@@ -9,6 +9,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.49 — Impactos e templos da Ascensão
+
+[Abrir KLEOS v1.49](https://fajard-creator.github.io/saint-seiya-idle/?v=1.49)
+
+Os aliados acertam golpes fortes sem pausar toda a equipe. Os efeitos dos ataques básicos acompanham a arma quando há dados da lâmina. Em 2×, o combate mantém os passos de simulação e evita repetir atualizações visuais. Os templos ganham bigornas, sentinelas e acabamentos distintos. A simplificação de modelos distantes preserva as coordenadas de textura e a influência dos ossos.
+
 ## v1.48 — Memória da Ascensão
 
 [Abrir KLEOS v1.48](https://fajard-creator.github.io/saint-seiya-idle/?v=1.48)

@@ -37,13 +37,51 @@ function a3dTemploTema(J){
   const tipo = typeof a3Guardiao === 'function' && J && J.nivel ? (a3Guardiao(J.nivel) || {}).tipo : null;
   return Object.assign({}, A3D_TEMPLO, A3D_TEMPLO_VAR[tipo] || {}, {tipo});
 }
+/* Peças compartilhadas, montadas uma vez no carregamento e fundidas por acabamento. */
+function a3dForja(P, peca, lista, g, x, y, z, l, k){
+  const base = g.caixa, ferro = g.metal || lista;
+  peca(lista, base, x, y + .30*k, z, P.corEscura, {sx:1.24*k, sy:.60*k, sz:.94*k});
+  peca(ferro, base, x, y + .65*k, z, 0x655449, {sx:1.32*k, sy:.13*k, sz:1.01*k});
+  peca(ferro, g.bigorna || base, x, y + .70*k, z, 0x73665d, {sx:k, sy:k, sz:k});
+  peca(ferro, base, x, y + 1.38*k, z, 0xb6a18a, {sx:1.38*k, sy:.07*k, sz:.64*k});
+  peca(ferro, g.ponta || g.cil, x - l*.98*k, y + 1.23*k, z, 0x98816d,
+    {sx:.20*k, sy:.78*k, sz:.26*k, rz:l*Math.PI/2});
+}
+function a3dSentinela(P, peca, lista, g, x, y, z, l, k, bronze, guarda){
+  /* A ponta da lança e a borda do escudo rompem a simetria da fileira. */
+  const alvo = bronze && g.metal || lista, claro = bronze ? 0xbb854d : P.corPedra,
+    meio = bronze ? 0x8a5931 : P.corFriso, sombra = bronze ? 0x49635a : P.corEscura;
+  const talhar = (geo, dx, dy, dz, sx, sy, sz, cor, rz=0, rx=0) =>
+    peca(alvo, geo, x + l*dx*k, y + dy*k, z + dz*k, cor, {sx:sx*k,sy:sy*k,sz:sz*k,rz:l*rz,rx});
+  const haste = g.haste || g.cil, disco = g.disco || g.cil;
+  peca(lista, g.caixa, x, y + .33*k, z, P.corFriso, {sx:1.34*k, sy:.66*k, sz:1.12*k});
+  peca(lista, g.caixa, x, y + .705*k, z, P.corPedra, {sx:1.46*k, sy:.09*k, sz:1.21*k});
+  for (const b of [-1,1]){
+    talhar(haste,b*.23,1.22,b*.1,.145,1,.165,meio,b*.15);
+    talhar(g.caixa,b*.30,.82,b*.1-.085,.27,.14,.43,claro);
+    talhar(haste,b*.40,2.19,-.08,.115,.52,.13,claro,b*.32);
+  }
+  talhar(g.couraca || g.equino,0,1.78,0,.40,1.1,.38,meio,Math.PI);
+  talhar(g.couraca || g.equino,0,2.22,0,.52,1.45,.39,claro);
+  talhar(haste,0,2.65,0,.16,.32,.16,meio);
+  talhar(haste,0,2.86,-.045,.235,.43,.26,claro);
+  talhar(g.caixa,0,2.88,-.282,.34,.07,.045,sombra);
+  talhar(g.caixa,0,3.15,0,.095,.18,.57,meio,.08);
+  const h = guarda ? 2.41 : 2.11;
+  talhar(disco,-.41,h,-.35,.57,.15,.57,meio,0,Math.PI/2);
+  talhar(disco,-.41,h,-.435,.49,.08,.49,claro,0,Math.PI/2);
+  talhar(haste,-.41,h,-.498,.14,.1,.14,meio,0,Math.PI/2);
+  const ang = guarda ? -.22 : -.08;
+  talhar(haste,.59,2.19,-.17,.04,2.92,.04,meio,ang);
+  talhar(g.ponta || haste,.59-1.6*Math.sin(ang),2.19+1.6*Math.cos(ang),-.17,.10,.34,.10,claro,ang);
+}
 function a3dTemploExtras(P, peca, lista, g, y, z0, z1, zc){
   if (!P.extras) return;
   for (const l of [-1, 1]) for (let i = 0; i < 4; i++){
     const z = z0 + 4 + i * (z1 - z0 - 7) / 3; if (Math.abs(z - zc) < 2.5) continue;   /* os braseiros do meio ficam livres */
     const x = l * (13.3 + .5 * ((i + (l > 0 ? 1 : 0)) % 2)), c = new THREE.Color(P.corEscura);
-    if (P.extras === 'bigornas'){ peca(lista, g.caixa, x, y + .45, z, c, {sx:1.1, sy:.9, sz:.8}); peca(lista, g.caixa, x, y + 1.05, z, P.corFriso, {sx:1.6, sy:.3, sz:.7}); }
-    else if (P.extras === 'estatuas'){ peca(lista, g.caixa, x, y + .4, z, P.corFriso, {sx:1.2, sy:.8, sz:1.2}); peca(lista, g.cil, x, y + 1.75, z, P.corPedra, {sx:.38, sy:1.9, sz:.38}); peca(lista, g.cil, x, y + 2.9, z, P.corPedra, {sx:.27, sy:.42, sz:.27}); }
+    if (P.extras === 'bigornas') a3dForja(P, peca, lista, g, x, y, z, l, .9);
+    else if (P.extras === 'estatuas') a3dSentinela(P, peca, lista, g, x, y, z, l, .92, false, (i + l + 1) % 3 === 0);
     else if (P.extras === 'ruinas'){ peca(lista, g.fuste, x, y + .9, z, P.corPedra, {sy:1.8, rz:l * .08}); peca(lista, g.fuste, x - l * .9, y + .55, z + 1, P.corPedra, {sy:2.2, rx:Math.PI / 2, ry:.6 * l}); }
     else if (P.extras === 'pedestais'){ peca(lista, g.caixa, x, y + .6, z, P.corFriso, {sx:1, sy:1.2, sz:1}); peca(lista, g.equino, x, y + 1.4, z, P.corFriso, {sx:1.1, sy:1, sz:1.1}); }
     else if (P.extras === 'quimera'){ peca(lista, g.caixa, x, y + .5, z, P.corFriso, {sx:1, sy:1, sz:1}); peca(lista, g.cil, x, y + 1.6, z, c, {sx:.22, sy:1.2, sz:.22}); peca(lista, g.equino, x, y + 2.3, z, P.corFriso, {sx:1.2, sy:1, sz:1.2}); }   /* v1.39: trípodes de fogo */
@@ -53,20 +91,15 @@ function a3dTemploExtras(P, peca, lista, g, y, z0, z1, zc){
 /* v1.39: dois objetos do tema ao lado do nicho, na parede do fundo — é para lá que a câmera olha na luta */
 const A3D_TEMPLO_FUNDO = {x:5.4, recuo:1.5};
 function a3dTemploFundo(P, peca, lista, g, y, z1){
-  const z = z1 + P.fundo + .45 - A3D_TEMPLO_FUNDO.recuo, cE = new THREE.Color(P.corEscura), bronze = 0x8a6236;
+  const z = z1 + P.fundo + .45 - A3D_TEMPLO_FUNDO.recuo, cE = new THREE.Color(P.corEscura);
   for (const l of [-1, 1]){ const x = l * A3D_TEMPLO_FUNDO.x;
     if (P.extras === 'bigornas'){   /* bigorna de forja com o martelo encostado: a cabeça fica na ponta do cabo, de través */
-      peca(lista, g.caixa, x, y + .8, z, cE, {sx:1.6, sy:1.6, sz:1.2}); peca(lista, g.caixa, x, y + 1.8, z, P.corFriso, {sx:2.8, sy:.45, sz:1.1});
-      peca(lista, g.caixa, x - l * 1.5, y + 2.25, z, P.corFriso, {sx:.7, sy:.3, sz:.6});
+      a3dForja(P, peca, lista, g, x, y, z, l, 1.47);
       peca(lista, g.cil, x + l * .5, y + 2.9, z - .3, cE, {sx:.12, sy:1.8, sz:.12, rz:-l * .55}); peca(lista, g.caixa, x + l * 1.07, y + 3.84, z - .3, cE, {sx:.85, sy:.48, sz:.5, rz:-l * .55}); }
-    else if (P.extras === 'estatuas'){   /* guerreiro petrificado de escudo e lança */
-      peca(lista, g.caixa, x, y + .5, z, P.corFriso, {sx:1.6, sy:1, sz:1.6}); peca(lista, g.cil, x, y + 2.35, z, P.corPedra, {sx:.5, sy:2.7, sz:.5}); peca(lista, g.cil, x, y + 4.05, z, P.corPedra, {sx:.34, sy:.6, sz:.34});
-      peca(lista, g.cil, x - l * .55, y + 2.6, z - .35, P.corPedra, {sx:.75, sy:.14, sz:.75, rx:Math.PI / 2}); peca(lista, g.cil, x + l * .6, y + 3.2, z - .1, P.corPedra, {sx:.07, sy:4.2, sz:.07, rz:-l * .12}); }
+    else if (P.extras === 'estatuas') a3dSentinela(P, peca, lista, g, x, y, z, l, 1.36, false, l > 0);
     else if (P.extras === 'ruinas'){   /* coluna partida e tambor caído, úmidos */
       peca(lista, g.fuste, x, y + 1.6, z, P.corPedra, {sy:3.2, rz:l * .1}); peca(lista, g.fuste, x - l * 1.3, y + .5, z - 1.2, P.corPedra, {sy:2.4, rx:Math.PI / 2, ry:.5 * l}); peca(lista, g.caixa, x + l * .6, y + .25, z - .9, cE, {sx:.9, sy:.5, sz:.7, ry:.4}); }
-    else if (P.extras === 'pedestais'){   /* autômato de bronze no pedestal */
-      peca(lista, g.caixa, x, y + .8, z, P.corFriso, {sx:1.4, sy:1.6, sz:1.4}); peca(lista, g.cil, x, y + 2.75, z, bronze, {sx:.45, sy:2.3, sz:.45}); peca(lista, g.equino, x, y + 4.05, z, bronze, {sx:.9, sy:1.2, sz:.9});
-      for (const b of [-1, 1]) peca(lista, g.cil, x + b * .62, y + 2.9, z, bronze, {sx:.13, sy:1.7, sz:.13, rz:b * .18}); }
+    else if (P.extras === 'pedestais') a3dSentinela(P, peca, lista, g, x, y, z, l, 1.4, true, true);
     else if (P.extras === 'quimera'){   /* estela da Quimera: cabeça de leão saliente (rosto claro, olhos em brasa) numa juba de mechas, chifres de cabra e cauda de serpente */
       const yh = y + 2.95, zf = z - .35;
       peca(lista, g.caixa, x, y + .9, z, P.corFriso, {sx:1.5, sy:1.8, sz:1.2}); peca(lista, g.caixa, x, y + 1.89, z, P.corPedra, {sx:1.7, sy:.18, sz:1.35});   /* pedestal e cornija */
@@ -101,11 +134,16 @@ function a3dPedraHDCarregar(J){
   const tudo = Promise.all([um(P.cor), um(P.relevo)]).then(([cor, relevo]) => { J.pedraHD = cor && relevo ? {cor, relevo} : null; });
   return Promise.race([tudo, new Promise(ok => setTimeout(ok, P.espera))]);
 }
-function a3dMatPedraHD(J, T){
-  const P = A3D_PEDRA_HD, H = J.pedraHD; if (!H || !J.r) return null;
+const A3D_ACABAMENTOS = {
+  ciclope:{metros:1.55, brilho:7, reflexo:0x171412, relevoK:1.36},
+  hidra:{metros:2.8, brilho:42, reflexo:0x474c43, relevoK:.78},
+  automato:{metros:3.1, brilho:27, reflexo:0x393129, relevoK:.64}
+};
+function a3dMatPedraHD(J, T, tipo){
+  const P = Object.assign({}, A3D_PEDRA_HD, A3D_ACABAMENTOS[tipo]), H = J.pedraHD; if (!H || !J.r) return null;
   if (!H.tex){ const tx = im => { const t = new T.Texture(im); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(8, J.r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
     H.tex = {cor:tx(H.cor), relevo:tx(H.relevo)}; }
-  const m = new T.MeshPhongMaterial({vertexColors:true, shininess:P.brilho, specular:0x2a2620});
+  const m = new T.MeshPhongMaterial({vertexColors:true, shininess:P.brilho, specular:P.reflexo || 0x2a2620});
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, {pCor:{value:H.tex.cor}, pRel:{value:H.tex.relevo}, pEsc:{value:1 / P.metros}, pForca:{value:P.forca}, pRelK:{value:P.relevoK}, pMedia:{value:new T.Vector3(...P.media)}});
     sh.vertexShader = 'varying vec3 pPos;\nvarying vec3 pNor;\n' + sh.vertexShader.replace('#include <begin_vertex>',
@@ -221,8 +259,31 @@ function a3dTemplo(J, T, s){
   peca(fach, tri, 0, y + 12.05, zCol - .05, P.corFriso, {sx:larg - 2.2, sy:2.6, sz:1.4});
   peca(fach, cil, 0, y + 13.05, zCol - .92, 0xc49a4a, {rx:Math.PI / 2, sx:.85, sy:.1, sz:.85});   /* medalhão */
   /* ---------- malhas ---------- */
-  const matP = () => a3dMatPedraHD(J, T) || new T.MeshLambertMaterial({vertexColors:true});   /* v0.25: pedra fotográfica; sem ela, a lisa */
-  a3dTemploExtras(P, peca, pedra, {caixa, cil, fuste, equino}, y, z0, z1, zc);
+  const matP = () => a3dMatPedraHD(J, T, P.tipo) || new T.MeshLambertMaterial({vertexColors:true});   /* v0.25: pedra fotográfica; sem ela, a lisa */
+  const g = {caixa, cil, fuste, equino, metal:[]};
+  if (P.extras === 'bigornas'){
+    const contorno = new T.Shape();
+    contorno.moveTo(-.55,0);
+    for (const [x,h] of [[.55,0],[.48,.10],[.26,.18],[.29,.35],[.49,.44],[.68,.44],[.68,.66],[-.68,.66],[-.68,.44],[-.49,.44],[-.29,.35],[-.26,.18],[-.48,.10]]) contorno.lineTo(x,h);
+    contorno.closePath();
+    g.bigorna = new T.ExtrudeGeometry(contorno,{depth:.55,bevelThickness:.023,bevelSize:.022,bevelSegments:1});
+    g.bigorna.translate(0,0,-.275);
+  }
+  if (P.extras === 'estatuas' || P.extras === 'pedestais'){
+    g.couraca = new T.CylinderGeometry(.8,.58,.4,10);
+    g.haste = new T.CylinderGeometry(1,1,1,8);
+    g.disco = new T.CylinderGeometry(1,1,1,16);
+  }
+  if (g.bigorna || g.haste) g.ponta = new T.CylinderGeometry(.04,1,1,8);
+  a3dTemploExtras(P, peca, pedra, g, y, z0, z1, zc);
+  const metais = [];
+  if (g.metal.length){
+    const metal = new T.Mesh(a3dJuntar(T, g.metal), new T.MeshPhongMaterial({
+      vertexColors:true, shininess:48, specular:P.tipo === 'automato' ? 0xaa7b40 : 0x78675e
+    }));
+    metal.castShadow = true; metal.receiveShadow = true; J.cena.add(metal); metais.push(metal);
+  }
+  for (const geo of [g.bigorna,g.haste,g.disco,g.ponta,g.couraca]) if (geo) geo.dispose();
   const mPedra = new T.Mesh(a3dJuntar(T, pedra), matP()); mPedra.castShadow = true; mPedra.receiveShadow = true; J.cena.add(mPedra);
   const mTeto = new T.Mesh(a3dJuntar(T, teto), matP()); mTeto.castShadow = true; J.cena.add(mTeto);
   const mFach = new T.Mesh(a3dJuntar(T, fach), matP()); mFach.castShadow = true; mFach.receiveShadow = true; J.cena.add(mFach);
@@ -281,7 +342,7 @@ function a3dTemplo(J, T, s){
   selo.position.set(0, y + 3.6, z0 + .05); J.cena.add(selo);
   s.barreira = {material:selo.material, rotation:{y:0}};   /* o roteiro e os efeitos só mexem na opacidade (e giram o cilindro) */
   J.templo = {s, P, t:0, fach:1, fachada:mFach, fachoMat:fMat, poeira, pv, runa, runa2, halo, selo, seloTex:tS, seloK:.55, cz:zc + 1, sombraLarga:false, emblema, vence:null};
-  J.templo3d = [mPedra, mTeto, mFach, ...pisos, ...fr, mos, disco, emblema, halo, runa, runa2, fachos, selo];
+  J.templo3d = [mPedra, mTeto, mFach, ...metais, ...pisos, ...fr, mos, disco, emblema, halo, runa, runa2, fachos, selo];
 }
 /* a cada quadro: fachada some/volta, fachos respiram na cor do sol, poeira sobe, runas giram e a sombra cobre o templo */
 function a3dTemploPasso(J, dt){
