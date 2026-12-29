@@ -48,6 +48,12 @@ function a3TelFim(J, venceu){
   r.t++; if (venceu) r.v++; else r.d++; if (J.auto) r.a++;
   if (!venceu){ const p = a3TelPior(J); if (p) r.c[p.k] = (r.c[p.k] || 0) + 1; }
 }
+/* C3PO: abandono conta como tentativa (campo novo ab; resumos antigos seguem lendo t/v/d/a) */
+function a3TelAbandono(J){
+  if (!J || J.telFeito) return; J.telFeito = true;
+  const T = a3TelEstado(), n = J.nivel, r = T[n] || (T[n] = {t:0, v:0, d:0, a:0, c:{}});
+  r.t++; r.ab = (r.ab || 0) + 1; if (J.auto) r.a++;
+}
 /* linha da tela de derrota (HTML) ou '' */
 function a3TelDica(J){
   const p = a3TelPior(J); if (!p) return '';
@@ -58,8 +64,8 @@ function a3TelDica(J){
 function a3TelResumo(){
   const T = a3TelEstado(), B = {};
   for (const n of Object.keys(T)){
-    const r = T[n], b = Math.floor((Number(n) - 1) / 12), o = B[b] || (B[b] = {bloco:b + 1, templos:`${b * 12 + 1}–${b * 12 + 12}`, t:0, v:0, d:0, a:0, c:{}});
-    o.t += r.t; o.v += r.v; o.d += r.d; o.a += r.a; for (const k in r.c) o.c[k] = (o.c[k] || 0) + r.c[k];
+    const r = T[n], b = Math.floor((Number(n) - 1) / 12), o = B[b] || (B[b] = {bloco:b + 1, templos:`${b * 12 + 1}–${b * 12 + 12}`, t:0, v:0, d:0, a:0, ab:0, c:{}});
+    o.t += r.t; o.v += r.v; o.d += r.d; o.a += r.a; o.ab += r.ab || 0; for (const k in r.c) o.c[k] = (o.c[k] || 0) + r.c[k];
   }
   return Object.values(B).sort((x, y) => x.bloco - y.bloco).map(o => {
     const top = Object.keys(o.c).sort((a, b) => o.c[b] - o.c[a])[0];

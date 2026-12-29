@@ -9,12 +9,25 @@ const THREE_EXTRAS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader
   'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'].map(f => 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f);
 /* v1.41: scripts sob demanda levam a mesma versão do index (evita misturar arquivo novo com antigo do cache) */
 const KLEOS_V = ((document.currentScript && /[?&]v=([^&]+)/.exec(document.currentScript.src)) || [])[1] || '';
-function loadScript(src){ if (KLEOS_V && !/^(https?:|data:|blob:)|\?/.test(src)) src += '?v=' + KLEOS_V; return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = () => res(); s.onerror = () => rej(new Error(src)); document.head.appendChild(s); }); }
+function loadScript(src){ if (KLEOS_V && !/^(https?:|data:|blob:)|\?/.test(src)) src += '?v=' + KLEOS_V; return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false;
+  /* C3PO: timeout — CDN que aceita a conexão e não responde não pode travar a tela de carga para sempre */
+  const limite = setTimeout(() => { s.remove(); rej(new Error('tempo esgotado: ' + src)); }, 12000);
+  s.onload = () => { clearTimeout(limite); res(); }; s.onerror = () => { clearTimeout(limite); rej(new Error(src)); }; document.head.appendChild(s); }); }
 /* Retratos, visualizador e Ascensão podem pedir o motor simultaneamente. */
-let cargaThree = null;
-function loadThree(){
+let cargaThree = null, cargaBloom = null;
+/* C3PO (juiz): bloom só sob demanda — quem usa é o visualizador; Ascensão e retratos não pagam os 6 scripts do CDN.
+   loadThree({bloom:true}) pede os passes; sem a opção, só o motor. */
+function loadThree(opcoes){
   if (!cargaThree) cargaThree = carregarMotorThree().finally(() => { cargaThree = null; });
-  return cargaThree;
+  if (!(opcoes && opcoes.bloom)) return cargaThree;
+  return cargaThree.then(() => carregarBloom());
+}
+function carregarBloom(){
+  if (window.THREE && THREE.UnrealBloomPass) return Promise.resolve();
+  if (!cargaBloom) cargaBloom = (async () => {
+    for (const u of THREE_EXTRAS) await loadScript(u);
+  })().catch(e => { console.warn('bloom indisponível:', e.message); }).finally(() => { cargaBloom = null; });
+  return cargaBloom;
 }
 async function carregarMotorThree(){
   // Motor e passes locais no mesmo pedido. O CDN cobre instalações antigas sem a pasta vendor.
@@ -23,7 +36,6 @@ async function carregarMotorThree(){
     catch (e){ console.warn('Motor local indisponível, tentando a rede.'); }
   }
   if (!window.THREE){ try { await loadScript(THREE_URL); } catch (e){ throw new Error('o motor 3D não carregou'); } }
-  if (!THREE.UnrealBloomPass){ try { for (const u of THREE_EXTRAS) await loadScript(u); } catch (e){ console.warn('bloom indisponível:', e.message); } }
 }
 /* XP para subir de nível nos modos de ação (Escadaria e Ascensão) — provisório */
 const soloXpNeed = lvl => CONFIG.percurso.xpBase + lvl * CONFIG.percurso.xpPorNivel;

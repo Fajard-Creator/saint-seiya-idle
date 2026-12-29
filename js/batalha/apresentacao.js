@@ -240,6 +240,7 @@ function fxTremor(b, v, vx = 0, vy = 0){
    para quem chamou somar à espera. Só pausa animações "running": dar play numa terminada a faria recomeçar do início. */
 function fxPausaImpacto(b, us, ms){
   if (b.fast || !ms) return 0;
+  if (fxCalmo()) ms = Math.min(45, ms * .4);   /* C3PO: reduzido encurta o congelamento, não só o tremor */
   const d = ms / b.speed;
   requestAnimationFrame(() => us.forEach(x => {   /* depois do quadro em que a pose de impacto e o clarão já foram desenhados */
     if (!x || !x.bd) return;
@@ -251,10 +252,13 @@ function fxPausaImpacto(b, us, ms){
 }
 /* r4: peso do ataque básico dos heróis: antecipação (recua e baixa o corpo) e pausa no impacto por classe. Só aparência. */
 const PESO_BASICO = {
-  tanque:{prep:230, recua:10, baixa:3, hs:70},
-  guerreiro:{prep:190, recua:8, baixa:2, hs:55},
-  assassino:{prep:120, recua:5, baixa:4, hs:40},
-};
+  tanque:{prep:230, recua:10, baixa:3, hs:70, avanco:300, volta:280},
+  guerreiro:{prep:190, recua:8, baixa:2, hs:55, avanco:240, volta:230},
+  assassino:{prep:120, recua:5, baixa:4, hs:40, avanco:165, volta:150},
+  arqueiro:{prep:160, recua:9, baixa:2, hs:35},
+  mago:{prep:150, recua:7, baixa:1, hs:45},
+  curandeiro:{prep:140, recua:6, baixa:1, hs:40},
+};   /* C3PO (juiz): avanço/volta por classe e peso também à distância */
 async function lunge(b, u, t, onHit, big, blink){
   if (u.colosso) return titaGolpe(b, u, t, onHit, big);   /* v0.25: o titã golpeia o chão (vídeo + impacto) */
   if (b.fast){ onHit(); return; }
@@ -287,16 +291,17 @@ async function lunge(b, u, t, onHit, big, blink){
         {transform:`translate(${-dir*6}px,3px) rotate(${-dir*4}deg)`,offset:.16},
         {transform:`translate(${dx*.5}px,${dy*.5-h}px) rotate(${dir*7}deg)`,offset:.58},
         {transform:`translate(${dx}px,${dy}px)`}
-      ],big?300:240,'cubic-bezier(.4,0,.18,1)');
-    }else a1 = anim(b, u.bd, [{transform:r0}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : 240, 'cubic-bezier(.45,0,.75,.6)');
-    if (sp) [.3, .55, .8].forEach(f => setTimeout(() => fxRastro(b, u), (big ? 300 : 240) * f / b.speed));   /* v0.11.1: rastro no avanço (como no Hades/Poseidon) */
+      ],big?300:(pb?pb.avanco:240),'cubic-bezier(.4,0,.18,1)');
+    }else a1 = anim(b, u.bd, [{transform:r0}, {transform:`translate(${dx * .15}px,${dy * .15 - 14}px) scale(1.04)`, offset:.35}, {transform:`translate(${dx}px,${dy}px)`}], big ? 300 : (pb ? pb.avanco : 240), 'cubic-bezier(.45,0,.75,.6)');
+    if (sp) [.3, .55, .8].forEach(f => setTimeout(() => fxRastro(b, u), (big ? 300 : (pb ? pb.avanco : 240)) * f / b.speed));   /* v0.11.1: rastro no avanço (como no Hades/Poseidon) */
     await a1.finished;
   }
   if (sp) sp.acao('impacto');
   somUnidade(u, big ? 'forte' : 'acerto'); if (big) som('pesado', {intervalo:90});
   onHit();
-  const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : pb ? pb.hs : 50) : (big ? 55 : 25));   /* §3 dos princípios de moveset */
-  if (!(sp && fxCorteArte(b, t, big, u.elem))) fxSlash(b, t, ELEM[u.elem].c, big);
+  const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : pb ? pb.hs : 50) : (u.boss ? (big ? 70 : 45) : (big ? 55 : 25)));   /* C3PO: massa do chefe também pesa */
+  const ladoCorte = dir * (u.comboVis ? -1 : 1); u.comboVis = !u.comboVis;   /* C3PO: arco com direção, alternando 1-2 */
+  if (!(sp && fxCorteArte(b, t, big, u.elem, ladoCorte))) fxSlash(b, t, ELEM[u.elem].c, big, ladoCorte);
   { const nd = Math.hypot(dx, dy) || 1; if (big) fxTremor(b, 7, dx / nd, dy / nd); else if (sp) fxTremor(b, 3, dx / nd, dy / nd); }
   if (big && u.side === 'hero' && !fxCalmo()){   /* r11: "soco" de câmera no golpe forte (scale, sem brigar com o tremor no transform) */
     const fc = $('field'); fc.style.transformOrigin = `${z.x.toFixed(0)}px ${z.y.toFixed(0)}px`;
@@ -307,7 +312,7 @@ async function lunge(b, u, t, onHit, big, blink){
   if (sp) sp.acao('idle');
   const a2 = anim(b, u.bd, [{transform:`translate(${dx}px,${dy}px)`},
     ...(b.mode==='afk'&&!S.settings.fxReduz?[{transform:`translate(${dx*.55}px,${dy*.55-12}px)`, offset:.48}]:[]),
-    {transform:'translate(0,0)'}], 230, 'ease-out');
+    {transform:'translate(0,0)'}], pb ? pb.volta : 230, 'ease-out');
   await a2.finished; a1.cancel(); a2.cancel(); if (pa) pa.cancel();
   u.dom.style.zIndex = zOf(u);
 }
@@ -317,19 +322,21 @@ async function shoot(b, u, t, type, onHit){
   if (t.colosso && typeof colossoAlvo === 'function') t.fxPonto = colossoAlvo(b, u, t);
   const a = center(b, u), z = center(b, t);
   /* r4: antecipação do básico à distância (herói): o arqueiro puxa o arco e o conjurador junta a luz na mão */
+  const pbTiro = PESO_BASICO[u.cls] || null;
   if (u.side === 'hero' && u.sp && type !== 'heal' && !fxCalmo()){
     if (type === 'arrow') u.sp.acao('preparo', 2);
     else { u.sp.acao('habilidade'); fxImpactoMagico(b, {x:a.x + a.w * .28, y:a.y - a.h * .12}, ELEM[u.elem].c, 30); }
-    await sleep(b, type === 'arrow' ? 140 : 120);
+    await sleep(b, pbTiro ? pbTiro.prep : (type === 'arrow' ? 140 : 120));   /* C3PO: antecipação por classe */
   }
   if (u.sp) u.sp.acao(type === 'arrow' ? 'impacto' : 'habilidade');   /* arqueiro: pose de disparo; mago/curandeiro: pose de conjurar */
   if (u.side === 'hero' && type !== 'heal') fxImpactoMagico(b, {x:a.x + a.w * .28, y:a.y - a.h * .12}, ELEM[u.elem].c, 46);   /* brilho na mão ao lançar */
-  const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -8 : 8}px)`}, {transform:'none'}], 220);
+  const recPx = pbTiro ? pbTiro.recua : 8;
+  const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -recPx : recPx}px)`}, {transform:'none'}], 220);
   await projectile(b, u, a, z, type);
   onHit();
   if (type !== 'heal') somUnidade(u, 'acerto', {intervalo:60});
   if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#d6e08c' : ELEM[u.elem].c, 90);
-  else { fxBurst(b, z, '#f3e3c0', 46); fxPausaImpacto(b, [t], 30); }   /* r2: a flecha crava (faísca e pausa curta) */
+  else { fxBurst(b, z, '#f3e3c0', 46); fxPausaImpacto(b, [t], pbTiro ? pbTiro.hs : 30); }   /* r2: a flecha crava; C3PO: pausa por classe */
   t.fxPonto = null;
   await sleep(b, 160); rec.cancel();
   if (u.sp) u.sp.acao('idle');
@@ -346,7 +353,8 @@ async function projectile(b, u, a, z, type){
   if (type !== 'arrow' && !fxCalmo()) p.insertAdjacentHTML('beforeend', '<i class="cauda"></i>');   /* r2: rastro da magia */
   if (type === 'arrow') p.style.transform = `rotate(${ang}deg)`;
   const dx = z.x - a.x, dy = z.y - a.y + (type === 'arrow' ? 10 : 30);
-  const tr = type === 'arrow' ? r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 40}px) rotate(${ang - 18 + r * 36}deg)` : r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * 25}px)`;
+  const distTiro = Math.hypot(dx, dy), arcoTiro = type === 'arrow' ? Math.max(18, Math.min(64, distTiro * .12)) : Math.max(14, Math.min(40, distTiro * .08));   /* C3PO: arco pela distância */
+  const tr = type === 'arrow' ? r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * arcoTiro}px) rotate(${ang - 18 + r * 36}deg)` : r => `translate(${r * dx}px,${r * dy - Math.sin(r * Math.PI) * arcoTiro}px)`;
   const an = anim(b, p, [0, .25, .5, .75, 1].map(r => ({transform:tr(r)})), type === 'arrow' ? 300 : 380, type === 'arrow' ? 'linear' : 'cubic-bezier(.4,0,.9,.7)');
   await an.finished; p.remove();
 }
@@ -398,10 +406,10 @@ function fxFlash(b, u, peso = 0, crit = false){
   const dx = r ? 0 : (heroi ? -m : m), dy = r ? (heroi ? m : -m) * .7 : (k > 1.4 ? 3 : 0);
   anim(b, u.bd, [{filter:'brightness(2.6) saturate(.3)', transform:'translate(0px,0px)'}, {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`, offset:.25}, {filter:'none', transform:'translate(0px,0px)'}], 220 + 60 * k).finished.then(a => a.cancel && a.cancel());
 }
-function fxSlash(b, t, color, big){
+function fxSlash(b, t, color, big, lado = 1){
   const z = center(b, t);
   const s = fxEl('slash', z.x, z.y, `<svg viewBox="-50 -50 100 100"><path d="M-42 26 Q-6 -40 44 -26" stroke="${color}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/><path d="M-42 26 Q-6 -40 44 -26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`);
-  const r = Math.random() * 60 - 30, sc = big ? 1.8 : 1.1;
+  const r = lado * (18 + Math.random() * 12), sc = big ? 1.8 : 1.1;   /* C3PO: ângulo pela direção do golpe, ruído pequeno */
   anim(b, s, [{transform:`translate(-50%,-50%) rotate(${r}deg) scale(${sc * .4})`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r + 25}deg) scale(${sc})`, opacity:0}], 320, 'ease-out').finished.then(() => s.remove());
   if (big) fxBurst(b, z, color, 160);
 }
@@ -494,11 +502,11 @@ function fxArte(b, k, z, w, h, kf, ms){
 /* proporção (altura/largura) de cada efeito embutido, já recortado pelo embutir-assets.ps1 */
 const VFX_PROP = {'vfx/hades-corte':.25, 'vfx/agua-corte':.667, 'vfx/agua-onda':.533, 'vfx/agua-mare':.667, 'vfx/neutro-flecha':.133};
 const vfxProp = k => VFX_PROP[Array.isArray(k) ? k[0] : k] || 1;
-function fxCorteArte(b, t, big, el = 'sombra'){
+function fxCorteArte(b, t, big, el = 'sombra', lado = 1){
   const z = center(b, t), kc = VFX_ELEM.corte(el), ki = VFX_ELEM.impacto(el), agua = kc[0] === 'vfx/agua-corte';
-  const w = z.w * (big ? 3.2 : 2.3) * (agua ? .85 : 1), r = (agua ? -8 : -18) + Math.random() * 22;
+  const w = z.w * (big ? 3.2 : 2.3) * (agua ? .85 : 1), r = lado * ((agua ? 8 : 14) + Math.random() * 8);   /* C3PO: corte espelhado pela direção */
   const ok = !!fxArte(b, kc, z, w, w * vfxProp(kc),
-    [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(.25)`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.05)`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(1.2)`, opacity:0}], agua ? 420 : 360);
+    [{transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(${.25 * lado})`, opacity:1}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(${1.05 * lado})`, opacity:1, offset:.35}, {transform:`translate(-50%,-50%) rotate(${r}deg) scaleX(${1.2 * lado})`, opacity:0}], agua ? 420 : 360);
   fxArte(b, ki, z, z.w * (big ? 1.9 : 1.3), z.w * (big ? 1.9 : 1.3),
     [{transform:`translate(-50%,-50%) rotate(${agua ? Math.random() * 30 - 15 : Math.random() * 360}deg) scale(.4)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], agua ? 420 : 300);
   return ok;
@@ -814,9 +822,20 @@ function fxIra(b){
   s.animate(kf, {duration:2000, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'}).finished.then(() => s.remove());   /* tempo próprio: legível em qualquer velocidade */
   if (scr) scr.classList.add('ira');
 }
+/* C3PO (juiz): quem ainda não tem assinatura própria ganha forma por classe na cor do elemento
+   (primitivas já provadas; assinatura sob medida por herói continua bem-vinda depois). */
+function assinaturaGenerica(b, u, foes, allies){
+  const cor = ELEM[u.elem].c, alvo = frontTarget(foes);
+  if (u.cls === 'curandeiro'){ fxEgide(b, allies); return 260; }
+  if (u.cls === 'tanque'){ if (alvo && alvo.bd) fxColuna(b, center(b, alvo), cor, false); fxTremor(b, 5, 0, 1); return 260; }
+  if (u.cls === 'assassino'){ foes.slice(0, 2).forEach((t, i) => setTimeout(() => { if (t.bd) fxCorteX(b, center(b, t), cor); }, i * 120 / b.speed)); return 300; }
+  if (u.cls === 'arqueiro'){ foes.forEach((t, i) => setTimeout(() => { if (t.bd) fxRaio(b, center(b, t), cor); }, i * 70 / b.speed)); return 240; }
+  if (u.cls === 'mago'){ fxHalo(b, u, cor); if (alvo && alvo.bd) setTimeout(() => alvo.bd && fxColuna(b, center(b, alvo), cor, false), 140 / b.speed); return 300; }
+  fxAnelChao(b, u, cor); if (alvo && alvo.bd) fxCorteX(b, center(b, alvo), cor); return 280;   /* guerreiro */
+}
 function assinaturaEspecial(b, u, foes, allies){
   if (b.fast || u.side !== 'hero' || u.colosso || especialSemAnimacao()) return 0;
-  const f = ESP_ASSINATURA[C(u.cid).art]; if (!f) return 0;
+  const f = ESP_ASSINATURA[C(u.cid).art] || assinaturaGenerica;
   /* r6: as assinaturas dos lendários e épicos correm num ritmo próprio (~1,2 s em qualquer velocidade); a espera devolvida
      continua na velocidade da luta, então a luta não fica mais lenta: o efeito só fica na tela durante o golpe */
   const fxl = $('fxl'); if (fxl && fxl.childElementCount > 36) return 0;   /* r14: tela já cheia (4x, AFK): pula só o enfeite; a luta segue igual */

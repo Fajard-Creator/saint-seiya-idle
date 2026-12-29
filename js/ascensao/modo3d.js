@@ -167,7 +167,7 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
   ov.innerHTML = `<canvas></canvas><div class="a3-ferido"></div><div class="a3-barras"></div>
     <div class="a3-topo"><div class="a3-heroi"><span id="a3LiderArte"></span><b id="a3Nome">${typeof C === 'function' && C(grupo[0]) ? C(grupo[0]).n : 'Hades'}</b><div class="a3-hp"><s id="a3HpRec"></s><i id="a3Hp"></i></div><div class="a3-en"><i id="a3En"></i></div></div>
       <div class="a3-meio"><small id="a3Fase">${treino ? 'Treino · ' : ''}Templo ${nivel}</small><b id="a3Obj">Suba a escadaria</b></div>
-      <div class="a3-ctl"><button id="a3Auto" onclick="A3&&A3.alternarAuto()">AUTO</button><button id="a3Vel" aria-label="Velocidade dobrada no automático" onclick="A3&&A3.alternarVel()">×2</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">❚❚</button></div></div>
+      <div class="a3-ctl"><button id="a3Auto" aria-label="Modo de controle: automático, semiautomático ou manual" aria-pressed="true" onclick="A3&&A3.alternarAuto()">AUTO</button><button id="a3Vel" aria-label="Velocidade dobrada no automático" aria-pressed="false" onclick="A3&&A3.alternarVel()">×2</button>${botaoOpcoesLuta()}<button id="a3Pausa" aria-label="Pausar ou sair" onclick="a3dPausar(A3)">❚❚</button></div></div>
     <div class="a3-chefe" id="a3Chefe" hidden><b id="a3ChefeN"></b><div class="a3-fases"><div class="a3-chefe-bar"><i id="a3ChefeHp"></i><s id="a3ChefeRec"></s><em style="left:70%"></em><em style="left:35%"></em></div><u style="left:70%"></u><u style="left:35%"></u></div><div class="a3-post" id="a3Post"><i id="a3PostI"></i></div></div>
     <div class="a3-aviso" id="a3Aviso"></div><div class="a3-sair" id="a3Sair" aria-live="assertive"></div><div class="a3-dica" id="a3Dica"></div><div class="a3-cadeia" id="a3Cad"><b id="a3CadN"></b><small id="a3CadL">golpes</small></div><div class="a3-flut" id="a3Flut"></div>
     <div class="a3-grupo" id="a3Grupo"></div><div class="a3-joy" id="a3Joy"><i></i></div><div class="a3-teclas" aria-hidden="true"><span><kbd>W</kbd></span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><small>mover</small></div>
@@ -392,7 +392,8 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
      SEMI: anda, mira, ataca e esquiva sozinho; a habilidade e o especial ficam com o jogador. ×2 só vale com o AUTO ou o SEMI. */
   J.semi = J.auto && !!S.settings.a3Semi; J.vel2 = !!S.settings.a3Vel2;
   const modoAuto = () => { const b = $('a3Auto'); if (!b) return; b.textContent = J.auto ? (J.semi ? 'SEMI' : 'AUTO') : 'MANUAL'; b.classList.toggle('on', J.auto); b.classList.toggle('semi', J.semi);
-    const v = $('a3Vel'); if (v){ v.hidden = !J.auto; v.classList.toggle('on', J.vel2); } };
+    b.setAttribute('aria-pressed', String(J.auto)); b.setAttribute('aria-label', J.auto ? (J.semi ? 'Semiautomático: anda e ataca sozinho; habilidade e especial são seus. Toque para manual' : 'Automático: luta sozinho. Toque para semiautomático') : 'Manual: você controla tudo. Toque para automático');
+    const v = $('a3Vel'); if (v){ v.hidden = !J.auto; v.classList.toggle('on', J.vel2); v.setAttribute('aria-pressed', String(J.vel2)); } };
   J.alternarAuto = () => { if (J.auto && !J.semi) J.semi = true; else if (J.auto){ J.auto = false; J.semi = false; } else J.auto = true;
     S.settings.a3Auto = J.auto; S.settings.a3Semi = J.semi; save(); modoAuto(); };
   J.alternarVel = () => { J.vel2 = !J.vel2; S.settings.a3Vel2 = J.vel2; save(); modoAuto(); };
@@ -806,6 +807,17 @@ const A3D_NUM_TITA = {lado:2.4, alt:1.2, frente:1.6};
 const A3D_NUM_SOMA = .35;   /* v1.00: janela (s) em que os acertos no chefe viram um número só (ajuste visual) */
 const A3D_NUM_MAX = 8;
 const A3D_PESO = {crit:.03};   /* segundos a mais no crítico do líder */
+/* C3PO (juiz): peso de arma por classe — hit-stop/tranco/pré-impacto acompanham a arma, não são binários.
+   parado = [leve, forte] (s); chute = [leve, forte] (m); pre = [janela s, ritmo] antes do impacto. */
+const A3D_PESO_CLASSE = {
+  tanque:{parado:[.07,.14], chute:[.22,.5], pre:[.09,.45]},
+  guerreiro:{parado:[.045,.095], chute:[.16,.38], pre:[.06,.6]},
+  assassino:{parado:[.03,.07], chute:[.1,.28], pre:[.035,.75]},
+  arqueiro:{parado:[.025,.06], chute:[.08,.2], pre:[.05,.55]},
+  mago:{parado:[.035,.08], chute:[.1,.24], pre:[.04,.65]},
+  curandeiro:{parado:[.03,.065], chute:[.08,.2], pre:[.04,.65]},
+};
+const a3dPesoClasse = H => A3D_PESO_CLASSE[H && H.cls] || A3D_PESO_CLASSE.guerreiro;
 const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastamento dos textos de combate (pixels, apresentação) */
 /* v1.02 (pesquisa de gênero: Priston Tale / Titan Quest): ritmo dos monstros comuns por tipo. rec = segundos parados depois
    do golpe (janela de punição: brutos longa, ágeis curta); combo = chance de emendar um 2º golpe; tonto = segundos
@@ -869,6 +881,7 @@ function a3dFerir(J, e, mult, o = {}){
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if(o.etapa!=null && !bloq && v>0)a3Sequencia(J,H,e,o.etapa);
+  if (lider && crit && !bloq) J.ultimoCrit = true;   /* C3PO: crítico de verdade também pesa no corpo */
   if (e.hp <= 0){
     // A tenacidade evita o atordoamento, mas não mantém uma carga após a morte.
     if(e.estado==='prep')a3dCancelarGolpe(J,e);
@@ -1015,6 +1028,7 @@ function a3dMostrarContatos(J,H,contatos){
     a3dFx(J,'vfx/hades-impacto',cor,ponto,(lider?1:.6)*(forte?2.2:1.5),lider ? .26 : .16);
     if(forte && lider) a3dFaiscas(J,ponto,A3D_FAISCA_GOLPE,H.rastroProt?.hex||0xffd08a,.7);
     if(forte && !lider && !J.sutil) a3dFaiscas(J,ponto,3,cor||0xffd08a,.34);
+    else if(!forte && lider && !J.sutil) a3dFaiscas(J,ponto,3,cor||0xffd08a,.45);   /* C3PO: acerto leve do líder ganha faísca */
   }
 }
 function a3dGolpe(J, H = J.h, contatos = null){
@@ -1032,7 +1046,7 @@ function a3dGolpe(J, H = J.h, contatos = null){
   if (forte && H.k === 'hades'){ const px = H.x + fx * 1.4, pz = H.z + fz * 1.4;
     a3dDecal(J, px, pz, 2.8, 0xc51f36, .45, {enche:false}); if (lider) a3dTremor(J, .45);
     a3dPoeira(J, px, pz, 11, 1); }
-  let acertou = 0, critou = false;
+  let acertou = 0, critou = false; J.ultimoCrit = false;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) - a3dRaioCorpo(e, .3);
     if (d > alc) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1)))); if (ang > G.ang) continue;
     const crit = !!(G.crit && Math.random() < G.crit); critou = critou || crit;
@@ -1048,8 +1062,12 @@ function a3dGolpe(J, H = J.h, contatos = null){
   if (rebatidos && !acertou && lider) J.parado = Math.max(J.parado, .04);
   /* peso do golpe: congela um instante (hit-stop) e dá um tranco na câmera para o lado do corte (só os do líder) */
   // Aliados usam reação e faíscas no alvo. Só o líder pausa a equipe.
-  if (acertou && lider){ J.parado = Math.max(J.parado, (forte ? .11 : .055 + Math.min(.03, (acertou - 1) * .01)) + (critou ? A3D_PESO.crit : 0)); a3dVibrar(J, forte ? A3D_VIBRA.forte : A3D_VIBRA.leve + (critou ? A3D_VIBRA.crit : 0));
-    if (J.chute) J.chute.set(fx * (forte ? .38 : .16), forte ? -.22 : -.05, fz * (forte ? .38 : .16)); }
+  critou = critou || !!J.ultimoCrit; J.ultimoCrit = false;
+  if (acertou && lider){ const pc = a3dPesoClasse(H);
+    let parado = pc.parado[forte ? 1 : 0] + (forte ? 0 : Math.min(.02, (acertou - 1) * .008)) + (critou ? .025 : 0);
+    if (J.sutil) parado = Math.min(.045, parado * .4);   /* C3PO: efeitos reduzidos também encurtam o congelamento */
+    J.parado = Math.max(J.parado, parado); a3dVibrar(J, forte ? A3D_VIBRA.forte : A3D_VIBRA.leve + (critou ? A3D_VIBRA.crit : 0));
+    if (J.chute && !J.sutil){ const ch = pc.chute[forte ? 1 : 0]; J.chute.set(fx * ch, forte ? -.22 : -.05, fz * ch); } }
   return acertou;
 }
 /* poeira que se espalha do ponto do impacto (sprites de fumaça macia, sem textura externa) */
@@ -1374,10 +1392,18 @@ const A3D_PISADA = {velMin:3, n:3, forca:.2, tam:.5, op:.7, sobe:.35, dur:.75, l
 /* um herói (líder ou aliado) num quadro: estado (golpe, esquiva, habilidade, especial, livre), movimento, limites e pose */
 /* v1.32: pré-impacto do 3º golpe do líder: nos últimos A3D_PRE.janela s antes do acerto o golpe corre a A3D_PRE.ritmo
    (a lâmina "segura" no alto e desce com peso); o hit-stop do impacto vem logo depois */
-const A3D_PRE = {janela:.07, ritmo:.55};
+const A3D_PRE = {janela:.07, ritmo:.55};   /* referência antiga; o valor vivo vem de A3D_PESO_CLASSE */
+/* C3PO (juiz): pré-impacto por classe em todo golpe do líder (a clava segura mais que a adaga),
+   no forte de aliado e na habilidade do líder. Só ritmo visual: dano/alcance intactos. */
 function a3dPreImpacto(J, H){
-  if (H !== J.h || H.estado !== 'golpe' || H.combo !== 2 || H.bateu) return 1;
-  const G = (H.kit || A3D_KIT_HADES).golpes[2]; return H.t > G.imp - A3D_PRE.janela ? A3D_PRE.ritmo : 1;
+  if (H.bateu || J.sutil) return 1;
+  const lider = H === J.h, K = H.kit || A3D_KIT_HADES;
+  let imp = null;
+  if (H.estado === 'golpe' && (lider || H.combo === 2)) imp = K.golpes[H.combo] && K.golpes[H.combo].imp;
+  else if (H.estado === 'hab' && lider && !H.habFeito) imp = K.hab && K.hab.imp;
+  if (imp == null) return 1;
+  const pre = a3dPesoClasse(H).pre, janela = Math.min(pre[0], imp * .6);
+  return H.t > imp - janela ? pre[1] : 1;
 }
 function a3dAtor(J, H, ent, dt){
   if(H.preso>0){
@@ -1428,8 +1454,7 @@ function a3dAtor(J, H, ent, dt){
       H.vx += (ent.mx/Math.max(1,m)*vel-H.vx)*ganho;
       H.vz += (ent.mz/Math.max(1,m)*vel-H.vz)*ganho; H.rot = ent.rot != null ? ent.rot : Math.atan2(ent.mx, ent.mz); } else { const freio=Math.exp(-dt*32); H.vx *= freio; H.vz *= freio; if (ent.rot != null) H.rot = ent.rot; } }
   }
-  if(lider && H.estado==='esp' && !H.auraAtiva && !J.sutil && !especialSemAnimacao() &&
-      ['hades','zeus','poseidon'].includes(H.k)){
+  if(lider && H.estado==='esp' && !H.auraAtiva && !J.sutil && !especialSemAnimacao()){   /* C3PO: aura p/ todo líder */
     H.auraAtiva=true;a3AscenderAura(J,H);
   }
   if(H.estado!=='esp')H.auraAtiva=false;
@@ -2329,8 +2354,8 @@ function a3dHud(J, dt = 1 / 60){
     J.segundo = Math.floor(J.tempo);
     const passo = $('a3Passo'), m = a3dMetas(J);
     const etapa = J.soChefe ? `Treino · Templo ${J.nivel}` :
-      `◆ ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3Restam(J,H.z)} m`;
-    passo.textContent = `${etapa} · ${a3dTempo(J.tempo)} · ♥ ${Math.floor(m.vida * 100)}%`;
+      `Arenas ${J.arenas.filter(s => s.feita).length}/${J.arenas.length} · ${a3Restam(J,H.z)} m`;
+    passo.textContent = `${etapa} · ${a3dTempo(J.tempo)} · Vida do grupo ${Math.floor(m.vida * 100)}%`;   /* C3PO: sem sigla p/ adivinhar */
     passo.classList.toggle('alerta', !m.saude || (!J.soChefe && !m.tempo));
   }
   const cd = $('a3HabCd'); if (cd) cd.style.setProperty('--p', H.cdHab > 0 ? H.cdHab / (H.cdHabMax || 6) : 0);
@@ -2343,7 +2368,8 @@ function a3dHud(J, dt = 1 / 60){
   const C2 = J.chefeAtual; if (C2){ const pb = $('a3PostI'); if (pb){ pb.style.width = (C2.quebra > 0 ? 100 : Math.min(100, C2.post || 0)) + '%'; const pc = 'a3-post' + (C2.quebra > 0 ? ' quebrada' : (C2.post || 0) > 75 ? ' cheia' : ''); if (J.postCls !== pc){ J.postCls = pc; $('a3Post').className = pc; } } $('a3ChefeHp').style.width = Math.max(0, C2.hp / C2.max * 100) + '%'; const rec = $('a3ChefeRec'); rec.style.width = Math.max(parseFloat(rec.style.width || '100'), C2.hp / C2.max * 100) + '%';
     rec.style.width = Math.max(0, C2.hp / C2.max * 100, parseFloat(rec.style.width) - 24 * dt) + '%'; }
   /* v0.14: só troca o texto quando muda (regravar a cada quadro acordava o tradutor e o layout) */
-  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? 'Derrote ' + a3Guardiao(J.nivel).nome : J.arenaFechada.onda.sub ? 'Derrote o Minotauro' : `Inimigos: ${J.inimigos.filter(e => e.vivo).length}`) : J.matilha ? 'Emboscada · '+J.inimigos.filter(e=>e.vivo).length : (a3dSeg(J,J.h.z).nomeVia || 'Suba a escadaria');
+  const vivosN = J.inimigos.filter(e => e.vivo).length;
+  const objTxt = J.acabou ? (J.venceu ? (J.templo ? 'Templo purificado' : 'Vitória') : 'A subida parou aqui') : J.arenaFechada ? (J.arenaFechada.onda.chefe ? (J.inimigos.some(e => e.vivo && e.chefe) ? 'Derrote ' + a3Guardiao(J.nivel).nome : `Derrote as crias (${vivosN})`) : J.arenaFechada.onda.sub ? (J.inimigos.some(e => e.vivo && e.sub) ? 'Derrote o Minotauro' : `Derrote os reforços (${vivosN})`) : `Inimigos: ${vivosN}`) : J.matilha ? 'Emboscada · '+vivosN : (a3dSeg(J,J.h.z).nomeVia || 'Suba a escadaria');   /* C3PO: chefe morto com crias vivas avisa */
   if (J.objTxt !== objTxt){ J.objTxt = objTxt; const obj = $('a3Obj'); if (obj) obj.textContent = objTxt; }
   /* barras de vida dos inimigos comuns (posição projetada) */
   /* v0.14: tamanho da tela guardado no redimensionamento — ler clientWidth aqui, depois de mover a barra anterior,
@@ -2422,6 +2448,8 @@ function a3dFim(J, venceu){
 }
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
+  /* C3PO: abandono conta na telemetria (não em treino, não ao cancelar a carga, não depois do fim) */
+  if (!silencioso && !J.acabou && !J.treino && J.tempo > 5 && typeof a3TelAbandono === 'function') a3TelAbandono(J);
   J.vivo = false; cancelAnimationFrame(J.raf);
   if (typeof SOM === 'object' && SOM.ambiente) SOM.ambiente(1, .3);   /* v0.23.1: o resto do jogo volta à acústica de sempre */
   if (J.onVisibilidade) document.removeEventListener('visibilitychange', J.onVisibilidade);

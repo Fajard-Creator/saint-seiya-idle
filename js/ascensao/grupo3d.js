@@ -29,13 +29,13 @@ const A3D_KITS = {
     golpes:[{dur:.62, imp:.31, mult:1.15, alc:2.9, ang:1.4, rastro:[.36, .6], zune:.3, avanco:2}, {dur:.56, imp:.28, mult:1.2, alc:3.1, ang:2.2, rastro:[.36, .6], zune:.3, avanco:2},
             {dur:.8, imp:.42, mult:2.4, alc:3.6, ang:2.6, forte:true, salto:.6, rastro:[.4, .6], zune:.42, avanco:3}],
     hab:{nome:'Tremor de Héracles', curto:'Tremor', cd:9, imp:.4, fim:.95, rastro:[.34, .48], iniciar:(J, H) => a3dGHab(J, H), fazer:(J, H) => a3dTremorHeracles(J, H)},
-    esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], pulo:.78, cine:1.1, curto:'Trabalhos', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dFuriaHeracles(J, H)}},
+    esp:{imp:1.02, fim:1.3, salto:.85, rastro:[.9, 1.18], pulo:.78, cine:1.25, curto:'Trabalhos', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dFuriaHeracles(J, H)}},   /* C3PO: tanque salta baixo e cai pesado */
   /* adagas (Phaedra): rápida, crítica; o Passo do Crepúsculo atravessa a linha de inimigos */
   assassino:{vel:6, alc:1.9, corCorte:'#b48cff', corImpacto:'#b48cff', rastroCor:{cor:[.24, .04, .42], fio:[.86, .72, 1]},
     golpes:[{dur:.3, imp:.12, mult:.8, alc:2.3, ang:1.3, rastro:[.25, .55], zune:.2, avanco:3.2, crit:.12}, {dur:.3, imp:.12, mult:.85, alc:2.3, ang:1.3, rastro:[.25, .55], zune:.2, avanco:3.2, crit:.12},
             {dur:.44, imp:.2, mult:1.7, alc:2.6, ang:1.8, forte:true, salto:.35, rastro:[.3, .55], zune:.26, avanco:4}],
     hab:{nome:'Passo do Crepúsculo', curto:'Passo', cd:6, imp:.2, fim:.5, gira:.4, rastro:[.05, .4], iniciar:(J, H) => a3dGHab(J, H, a3dPassoInicio), fazer:(J, H) => a3dPassoCrepusculo(J, H)},
-    esp:{imp:1.02, fim:1.3, salto:1.4, rastro:[.94, 1.14], pulo:.78, cine:1.1, curto:'Crepúsculo', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dLaminaCrepusculo(J, H)}},
+    esp:{imp:1.02, fim:1.3, salto:.65, rastro:[.86, 1.22], pulo:.78, cine:.95, curto:'Crepúsculo', iniciar:(J, H) => a3dGEsp(J, H), fazer:(J, H) => a3dLaminaCrepusculo(J, H)}},   /* C3PO: assassino quase sem salto, rastro longo */
   /* arco (Thalassa): flechas de longe; o 3º golpe solta três em leque */
   arqueiro:{vel:5, alc:9, alcance:11, tiro:'flecha',
     golpes:[{dur:.5, imp:.29, mult:1.05, avanco:-.6}, {dur:.5, imp:.29, mult:1.1, avanco:-.6}, {dur:.62, imp:.36, mult:1.5, forte:true, leque:3, avanco:-1.2}],
@@ -72,6 +72,7 @@ function a3dGEsp(J, H){
   if (typeof SOM === 'object'){ SOM.ataque('heroi:' + H.k, 'especial'); if (lider) SOM.falar(H.k, {atraso:.1}); }
   const nome = A.nome || (typeof C === 'function' && C(H.k) || {}).skill || 'Especial';
   if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${nome}`, lider && !pula ? 1600 : 900, lider && !pula ? 'esp' : 'hab');
+  else if (!J.sutil && typeof a3dOnda === 'function') a3dOnda(J, H.x, H.z, ({tanque:0xffb04a,assassino:0xb48cff,arqueiro:0x7fd6ee,mago:0x9cc4ff,curandeiro:0xf2d46a}[H.cls] || 0xffd27a), 2.2, .45);   /* C3PO: aliado assina o especial com onda na cor da classe, sem cine */
 }
 
 /* ---------- ajudantes ---------- */
@@ -176,7 +177,10 @@ function a3dTiros(J, dt){
 function a3dTiroAcerto(J, p){
   const H = p.de, lider = H === J.h;
   if (typeof SOM === 'object' && H && H.k) SOM.ataque('heroi:' + H.k, p.forte ? 'forte' : 'acerto', {intervalo:60, vol:lider ? .85 : .45});
-  if (lider) J.parado = Math.max(J.parado || 0, p.forte ? .07 : .035);
+  if (lider){ const pc = typeof a3dPesoClasse === 'function' ? a3dPesoClasse(H) : null;
+    let parado = pc ? pc.parado[p.forte ? 1 : 0] : (p.forte ? .07 : .035);
+    if (J.sutil) parado = Math.min(.045, parado * .4);
+    J.parado = Math.max(J.parado || 0, parado); }   /* C3PO: peso do tiro por classe */
 }
 function a3dExplodirTiro(J, p, y){
   if (p.de === J.h) a3dTremor(J, .25);

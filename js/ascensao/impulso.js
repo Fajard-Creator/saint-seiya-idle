@@ -1,20 +1,22 @@
 // A segunda confirmação ergue inimigos leves. O terceiro golpe os devolve ao piso.
 // O alcance continua sendo verificado pela arma ou pelo projétil, mesmo na perseguição.
 function a3Sequencia(J,H,e,etapa){
-  if(H!==J.h || !['hades','poseidon','zeus'].includes(H.k))return;
+  if(H!==J.h)return;
+  /* C3PO (juiz): a estrela de impacto é de todo líder (visual); erguer/cravar (mecânica) segue só da trindade. */
+  const trindade=['hades','poseidon','zeus'].includes(H.k);
   const pesado=e.chefe||e.sub||e.b.pesado||e.voa||e.elite;
-  if(etapa===1 && !pesado && e.hp>0 && e.vivo && !(e.golpe?.revide || e.tenaz>0)){
+  if(trindade && etapa===1 && !pesado && e.hp>0 && e.vivo && !(e.golpe?.revide || e.tenaz>0)){
     e.vooCombo={t:0,dur:.76,h:H.k==='zeus'?1.25:1.56};
     e.vx*=.24;e.vz*=.24;e.stun=Math.max(e.stun,.69);
     if(e.estado==='prep')a3dCancelarGolpe(J,e);
   }
-  if(etapa===2 && e.vooCombo){
+  if(trindade && etapa===2 && e.vooCombo){
     e.vooCombo={t:0,dur:.125,h:e.altSalto||0,queda:true};
   }
   if(J.sutil || (J.proxClarao||0)>J.tempo)return;
   J.proxClarao=J.tempo+.085;
   J.batida=etapa===2?1:.45;J.ladoBatida=etapa===1?-1:1;
-  const T=THREE,cor=new T.Color(H.k==='hades'?0xff2856:H.k==='zeus'?0xffc742:0x19cdfd);
+  const T=THREE,cor=new T.Color(H.k==='hades'?0xff2856:H.k==='zeus'?0xffc742:H.k==='poseidon'?0x19cdfd:({tanque:0xffb04a,assassino:0xb48cff,arqueiro:0x7fd6ee,mago:0x9cc4ff,curandeiro:0xf2d46a}[H.cls]||0xffd27a));
   // Estrela assimétrica de pontas afiladas em uma única chamada de desenho.
   const pos=[],rgb=[],n=etapa===2?15:9;
   for(let i=0;i<n;i++){
@@ -60,13 +62,14 @@ function a3PassoCombo(J,H,G,dt){
 // A corrente sobe em espiral, o relâmpago quebra em ângulos e as sombras abrem em leque.
 function a3AscenderAura(J,H){
   const T=THREE,mar=H.k==='poseidon',ceu=H.k==='zeus';
-  const cor=new T.Color(mar?0x008ddd:ceu?0xffb12a:0xbf083f);
+  /* C3PO: aura de todo líder, cor pela classe (trindade mantém a sua) */
+  const cor=new T.Color(mar?0x008ddd:ceu?0xffb12a:H.k==='hades'?0xbf083f:({tanque:0xd97a1e,assassino:0x7a3fd1,arqueiro:0x1e8fc9,mago:0x4a7fd9,curandeiro:0xd9a41e}[H.cls]||0xb07a3a));
   const vertices=[],cores=[],idx=[],n=J.leve?7:13;
   for(let i=0;i<n;i++){
     const a=i*Math.PI*2/n, altura=2.25+.86*Math.sin(i*8.3)+.52*(i%2);
     for(let j=0;j<=8;j++){
       const t=j/8,angulo=a+(mar?1.45*t:ceu?.155*(j%2):-.5*t);
-      const r=.78+(mar?.27*Math.sin(t*6):ceu?.16*Math.cos(j*2):.78*t*t);
+      const r=.78+(mar?.27*Math.sin(t*6):ceu?.16*Math.cos(j*2):H.k==='hades'?.78*t*t:.3*t);
       const x=Math.sin(angulo),z=Math.cos(angulo),base=vertices.length/3;
       const l=(.02+.12*Math.sin(Math.PI*t))*(1-t*t);
       for(let k=0;k<3;k++){

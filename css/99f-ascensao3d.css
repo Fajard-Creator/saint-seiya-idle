@@ -302,3 +302,9 @@
 .a3-erro-gpu p{margin:0 0 12px;line-height:1.5}
 .a3-erro-gpu button{min-height:44px}
 .a3-joy.solto{transition:none;opacity:1}   /* v1.32: nasce sob o polegar sem deslizar desde o canto */
+
+/* C3PO (juiz): alvos de toque do combate a 44px — os mais tocados sob pressão não podem ser os menores */
+#a3 .a3-ctl button{min-width:44px;height:44px}
+@media(max-width:380px){#a3.retrato .a3-ctl button{min-width:40px;height:44px;padding:0 6px}}
+.op-sw{height:40px}
+.op-topo button{width:40px;height:40px}
