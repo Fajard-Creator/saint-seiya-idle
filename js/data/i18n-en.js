@@ -14,7 +14,7 @@ const I18N_EN = {
 "Provação de Equipe":"Team Trial","Templos da Forja":"Forge Temples","Velocidade":"Speed","Vitória":"Victory","↻ Repetir":"↻ Retry",
 "Aprimorar":"Enhance","Atividade bloqueada":"Activity locked","Baú de equipamentos":"Equipment chest","Baú de fragmentos":"Fragment chest",
 "Bênção":"Blessing","Bênção de Asclépio":"Blessing of Asclepius","Caminhar":"Walk","Caminho dos Guardiões":"Guardians' Path","Categoria Lendária":"Legendary category",
-"Caçada aos Titãs":"Titan Hunt","Central de Atividades":"Activity Hub","Chefe":"Boss","Concluir o Capítulo":"Complete the Chapter","Consumíveis":"Consumables",
+"Caçada aos Titãs":"Elemental Hunt","Caçada Elemental":"Elemental Hunt","Central de Atividades":"Activity Hub","Chefe":"Boss","Concluir o Capítulo":"Complete the Chapter","Consumíveis":"Consumables",
 "Continuar":"Continue","Correntes do Estige":"Chains of the Styx","Correr":"Run","Crítico":"Critical","Dano recebido":"Damage taken","Defesa":"Defense",
 "Derrota":"Defeat","Despertar":"Awakening","Em breve":"Coming soon","Escadaria do Olimpo":"Olympus Stairway","Evolução":"Evolution",
 "Expedição encerrada":"Expedition over","Exploração da Torre":"Tower Exploration","Explosão Elemental":"Elemental Burst","Fenda":"Rift",

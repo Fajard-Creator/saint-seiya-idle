@@ -9,6 +9,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.49 — Caçada Elemental
+
+[Abrir KLEOS v1.49](https://fajard-creator.github.io/saint-seiya-idle/?v=1.49)
+
+A **Caçada aos Titãs** agora se chama **Caçada Elemental**. O nome novo aparece no Início, na Central de Atividades, na abertura da luta e nas recompensas. Os titãs, as regras, os recordes e os prêmios continuam iguais.
+
 ## v1.48 — Memória da Ascensão
 
 [Abrir KLEOS v1.48](https://fajard-creator.github.io/saint-seiya-idle/?v=1.48)

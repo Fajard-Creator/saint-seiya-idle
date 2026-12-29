@@ -151,7 +151,7 @@ const ATIV = {
       foco:'Diamantes, bilhetes e experimentação.', recursos:['gems', 'bilhetePers', 'bilheteCarta', 'bau_rec', 'gold'],
       intro:'Catorze santuários sobem a montanha. Cada guardião oferece heróis de teste — inclusive os que você ainda não tem — com nível, estrelas e equipamento iguais para todos.',
       regras:['14 etapas em sequência (quantidade configurável).', 'Só personagens de teste, com nível/estrelas/equipamento fixos da etapa: investimento não decide sozinho.', 'Personagens de teste nunca entram na coleção.', 'Recompensa na 1ª conclusão de cada etapa; tentativas livres.']},
-    titas:{n:'Caçada aos Titãs', sub:'Chefes colossais', cor:'#ff6a5a', arte:'atividades/titas', reset:'diario', req:{nivel:20, capitulo:1},
+    titas:{n:'Caçada Elemental', sub:'Chefes colossais', cor:'#ff6a5a', arte:'atividades/titas', reset:'diario', req:{nivel:20, capitulo:1},
       foco:'Recompensas especiais de chefes.', recursos:['gems', 'cartas', 'centelha', 'fragAleat', 'bau_rec'],
       intro:'Titãs despertam um a cada dia. Não é preciso derrubá-los: cada golpe vale pontos, e cada titã exige uma estratégia diferente.',
       regras:['Chefe rotativo por dia, com mecânica própria.', '4 tentativas por dia; a luta dura 12 turnos do titã.', 'Pontuação = dano causado (×1,5 se derrubar o titã); recompensa por faixa.', 'Caçada rápida usa o seu recorde contra esse titã (nunca acima dele).', 'Pacotes de cartas sem Primevas.']},

@@ -49,7 +49,7 @@ const quadroLivre = () => new Promise(res => {
   const esc = () => { if (feito) return; if (document.hidden) r(); else setTimeout(esc, 400); }; setTimeout(esc, 400);
 });
 async function intro(b, ab){
-  if (b.mode !== 'afk' && typeof titaIntro === 'function' && titaDe(b)) return titaIntro(b);   /* v0.24: Caçada aos Titãs */
+  if (b.mode !== 'afk' && typeof titaIntro === 'function' && titaDe(b)) return titaIntro(b);   /* v0.24: Caçada Elemental */
   const el = $('bIntro'), chefe = ab && ab.marco && b.enemies.find(e => e.boss);
   el.className = ab ? 'hist' + (chefe ? ' chefe' : '') : '';
   el.innerHTML = b.mode === 'afk' ? '<b>Treino AFK</b><small>A equipe luta automaticamente</small>'
@@ -890,6 +890,6 @@ function entradaCampo(b){
   });
 }
 /* v1.31: "Resolver agora" — o resto da luta roda no modo rápido (as mesmas regras de simulate). Só História e Central,
-   nunca no AFK nem na Caçada aos Titãs (que tem tática própria). Com o AUTO desligado, os especiais passam a ser automáticos. */
+   nunca no AFK nem na Caçada Elemental (que tem tática própria). Com o AUTO desligado, os especiais passam a ser automáticos. */
 const podeResolverAgora = b => !!b && !b.over && !b.cancel && ['story', 'atividade'].includes(b.mode) && !b.colosso && !b.limite;
 function resolverAgora(){ const b = BT; if (!podeResolverAgora(b)) return; b.auto = true; b.fast = true; b.resolvida = true; b.paused = false; }

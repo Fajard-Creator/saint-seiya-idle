@@ -1,4 +1,4 @@
-/* ----- Caçada aos Titãs: PONTOS FRACOS (raide em tempo real) ----- */
+/* ----- Caçada Elemental: PONTOS FRACOS (raide em tempo real) ----- */
 const RAIDE = {
   /* dano de uma runa: ataque médio da equipe × combo (até 6) */
   danoRuna: (atkMedio, def, combo, blindado) => mjDano(atkMedio, def, 7 * (1 + Math.min(6, combo) * .25) * (blindado ? .2 : 1)),

@@ -455,7 +455,7 @@ async function specialCore(b, u){
   }
 }
 
-/* ---------- mecânicas de chefe (Caçada aos Titãs; reaproveitáveis) ---------- */
+/* ---------- mecânicas de chefe (Caçada Elemental; reaproveitáveis) ---------- */
 const CICLO_RESIST = ['fogo', 'agua', 'terra', 'sombra', 'luz', 'gelo', 'natureza', 'metal'];
 /* v0.26: mecânicas dos titãs novos (valores PROVISÓRIOS, aguardam aprovação do usuário)
    agarrar (Kraken): a cada `cada` turnos do titã, os `n` heróis de maior ataque perdem a próxima vez.

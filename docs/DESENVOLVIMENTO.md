@@ -1,6 +1,12 @@
 # Acompanhamento do desenvolvimento — KLEOS: Glória dos Heróis
 
 
+## v1.49 — Caçada Elemental
+
+[Abrir KLEOS v1.49](https://fajard-creator.github.io/saint-seiya-idle/?v=1.49)
+
+A **Caçada aos Titãs** agora se chama **Caçada Elemental**. O nome novo aparece no Início, na Central de Atividades, na abertura da luta e nas recompensas. Os titãs, as regras, os recordes e os prêmios continuam iguais.
+
 ## v1.48 — Memória da Ascensão
 
 [Abrir KLEOS v1.48](https://fajard-creator.github.io/saint-seiya-idle/?v=1.48)

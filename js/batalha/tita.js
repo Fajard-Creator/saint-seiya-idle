@@ -94,7 +94,7 @@ async function titaIntro(b){
   const T = titaDe(b), el = $('bIntro');
   el.className = 'tita';
   const C = colossoDe(b), ep = C && C.epiteto ? `<i class="bi-ep serif">${C.epiteto}</i>` : '';
-  el.innerHTML = `<small class="bi-k">Caçada aos Titãs</small><b>${T ? T.name : ''}</b>${ep}<p class="bi-marco">${T && titaMecTexto(T, b) ? titaMecTexto(T, b) + ' · ' : ''}${b.limite} turnos</p>`;
+  el.innerHTML = `<small class="bi-k">Caçada Elemental</small><b>${T ? T.name : ''}</b>${ep}<p class="bi-marco">${T && titaMecTexto(T, b) ? titaMecTexto(T, b) + ' · ' : ''}${b.limite} turnos</p>`;
   const scr = $('s-batalha'); scr.classList.add('tita-intro');   /* o painel espera a abertura acabar */
   await quadroLivre(); if (b.cancel || BT !== b){ scr.classList.remove('tita-intro'); return; }   /* a abertura só começa com a tela livre (apresentacao.js) */
   void el.offsetWidth; el.classList.add('on');

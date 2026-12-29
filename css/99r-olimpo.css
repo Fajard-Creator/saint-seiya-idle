@@ -149,7 +149,7 @@
   .portal-asc{top:calc(max(8px,env(safe-area-inset-top)) + 50px);left:50%;right:auto;translate:-50%;width:min(380px,calc(100vw - 420px))}
   .pa-card{min-height:70px;padding:7px 10px 7px 12px}.pa-txt b{font-size:21px}.pa-txt em{display:none}
 }
-/* computador: no alto, ao centro; a Caçada aos Titãs fica ao lado */
+/* computador: no alto, ao centro; a Caçada Elemental fica ao lado */
 @media (min-width:971px) and (min-height:551px){
   .portal-asc{top:62px;left:50%;right:auto;translate:calc(-50% - 110px);width:400px}
   .destaques-olimpo{translate:calc(-50% + 205px)}

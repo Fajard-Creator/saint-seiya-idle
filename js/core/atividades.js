@@ -603,7 +603,7 @@ MODOS.guardioes = {
   },
 };
 
-/* ----- 10. Caçada aos Titãs (chefe rotativo, pontuação) ----- */
+/* ----- 10. Caçada Elemental (chefe rotativo, pontuação) ----- */
 const titaDoDia = () => ATIV.titas.chefes[((numDia(diaChave()) % ATIV.titas.chefes.length) + ATIV.titas.chefes.length) % ATIV.titas.chefes.length];
 /* v0.25: treino livre (pedido do usuário: lutar contra o titã que quiser, até para ver como ficou) — qualquer titã,
    sem gastar caçada, sem recompensa e sem mexer no recorde */
@@ -616,7 +616,7 @@ MODOS.titas = {
     if (!equipeOk()) return erro('Monte uma equipe primeiro');
     const T = treino && titaPorId(p.tita) || titaDoDia(), L = ATIV.titas.nivel(nivelMedioEquipe());
     const ini = gerarInimigos({nivel:L, n:1, pool:['esqueleto'], chefe:T.key, chefeMult:ATIV.titas.hpMult * (ATIV.titas.vidaPorMecanica[T.mec] || 1) / ENEMIES[T.key].hp, mec:T.mec, nomeChefe:T.n, seed:7});
-    return {ok:true, cfg:{titulo:`${treino ? 'Treino' : 'Caçada aos Titãs'} · ${T.n}`, inimigos:ini, limite:ATIV.titas.turnosChefe, colosso:T.cena ? {cena:T.cena, epiteto:T.t} : null}, tita:T};
+    return {ok:true, cfg:{titulo:`${treino ? 'Treino' : 'Caçada Elemental'} · ${T.n}`, inimigos:ini, limite:ATIV.titas.turnosChefe, colosso:T.cena ? {cena:T.cena, epiteto:T.t} : null}, tita:T};
   },
   concluir(p, res, tok, virouDia = false){
     if (p && p.treino) return {rw:[], treino:true, pontos:Math.round(res.danoChefe || 0), faixa:faixaTita(Math.min(1, res.fracChefe || 0))};
@@ -626,7 +626,7 @@ MODOS.titas = {
     h.rec[T.id] = {f:Math.max(r.f, f), pts:Math.max(r.pts, pts)};
     const fx = faixaTita(f);
     if (!virouDia) registrarAtividade('titas');
-    return {rw:darRecompensas(fx.rw, 'Caçada aos Titãs', {pesosCartas:ATIV.titas.pesosCartas}), faixa:fx, pontos:pts, recorde:novo};
+    return {rw:darRecompensas(fx.rw, 'Caçada Elemental', {pesosCartas:ATIV.titas.pesosCartas}), faixa:fx, pontos:pts, recorde:novo};
   },
   rapida(){
     const T = titaDoDia(), r = (estadoModo('titas').hist.rec || {})[T.id];
