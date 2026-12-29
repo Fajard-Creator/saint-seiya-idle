@@ -53,6 +53,11 @@ function a3dEstado(){
   e.max = Number.isSafeInteger(e.max) ? Math.max(0, e.max) : 0;
   if (!mapa(e.estrelas)) e.estrelas = {};
   if (!mapa(e.tempos)) e.tempos = {};
+  /* C3PO 2026-12-29: valores inválidos no save não podem virar NaN na tela */
+  for (const k of Object.keys(e.estrelas)) if (!Number.isFinite(e.estrelas[k])) delete e.estrelas[k];
+  for (const k of Object.keys(e.tempos)) if (!Number.isFinite(e.tempos[k])) delete e.tempos[k];
+  if (!mapa(e.tel)) e.tel = {};
+  if (!mapa(e.dicas)) e.dicas = {};
   if(!e.jornadaLonga){
     e.temposCurtos=e.tempos;e.tempos={};e.jornadaLonga=true;
   }
@@ -233,13 +238,13 @@ function a3dMontar(J, imgs){
   const T = THREE, ov = J.ov, cv = ov.querySelector('canvas');
   const movel=J.movel=typeof DESEMPENHO==='object'&&DESEMPENHO.movel;
   const r = J.r = new T.WebGLRenderer({canvas:cv, context:J.contexto, antialias:!movel||devicePixelRatio<1.5});
-  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .8;
+  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .86; /* C3PO: exposição levemente maior com menos preenchimento */
   r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
   const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x2a2232, 16, 58);
-  cena.add(new T.HemisphereLight(0xffebd2, 0x473857, .63));   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
-  const contra = new T.DirectionalLight(0xffc598, .83); contra.position.set(-8, 6, 30); cena.add(contra);
-  const sol = J.sol = new T.DirectionalLight(0xffce91, 1.59); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006; sol.shadow.normalBias=.025;
+  cena.add(new T.HemisphereLight(0xffebd2, 0x473857, .42));   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
+  const contra = new T.DirectionalLight(0xd9906a, .45); contra.position.set(-8, 6, 30); cena.add(contra);
+  const sol = J.sol = new T.DirectionalLight(0xffce91, 1.85); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006; sol.shadow.normalBias=.035;
   Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
   /* céu e nuvens antigos: só se o entorno (cenario3d.js, v0.13) não estiver carregado */
@@ -258,7 +263,7 @@ function a3dMontar(J, imgs){
     if (!t){ t = chaoT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); marmT.set(k, t); } return t; };
   /* v0.92: o piso de cada bloco de 12 templos puxa para a pedra do seu chefe final (o mármore branco era igual em todos) */
   const ambP = typeof a3Ambiente === 'function' && a3Ambiente(J), corMarm = ambP && ambP.piso != null ? ambP.piso : null;
-  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? marmTex(rep) : null, color:A3_AURORA[J.nivel-1]?0x585067:corMarm != null ? corMarm : chaoT ? 0x887f77 : 0x8a8276, shininess:8, specular:0x1a1816});
+  const marm = (rep) => new T.MeshPhongMaterial({map:chaoT ? marmTex(rep) : null, color:A3_AURORA[J.nivel-1]?0x585067:corMarm != null ? corMarm : chaoT ? 0x776c60 : 0x7a7266, shininess:8, specular:0x1a1816});
   J.marm = marm;
   /* v0.41 (PDF 14/12, item 7: nada de laje flutuando): a base das escadas e das arenas era uma caixa cinza lisa de 3–4 m,
      que de lado parecia uma laje solta no ar. Agora é um embasamento de cantaria com a pedra fotográfica (projeção
@@ -669,13 +674,13 @@ function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 /* v0.25: tamanho real — o raio do corpo cresce com a altura (chefe de 6 m ≈ 1,9 m de raio); os pequenos ficam como antes (provisório) */
 function a3dRaioCorpo(e, base){ const A = e.b.alt; return e.chefe || e.sub ? A * .31 : base + Math.max(0, (A - 2.2) * .3); }
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
-  let b = o.chefe ? a3Guardiao(J.nivel,tipo) : o.sub ? A3D.subchefe : A3D.mobs[tipo]; const n = J.nivel, img = J.imgs[b.img];
+  let b = o.chefe ? a3Guardiao(J.nivel,tipo) : o.sub ? A3D.subchefe : A3D.mobs[tipo]; if (!b){ console.warn('Ascensão: tipo desconhecido', tipo); tipo = 'esqueleto'; b = A3D.mobs[tipo]; } const n = J.nivel, img = J.imgs[b.img];
   /* v0.14: elite — maior, com aura dourada, mais vida e golpe, e só o 3º golpe/habilidades o interrompem (provisório) */
   if (o.elite) b = Object.assign({}, b, {alt:b.alt * 1.2, pesado:true, hp:b.hp * 2.6, atk:b.atk * 1.25, cd:b.cd * .85});
   const t1 = a3dTexDe(J, img), imA = J.imgs[b.img + '-ataque'], t2 = a3dTexDe(J, imA);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t1, transparent:true, alphaTest:.2, color:0xffffff}));
   sp.center.set(.5, 0); const asp = img ? img.width / img.height : .7; sp.scale.set(b.alt * asp, b.alt, 1);
-  const sombra = new THREE.Mesh(new THREE.CircleGeometry(b.alt * .28, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}));
+  const sombra = new THREE.Mesh(new THREE.CircleGeometry(b.alt * .32, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.45, depthWrite:false}));
   sombra.rotation.x = -Math.PI / 2; J.cena.add(sombra); J.cena.add(sp);
   const fHp = A3D.fatorHp(n) * (J.aliados && J.aliados.length && typeof A3D_GRUPO === 'object' ? 1 + A3D_GRUPO.hpPorAliado * J.aliados.length : 1);   /* v0.21: grupo maior, inimigos mais resistentes (provisório) */
   const e = {tipo, b, sp, sombra, t1, t2, asp, x, z, y:a3dChao(J, z), hp:Math.round(b.hp * fHp), max:Math.round(b.hp * fHp), atk:Math.round(b.atk * A3D.fatorAtk(n) * A3D.dano), vivo:true, estado:'andar', t:0, cd:.8 + Math.random(),
@@ -815,6 +820,7 @@ function a3dFerir(J, e, mult, o = {}){
   if(e.b.tita&&typeof a3ColossoDanoMult==="function")v=Math.round(v*a3ColossoDanoMult(J,e));   /* v1.00: pedra fora da janela, núcleo exposto dentro */
   if (bloq) v = Math.round(v * .25);   /* escudo do hoplita */
   if (lider && (o.forte || crit || bloq)) a3Centelhas(J,e,bloq);
+  if (!Number.isFinite(v)) v = 1; if (!Number.isFinite(e.hp)) e.hp = e.max || 1;
   e.hp -= v; if (lider) a3dCadeia(J); e.flash = bloq ? .35 : 1; e.reage = Math.min(1.3, (e.reage || 0) + (bloq ? .3 : o.forte ? 1.1 : .75));
   /* v1.00: nos colossos e chefes os acertos de toda a equipe somam num número só a cada A3D_NUM_SOMA s (antes, dezenas de números cobriam o chefe) */
   if ((e.b.tita || e.chefe) && !bloq){ e.numSoma = (e.numSoma || 0) + v; e.numCrit = e.numCrit || crit;
@@ -887,7 +893,7 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
     return; }
   const lider = H === J.h;
   /* v0.21: tanque com o Tremor ativo leva metade (provisório) */
-  const v = Math.max(1, Math.round(fonte.atk * mult * (J.dom && J.dom.defesa || 1) * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
+  const v = Math.max(1, Math.round((Number.isFinite(fonte.atk) ? fonte.atk : 1) * (Number.isFinite(mult) ? mult : 1) * (J.dom && J.dom.defesa || 1) * (.9 + Math.random() * .2) * (H.escudoT > 0 ? .5 : 1)));
   if (Number.isFinite(fonte.x)){ const dx = fonte.x - H.x, dz = fonte.z - H.z, d = Math.hypot(dx, dz) || 1, sn = Math.sin(H.rot), cs = Math.cos(H.rot);
     H.danoFrente = (dx * sn + dz * cs) / d < -.35 ? -1 : 1; H.danoLado = (dx * cs - dz * sn) / d; }   /* v1.30: de que lado do corpo veio o golpe (la > 0 = esquerda) */
   H.hp -= v; H.energia = Math.min(100, H.energia + 4); H.flash = 1; H.dano = o.forte ? 1 : .7; if (lider) a3dCadeiaFim(J);

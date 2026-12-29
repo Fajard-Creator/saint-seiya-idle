@@ -276,8 +276,8 @@ function materialMonstro(T, tex, caixa, bb, vistas){
     sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
       float faceLuz=dot(normal,vec3(-.46,.74,.49));
       float contorno=abs(dot(normal,normalize(vViewPosition)));
-      vec3 plano=diffuseColor.rgb*(.48+.66*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
-      gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.51),smoothstep(.04,.145,contorno));
+      vec3 plano=diffuseColor.rgb*(.34+.78*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
+      gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.34),smoothstep(.04,.145,contorno));
       #include <tonemapping_fragment>`);
     sh.fragmentShader = (nV ? '#define M3_VISTAS ' + nV + '\nuniform sampler2D tV0, tV1, tV2; uniform vec4 cV[3], pV[3]; uniform float kV[3];\n' : '') + 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);

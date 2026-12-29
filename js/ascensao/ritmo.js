@@ -57,8 +57,8 @@ function a3NuvemPasso(J,dt){
    mapa de sombra (0 = sem sombra); nevoa: perto/longe. */
 const A3_GRAFICOS={
   baixa:{nome:'Baixa',leve:true,economia:true,lado:720,pixels:1120000,dprPC:1,sombra:0,nevoa:[10,54]},
-  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[11,63]},
-  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[11,63]},
+  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[12,48]},
+  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[12,48]},
   ultra:{nome:'Ultra',leve:false,economia:false,lado:1440,pixels:3700000,dprPC:2,sombra:2048,nevoa:[13,75]}
 };
 /* Preferência antiga (duas caixas) vira o nível equivalente. */
@@ -130,7 +130,7 @@ function a3ResumoQuadros(J){
 }
 function a3Horizonte(J,T){
   a3Qualidade(J);
-  J.cena.fog.color.setHex(0x75566e);
+  J.cena.fog.color.setHex(0x503a4e); /* C3PO: névoa mais escura separa os planos */
   // Feixes de contraluz no mármore, partículas douradas no lado da montanha.
   const tela=document.createElement('canvas');tela.width=256;tela.height=512;
   const p=tela.getContext('2d');

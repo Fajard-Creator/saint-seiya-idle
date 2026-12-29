@@ -157,7 +157,7 @@
 
 /* celular EM PÉ: controles menores, barra do chefe mais baixa */
 .a3.retrato .a3-heroi{flex-basis:46%}
-.a3.retrato .a3-meio{display:none}
+.a3.retrato .a3-meio{position:absolute;left:50%;transform:translateX(-50%);top:52px;pointer-events:none} /* C3PO: objetivo visível no celular em pé */
 .a3.retrato .a3-chefe{top:calc(max(10px, env(safe-area-inset-top)) + 60px);width:92vw}
 .a3.retrato .a3-joy{width:116px;height:116px}
 .a3.retrato .a3-aviso{top:30%}
