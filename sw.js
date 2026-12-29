@@ -3,10 +3,10 @@
    Trocar VERSAO a cada versão publicada. Desligador de emergência: docs/sw-desligar.js (publicar no lugar deste). */
 const VERSAO = 'kleos-1.49';
 const MIDIA_MAX = 500;   /* v1.22: limite de arquivos de mídia guardados; os mais antigos saem primeiro */
-const CODIGO = VERSAO + '-codigo', MIDIA = VERSAO + '-midia';
+const CODIGO = VERSAO + '-codigo', MIDIA = 'kleos-midia';   /* mídia com nome fixo: sobrevive às trocas de versão (sem rebaixar tudo de novo) */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (!k.startsWith(VERSAO)) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('kleos-') && k !== MIDIA && k !== CODIGO) await caches.delete(k);   /* só caches antigos do KLEOS; a mídia fixa fica */
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
 });
 async function redeAntes(req){
   const c = await caches.open(CODIGO);
-  try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
+  try { const r = await fetch(req); if (r.ok){ try { await c.put(req, r.clone()); } catch(_){} } return r; }
   catch (err){ const g = await c.match(req) || await c.match(req, {ignoreSearch:true}); if (g) return g; throw err; }
 }
 async function guardadaAntes(req){

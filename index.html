@@ -158,8 +158,8 @@
       </div>
     </button>
     <div class="resources">
-      <div class="res orn" title="Dracmas (moeda comum)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e6b84f" stroke="#7d5224" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#7d5224" stroke-width="1"/><path d="M12 7.5c-2 1.5-2 3 0 4.5s2 3 0 4.5" stroke="#7d5224" stroke-width="1.6" fill="none"/></svg><span id="gold"></span><button class="plus" onclick="openScreen('mercado')">+</button></div>
-      <div class="res orn" title="Diamantes (premium)"><i class="ico ico-gema" aria-hidden="true"></i><span id="gems" onclick="abrirFontesDiamantes()" style="cursor:pointer" title="Onde ganhar diamantes"></span><button class="plus" onclick="abrirFontesDiamantes()" title="Onde ganhar diamantes">+</button></div>
+      <div class="res orn" title="Dracmas (moeda comum)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e6b84f" stroke="#7d5224" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#7d5224" stroke-width="1"/><path d="M12 7.5c-2 1.5-2 3 0 4.5s2 3 0 4.5" stroke="#7d5224" stroke-width="1.6" fill="none"/></svg><span id="gold"></span><button class="plus" onclick="openScreen('mercado')" aria-label="Obter dracmas">+</button></div>
+      <div class="res orn" title="Diamantes (premium)"><i class="ico ico-gema" aria-hidden="true"></i><span id="gems" onclick="abrirFontesDiamantes()" style="cursor:pointer" title="Onde ganhar diamantes"></span><button class="plus" onclick="abrirFontesDiamantes()" title="Onde ganhar diamantes" aria-label="Onde ganhar diamantes">+</button></div>
       <button class="btn-events" onclick="openScreen('eventos')">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z" fill="#f7dd8a"/></svg>Eventos<span class="dot" id="dotEventos"></span>
       </button>
@@ -173,7 +173,7 @@
   </div>
 
   <div class="hud missions orn" id="missions">
-    <div class="mh"><span>Missões</span><button onclick="toggleMissions()" id="mtoggle">‹</button></div>
+    <div class="mh"><span>Missões</span><button onclick="toggleMissions()" id="mtoggle" aria-label="Alternar missões">‹</button></div>
     <div class="mtabs">
       <button data-t="principal" onclick="setMTab('principal')">Principais<span class="dot" id="dotMP"></span></button>
       <button data-t="secundaria" onclick="setMTab('secundaria')">Secundárias<span class="dot" id="dotMS"></span></button>
@@ -190,7 +190,7 @@
     </button>
     <button class="pill-btn orn afk-btn" onclick="openAfk()">
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M4 20L16 8M6 22l-3-3M15 5l5-2-2 5'/><path d='M20 20L8 8M18 22l3-3M9 5L4 3l2 5'/></svg></div>
-      <div><b>Treino AFK</b><small id="afkInfo"></small></div><span class="dot on" id="dotAfk"></span>
+      <div><b>Treino AFK</b><small id="afkInfo"></small></div><span class="dot" id="dotAfk"></span>
     </button>
     <button class="pill-btn orn inv-btn" onclick="openScreen('inventario')">
       <div class="ib"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d='M3 10h18v10H3z'/><path d='M3 10q0-5 9-5t9 5'/><path d='M10 13h4v3h-4z'/></svg></div>
@@ -223,22 +223,22 @@
   </nav>
 
   <!-- ===== TELAS ===== -->
-  <section class="screen" id="s-personagens"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Personagens</h2></div><div class="meander"></div><div class="sb" id="b-personagens"></div></section>
-  <section class="screen" id="s-detalhe"><div class="sh"><button class="back orn" onclick="closeDetail()">‹</button><h2 id="detTitle">Herói</h2><div class="det-nav" id="detNav"></div></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
-  <section class="screen" id="s-equipe"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Equipe</h2></div><div class="meander"></div><div class="sb" id="b-equipe"></div></section>
-  <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
-  <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
-  <section class="screen" id="s-mercado"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
-  <section class="screen" id="s-forja"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Forja de Hefesto</h2></div><div class="meander"></div><div class="sb" id="b-forja"></div></section>
-  <section class="screen" id="s-inventario"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
-  <section class="screen" id="s-eventos"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
-  <section class="screen" id="s-correio"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
-  <section class="screen" id="s-config"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Configurações</h2></div><div class="meander"></div><div class="sb" id="b-config"></div></section>
-  <section class="screen" id="s-design"><div class="sh"><button class="back orn" onclick="openScreen('config')">‹</button><h2>Sistema visual</h2></div><div class="meander"></div><div class="sb" id="b-design"></div></section>
-  <section class="screen" id="s-novidades"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Novidades</h2></div><div class="meander"></div><div class="sb" id="b-novidades"></div></section>
-  <section class="screen" id="s-percurso"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Escadaria do Olimpo</h2></div><div class="meander"></div><div class="sb" id="b-percurso"></div></section>
-  <section class="screen" id="s-provacao"><div class="sh"><button class="back orn" onclick="openScreen('historia')">‹</button><h2>Provação de Equipe</h2></div><div class="meander"></div><div class="sb" id="b-provacao"></div></section>
-  <section class="screen" id="s-perfil"><div class="sh"><button class="back orn" onclick="closeScreens()">‹</button><h2>Perfil</h2></div><div class="meander"></div><div class="sb" id="b-perfil"></div></section>
+  <section class="screen" id="s-personagens"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Personagens</h2></div><div class="meander"></div><div class="sb" id="b-personagens"></div></section>
+  <section class="screen" id="s-detalhe"><div class="sh"><button class="back orn" onclick="closeDetail()" aria-label="Voltar">‹</button><h2 id="detTitle">Herói</h2><div class="det-nav" id="detNav"></div></div><div class="meander"></div><div class="sb" id="b-detalhe"></div></section>
+  <section class="screen" id="s-equipe"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Equipe</h2></div><div class="meander"></div><div class="sb" id="b-equipe"></div></section>
+  <section class="screen" id="s-historia"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>História</h2></div><div class="meander"></div><div class="sb" id="b-historia"></div></section>
+  <section class="screen" id="s-gacha"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Oráculo de Invocação</h2></div><div class="meander"></div><div class="sb" id="b-gacha"></div></section>
+  <section class="screen" id="s-mercado"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Mercado da Ágora</h2></div><div class="meander"></div><div class="sb" id="b-mercado"></div></section>
+  <section class="screen" id="s-forja"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Forja de Hefesto</h2></div><div class="meander"></div><div class="sb" id="b-forja"></div></section>
+  <section class="screen" id="s-inventario"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Inventário</h2></div><div class="meander"></div><div class="sb" id="b-inventario"></div></section>
+  <section class="screen" id="s-eventos"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Eventos</h2></div><div class="meander"></div><div class="sb" id="b-eventos"></div></section>
+  <section class="screen" id="s-correio"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Correio</h2></div><div class="meander"></div><div class="sb" id="b-correio"></div></section>
+  <section class="screen" id="s-config"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Configurações</h2></div><div class="meander"></div><div class="sb" id="b-config"></div></section>
+  <section class="screen" id="s-design"><div class="sh"><button class="back orn" onclick="openScreen('config')" aria-label="Voltar">‹</button><h2>Sistema visual</h2></div><div class="meander"></div><div class="sb" id="b-design"></div></section>
+  <section class="screen" id="s-novidades"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Novidades</h2></div><div class="meander"></div><div class="sb" id="b-novidades"></div></section>
+  <section class="screen" id="s-percurso"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Escadaria do Olimpo</h2></div><div class="meander"></div><div class="sb" id="b-percurso"></div></section>
+  <section class="screen" id="s-provacao"><div class="sh"><button class="back orn" onclick="openScreen('historia')" aria-label="Voltar">‹</button><h2>Provação de Equipe</h2></div><div class="meander"></div><div class="sb" id="b-provacao"></div></section>
+  <section class="screen" id="s-perfil"><div class="sh"><button class="back orn" onclick="closeScreens()" aria-label="Voltar">‹</button><h2>Perfil</h2></div><div class="meander"></div><div class="sb" id="b-perfil"></div></section>
 
   <!-- ===== VISUALIZADOR 3D INDIVIDUAL ===== -->
   <section class="screen v3d" id="s-visual3d">
@@ -259,7 +259,7 @@
     <div class="b-top">
       <div class="b-title" id="bTitle"></div>
       <div class="turnbar" id="turnbar"></div>
-      <div class="b-ctrl"><button id="bResolver" onclick="resolverAgora()" title="Resolver agora: o resto da luta é calculado na hora, com as mesmas regras" aria-label="Resolver a luta agora">⏭</button><button id="bAuto" onclick="toggleAuto()" title="Especiais automáticos">AUTO</button><button id="bSpeed" onclick="cycleSpeed()" title="Velocidade">1x</button><button class="op-luta-bt" onclick="abrirOpcoesLuta(this)" title="Opções" aria-label="Opções da luta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4 1a8 8 0 0 0-2-1.2L15.4 3h-3.8l-.4 2.6a8 8 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2 1.2l.4 2.6h3.8l.4-2.6a8 8 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6Z"/></svg></button><button onclick="exitBattle()" title="Sair">✕</button></div>
+      <div class="b-ctrl"><button id="bResolver" onclick="resolverAgora()" title="Resolver agora: o resto da luta é calculado na hora, com as mesmas regras" aria-label="Resolver a luta agora">⏭</button><button id="bAuto" onclick="toggleAuto()" title="Especiais automáticos" aria-label="Especiais automáticos">AUTO</button><button id="bSpeed" onclick="cycleSpeed()" title="Velocidade" aria-label="Velocidade da luta">1x</button><button class="op-luta-bt" onclick="abrirOpcoesLuta(this)" title="Opções" aria-label="Opções da luta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4 1a8 8 0 0 0-2-1.2L15.4 3h-3.8l-.4 2.6a8 8 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2 1.2l.4 2.6h3.8l.4-2.6a8 8 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6Z"/></svg></button><button onclick="exitBattle()" title="Sair" aria-label="Sair da luta">✕</button></div>
     </div>
     <div class="b-bonus" id="bBonus"></div>
     <div class="field" id="field"><div class="fx" id="fxl"></div></div>
@@ -282,8 +282,8 @@
   <!-- ===== PERCURSO 3D ===== -->
   <!-- v0.18.2: a tela do Percurso 3D (protótipo antigo, "expedição 3D") saiu do jogo -->
 
-  <div id="modal"><div class="mbox orn" id="mbox"></div></div>
-  <div id="toast"></div>
+  <div id="modal" role="dialog" aria-modal="true"><div class="mbox orn" id="mbox"></div></div>
+  <div id="toast" aria-live="polite"></div>
 </div>
 <script src="js/config/config.js?v=1.49"></script>
 <script src="js/config/economia.js?v=1.49"></script>

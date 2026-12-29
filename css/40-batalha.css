@@ -174,7 +174,7 @@
 .afk-panel .btn{width:100%;margin-top:4px}
 .battle.afk .b-bonus{display:none}
 /* v1.28: animações da batalha (propostas/batalha-animacoes.md) */
-.battle .bf-bg{transition:filter .3s}
+.battle .bf-bg{filter:brightness(.9) saturate(.92);transition:filter .3s}   /* grade suave da arena: fundo um pouco mais escuro/menos saturado que as unidades (palco/vence/golpe-final continuam mandando) */
 .battle.golpe-final .bf-bg{filter:brightness(.55) contrast(1.1) saturate(.8);transition-duration:.12s}
 .battle .unit.entrando{opacity:0}
 .battle .unit:not(.dead){transition:filter .25s}

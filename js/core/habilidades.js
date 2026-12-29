@@ -37,6 +37,15 @@ const HAB_ELEMENTO = {
   luz:['Aura Radiante', 'Começa a luta com +30 de energia.', {energiaIni:30}],
   sombra:['Véu Sombrio', '+6% de ataque e +6% de crítico.', {atk:.06, crit:.06}],
 };
+/* descrição do Especial por classe (só exibição; espelha specialCore em js/batalha/logica.js) */
+const HAB_ESPECIAL = {
+  tanque:'Escudo em todos os aliados e provoca os inimigos por 3 turnos.',
+  guerreiro:'Golpe de 3,1× no inimigo da linha da frente.',
+  assassino:'Golpe de 2,2× nos dois inimigos mais feridos.',
+  arqueiro:'Dispara em todos os inimigos (1,05× cada).',
+  mago:'Atinge todos os inimigos (1,3× cada).',
+  curandeiro:'Cura todos os aliados (1,9× do ataque) e remove os efeitos negativos deles.',
+};
 const HAB_DESPERTAR = ['Despertar', 'Especial 25% mais forte e +20 de energia no início da luta.', {hab:.25, energiaIni:20}];
 
 /* lista de habilidades do herói, com o que já está liberado (livre) e o que falta (req) */
@@ -49,7 +58,7 @@ function habilidadesDe(cid){
   const H = (id, tipo, d, r) => ({id, tipo, n:d[0], d:d[1], ef:d[2] || null, req:r ? txt(r) : '', livre:r ? ok(r) : true});
   return [
     H('basico', 'Ataque', K.basico),
-    H('especial', 'Especial', [typeof heroSkill === 'function' ? heroSkill(cid) : 'Especial', 'Usado com a energia cheia (100). Fica mais forte com as estrelas.']),
+    H('especial', 'Especial', [typeof heroSkill === 'function' ? heroSkill(cid) : 'Especial', (c.art === 'hades' ? 'Atinge todos os inimigos (1,75× cada).' : HAB_ESPECIAL[c.cls] || 'Golpe especial da classe.') + ' Usado com a energia cheia (100); fica mais forte com as estrelas.']),
     H('passiva', 'Passiva', K.passiva, HAB_REQ.passiva),
     H('ativa', 'Ativa', K.ativa, HAB_REQ.ativa),
     H('elemento', 'Passiva', E, HAB_REQ.elemento),

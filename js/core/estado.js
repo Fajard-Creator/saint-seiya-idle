@@ -39,11 +39,12 @@ const MIGRATIONS = {
     return s; },
 };
 function migrateSave(s){
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('save inválido: esperado um objeto');   /* load() guarda cópia e recomeça */
   let v = s.v || 1;
   while (v < SAVE_VERSION){ const m = MIGRATIONS[v]; if (m) s = m(s) || s; v++; }
   if (s.inv) Object.keys(s.inv).forEach(k => { if (typeof s.inv[k] === "number" && !isFinite(s.inv[k])) s.inv[k] = 0; });
   ['gold', 'gems'].forEach(k => { if (k in s){ s[k] = Number(s[k]); if (!isFinite(s[k]) || s[k] < 0) s[k] = 0; } });   /* v1.38: dracmas salvas como texto viravam concatenação */   /* v1.21: conserta contadores que viraram NaN */
-  s.v = SAVE_VERSION; return s;
+  s.v = v > SAVE_VERSION ? v : SAVE_VERSION; return s;   /* save de versão futura não é rebaixado */
 }
 /* validação de consistência dos dados (usada pelos testes e no boot em modo dev) */
 function validateData(){
@@ -62,7 +63,7 @@ function validateData(){
   if (new Set(ROSTER.map(c => c.id)).size !== ROSTER.length) err.push('ids de personagem duplicados');
   return err;
 }
-const today = () => new Date().toISOString().slice(0,10);
+const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };   /* data local: o dia vira à meia-noite do jogador, não em UTC */
 let uid = 1;
 function newItem(slot, rarity, lvl = 0){
   const name = rarity === 'primevo' ? PRIMEVO_NAMES[slot] : pick(EQ_NAMES[slot]);
