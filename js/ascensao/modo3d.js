@@ -180,7 +180,7 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
   const J = A3 = {vivo:true, ov, nivel, treino, soChefe, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
     const cv=ov.querySelector('canvas');
-    const opcoes={antialias:!(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)||devicePixelRatio<1.5};
+    const opcoes={antialias:!(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)||devicePixelRatio<1.5,powerPreference:'high-performance'};
     J.contexto=cv.getContext('webgl2',opcoes)||cv.getContext('webgl',opcoes);
     if(!J.contexto)return a3dFalhaGrafica(J,'WebGL indisponível. Ative a aceleração gráfica ou use outro navegador.');
     cv.addEventListener('webglcontextlost',()=>a3dFalhaGrafica(J,'A conexão com a placa gráfica foi interrompida.'),{once:true});
@@ -241,11 +241,11 @@ function a3dMontar(J, imgs){
   r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .86; /* C3PO: exposição levemente maior com menos preenchimento */
   r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
-  const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x2a2232, 16, 58);
-  cena.add(new T.HemisphereLight(0xffebd2, 0x473857, .42));   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
-  const contra = new T.DirectionalLight(0xd9906a, .45); contra.position.set(-8, 6, 30); cena.add(contra);
-  const sol = J.sol = new T.DirectionalLight(0xffce91, 1.85); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0006; sol.shadow.normalBias=.035;
-  Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:40}); cena.add(sol); cena.add(sol.target);
+  const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x503a4e, 16, 58);   /* fonte única da névoa base (a3Horizonte não sobrescreve mais) */
+  const hemi = J.hemi = new T.HemisphereLight(0xffebd2, 0x473857, .42); cena.add(hemi);   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
+  const contra = J.contra = new T.DirectionalLight(0xd9906a, .5); contra.position.set(-9, 7, 18); cena.add(contra);
+  const sol = J.sol = new T.DirectionalLight(0xffce91, 1.85); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0004; sol.shadow.normalBias=.05;
+  Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:2, far:32}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
   /* céu e nuvens antigos: só se o entorno (cenario3d.js, v0.13) não estiver carregado */
   if (typeof a3dEntorno !== 'function' && imgs['escadaria/fundo3']){ const c = new T.Mesh(new T.CylinderGeometry(90, 90, 70, 48, 1, true), new T.MeshBasicMaterial({map:tex(imgs['escadaria/fundo3'], [3, 1]), side:T.BackSide, fog:false}));
@@ -314,7 +314,7 @@ ${sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex
         sh.fragmentShader = `varying float vProf;
 ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
   gl_FragColor.a *= smoothstep(3.0, 7.5, vProf);`)}`; };
-      bar.position.set(0, s.y + 1.4, (s.z0 + s.z1) / 2); cena.add(bar); s.barreira = bar;
+      bar.position.set(0, s.y + 1.4, (s.z0 + s.z1) / 2); bar.visible = false; cena.add(bar); s.barreira = bar;
     }
   }
   /* adereços pintados em "cartões" (colunas, braseiros, ciprestes) ao longo do caminho */
@@ -377,7 +377,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
     const teto=a3Densidade(J,w,hh,window.devicePixelRatio||1);
     if(!J.dyn || Math.abs(J.dyn.prMax-teto)>.001){
       const inicio=J.dyn && J.dyn.pr<J.dyn.prMax-.01 ? Math.min(teto,J.dyn.pr) : teto;
-      J.dyn=criarResolucaoDinamica(inicio,{alvoMax:J.economia?60:0,prMin:Math.min(teto,.75),prMax:teto});
+      J.dyn=criarResolucaoDinamica(inicio,{alvoMax:J.movel?60:0,prMin:Math.min(teto,.75),prMax:teto});
     }
     const dpr=J.dyn.pr*(J.q||1);
     if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);
@@ -672,6 +672,15 @@ function a3dTremor(J, v){ J.tremor = Math.max(J.tremor, v); }
 
 /* ---------- inimigos ---------- */
 /* v0.25: tamanho real — o raio do corpo cresce com a altura (chefe de 6 m ≈ 1,9 m de raio); os pequenos ficam como antes (provisório) */
+/* contato do inimigo: gradiente radial compartilhado (borda macia, sem círculo chapado) */
+function a3dTexContato(J){
+  if (J.texContato) return J.texContato;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(.6, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  return (J.texContato = new THREE.CanvasTexture(c));
+}
 function a3dRaioCorpo(e, base){ const A = e.b.alt; return e.chefe || e.sub ? A * .31 : base + Math.max(0, (A - 2.2) * .3); }
 function a3dCriarInimigo(J, tipo, x, z, o = {}){
   let b = o.chefe ? a3Guardiao(J.nivel,tipo) : o.sub ? A3D.subchefe : A3D.mobs[tipo]; if (!b){ console.warn('Ascensão: tipo desconhecido', tipo); tipo = 'esqueleto'; b = A3D.mobs[tipo]; } const n = J.nivel, img = J.imgs[b.img];
@@ -680,8 +689,8 @@ function a3dCriarInimigo(J, tipo, x, z, o = {}){
   const t1 = a3dTexDe(J, img), imA = J.imgs[b.img + '-ataque'], t2 = a3dTexDe(J, imA);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t1, transparent:true, alphaTest:.2, color:0xffffff}));
   sp.center.set(.5, 0); const asp = img ? img.width / img.height : .7; sp.scale.set(b.alt * asp, b.alt, 1);
-  const sombra = new THREE.Mesh(new THREE.CircleGeometry(b.alt * .32, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.45, depthWrite:false}));
-  sombra.rotation.x = -Math.PI / 2; J.cena.add(sombra); J.cena.add(sp);
+  const sombra = new THREE.Mesh(new THREE.CircleGeometry(b.alt * .38, 24), new THREE.MeshBasicMaterial({map:a3dTexContato(J), transparent:true, opacity:.5, depthWrite:false}));
+  sombra.rotation.x = -Math.PI / 2; sombra.scale.set(1.12, .82, 1);   /* elipse no chão: com rotation.x, o Y local é o Z do mundo */ J.cena.add(sombra); J.cena.add(sp);
   const fHp = A3D.fatorHp(n) * (J.aliados && J.aliados.length && typeof A3D_GRUPO === 'object' ? 1 + A3D_GRUPO.hpPorAliado * J.aliados.length : 1);   /* v0.21: grupo maior, inimigos mais resistentes (provisório) */
   const e = {tipo, b, sp, sombra, t1, t2, asp, x, z, y:a3dChao(J, z), hp:Math.round(b.hp * fHp), max:Math.round(b.hp * fHp), atk:Math.round(b.atk * A3D.fatorAtk(n) * A3D.dano), vivo:true, estado:'andar', t:0, cd:.8 + Math.random(),
     stun:0, post:0, postT:0, quebra:0, chefe:!!o.chefe, sub:!!o.sub, voa:tipo === 'harpia', flash:0, fase:1, entra:.5, vx:0, vz:0, golpe:null};
@@ -756,7 +765,7 @@ async function a3dAquecer(J){
       new THREE.SpriteMaterial({map:J.texPoeira, color:0xf0c890, transparent:true, depthWrite:false}),
       new THREE.SpriteMaterial({map:J.texPoeira, color:0xff8a3a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}),
       new THREE.MeshBasicMaterial({color:0xff3d39, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide}),
-      new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false}),
+      new THREE.MeshBasicMaterial({map:a3dTexContato(J), transparent:true, opacity:.5, depthWrite:false}),
       new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:.5, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide})];
     /* moldes r3: o 3º programa da luta era um MeshBasic de dois lados (chave: doubleSided). Aquece o par de dois lados */
     mats.filter(m => m.isMeshBasicMaterial && m.side !== THREE.DoubleSide).forEach(m => { const c = m.clone(); c.side = THREE.DoubleSide; mats.push(c); });
@@ -1151,7 +1160,7 @@ function a3dJulgamento(J, H = J.h){
 function a3dQuadro(J, agora){
   if (!J.vivo) return; J.raf = requestAnimationFrame(t => a3dQuadro(J, t));
   if (J.pausado || document.hidden){ J.ult=agora; J._limUlt=null; return; }
-  if (typeof pularQuadro==='function' && pularQuadro(J,agora,J.economia?60:Infinity)) return;
+  if (typeof pularQuadro==='function' && pularQuadro(J,agora,J.movel?60:Infinity)) return;
   const bruto = (agora - J.ult) / 1000, real = Math.min(.05, Math.max(0, bruto)); J.ult = agora;
   if (J.dyn && J.dyn.amostra(bruto)) J.tam();
   a3Monitor(J,bruto); a3Orcamento(J,bruto);
@@ -1236,6 +1245,9 @@ function a3dPasso(J, real, quadro = null){
   a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
   if (J.clima) J.clima(real);   /* v0.73: clima do domínio */
+  if (J.faseLuz){ const F = J.faseLuz; F.t += real / 1.2; const k = Math.min(1, F.t);
+    J.sol.color.copy(F.deSol).lerp(F.paraSol, k); J.cena.fog.color.copy(F.deFog).lerp(F.paraFog, k);
+    if (k >= 1) J.faseLuz = null; }   /* fase do chefe: sol/névoa mudam em 1,2 s, sem estalo */
   if (J.auraDom) J.auraDom(real);
   if (J.acabou && J.h && (J.h.estado === 'vitoria' || J.h.estado === 'derrota')){ a3dPoseFinal(J, real); if (J.aliados) for (const A of J.aliados) a3dPoseFinal(J, real, A); }
 }
@@ -1825,14 +1837,14 @@ function a3dVisualInimigo(J, e, dt){
   if (e.quebra > 0){ sy *= .9; rot += Math.sin(J.tempo * 7) * .06; }
   const mm = a3dMolaMob(e, dt, rot, sx, sy); rot = mm.r + tremor; sx = mm.x; sy = mm.y;   /* v0.24: o corpo balança em vez de pular de pose */
   e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
-  const sh = 1 / (1 + e.altSalto * .25); e.sombra.scale.set(sh, sh, 1);
+  const sh = 1 / (1 + ((e.altSalto || 0) + voo) * .25); e.sombra.scale.set(1.12 * sh, .82 * sh, 1);
   /* v0.14: quem fica entre a câmera e o Hades (e perto dele na tela) fica semitransparente, para o Hades não sumir no meio do bando.
      v1.29: o teste é feito na TELA (o corpo projetado cobre o peito do herói), em qualquer distância, e os gigantes somem mais
      (em pé, atrás da Hidra, o Hades sumia por completo: pesquisas/ascensao/r-12). */
   const tapa = e.estado !== 'morto' && !e.b.tita && a3dTapaHeroi(J, e, H, A);
   e.tapa = tapa ? Math.min(1, (e.tapa || 0) + dt * A3D_TAPA.vel) : Math.max(0, (e.tapa || 0) - dt * A3D_TAPA.vel);
   op *= 1 - (A >= A3D_PISADA_GIG.desde ? A3D_TAPA.grande : A3D_TAPA.comum) * (e.tapa || 0);
-  e.sp.scale.set(A * e.asp * sx, A * sy, 1); e.sp.material.rotation = rot; e.sp.material.opacity = op; e.sombra.material.opacity = .35 * Math.max(0, Math.min(1, op));
+  e.sp.scale.set(A * e.asp * sx, A * sy, 1); e.sp.material.rotation = rot; e.sp.material.opacity = op; e.sombra.material.opacity = .5 * Math.max(0, Math.min(1, op)) / (1 + voo * .35);
   /* cor: lampejo do acerto, vermelho na preparação, rugido pulsando, cinza ao morrer */
   let r = cor, g = cor * .97, b = cor * .98;
   if (e.elite){ r *= 1.1; b *= .82;
@@ -1960,7 +1972,8 @@ function a3dFases(J, e){
   if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; e.ruge = 1.3; a3dTremor(J, .7); a3dOnda(J, e.x, e.z, 0xff4a2a, 9, .8); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? e.tipo : 'minotauro'), 'especial');
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
     if (e.chefe){ if (J.templo) J.templo.clarao = 1;   /* v0.23.1: as runas do templo dão um clarão */
-      J.sol.color.setHex(alvo === 2 ? 0xff9a6a : 0xff6a4a); J.cena.fog.color.setHex(alvo === 2 ? 0x4a2a36 : 0x4e2026); if (J.entorno) J.entorno.fase(alvo);
+      J.faseLuz = {t:0, deSol:J.sol.color.clone(), paraSol:new THREE.Color(alvo === 2 ? 0xff9a6a : 0xff6a4a),
+        deFog:J.cena.fog.color.clone(), paraFog:new THREE.Color(alvo === 2 ? 0x4a2a36 : 0x4e2026)}; if (J.entorno) J.entorno.fase(alvo);
       if (alvo === 2 && !e.b.tita && !e.b.finalDominio) ({gorgona:['sacerdote','esqueleto'],ciclope:['satiro','satiro'],automato:['hoplita','hoplita'],hidra:['harpia','harpia']}[e.tipo]||['lobo','lobo']).forEach((t, i) => { const s = J.arenaFechada; a3dCriarInimigo(J, t, (i ? 1 : -1) * 4, (s.z0 + s.z1) / 2 + 3); }); } }
 }
 /* roteiro: subir → fechar a arena → ondas → abrir → ... → chefe */
@@ -2070,7 +2083,8 @@ function a3dEfeitos(J, dt){
       if (f.o.geometry && !f.fantasma && !f.o.isSprite) f.o.geometry.dispose();   /* sprites dividem uma geometria só */
       if (f.selo && f.o.material.map) f.o.material.map.dispose(); if (f.o.material) f.o.material.dispose(); if (f.relogio) f.relogio.material.dispose(); if (f.contorno) f.contorno.material.dispose(); J.efeitos.splice(i, 1); }
   }
-  if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3; } });
+  if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3;
+      s.barreira.visible = s.barreira.material.opacity > .01 || alvo > 0; } });
   /* as 4 luzes seguem os braseiros mais próximos (reordena 4x por segundo; troca só o que mudou de lugar) */
   if (J.posFogos.length && (!J.fogosT || J.tempo - J.fogosT > .25)){ J.fogosT = J.tempo; const H = J.h;
     const perto = a3LuzesPerto(J,H);
@@ -2233,7 +2247,8 @@ function a3dCamera(J, dt){
     if(J.luzVia)J.luzVia.opacity=.83+.13*Math.sin(J.tempo*9);
   }
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
-  J.sol.position.set(H.x + 6, H.y + 12, H.z - 4); J.sol.target.position.set(H.x, H.y, H.z);
+  const passoTexel = 16 / (J.sol.shadow.mapSize.x || 1024), tx = Math.round(H.x / passoTexel) * passoTexel, tz = Math.round(H.z / passoTexel) * passoTexel;
+  J.sol.target.position.set(tx, H.y, tz); J.sol.position.set(tx + 7.5, H.y + 9.5, tz - 4.5);   /* alvo quantizado no texel: a sombra não ferve ao andar */
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
 }
 function a3IndicadorDefesa(J,H,esq){
