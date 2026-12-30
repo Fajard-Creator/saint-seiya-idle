@@ -891,7 +891,7 @@
     b.fast = true; const h0 = T.hp; await takeTurn(b, fortes[0]); eq(T.hp, h0, 'herói agarrado agiu'); ok(!fortes[0].status.some(s => s.t === 'agarrado'), 'agarrado por mais de um turno');
     /* Equidna: ninhada no 1º turno; com cria viva, metade do dano */
     T = abrir('equidna'); eq(T.mec, 'ninhada'); ok(titaMecTexto(T, b).includes('1º turno'), titaMecTexto(T, b));
-    mecanicaChefe(b, T); const crias = b.enemies.filter(e => e.alive && e.cria); eq(crias.length, 2, 'ninhada'); ok(crias.every(c => c.name === 'Cria de Equidna'));
+    mecanicaChefe(b, T); const crias = b.enemies.filter(e => e.alive && e.cria); eq(crias.length, 2, 'ninhada'); ok(crias.every(c => c.name === 'Cria de Nictero'));
     ok(titaMecTexto(T, b).includes('metade'), titaMecTexto(T, b));
     Math.random = () => .5; const H = b.heroes[0], comCria = calcDmg(H, T, 1, false, b).d;
     crias.forEach(c => { c.alive = false; }); const semCria = calcDmg(H, T, 1, false, b).d; Math.random = rnd;
@@ -1856,7 +1856,7 @@
       const pos=aliado.grp.position.clone();
       for(const aspecto of [.46,2.16]){
         cam.aspect=aspecto;cam.updateProjectionMatrix();cam.position.set(0,4,-8);cam.lookAt(0,2,3);
-        aliado.grp.position.set(1.8,0,-6);
+        aliado.grp.position.set(1.8,0,-4);   /* v1.50: a câmera não recua mais de 5 m; quem fica muito atrás pode sair do quadro */
         a3EnquadrarGrupo(J,1/30);cam.updateMatrixWorld();
         const ndc=aliado.grp.position.clone().project(cam);
         ok(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1);
@@ -3645,7 +3645,7 @@
     const dec = window.a3dDecal; window.a3dDecal = (J2) => { J2.efeitos.push({t:0, dur:A3D_CICATRIZ.dur}); };
     try { for (let i = 0; i < A3D_CICATRIZ.max + 4; i++) a3dCicatriz(J, i, 0, 1); } finally { window.a3dDecal = dec; }
     ok(J.cicatrizes.length <= A3D_CICATRIZ.max, 'cicatrizes acumulam sem limite');
-    ok(/A3D_PESO\.crit/.test(a3dGolpe.toString()) && /A3D_PESO\.aliado/.test(a3dGolpe.toString()), 'crítico ou aliado sem peso');
+    ok(A3D_PESO.crit > 0 && ['tanque','guerreiro','assassino','arqueiro','mago','curandeiro'].every(c => { const p = a3dPesoClasse({cls:c}); return p.parado[1] > p.parado[0] && p.chute[1] > p.chute[0] && p.pre.length === 2; }), 'classe sem peso de golpe');
     ok(/habAnt/.test(a3dHud.toString()), 'habilidade pronta sem aviso');
     const cid = Object.keys(S.owned)[0]; ok(cid, 'sem herói para testar');
     const antes = fotoPoder(cid); ok(antes && antes.p > 0, 'foto de poder vazia');

@@ -481,14 +481,14 @@ function mecanicaChefe(b, u){
   u.mecN = (u.mecN || 0) + 1;
   if (u.mec === 'regen'){ healUnit(b, u, u.maxHp * .03); }
   else if (u.mec === 'furia' && !u.furia && u.hp < u.maxHp * .5){ u.furia = true; u.atk = Math.round(u.atk * 1.35); if (!b.fast){ fxNum(b, u, 'Fúria!', 'st', '#ff5a4a'); fxWave(b, 'enemy', '#ff3a2a'); } }
-  else if (u.mec === 'invocar' && u.mecN % 3 === 0) chocarCrias(b, u, {n:2, pool:['harpia', 'lamina'], nome:'Cria das Serpentes', aviso:'Invocação!', cor:'#9cf0a8'});
+  else if (u.mec === 'invocar' && u.mecN % 3 === 0) chocarCrias(b, u, {n:2, pool:['harpia', 'lamina'], nome:'Broto de Drímon', aviso:'Invocação!', cor:'#9cf0a8'});
   else if (u.mec === 'alternar'){ u.resistEl = CICLO_RESIST[u.mecN % CICLO_RESIST.length]; if (!b.fast) fxNum(b, u, 'Resiste: ' + ELEM[u.resistEl].n, 'st', ELEM[u.resistEl].c); }
   else if (u.mec === 'agarrar' && u.mecN % TITA_MEC.agarrar.cada === 0){
     const alvos = b.heroes.filter(h => h.alive).sort((x, y) => eff(y, 'atk') - eff(x, 'atk')).slice(0, TITA_MEC.agarrar.n);
     alvos.forEach(h => { const ex = h.status.find(s => s.t === 'agarrado'); if (ex) ex.n = 1; else h.status.push({t:'agarrado', n:1}); if (!b.fast) fxNum(b, h, 'Agarrado!', 'st', ELEM.agua.c); refresh(b, h); });
-    if (!b.fast && alvos.length){ fxNum(b, u, 'Tentáculos!', 'st', '#5fd0e0'); fxWave(b, 'hero', '#2f8fb8'); }
+    if (!b.fast && alvos.length){ fxNum(b, u, 'Maré!', 'st', '#5fd0e0'); fxWave(b, 'hero', '#2f8fb8'); }
   }
-  else if (u.mec === 'ninhada' && (u.mecN - 1) % TITA_MEC.ninhada.cada === 0) chocarCrias(b, u, {n:TITA_MEC.ninhada.n, pool:TITA_MEC.ninhada.pool, nome:'Cria de Equidna', aviso:'Ninhada!', cor:'#c79bff', cria:true});
+  else if (u.mec === 'ninhada' && (u.mecN - 1) % TITA_MEC.ninhada.cada === 0) chocarCrias(b, u, {n:TITA_MEC.ninhada.n, pool:TITA_MEC.ninhada.pool, nome:'Cria de Nictero', aviso:'Ninhada!', cor:'#c79bff', cria:true});
   else if (u.mec === 'erupcao' && u.mecN % TITA_MEC.erupcao.cada === 0){
     const E = TITA_MEC.erupcao, v = eff(u, 'atk') * E.queima;
     b.heroes.filter(h => h.alive).forEach(h => { const ex = h.status.find(s => s.t === 'queimadura'); if (ex){ ex.n = Math.max(ex.n, E.turnos); ex.v = Math.max(ex.v || 0, v); } else h.status.push({t:'queimadura', n:E.turnos, v}); if (!b.fast) fxNum(b, h, 'Queimadura', 'st', ELEM.fogo.c); refresh(b, h); });

@@ -1347,6 +1347,8 @@ function a3dEntrada(J){
     J.filaManual={k:pedida,ate:J.tempo+.19};
   const fila=J.filaManual;
   if(fila){
+    /* v1.50: o pré-impacto ficou mais lento que a memória do comando e engolia a esquiva; até o acerto, o comando espera. */
+    if(fila.k!=='atk' && H.estado==='golpe' && !H.bateu) fila.ate=Math.max(fila.ate,J.tempo+.1);
     if(fila.ate<J.tempo || (pedida && H.estado==='livre')) J.filaManual=null;
     else if(H.estado==='livre' || (H.estado==='golpe' && (
       (fila.k==='atk' && H.t>H.kit.golpes[H.combo].dur*.4) ||
