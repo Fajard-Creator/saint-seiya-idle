@@ -28,6 +28,7 @@ function a3TipoGuardiao(n){
 }
 function a3Guardiao(n,forcar){
   const tipo=forcar||a3TipoGuardiao(n), p=A3_SENTINELAS[tipo];
+  if(tipo==='hidra'&&typeof a3HidraCarregar==='function')a3HidraCarregar();   /* malha e pele só descem quando ela é a guardiã */
   const tema=A3_COLOSSO_TEMAS[tipo];
   if(tema){   /* O alcance e a janela de núcleo são comuns aos colossos. */
     const t=ATIV.titas.chefes.find(x=>x.cena===tipo);

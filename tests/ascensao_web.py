@@ -109,6 +109,7 @@ with sync_playwright() as pw:
               closeModal();return ok;
             }""")
         elif n==37:
+            assert p.evaluate("a3HidraCarregar()"), 'malha nova da Hidra'
             assert p.evaluate("""()=>{
               const J=A3,v=new THREE.Vector3();
               // v1.50: câmera deitada mais baixa, com horizonte. O líder e o inimigo mais perto nunca saem do quadro.
@@ -231,6 +232,7 @@ with sync_playwright() as pw:
               if(!(depois<hp && J.h.hp===depois))throw Error('contato dos chifres '+[hp,depois,J.h.hp,gChifre.ate,gChifre.contatos.size,J.acabou,J.h.caido]);
               a3dCancelarGolpe(J,mn);
               const hidra=a3dCriarInimigo(J,'hidra',J.h.x,J.h.z+5,{chefe:true});
+              if(!hidra.m3.viva)throw Error('Hidra antiga no lugar da nova');
               hidra.altSalto=0;hidra.entra=0;
               a3dVisualInimigo(J,hidra,1/30);
               if(hidra.m3.cabecas.length!==7 || !hidra.m3.m1.geometry.attributes.position.array.every(Number.isFinite))
