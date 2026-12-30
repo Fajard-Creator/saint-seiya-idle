@@ -127,4 +127,4 @@ P = [dict(n='torso', f=torso, osso='peito', osso2='torso', de=(0, .95, 0), ate=(
 OS = ossos_par([('raiz', '', (0,0,0)), ('torso', 'raiz', (0,.35,-.05)), ('peito', 'torso', (0,.85,-.08)), ('nucleo', 'peito', (NX,NY,NZ-.04)), ('costas', 'peito', (0,1.8,-.4)), ('cabeca', 'peito', (0,1.76,.08)), ('mandibula', 'cabeca', (0,1.72,.38)),
      ('ombroE', 'peito', (.85,1.50,-.08)), ('bracoE', 'ombroE', (1.30,1.48,.0)), ('antebE', 'bracoE', (1.70,.92,.06)), ('maoE', 'antebE', (1.96,.02,.46)), ('ded1E', 'maoE', (1.99,-.32,.55)), ('ded2E', 'ded1E', (1.99,-.545,.63))])
 CORES = [(.075,.07,.075), (.2,.05,.02), (.05,.045,.05), (.3,.1,.02), (1.0,.42,.08), (1.0,.35,.12), (.35,.4,.9)]
-if __name__ == '__main__': principal('fogo', P, OS, CORES)
+if __name__ == '__main__': principal('fogo', P, OS, CORES, qual=(44, 34))

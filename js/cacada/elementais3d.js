@@ -70,6 +70,13 @@ const Elementais = (() => {
       float d = nh * nh * (a2 - 1.) + 1.; float k = a * a * .5; float g = 1. / ((nv * (1. - k) + k) * (nl * (1. - k) + k) * 4. + .001); float f = f0 + (1. - f0) * pow(1. - max(dot(V, H), 0.), 5.); return min(a2 / (3.1416 * d * d + 1e-5) * g * f * nl, 14.); }
     vec3 ambiente(vec3 d, float asp){ float y = d.y; vec3 c = mix(chao, ceu, smoothstep(-.35, .55, y)); float faixa = exp(-pow((y - .12) * mix(7., 1.6, asp), 2.)); c += (corA * max(dot(d, ladoA), 0.) + corB * max(dot(d, ladoB), 0.)) * faixa * mix(1.1, .35, asp); return c; }`;
   const RUIDO = `uniform sampler2D tR; vec4 R2(vec2 p){ return texture2D(tR, p); }
+    /* sem escolha automática de nível: para ângulos (atan), que saltam na emenda */
+    #if __VERSION__ >= 300
+    vec4 R0(vec2 p){ return texture2DLodEXT(tR, p, 1.); }
+    #else
+    vec4 R0(vec2 p){ return texture2D(tR, p, -8.); }
+    #endif
+
     vec4 tri(vec3 p, vec3 w){ return texture2D(tR, p.zy) * w.x + texture2D(tR, p.xz) * w.y + texture2D(tR, p.xy) * w.z; }
     /* fenda fina no contorno do ruído: abre em rede conforme k (0..1) */
     float trinca(vec4 a, vec4 b, float k){ float l = abs(a.r - .5 + (b.r - .5) * .30), m = abs(a.b - .52 + (b.b - .5) * .25); return (1. - smoothstep(.004, .012 + .030 * k, l) + (1. - smoothstep(.003, .008 + .020 * k, m)) * .8 * k) * smoothstep(.02, .25, k); }`;

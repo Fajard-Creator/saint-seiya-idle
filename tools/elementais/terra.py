@@ -3,10 +3,11 @@ from forja_el import *
 r_ = np.random.default_rng(3)
 @J
 def estratos(x, y, z, d, e0, k=1.):   # camadas de rocha, quinas quebradas, veios de cristal
-    if d > .16 or d < -.16: return d - .01, 0.
+    if d > .22 or d < -.2: return d - .08 * k, 0.
+    E, Q, TT = cel(x * 1.55 + e0 * 2, y * 1.55, z * 1.55, 4)
     f = fbm(x * 2.2 + e0, y * 2.2, z * 2.2, 3); w = y * 6.2 + f * 1.1 + e0; s = w - math.floor(w); cam = ss(0., .22, s) * ss(1., .80, s); h = h3(int(math.floor(w)) + 40, int(e0), 3)
-    e, q, t = cel(x * 2.5 + e0, y * 2.5, z * 2.5, 1); r = d - k * (.012 * cam * (.3 + h) + .045 * t + .030 * q) - .022 * cris(x * 5, y * 6, z * 5, 3); v = abs(vn(x * 2.1 + e0 * 3, y * 2.1, z * 2.1) + .35 * vn(x * 5, y * 5, z * 5 + e0)); br = (1 - ss(.012, .05, v)) * ss(-.1, .4, vn(x * 1.3 + 7, y * 1.3, z * 1.3 + e0)); r += .035 * br * k; return r, br
-def bloco(c, h, r, giro, sem, tris, n, osso, uv=1., cortes=5, corte=.16, extra=None, borda=.02):
+    e, q, t = cel(x * 2.5 + e0, y * 2.5, z * 2.5, 1); r = d - k * (.012 * cam * (.3 + h) + .060 * t + .030 * q + .085 * TT + .055 * (Q - .35)) + k * .050 * (1 - ss(0., .09, E)) - .022 * cris(x * 5, y * 6, z * 5, 3); v = abs(vn(x * 2.1 + e0 * 3, y * 2.1, z * 2.1) + .35 * vn(x * 5, y * 5, z * 5 + e0)); br = (1 - ss(.012, .05, v)) * ss(-.1, .4, vn(x * 1.3 + 7, y * 1.3, z * 1.3 + e0)); r += .035 * br * k; return r, br
+def bloco(c, h, r, giro, sem, tris, n, osso, uv=1., cortes=9, corte=.25, extra=None, borda=.02):
     ax, ay, az = np.radians(giro); cx_, sx, cy, sy, cz, sz = np.cos(ax), np.sin(ax), np.cos(ay), np.sin(ay), np.cos(az), np.sin(az)
     M = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx_, -sx], [0, sx, cx_]]); g = np.random.default_rng(sem)
     N = g.normal(size=(cortes, 3)); N /= np.linalg.norm(N, axis=1, keepdims=True); hv = np.array(h, float); K = (np.abs(N) * hv).sum(1) * (1 - corte * (.6 + g.random(cortes))); c0, c1, c2 = map(float, c); h0, h1, h2 = map(float, h); M = M.copy(); e0 = float(sem % 17)
@@ -61,14 +62,14 @@ def punho(base, e0):   # rochedo com quatro nos de pedra
         for i in range(3): d = smax(d, -cx(x - 1.86 + .27 * (i - 1), y + .06, z - .95, .022, .30, .16, .01), .02)
         d, e = estratos(x, y, z, d, e0); g = max(abs(y + .06), 0.); return d, max(e, (1 - ss(.0, .05, abs(y - .10))) * ss(.62, .80, z) * .8), 0.
     return f
-P = [bloco((0,1.20,.05), (.66,.40,.50), .06, (4,0,2), 21, 2600, 'peito', 'peito', 1.05, 5, .13, peito), dict(n='nucleo', f=nucleo, osso='nucleo', bb=((-.2,1.0,.3), (.2,1.36,.7)), h=.016, tris=120, uv=.5, farelo=20, dobra=99),
+P = [bloco((0,1.20,.05), (.66,.40,.50), .06, (4,0,2), 21, 2600, 'peito', 'peito', 1.05, 8, .20, peito), dict(n='nucleo', f=nucleo, osso='nucleo', bb=((-.2,1.0,.3), (.2,1.36,.7)), h=.016, tris=120, uv=.5, farelo=20, dobra=99),
      bloco((0,2.02,.22), (.36,.38,.34), .05, (0,0,0), 22, 3000, 'cabeca', 'cabeca', 1.45, 4, .10, rosto),
      dict(bloco((0,2.2,-.5), (1.5,1.0,.7), .1, (0,0,0), 23, 3000, 'pico', 'pico', .85, 1, .01, pico), h=.020),
      bloco((.0,.62,.08), (.44,.15,.34), .05, (0,12,-3), 24, 700, 'ventre1', 'ventre1'), bloco((.03,.24,.06), (.52,.17,.40), .05, (0,-14,4), 25, 800, 'ventre2', 'ventre2'), bloco((-.05,-.20,.0), (.74,.24,.56), .06, (0,8,-2), 26, 900, 'base', 'raiz'),
      bloco((.40,1.72,.02), (.30,.13,.30), .04, (6,10,-14), 27, 500, 'gola1', 'gola'), bloco((-.42,1.70,.03), (.29,.14,.29), .04, (6,-16,13), 28, 500, 'gola2', 'gola'),
-     *par(bloco((1.12,1.62,-.02), (.46,.38,.44), .06, (6,18,-16), 31, 1300, 'ombroE', 'ombroE', 1.0, 6, .15)), *par(bloco((1.48,1.10,.12), (.19,.17,.19), .04, (10,30,20), 32, 340, 'bracoE', 'bracoE', .9)),
-     *par(bloco((1.74,.82,.26), (.15,.13,.16), .04, (30,10,40), 33, 260, 'pedraE', 'pedraE', .9)), *par(bloco((1.88,.50,.42), (.40,.24,.38), .05, (8,14,6), 34, 900, 'antebE', 'antebE', 1.0, 6, .14)), *par(bloco((1.86,.0,.62), (.50,.34,.44), .07, (0,6,0), 35, 1500, 'maoE', 'maoE', 1.0, 6, .13, punho))]
+     *par(bloco((1.12,1.62,-.02), (.46,.38,.44), .06, (6,18,-16), 31, 1300, 'ombroE', 'ombroE', 1.0, 10, .27)), *par(bloco((1.48,1.10,.12), (.19,.17,.19), .04, (10,30,20), 32, 340, 'bracoE', 'bracoE', .9)),
+     *par(bloco((1.74,.82,.26), (.15,.13,.16), .04, (30,10,40), 33, 260, 'pedraE', 'pedraE', .9)), *par(bloco((1.88,.50,.42), (.40,.24,.38), .05, (8,14,6), 34, 900, 'antebE', 'antebE', 1.0, 9, .25)), *par(bloco((1.86,.0,.62), (.50,.34,.44), .07, (0,6,0), 35, 1500, 'maoE', 'maoE', 1.0, 10, .22, punho))]
 OS = ossos_par([('raiz', '', (0,0,0)), ('ventre2', 'raiz', (.03,.24,.06)), ('torso', 'raiz', (0,.45,0)), ('ventre1', 'torso', (0,.62,.08)), ('peito', 'torso', (0,1.1,0)), ('nucleo', 'peito', (0,1.18,.50)), ('gola', 'peito', (0,1.7,0)), ('pico', 'peito', (0,1.8,-.5)), ('cabeca', 'peito', (0,1.74,.1)),
      ('ombroE', 'peito', (1.0,1.6,0)), ('bracoE', 'ombroE', (1.40,1.22,.08)), ('pedraE', 'bracoE', (1.66,.92,.2)), ('antebE', 'bracoE', (1.66,.92,.22)), ('maoE', 'antebE', (1.88,.26,.54))])
 CORES = [(.36,.27,.19), (.44,.40,.36), (.8,.5,.15), (1.,.7,.2), (1.0,.62,.12), (1.0,.75,.45), (.45,.5,.8)]
-if __name__ == '__main__': principal('terra', P, OS, CORES)
+if __name__ == '__main__': principal('terra', P, OS, CORES, qual=(46, 38))
