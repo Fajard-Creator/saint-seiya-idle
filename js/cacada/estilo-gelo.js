@@ -16,7 +16,7 @@ Elementais.ESTILOS.gelo = {
       vec3 luzC = mix(nucCor, resCor, .82 * clamp(ondaK, 0., 1.)); float pul = .75 + .25 * sin(t * 1.9 - p.y * 3.);
       s.emi = luzC * (veio * .055 + bolha * .02) * (.6 + o.r) * mix(1., 2.6, cristal) * pul * (1. - neve);                     /* luz presa */
       s.emi += luzC * pow(1. - nv, 2.2) * mix(.015, .11, cristal) + fundo * (.25 + .6 * fr);
-      float racha = smoothstep(.70 - fase * .07, .90 - fase * .05, a.b * .7 + b.b * .35) * clamp(fase * .7 + furia * .3, 0., 1.4);   /* o corpo trinca com o dano */
+      float racha = min(trinca(a, b, clamp(fase * .5 + furia * .25, 0., 1.)), 1.);   /* o corpo trinca com o dano */
       s.emi += luzC * (o.b * o.b * .42 + solta * .03 + racha * .5) * pul * (1. - neve * .6) + luzC * pancada * (o.b + veio * .7) * .8; s.cor = mix(s.cor, vec3(.86, .94, 1.), racha * .35);
       s.emi += luzC * cristal * smoothstep(.9, -.2, distance(vL, vec3(0., 1.6, -.1)) - .7) * .10;
       float cint = pow(b.a * tri(p * 7.3 + V * .25, w).a, 9.) * 260.; s.emi += vec3(.8, .95, 1.) * min(cint, 3.) * (neve * .8 + .25) * .5;

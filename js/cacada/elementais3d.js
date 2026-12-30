@@ -70,7 +70,9 @@ const Elementais = (() => {
       float d = nh * nh * (a2 - 1.) + 1.; float k = a * a * .5; float g = 1. / ((nv * (1. - k) + k) * (nl * (1. - k) + k) * 4. + .001); float f = f0 + (1. - f0) * pow(1. - max(dot(V, H), 0.), 5.); return min(a2 / (3.1416 * d * d + 1e-5) * g * f * nl, 14.); }
     vec3 ambiente(vec3 d, float asp){ float y = d.y; vec3 c = mix(chao, ceu, smoothstep(-.35, .55, y)); float faixa = exp(-pow((y - .12) * mix(7., 1.6, asp), 2.)); c += (corA * max(dot(d, ladoA), 0.) + corB * max(dot(d, ladoB), 0.)) * faixa * mix(1.1, .35, asp); return c; }`;
   const RUIDO = `uniform sampler2D tR; vec4 R2(vec2 p){ return texture2D(tR, p); }
-    vec4 tri(vec3 p, vec3 w){ return texture2D(tR, p.zy) * w.x + texture2D(tR, p.xz) * w.y + texture2D(tR, p.xy) * w.z; }`;
+    vec4 tri(vec3 p, vec3 w){ return texture2D(tR, p.zy) * w.x + texture2D(tR, p.xz) * w.y + texture2D(tR, p.xy) * w.z; }
+    /* fenda fina no contorno do ruído: abre em rede conforme k (0..1) */
+    float trinca(vec4 a, vec4 b, float k){ float l = abs(a.r - .5 + (b.r - .5) * .30), m = abs(a.b - .52 + (b.b - .5) * .25); return (1. - smoothstep(.004, .012 + .030 * k, l) + (1. - smoothstep(.003, .008 + .020 * k, m)) * .8 * k) * smoothstep(.02, .25, k); }`;
   const CABV = `uniform mat4 ossos[${MAX_OSSOS}]; attribute vec4 osso; attribute vec3 extra; uniform float t, morte, forma, ondaK; uniform vec3 nucLoc; uniform vec4 golpes[4];
     mat4 pele(){ return ossos[int(osso.x + .5)] * osso.z + ossos[int(osso.y + .5)] * (1. - osso.z); }`;
   const VERT = d => `${CABV}
@@ -108,7 +110,7 @@ const Elementais = (() => {
       vec3 c = s.cor * dif * (1. - .94 * smoothstep(.2, .7, s.f0)); float so = mix(1., s.ao, .85);
       c += (solCor * ggx(N, V, solDir, a, s.f0) * sb + corA * ggx(N, V, ladoA, a, s.f0) * 1.2 + corB * ggx(N, V, ladoB, a, s.f0) * 1.2 + nucCor * nucleo * ggx(N, V, dn, a, s.f0) / (1. + dd * 1.4)) * so * (s.f0 > .3 ? s.cor : vec3(1.));
       c += ambiente(R, a) * fr * so * s.env * (s.f0 > .3 ? s.cor : vec3(1.)) * 1.3;
-      c += s.emi + golpeCor * pancada * (.35 + o.g) * .9; c = mix(c, golpeCor * .5 + c * 1.35, dor * .22);
+      c += s.emi + golpeCor * pancada * (.35 + o.g) * .9; c *= 1. + dor * .35; c += golpeCor * dor * .10 * pow(1. - max(dot(N, V), 0.), 2.);
       float base = smoothstep(baseY.x, baseY.y, vP.y); c = mix(nevoa.rgb, c, mix(base, 1., .0)); c = mix(c, nevoa.rgb, nevoa.a);
       ${d.fim || ''}
       gl_FragColor = vec4(c * exibe, s.alfa); }`;
@@ -244,7 +246,7 @@ const Elementais = (() => {
       }
       const nb = ossos[E.nucleoOsso || 'nucleo'] || ossos.peito; if (nb){ u.nucLoc.value.set(...nb.def).applyMatrix4(u.ossos.value[nb.i]); grupo.updateMatrixWorld(); u.nucPos.value.copy(u.nucLoc.value).applyMatrix4(grupo.matrixWorld); }
       const cb = ossos.cabeca; if (cb){ v3.set(...cb.def).applyMatrix4(u.ossos.value[cb.i]); if (self.cbA && dt > 0){ const a = u.arrasto.value; const vx = lim((v3.x - self.cbA.x) / dt, -3, 3), vz = lim((v3.z - self.cbA.z) / dt, -3, 3); a.x += (vx * .16 - a.x) * Math.min(1, dt * 7); a.z += (vz * .16 - a.z) * Math.min(1, dt * 7); } (self.cbA = self.cbA || new V3()).copy(v3); }
-      u.forca.value += ((.62 + .16 * f.value + .3 * u.furia.value + (self.carga ? .35 : 0)) * (self.morto ? Math.max(0, 1 - self.fim.t / (self.fim.ms * .6)) : 1) - u.forca.value) * Math.min(1, dt * 4);
+      u.forca.value += ((.78 + .14 * f.value + .3 * u.furia.value + (self.carga ? .35 : 0)) * (self.morto ? Math.max(0, 1 - self.fim.t / (self.fim.ms * .6)) : 1) - u.forca.value) * Math.min(1, dt * 4);
       if (E.quadro) E.quadro(self, dt, est, {somaPose, estouro});
     }
     self.atualizar = (dt, est) => { if (self.carregado) passo(Math.min(dt, .1), est || {}); };

@@ -19,7 +19,7 @@ def bloco(c, h, r, giro, sem, tris, n, osso, uv=1., cortes=5, corte=.16, extra=N
         @J
         def f(x, y, z): d, e = estratos(x, y, z, base(x, y, z), e0); return d, e, 0.
     else: f = extra(base, e0)
-    R = float(np.linalg.norm(h)) + .06; b = np.abs(M) @ hv + .07; return dict(n=n, f=f, osso=osso, bb=(tuple(np.array(c) - b), tuple(np.array(c) + b)), h=max(.0105, R / 62), tris=tris, uv=uv, alisa=8)
+    R = float(np.linalg.norm(h)) + .06; b = np.abs(M) @ hv + .07; return dict(n=n, f=f, osso=osso, bb=(tuple(np.array(c) - b), tuple(np.array(c) + b)), h=max(.0105, R / 62), tris=tris, uv=uv, alisa=8, folga=9)
 def rosto(base, e0):   # monolito talhado: testa pesada, olhos em fenda, mandibula reta, runa na testa
     @J
     def f(x, y, z):

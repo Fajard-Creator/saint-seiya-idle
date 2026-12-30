@@ -23,7 +23,7 @@ const CONQUISTAS = [
   {id:'defesa15', n:'Muralha inabalável', d:'Defenda 15 ondas na Defesa do Reino.', cond:s => (_hist(s, 'defesa').recorde || 0) >= 15, rw:{moldura:'muralha'}},
   {id:'guardioes14', n:'Caminho completo', d:'Conclua as 14 etapas do Caminho dos Guardiões.', cond:s => (_hist(s, 'guardioes').max || 0) >= 14, rw:{moldura:'guardia', titulo:'guardiao'}},
   {id:'infinito30', n:'Sem fim', d:() => `Alcance ${ATIV.infinito.recordeCosmetico} etapas no Desafio Infinito (recorde histórico).`, cond:s => (_hist(s, 'infinito').recorde || 0) >= ATIV.infinito.recordeCosmetico, rw:{moldura:'infinita', titulo:'semfim'}},
-  {id:'titanica', n:'Caçador de titãs', d:'Alcance a faixa Divina (75%) em qualquer titã.', cond:s => Object.values(_hist(s, 'titas').rec || {}).some(r => r.f >= .75), rw:{titulo:'cacador'}},
+  {id:'titanica', n:'Caçador de elementais', d:'Alcance a faixa Divina (75%) em qualquer elemental.', cond:s => Object.values(_hist(s, 'titas').rec || {}).some(r => r.f >= .75), rw:{titulo:'cacador'}},
 ];
 function _hist(s, id){ return (s.atividades && s.atividades.modos && s.atividades.modos[id] && s.atividades.modos[id].hist) || {}; }
 /* progresso das conquistas que têm meta numérica: [atual, meta, sufixo] */
@@ -55,7 +55,7 @@ const MOLDURAS = {
   ...Object.fromEntries(Object.entries(typeof MOLDURAS_LOJA === 'object' ? MOLDURAS_LOJA : {}).map(([k, m]) => [k, {n:m.n, tipo:'pintada', img:m.img, ri:m.ri, loja:true}])),
 };
 const TITULOS = {aspirante:'Aspirante da Ágora', desbravador:'Desbravador', veterano:'Veterano do Primeiro Arco', colecionador:'Colecionador de Lendas', curador:'Curador do Panteão', arauto:'Arauto do Eclipse',
-  reinos:'Soberano dos Reinos', abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Titãs'};
+  reinos:'Soberano dos Reinos', abismo:'Senhor do Abismo', guardiao:'Herdeiro dos Guardiões', semfim:'Sem Fim', cacador:'Caçador de Elementais'};
 
 /* conquistas obtidas ficam registradas no save: continuam valendo mesmo que o progresso
    seja alterado depois (ex.: ferramentas de teste do cenário) */
@@ -78,7 +78,7 @@ function estatisticasConta(){
     ['Personagens conquistados', `${_qtdPersonagens(S)}/${ROSTER.length}`], ['Poder da equipe', fmt(poderEquipe())],
     ['Conquistas concluídas', `${conquistasFeitas().length}/${CONQUISTAS.length}`],
     ['Ascensão 3D', `${S.a3d?.max || 0} templos · ${Object.values(S.a3d?.estrelas || {}).reduce((a,b) => a + b, 0)} ★`],
-    ['Titãs na faixa Titânica', `${ATIV.titas.chefes.filter(t => (_hist(S, 'titas').rec || {})[t.id]?.f >= 1).length}/${ATIV.titas.chefes.length}`],
+    ['Elementais na faixa Titânica', `${ATIV.titas.chefes.filter(t => (_hist(S, 'titas').rec || {})[t.id]?.f >= 1).length}/${ATIV.titas.chefes.length}`],
     ['Torre do Abismo', `andar ${_hist(S, 'torre').max || 0}`], ['Defesa do Reino', `recorde ${_hist(S, 'defesa').recorde || 0} ${plural(_hist(S, 'defesa').recorde || 0, 'onda', 'ondas')}`],
     ['Desafio Infinito', `recorde ${_hist(S, 'infinito').recorde || 0} ${plural(_hist(S, 'infinito').recorde || 0, 'etapa', 'etapas')}`], ['Caminho dos Guardiões', `${_hist(S, 'guardioes').max || 0}/${ATIV.guardioes.etapas}`],
   ];

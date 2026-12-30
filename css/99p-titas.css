@@ -182,3 +182,6 @@
 .tc-cena.d3 .tc-veu{background:linear-gradient(rgba(4,3,8,.34),transparent 16%)}
 .tc-cena.d3 .tc-clarao{display:none}
 .battle.tc-especial .tc-cena.d3{filter:none}
+/* minijogo Pontos fracos: o quadro do elemental, com as bordas dissolvidas; investe no golpe titânico */
+.ti-tita img.ti-elem{-webkit-mask-image:radial-gradient(ellipse 62% 70% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 70% at 50% 52%,#000 62%,transparent 100%);filter:none;transition:scale .35s cubic-bezier(.3,.6,.25,1),filter .35s}
+.ti-tita.golpe img.ti-elem{scale:1.09;filter:brightness(1.25) saturate(1.15)}

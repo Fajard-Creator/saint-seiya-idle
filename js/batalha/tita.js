@@ -39,7 +39,7 @@ function titaMontar(b){
       <span class="tt-turnos"><small>Turnos</small><b>${b.limite}</b></span></div>
     <div class="tt-vida"><i class="tt-rec"></i><i class="tt-hp"></i>${marcas}</div><div class="tt-ener"><i></i></div>
     <div class="tt-base"><span class="tt-pts">⚔ <b>0</b> pts</span><span class="tt-faixa"></span></div>
-    <div class="tt-tatica"><button type="button" title="Protege a equipe do próximo ataque direto do titã" aria-pressed="false"></button><span></span></div>`;
+    <div class="tt-tatica"><button type="button" title="Protege a equipe do próximo ataque direto do elemental" aria-pressed="false"></button><span></span></div>`;
   el.querySelector('.tt-tatica button').onclick = () => armarEgide(b);
   scr.appendChild(el); b.titaFaixa = 0; titaAtualizar(b);
   if (colossoDe(b)) arrumarCampo();   /* v0.25: a pintura se acomoda abaixo do painel */

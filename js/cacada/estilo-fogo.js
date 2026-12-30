@@ -15,7 +15,7 @@ Elementais.ESTILOS.fogo = {
       s.N = normalize(s.N + (vec3(b.r, b.b, b.a) - .5) * .34 * (1. - o.b));
       /* magma nas fendas: corre, pulsa com o núcleo e abre com o dano */
       float perto = 1. / (1. + distance(vL, vec3(0., 1.12, .5)) * .8), pul = .82 + .22 * sin(t * 2.4 - distance(p, vec3(0., 1.1, .5)) * 4.2);
-      float rach = smoothstep(.80 - fase * .045 - furia * .02, .93 - fase * .03, a.b * .8 + b.b * .28) * (1. - chifre) * clamp(fase * .6 + furia * .3, 0., 1.);
+      float rach = min(trinca(a, b, clamp(fase * .5 + furia * .25, 0., 1.)), 1.) * (1. - chifre);
       float m = max(smoothstep(.30, .95, o.b), rach * .8); float h = m * (.14 + .80 * corre + .22 * fino) * pul * (.62 + .62 * perto + fase * .09 + furia * .14) + m * pancada * .9; h *= mix(1., o.r + .55, .5); float bord = max(dot(s.N, V), 0.); h = mix(h, (.62 + .95 * smoothstep(.35, .75, tri(p * 2.2 + t * .09, w).r)) * (.55 + .75 * bord) * nucleo, puro); h *= 1. - morto * (1. - puro * (1. - smoothstep(.55, .85, morte)));
       pedra = mix(pedra, vec3(.02, .008, .004), smoothstep(.2, .7, o.b)); s.asp = mix(s.asp, .85, smoothstep(.15, .5, o.b));
       pedra = mix(pedra, vec3(.17, .16, .155) * (.55 + .6 * b.r), morto * .8);
@@ -25,15 +25,15 @@ Elementais.ESTILOS.fogo = {
   chamas:[
     /* juba, ombros-vulcão e costas em fogo */
     {itens:leve => { const l = [], r = (a, b) => a + Math.random() * (b - a), n = leve ? .55 : 1, faz = (q, f) => { for (let i = 0; i < Math.ceil(q * n); i++) l.push(f(i / q)); };
-        faz(9, k => ({o:'cabeca', p:[(k - .44) * .56, 2.02 + r(-.04, .06), r(-.05, .12)], l:r(.42, .62), a:r(.7, 1.15), g:(k - .5) * -44, q:0}));
-        faz(8, k => ({o:'peito', p:[(k - .44) * 1.7, 1.80 - Math.abs(k - .5) * .2, r(-.42, -.3)], l:r(.5, .8), a:r(.8, 1.35), g:(k - .5) * -34, q:0}));
+        faz(14, k => ({o:'cabeca', p:[(k - .44) * .56, 2.02 + r(-.04, .06), r(-.05, .12)], l:r(.46, .70), a:r(.8, 1.45), g:(k - .5) * -52, q:0}));
+        faz(12, k => ({o:'peito', p:[(k - .44) * 1.7, 1.80 - Math.abs(k - .5) * .2, r(-.42, -.3)], l:r(.55, .9), a:r(.95, 1.65), g:(k - .5) * -34, q:0}));
         for (const s of [1, -1]) faz(6, k => ({o:s > 0 ? 'ombroE' : 'ombroD', p:[s * (1.38 + r(-.09, .11)), 1.98 + r(-.03, .04), -.04 + r(-.08, .10)], l:r(.36, .58), a:r(.75, 1.25), g:-s * r(4, 26), q:0}));
         for (const s of [1, -1]) faz(2, () => ({o:s > 0 ? 'antebE' : 'antebD', p:[s * 2.05, .66, r(-.2, .1)], l:.34, a:.5, g:-s * 20, q:.5}));
         faz(2, k => ({o:'mandibula', p:[(k - .25) * .2, 1.44, .62], l:.26, a:.34, g:0, q:1})); return l; },
      frag:`void main(){ vec2 u = vUv; float x = u.x - .5, s = vJ.z * 17., ve = t * (.62 + vJ.z * .35); vec4 n = R2(vec2(u.x * .42 + s, u.y * .40 - ve)), m = R2(vec2(u.x * 1.1 - s, u.y * .95 - ve * 1.7));
         x += (n.r - .5) * .50 * u.y + (m.r - .5) * .14 * u.y; float larg = .32 * pow(max(1. - u.y, 0.), .72) * smoothstep(-.10, .20, u.y); float d = 1. - abs(x) / max(larg, .001); float corpo = d + (n.b - .52) * 1.5 * u.y + (m.r - .5) * .9 - u.y * .40;
         float f = smoothstep(0., .62, corpo) * smoothstep(0., .06, u.y) * smoothstep(1., .8, u.y); float q = f * (1.15 - u.y * .72) * (.55 + vF * .75) * (1. - vQ * .35);
-        vec3 c = vec3(1.7, .15, .010) * smoothstep(.02, .50, q) + vec3(1.35, .56, .05) * smoothstep(.36, .85, q) * 1.3 + vec3(1.2, .95, .42) * smoothstep(.84, 1.25, q) * 1.3; float a = smoothstep(.0, .5, q) * .55; gl_FragColor = vec4(c * smoothstep(.0, .25, q) * vF * exibe * .62, a * min(vF * 1.6, 1.)); }`}],
+        vec3 c = vec3(1.7, .15, .010) * smoothstep(.02, .50, q) + vec3(1.35, .56, .05) * smoothstep(.36, .85, q) * 1.3 + vec3(1.2, .95, .42) * smoothstep(.84, 1.25, q) * 1.3; float a = smoothstep(.0, .5, q) * .55; gl_FragColor = vec4(c * smoothstep(.0, .25, q) * vF * exibe * .72, a * min(vF * 1.6, 1.)); }`}],
   /* corpo parado: respira como fole, mandíbula entreaberta, dedos inquietos */
   poses:{
     base:{torso:[6, 0, 0, 0, .02, 0], peito:[8, 0, 0], cabeca:[-6, 0, 0], mandibula:[7, 0, 0], bracoE:[-10, 0, 36], antebE:[-128, 22, 16], maoE:[-22, 0, 0], ded1E:[12, 0, 0], ded2E:[-24, 0, 0], bracoD:[-34, 0, -22], antebD:[-32, 0, 22], maoD:[16, 0, 0], ded1D:[-20, 0, 0], ded2D:[-30, 0, 0]},
@@ -45,7 +45,7 @@ Elementais.ESTILOS.fogo = {
     erupta:{torso:[20, 0, 0, 0, -.05, .24], peito:[22, 0, 0], cabeca:[-38, 0, 0], mandibula:[30, 0, 0], bracoE:[-44, 0, 6], antebE:[52, 0, 0], bracoD:[-52, 0, 26], antebD:[92, 0, 0], ded1D:[20, 0, 0], ded2D:[10, 0, 0]},
     urro:{torso:[-8, 0, 0, 0, .1, 0], peito:[-14, 0, 0], cabeca:[-2, 0, 0], mandibula:[30, 0, 0], bracoE:[-10, 0, 40], bracoD:[-10, 0, -22], ded1E:[16, 0, 0], ded1D:[30, 0, 0]},
     encolhe:{torso:[34, 0, 0, 0, -.5, .1], peito:[30, 0, 0], cabeca:[10, 0, 0], bracoE:[20, 0, -14], antebE:[30, 0, 0], bracoD:[14, 0, 30], antebD:[60, 0, 0]},
-    tomba:{torso:[22, 6, -7, 0, -.30, .15], peito:[20, 0, -8], cabeca:[24, 0, 12], mandibula:[14, 0, 0], bracoE:[24, 0, -20], antebE:[70, 0, 0], bracoD:[10, 0, 6], antebD:[14, 0, 0]}},
+    tomba:{torso:[4, 6, -7, 0, -.34, .10], peito:[4, 0, -8], cabeca:[36, 0, 12], mandibula:[14, 0, 0], bracoE:[24, 0, -20], antebE:[70, 0, 0], bracoD:[10, 0, 6], antebD:[14, 0, 0]}},
   golpes:{
     golpe:[[[.52, 'ergue', 'sai'], [.72, 'ergue'], [1, 'esmaga', 'entra'], ['+260', 'esmaga'], ['+1050', {}]], [[.5, 'recolheE', 'sai'], [.7, 'recolheE'], [1, 'varreE', 'entra'], ['+200', 'varreE'], ['+950', {}]]],
     especial:[[.45, 'abre', 'sai'], [.8, 'abre'], [1, 'erupta', 'entra'], ['+520', 'erupta'], ['+1500', {}]],
