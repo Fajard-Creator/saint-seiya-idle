@@ -19,7 +19,7 @@ function pele3dInflar(e){
   const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DX = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
   let out = new Uint8Array(e.length * 4), n = 0, p = 0, bits = 0, nb = 0;
   const cabe = m => { if (n + m > out.length){ const o = new Uint8Array(Math.max(out.length * 2, n + m)); o.set(out); out = o; } };
-  const pega = q => { while (nb < q){ bits |= (e[p++] || 0) << nb; nb += 8; } const v = bits & ((1 << q) - 1); bits >>>= q; nb -= q; return v; };
+  const pega = q => { while (nb < q){ if (p >= e.length + 4) throw new Error('pele: pacote cortado'); bits |= (e[p++] || 0) << nb; nb += 8; } const v = bits & ((1 << q) - 1); bits >>>= q; nb -= q; return v; };
   const arvore = L => { const c = new Uint16Array(16), o = new Uint16Array(16), s = new Uint16Array(L.length); for (const l of L) c[l]++; c[0] = 0;
     for (let i = 1; i < 16; i++) o[i] = o[i - 1] + c[i - 1]; L.forEach((l, i) => { if (l) s[o[l]++] = i; }); return {c, s}; };
   const le = t => { let cod = 0, pri = 0, ini = 0; for (let l = 1; l < 16; l++){ cod |= pega(1); const c = t.c[l]; if (cod - c < pri) return t.s[ini + cod - pri]; ini += c; pri = (pri + c) << 1; cod <<= 1; } throw new Error('pele: código inválido'); };
@@ -166,7 +166,9 @@ function pele3dVento(mesh){
 function pele3dCarregar(k){
   if (typeof S === 'object' && S && S.settings && S.settings.pele3d === false) return Promise.resolve(false);
   const G = () => window.PELE3D_DADOS && window.PELE3D_DADOS[k];
-  return (G() ? Promise.resolve() : loadScript(PELE3D.pasta + k + '-pele.js')).then(() => {
+  const pede = () => loadScript(PELE3D.pasta + k + '-pele.js');
+  /* rede lenta: tenta de novo uma vez antes de cair para o corpo antigo, que pesa mais */
+  return (G() ? Promise.resolve() : pede().catch(e => { if (G()) return; if (/esgotado/.test(e && e.message)) return pede(); throw e; })).then(() => {
     const D = G(); if (!D) return false; if (D.imgs) return true;
     D.lida = pele3dLer(D); D.malha = null;   /* pacote ruim falha aqui, a tempo de carregar o corpo antigo */
     return Promise.all(['cor', 'nrm', 'mat'].map(n => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok([n, i]); i.onerror = erro; i.src = D[n]; }))).then(l => { D.imgs = Object.fromEntries(l); return true; });
