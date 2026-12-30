@@ -9,7 +9,7 @@ const A3_SENTINELAS={
 // Cada bloco traz as cinco espécies, em ordem própria. A última é colossal.
 // A derivação pelo número permite revisitar qualquer templo sem guardar a rota.
 const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
-const A3_TITA_ORDEM={hiperion:'SRVSCR',tifao:'CSVRS',kraken:'VSVCSR',encelado:'SSCVRS',equidna:'VVSRSC',hecatonquiro:'SSSCSV'};   /* v1.61: ritmo próprio de cada titã */
+const A3_TITA_ORDEM={hiperion:'SRVSCR',tifao:'CSVRS',kraken:'VSCVSR',encelado:'SCVSSR',equidna:'VCSVRS',hecatonquiro:'SCVSSS'};   /* v1.61: ritmo próprio de cada titã */
 const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
 function a3TipoGuardiao(n){
   const col=a3TemaColosso(n);if(col)return col.id;   /* v0.73: todo fim de domínio é um colosso */
