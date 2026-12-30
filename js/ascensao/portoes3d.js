@@ -137,6 +137,7 @@ function a3dPortoes(J, T){
   const malha = new T.Mesh(a3dJuntar(T, pecas), (typeof a3dMatPedraHD === 'function' && a3dMatPedraHD(J, T)) || new T.MeshLambertMaterial({vertexColors:true}));   /* muros (v0.25: pedra fotográfica) */
   malha.castShadow = true; malha.receiveShadow = true; J.cena.add(malha); J.malhaPortoes = malha;
   if (estandartes.length) a3dEstandartes(J, T, estandartes);
+  if (typeof a3AbreMontar === 'function' && !J.sutil) a3AbreMontar(J, T);   /* v1.50: selo do domínio, trancas e abertura com peso (portao-abre.js) */
   [gola, fuste, caixa, cil, tri, disco, argola, equino, ...Object.values(almofadas)].forEach(g => g.dispose());
 }
 /* v0.22.1: BRONZE TRABALHADO nas folhas (antes pareciam madeira lisa). Sem textura nem luz extra:
@@ -257,6 +258,7 @@ function a3dPortoesPasso(J, dt){
     if (mt.transparent !== tr){ mt.transparent = tr; mt.depthWrite = !tr; mt.needsUpdate = true; }
   }
   for (const p of J.portoes){
+    if (!(typeof a3AbrePasso === 'function' && a3AbrePasso(J, p, dt))){
     if (!p.abrindo && p.s.feita){ p.abrindo = true; p.t = 0;
       if (typeof som === 'function') som('pesado');
       if (Math.abs(J.h.z - p.s.z1) < 30){ a3dTremor(J, .22); if (typeof a3dPoeira === 'function') a3dPoeira(J, 0, p.s.z1 + .2, 10, .8, {cor:0x6b5a4a, sobe:1.2}); } }
@@ -268,6 +270,7 @@ function a3dPortoesPasso(J, dt){
     const fechada = J.arenaFechada === p.s, base = p.abrindo ? Math.max(0, 1 - p.t * 2.5) : fechada ? .75 + .25 * Math.sin(J.tempo * 5) : .35 + .1 * Math.sin(J.tempo * 2);
     p.brilho.material.opacity = base; p.runa.material.opacity = base * .9; p.runa.rotation.z += dt * (fechada ? 1.2 : .3);
     p.brilho.visible = p.runa.visible = base > .01;
+    }
     /* v0.42: aberta, cada folha fica ao lado do vão, apontando para a frente. Quando a câmera cruza o vão,
        a folha do lado dela tapava um quarto da tela no celular. As folhas somem só nesse trecho. */
     if (cam && p.k > .5){ const dz = p.grp.position.z - cam.z, perto = dz < P.folhaAntes && dz > -(P.vao + P.folhaDepois) && Math.abs(cam.x) < P.vao + 1.2;

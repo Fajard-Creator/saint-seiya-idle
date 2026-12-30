@@ -329,6 +329,9 @@ const SOM = (() => {
     /* v0.23.1: templo purificado (Ascensão): gongo grave de bronze e um acorde claro que se abre depois */
     purifica: (t, d, e) => { taiko(t, d, 46, .24); metalEm(t, e, 196, 3.4, [1, 2.01, 2.76, 4.09], .034); metalEm(t + .42, e, 587, 2.6, [1, 2, 3.01], .015); metalEm(t + .62, e, 880, 2.3, [1, 2, 3], .013); metalEm(t + .82, e, 1175, 2, [1, 2.01], .01); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
+    /* v1.50: portão de bronze: três trancas, a folha que cede, o rangido e o baque no batente */
+    portao:   (t, d, e) => { [.06, .16, .26].forEach((a, i) => { metalEm(t + a, e, 170 + 34 * i, .9, [1, 2.7, 5.1], .05); estalos(t + a, d, 4, .05, {f:1500, ms:5, vol:.1}); });
+      taiko(t + .3, d, 48, .16); rugido(t + .42, e, 1.25, {f:120, fim:210, vol:.13, ataque:.3}); ruidoEm(t + .45, d, 1.2, {f:260, fim:420, q:3.2, vol:.07, ataque:.25}); taiko(t + 1.38, d, 38, .34); estalos(t + 1.41, d, 8, .3, {f:700, ms:9, vol:.1}); },
     /* v0.25: pisada de gigante (Ascensão): baque grave e curto com um pouco de pedra; volume baixo (o tremor faz o resto) */
     pisada:   (t, d) => { taiko(t, d, 42, .2); ruidoEm(t + .01, d, .22, {filtro:'lowpass', f:300, fim:70, vol:.12, ataque:.008}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
