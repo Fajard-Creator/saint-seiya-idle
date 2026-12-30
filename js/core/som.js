@@ -458,6 +458,24 @@ const SOM = (() => {
     vozBuf[cid] = 'carregando';
     fetch(VOZES[cid]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { vozBuf[cid] = b; }).catch(() => { delete vozBuf[cid]; });
   }
+  /* v1.50: falas em português por momento (js/data/vozes-pt.js: FALAS_PT[id] = {esp, esp2, hab, entra, vence, fase}).
+     O arquivo só é pedido quando alguém vai falar; com o jogo em inglês continuam as falas antigas (VOZES). */
+  const FP = {buf:{}, pedido:false, falhou:false, vez:{}};
+  const falasPt = cid => !FP.falhou && !(typeof idiomaAtual === 'function' && idiomaAtual() === 'en') && (typeof FALAS_PT !== 'object' || !!FALAS_PT[cid]);
+  function carregarFalas(cid){
+    if (typeof FALAS_PT !== 'object'){
+      (FP.fila || (FP.fila = new Set())).add(cid); if (FP.pedido || typeof document === 'undefined') return; FP.pedido = true;
+      const el = document.createElement('script'); el.src = 'js/data/vozes-pt.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : ''); el.async = true;
+      el.onload = () => { const f = [...FP.fila]; FP.fila.clear(); f.forEach(carregarFalas); }; el.onerror = () => { FP.falhou = true; }; document.head.appendChild(el); return;
+    }
+    if (FP.buf[cid] || !FALAS_PT[cid] || !G) return; const D = FP.buf[cid] = {};
+    for (const m in FALAS_PT[cid]) fetch(FALAS_PT[cid][m]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { D[m] = b; }).catch(() => {});
+  }
+  function falaPt(cid, m){
+    const D = FP.buf[cid]; if (!D){ carregarFalas(cid); return null; }
+    if (m === 'esp' && D.esp2){ const n = FP.vez[cid] = (FP.vez[cid] || 0) + 1; if (n % 2 === 0) return D.esp2; }
+    return D[m] || null;
+  }
   function perfilDe(id){
     if (!id) return null;
     const [tipo, k0] = id.split(':'), k = {espartoi:'esqueleto'}[k0] || k0;   /* nomes da Escadaria → perfil */
@@ -831,17 +849,18 @@ const SOM = (() => {
     perfis:() => ({herois:Object.keys(PERFIL_HEROI), monstros:Object.keys(PERFIL_MONSTRO)}),
     /* v0.11.1: VOZ de cada herói falando o nome do especial (js/data/vozes-embutidas.js; Qwen3-TTS com voz
        desenhada por descrição). Tratamento leve por personagem: tom, corpo grave e eco de salão. */
-    prepararVozes(cids){ if (!iniciar()) return; (cids || []).forEach(c => { carregarVoz(c); carregarPerfil('heroi:' + c); }); },   /* v0.21.2: e os efeitos gravados do herói */
+    prepararVozes(cids){ if (!iniciar()) return; (cids || []).forEach(c => { if (falasPt(c)) carregarFalas(c); else carregarVoz(c); carregarPerfil('heroi:' + c); }); },   /* v0.21.2: e os efeitos gravados do herói */
     falar(cid, o = {}){
       if (!ligado() || cfg('vozes', true) === false) return false;
       if (!iniciar()) return false;
-      const b = vozBuf[cid]; if (!b || b === 'carregando'){ carregarVoz(cid); return false; }
+      const pt = falasPt(cid); if (!pt && o.momento && o.momento !== 'esp') return false;   /* as falas antigas só têm o especial */
+      const b = pt ? falaPt(cid, o.momento || 'esp') : vozBuf[cid]; if (!b || b === 'carregando'){ if (!pt) carregarVoz(cid); return false; }
       /* C3PO C5: trava global — cooldown ~2,5 s, sem sobreposição; prioridade (líder) interrompe a fala comum */
       const ms = performance.now(), atual = SOM._vozAtual;
       if (atual && ms < atual.ate){ if (!o.prioridade || atual.prioridade) return false; SOM.pararVoz(); }
       else if (!o.prioridade && SOM._vozUltima && ms - SOM._vozUltima < 2500) return false;
       if (G.ac.state === 'suspended') G.ac.resume().catch(() => {});
-      const fx = VOZ_FX[cid] || {}, t = agora() + (o.atraso || 0);
+      const fx = pt ? {grave:.5, brilho:1, eco:.1} : VOZ_FX[cid] || {}, t = agora() + (o.atraso || 0);   /* as novas já vêm com sala e corpo */
       const src = G.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = fx.tom || 1;
       const grave = filtro('lowshelf', 180, null); grave.gain.value = fx.grave || 1.5;
       const presenca = filtro('peaking', 2800, 1); presenca.gain.value = fx.brilho || 1.5;
@@ -857,9 +876,11 @@ const SOM = (() => {
       MUS.abafadoAte = performance.now() + (b.duration / (fx.tom || 1) + .6) * 1000; ajustarMusica();
       return true;
     },
+    /* v1.50: fala de um momento ('esp', 'hab', 'entra', 'vence', 'fase'). O especial e a entrada têm prioridade. */
+    falaDe(cid, momento = 'esp', o = {}){ return SOM.falar(cid, Object.assign({momento, prioridade:momento === 'esp' || momento === 'entra' || momento === 'fase', vol:momento === 'hab' ? .8 : 1}, o)); },
     pararVoz(){ const a = SOM._vozAtual; SOM._vozAtual = null;
       if (a && a.src){ try { a.src.onended = null; a.src.stop(); } catch (_){} } },
-    temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
+    temVoz:cid => (typeof FALAS_PT === 'object' && !!FALAS_PT[cid]) || (typeof VOZES === 'object' && !!VOZES[cid]),
     /* v0.22: toca uma gravação solta (cena da invocação). o: {vol, tom, atraso (s), eco, abafar (s de música
        abaixada), reserva (nome de um som sintetizado para quando a gravação ainda não chegou ou está desligada)} */
     efeito(k, o = {}){
