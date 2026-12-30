@@ -271,3 +271,84 @@ T3_ATOS.kraken={K:2.35,pos:[0,-2.2,17.2],po:0x6fb6ae,onda:0x7ff6ec,racha:[.35,2.
     for(const f of S.pinga){f.U.t.value+=dt;f.U.k.value=.55+.35*Math.sin(t*1.7+f.p[0]);S.aux.set(...f.p).sub(R.B[0].userData.d).applyQuaternion(R.gq[0]).add(R.gp[0]);C.paraArena(f.o.position,S.aux);f.o.position.y-=4.5;}
   }
 };
+/* ---------- titãs de duas mãos: postura, soco ou palmada que crava, varredura rente ao chão, chuva e sopro ----------
+   o: {alto:[x,y,z] ápice da mão, punho: fecha a mão, apoio:[x,z], chuva(i,F,u,id), pitch0, raiva, solo: altura do contato} */
+function t3Dupla(J,e,S,C,v,a,s,o){
+  const T=THREE,t=C.t,dt=C.dt,id=a?a.idade:9,z=a?a.z-S.centro:0,cr=a&&a.crava,va=a&&a.varre,chu=a&&a.tipo==='chuva',cone=a&&a.tipo==='cone',al=a?t3lim((C.cfg.pos[2]-z-8.5)/12,0,1):0,F=S.dp||(S.dp={a:new T.Vector3(),b:new T.Vector3(),c:new T.Vector3(),d:new T.Vector3()});
+  const ladoM=a?(a.mao?1:-1):0;let pitch=o.pitch0??.05,yaw=0,roll=0;
+  if(cr){pitch+=-.19*s.lev*(1-s.bat)+(.20+.38*al)*s.firme+.05*s.choque;yaw=ladoM*(.36*s.lev*(1-s.bat)-(.24+.02*a.x*ladoM)*s.firme);roll=ladoM*(.05*s.lev*(1-s.bat)-.07*s.firme);}
+  if(va){const g=id<0?t3ss(a.k,.05,.62):t3mix(1,-1,t3ss(id,0,A3_VARREDURA))*(1-t3ss(id,.5,1.6));pitch+=.08*s.lev+(.16+.24*al)*(id<0?t3ss(a.k,.3,.8):1-t3ss(id,.4,1.4));yaw=-va*.58*g*-1*-1;roll=-va*.06*g;}
+  if(chu){pitch+=-.16*s.lev*(1-s.bat)+.15*s.firme;}
+  if(cone){pitch+=id<0?-.20*s.lev:.18*(1-t3ss(id,.35,1));yaw=id<0?0:-a.fx*.25;}
+  const duro=s.firme>.05||va&&id>=0&&id<.5;v.pitch=t3Mola(v.pitch??pitch,pitch,duro?28:4.6,dt);v.yaw=t3Mola(v.yaw??0,yaw,duro?24:4.2,dt);v.roll=t3Mola(v.roll??0,roll,duro?20:4,dt);
+  const M=o.morte?o.morte(S,C,v):t3Morte(S,C,v);C.G.position.y+=M.y;C.G.position.z+=M.z;if(v.entra<2.6)C.G.position.y-=(o.sobe??9)*(1-t3ss(v.entra,.6,2.2));if(o.corpo)o.corpo(C.G);
+  C.prepara();t3Tronco(C,S,v,{pitch:v.pitch+M.pitch,yaw:v.yaw,roll:v.roll+M.roll,ritmo:o.ritmo});
+  t3Cabeca(J,e,S,C,v,{tronco:v.pitch,yaw:v.yaw,boca:Math.max(.75*s.seg,s.pancada*.6,cone?(id<0?.25+.6*a.k:1-t3ss(id,.4,.9)):0,M.boca),raiva:o.raiva??.4,pitch:M.cab+(cone?(id<0?-.25*s.lev:.12):chu&&id<0?-.35*s.lev:0)});
+  for(let i=0;i<2;i++){
+    const l=i?'R':'L',sx=i?1:-1,h=C.maos[l],b=S.bracos[i],meu=a&&a.mao===i&&(cr||va),ap=o.apoio||[7.4,7.9];t3Apoio(S,C,l,sx*ap[0],ap[1],o.apoioO);
+    const p=F.a.copy(b.livre),f=F.b.copy(b.f),n=F.c.copy(b.n);let c=b.c,lq=b.leque,vel=4.2,polo=0;
+    if(o.livre)o.livre(i,sx,t,p,f,n,x=>c=x);
+    if(v.ruge>0&&!a){const u=v.ruge;p.lerp(F.d.set(sx*11.5,8.5,8.5),u);f.lerp(F.d.set(sx*.45,.75,-.5),u);n.lerp(F.d.set(-sx*.3,.1,-1),u);c=t3mix(c,.42,u);}
+    if(meu&&cr&&id<0){const u=s.lev,A=o.alto||[6.6,14.5,11.5];p.lerp(F.d.set(sx*A[0],A[1]+.35*Math.sin(t*33)*s.seg,A[2]+.8*s.seg),u);if(o.punho){f.lerp(F.d.set(sx*-.1,.75,-.5),u);n.lerp(F.d.set(sx*-.35,-.35,-.9),u);}else{f.lerp(F.d.set(sx*-.1,.92,-.25),u);n.lerp(F.d.set(sx*-.1,-.15,-1),u);}c=t3mix(c,o.punho?1:.16,t3ss(a.k,.05,.4));lq=o.punho?.2:1;vel=6;polo=u;}
+    if(meu&&va&&id<0){const u=s.lev;p.lerp(F.d.set(va*12,2.6-1.2*t3ss(a.k,.75,1),t3mix(6,z,.55)),u);f.lerp(F.d.set(va*.35,-.10,-1),u);n.lerp(F.d.set(-va,-.12,-.1),u);c=t3mix(c,.18,u);lq=.7;vel=6;}
+    if(!meu&&(cr||va)&&id<1.2){const u=id<0?s.lev:1-t3ss(id,.4,1.2);p.y-=.12*u;c=t3mix(c,.62,u);}   /* a outra mão agarra a borda e segura o peso */
+    if(chu&&o.chuva)c=o.chuva(i,sx,F,p,f,n,c,id<0?s.lev:1-t3ss(id,.5,1.5),id,s,t);
+    if(cone){const u=id<0?s.lev:1-t3ss(id,.45,1.2);if(o.cone)c=o.cone(i,sx,F,p,f,n,c,u,id,a,t);else{p.lerp(F.d.set(sx*8.6,2.2+.8*u,6.4),u);c=t3mix(c,.75,u);}}
+    if(v.quebra>0){const u=v.quebra;p.lerp(F.d.set(sx*5.6,1.15,4.6),u);f.lerp(F.d.set(-sx*.15,-.05,-1),u);n.lerp(F.d.set(0,-1,0),u);c=t3mix(c,.12,u);}
+    const P=b.p||(b.p=p.clone());P.lerp(p,1-Math.exp(-vel*dt));const w=1-Math.exp(-vel*1.4*dt);b.fq=(b.fq||f.clone()).lerp(f,w);b.nq=(b.nq||n.clone()).lerp(n,w);b.cq=t3Mola(b.cq??c,c,7,dt);b.lq=t3Mola(b.lq??lq,lq,6,dt);
+    const pm=F.d.copy(P);let lk=0;
+    if(meu){lk=va?(id<0?t3ss(a.k,.55,.97):1-t3ss(id,A3_VARREDURA+.04,.95)):s.firme;
+      if(lk>0){const Q=S.aux;
+        if(va){const ap2=id<0?0:t3ss(id,A3_VARREDURA,.95);Q.set(a3PunhoX(a,Math.max(0,id))-(id>A3_VARREDURA?va*2.4*ap2:0),(o.solo??1.15)+3*ap2,z);b.fq.lerp(f.set(va*.12,-.16,-1),lk).normalize();b.nq.lerp(n.set(-va,-.10,-.05),lk);}
+        else{Q.set(a.x,(o.punho?1.3:.62)-.12*s.pancada,z);if(o.punho){b.fq.lerp(f.set(sx*-.10,-.62,-.78),lk).normalize();b.nq.lerp(n.set(sx*-.1,-.62,.6),lk);}else{b.fq.lerp(f.set(sx*-.08,-.12,-1),lk).normalize();b.nq.lerp(n.set(0,-1,.12),lk);b.cq=t3mix(b.cq,id<0?-.02:.10+.16*t3ss(id,.15,.6),lk);}}
+        pm.lerp(Q,lk);if(id<0&&cr){pm.y+=2.6*Math.sin(Math.PI*lk);pm.z-=2.4*Math.sin(Math.PI*lk);}if(lk>.92)P.copy(pm);}}
+    b.pulso.copy(pm);b.lk=lk;
+    /* o ponto que toca é a palma: o pulso recua o comprimento da mão */
+    const kk=meu?Math.max(lk,id<0?s.lev*.6:0):0,pu=F.a.copy(pm);F.b.copy(b.fq).normalize();F.c.copy(b.nq).normalize();pu.addScaledVector(F.b,-h.palma.dot(h.f)*C.K*kk);if(kk>0)pu.addScaledVector(F.c,-h.palma.dot(h.n)*C.K*kk);
+    if(M.solta>0){pu.y-=9*M.solta;pu.x+=sx*3*M.solta;}
+    C.braco(l,pu,F.b,F.c,S.aux.set(sx*.8,-.45+.7*polo-(va&&meu?.1:0),.4),.12*polo);C.dedos(l,b.cq,b.lq);b.ombro.copy(C.ponto(S.aux,'braco'+l));b.cotovelo.copy(C.ponto(S.aux,'ante'+l));
+  }
+  C.balanca(dt,va&&id>=0?va*34*Math.exp(-id*3):0);return M;
+}
+/* contato comum das mãos */
+function t3Toque(J,S,C,a,o={}){
+  const z=a.z-S.centro;if(a.crava)t3Impacto(J,S,a.x,z,a.r,{forca:2.1,cine:.6});
+  else if(a.varre){a3dTremor(J,.6);for(let k=0;k<3;k++)a3dPoeira(J,a.varre*(9-k*5),a.z,8,1.6,{cor:C.cfg.po,sobe:2});if(typeof som==='function')som('fraturaSolar',{intervalo:250});}
+  else a3dTremor(J,.5);
+}
+
+/* =====================  HIPÉRION  =====================
+   A mão direita é luz. O sol atrás da cabeça obedece ao braço: sobe com ele e desce no golpe. */
+T3_ATOS.hiperion={K:2.6,pos:[0,-11.9,13],po:0xe8b878,onda:0xffc35a,racha:[4,2.1,.5],
+  luz:{solC:[1.75,1.35,.95],ceu:[.075,.085,.13],chao:[.10,.055,.03],contraC:[3.2,1.7,.5],contraD:[.1,.35,1],emi:[4.4,2.5,.75],emi2:[2.1,.75,.12],nevoa:[.16,.085,.035],golpeC:[3,1.9,.7],vento:.9},
+  monta(J,S,T,C){
+    C.cadeia(['barba1','barba2','barba3'],{rig:44,am:5,peso:6});for(const l of 'LR')C.cadeia(['cab'+l,'cab'+l+'2'],{rig:58,am:5,peso:4,vento:2.6,f:l==='L'?0:2});
+    S.fogo=t3Raio(J,S,T,[2.6,1.3,.35],{vel:7});
+    const U=S.solU={t:{value:0},k:{value:1},apaga:{value:0}},m=S.solM=new T.Mesh(new T.PlaneGeometry(56,56),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:U,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`varying vec2 p;uniform float t,k,apaga;${T3_RUIDO}
+      void main(){float d=length(p),a=atan(p.y,p.x),R=10.2;vec2 q=p*.42;float g=rd(q*1.1+vec2(t*.10,-t*.06))*.55+rd(q*2.7-vec2(t*.16,t*.05))*.3+rd(q*6.1+t*.2)*.15,bor=smoothstep(R,R-.35,d);
+        float ch=rd(vec2(a*5.1+sin(t*.2),d*.55-t*1.1))*.6+rd(vec2(a*11.,d*.9-t*1.7))*.4,cor=exp(-max(0.,d-R)*.62)*(.35+1.1*ch*ch)+exp(-max(0.,d-R)*.20)*.10,raio=pow(.5+.5*sin(a*12.+t*.12),9.)*exp(-max(0.,d-R)*.17)*.30;
+        vec3 c=mix(vec3(1.1,.24,.03),vec3(2.3,1.05,.22),smoothstep(.30,.72,g))*(.50+.65*pow(d/R,3.))*bor;c+=vec3(3.2,1.9,.7)*exp(-abs(d-R)*3.2)*.8;c+=vec3(2.5,1.0,.24)*(cor+raio)*(1.-bor);
+        c*=k*(1.-apaga);c=mix(c,vec3(.02,.012,.01)*bor,apaga*.6);gl_FragColor=vec4(c,bor*.96);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }`}));m.rotation.y=Math.PI;m.renderOrder=-50;m.frustumCulled=false;S.raiz.add(m);S.solP=new T.Vector3(0,9,22);S.solE=1;
+  },
+  toque(J,e,S,C,a){t3Toque(J,S,C,a);if(a.tipo==='chuva'){a3dOnda(J,0,S.centro+6,0xffc35a,18,1);a3dFaiscas(J,S.aux.set(0,S.piso+9,S.centro+6),J.leve?14:34,0xffe0a0,3);if(typeof cineImpacto==='function')cineImpacto(J,.6,S.aux,0xffb040);}},
+  anima(J,e,S,C,v,a,s){
+    const t=C.t,dt=C.dt,id=a?a.idade:9,chu=a&&a.tipo==='chuva';
+    const M=t3Dupla(J,e,S,C,v,a,s,{alto:[6.4,15,11.5],pitch0:.03,ritmo:1.1,raiva:.4,
+      livre(i,sx,t,p,f,n,c){if(i){p.set(9.2+.3*Math.sin(t*.8),7.6+.5*Math.sin(t*1.1),7.4);f.set(-.12,.93,-.35);n.set(-.25,.15,-1);c(.24+.06*Math.sin(t*1.4));}},   /* a mão de luz fica no ar, aberta */
+      chuva(i,sx,F,p,f,n,c,u,id,s,t){if(i){p.lerp(id<0?F.d.set(6.8,17.5+.3*Math.sin(t*30)*s.seg,10):F.d.set(4.5,4.2,1.5),u);f.lerp(id<0?F.d.set(-.1,1,-.1):F.d.set(-.1,-.15,-1),u);n.lerp(id<0?F.d.set(-.2,.1,-1):F.d.set(0,-1,.1),u);return t3mix(c,id<0?.12:.05,u);}return c;},
+      cone(i,sx,F,p,f,n,c,u,id,a,t){if(i){p.lerp(id<0?F.d.set(5.6,9.5,8.5):F.d.set(3.4+a.fx*3,6.2,4.8),u);f.lerp(id<0?F.d.set(-.1,.9,-.4):F.d.set(a.fx*.6-.1,.25,-.9),u);n.lerp(F.d.set(a.fx,-.35,-1),u);return t3mix(c,.06,u);}return c;}});
+    /* o feixe sai da palma de luz */
+    const hR=C.maos.R,de=S.boca||(S.boca=new THREE.Vector3());C.ponto(de,'d31R');de.y+=.4;const fogo=t3Cone(J,S,C,a,s,de,{r:1.35});
+    /* o sol: atrás da cabeça; sobe com o braço na chuva e desce no contato */
+    const cab=C.ponto(S.aux,'cabeca'),P=S.solP;let x=cab.x*.7,y=cab.y+2.2,z=22,E=1+.04*Math.sin(t*1.3),k=1+.5*s.lev;
+    if(chu){const u=id<0?s.lev:1-t3ss(id,.5,2.2);if(id<0){y+=5.5*u;E+=.12*u;k+=.6*u;}else{y=t3mix(y,2.2,t3ss(id,0,.25)*u+0);z=t3mix(z,17,u);E+=.55*u;k+=1.1*u;}}
+    if(v.ruge>0){E+=.14*v.ruge;k+=.6*v.ruge;}if(v.quebra){k*=1-.55*v.quebra*(.7+.3*Math.sin(t*19));E-=.10*v.quebra;}
+    const w=1-Math.exp(-dt*(chu&&id>=0&&id<.5?12:3));P.x+=(x-P.x)*w;P.y+=(y-P.y)*w;P.z+=(z-P.z)*w;S.solE+=(E-S.solE)*w;S.solK=t3Mola(S.solK??1,k,5,dt);
+    const f=v.morto?v.tm:0,ec=v.morto?t3ss(f,.9,2.6):0;S.solM.position.copy(P);S.solM.position.y-=v.morto?9*t3ss(f,1.4,4.2):0;S.solM.scale.setScalar(S.solE*(v.morto?1+.5*t3ss(f,0,.8)*(1-t3ss(f,.8,1.6))-.25*ec:t3ss(v.entra,.5,1.8)));
+    const U=S.solU;U.t.value=t;U.k.value=S.solK*(v.morto?1+1.6*Math.exp(-Math.pow((f-.7)*4,2)):1);U.apaga.value=ec;const Mt=C.mat.uniforms;Mt.emiK.value=v.morto?Math.max(.0,1+1.2*Math.exp(-Math.pow((f-.7)*4,2))-ec):1;Mt.pedra.value=v.morto?t3ss(f,1.2,3)*.9:0;
+  }
+};

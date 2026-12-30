@@ -56,8 +56,8 @@ T3_ARENAS.cronos={fundo:[.008,.012,.03],nevoa:[.035,.035,.06],piso:{brilho:[2.6,
   ceu:`vec2 q=p*.022;float v=nv(q*vec2(1.,1.5)+vec2(t*.004,0.)),faixa=exp(-pow((p.y-p.x*.35-6.-14.*(v-.5))*.045,2.)),n2=nv(q*2.6+v*1.4-t*.006);
     c=mix(vec3(.006,.010,.030),vec3(.020,.040,.105),smoothstep(-40.,40.,p.y+20.*v));c+=vec3(.12,.10,.20)*faixa*n2*n2*1.5+vec3(.05,.10,.20)*pow(v,3.)*.9;
     vec2 g=p*.55,i=floor(g),f=fract(g)-.5;float h=hs(i),e=step(.90,h)*smoothstep(.16*(.4+h*h),0.,length(f-(vec2(hs(i+3.),hs(i+5.))-.5)*.6))*(.6+.4*sin(t*(1.+h*3.)+h*40.));c+=vec3(.95,.92,1.1)*e*(.5+2.2*step(.985,h));
-    float po=nv(vec2(atan(p.y-4.,p.x)*2.2+t*.03*(1.+fase),length(p-vec2(0.,4.))*.05-t*.02)),d=length(p-vec2(0.,6.));c+=vec3(1.,.60,.20)*(.04+.05*fase+.08*carga)*pow(po,2.2)*exp(-abs(d-34.)*.06)*4.;
-    float nu=smoothstep(-6.,-28.,p.y+13.*(n2-.5));c=mix(c,mix(vec3(.05,.042,.055),vec3(.20,.115,.05)*(1.+.6*fase),pow(n2,1.7)*1.5),nu*.92);c+=vec3(.8,.42,.12)*exp(-abs(p.y+15.)*.16)*.07*(.5+n2);`,
+    float po=nv(normalize(p-vec2(0.,4.))*2.2+vec2(t*.03*(1.+fase),length(p-vec2(0.,4.))*.05-t*.02)),d=length(p-vec2(0.,6.));c+=vec3(1.,.60,.20)*(.04+.05*fase+.08*carga)*pow(po,2.2)*exp(-abs(d-34.)*.06)*4.;
+    float nu=smoothstep(-6.,-28.,p.y+13.*(n2-.5));c=mix(c,mix(vec3(.05,.042,.055),vec3(.20,.115,.05)*(1.+.6*fase),pow(n2,1.7)*1.5),nu*.92);c+=vec3(.8,.42,.12)*exp(-pow((p.y+18.)*.08,2.))*.07*(.5+n2);`,
   monta(J,S,T,C,A){
     A.a=A.peca('anelA',9,7,31);A.a.rotation.set(.12,Math.PI+.28,0);A.b=A.peca('anelB',-15.5,15,37);A.b.rotation.set(-.1,Math.PI-.3,0);
     A.am=A.peca('ampulheta',-16.5,7.5,23);A.am.rotation.set(.05,.4,-.13);
@@ -124,7 +124,7 @@ function t3Chuva(J,S,T,cor,o={}){
 T3_ARENAS.kraken={fundo:[.008,.022,.026],nevoa:[.016,.052,.058],piso:{brilho:[.18,1.5,1.35],tom:[1,1.05,1.05],rug:.42},
   ceu:`vec2 q=p*vec2(.020,.034);float v=nv(q+vec2(t*.012,0.)),n2=nv(q*2.3+vec2(t*.03,v*2.)),r1=raioz(p,t,1.),r2=raioz(p+vec2(23.,0.),t*.8,5.),rel=r1+r2;
     float nu=smoothstep(.25,.85,v*.6+n2*.5);c=mix(vec3(.004,.016,.020),vec3(.045,.105,.108),nu*nu);c+=vec3(.05,.13,.12)*pow(max(0.,n2-.45),1.5)*2.4;c*=.75+.5*smoothstep(-10.,30.,p.y);
-    c+=vec3(.55,1.6,1.25)*(rel*(.9+.8*nu))*(.8+.5*fase);c+=vec3(.06,.17,.16)*exp(-abs(p.y+10.)*.16)*(.7+.5*n2);float ch=rd(vec2(p.x*.9+p.y*.16,p.y*.05+t*3.));c+=vec3(.03,.07,.07)*smoothstep(.72,1.,ch)*smoothstep(-14.,6.,p.y);`,
+    c+=vec3(.55,1.6,1.25)*(rel*(.9+.8*nu))*(.8+.5*fase);c+=vec3(.05,.14,.13)*exp(-pow((p.y+12.)*.085,2.))*(.7+.5*n2);float ch=rd(vec2(p.x*.9+p.y*.16,p.y*.05+t*3.));c+=vec3(.03,.07,.07)*smoothstep(.72,1.,ch)*smoothstep(-14.,6.,p.y);`,
   monta(J,S,T,C,A){A.mar=t3Mar(J,S,T,{});A.nau=A.peca('navio',-18.5,-.5,24);A.nau.rotation.set(.25,.9,-.35);A.farol=A.peca('farol',18.5,-1,24);A.farol.scale.setScalar(C.K*1.15);A.farol.rotation.z=.12;A.chu=t3Chuva(J,S,T,[.16,.30,.30]);A.veu=t3Veu(J,S,T,[.085,.17,.17],{y:-1.6,op:.6,n:5,z:19});A.nivel=-2.3;},
   passa(J,e,S,C,A,v,a,s,dt,t){
     const q=A.troca;A.nivel=t3Mola(A.nivel,v.morto?-2.8:-2.3+.62*A.fase,.8,dt);const m=A.mar;m.m.position.y=A.nivel+(q?1.1*Math.sin(Math.min(1,q.t/2.4)*Math.PI):0);m.U.t.value=t*(1+.2*A.fase);m.U.alt.value=.85+.28*A.fase+(q?.8*Math.exp(-q.t):0);m.U.luz.value=.12*C.mat.uniforms.carga.value;
@@ -132,4 +132,16 @@ T3_ARENAS.kraken={fundo:[.008,.022,.026],nevoa:[.016,.052,.058],piso:{brilho:[.1
     A.farol.rotation.z=.12+.03*Math.sin(t*.6)+.85*Math.min(1,A.fase);A.farol.position.y=-1-3.2*Math.min(1,A.fase);A.chu.t.value=t;A.chu.k.value=.8+.5*A.fase;A.veu(t);
     if(q&&!q.feito&&q.t>.5){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+8,0xc8fff6,18,1.4);for(let i=0;i<6;i++){const an=-1.3+i*.52;a3dPoeira(J,Math.sin(an)*10,S.centro+Math.cos(an)*10,J.leve?8:16,2.6,{cor:0xc8fff6,sobe:5});}}
   }
+};
+
+/* ---------- HIPÉRION: coroa do sol, planalto de arenito com o céu rasgado de luz ---------- */
+T3_ARENAS.hiperion={fundo:[.02,.014,.014],nevoa:[.075,.045,.035],piso:{brilho:[3,1.5,.35],tom:[.95,.9,.86]},
+  ceu:`vec2 q=p*vec2(.022,.036);float v=nv(q+vec2(t*.008,0.)),n2=nv(q*2.4+vec2(-t*.012,v*1.6)),d=length(p-vec2(0.,3.)),a=atan(p.y-3.,p.x);
+    float nu=smoothstep(.30,.80,v*.55+n2*.5),raio=pow(rd(vec2(cos(a),sin(a))*3.4+t*.03),2.2)*exp(-d*.024)*(.55+.45*fase);c=mix(vec3(.42,.17,.05),vec3(.040,.034,.050),smoothstep(6.,40.,d+12.*n2));
+    c=mix(c,vec3(.014,.014,.024)+vec3(.55,.24,.07)*exp(-d*.075)*(1.-nu)*1.6,nu*.92);c+=vec3(1.25,.60,.16)*raio*(1.-.55*nu)*(.55+.8*carga);c+=vec3(.40,.17,.045)*exp(-pow((p.y+15.)*.075,2.))*(.35+.6*n2);c*=1.-.75*morte;`,
+  monta(J,S,T,C,A){A.c=A.peca('coroa',0,9,25);A.c.rotation.y=Math.PI;A.p1=A.peca('penhaA',-24,-2,29);A.p2=A.peca('penhaB',23,-3,33);
+    A.cac=[A.peca('cacos',-14,3,16),A.peca('cacos',14.5,1,15)];A.cac[1].rotation.y=2;A.veu=t3Veu(J,S,T,[.34,.18,.075],{y:-3.2,op:.7});A.po=t3Poeira(J,S,T,[2.6,1.3,.35],{n:300,vel:.05});},
+  passa(J,e,S,C,A,v,a,s,dt,t){const q=A.troca;A.c.position.set(S.solP.x*.8,S.solM.position.y,24.5);A.g=(A.g||0)+dt*(.05+.06*A.fase+(q?1.2*Math.exp(-q.t):0));A.c.rotation.z=A.g;A.c.scale.setScalar(C.K*(.98+.03*Math.sin(t))*S.solM.scale.x);
+    A.cac.forEach((c,i)=>{c.position.y=(i?1:3)+3.5*Math.min(1,A.fase)+.8*Math.sin(t*.5+i*2);c.rotation.x+=dt*.05;c.rotation.z+=dt*.06;});A.veu(t);A.po.t.value=t;A.po.k.value=.7+.6*A.fase+C.mat.uniforms.carga.value;
+    if(q&&!q.feito&&q.t>.6){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+6,0xffc35a,18,1.3);for(let i=0;i<4;i++){const an=i*1.57+.4+q.n,r=6;t3Rachar(J,S,Math.sin(an)*r,Math.cos(an)*r,3.4,C.cfg.racha);a3dFaiscas(J,S.aux.set(Math.sin(an)*r,S.piso+.5,S.centro+Math.cos(an)*r),J.leve?6:14,0xffd98a,2.6);}}}
 };
