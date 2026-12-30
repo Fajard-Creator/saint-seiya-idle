@@ -9,6 +9,16 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.54 — Batalhas e salão em 3D
+
+[Abrir KLEOS v1.54](https://fajard-creator.github.io/saint-seiya-idle/?v=1.54)
+
+- **Batalha por turnos em 3D:** História e Atividades ganharam arena, luz e sombra. Heróis e inimigos correm até o alvo, acertam o corpo e reagem na direção do golpe, com corte de câmera no especial.
+- **Tela inicial em 3D:** a sua equipe em tamanho grande no salão. Toque em um herói para aproximar.
+- **Ficha do personagem em 3D**, com os trajes logo abaixo.
+- **Vozes:** 154 falas em português de heróis, deuses e guardiões, com a mesma frase da legenda.
+- **Correção:** na escolha das duas pontes, a mureta e o braseiro não atravessam mais o caminho.
+
 ## v1.53 — O Olimpo desperta
 
 [Abrir KLEOS v1.53](https://fajard-creator.github.io/saint-seiya-idle/?v=1.53)
