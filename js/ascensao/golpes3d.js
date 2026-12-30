@@ -10,20 +10,20 @@
    Com efeitos reduzidos (J.sutil) nada disso existe e a versão discreta de sempre continua valendo.
    ========================================================= */
 const G3_IDIOMAS = {
-  /* cor, miolo e fundo em luz linear; opac = quanto cobre o que está atrás; ganho = brilho HDR; r = [escala do ruído, chama, metal] */
-  sol:       {cor:[1, .30, .035], miolo:[1, .74, .30], fundo:[.20, .022, .004], opac:.62, ganho:2.7, r:[1.5, .55, 0]},
-  crepusculo:{cor:[.50, .13, 1],  miolo:[.90, .62, 1], fundo:[.040, .006, .11], opac:.80, ganho:2.5, r:[2.6, .20, .3]},
-  gelo:      {cor:[.16, .60, 1],  miolo:[.70, .93, 1], fundo:[.030, .15, .30],  opac:.66, ganho:1.9, r:[2.2, .12, .2]},
-  bronze:    {cor:[1, .52, .15],  miolo:[1, .84, .52], fundo:[.23, .15, .085],  opac:.78, ganho:2.0, r:[1.7, .25, 1]},
-  almas:     {cor:[1, .055, .075], miolo:[1, .48, .34], fundo:[.010, .003, .014], opac:.94, ganho:2.7, r:[1.3, .60, .2]},
-  raio:      {cor:[.26, .47, 1],  miolo:[.86, .94, 1], fundo:[.012, .03, .11],  opac:.50, ganho:3.5, r:[3.0, .10, 0]},
-  agua:      {cor:[.035, .42, .72], miolo:[.72, .95, 1], fundo:[.006, .085, .15], opac:.86, ganho:1.45, r:[1.5, .35, .1]},
-  fogo:      {cor:[1, .20, .03],  miolo:[1, .62, .22], fundo:[.16, .012, .004], opac:.66, ganho:2.7, r:[1.5, .60, 0]},
-  terra:     {cor:[1, .46, .14],  miolo:[1, .78, .46], fundo:[.17, .11, .065],  opac:.84, ganho:1.8, r:[1.7, .30, .3]},
-  metal:     {cor:[.62, .74, .92], miolo:[1, .96, .88], fundo:[.10, .12, .16],  opac:.66, ganho:2.0, r:[2.4, .10, 1]},
-  sombra:    {cor:[.40, .10, .95], miolo:[.80, .55, 1], fundo:[.018, .004, .05], opac:.92, ganho:2.5, r:[1.4, .50, .2]},
-  natureza:  {cor:[.20, .85, .12], miolo:[.82, 1, .48], fundo:[.022, .10, .02], opac:.66, ganho:2.0, r:[1.8, .30, 0]},
-  luz:       {cor:[1, .66, .16],  miolo:[1, .92, .64], fundo:[.25, .13, .025],  opac:.46, ganho:2.5, r:[1.8, .25, .4]},
+  /* cor, miolo e fundo em luz linear; opac = quanto cobre o que está atrás; ganho = brilho HDR; r = [escala do ruído, chama, metal, corpo aceso, espuma] */
+  sol:       {cor:[1, .17, .012], miolo:[1, .55, .13], fundo:[.16, .014, .002], opac:.72, ganho:2.5, r:[2.2, .60, 0, .46, 0]},
+  crepusculo:{cor:[.42, .09, 1],  miolo:[.86, .55, 1], fundo:[.022, .003, .07], opac:.88, ganho:2.4, r:[3.2, .22, .3, .26, 0]},
+  gelo:      {cor:[.20, .62, 1],  miolo:[.80, .96, 1], fundo:[.045, .20, .36],  opac:.62, ganho:1.7, r:[4.2, .10, .2, .55, .35]},
+  bronze:    {cor:[1, .33, .055], miolo:[1, .72, .36], fundo:[.17, .095, .042], opac:.82, ganho:1.7, r:[2.2, .28, 1, .34, 0]},
+  almas:     {cor:[1, .035, .05], miolo:[1, .24, .13], fundo:[.006, .002, .010], opac:.97, ganho:2.5, r:[1.9, .75, .2, .09, 0]},
+  raio:      {cor:[.22, .42, 1],  miolo:[.84, .93, 1], fundo:[.010, .025, .10], opac:.50, ganho:3.4, r:[4.0, .12, 0, .30, 0]},
+  agua:      {cor:[.012, .23, .42], miolo:[.80, .97, 1], fundo:[.003, .045, .085], opac:.93, ganho:1.15, r:[2.0, .45, .1, .80, 1]},
+  fogo:      {cor:[1, .12, .012], miolo:[1, .46, .10], fundo:[.13, .009, .002], opac:.74, ganho:2.5, r:[2.2, .65, 0, .44, 0]},
+  terra:     {cor:[1, .30, .06],  miolo:[1, .68, .34], fundo:[.13, .082, .046], opac:.86, ganho:1.6, r:[2.2, .32, .3, .30, 0]},
+  metal:     {cor:[.55, .70, .95], miolo:[1, .95, .86], fundo:[.08, .10, .14],  opac:.66, ganho:1.8, r:[3.4, .10, 1, .36, 0]},
+  sombra:    {cor:[.36, .07, .95], miolo:[.76, .48, 1], fundo:[.010, .002, .03], opac:.96, ganho:2.4, r:[2.0, .60, .2, .10, 0]},
+  natureza:  {cor:[.13, .72, .07], miolo:[.74, 1, .36], fundo:[.014, .075, .012], opac:.70, ganho:1.8, r:[2.4, .34, 0, .40, 0]},
+  luz:       {cor:[1, .50, .08],  miolo:[1, .86, .48], fundo:[.20, .095, .015], opac:.52, ganho:2.3, r:[2.4, .28, .4, .42, 0]},
 };
 const G3_NOMES = Object.keys(G3_IDIOMAS), G3_LIVRES = 8;
 const G3_HEROI = {kallias:'sol', phaedra:'crepusculo', theron:'gelo', leandros:'bronze', hades:'almas', zeus:'raio', poseidon:'agua', helion:'luz', aurelios:'luz', erebos:'sombra', nyxara:'sombra'};
@@ -59,7 +59,7 @@ function g3Cor(G, cor){
   const ja = G.livres.get(hex); if (ja != null) return ja;
   const i = G3_NOMES.length + G.prox; G.prox = (G.prox + 1) % G3_LIVRES; for (const [h, v] of G.livres) if (v === i) G.livres.delete(h); G.livres.set(hex, i);
   c.convertSRGBToLinear(); const m = Math.max(c.r, c.g, c.b, .02), r = c.r / m, g = c.g / m, b = c.b / m, cinza = Math.min(r, g, b) > .72;
-  G.U.E1.value[i].set(r, g, b, cinza ? .35 : .55); G.U.E2.value[i].set(r * .09, g * .09, b * .09, 1.7); G.U.E3.value[i].set(r * .5 + .5, g * .5 + .45, b * .5 + .4, cinza ? 1.1 : 2); G.U.E4.value[i].set(.3, .1, 0, 0);
+  G.U.E1.value[i].set(r, g, b, cinza ? .35 : .55); G.U.E2.value[i].set(r * .09, g * .09, b * .09, 1.7); G.U.E3.value[i].set(r * .5 + .5, g * .5 + .45, b * .5 + .4, cinza ? 1.1 : 2); G.U.E4.value[i].set(.3, .1, .42, 0);
   return i;
 }
 
@@ -84,7 +84,7 @@ const G3_FUNDO = `uniform sampler2D ruido; uniform float tempo; varying vec4 vCo
 function g3Criar(J){
   const T = THREE, n = G3_NOMES.length + G3_LIVRES, leve = !!J.leve, v4 = () => Array.from({length:n}, () => new T.Vector4());
   const U = {ruido:{value:g3Ruido(T)}, tempo:{value:0}, E1:{value:v4()}, E2:{value:v4()}, E3:{value:v4()}, E4:{value:v4()}, sol:{value:new T.Vector3(-.7, .65, .28).normalize()}, solCor:{value:new T.Color(1.5, 1.2, .86)}};
-  G3_NOMES.forEach((k, i) => { const e = G3_IDIOMAS[k]; U.E1.value[i].set(...e.cor, e.opac); U.E2.value[i].set(...e.fundo, e.r[0]); U.E3.value[i].set(...e.miolo, e.ganho); U.E4.value[i].set(e.r[1], e.r[2], i, 0); });
+  G3_NOMES.forEach((k, i) => { const e = G3_IDIOMAS[k]; U.E1.value[i].set(...e.cor, e.opac); U.E2.value[i].set(...e.fundo, e.r[0]); U.E3.value[i].set(...e.miolo, e.ganho); U.E4.value[i].set(e.r[1], e.r[2], e.r[3], e.r[4]); });
   const G = {J, U, n, t:0, k:leve ? .5 : J.movel ? .8 : 1, livres:new Map(), prox:0, rastros:[], fitas:[], solidos:{}, escuro:0, escuroAlvo:0, v:[0, 1, 2, 3].map(() => new T.Vector3())};
   const mistura = {transparent:true, depthWrite:false, blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneFactor, blendDst:T.OneMinusSrcAlphaFactor, blendSrcAlpha:T.OneFactor, blendDstAlpha:T.OneMinusSrcAlphaFactor, side:T.DoubleSide};
   /* --- fitas --- */
@@ -94,20 +94,22 @@ function g3Criar(J){
     const m = new T.ShaderMaterial(Object.assign({uniforms:U,
       vertexShader:G3_TOPO(n) + `attribute vec4 a; attribute vec3 b; varying vec4 vA; varying vec3 vB;
       void main(){ vA = a; vB = b; idioma(b.x); vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
-        vec4 p = projectionMatrix * (mv + vec4(0., 0., 1.15, 0.)); if (p.w > .1) gl_Position.z = p.z / p.w * gl_Position.w; }`,   /* a fita ganha de até 1,15 m de corpo na frente dela */
+        vec4 p = projectionMatrix * (mv + vec4(0., 0., 1.6, 0.)); if (p.w > .1) gl_Position.z = p.z / p.w * gl_Position.w; }`,   /* a fita ganha de até 1,6 m de corpo na frente dela */
       fragmentShader:G3_FUNDO + `varying vec4 vA; varying vec3 vB;
       void main(){
         float u = vA.x, id = clamp(vA.z, 0., 1.), f = vB.y;
         vec2 q = vec2(vA.y * vFundo.w + vA.w, u * .62 + vA.w * 1.7);
         vec4 n1 = texture2D(ruido, q - vec2(tempo * .55, 0.)); float n2 = texture2D(ruido, q * 2.7 + vec2(-tempo * .8, tempo * .3)).r;
         float n = n1.r * .5 + n1.g * .28 + n2 * .22, chama = vEst.x, corpo, fio;
-        if (f < .5){ u -= (n - .42) * chama * (.12 + .55 * id); corpo = smoothstep(.0, .74, u) * (1. - smoothstep(.985, 1.03, u)); corpo *= corpo; fio = smoothstep(.74, .93, u) * (1. - smoothstep(.965, 1.01, u)); }
+        if (f < .5){ u -= (n - .42) * chama * (.12 + .55 * id); corpo = smoothstep(.0, .62, u) * (1. - smoothstep(.985, 1.03, u)); fio = smoothstep(.72, .92, u) * (1. - smoothstep(.955, 1.01, u)); }
         else if (f < 1.5){ float d = abs(u * 2. - 1.); fio = smoothstep(.20, .05, d); corpo = exp(-d * d * 9.) * (1. - smoothstep(.75, 1., d)) * .55; id *= .7; }
         else { float d = abs(u * 2. - 1.) + (n - .45) * (.35 + chama); fio = smoothstep(.42, .0, d); corpo = 1. - smoothstep(.35, .95, d); }
+        if (f < .5 || f > 2.5) corpo *= smoothstep(-.10, .40, u - (1. - n) * .60 * (.30 + .85 * id));   /* a borda de dentro se rasga */
         float corta = id * 1.28 - .14, vis = smoothstep(corta - .10, corta + .16, n * .72 + corpo * .28) * vB.z;
         float quente = pow(1. - id, 1.6);
-        vec3 c = mix(vFundo.rgb, vCor.rgb * vMiolo.a * .42, corpo * smoothstep(.30, .85, n + .18 * quente)) * corpo;
-        c += vCor.rgb * vMiolo.a * fio * (.50 + .75 * quente) + vMiolo.rgb * vMiolo.a * fio * fio * quente * .95;
+        vec3 c = mix(vFundo.rgb, vCor.rgb * vMiolo.a * vEst.z * 1.5, corpo * smoothstep(.28, .82, n + .20 * quente)) * corpo;
+        c += vCor.rgb * vMiolo.a * fio * (.45 + .6 * quente) + vMiolo.rgb * vMiolo.a * fio * fio * quente * .62;
+        c = mix(c, vMiolo.rgb * 1.02, vEst.w * smoothstep(.52, .66, n1.g * .42 + n2 * .40 + fio * .26 + n1.r * .10) * smoothstep(.05, .4, corpo + fio) * .92);
         float cobre = clamp(vCor.a * (corpo * 1.15 + fio * .6), 0., 1.);
         if (vis * (cobre + fio) < .004) discard;
         gl_FragColor = vec4(c, 1.);${G3_FIM}
@@ -137,7 +139,7 @@ function g3Criar(J){
       else d = vec2(sin(a), cos(a));
       vec2 w = vec2(d.y, -d.x); float comp = ext.w; if (tipo < .5) comp = 1. + (ext.w - 1.) * (1. - .5 * t);
       mv.xy += w * q.x * tam * .5 + d * q.y * tam * .5 * comp; st = q; vP = vec4(tipo, t, ext.x, ext.w); gl_Position = projectionMatrix * mv;
-      vec4 z = projectionMatrix * (mv + vec4(0., 0., .55, 0.)); if (z.w > .1) gl_Position.z = z.z / z.w * gl_Position.w;
+      vec4 z = projectionMatrix * (mv + vec4(0., 0., tipo < .5 || abs(tipo - 6.) < .5 ? 1.5 : .8, 0.)); if (z.w > .1) gl_Position.z = z.z / z.w * gl_Position.w;
     }`, G3_FUNDO + `varying vec2 st; varying vec4 vP;
     void main(){
       float tp = vP.x, t = vP.y, r = length(st), g = vMiolo.a, a = 0., cob = vCor.a; vec3 c = vec3(0.);
@@ -149,17 +151,17 @@ function g3Criar(J){
         c = vCor.rgb * .85 + vFundo.rgb + vMiolo.rgb * (br * 1.5 + smoothstep(.25, .0, w) * .55); cob = .85; }
       else if (tp < 4.5){ vec2 q = st * .34 + vec2(vP.z * .37, vP.z * .61 - t * .16); float n = texture2D(ruido, q).r * .65 + texture2D(ruido, q * 2.6).r * .35; a = smoothstep(.95, .15, r + (n - .5) * 1.1) * (1. - t) * smoothstep(0., .12, t + .05) * .72;
         c = vFundo.rgb * (1.05 + .9 * st.y * .5 + n * .7) + vCor.rgb * g * .10 * (1. - t) * n; cob = 1.; }
-      else if (tp < 5.5){ float y = st.y, x = st.x + sin(y * 3.6 + tempo * 7. + vP.z) * .2 * (1. - y) * .5, w = mix(.06, .56, smoothstep(-1., .5, y)) * sqrt(max(0., 1. - smoothstep(.45, 1., y))); float d = abs(x) / max(w, .01);
+      else if (tp < 5.5){ float y = st.y, x = st.x + sin(y * 3.6 + tempo * 7. + vP.z) * .2 * (1. - y) * .5, w = mix(.05, .44, smoothstep(-1., .45, y)) * sqrt(max(0., 1. - smoothstep(.40, 1., y))); float d = abs(x) / max(w, .01);
         float n = texture2D(ruido, vec2(x * .5, y * .35 - tempo * .5) + vP.z).r; a = smoothstep(1., .72, d) * smoothstep(-1., -.3, y + n * .5) * (1. - smoothstep(.7, 1., t)) * smoothstep(0., .1, t);
-        float olho = min(length((vec2(abs(x), y) - vec2(.19, .46)) * vec2(1., .7)), length((vec2(x, y) - vec2(0., .12)) * vec2(1.3, .62)));
-        c = mix(vFundo.rgb, vCor.rgb * g * .62, smoothstep(.35, 1., d) + n * .35) + vMiolo.rgb * g * .55 * smoothstep(.12, .07, olho); cob = .9; }
+        float olho = min(length((vec2(abs(x), y) - vec2(.15, .44)) * vec2(1., .55)), length((vec2(x, y) - vec2(0., .10)) * vec2(1.4, .45)));
+        c = mix(vFundo.rgb * 2., vCor.rgb * g * .55, smoothstep(.45, 1., d) * (.5 + n)) + vCor.rgb * g * .8 * smoothstep(.085, .05, olho) ; cob = .92; }
       else if (tp < 6.5){ float w = pow(max(0., 1. - st.y * st.y), 1.6) * (1. - .75 * t); float n = texture2D(ruido, st * vec2(.4, .7) + vP.z).r; float d = abs(st.x) * 1.9 / max(w, .003) * (.75 + .5 * n); a = 1. - smoothstep(.75, 1., t);
         float nu = smoothstep(.42, .12, d), h = smoothstep(1., .35, d), es = smoothstep(1.9, .8, d); c = vFundo.rgb * es + vCor.rgb * g * 1.2 * h + vMiolo.rgb * g * 1.1 * nu; cob = es * .8; a *= step(.002, es); }
       else if (tp < 7.5){ float an = atan(st.x, st.y); float ra = abs(cos(an * 3.)); a = smoothstep(.16, .0, (1. - ra) * r + max(0., r - .85)) * (1. - t) * step(r, 1.); a = max(a, smoothstep(.28, .1, r) * (1. - t)); c = mix(vCor.rgb, vMiolo.rgb, .7) * g; cob = .4; }
       else if (tp < 8.5){ float w = pow(max(0., 1. - st.y * st.y), .8) * .55; float d = abs(st.x) / max(w, .01); if (d > 1.) discard; a = 1. - smoothstep(.7, 1., t); c = vCor.rgb * (.35 + .5 * step(0., st.x)) + vMiolo.rgb * (1. - smoothstep(0., .1, abs(st.x))) * 1.4 + vCor.rgb * g * .25; cob = .95; }
       else if (tp < 9.5){ float an = atan(st.y, st.x), n = texture2D(ruido, vec2(an * .32 + tempo * .7, r * .5 - tempo * .9)).r; a = smoothstep(1., .55, r + (n - .5) * .7); float nu = smoothstep(.55, .1, r);
         c = mix(vFundo.rgb, vCor.rgb * g, smoothstep(.35, .8, r + (n - .5) * .6)) + vMiolo.rgb * g * (nu * (1. - vCor.a) * 1.8 + smoothstep(.12, .0, abs(r - .62 + (n - .5) * .3)) * .9); cob = .3 + .65 * vCor.a; }
-      else { float n = texture2D(ruido, vec2(atan(st.y, st.x) * .48, t * .4) + vP.z).r, d = abs(r - .82) / (.13 * (1. - t) + .012); a = smoothstep(1., .2, d + (n - .5) * 1.5) * (1. - t); c = mix(vCor.rgb, vMiolo.rgb, .35) * g * .8; cob = .3; }
+      else { float n = texture2D(ruido, vec2(atan(st.y, st.x) * .48, t * .4) + vP.z).r, d = abs(r - .82) / (.13 * (1. - t) + .012); a = smoothstep(1., .2, d + (n - .5) * 1.5) * (1. - t); c = mix(vCor.rgb, vMiolo.rgb, .35) * g * .42; cob = .3; }
       if (a < .004) discard;
       gl_FragColor = vec4(c, 1.);${G3_FIM}
       gl_FragColor = vec4(gl_FragColor.rgb * a, clamp(cob, 0., 1.) * a);
@@ -189,7 +191,7 @@ function g3Criar(J){
         float w = an + (n4.r - .5) * 2.1 * r + (m4.r - .5) * .9, ra = abs(fract(w * 1.432 + vP.z * 5.) - .5) * 2., l = smoothstep(.13 * (1.15 - r), .0, ra * (.25 + r)) * smoothstep(1., .55, r + .25 * n); float ce = smoothstep(.34, .0, r); float q = exp(-t * 7.) * (.7 + .3 * sin(tempo * 70. + n * 20.));
         c = vec3(.012, .012, .02) * (l + ce) + (vCor.rgb * 1.1 + vMiolo.rgb * q) * g * q * (l + ce * .35); a = sai; cob = clamp(l * .75 + ce * .6 * (1. - t * .5), 0., 1.); }
       else if (tp < 4.5){   /* água espalhada: lâmina escura com espuma na borda */
-        float R = (1. - pow(1. - t, 3.)) * .92, d = R - r + (n - .5) * .22, dentro = smoothstep(.0, .05, d), bo = smoothstep(.12, .0, abs(d - .05)) , es = smoothstep(.56, .74, m4.r * .6 + n4.g * .4 + bo * .28) ; float onda = .5 + .5 * sin(r * 34. - vP.w * 13. + n * 5.);
+        float R = (1. - pow(1. - t, 3.)) * .92, d = R - r + (n - .5) * .22, dentro = smoothstep(.0, .05, d), bo = smoothstep(.17, .0, abs(d - .07) * (.6 + m4.r)) , es = smoothstep(.56, .74, m4.r * .6 + n4.g * .4 + bo * .28) ; float onda = .5 + .5 * sin(r * 26. - vP.w * 11. + n * 16.);
         c = mix(vFundo.rgb * 1.4, vCor.rgb * .55, onda * .45 + n * .2) + vMiolo.rgb * (es * bo * 1.25 + pow(onda, 6.) * .16); a = dentro * sai; cob = .52 + .45 * es * bo; }
       else if (tp < 5.5){   /* fenda: o chão se abre num buraco sem fundo com a borda em brasa */
         float ab = smoothstep(0., .22, t) * (1. - smoothstep(.80, 1., t)); vec2 q = st; q.y /= .62 + .3 * n; float d = length(q) * (1. + .5 * (abs(sin(an * 3.5 + n * 6.)) - .4)), b = ab * .74 + (n - .5) * .24; float dentro = smoothstep(b, b - .05, d), bo = smoothstep(.11, .0, abs(d - b + .01)) * ab, fu = smoothstep(b, b - .5, d);
@@ -295,7 +297,8 @@ function g3EscreveFita(G, f, cam){
   /* arco */
   const n = f.n, cr = Math.cos(f.rot), sr = Math.sin(f.rot), ct = Math.cos(f.tombo), st = Math.sin(f.tombo), anda = f.anda ? f.anda * Math.max(0, f.t) : 0, ox = f.x + sr * anda, oz = f.z + cr * anda, vida = f.dur - f.varre, R = f.raio * (1 + f.cresce * Math.max(0, f.t) / f.dur); let ini = true;
   for (let i = 0; i <= n; i++){ const q = i / n, tl = f.t - q * f.varre; if (tl < 0) break; const id0 = Math.min(1, tl / vida), a = f.de + (f.ate - f.de) * q, w = Math.pow(Math.sin(Math.PI * (.03 + .94 * q)), .6), sx = Math.sin(a), cz = Math.cos(a), cam2 = [];
-    for (const r of [R - f.larg * w, R + (f.fora || 0) * w]){ const lx = sx * r, lz = cz * r * (f.prof || 1), X = lx * ct, Y = lx * st + f.sobe * (q - .5) + (f.inclina || 0) * lz; cam2.push(ox + X * cr + lz * sr, f.y + Y, oz - X * sr + lz * cr); }
+    if (f.vert){ const X = sx * R, Z = cz * R, Y = f.sobe * q; for (const h of [-f.vert * w, f.vert * w]) cam2.push(ox + X * cr + Z * sr, f.y + Y + h, oz - X * sr + Z * cr); }
+    else for (const r of [R - f.larg * w, R + (f.fora || 0) * w]){ const lx = sx * r, lz = cz * r * (f.prof || 1), X = lx * ct, Y = lx * st + f.sobe * (q - .5) + (f.inclina || 0) * lz; cam2.push(ox + X * cr + lz * sr, f.y + Y, oz - X * sr + lz * cr); }
     if (ini){ ini = false; g3Abre(G, cam2[0], cam2[1], cam2[2]); } g3Ponto(G, cam2[0], cam2[1], cam2[2], cam2[3], cam2[4], cam2[5], q * (f.rep || 1.2), id0, f.semente, id, f.forma, f.brilho); }
 }
 
@@ -319,10 +322,10 @@ function g3EscreveRastro(G, R, cam){
   const am = R.am, M = am.length; if (M < 2) return; const N = Math.min(36, 6 + M * 3), id = g3Idx(g3Nome(R.H)), cr = (a, b, c, d, f, k) => .5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f), A = [0, 0, 0], B = [0, 0, 0], A0 = [0, 0, 0], B0 = [0, 0, 0];
   for (let i = 0; i < N; i++){ const s = i / (N - 1) * (M - 1), j = Math.min(M - 2, Math.floor(s)), f = s - j, a = am[Math.max(0, j - 1)], b = am[j], c = am[j + 1], d = am[Math.min(M - 1, j + 2)];
     for (let k = 0; k < 3; k++){ A[k] = cr(a.b, b.b, c.b, d.b, f, k); B[k] = cr(a.p, b.p, c.p, d.p, f, k); }
-    const idade = Math.min(1, (b.idade + (c.idade - b.idade) * f) / R.vida), t = i ? [B[0] - B0[0], B[1] - B0[1], B[2] - B0[2]] : [c.p[0] - b.p[0], c.p[1] - b.p[1], c.p[2] - b.p[2]], e = [cam.x - B[0], cam.y - B[1], cam.z - B[2]];
-    let l = g3n(t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]); const dt = (B[0] - A[0]) * l[0] + (B[1] - A[1]) * l[1] + (B[2] - A[2]) * l[2], esp = Math.max(0, .17 - Math.abs(dt) * .3) * (dt < 0 ? -1 : 1) * (1 - idade * .7);
+    const q = i / (N - 1), idade = Math.min(1, (b.idade + (c.idade - b.idade) * f) / R.vida), t = i ? [B[0] - B0[0], B[1] - B0[1], B[2] - B0[2]] : [c.p[0] - b.p[0], c.p[1] - b.p[1], c.p[2] - b.p[2]], e = [cam.x - B[0], cam.y - B[1], cam.z - B[2]];
+    let l = g3n(t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]); const dt = (B[0] - A[0]) * l[0] + (B[1] - A[1]) * l[1] + (B[2] - A[2]) * l[2], esp = Math.max(.03, ((R.largo || .4) - Math.abs(dt)) * .5) * (dt < 0 ? -1 : 1) * (1 - idade * .55) * Math.min(1, q * 3.2) * Math.min(1, .12 + (1 - q) * 5);   /* afina nas duas pontas */
     for (let k = 0; k < 3; k++){ A0[k] = A[k]; B0[k] = B[k]; } if (!i) g3Abre(G, A[0], A[1], A[2]);
-    g3Ponto(G, A[0] - l[0] * esp, A[1] - l[1] * esp, A[2] - l[2] * esp, B[0] + l[0] * esp, B[1] + l[1] * esp, B[2] + l[2] * esp, s * .09, idade, R.semente, id, 0, R.brilho * Math.min(1, i / (N * .22))); }
+    g3Ponto(G, A[0] - l[0] * esp, A[1] - l[1] * esp, A[2] - l[2] * esp, B[0] + l[0] * esp, B[1] + l[1] * esp, B[2] + l[2] * esp, s * .13, idade, R.semente, id, 0, R.brilho * Math.min(1, i / (N * .22))); }
 }
 
 /* ---------- sólidos: forma + lote de instâncias, criados no primeiro uso ---------- */
@@ -377,15 +380,71 @@ function g3Contato(J, H, e, ponto, dir, o = {}){
   if (id === 'raio'){ corte([dir[0], dir[1] + .8, dir[2]], 0, .8); g3Raio(J, [ponto.x, ponto.y, ponto.z], [e.x + dir[0] * .6, piso, e.z + dir[2] * .6], {larg:.16 * m, dur:.16, ramos:1, n:6, caos:.3}); }
   else if (id === 'crepusculo' || id === 'sombra'){ corte(dir, 0); corte([-dir[0] * .8, dir[1] + .7, -dir[2] * .8], .03, .85); }
   else corte(dir, 0);
-  if (forte) g3P(G, 'aro', id, ponto.x, ponto.y, ponto.z, {tam:1.9 * m, dur:.22, ang:Math.random() * 6});
-  g3Solta(G, id, ponto, [dir[0] * .8, dir[1] * .5 + .15, dir[2] * .8], (forte ? 15 : 7) * (lider ? 1 : .55), forte ? 1.05 : .8, .62, piso);
+  g3Solta(G, id, ponto, [dir[0] * .8, dir[1] * .5 + .15, dir[2] * .8], (forte ? 20 : 11) * (lider ? 1 : .5), forte ? 1.15 : .9, .55, piso);
   if (forte || lider && Math.random() < .5) g3Chao(J, G3_CHAO[id], id, e.x + dir[0] * .35, e.z + dir[2] * .35, (forte ? 1.15 : .62) * (.7 + A * .16), forte ? 1 : .55, {ang:Math.atan2(dir[0], dir[2]) + Math.PI / 2, prop:G3_CHAO[id] === 'corte' ? .16 : 1});
   return true;
 }
 /* estouro sem herói (inimigos, titãs, marcas de elemento): mesma família, na cor pedida */
 function g3Estouro(J, pos, cor, tam, dur){
-  const G = g3(J); if (!G) return false; const id = g3Cor(G, cor), n = Math.round(Math.min(12, 3 + tam * 2.4) * G.k); g3P(G, 'aro', id, pos.x, pos.y, pos.z, {tam:Math.min(4.5, tam * .85), dur:Math.min(.4, dur || .25), ang:Math.random() * 6});
+  const G = g3(J); if (!G) return false; const id = g3Cor(G, cor), n = Math.round(Math.min(14, 4 + tam * 2.6) * G.k);
   g3P(G, 'corte', id, pos.x, pos.y, pos.z, {v:[(Math.random() - .5) * .02, .012, 0], tam:Math.min(1.1, tam * .26), dur:.15, alonga:3.4});
   for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, v = 2.5 + Math.random() * 2.5 + tam; g3P(G, i % 3 ? 'faisca' : 'brasa', id, pos.x, pos.y, pos.z, {v:[Math.cos(a) * v, 1 + Math.random() * v * .8, Math.sin(a) * v], tam:.09 + Math.random() * .05, dur:.28 + Math.random() * .25, grav:9, freio:2, alonga:i % 3 ? 3 : 1}); }
   return true;
 }
+
+/* ---------- ligações com o combate ---------- */
+/* troca o rastro antigo (uma malha por herói) pelo do lote; cajado e cetro têm o osso da arma no topo da haste */
+function g3RastrosDe(J, H, ar, rig){
+  if (!rig || typeof a3Discreto === 'function' && a3Discreto()) return; const osso = rig.por.arma || rig.por.espada; if (!osso || /arco|espelho|orbe/.test(H.arma || '')) return;
+  if (H.rastro && H.rastro.malha){ J.cena.remove(H.rastro.malha); H.rastro.malha.geometry.dispose(); H.rastro.malha.material.dispose(); }
+  const V = a => new THREE.Vector3().fromArray(a), haste = osso.position.length() > .45, L = haste ? osso.position.clone().normalize() : V(ar && ar.lamina || HA_LAMINA), cabo = L.clone().multiplyScalar(haste ? -.75 : H.arma === 'lanca' || H.arma === 'tridente' ? .5 : .16), ponta = L.clone().multiplyScalar(haste ? .14 : 1.03);
+  H.rastro = g3Rastro(J, H, osso, cabo, ponta); H.rastro2 = rig.por.arma2 ? g3Rastro(J, H, rig.por.arma2, cabo.clone(), ponta.clone()) : null;
+}
+function g3RastroPasso(J, H, G, ativo, tipo, dt){
+  const K = H.kit, lider = H === J.h, forte = tipo === 'forte', t = H.t / G.imp; if (K.tiro && H.estado === 'golpe') ativo = t > .5 && t < 1.35; if (ativo) H.grp.updateMatrixWorld(true);
+  const est = tipo === 'esp' ? (lider ? 2.1 : 1.6) : tipo === 'hab' ? (lider ? 1.75 : 1.4) : forte ? (lider ? 1.6 : 1.35) : lider ? 1.36 : 1.2, vida = (tipo === 'esp' ? .36 : tipo === 'hab' ? .28 : forte ? .27 : .18) * ({assassino:.85, tanque:1.15}[H.cls] || 1) * (H.rastroProt ? H.rastroProt.vida : 1);
+  const A = H.rastro, B = H.rastro2; for (const r of [A, B]) if (r){ r.g3.estica = K.tiro ? 1 + (est - 1) * .5 : est; r.g3.brilho = lider ? 1 : .78; r.g3.largo = (tipo === 'esp' ? 1.25 : forte || tipo === 'hab' ? .95 : .62) * (lider ? 1 : .68) * (H.kit.rastroFino ? .55 : H.rastro2 ? .72 : 1); }
+  const sai = H.giroSaida || H.estado !== 'golpe'; A.atualizar(ativo && (!B || sai || H.combo !== 1), dt, tipo, vida); if (B) B.atualizar(ativo && (sai || H.combo > 0), dt, tipo, vida);
+}
+/* a3dFx dos efeitos antigos: vira marca e fagulha na cor pedida */
+function g3Troca(J, chave, cor, pos, tam, dur, o){
+  const G = g3(J); if (!G) return false; if (chave === 'vfx/hades-impacto' || chave === 'vfx/neutro-explosao') return g3Estouro(J, pos, cor || 0xff9a5a, tam, dur);
+  if (chave !== 'vfx/hades-corte') return false; const a = o && o.rot || 0, id = g3Cor(G, cor || 0xff6a5a); g3P(G, 'corte', id, pos.x, pos.y, pos.z, {tam:Math.min(1.5, tam * .30), dur:(dur || .25) * .8, alonga:1, ang:a + 1.571}); g3Risco(J, [pos.x - Math.cos(a) * tam * .5, pos.y - Math.sin(a) * tam * .4, pos.z], [pos.x + Math.cos(a) * tam * .5, pos.y + Math.sin(a) * tam * .4, pos.z], {idioma:id, larg:Math.min(.4, tam * .09), dur:dur || .25, varre:.04, afia:.5}); return true;
+}
+/* acerto de habilidade, tiro ou especial: contato no tronco, vindo do herói (ou da direção dada) */
+function g3Acerta(J, H, e, dir, forte = true){
+  if (!g3(J)) return false; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz) || 1, D = dir || g3n(dx / d, .22, dz / d), r = a3dRaioCorpo(e, .3) * .8; return g3Contato(J, H, e, {x:e.x - D[0] * r, y:e.y + (e.altSalto || 0) + (e.voa ? 1.2 : 0) + Math.min(e.b.alt * .55, 2.4), z:e.z - D[2] * r}, D, {forte, lider:H === J.h});
+}
+/* abate: o corpo solta um punhado do elemento de quem deu o golpe, na direção da força */
+function g3Abate(J, H, e, dir){
+  const G = g3(J); if (!G) return false; const id = g3Nome(H), a = Math.min(4.5, e.b.alt), p = {x:e.x, y:e.y + a * .5, z:e.z}, g = e.chefe || e.sub; g3Solta(G, id, p, dir, (g ? 34 : e.elite ? 20 : 13) * (H === J.h ? 1 : .7), g ? 1.4 : 1.1, .9, e.y + .04); g3Chao(J, G3_CHAO[id], id, e.x, e.z, .6 + a * .35, 1.2, {ang:Math.random() * 3, prop:G3_CHAO[id] === 'corte' ? .2 : 1}); return true;
+}
+/* voz: falas por momento (som.js) quando existem; senão a chamada de sempre. O aliado fala mais baixo e nunca corta o líder */
+function a3dVoz(J, H, momento, antigo){
+  if (typeof SOM !== 'object') return false; const lider = H === J.h; if (!SOM.falaDe) return antigo ? antigo() : false;
+  if (momento === 'hab'){ if (!lider || J.tempo - (H.vozHab ?? -99) < 13) return false; H.vozHab = J.tempo; }
+  return SOM.falaDe(H.k, momento, lider ? {atraso:momento === 'esp' ? .08 : 0} : {vol:.5, prioridade:false});
+}
+
+/* ---------- projéteis: fita presa ao tiro + cabeça em vaga reservada ---------- */
+function g3TiroNasce(J, p){
+  const G = g3(J); if (!G) return false; const id = p.g3id = g3Nome(p.de), v = G.vagas || (G.vagas = new Set()); p.vaga = -1; for (let i = 0; i < G.reserva; i++) if (!v.has(i)){ v.add(i); p.vaga = i; break; }
+  p.y0 = p.de.saiDe ? p.de.saiDe.y : null; if (p.de.saiDe){ p.x += (p.de.saiDe.x - p.x) * .7; p.z += (p.de.saiDe.z - p.z) * .7; } const a = [p.x, p.y0 || 0, p.z];
+  p.fita = id === 'raio' ? g3Raio(J, a, a.slice(), {larg:.40 * p.escala, dur:.16, ramos:2, n:9, caos:.13}) : g3Risco(J, a, a.slice(), {idioma:id, larg:(p.P.flecha ? .30 : .42) * p.escala, dur:.24, varre:0, ponta:0, afia:.55, corre:1, brilho:p.de === J.h ? 1 : .8}); return true;
+}
+function g3TiroPasso(J, p, y, dt){
+  const G = J.g3; if (!G || !p.fita) return y; if (p.y0 != null) y = p.y0 + (y - p.y0) * Math.min(1, p.dist / 3); const L = Math.min(p.dist, p.P.flecha ? 2.6 : 2.0) * Math.min(1.5, p.escala) + .15, id = p.g3id, e = p.escala, f = p.fita; f.a = [p.x - p.fx * L, y + (p.y0 != null ? 0 : 0), p.z - p.fz * L]; f.b = [p.x + p.fx * .25, y, p.z + p.fz * .25]; f.t = Math.min(f.t, .02); if (f.L && (p.treme = (p.treme || 0) + dt) > .035){ p.treme = 0; f.L = null; f.troca = 1; }
+  if (p.vaga >= 0){ const d = {v:[p.fx * .4, 0, p.fz * .4], dur:.12, vaga:p.vaga, ang:p.t * 7}; if (id === 'gelo') g3P(G, 'estilhaco', id, p.x, y, p.z, Object.assign(d, {tam:.40 * e, alonga:2.7, giro:0})); else if (id === 'raio') g3P(G, 'faisca', id, p.x, y, p.z, Object.assign(d, {tam:.26 * e, alonga:3.4})); else if (p.P.flecha) g3P(G, 'faisca', id, p.x, y, p.z, Object.assign(d, {tam:.16 * e, alonga:7})); else g3P(G, 'orbe', id, p.x, y, p.z, Object.assign(d, {tam:.62 * e})); }
+  p.solta = (p.solta || 0) + dt; if (p.solta > .03){ p.solta = 0; const tp = {gelo:'floco', agua:'gota', natureza:'folha', raio:'faisca'}[id] || (id === 'sombra' ? 'fumaca' : 'brasa'); g3P(G, tp, id, p.x, y, p.z, {v:[(Math.random() - .5) * 1.6 - p.fx, Math.random() * 1.2, (Math.random() - .5) * 1.6 - p.fz], tam:({fumaca:.5, folha:.17, gota:.12, floco:.15, faisca:.07}[tp] || .12) * Math.min(1.6, e), dur:.4, grav:tp === 'gota' ? 9 : .5, freio:1.5, alonga:tp === 'faisca' ? 4 : 1, ang:Math.random() * 6, giro:4}); }
+  return y;
+}
+function g3TiroSome(J, p){ if (p.fita){ p.fita.t = Math.max(p.fita.t, .05); p.fita = null; } if (p.vaga >= 0 && J.g3 && J.g3.vagas) J.g3.vagas.delete(p.vaga); }
+/* o golpe forte dos atiradores explode no idioma de cada um */
+function g3Explode(J, p, y, r){
+  const G = g3(J); if (!G) return false; const id = g3Nome(p.de), k = p.de === J.h ? 1 : .75, x = p.x, z = p.z, piso = a3dChao(J, z);
+  if (id === 'raio') g3Coluna(J, x, z, k); else if (id === 'gelo'){ g3Cristais(J, id, x, z, Math.round(7 * G.k) + 1, 1.9 * k, {r:r * .42, dur:1}); g3Chao(J, 'geada', id, x, z, r * 1.25, 1.5); g3Jato(J, 'fumaca', id, x, piso + .2, z, 7, {r0:.3, r1:1, fora:2, sobe:.7, freio:2, tam:1.3, dur:.7}); g3Jato(J, 'estilhaco', id, x, piso + .5, z, 14 * k, {r0:.1, r1:.5, fora:4, sobe:5, grav:13, tam:.2, dur:.65, alonga:1.7, gira:18, piso:piso + .03}); }
+  else { g3P(G, 'orbe', id, x, y, z, {tam:r * 1.1, dur:.3}); for (let i = 0; i < 5; i++){ const a = i * 1.257 + Math.random(); g3Risco(J, [x, piso + .1, z], [x + Math.sin(a) * r * .7, piso + 1.4 + (i % 2) * .8, z + Math.cos(a) * r * .7], {idioma:id, larg:.5 * k, dur:.38, varre:.07, sobe:.8, ponta:1}); } g3Chao(J, G3_CHAO[id] === 'corte' ? 'brasas' : 'onda', id, x, z, r * 1.2, .9); g3Jato(J, id === 'natureza' ? 'folha' : 'brasa', id, x, y, z, 14 * k, {r0:.1, r1:.5, fora:2.6, sobe:2.4, grav:.5, freio:1, tam:id === 'natureza' ? .22 : .15, dur:.9}); }
+  return true;
+}
+/* aura de quem não tem invocação própria: línguas do idioma que sobem em volta do corpo */
+function g3Aura(J, H, dur){ const G = g3(J); if (!G) return false; const id = g3Nome(H), n = J.leve ? 5 : 8; for (let i = 0; i < n; i++){ const a = i / n * 6.283; g3Risco(J, [H.x + Math.sin(a) * .95, H.y, H.z + Math.cos(a) * .95], [H.x + Math.sin(a + .5) * 1.35, H.y + 2.2 + (i % 3) * .5, H.z + Math.cos(a + .5) * 1.35], {idioma:id, larg:.5, dur:Math.max(.35, dur * .6), varre:.2, atraso:i % 4 * .09, sobe:.8, brilho:H === J.h ? .9 : .5}); } g3Chao(J, 'onda', id, H.x, H.z, 2.6, .6); return true; }
