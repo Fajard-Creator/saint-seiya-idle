@@ -898,9 +898,9 @@ function a3dFerir(J, e, mult, o = {}){
   const pesado = e.chefe || e.sub || e.b.pesado;
   // Um golpe comum abre uma janela de resposta. Golpes fortes ainda
   // interrompem o revide, mas não indefinidamente. Quebra de postura é separada.
-  const resistente=e.firme>0 && !o.forte || e.tenaz>0;
+  const resistente=e.firme>0 && !o.forte || e.tenaz>0; let parou=false;
   if (v>0 && !bloq && !e.b.tita && !resistente && (!pesado || o.forte) && e.estado!=='atq'){
-    const dur=Math.min(o.stun || .25,pesado?.32:.55);
+    const dur=Math.min(o.stun || .25,pesado?.32:.55); parou=true;
     e.stun=Math.max(e.stun,dur);
     e.firme=dur+1.18;
     if(o.forte)e.tenaz=dur+(pesado?1.46:.87);
@@ -924,6 +924,7 @@ function a3dFerir(J, e, mult, o = {}){
     M.cabecas[Math.round(3+3*lado)].choque=o.forte?1:.64;
   }
   let ix = dx / d, iz = dz / d; if (o.dir){ const l = Math.hypot(o.dir[0], o.dir[2]); if (l > .2){ ix = o.dir[0] / l; iz = o.dir[2] / l; } }   /* v1.50: o corpo cede para onde a lâmina foi */
+  if(typeof a3Impacto==='function')a3Impacto(J,H,e,{ix,iz,v,bloq,crit,parou,forte:!!o.forte,o});   /* v1.50: região e grau da pancada (impacto-corpo.js) */
   if(v>0 && e.m3?.gesto)a3dRegistrarImpacto(e,ix*d,iz*d,o.forte,crit,bloq);
   e.impX = ix; e.impZ = iz; e.impForte = !!o.forte;   /* v1.42: direção do golpe, para a inclinação do corpo */
   e.vx += (dx / d * .72 + ix * .28) * k * 3; e.vz += (dz / d * .72 + iz * .28) * k * 3;
@@ -1938,7 +1939,7 @@ function a3dVisualInimigo(J, e, dt){
   else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
   if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3; rot += rosto * .12 * Math.sin(Math.min(1, k * 1.6) * Math.PI); const p = 1 + .06 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
   let cor = 1, op = e.entra > 0 ? 1 - Math.max(0, e.entra) / .5 : 1;
-  if (e.estado === 'morto' && !e.cinzas && e.t > (e.m3?.viva ? a3BxFim(e) * .55 : .5) && !e.chefe){ e.cinzas = true; a3dCinzas(J, e); }
+  if (e.estado === 'morto' && !e.cinzas && e.t > (e.m3?.viva ? e.cinzaT ? e.cinzaT + .15 : a3BxFim(e) * .55 : .5) && !e.chefe){ e.cinzas = true; a3dCinzas(J, e); }
   let brasaM = 0;
   if (e.estado === 'morto' && e.chefe){   /* v0.23.1: o chefe agoniza (treme e acende por dentro), explode em brasas de ouro e o templo se purifica */
     const ag = Math.min(1, e.t / A3D_MORTE_CHEFE.agonia), q = Math.min(1, Math.max(0, (e.t - A3D_MORTE_CHEFE.agonia) / .6));
@@ -1950,7 +1951,7 @@ function a3dVisualInimigo(J, e, dt){
     if (!e.cinza && !viva && e.t > 1.2){ e.cinza = true; a3dPoeira(J, e.x, e.z, 12, .8, {cor:0x2b2326, sobe:1.8}); } }
   else if (e.estado === 'morto'){ const k = Math.min(1, e.t / .38); rot = rosto * 1.45 * k * k; sy *= 1 - .08 * k; cor = 1 - .72 * Math.min(1, e.t / .5); op = e.t < .55 ? 1 : Math.max(0, 1 - (e.t - .55) / .45);
     if (e.m3?.viva) op = 1;
-    if (!e.cinza && e.t > (e.m3?.viva ? a3BxFim(e) * .6 : .42)){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
+    if (!e.cinza && e.t > (e.m3?.viva ? e.cinzaT ? e.cinzaT + .2 : a3BxFim(e) * .6 : .42)){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
   if(e.vooCombo)a3Suspensao(J,e,dt);
   else e.altSalto = e.estado === 'prep' ? (e.altSalto || 0) : Math.max(0, (e.altSalto || 0) - dt * 8);
   let voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;
