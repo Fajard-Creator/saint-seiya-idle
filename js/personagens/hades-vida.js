@@ -157,7 +157,15 @@ function hadesVida(T, rig, D, U){
   /* fora da Ascensão (História, ficha) ninguém manda coreografia: a pose sai daqui, com o contato no mesmo instante de sempre.
      O giro e o salto acontecem dentro do esqueleto, porque lá o grupo não gira nem pula */
   const solto = {gira:0, salto:0, n:0, t:9, i:0};
-  function prepara(s){
+  /* as molas atrasam o corpo e a lâmina uns 30 ms: o alvo é lido adiante, para a lâmina passar pelo corpo do inimigo no instante do acerto */
+  const ADIANTE = .032;
+  function adianta(s){
+    const t = s.t || 0, u = s.tau, g = s.estado === 'golpe', dur = g && s.k > .01 ? t / s.k : 0; if (!(u > .02)) return u || 0; let imp, resto;
+    if (u < 1){ imp = t / u; resto = dur ? dur - imp : .4; } else { if (!dur || u > 1.97) return Math.min(2, u + .06); imp = (t - (u - 1) * dur) / (2 - u); resto = dur - imp; }
+    const x = t + ADIANTE; return x < imp ? x / imp : Math.min(2, 1 + (x - imp) / Math.max(.05, resto));
+  }
+  function prepara(s){ sintetiza(s); if (s.coreo && s.tau != null) s.tau = adianta(s); }
+  function sintetiza(s){
     solto.gira = solto.salto = 0; const e = s.estado; if (s.coreo || s.giroSaida || typeof coreoDe !== 'function' || !(e === 'golpe' || e === 'esp' || e === 'hab')){ if (e !== 'golpe') solto.t = 9; return; }
     const t = s.t || 0; let i = 0; if (e === 'golpe'){ if (t < solto.t){ solto.i = (s.combo || 0) >= 2 ? 4 : solto.n++ % 4; } solto.t = t; i = solto.i; }
     const M = coreoDe('hades', e, i); if (!M) return; const imp = e === 'golpe' ? .48 : e === 'esp' ? 1.02 : .30, k = e === 'golpe' ? s.k || 0 : t, fim = e === 'golpe' ? 1 : e === 'esp' ? 1.32 : .95; s.coreo = M; s.tau = k < imp ? k / imp : 1 + Math.min(1, (k - imp) / (fim - imp)); const u = Math.min(1, s.tau);

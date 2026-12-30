@@ -3029,7 +3029,7 @@
       ok(sombra && sombra.o.skeleton !== J.h.malha.skeleton);
       J.r.render(J.cena,J.cam); J.apertos.atk=true;
       for(let i=0;i<24;i++) a3dPasso(J,1/60);
-      eq(J.h.estado,'golpe'); ok(J.h.giroSaida); eq(J.h.combo,2);
+      eq(J.h.estado,'golpe'); ok(J.h.giroSaida); eq(J.h.combo,a3dUltimo(J.h));
       for(let i=0;i<42;i++) a3dPasso(J,1/60);
       J.apertos.atk=true; a3dPasso(J,1/60); eq(J.h.estado,'golpe'); ok(!J.h.giroSaida);
     } finally { sairAscensao3D(true); fresh(); }
@@ -3455,7 +3455,7 @@
     const K=a3dKit('hades');eq(K.golpes.length,5);eq(COREO.hades.golpes.length,5);eq(a3dUltimo({kit:K}),4);ok(K.golpes[4].forte&&K.golpes.every(g=>g.imp<g.dur),'kit');
     for(let i=1;i<5;i++){const A=COREO.hades.golpes[i-1],B=COREO.hades.golpes[i],a=coreoDir(A.L,1.6,new THREE.Vector3()).clone(),b=new THREE.Vector3().fromArray(B.L[0][1]).normalize();ok(a.dot(b)>.80,'golpe '+(i+1)+' não emenda no anterior: '+a.dot(b).toFixed(2));}
     const passo=(o)=>poseHades(R,Object.assign({dt:1/60,tempo:1,vel:0,guarda:1,quem:'hades',corpo:{x:0,y:0,z:0,giro:0,chao:0}},o)),v=new THREE.Vector3(),w=new THREE.Vector3(),q=new THREE.Quaternion();for(let i=0;i<30;i++)passo({estado:'livre',t:0});
-    K.golpes.forEach((G,i)=>{const M=COREO.hades.golpes[i];for(let t=0;t<G.imp;t+=1/60)passo({estado:'golpe',combo:i,t,k:t/G.dur,coreo:M,tau:t/G.imp});m.updateMatrixWorld(true);v.set(0,0,1).applyQuaternion(R.por.espada.getWorldQuaternion(q));coreoDir(M.L,1,w);ok(v.dot(w)>.55,'golpe '+(i+1)+': lâmina a '+(Math.acos(v.dot(w))*57.3|0)+'° do pedido');
+    K.golpes.forEach((G,i)=>{const M=COREO.hades.golpes[i];for(let t=0;t<G.imp;t+=1/60)passo({estado:'golpe',combo:i,t,k:t/G.dur,coreo:M,tau:t/G.imp});m.updateMatrixWorld(true);v.set(0,0,1).applyQuaternion(R.por.espada.getWorldQuaternion(q));coreoDir(M.L,1,w);ok(v.dot(w)>.80,'golpe '+(i+1)+': lâmina a '+(Math.acos(v.dot(w))*57.3|0)+'° do pedido');
       for(let t=G.imp;t<G.dur*.8;t+=1/60)passo({estado:'golpe',combo:i,t,k:t/G.dur,coreo:M,tau:1+(t-G.imp)/(G.dur-G.imp)});});
     const mao=R.por.maoE.getWorldPosition(new THREE.Vector3()),cabo=R.por.espada.getWorldPosition(w);ok(mao.distanceTo(cabo)<.34,'mão esquerda longe do cabo: '+mao.distanceTo(cabo).toFixed(2));
     for(let i=0;i<40;i++)passo({estado:'livre',vel:1,dt:i%7?1/60:-.4,corpo:{x:0,y:0,z:i*.09,giro:i*.02,chao:0}});const P=U.partes[2].geometry.attributes.position.array;ok(P.every(x=>isFinite(x)&&Math.abs(x)<4),'pano escapou');ok(R.ossos.every(o=>isFinite(o.quaternion.x)),'osso inválido');

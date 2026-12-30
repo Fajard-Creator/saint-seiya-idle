@@ -31,7 +31,7 @@ const A3D_KITS_HEROI = {};
    theron     .50/.50/.60 → .50/.50/.62        +0,1%    33% → 33%      nikias     .62/.56/.80 → .52/.58/.80        −0,4%    48% → 47%
    zeus       .50/.50/.60 → .50/.50/.64        +0,1%    33% → 33%      erebos     .50/.50/.60 → .56/.54/.72        +0,9%    33% → 30%
    poseidon   igual                             0,0%    43% → 43%      nyxara     .50/.50/.60 → .44/.46/.62        −0,7%    33% → 35%
-   hades, 5 golpes .36/.36/.44/.54/.78 (mult 1,08/1,18/1,44/1,60/2,40): sequência do líder 2,51 s, 3,07 por s (3 golpes: 2,98); aliado 3,15 (3,29); preso 31% (32%).
+   hades, 5 golpes .36/.36/.44/.54/.74 (mult 1,08/1,18/1,44/1,60/2,32): sequência do líder 2,47 s, 3,09 por s (3 golpes: 2,98); aliado 3,12 (3,29); preso 31% (32%).
    curandeiras e arqueiros: dano/s ±0,1%, preso 36% e 52% (antes 37% e 53%). Aliados: entre −3,1% e +0,7%. */
 const g3G = (dur, imp, o) => Object.assign({dur, imp}, o), g3R = (dur, imp, tau, fim = .72) => [Math.round(tau * imp / dur * 100) / 100, fim];
 /* golpe de lâmina: o rastro acende em `tau` (fração da antecipação) */
@@ -42,7 +42,7 @@ function g3MontarKits(){
   /* Hades: cinco golpes (rápido, rápido, giro, salto, execução). mult de cada um e fração solta já calculados para o mesmo dano por segundo: ver a tabela */
   K.hades = Object.assign(g3Kit('hades', {voz:'hades', toque:1.30, golpes:[g3Lam(.44, .21, .62), g3Lam(.44, .20, .30), g3Lam(.66, .36, .80)], hab:{gira:0}, esp:{salto:1.5, curva:'paira'}}), {golpes:[
     g3Lam(.36, .16, .55, {mult:1.08, alc:2.6, ang:1.25, solta:.03, avanco:3.4}), g3Lam(.36, .15, .50, {mult:1.18, alc:2.6, ang:1.25, solta:.03, avanco:3}), g3Lam(.44, .21, .30, {mult:1.44, alc:2.8, ang:2.4, solta:.08, gira:1, avanco:3.4}),
-    g3Lam(.54, .30, .72, {mult:1.60, alc:2.9, ang:1.4, solta:.16, salto:.85, avanco:4}), g3Lam(.78, .44, .84, {mult:2.40, alc:3.4, ang:2.4, forte:true, solta:.19, salto:.55, avanco:4})]});
+    g3Lam(.54, .30, .72, {mult:1.60, alc:2.9, ang:1.4, solta:.16, salto:.85, avanco:4}), g3Lam(.74, .42, .84, {mult:2.32, alc:3.4, ang:2.4, forte:true, solta:.17, salto:.55, avanco:4})]});
   K.kallias = g3Kit('guerreiro', {voz:'kallias', toque:1.20, golpes:[g3Lam(.38, .18, .62), g3Lam(.40, .18, .60), g3Lam(.62, .34, .80, {salto:1.05})], hab:{nome:'Giro Solar', curto:'Giro'}, esp:{salto:1.15, curva:'sobe'}});
   K.phaedra = g3Kit('assassino', {voz:'phaedra', toque:.80, golpes:[g3Lam(.29, .12, .60), g3Lam(.31, .13, .40, {gira:-1}), g3Lam(.46, .21, .75, {salto:.12})]});
   K.leandros = g3Kit('tanque', {voz:'leandros', toque:1.65, rastroFino:true, golpes:[g3Lam(.60, .30, .70), g3Lam(.58, .28, .74, {rastro:null}), g3Lam(.82, .45, .80, {salto:.85})], hab:{nome:'Muralha de Micenas', curto:'Muralha'}, esp:Object.assign({curto:'Égide'}, SALTA)});
