@@ -12,14 +12,20 @@ function a3Couro(T, o){
   const U = {tRel:{value:o.relevo}, uRel:{value:o.forca || 1}, uMolha:{value:o.molha == null ? .5 : o.molha}, uOp:{value:1}, uCinza:{value:0},
     uBrasa:{value:new T.Color(o.brasa == null ? 0xffffff : o.brasa)}, uBrasaK:{value:0}, uOlhoCor:{value:new T.Color(o.olho == null ? 0xffffff : o.olho)}, uFlash:{value:new T.Vector4(1, .8, .6, 0)}, uBorda:{value:new T.Color(o.borda == null ? 0x2c3a52 : o.borda)},
     uTinta:{value:new T.Color(1, 1, 1)}, uCeu:{value:new T.Color(...A3_COURO_CEU.ceu)}, uChao:{value:new T.Color(...A3_COURO_CEU.chao)}, uFimCor:{value:new T.Color(o.fim == null ? 0xff8a30 : o.fim)}};
+  if (o.lustro) m.defines = {A3_LUSTRO:1};
   if (o.partes) U.uCab = {value:Array.from({length:8}, () => new T.Vector4())};
   m.userData.U = U; m.userData.couro = true;
-  m.customProgramCacheKey = () => 'a3couro' + (o.partes ? 1 : 0);
+  m.customProgramCacheKey = () => 'a3couro' + (o.partes ? 1 : 0) + (o.lustro ? 'L' : '');
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = (o.partes ? 'attribute vec2 aCab; uniform vec4 uCab[8]; varying vec4 vCab; varying float vTipo;\n' : '') + 'varying vec3 vCouro;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCouro=position;' +
+    sh.vertexShader = (o.partes ? 'attribute vec2 aCab; uniform vec4 uCab[8]; varying vec4 vCab; varying float vTipo;\n' : '') + 'varying vec3 vCouro;\n#ifdef A3_LUSTRO\nattribute float aLustro; varying float vLustro;\n#endif\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCouro=position;\n#ifdef A3_LUSTRO\n vLustro=aLustro;\n#endif' +
       (o.partes ? '\n vCab=uCab[int(aCab.x+.5)]; vTipo=aCab.y;' : ''));
     sh.fragmentShader = (o.partes ? 'varying vec4 vCab; varying float vTipo;\n' : '') + `varying vec3 vCouro;
+#ifdef A3_LUSTRO
+varying float vLustro;
+#else
+#define vLustro 0.
+#endif
 uniform sampler2D tRel; uniform float uRel,uMolha,uOp,uCinza,uBrasaK; uniform vec3 uBrasa,uOlhoCor,uBorda,uTinta,uCeu,uChao,uFimCor; uniform vec4 uFlash;
 float a3Grade(vec2 p){ p=floor(mod(p,4.)); float a=mod(p.x+p.y*2.,4.), b=mod(floor(p.x*.5)+floor(p.y*.5)*2.,4.); return (a*4.+b+.5)/16.; }
 ` + sh.fragmentShader
@@ -40,6 +46,8 @@ vec3 a3Relevo(vec3 P,vec3 N,vec3 m,float fd){
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.006,.012),t*min(1.,vCab.z*1.6)); sulco=mix(sulco,1.,t); }
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.16,.2,.13),vCab.w*pele);` : ''))
       .replace('#include <specularmap_fragment>', 'float specularStrength=sulco;')
+      .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
+  material.specularColor=mix(specular,cor.rgb*1.5,vLustro); material.diffuseColor*=1.-.58*vLustro;`)
       .replace('#include <normal_fragment_maps>', `
   { vec3 mn=vec3((rel.xy*2.-1.)*uRel,0.); mn.z=sqrt(max(.04,1.-dot(mn.xy,mn.xy))); normal=a3Relevo(-vViewPosition,normal,mn,gl_FrontFacing?1.:-1.); }`)
       .replace('#include <emissivemap_fragment>', o.partes ? `
@@ -48,7 +56,7 @@ vec3 a3Relevo(vec3 P,vec3 N,vec3 m,float fd){
       .replace('#include <tonemapping_fragment>', `
   { vec3 V=normalize(vViewPosition),up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R=reflect(-V,normal); float nv=clamp(dot(normal,V),0.,1.),f=1.-nv; f*=f; f=.05+.95*f*f*(1.-nv);
     float h=dot(R,up)*.5+.5; vec3 amb=mix(uChao,uCeu,smoothstep(.3,.72,h)); amb+=uCeu*1.6*smoothstep(.86,.98,h);
-    gl_FragColor.rgb+=amb*f*uMolha*sulco;
+    gl_FragColor.rgb+=amb*mix(vec3(f*uMolha),cor.rgb*(.72+3.*f),vLustro)*sulco;
     gl_FragColor.rgb+=uBorda*pow(1.-nv,3.)*(.35+.65*smoothstep(-.2,.7,dot(normal,up)))*sulco;
     gl_FragColor.rgb=mix(gl_FragColor.rgb,uFlash.rgb*(.35+.9*pow(1.-nv,1.5)),uFlash.a);
     gl_FragColor.rgb+=uFimCor*corte*corte*3.; }

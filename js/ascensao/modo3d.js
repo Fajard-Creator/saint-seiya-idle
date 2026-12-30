@@ -1807,7 +1807,7 @@ function a3dInimigos(J, dt){
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.b.tita && typeof A3_SOL_FIM === 'object' ? A3_SOL_FIM.some + .2 : e.m3 && e.m3.viva ? A3_HI.morte.fim : e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.b.tita && typeof A3_SOL_FIM === 'object' ? A3_SOL_FIM.some + .2 : e.m3 && e.m3.viva ? (e.m3.jeito ? a3BxFim(e) : A3_HI.morte.fim) : e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
@@ -1882,18 +1882,19 @@ function a3dVisualInimigo(J, e, dt){
   else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
   if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3; rot += rosto * .12 * Math.sin(Math.min(1, k * 1.6) * Math.PI); const p = 1 + .06 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
   let cor = 1, op = e.entra > 0 ? 1 - Math.max(0, e.entra) / .5 : 1;
-  if (e.estado === 'morto' && !e.cinzas && e.t > .5 && !e.chefe){ e.cinzas = true; a3dCinzas(J, e); }
+  if (e.estado === 'morto' && !e.cinzas && e.t > (e.m3?.viva ? a3BxFim(e) * .55 : .5) && !e.chefe){ e.cinzas = true; a3dCinzas(J, e); }
   let brasaM = 0;
   if (e.estado === 'morto' && e.chefe){   /* v0.23.1: o chefe agoniza (treme e acende por dentro), explode em brasas de ouro e o templo se purifica */
     const ag = Math.min(1, e.t / A3D_MORTE_CHEFE.agonia), q = Math.min(1, Math.max(0, (e.t - A3D_MORTE_CHEFE.agonia) / .6));
     tremor = e.t < A3D_MORTE_CHEFE.agonia ? Math.sin(e.t * 41) * .06 * (1 - ag * .4) : 0; rot = rosto * 1.25 * q * q; sx *= 1 + .05 * ag * (1 - q); sy *= 1 - .07 * ag - .05 * q;
     cor = q > 0 ? .28 + 1.62 * (1 - q) * (1 - q) : 1 + .9 * ag; brasaM = q > 0 ? 1 - q : ag;
     op = e.t < 1.4 ? 1 : Math.max(0, 1 - (e.t - 1.4) / .8);
-    const viva = e.m3 && e.m3.viva; if (viva) op = 1;   /* v1.50: a Hidra cai cabeça por cabeça antes de virar cinza */
-    if (!e.explodiu && e.t >= (viva ? A3_HI.morte.some : A3D_MORTE_CHEFE.agonia)) a3dMorteChefe(J, e);
+    const viva = e.m3 && e.m3.viva; if (viva) op = 1;   /* v1.50: a Hidra cai cabeça por cabeça antes de virar cinza; os outros chefes tombam primeiro */
+    if (!e.explodiu && e.t >= (viva ? (viva === a3HidraViva ? A3_HI.morte.some : 1.45) : A3D_MORTE_CHEFE.agonia)) a3dMorteChefe(J, e);
     if (!e.cinza && !viva && e.t > 1.2){ e.cinza = true; a3dPoeira(J, e.x, e.z, 12, .8, {cor:0x2b2326, sobe:1.8}); } }
   else if (e.estado === 'morto'){ const k = Math.min(1, e.t / .38); rot = rosto * 1.45 * k * k; sy *= 1 - .08 * k; cor = 1 - .72 * Math.min(1, e.t / .5); op = e.t < .55 ? 1 : Math.max(0, 1 - (e.t - .55) / .45);
-    if (!e.cinza && e.t > .42){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
+    if (e.m3?.viva) op = 1;
+    if (!e.cinza && e.t > (e.m3?.viva ? a3BxFim(e) * .6 : .42)){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
   if(e.vooCombo)a3Suspensao(J,e,dt);
   else e.altSalto = e.estado === 'prep' ? (e.altSalto || 0) : Math.max(0, (e.altSalto || 0) - dt * 8);
   let voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;

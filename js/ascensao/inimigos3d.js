@@ -54,6 +54,7 @@ function a3dCancelarGolpe(J, e){
 /* durante a preparação: subida da harpia (o resto já é feito em a3dInimigos) */
 function a3dPrepIA(J, e){
   const g = e.golpe; if (!g) return;
+  if (g.carga && g.carga.visible && e.m3?.idx?.arma != null) e.m3.ponta.getWorldPosition(g.carga.position);   /* v1.50: a luz nasce no cajado */
   // O orbe persegue o alvo até o lançamento. A marca usa a mesma
   // referência de a3dDisparar, inclusive se outro herói assumir.
   if(g.mira&&g.tipo!=='invocar'){
@@ -124,7 +125,7 @@ function a3dDisparar(J, e){
   const mat = (cor, op) => new THREE.SpriteMaterial({map:J.texPoeira, color:cor, transparent:true, opacity:op, depthWrite:false, blending:THREE.AdditiveBlending});
   const o = new THREE.Sprite(mat(0x7a66ff, .95)), n = new THREE.Sprite(mat(0xc8b8ff, .9));
   o.scale.set(1.3, 1.3, 1); n.scale.set(.42, .42, 1); J.cena.add(o); J.cena.add(n);
-  const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, x = e.x - (e.rosto || 1) * e.b.alt * .2, z = e.z;
+  const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, bx = e.m3?.idx?.arma != null && e.m3.vivoT > 0 ? e.m3.ponta.getWorldPosition(new THREE.Vector3()) : null, x = bx ? bx.x : e.x - (e.rosto || 1) * e.b.alt * .2, z = bx ? bx.z : e.z;
   J.projeteis.push({o, n, x, z, alvo:H, ang:Math.atan2(H.x - x, H.z - z), vel:4.6, giro:1.7, vida:4.5, raio:.55, t:0, rastro:0,
     mult:e.golpe.mult, fonte:{atk:e.atk, x:e.x, z:e.z}});
   if (typeof SOM === 'object') SOM.ataque('monstro:sacerdote', 'ativa', {intervalo:120});

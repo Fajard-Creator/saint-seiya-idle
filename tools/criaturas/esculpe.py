@@ -118,7 +118,7 @@ def reduz(v, t, alvo, liso=0, corta=None):
         g = ob.vertex_groups.new(name='b'); g.add([q.index for q in me.vertices if q.co.x > .0005], 1, 'REPLACE')
     m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, alvo/max(1, len(me.polygons)))
     bpy.ops.object.modifier_apply(modifier='d')
-    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges[:]); bm.to_mesh(me); bm.free()
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges[:]); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
     V = np.array([q.co for q in me.vertices]); T = np.array([list(p.vertices) for p in me.polygons]); 
     if corta: V[np.abs(V[:, 0]) < 2e-3, 0] = 0
     return V, T
@@ -249,7 +249,7 @@ class Parte:
         s.v = v[i]; s.t = t2; s.i = i; s.uv = uv*(np.array([w, h]) if uv.max() <= 1.001 else 1)*e+A(x0+folga, y0+folga); s.n = normais(v, t)[i]
 def texels(p, W, H):
     B, I = rasteriza(p.uv, p.t, W, H); ok = I >= 0; b = B[ok]; T = p.t[I[ok]]; b = np.maximum(b, 0); b /= b.sum(1, keepdims=True)
-    P = (p.v[T]*b[..., None]).sum(1); N = (p.n[T]*b[..., None]).sum(1); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    P = (p.v[T]*b[..., None]).sum(1); N = (p.n[T]*b[..., None]).sum(1); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
     e1, e2 = p.v[T[:,1]]-p.v[T[:,0]], p.v[T[:,2]]-p.v[T[:,0]]; d1, d2 = p.uv[T[:,1]]-p.uv[T[:,0]], p.uv[T[:,2]]-p.uv[T[:,0]]
     D = d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1]; D = np.where(np.abs(D) < 1e-9, 1e-9, D)[:, None]
     U = (e1*d2[:,1:]-e2*d1[:,1:])/D; V = -(e2*d1[:,:1]-e1*d2[:,:1])/D   # V para cima (v da textura)

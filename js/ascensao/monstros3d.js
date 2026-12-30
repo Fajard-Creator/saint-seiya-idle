@@ -348,6 +348,7 @@ function a3dRegistrarImpacto(e, dx, dz, forte, crit, bloqueio){
   const M=e.m3;
   if(!M?.gesto)return;
   const imp=M.impacto, d=Math.hypot(dx,dz);
+  if(M.jeito)a3BichoApanha(e,dx,dz,forte,crit,bloqueio);
   const peso=e.b.pesado ? .52 : 1;
   const forca=bloqueio ? .22 : peso*(forte?1.25:crit?1:.76);
   // Em uma rajada dos aliados, um toque não apaga um impacto forte.
@@ -416,6 +417,7 @@ function a3dCorpo3D(J, e){
   if(e.b.finalDominio)return a3FinalModelo(J,e);
   if(e.tipo==='hidra') return a3HidraCarregar.imagens&&J.r.capabilities.floatVertexTextures ? a3HidraNova(J,e) : a3CriarHidra(J,e);   /* v1.50: a de antes fica de reserva */
   if (J.sem3d) return null;
+  { const novo = !e.b.tita && typeof a3BichoNovo === 'function' && a3BichoNovo(J, e); if (novo) return novo; }   /* v1.50: criatura esculpida; sem ela, segue a de antes */
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
   if (!g1 || !im1 || !e.t1) return null;
   const grp = new THREE.Group(); grp.rotation.order = 'YXZ';
