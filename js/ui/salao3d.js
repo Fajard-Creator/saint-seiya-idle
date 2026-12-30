@@ -100,7 +100,7 @@ const Salao3D = (() => {
     catch (e){ console.warn('Salão 3D indisponível:', e); falhou++; if (s) s.perdeu(); SL = null; }
     finally { montando = false; }
   }
-  function marcar(ms){ clearTimeout(espera); espera = setTimeout(montar, ms); }
+  function marcar(ms){ clearTimeout(espera); espera = setTimeout(() => Teatro3D.segurar(montar), ms); }
   /* chamado por renderHeroes(): as plaquinhas acabaram de ser refeitas */
   function arrumar(){
     if (!SL){ if (typeof Teatro3D === 'object' && Teatro3D.disponivel()) marcar(document.getElementById('abertura') ? 900 : 350); return; }

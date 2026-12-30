@@ -45,7 +45,7 @@ const Ficha3D = (() => {
     catch (e){ console.warn('Ficha 3D indisponível:', e && e.message); if (FI) FI.perdeu(); }
   }
   function encaixar(el){ el.classList.add('ficha3d'); if (Teatro3D.canvas.parentElement !== el || Teatro3D.cena !== FI) Teatro3D.entrar(FI, el, el.firstChild); }
-  { const desenha = render_detalhe; render_detalhe = window.render_detalhe = function(){ const r = desenha.apply(this, arguments); setTimeout(arrumar, 0); return r; }; }
+  { const desenha = render_detalhe; render_detalhe = window.render_detalhe = function(){ const r = desenha.apply(this, arguments); setTimeout(() => Teatro3D.segurar(arrumar), 0); return r; }; }
   if (typeof vestirTraje === 'function'){ const veste = vestirTraje; vestirTraje = window.vestirTraje = function(k, id){ const antes = S.trajes && S.trajes[k], r = veste.apply(this, arguments); if (FI) FI.vestir(k, (S.trajes && S.trajes[k]) !== antes); return r; }; }
   return {arrumar, get cena(){ return FI; }};
 })();
