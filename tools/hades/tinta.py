@@ -37,7 +37,7 @@ class Tela:
             P=np.array(P,float); n=max(8,len(P)*6); q=curva(P,np.linspace(0,1,n)); q=q*[s.w*ss,-s.h*ss]+[0,s.h*ss]; t=np.gradient(q,axis=0); t/=np.maximum(1e-6,np.linalg.norm(t,axis=1,keepdims=True)); m=np.stack([-t[:,1],t[:,0]],1); w=np.linspace(w0,w1,n)[:,None]*ss/2
             d.polygon([tuple(x) for x in np.concatenate([q+m*w,(q-m*w)[::-1]])],fill=255)
         return np.asarray(im.resize((s.w,s.h),Image.LANCZOS))/255.
-ESC,CLA=C(.125,.118,.142),C(.335,.318,.365); PRA,PRS=C(.90,.87,.88),C(.58,.54,.57)
+ESC,CLA=C(.125,.118,.142),C(.335,.318,.365); PRA,PRS=C(.80,.77,.80),C(.44,.41,.46)
 def aco(s,luz=1.,rug=.30,escala=(3,5)):
     n=fbm(s.h,s.w,escala,5); m=fbm(s.h,s.w,(escala[0]*9,escala[1]*2),3); s.cor=lerp(ESC,CLA,np.clip((n-.32)*1.25+.25*(1-s.b)+.12*(m-.5),0,1)*.8*luz); s.met[:]=.96; s.rug=rug+.16*(n-.5)+.12*(m-.5); s.alt+=.10*gf(m,1)
     k=[]   # riscos de uso
@@ -89,7 +89,7 @@ def t_peito():
 def t_pena():
     s=Tela('pena'); n=fbm(s.h,s.w,(3,10),5); f=fbm(s.h,s.w,(26,3),3); b=1-s.b   # b = 0 fio de fora, 1 fio de dentro
     s.cor=lerp(ESC*.85,CLA,np.clip((n-.35)*1.1+.3*(f-.5)+.25*(1-abs(b-.5)*2),0,1)*.75); s.met[:]=.95; s.rug=.30+.15*(n-.5)+.16*(f-.5); s.alt=.4*f
-    v=sm(.60,.98,b+.05*np.sin(s.a*22)+.10*(f-.5)); s.cor=lerp(s.cor,C(.46,.01,.05),v*.95); q=sm(.86,1.,b+.03*(n-.5)); s.cor=lerp(s.cor,C(1.,.10,.12),q); s.met*=1-.75*v; s.luz=np.clip(.10*v+.62*q,0,1)*sm(0,.12,s.a)
+    v=sm(.70,1.02,b+.05*np.sin(s.a*22)+.10*(f-.5)); s.cor=lerp(s.cor,C(.46,.01,.05),v*.95); q=sm(.90,1.03,b+.03*(n-.5)); s.cor=lerp(s.cor,C(1.,.10,.12),q); s.met*=1-.75*v; s.luz=np.clip(.10*v+.62*q,0,1)*sm(0,.12,s.a)
     p=1-sm(.05,.115,b); prata(s,p,.8,False); prata(s,(1-sm(.008,.018,abs(b-.5)))*sm(.03,.2,s.a),.8); L=[]
     for i in range(7): t=.10+i*.125; L.append(([(t,.98),(t+.030,.86),(t+.085,.78)],5,.5))
     prata(s,s.tracos(L),1.); return s
@@ -119,9 +119,9 @@ def barra(s,w=.022,recorte=True):
     d=np.minimum(s.b*s.h,np.minimum(s.a,1-s.a)*s.w*1.) ; m=(1-sm(w*s.h*.85,w*s.h,d))*(d>1); return m
 def t_manto(n,dentro):
     s=Tela(n); k=fbm(s.h,s.w,(3,6),5); f=fbm(s.h,s.w,(70,70),2); p=pregas(s,8); v=np.clip(.30+.45*p+.35*(k-.5),0,1); x=abs(s.a*2-1)
-    if dentro: s.cor=lerp(C(.24,.0,.035),C(.80,.035,.10),v)
+    if dentro: s.cor=lerp(C(.15,.0,.022),C(.68,.025,.080),v)
     else:
-        s.cor=lerp(C(.016,.014,.022),C(.088,.078,.108),v); s.cor=lerp(s.cor,C(.34,.015,.05),(1-sm(.0,.16,s.b))*(.45+.4*(k-.3)))
+        s.cor=lerp(C(.018,.016,.024),C(.135,.120,.160),v); s.cor=lerp(s.cor,C(.34,.015,.05),(1-sm(.0,.16,s.b))*(.45+.4*(k-.3)))
     s.cor*=(1-.25*sm(.75,1.,s.b)*(1 if not dentro else .5))[...,None]; s.cor*=(.92+.16*(f[...,None]-.5)); s.pano[:]=.95; s.rug=.70-.10*v; s.alt=.35*f
     m=barra(s,.020)*0; ouro=lerp(C(.42,.24,.20),C(.88,.62,.54),np.clip(.3+k*.8,0,1)); s.cor=lerp(s.cor,ouro,m); s.met=m*.95; s.pano*=1-m; s.rug=s.rug*(1-m)+.30*m; s.alt+=gf(m,.8)*1.2
     if not dentro:   # grega fina acima da barra e losango nas costas

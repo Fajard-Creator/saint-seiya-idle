@@ -81,7 +81,7 @@ function hadesNovoMaterial(T, tex, tipo, U){
   { vec3 rv = inverseTransformDirection(reflect(-geometry.viewDir, geometry.normal), viewMatrix); radiance += ceuHN(rv, roughnessFactor) * mix(${pano ? '.05' : cab ? '.10' : '.30'}, 1.45, gMat.r) * smoothstep(.0, .75, vEx.x + .12); }`)
       .replace('#include <aomap_fragment>', `
   float oc = clamp(vEx.x * 1.12 + .04, 0., 1.); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= mix(oc, 1., .25); reflectedLight.directDiffuse *= mix(.45, 1., oc); reflectedLight.directSpecular = min(reflectedLight.directSpecular * smoothstep(.05, .7, oc), vec3(${cab ? '.12' : '1.6'}))${pano ? ' * mix(.12, 1., gMat.r)' : ''};
-  { float up = inverseTransformDirection(normal, viewMatrix).y; reflectedLight.indirectDiffuse += diffuseColor.rgb * (.16 + .06 * gSkin) * oc + diffuseColor.rgb * gMat.r * smoothstep(.22, .75, lb) * (.20 + .16 * up) * oc; }`)
+  { float up = inverseTransformDirection(normal, viewMatrix).y; reflectedLight.indirectDiffuse += diffuseColor.rgb * (.16 + .06 * gSkin) * oc + diffuseColor.rgb * gMat.r * smoothstep(.16, .60, lb) * (.09 + .11 * up) * oc; }`)
       .replace('#include <tonemapping_fragment>', `
   { vec3 vd = normalize(vViewPosition); float nv = clamp(dot(normal, vd), 0., 1.), alto = inverseTransformDirection(normal, viewMatrix).y;
     gl_FragColor.rgb += uRecorte * pow(1. - nv, 3.4) * (.45 + .55 * smoothstep(-.35, .7, alto)) * (.12 + .70 * oc) * (.22 + .5 * lb) * (1. - .6 * gSkin)${cab ? ' * .35' : pano ? ' * .55' : ''};
