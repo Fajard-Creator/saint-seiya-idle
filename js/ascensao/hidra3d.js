@@ -12,11 +12,11 @@ const A3_HI = {
   /* cada uma é alguém: ritmo do balanço, ousadia (chance de provocar), medo (quanto recua da dor), porte, comprimento */
   gente:[
     {nome:'a surda',    ritmo:.72, ousadia:.25, medo:.5, porte:.84, comp:.98, casa:[-3.15,3.35,2.25], tom:[.92,1.0,.86], chifre:.8},
-    {nome:'a afoita',   ritmo:1.45,ousadia:.95, medo:.7, porte:.90, comp:1.04,casa:[-2.15,5.25,1.25], tom:[1.12,.98,.78], chifre:1.15},
+    {nome:'a afoita',   ritmo:1.45,ousadia:.95, medo:.7, porte:.90, comp:1.04,casa:[-2.2,4.85,1.35], tom:[1.12,.98,.78], chifre:1.15},
     {nome:'a vigia',    ritmo:.95, ousadia:.45, medo:.9, porte:.88, comp:.94, casa:[-1.3,3.75,3.0],   tom:[.84,1.0,1.08], chifre:.9},
-    {nome:'a imortal',  ritmo:.6,  ousadia:.7,  medo:.2, porte:1.16,comp:1.1, casa:[.0,5.75,1.75],    tom:[1.0,1.0,1.0],  chifre:1.25},
+    {nome:'a imortal',  ritmo:.6,  ousadia:.7,  medo:.2, porte:1.16,comp:1.1, casa:[.0,5.1,1.95],    tom:[1.0,1.0,1.0],  chifre:1.25},
     {nome:'a rancorosa',ritmo:1.1, ousadia:.8,  medo:.3, porte:.94, comp:.98, casa:[1.35,3.95,2.9],   tom:[1.1,.86,.86],  chifre:1.0},
-    {nome:'a velha',    ritmo:.5,  ousadia:.3,  medo:.4, porte:.98, comp:1.02,casa:[2.2,5.0,1.1],     tom:[1.18,1.16,1.12],chifre:1.4},
+    {nome:'a velha',    ritmo:.5,  ousadia:.3,  medo:.4, porte:.98, comp:1.02,casa:[2.25,4.65,1.2],     tom:[1.18,1.16,1.12],chifre:1.4},
     {nome:'a caçula',   ritmo:1.75,ousadia:.6,  medo:1.0,porte:.76, comp:.96, casa:[3.05,3.15,2.35],  tom:[.86,1.14,.92], chifre:.6}],
   base:{0:[[0,2.42,.62],[0,.86,.5]], 1:[[.5,2.02,1.06],[.24,.5,.83]], 2:[[.86,2.32,.3],[.5,.84,.2]], 3:[[1.14,1.72,.72],[.78,.42,.46]]},
   frente:[[1.0,1.55,.62],[1.62,1.18,.3],[1.6,.42,.72],[1.62,.13,1.0]], tras:[[.86,1.4,-1.5],[1.52,1.12,-1.02],[1.42,.42,-1.72],[1.5,.13,-1.4]],
@@ -80,7 +80,7 @@ function a3HidraMontar(T){
         const fila = (vv, cima) => { const s = pos.length / 3, [b, w] = osso(t, cima); for (let i = 0; i <= C.lados; i++){ const a = i / C.lados * 6.28318, x = -Math.sin(a) , z = -Math.cos(a), rr = raio(t) * (z > .5 ? .93 : z < -.6 ? 1.05 : 1); V(x * rr, t * L, z * rr, i / C.lados * 448 / W, 1 - (1024 - vv * 320) / W, b, w, n, 0); } return s; };
         const liga = (a, b) => { for (let i = 0; i < C.lados; i++) idx.push(a + i, a + i + 1, b + i, b + i, a + i + 1, b + i + 1); };
         const seg = Math.min(2, Math.floor(r / C.anel * 3 - 1e-6)), v = (t * 3 - seg);
-        const at = fila(v, false); if (ant >= 0) liga(ant, at); ant = at; if (rep) ant = fila(0, false); if (seam) ant = fila(v, true); } }, true);
+        const la = t > tCorte + 1e-6, at = fila(v, la); if (ant >= 0) liga(ant, at); ant = at; if (rep) ant = fila(0, la); if (seam) ant = fila(v, true); } }, true);
     parte(() => { const [b, w] = osso(1, false), c = V(0, L + .06, 0, 300 / W, 1 - 860 / W, b, w, n, 0), s = pos.length / 3; for (let i = 0; i <= 10; i++){ const a = i / 10 * 6.28318, rr = raio(1); V(-Math.sin(a) * rr, L, -Math.cos(a) * rr, (300 + 30 * Math.sin(a)) / W, 1 - (860 + 30 * Math.cos(a)) / W, b, w, n, 0); } for (let i = 0; i < 10; i++) idx.push(c, s + i, s + i + 1); });
     parte(() => { for (const cima of [false, true]){ const [b, w] = osso(tCorte, cima), c = V(0, tCorte * L + (cima ? -.03 : .03), 0, ...p2(528, 784), b, w, n, 2), s = pos.length / 3; for (let i = 0; i <= 10; i++){ const a = i / 10 * 6.28318, rr = raio(tCorte) * .97; V(-Math.sin(a) * rr, tCorte * L, -Math.cos(a) * rr, ...p2(528 + Math.sin(a) * 74, 784 + Math.cos(a) * 74), b, w, n, 2); } for (let i = 0; i < 10; i++) cima ? idx.push(c, s + i + 1, s + i) : idx.push(c, s + i, s + i + 1); } });
     parte(() => { for (let i = 0; i < 13; i++){ const t = .05 + i * .072, [b, w] = osso(t, t > tCorte), h = (.2 + .14 * Math.sin(t * 3.1)) * (i % 2 ? .7 : 1) * g * (.7 + .3 * G.chifre); chifre(b, w, n, 0, t * L, -raio(t) * .97, 0, -h * .55, -h, .1 * g, 0, -h * .3, h * .1, 4, .5); } });
@@ -395,7 +395,7 @@ function a3HiCorda(J, M, h, dt, X, k, local, chao, vivo, e){
 function a3HiCortar(J, e, M, h){
   const C = A3_HI, k = M.grp.scale.x, sY = Math.sin(M.grp.rotation.y), cY = Math.cos(M.grp.rotation.y), mundo = (v, x, y, z) => v.set(M.grp.position.x + (x * cY + z * sY) * k, M.grp.position.y + y * k, M.grp.position.z + (-x * sY + z * cY) * k);
   a3HiSoltar(J, M, h, C.corte, mundo); h.corte = 0; h.cresce = 0; h.golpeG = null; h.tiros.length = 0; h.bolo = -1; const s = h.i < 0 ? -1 : 1, n = h.rope.P.length;
-  h.rope.V.forEach((v, i) => { v.x -= (s * cY * .055 + (e.impX || 0) * .03) * (i / n + .4); v.z -= (-s * sY * .055 + (e.impZ || 0) * .03) * (i / n + .4); v.y -= .06; });
+  h.rope.V.forEach((v, i) => { v.x -= (s * cY * .026 + (e.impX || 0) * .02) * (i / n + .4); v.z -= (-s * sY * .026 + (e.impZ || 0) * .02) * (i / n + .4); v.y -= .035; });
   const p = h.rope.P[0]; a3dFaiscas(J, p, J.leve ? 8 : 18, 0x9ef04a, 1.1); a3dPoeira(J, p.x, p.z, 5, .5, {tam:.9, op:.7, dur:1, cor:0x4c6a2c}); a3dTremor(J, .3); if (typeof som === 'function') som('pesado', {intervalo:60});
   for (const o of M.cabecas) if (o !== h && o.corte < 0 && !o.golpeG){ a3HiEstado(o, o.G.medo > .6 ? 'dor' : 'ruge', .8); }
 }

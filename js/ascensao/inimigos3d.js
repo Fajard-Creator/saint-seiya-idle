@@ -300,7 +300,7 @@ function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
     p.boca=o.veneno;
     p.origem=new THREE.Vector3();
     m.renderOrder=3;
-    m.scale.set(.95,1.1,1); m.material.color.setRGB(1.5,2.3,1.1);
+    m.scale.set(.8,.95,1); m.material.color.setRGB(1.05,1.35,.9);
   }
   J.perigos.push(p); return p;
 }
@@ -321,7 +321,7 @@ function a3dPerigos(J, dt){
       p.m.material.opacity=p.lancado?.96:.48;
       p.m.position.set(p.origem.x+(p.x-p.origem.x)*k,
         p.origem.y+(y0+.1-p.origem.y)*k+7*k*(1-k),p.origem.z+(p.z-p.origem.z)*k);
-      { const v=.12*Math.sin(p.t*23+p.x); p.m.scale.set(.95-v,1.1+v,1); }
+      { const v=.12*Math.sin(p.t*23+p.x); p.m.scale.set(.8-v,.95+v,1); }
       if(p.lancado&&!J.leve&&(p.pinga=(p.pinga||0)-dt)<=0&&k<.95){ p.pinga=.045; a3Sopro(J,p.m.position.x,p.m.position.y,p.m.position.z,p.t*9,.25,.5,{tam:.5,op:.7,sobe:-.8,dur:.45,cor:0x8fe03c}); }
     }else if (falta < A3D_BRASA_QUEDA && falta > 0){ const k = 1 - falta / A3D_BRASA_QUEDA; p.m.visible = true; p.m.material.opacity = .95;
       p.m.position.set(p.x + p.de.dx * (1 - k), y0 + .4 + 10 * (1 - k) * (1 - k), p.z + p.de.dz * (1 - k)); }
