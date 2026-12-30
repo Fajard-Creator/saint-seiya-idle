@@ -1,0 +1,21 @@
+/* =========================================================
+   v1.50 · ASCENSÃO: a luta em primeiro lugar. A tela mostra o mundo e o grupo; a interface encosta nas bordas.
+   ========================================================= */
+/* deitado: distância e metas saem de cima dos heróis e viram uma linha fina sob o objetivo */
+@media (orientation:landscape) and (max-height:540px){
+  #a3 .a3-passo{top:calc(max(6px,env(safe-area-inset-top)) + 47px);bottom:auto;left:50%;translate:-50% 0;padding:0 6px;font-size:11px;
+    background:none;border:0;box-shadow:none;color:#f0dcb0;text-shadow:0 1px 3px #000,0 0 8px #000a;opacity:.86}
+  #a3.com-chefe .a3-passo{display:none}
+  #a3 .a3-dica,#a3.com-chefe .a3-dica{translate:0 0}
+  #a3.com-grupo .a3-dica{top:calc(max(6px,env(safe-area-inset-top)) + 106px)}
+  #a3 .a3-cadeia{right:calc(var(--dir,12px) + 52px);top:19%}
+}
+/* em pé: o objetivo ficava atrás dos retratos do grupo */
+.a3.retrato.com-grupo .a3-meio{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
+.a3.retrato.com-grupo:not(.com-chefe) .a3-dica{top:calc(max(10px,env(safe-area-inset-top)) + 160px)}
+.a3.retrato .a3-passo{background:none;border:0;box-shadow:none;text-shadow:0 1px 3px #000,0 0 8px #000a}
+/* controles: vidro escuro, presentes sem tapar a cena; acendem no uso */
+#a3 .a3-joy{opacity:.62;transition:opacity .25s}
+#a3 .a3-joy:active,#a3 .a3-joy.on,#a3 .a3-joy.usa{opacity:1}
+#a3 .a3-b:not(.atk){backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){#a3 .a3-joy{transition:none}}
