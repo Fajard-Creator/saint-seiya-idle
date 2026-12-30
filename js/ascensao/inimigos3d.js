@@ -15,6 +15,7 @@ function a3dGolpeMob(J, e, fx, fz, d){
   const linha = (comp, larg, mult, dash, o = {}) => Object.assign({tipo:'linha', x:e.x, z:e.z, fx, fz, comp, larg, mult, prep:b.prep, dash}, o);
   /* alvo no chão perto do Hades, sem passar do alcance de quem ataca */
   const noHades = (max) => { const k = Math.min(1, max / (d || 1)); return {x:e.x + (H.x - e.x) * k, z:e.z + (H.z - e.z) * k}; };
+  if (typeof a3BestaGolpe === 'function'){ const g = a3BestaGolpe(J, e, ia, fx, fz, d, cone, linha, noHades); if (g) return g; }   /* v1.58: bestas3d.js */
   switch (ia){
     case 'bote': return linha(4.6, .75, 1.1, 16);                                  /* lobo: bote rápido em linha */
     case 'lanca': return linha(3.6, .55, 1.2, 9);                                  /* hoplita: estocada curta */
@@ -58,16 +59,17 @@ function a3dCancelarGolpe(J, e){
    Bote, estocada e mergulho atravessam a linha no fim da preparação e tocam o alvo no instante do dano (antes o dano saía e só
    depois o corpo corria). Corte e cabeçada dão um passo curto se o alvo ficou além do braço. toque = do centro da criatura ao do herói. */
 const A3D_TOQUE = {esqueleto:1.2, hoplita:1.75, lobo:1.35, satiro:.8, sacerdote:1.2, automato:1.9, harpia:.95, gorgona:1.6, ciclope:2.4, lepus:1.7, lebre:.8, quimera:3, minotauro:2.2};
-const A3D_CHEGADA = {bote:.24, mergulho:.26, lanca:.17, lepus:.26, carga:.24, passo:.15};
+const A3D_CHEGADA = {bote:.24, mergulho:.26, lanca:.17, lepus:.26, carga:.24, ortro:.24, centauro:.30, piton:.17, passo:.15};
 function a3dToque(e){ const t = e.b.toque || A3D_TOQUE[e.sub ? 'minotauro' : e.tipo] || e.b.alt * .6; return t * (e.elite ? 1.2 : 1); }
 function a3dChegada(J, e, g){
   if (g.salto || g.varre || g.petrifica || e.sub || e.b.tita || g.fx == null || g.tipo !== 'linha' && !(g.tipo === 'cone' && !e.chefe)) return;
   const reta = g.tipo === 'linha', dur = Math.min(reta ? A3D_CHEGADA[e.b.ia] || A3D_CHEGADA.carga : A3D_CHEGADA.passo, g.prep * .5), k = (e.t - (g.prep - dur)) / dur; if (k <= 0) return;
-  if (!g.cheg){ const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, f = (H.x - e.x) * g.fx + (H.z - e.z) * g.fz, l = Math.abs((H.x - e.x) * g.fz - (H.z - e.z) * g.fx), tq = a3dToque(e), pega = f > 0 && (reta ? l < g.larg + .45 && f < g.comp + .3 : f < g.r + .3); g.cheg = {k:0, s:reta ? pega ? Math.max(0, f - tq) : g.comp * .7 : pega ? Math.max(0, Math.min(.9, f - tq)) : 0, pega, pula:reta && !e.voa && /^(bote|lepus)$/.test(e.b.ia)}; g.avancou = reta ? g.cheg.s : null; g.pegou = pega; }
+  if (!g.cheg){ const H = e.alvo && !e.alvo.caido ? e.alvo : J.h, f = (H.x - e.x) * g.fx + (H.z - e.z) * g.fz, l = Math.abs((H.x - e.x) * g.fz - (H.z - e.z) * g.fx), tq = a3dToque(e), pega = f > 0 && (reta ? l < g.larg + .45 && f < g.comp + .3 : f < g.r + .3); g.cheg = {k:0, s:reta ? pega ? Math.max(0, f - tq) : g.comp * .7 : pega ? Math.max(0, Math.min(.9, f - tq)) : 0, pega, pula:reta && !e.voa && /^(bote|lepus|ortro|centauro)$/.test(e.b.ia)}; g.avancou = reta ? g.cheg.s : null; g.pegou = pega; }
   const C = g.cheg, q = Math.min(1, k), s = q * q * (3 - 2 * q) * .35 + q * q * .65, d = (s - C.k) * C.s; C.k = s; e.x += g.fx * d; e.z += g.fz * d; if (C.pula && C.s > .7) e.altSalto = Math.sin(Math.min(1, q * 1.02) * Math.PI) * Math.min(.5, .14 * C.s);
 }
 /* o corpo que apanha mostra de onde veio: marca no peito, do lado do golpe, e um passo curto na direção da força */
 function a3dContatoHeroi(J, e, H, g){
+  if (g.prende) H.preso = Math.max(H.preso || 0, g.prende);   /* a pinça segura um instante */
   if (J.sutil) return; const G = typeof g3 === 'function' && g3(J), dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1, M = e.m3; if (!g.forte){ H.vx += dx / d * 2.2; H.vz += dz / d * 2.2; } if (M && M.mo){ M.mo[15] -= 1.4 * M.E; M.mo[1] -= 1.6; }   /* a criatura sente a batida que deu */
   if (!G) return; const id = g3Cor(G, J.dominioTema && !e.chefe && !e.sub ? J.dominioTema.brilho : M && M.D ? M.D.brasa : 0xffb070), lado = g.lateral || g.encadeada ? -1 : 1, D = g3n(dx / d + dz / d * .5 * lado, g.sobe || g.clava || g.salto ? -.5 : .2, dz / d - dx / d * .5 * lado), p = {x:H.x - dx / d * .28, y:(H.y || 0) + (e.b.alt < 1.6 ? .9 : 1.25), z:H.z - dz / d * .28};
   g3P(G, 'corte', id, p.x, p.y, p.z, {v:[D[0] * .02, D[1] * .02, D[2] * .02], tam:g.forte ? .42 : .28, dur:.14, alonga:2.8}); g3Solta(G, id, p, [D[0] * .8, .25, D[2] * .8], H === J.h ? 8 : 4, .8, .5, (H.y || 0) + .04);
@@ -99,7 +101,7 @@ function a3dGeoPedra(J){
 function a3dRastroMob(J,e,g){
   if(!e.m3?.gesto || J.sutil || g.fx==null)return;
   const reta=g.tipo==='linha';
-  if((!reta && g.tipo!=='cone') || g.petrifica)return;
+  if((!reta && g.tipo!=='cone') || g.petrifica || g.sopra)return;
   const T=THREE,p=[],idx=[],lanca=e.tipo==='hoplita';
   const r=reta?g.comp:g.r, altura=e.voa?1.17:g.cauda ? .48 : e.b.alt*.53;
   const n=12;

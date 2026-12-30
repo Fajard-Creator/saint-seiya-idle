@@ -34,6 +34,11 @@ const A3D = {
        Elite fixa do templo 3: salta e esmaga onde cai, pisoteia em volta e, ferido, chama as Lebres de Órion. Números PROVISÓRIOS. */
     lepus:{img:'inimigos2d/lepus', nome:'Rei Lépus', alt:2.5, hp:2600, atk:100, vel:2.5, alc:3, prep:.85, cd:2.3, ia:'lepus', pesado:true},
     lebre:{img:'inimigos2d/lepus', nome:'Lebre de Órion', alt:1.05, hp:420, atk:55, vel:4.2, alc:3.6, prep:.42, cd:1.5, ia:'bote'},
+    /* v1.58 BESTIÁRIO (bestas3d.js): cada um herda vida, ataque e ritmo do bicho que substitui no domínio dele; `som` = voz emprestada */
+    centauro:{img:'inimigos2d/automato', nome:'Centauro Lanceiro', alt:2.45, hp:1600, atk:95, vel:2.5, alc:3.7, prep:.75, cd:2.35, ia:'centauro', pesado:true, som:'satiro', toque:2.35},
+    karkinos:{img:'inimigos2d/hoplita', nome:'Karkinos', alt:1.72, hp:1500, atk:80, vel:2.1, alc:2.9, prep:.65, cd:2.1, ia:'karkinos', escudo:true, som:'automato', toque:1.75},
+    piton:{img:'inimigos2d/gorgona', nome:'Píton do Ninho', alt:2.35, hp:1700, atk:80, vel:2.1, alc:3.2, prep:.65, cd:2.1, ia:'piton', som:'gorgona', toque:1.45},
+    ortro:{img:'inimigos2d/lobo', nome:'Filhote de Ortro', alt:1.6, hp:800, atk:95, vel:3.5, alc:3.8, prep:.45, cd:1.75, ia:'ortro', som:'lobo', toque:1.45},
   },
   subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:4.2, hp:14000, atk:170, vel:2.4, alc:3.6, prep:.9, cd:2.2},
   chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:6, hp:32000, atk:190, vel:2.6, alc:4.4, prep:.95, cd:2},
@@ -884,6 +889,7 @@ const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastam
 const A3D_RITMO = {
   esqueleto:{rec:.45, combo:.5}, hoplita:{rec:.55, combo:.4, tonto:.9}, lobo:{rec:.3, combo:.35, tonto:.7}, satiro:{rec:.35},
   automato:{rec:.8}, harpia:{rec:.35}, gorgona:{rec:.6}, sacerdote:{rec:.5}, ciclope:{rec:.9}, lepus:{rec:.75}, lebre:{rec:.3, tonto:.6},
+  centauro:{rec:.8}, karkinos:{rec:.55, combo:.4}, piton:{rec:.55, combo:.4, tonto:.7}, ortro:{rec:.3, combo:.35, tonto:.7},
 };
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
@@ -956,7 +962,7 @@ function a3dFerir(J, e, mult, o = {}){
     /* v0.24: o último da arena também marca o fim da luta — câmera lenta curta, aproximação e onda dourada no chão */
     else if (J.arenaFechada && !J.inimigos.some(x => x.vivo)){ const U = A3D_ULTIMO; J.finalLento = Math.max(J.finalLento || 0, U.lento); J.camZoom = Math.max(J.camZoom || 0, U.zoom);
       a3dOnda(J, e.x, e.z, 0xffd27a, U.onda, .7); a3dTremor(J, U.tremor); J.ultimoAbate = (J.ultimoAbate || 0) + 1; }
-    if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), 'morte');
+    if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.b.som || e.tipo), 'morte');
     if (typeof g3Abate !== 'function' || !g3Abate(J, H, e, [ix, .25, iz])) a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
     /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários
        caem em sequência (menos de 0,8 s entre um e outro), aparece "Abate duplo / triplo" */
@@ -1846,7 +1852,7 @@ function a3dInimigos(J, dt){
           const flanco=e.tipo==='harpia'||e.tipo==='satiro';
           const margem=flanco?a3dSeg(J,e.z).meia-Math.abs(e.x):0;
           const lateral=flanco&&margem>1.6?(indice%2?1:-1)*Math.min(.65,Math.max(0,(d-b.alc)/3)):0;
-          const v=b.vel/Math.sqrt(1+lateral*lateral)*(e.m3?.jeito?Math.max(.35,Math.cos(Math.atan2(dx,dz)-(e.m3.giro??Math.atan2(dx,dz)))):1);   /* v1.50: primeiro vira o corpo, depois acelera */
+          const v=b.vel/Math.sqrt(1+lateral*lateral)*(e.m3?.jeito?e.m3.jeito.lateral?1:Math.max(.35,Math.cos(Math.atan2(dx,dz)-(e.m3.giro??Math.atan2(dx,dz)))):1);   /* v1.50: primeiro vira o corpo, depois acelera */
           e.x+=((fx+fz*lateral)*v+sx*1.5)*dt;
           e.z+=((fz-fx*lateral)*v+sz*1.5)*dt;
         } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; if(e.cd>.2) a3dCerco(J,e,b,d,fx,fz,indice,dt); }
@@ -1872,7 +1878,7 @@ function a3dInimigos(J, dt){
           if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
           if(e.b.tita)a3SolImpacto(J,e);
           a3dAtaqueIA(J, e);
-          if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
+          if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.b.som || e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
           if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
           if (g.tipo === 'linha' && !e.sub){ const v = g.dash || 22; const q = g.avancou != null ? g.pegou ? .10 : Math.max(0, Math.min(1, (g.comp - g.avancou) * 3.2 / v)) : 1; e.vx += g.fx * v * q; e.vz += g.fz * v * q; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
@@ -1888,7 +1894,7 @@ function a3dInimigos(J, dt){
             a3dPoeira(J,g.x,g.z,8,1.3,{cor:0x927151});
             a3dTremor(J,.36);
           }else if (g.forte){ a3dTremor(J, .5); if (e.b.alt >= A3D_PISADA_GIG.desde) a3dLascas(J, g.x, g.z, A3D_LASCAS.n, .85);   /* v0.25 */
-            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x + (g.tipo === 'cone' ? g.fx * g.r * .6 : 0), a3dChao(J, g.z) + .6, g.z + (g.tipo === 'cone' ? g.fz * g.r * .6 : 0)), g.r ? g.r * (g.tipo === 'cone' ? .9 : 1.6) : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
+            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', g.avancou != null ? new THREE.Vector3(e.x + g.fx * 1.4, e.y + 1, e.z + g.fz * 1.4) : new THREE.Vector3(g.x + (g.tipo === 'cone' ? g.fx * g.r * .6 : 0), a3dChao(J, g.z) + .6, g.z + (g.tipo === 'cone' ? g.fz * g.r * .6 : 0)), g.r ? g.r * (g.tipo === 'cone' ? .9 : 1.6) : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
       } else if (e.estado === 'atq'){

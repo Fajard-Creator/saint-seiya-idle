@@ -159,6 +159,7 @@ def pesa(B, V, raios, dur=6.):
         w = np.maximum(d, .12)**-dur
         if n[-1] in 'ED' and n[:-1]+'E' in B.j: s = V[:, 0]*(1 if n[-1] == 'E' else -1); w *= ss(s, -.03*B.alt/1.8, .04*B.alt/1.8)
         W[:, i] = w
+    if 'poda' in B.op: W = B.op['poda'](V, nomes, W)   # corpos compostos: cada metade so ouve os proprios ossos
     ix = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, ix, 1); w /= w.sum(1, keepdims=True); w[w < .04] = 0; w /= w.sum(1, keepdims=True); return ix, w
 
 # ---------------------------------------------------------------- assado e gravacao
@@ -209,7 +210,7 @@ def assa(B, destino, raios={}, previa=None, qual=(82, 78)):
             if os:
                 if k < 0 and os[-1] == 'E': os = os[:-1]+'D'
                 ix = np.zeros((len(Vv), 4), int); ix[:, 0] = nomes.index(os); w = np.zeros((len(Vv), 4)); w[:, 0] = 1
-            else: ix, w = pesa(B, Vv, raios)
+            else: ix, w = pesa(B, Vv, raios, B.op.get('dur', 6.))
             if b.esp: Nn[np.abs(Vv[:, 0]) < 1e-4, 0] = 0
             poe(Vv, Nn, P.uv, ix, w, p['lustro'], T, p['elite'])
     for os, p, d, r, c, dob, lad, larg, el, lu, br in B.esp:
@@ -228,7 +229,7 @@ def assa(B, destino, raios={}, previa=None, qual=(82, 78)):
     im = espalha(np.concatenate([COR, NOR], -1), OK); COR, NOR = im[..., :3], im[..., 3:]; NOR[~OK, 2] = 0
     G = {k: np.concatenate(v) for k, v in G.items()}; S = float(np.abs(G['p']).max()*1.001); I = [np.concatenate(idx[k]) if idx[k] else np.zeros((0, 3), int) for k in (0, 1)]
     w8 = np.round(G['sw']*255).astype(int); w8[:, 0] += 255-w8.sum(1)
-    D = dict(e=round(B.esc, 4), alt=B.alt, tipo=B.tipo, s=S, j=[[n, nomes.index(p) if p else -1, *[round(float(c), 4) for c in x]] for n, (p, x) in B.j.items()], n=len(G['p']), p=b64(np.round(G['p']/S*32767).astype('<i2')), m=b64(np.round(G['n']*127).astype('i1')), u=b64(np.round(G['u']/W*65535).clip(0, 65535).astype('<u2')), b=b64(G['si'].astype('u1')), w=b64(w8.clip(0, 255).astype('u1')), l=b64(np.round(G['l']*255).astype('u1')), i=b64(np.concatenate(I).astype('<u2')), t=len(I[0]), te=len(I[1]), brasa=B.brasa, op=B.op,
+    D = dict(e=round(B.esc, 4), alt=B.alt, tipo=B.tipo, s=S, j=[[n, nomes.index(p) if p else -1, *[round(float(c), 4) for c in x]] for n, (p, x) in B.j.items()], n=len(G['p']), p=b64(np.round(G['p']/S*32767).astype('<i2')), m=b64(np.round(G['n']*127).astype('i1')), u=b64(np.round(G['u']/W*65535).clip(0, 65535).astype('<u2')), b=b64(G['si'].astype('u1')), w=b64(w8.clip(0, 255).astype('u1')), l=b64(np.round(G['l']*255).astype('u1')), i=b64(np.concatenate(I).astype('<u2')), t=len(I[0]), te=len(I[1]), brasa=B.brasa, op={k: v for k, v in B.op.items() if k not in ('raios', 'qual', 'dur', 'poda')},
         cor='data:image/webp;base64,'+webp(COR, qual[0]), nor='data:image/webp;base64,'+webp(NOR, qual[1]))
     s = '/* '+B.nome+': escultura propria (tools/criaturas). */\n(window.BICHOS=window.BICHOS||{}).'+B.nome+'='+json.dumps(D, separators=(',', ':'))+';\n'; open(destino+'/js/data/bichos/'+B.nome+'.js', 'w').write(s)
     if previa: from PIL import Image; Image.fromarray((np.hstack([COR, NOR]).clip(0, 1)*255).astype(np.uint8)).resize((1024, 512)).save(previa)

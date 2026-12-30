@@ -12,8 +12,8 @@ const A3_IMP = {
   quebra:{leve:1.0, pesado:.95}, resiste:{leve:2.58, pesado:5.5},   /* s parado na quebra e s até poder parar de novo: mesma razão do golpe forte (.55/1,42 e .32/1,78) */
   limite:{leve:.38, pesado:.40}, some:.12,   /* fração da vida perdida em sequência que quebra a guarda; quanto dela se perde por segundo */
   grav:15, gravGigante:11.5, atrito:8.5, mureta:.54, abismo:16};
-const A3_FORA = /^(arma2?|escudo2?|mandib\d?|dedo.|[hk]\d.|garra.|dF.|dT.|fio\d+)$/;   /* juntas que só acompanham a de cima no corpo solto */
-const A3_RAIO_OSSO = [[/^(raiz|peito|casco)/, .135], [/^(coluna|tronco|cintura)/, .12], [/^cabeca/, .1], [/^(pescoco|coxa|braco)/, .075], [/^(asa|ponta|pena)/, .03], [/^c\d/, .09]];
+const A3_FORA = /^(arma2?|escudo2?|mandib.?|dedo.|[hk]\d.|garra.|dF.|dT.|pinca.|olho.|fio\d+)$/;   /* juntas que só acompanham a de cima no corpo solto */
+const A3_RAIO_OSSO = [[/^(raiz|peito|casco)/, .135], [/^(coluna|torso|cintura)/, .12], [/^cabeca/, .1], [/^(pescoco|coxa|braco|perna\d|ombro)/, .075], [/^(asa|ponta|pena)/, .03], [/^c\d/, .09]];
 
 /* altura do contato: onde a lâmina do herói está; tiro e habilidade pegam no tronco */
 function a3Regiao(H, e, o){
@@ -52,7 +52,7 @@ function a3ApanhaRegiao(e, M, lx, lz, f, forte, reg){
 
 /* poses do cambaleio e do joelho, por cima da pose pedida; q = garupa/quadril, g = peito do quadrúpede */
 function a3ImpPose(J, e, M, V, dt){
-  const quad = M.D.tipo === 'quadrupede' || M.D.tipo === 'centauro', S_ = a3BxS;
+  const car = M.D.tipo === 'caranguejo', quad = M.D.tipo === 'quadrupede' || M.D.tipo === 'centauro', S_ = a3BxS;
   const C = M.camb; if (C){ C.t += dt; const u = C.t / C.dur; if (u >= 1 || e.estado === 'morto') M.camb = null; else {
       const a = Math.sin(Math.PI * Math.min(1, u * 1.9)), b = Math.sin(Math.PI * Math.max(0, Math.min(1, (u - .36) * 1.7))), q = C.forca * Math.max(a, b * .7), z = C.z, x = C.x;
       V[2] += z * .13 * q; V[0] += x * .12 * q; V[1] -= .07 * q; V[8] -= x * .26 * q; V[11] -= x * .2 * q; V[10] += .3 * Math.sin(u * 9) * q;
@@ -62,7 +62,8 @@ function a3ImpPose(J, e, M, V, dt){
   let q = 0; const K = M.joelho; if (K){ K.t += dt; const u = K.t / K.dur; if (u >= 1) M.joelho = null; else { q = S_(u, 0, .15) * (1 - S_(u, .6, 1)); q += .1 * Math.sin(Math.max(0, Math.min(1, (u - .5) * 3)) * Math.PI); if (!K.bateu && u > .13){ K.bateu = true; a3Tombou(J, e, e.x, e.z, .55); } } }
   if (e.chefe || e.sub){ M.jq = (M.jq || 0) + ((e.quebra > .35 ? 1 : 0) - (M.jq || 0)) * (1 - Math.exp(-dt * (e.quebra > 0 ? 8 : 3.4))); if (e.quebra > 0 && M.jq > .8 && !M.jb){ M.jb = 1; a3Tombou(J, e, e.x, e.z, .8); } if (!(e.quebra > 0)) M.jb = 0; q = Math.max(q, M.jq); }
   if (q > .004){ const ar = Math.sin(J.tempo * 4.2 + M.fase) * .03 * q;
-    if (quad){ V[32] -= (.36 + ar) * q; V[33] += .06 * q; V[6] += .42 * q; V[9] += .25 * q; V[11] += .16 * Math.sin(J.tempo * 1.7) * q; V[1] -= .05 * q; V[31] = Math.max(V[31], .5 * q); }
+    if (car){ V[1] -= (.3 + ar) * q; V[6] += .16 * q; V[8] += .12 * q; V[13] -= .3 * q; V[19] -= .3 * q; V[31] = Math.max(V[31], .8 * q); }
+    else if (quad){ V[32] -= (.36 + ar) * q; V[33] += .06 * q; V[6] += .42 * q; V[9] += .25 * q; V[11] += .16 * Math.sin(J.tempo * 1.7) * q; V[1] -= .05 * q; V[31] = Math.max(V[31], .5 * q); }
     else { V[1] -= (.38 + ar) * q; V[2] -= .04 * q; V[6] += (.5 - ar * 2) * q; V[8] += .1 * q; V[9] += .34 * q; V[27] += .04 * q; V[29] -= .4 * q; V[26] += .2 * q; V[24] -= .05 * q; V[30] *= 1 - q; V[13] += (-.32 - V[13]) * .7 * q; V[14] += (.26 - V[14]) * .7 * q; V[12] -= .04 * q; V[19] += (-.2 - V[19]) * .6 * q; V[20] += (.2 - V[20]) * .6 * q; if (M.idx.arma != null){ V[15] += (-.15 - V[15]) * q; V[16] += (.95 - V[16]) * q; V[17] += (.3 - V[17]) * q; } } }
   M.joelhoQ = q;
 }

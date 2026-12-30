@@ -13,4 +13,4 @@ for n in (sys.argv[3:] or TODOS):
         if k[0] in 'hk' and k[1:-1].isdigit(): r[k] = .028; r[k[:-1]] = .028
     r.update({k: v*e for k, v in B.op.get('raios', {}).items()})
     if n == 'sacerdote': r.update({k: .3*e for k in ('coxa','canela','pe')}); r['raiz'] = .24*e
-    assa(B, raiz, r, None if prev == '-' else prev+'/cr-bx-'+n+'.jpg'); print('   ', round(time.time()-t), 's', flush=True)
+    assa(B, raiz, r, None if prev == '-' else prev+'/cr-bx-'+n+'.jpg', B.op.get('qual', (82, 78))); print('   ', round(time.time()-t), 's', flush=True)
