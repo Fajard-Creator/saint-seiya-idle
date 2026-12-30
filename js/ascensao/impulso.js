@@ -16,6 +16,7 @@ function a3Sequencia(J,H,e,etapa){
   if(J.sutil || (J.proxClarao||0)>J.tempo)return;
   J.proxClarao=J.tempo+.085;
   J.batida=etapa===2?1:.45;J.ladoBatida=etapa===1?-1:1;
+  if(typeof g3==='function'&&g3(J))return;   /* v1.50: a marca do contato (golpes3d.js) substitui a estrela branca */
   const T=THREE,cor=new T.Color(H.k==='hades'?0xff2856:H.k==='zeus'?0xffc742:H.k==='poseidon'?0x19cdfd:({tanque:0xffb04a,assassino:0xb48cff,arqueiro:0x7fd6ee,mago:0x9cc4ff,curandeiro:0xf2d46a}[H.cls]||0xffd27a));
   // Estrela assimétrica de pontas afiladas em uma única chamada de desenho.
   const pos=[],rgb=[],n=etapa===2?15:9;
@@ -45,22 +46,24 @@ function a3Suspensao(J,e,dt){
   }
 }
 function a3PassoCombo(J,H,G,dt){
-  if(H!==J.h || H.kit.tiro || H.giroSaida || H.bateu || H.t>G.imp)return;
-  if(!['hades','poseidon'].includes(H.k))return;
-  const e=a3dMaisPerto(J,G.alc+1.65,H);
+  /* v1.50: todo herói de corpo a corpo fecha a distância durante a antecipação, até o alcance real da arma (kit: toque) */
+  if(H.kit.tiro || H.giroSaida || H.bateu || H.t>G.imp)return;
+  const e=a3dMaisPerto(J,G.alc+(H===J.h?1.65:1.2),H);
   if(!e)return;
   const dx=e.x-H.x,dz=e.z-H.z,d=Math.hypot(dx,dz);
   if(d<.01 || dx*Math.sin(H.rot)+dz*Math.cos(H.rot)<d*.52)return;
-  const folga=d-a3dRaioCorpo(e,.3)-(H.k==='poseidon'?1.9:1.32);
+  const folga=d-a3dRaioCorpo(e,.3)-(H.kit.toque||(H.k==='poseidon'?1.9:1.32));
   if(folga<=0)return;
-  const k=H.t/G.imp;
-  const avanco=Math.min(folga,dt*(H.combo===2?9:7.5)*Math.sin(Math.PI*k));
+  const k=H.t/G.imp, falta=Math.max(dt,G.imp-H.t);
+  /* recolhe quase parado, dispara no fim: chega junto com a lâmina */
+  const avanco=Math.min(folga,dt*Math.min(H.combo===2?15:13,folga/falta*(k<.35?.35:1.25)));
   H.x+=avanco*dx/d;H.z+=avanco*dz/d;
 }
 
 // Energia desenhada em torno do líder. Cada fita afina até a ponta.
 // A corrente sobe em espiral, o relâmpago quebra em ângulos e as sombras abrem em leque.
 function a3AscenderAura(J,H){
+  if(typeof g3==='function'&&g3(J)){const dur=Math.max(.24,H.kit.esp.imp-H.t+.14);if(typeof G3_INVOCA!=='object'||!G3_INVOCA[H.k])g3Aura(J,H,dur);J.efeitos.push({o:new THREE.Object3D(),t:0,dur,ascende:H,g3(){}});return;}
   const T=THREE,mar=H.k==='poseidon',ceu=H.k==='zeus';
   /* C3PO: aura de todo líder, cor pela classe (trindade mantém a sua) */
   const cor=new T.Color(mar?0x008ddd:ceu?0xffb12a:H.k==='hades'?0xbf083f:({tanque:0xd97a1e,assassino:0x7a3fd1,arqueiro:0x1e8fc9,mago:0x4a7fd9,curandeiro:0xd9a41e}[H.cls]||0xb07a3a));

@@ -179,3 +179,12 @@
 .a3-arcos button{display:flex;justify-content:space-between;align-items:center;min-height:44px;border:0;border-top:1px solid #edc78a48;background:transparent;color:#fff2d8;width:100%}
 .a3-arcos button:disabled{color:#b9adb7}
 .a3-arcos button span{font-size:12px}
+
+/* controles deitados no celular: alvo de toque de 44 px também no topo (a regra de 40 px acima
+   vencia a de 44 px do 99f por carregar depois) e rótulos legíveis sob a escala dos botões */
+@media (orientation:landscape) and (max-height:540px){
+  #a3 .a3-ctl button{height:44px;min-width:44px}
+  #a3 .a3-b span{font-size:11px}
+  #a3 .a3-b.hab span{font-size:10px}
+  #a3 .a3-b.atk span{font-size:13px}
+}

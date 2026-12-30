@@ -8,7 +8,7 @@
    · Trajes: o mesmo corpo com outra tinta e outro metal, por máscara (PELE3D_TRAJES). Só visual.
    ========================================================= */
 const PELE3D = {
-  pasta:'js/data/herois3d/', versao:'1.50',
+  pasta:'js/data/herois3d/', versao:'1.53',
   vento:{k:46, c:7.5, empurra:.020, lim:.075, onda:.011},          /* balanço secundário: mola, freio, quanto a corrida empurra (m por m/s), teto (m), ondulação parada */
   base:.15, recorte:.62, translucido:.085,
 };

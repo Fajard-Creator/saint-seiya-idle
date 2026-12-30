@@ -14,9 +14,8 @@ with sync_playwright() as pw:
     page.route('https://**/*', lambda route: route.abort())
     page.goto(url)
     page.evaluate("""ids => {
-        closeModal();
-        for (const k of ids) S.owned[k] ??= {lvl:1, stars:1, eq:{}};
         openScreen('personagens');
+        for (const k of ids) S.owned[k] ??= {lvl:1, stars:1, eq:{}};
     }""", herois + trajes)
     assert not page.evaluate("performance.getEntriesByType('resource').some(r => r.name.includes('assets/arte150/'))")
     for screen, name in [('atividades','atividades'), ('gacha','oraculo'), ('mercado','mercado')]:
@@ -39,7 +38,7 @@ with sync_playwright() as pw:
             assert page.locator('.traje.on').get_attribute('data-t') == 'arte150-' + k
     page.reload()
     page.evaluate("""async ids => {
-        closeModal();
+        openScreen('personagens');
         await loadThree();
         for (const k of ids) {
             if (!await pele3dCarregar(k)) throw Error(k);

@@ -329,6 +329,9 @@ const SOM = (() => {
     /* v0.23.1: templo purificado (Ascensão): gongo grave de bronze e um acorde claro que se abre depois */
     purifica: (t, d, e) => { taiko(t, d, 46, .24); metalEm(t, e, 196, 3.4, [1, 2.01, 2.76, 4.09], .034); metalEm(t + .42, e, 587, 2.6, [1, 2, 3.01], .015); metalEm(t + .62, e, 880, 2.3, [1, 2, 3], .013); metalEm(t + .82, e, 1175, 2, [1, 2.01], .01); },
     erro:     (t, d) => { const s = saturador(d, 2); tomEm(t, s, 110, .18, {fim:80, vol:.25}); ruidoEm(t, d, .12, {filtro:'lowpass', f:600, vol:.12, ataque:.002}); },
+    /* v1.50: portão de bronze: três trancas, a folha que cede, o rangido e o baque no batente */
+    portao:   (t, d, e) => { [.06, .16, .26].forEach((a, i) => { metalEm(t + a, e, 170 + 34 * i, .9, [1, 2.7, 5.1], .05); estalos(t + a, d, 4, .05, {f:1500, ms:5, vol:.1}); });
+      taiko(t + .3, d, 48, .16); rugido(t + .42, e, 1.25, {f:120, fim:210, vol:.13, ataque:.3}); ruidoEm(t + .45, d, 1.2, {f:260, fim:420, q:3.2, vol:.07, ataque:.25}); taiko(t + 1.38, d, 38, .34); estalos(t + 1.41, d, 8, .3, {f:700, ms:9, vol:.1}); },
     /* v0.25: pisada de gigante (Ascensão): baque grave e curto com um pouco de pedra; volume baixo (o tremor faz o resto) */
     pisada:   (t, d) => { taiko(t, d, 42, .2); ruidoEm(t + .01, d, .22, {filtro:'lowpass', f:300, fim:70, vol:.12, ataque:.008}); },
     passo:    (t, d) => { ruidoEm(t, d, .045, {f:700, fim:200, filtro:'lowpass', vol:.09, ataque:.002}); estalos(t + .005, d, 3, .03, {f:2500, ms:3, vol:.025}); },
@@ -458,18 +461,19 @@ const SOM = (() => {
     vozBuf[cid] = 'carregando';
     fetch(VOZES[cid]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { vozBuf[cid] = b; }).catch(() => { delete vozBuf[cid]; });
   }
-  /* v1.50: falas em português por momento (js/data/vozes-pt.js: FALAS_PT[id] = {esp, esp2, hab, entra, vence, fase}).
-     O arquivo só é pedido quando alguém vai falar; com o jogo em inglês continuam as falas antigas (VOZES). */
-  const FP = {buf:{}, pedido:false, falhou:false, vez:{}};
-  const falasPt = cid => !FP.falhou && !(typeof idiomaAtual === 'function' && idiomaAtual() === 'en') && (typeof FALAS_PT !== 'object' || !!FALAS_PT[cid]);
+  /* v1.50: falas em português por momento, um arquivo por personagem (js/data/vozes/<id>.js: FALAS_PT[id] = {esp, esp2, hab,
+     entra, vence, chefe, queda, fase, fase3}). Só é pedido quando aquele personagem entra em cena; em inglês ficam as antigas. */
+  const FP = {buf:{}, pedido:{}, falhou:{}, vez:{}};
+  const FALAS_TEM = new Set('aurelios automato chloris ciclope cronos damon encelado equidna erebos eudora gorgona hades hecatonquiro helion hercules hidra hiperion ianthe kallias kraken leandros lykos minotauro myron nikias nyxara panaceia perseu phaedra poseidon quimera thalassa theron tifao zeus'.split(' '));
+  const falasPt = cid => FALAS_TEM.has(cid) && !FP.falhou[cid] && !(typeof idiomaAtual === 'function' && idiomaAtual() === 'en');
   function carregarFalas(cid){
-    if (typeof FALAS_PT !== 'object'){
-      (FP.fila || (FP.fila = new Set())).add(cid); if (FP.pedido || typeof document === 'undefined') return; FP.pedido = true;
-      const el = document.createElement('script'); el.src = 'js/data/vozes-pt.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : ''); el.async = true;
-      el.onload = () => { const f = [...FP.fila]; FP.fila.clear(); f.forEach(carregarFalas); }; el.onerror = () => { FP.falhou = true; }; document.head.appendChild(el); return;
-    }
-    if (FP.buf[cid] || !FALAS_PT[cid] || !G) return; const D = FP.buf[cid] = {};
-    for (const m in FALAS_PT[cid]) fetch(FALAS_PT[cid][m]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { D[m] = b; }).catch(() => {});
+    const F = window.FALAS_PT && window.FALAS_PT[cid];
+    if (!F){ if (FP.pedido[cid] || typeof document === 'undefined') return; FP.pedido[cid] = true;
+      const el = document.createElement('script'); el.src = 'js/data/vozes/' + cid + '.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : ''); el.async = true;
+      el.onload = () => { if (window.FALAS_PT && window.FALAS_PT[cid]) carregarFalas(cid); else FP.falhou[cid] = true; }; el.onerror = () => { FP.falhou[cid] = true; }; document.head.appendChild(el); return; }
+    if (FP.buf[cid] || !G) return; const D = FP.buf[cid] = {};
+    for (const m in F) fetch(F[m]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { D[m] = b; }).catch(() => {});
+    delete window.FALAS_PT[cid];   /* o texto do áudio não fica na memória */
   }
   function falaPt(cid, m){
     const D = FP.buf[cid]; if (!D){ carregarFalas(cid); return null; }
@@ -877,10 +881,10 @@ const SOM = (() => {
       return true;
     },
     /* v1.50: fala de um momento ('esp', 'hab', 'entra', 'vence', 'fase'). O especial e a entrada têm prioridade. */
-    falaDe(cid, momento = 'esp', o = {}){ return SOM.falar(cid, Object.assign({momento, prioridade:momento === 'esp' || momento === 'entra' || momento === 'fase', vol:momento === 'hab' ? .8 : 1}, o)); },
+    falaDe(cid, momento = 'esp', o = {}){ return SOM.falar(cid, Object.assign({momento, prioridade:/^(esp|entra|fase|fase3|queda|vence)$/.test(momento), vol:momento === 'hab' ? .8 : 1}, o)); },
     pararVoz(){ const a = SOM._vozAtual; SOM._vozAtual = null;
       if (a && a.src){ try { a.src.onended = null; a.src.stop(); } catch (_){} } },
-    temVoz:cid => (typeof FALAS_PT === 'object' && !!FALAS_PT[cid]) || (typeof VOZES === 'object' && !!VOZES[cid]),
+    temVoz:cid => falasPt(cid) || (typeof VOZES === 'object' && !!VOZES[cid]),
     /* v0.22: toca uma gravação solta (cena da invocação). o: {vol, tom, atraso (s), eco, abafar (s de música
        abaixada), reserva (nome de um som sintetizado para quando a gravação ainda não chegou ou está desligada)} */
     efeito(k, o = {}){

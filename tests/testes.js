@@ -2191,9 +2191,10 @@
       /* golpe final: faíscas com gravidade e pausa de impacto maior; dois abates seguidos mostram "Abate duplo" */
       const e1 = a3dCriarInimigo(J, 'esqueleto', 0, J.h.z + 2), e2 = a3dCriarInimigo(J, 'esqueleto', 1, J.h.z + 2); e1.entra = e2.entra = 0;
       a3dCamera(J, .016); J.r.render(J.cena, J.cam);   /* o texto flutuante projeta pela câmera do último quadro */
-      const n0 = J.efeitos.length, b0 = J.brasas ? J.brasas.i : 0; J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
+      const n0 = J.efeitos.length, b0 = J.brasas ? J.brasas.i : 0; const g0 = J.g3 && J.g3.total || 0;   /* v1.50: o abate solta a matéria do herói no lote dos golpes (golpes3d.js) */
+      J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
       /* v1.38: as faíscas viraram brasas por instâncias (a3Brasas); conta as duas formas */
-      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0), nb = J.brasas ? (J.brasas.i - b0 + J.brasas.limite) % J.brasas.limite : 0; ok(fs.length + nb >= 12, 'faíscas no abate: ' + (fs.length + nb));
+      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0), nb = J.brasas ? (J.brasas.i - b0 + J.brasas.limite) % J.brasas.limite : 0; const ng = J.g3 ? J.g3.total - g0 : 0; ok(fs.length + nb + ng >= 12, 'faíscas no abate: ' + (fs.length + nb + ng));
       ok(J.parado >= .09 - 1e-9, 'pausa de impacto do abate: ' + J.parado);
       ok(!$('a3Flut').querySelector('.a3-num.multi'), 'um abate só não é "duplo"');
       const vy = fs.map(f => f.vel.y); a3dEfeitos(J, .1); ok(fs.every((f, i) => f.vel.y < vy[i]), 'faíscas sem gravidade');
@@ -2958,7 +2959,7 @@
       for(let t=0;t<25&&H.estado==='golpe';t++)a3dPasso(J,1/60);
       eq(H.estado,'esp');eq(H.energia,0);
       ok(J.efeitos.some(f=>f.ascende===H));J.r.render(J.cena,J.cam);
-      for(let t=0;t<75;t++)a3dEfeitos(J,1/60);
+      for(let t=0;t<150;t++)a3dEfeitos(J,1/60);   /* v1.50: a invocação dura até o fim da fala */
       ok(!J.efeitos.some(f=>f.ascende||f.raios));
     }finally{sairAscensao3D(true);fresh();}
   });
@@ -3425,6 +3426,21 @@
     try{PELE3D_DADOS.theron={...bom,imgs:null,malha:btoa('estragado'.repeat(9))};ok(await carregarHeroi3D('theron'),'sem reserva');ex=!!HEROI3D_DADOS.theron.imgs;}finally{PELE3D_DADOS.theron=bom;console.warn=aviso;}
     ok(ex,'a reserva é o corpo antigo');
     const t0=S.trajes;try{S.trajes=undefined;vestirTraje('theron','eclipse');eq(S.trajes.theron,'eclipse');eq(pele3dTraje('theron'),'eclipse');vestirTraje('theron','origem');eq(pele3dTraje('theron'),'origem');S.trajes={theron:'nada'};eq(pele3dTraje('theron'),'origem','traje desconhecido');}finally{S.trajes=t0;save();}
+  });
+  test('v1.50 · Palco 3D da batalha: não segura o começo da luta, o golpe conta uma vez, a barra segue o corpo e a reserva volta se o contexto cair',async()=>{
+    const espera=ms=>new Promise(r=>setTimeout(r,ms));fresh();ok(!Teatro3D.disponivel(),'o perfil de testes usa a apresentação de reserva');window.TEATRO_QA=true;
+    try{
+      if(!Teatro3D.disponivel())return;   /* sem WebGL2 não há palco */
+      S.settings.speed=4;openBattle({mode:'story',chapter:1,stage:3,title:'Palco'});const b=BT;ok(!b.p3,'a luta não espera o 3D');
+      for(let i=0;i<900&&!(b.p3&&b.p3.on)&&Teatro3D.disponivel()&&!b.over;i++)await espera(100);
+      if(!(b.p3&&b.p3.on)){ok(b.over||!Teatro3D.disponivel(),'o palco não entrou');return;}
+      b.paused=true;for(let i=0;i<100&&b.p3.ocupa;i++)await espera(60);
+      eq(b.p3.atores.size,b.heroes.length+b.enemies.length,'um ator por combatente');ok($('s-batalha').querySelector('.teatro3d'),'canvas no palco');
+      const u=b.heroes.find(h=>h.alive),t=b.enemies.find(e=>e.alive);let n=0;await lunge(b,u,t,()=>n++,false);eq(n,1,'golpe no palco');await shoot(b,u,t,'orb',()=>n++);eq(n,2,'magia no palco');
+      const r=u.bd.getBoundingClientRect(),c=center(b,u);ok(r.height>40&&c.x>0&&c.x<innerWidth,'o DOM não acompanhou o corpo');
+      Teatro3D.soltar('teste');ok(!b.p3&&!$('s-batalha').classList.contains('p3'),'o palco não saiu');ok(b.heroes.every(h=>h.dom.isConnected&&h.bd.children.length),'faltou a figura de reserva');
+      n=0;await lunge(b,u,t,()=>n++,false);eq(n,1,'golpe na reserva');
+    }finally{window.TEATRO_QA=false;Teatro3D.soltar('teste');closeBattle();fresh();}
   });
   test('v0.65 · Aurélios em 3D (feito só com ferramentas locais): rig, vistas e golpe de montante',async()=>{
     ok(heroi3dPronto('aurelios'),'Aurélios fora da lista 3D');eq(HEROIS3D.aurelios.arma,'montante');

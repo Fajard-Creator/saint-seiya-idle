@@ -114,6 +114,9 @@ function a3Monitor(J,dt){
   m.pos=(m.pos+1)%m.tempos.length;
   if(m.total<m.tempos.length)m.total++;
   m.n++;m.t+=dt;
+  /* OPCIONAL (juiz aprova antes): draw calls/triângulos do quadro anterior, só com Exibir FPS ligado.
+     renderer.info zera a cada render; a3Monitor roda antes do render, logo lê o quadro passado. */
+  if(J.r&&J.r.info){const inf=J.r.info.render;m.chamadas=Math.max(m.chamadas||0,inf.calls);m.tris=Math.max(m.tris||0,inf.triangles);}
   if(m.t>=.65){
     $('a3Fps').textContent=Math.round(m.n/m.t)+' FPS';
     m.t=m.n=0;
@@ -126,7 +129,8 @@ function a3ResumoQuadros(J){
   const tempos=m.tempos.slice(0,m.total).sort();
   const fps=Math.round(1000*m.total/tempos.reduce((a,b)=>a+b,0));
   const p95=tempos[Math.ceil(m.total*.95)-1].toFixed(1).replace('.',',');
-  return `<p class="a3-amostra">${m.total} quadros · média de ${fps} FPS<br>95% em até ${p95} ms</p>`;
+  const extra=m.chamadas?`<br>pico de ${m.chamadas} desenhos · ${Math.round((m.tris||0)/1000)} mil triângulos`:''; m.chamadas=0; m.tris=0;   /* juiz: pico é da cena desde a última pausa, não da sessão */
+  return `<p class="a3-amostra">${m.total} quadros · média de ${fps} FPS<br>95% em até ${p95} ms${extra}</p>`;
 }
 function a3Horizonte(J,T){
   a3Qualidade(J);

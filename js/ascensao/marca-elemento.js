@@ -20,10 +20,11 @@ function a3dMarcaElemento(J, H, estado){
   if (!M || (estado !== 'hab' && estado !== 'esp')) return null;
   const k = estado === 'esp' ? 1.6 : 1, r = estado === 'esp' ? 8 : 6;
   a3dDepois(J, .12, () => {
-    if (M.grupo){ M.grupo(J, H, k); a3dOnda(J, H.x, H.z, M.cor, r, .5); }
+    const G3 = typeof g3 === 'function' && g3(J), anel = (x, z, q, t) => G3 ? g3Chao(J, 'onda', g3Nome(H), x, z, q, t) : a3dOnda(J, x, z, M.cor, q, t);   /* v1.50: na cor de quem fez */
+    if (M.grupo){ M.grupo(J, H, k); anel(H.x, H.z, r * (G3 ? .8 : 1), .5); }
     else {
       const alvos = a3dEmVolta(J, H.x, H.z, r).sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z)).slice(0, estado === 'esp' ? 6 : 4);
-      for (const e of alvos){ M.f(J, H, e, k); a3dOnda(J, e.x, e.z, M.cor, 1.4, .35); }
+      for (const e of alvos){ M.f(J, H, e, k); anel(e.x, e.z, 1.4, .35); }
     }
     if (H === J.h) a3dNum(J, a3dV(H.x, H.y + 2.6, H.z), M.n, 'buff');
   });
