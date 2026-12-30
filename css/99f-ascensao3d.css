@@ -302,6 +302,10 @@
 .a3-erro-gpu p{margin:0 0 12px;line-height:1.5}
 .a3-erro-gpu button{min-height:44px}
 .a3-joy.solto{transition:none;opacity:1}   /* v1.32: nasce sob o polegar sem deslizar desde o canto */
+/* juiz 1.50: em AUTO/SEMI o circulo em repouso e fantasma e nao recebe toque: o polegar na
+   metade esquerda faz nascer o analogico flutuante (.solto, opacidade cheia) e assume o controle,
+   como ja fazia o override manual. Em MANUAL o circulo volta ao normal. */
+.a3.auto .a3-joy:not(.solto){opacity:.14;pointer-events:none}
 
 /* C3PO (juiz): alvos de toque do combate a 44px — os mais tocados sob pressão não podem ser os menores */
 #a3 .a3-ctl button{min-width:44px;height:44px}
