@@ -84,7 +84,7 @@ const Elementais = (() => {
       #endif
       gl_Position = projectionMatrix * viewMatrix * w; }`;
   const FRAG = d => `
-    uniform sampler2D tN, tO; uniform float t, fase, morte, dor, furia, exibe; uniform vec4 golpes[4]; uniform vec3 golpeCor, tinta; uniform vec4 nevoa; uniform vec2 baseY;
+    uniform sampler2D tN, tO; uniform float t, fase, morte, dor, furia, exibe; uniform vec4 golpes[4]; uniform vec3 golpeCor, tinta; uniform vec4 nevoa; uniform vec2 baseY; uniform vec3 nucLoc;
     varying vec3 vP, vL, vRest, vX, vY, vZ; varying vec2 vUv; varying float vM, vAo; varying vec4 vS;
     ${RUIDO}${LUZ}
     #ifdef SOMBRA
@@ -105,7 +105,7 @@ const Elementais = (() => {
       vec3 dif = solCor * max(dot(N, solDir), 0.) * sb + mix(chao, ceu, N.y * .5 + .5) * s.ao;
       float ra = max(dot(N, ladoA), 0.), rb = max(dot(N, ladoB), 0.); dif += (corA * ra + corB * rb) * (.25 + .75 * s.ao);
       vec3 dn = nucPos - vP; float dd = dot(dn, dn); dn /= sqrt(dd); vec3 ln = nucCor * nucleo * max(dot(N, dn) * .8 + .2, 0.) / (1. + dd * ${(d.nucQueda || .9).toFixed(3)}); dif += ln * (.35 + .65 * s.ao);
-      vec3 c = s.cor * dif; float so = mix(1., s.ao, .85);
+      vec3 c = s.cor * dif * (1. - .94 * smoothstep(.2, .7, s.f0)); float so = mix(1., s.ao, .85);
       c += (solCor * ggx(N, V, solDir, a, s.f0) * sb + corA * ggx(N, V, ladoA, a, s.f0) * 1.2 + corB * ggx(N, V, ladoB, a, s.f0) * 1.2 + nucCor * nucleo * ggx(N, V, dn, a, s.f0) / (1. + dd * 1.4)) * so * (s.f0 > .3 ? s.cor : vec3(1.));
       c += ambiente(R, a) * fr * so * s.env * (s.f0 > .3 ? s.cor : vec3(1.)) * 1.3;
       c += s.emi + golpeCor * pancada * (.35 + o.g) * .9; c = mix(c, golpeCor * .5 + c * 1.35, dor * .22);
@@ -129,7 +129,7 @@ const Elementais = (() => {
     for (const [k, v] of [['solDir', L.sol], ['ladoA', L.ladoA], ['ladoB', L.ladoB]]) u[k] = {value:new V3(...v).normalize()};
     for (const k of ['solCor', 'corA', 'corB', 'ceu', 'chao', 'nucCor']) u[k] = {value:new V3(...L[k])};
     for (let i = 0; i < MAX_OSSOS; i++) u.ossos.value.push(new THREE.Matrix4());
-    for (const k in (E.uniformes || {})) u[k] = {value:E.uniformes[k]};
+    for (const k in (E.uniformes || {})) u[k] = {value:typeof E.uniformes[k] === 'number' ? E.uniformes[k] : new V3(...(E.uniformes[k] || [1, 1, 1]))};
     const raiz = new THREE.Object3D(), ossos = {}, lista = [], lixo = [];
     const self = {id, estilo:E, grupo, uniformes:u, ossos, malha:null, prof:null, morto:false, t:Math.random() * 20};
     const mola = {}, solto = {}, m4 = new THREE.Matrix4(), v3 = new V3(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(); let clipe = null, nivel = 0, faseAlvo = 0, viva = true, olhar = new V3(), olhoA = [0, 0], golpeN = 0, nucleoAlvo = 1, ultimaPose = {}, posicaoFixa = null;
@@ -139,7 +139,7 @@ const Elementais = (() => {
       const [tn, to] = await Promise.all([imagem(THREE, D.tn, leve ? 1 : 4), imagem(THREE, D.to, 1)]); if (!viva){ tn.dispose(); to.dispose(); return self; }
       u.tN.value = tn; u.tO.value = to; lixo.push(tn, to);
       const g = geometria(THREE, D); lixo.push(g); const def = {}; if (op.sombra) def.SOMBRA = 1; if (leve) def.LEVE = 1;
-      const mat = new THREE.ShaderMaterial({uniforms:u, defines:def, vertexShader:VERT(E), fragmentShader:FRAG(E), transparent:!!E.transparente, side:E.dupla ? THREE.DoubleSide : THREE.FrontSide, extensions:{derivatives:true}});
+      const mat = new THREE.ShaderMaterial({uniforms:u, defines:def, vertexShader:VERT(E), fragmentShader:FRAG(E), transparent:!!E.transparente, side:THREE.DoubleSide, extensions:{derivatives:true}});
       D.ossos.forEach(([n, pai, p], i) => { const o = new THREE.Object3D(); o.name = n; const pp = pai ? ossos[pai].def : [0, 0, 0]; o.base = new V3(p[0] - pp[0], p[1] - pp[1], p[2] - pp[2]); o.def = p; o.inv = new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]); o.i = i; (pai ? ossos[pai] : raiz).add(o); o.position.copy(o.base); ossos[n] = o; lista.push(o); mola[n] = [0, 0, 0, 0, 0, 0]; });
       const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = E.ordem || 0; grupo.add(mesh); self.malha = mesh; lixo.push(mat);
       if (E.transparente || E.avesso){ /* corpo translúcido: primeiro só a profundidade, depois a cor (sem ver as costas por dentro) */
@@ -178,7 +178,7 @@ const Elementais = (() => {
     function estouro(p, dir, forca, cor, op2 = {}){
       if (!la) return; const c = cor || (E.lasca && E.lasca.fogo) || L.nucCor, nl = Math.round((op2.lascas == null ? 7 : op2.lascas) * (.6 + forca)), nf = Math.round((op2.faiscas == null ? 16 : op2.faiscas) * (.6 + forca)), r = () => Math.random() - .5, esp = op2.espalha || .12;
       const solta = (X, i, vel, vida, tam, k) => { X.a.setXYZW(i, p.x + r() * esp, p.y + r() * esp, p.z + r() * esp, self.t + Math.random() * .04); X.v.setXYZW(i, dir.x * vel * (.4 + Math.random()) + r() * vel * 1.3, dir.y * vel * (.4 + Math.random()) + (r() + .25) * vel * 1.3, dir.z * vel * (.4 + Math.random()) + r() * vel, vida); X.c.setXYZW(i, c[0] * k, c[1] * k, c[2] * k, tam); };
-      for (let k = 0; k < Math.min(nl, LN); k++, li = (li + 1) % LN) solta(la, li, 1.1 + forca * 1.2, .7 + Math.random() * .7, (.018 + Math.random() * Math.random() * .075) * (.8 + forca * .8), 1.2);
+      for (let k = 0; k < Math.min(nl, LN); k++, li = (li + 1) % LN) solta(la, li, 1.1 + forca * 1.2, .7 + Math.random() * .7, (.018 + Math.random() * Math.random() * .075) * (.8 + forca * .8), .55);
       for (let k = 0; k < Math.min(nf, FN); k++, fi = (fi + 1) % FN) solta(fa, fi, 1.8 + forca * 2, .25 + Math.random() * .7, .02 + Math.random() * .045, 2.2);
       for (const X of [la, fa]) for (const a of [X.a, X.v, X.c]) a.needsUpdate = true;
     }

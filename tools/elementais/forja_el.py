@@ -63,6 +63,20 @@ def tubot(x, y, z, P):   # distancia e comprimento percorrido (aneis, nervuras)
         if e < d: d = e; s = S + t * L
         S += L
     return d, s
+@J
+def prisma(x, y, z, L):   # cristal hexagonal: base xyz, ponta xyz, raio, torcao
+    dx, dy, dz = L[3] - L[0], L[4] - L[1], L[5] - L[2]; H = ln(dx, dy, dz); dx, dy, dz = dx / H, dy / H, dz / H; ax, ay, az = (0., 1., 0.) if abs(dy) < .8 else (1., 0., 0.)
+    ux, uy, uz = dy * az - dz * ay, dz * ax - dx * az, dx * ay - dy * ax; n = ln(ux, uy, uz); ux, uy, uz = ux / n, uy / n, uz / n; vx, vy, vz = dy * uz - dz * uy, dz * ux - dx * uz, dx * uy - dy * ux
+    X, Y, Z = x - L[0], y - L[1], z - L[2]; t = X * dx + Y * dy + Z * dz; u, v = X * ux + Y * uy + Z * uz, X * vx + Y * vy + Z * vz; c, s = math.cos(L[7]), math.sin(L[7]); u, v = u * c + v * s, v * c - u * s; r = L[6]
+    q = max(abs(v), abs(v) * .5 + abs(u) * .866, -.12 * r + abs(u * .9 + v * .43)); lado = q - r * (1 - .22 * clamp(t / H)); ponta = (t - H + r * 1.9 * (q / r) * (1 + .35 * u / r)) * .5
+    return max(lado, ponta, -t - r)
+@J
+def prismas(x, y, z, P):
+    d = 1e9; k = 0
+    for i in range(P.shape[0]):
+        e = prisma(x, y, z, P[i])
+        if e < d: d = e; k = i
+    return d, k
 def curva(pts, n=14):   # Catmull-Rom por (x,y,z,r)
     P = np.array(pts, float); P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); o = []
     for u in np.linspace(0, len(P) - 3 - 1e-6, n):
@@ -221,8 +235,9 @@ def malha(p, F_, i):
     a, b = p['bb']; h = p.get('h', .02); n = np.ceil((b - a) / h).astype(int) + 1; G = np.empty(n, np.float32); _grade(F_, i, a, h, n, G)
     if G.min() > 0: raise SystemExit('peca vazia: ' + p['n'])
     V, F, _, _ = marching_cubes(G, 0., spacing=(h, h, h)); V = (V + a).astype(np.float32); F = F[:, ::-1].astype(np.int32); F = F[ilhas(V, F, p.get('farelo', 600))]; us, inv = np.unique(F, return_inverse=True); V = V[us]; F = inv.reshape(-1, 3).astype(np.int32)
-    if len(F) > p['tris']: V, F = fs.simplify(V, F.astype(np.int32), target_reduction=1 - p['tris'] / len(F), agg=7)
-    if len(F) > p['tris'] * 1.1: V, F = fs.simplify(V, F.astype(np.int32), target_count=int(p['tris']), agg=9)
+    for agg in (1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7):   # aos poucos: reducao brusca come dentes, garras e pontas
+        if len(F) <= p['tris'] * 1.04: break
+        V, F = fs.simplify(V, F, target_count=max(int(p['tris']), int(len(F) * .5)), agg=agg); V, F = V.astype(np.float32), F.astype(np.int32)
     P = V.astype(float); N = np.empty_like(P); _assenta(F_, i, P, N, 4, h * .5)
     ruim = np.linalg.norm(P - V, axis=1) > h * 3; P[ruim] = V[ruim]
     t = P[F]; q = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); s = (q * N[F].sum(1)).sum(1)
