@@ -348,7 +348,7 @@ def lepus():
 
 def quimera():
     B = Bicho('quimera', 3.3, 'quadrupede', 1024, '#ff7a26', pesado=1); H = 1.75; g = quadru(B,H,1.85,.72,(0,2.02,1.62),cauda=[(0,1.62,-1.16),(0,1.72,-1.6),(0,2.12,-1.92),(0,2.6,-1.92),(0,2.92,-1.62),(0,2.96,-1.3)]); c = g('cabeca'); K = H/1.32
-    B.junta('bodeP','coluna',(0,1.86,.12)); B.junta('bodeN','bodeP',(0,2.3,.2)); B.junta('bodeC','bodeN',(0,2.68,.38)); o = g('bodeC'); b = Barro(); fera(B,b,1.02,1.12,.9,1.05,1.2)
+    B.junta('bodeP','coluna',(0,1.9,.02)); B.junta('bodeN','bodeP',(0,2.5,.08)); B.junta('bodeC','bodeN',(0,3.04,.3)); o = g('bodeC'); b = Barro(); fera(B,b,1.02,1.12,.9,1.05,1.2)
     b.ell(c+A(0,.06,.0),(.24,.24,.28),.08); b.cap(c+A(0,.05,.15),c+A(0,.0,.38),.15,.125,.07); b.cap(c+A(.02,.16,.18),c+A(.012,.075,.44),.075,.062,.05); b.ell(c+A(.085,-.055,.42),(.1,.088,.085),.04); b.ell(c+A(0,.05,.5),(.075,.048,.045),.02); b.ell(c+A(.15,-.01,.1),(.09,.12,.12),.05); b.ell(c+A(0,-.13,.38),(.09,.05,.08),.04); b.cap(c+A(.05,.2,.24),c+A(.18,.17,.16),.05,.04,.04); b.ell(c+A(.115,.115,.255),(.04,.028,.045),.014,op=1); b.box(c+A(0,-.19,.35),(.4,.065,.4),.006,.02,op=1); b.tubo([c+A(.17,.2,-.05),c+A(.25,.33,-.08)],[.07,.05],.04,2)
     def olho(Q,N,k,gl,c_,ao): x = np.abs(Q[:,0]); X = np.column_stack([x,Q[:,1],Q[:,2]]); d = np.linalg.norm(X-(c+A(.115,.115,.245)),axis=1); m = 1-ss(d,.016,.036); nar = np.linalg.norm((X-(c+A(0,.03,.54)))/A(.07,.05,.05),axis=1); k = mix(k,hexa('#1c0c08'),np.clip(1-ss(nar,.7,1.1)+.85*(1-ss(d,.036,.066)),0,1)); esc = ss(-Q[:,2],.1,.6); fe = np.exp(-(np.abs(ruido(Q,1.8,2)-.5)/.012)**2)*ss(-Q[:,2],-.3,.4)*(ruido(Q+3,1.,1)>.48); k = mix(k,k*hexa('#c88a78'),esc*.6); return mix(k,hexa('#ffc070'),np.clip(m+fe*.5,0,1)), np.clip(m+fe*.8,0,1)
     fx = lambda Q: np.where((Q[:,1]<.95)[:,None],A(0,-1.,-.1),A(0,-.4,-1.))
@@ -367,11 +367,11 @@ def quimera():
     B.parte('serpente', s_, t_escama('#3a4a20','#6a7a34','#cdb878',extra=oc), 1300, 300, rel=r_escama(.045,.35,lambda Z: np.tile(A(0,-.4,-.6),(len(Z),1))), amp=.8, vox=.0165)
     [B.lamina('cauda5', z+A(.05*k_,-.05,-.02), (.1*k_,.02,-.08), (0,.2,1), .16, '#2a3414,#c8602a', (0,-.05,-.03)) for k_ in (1,-1)]; B.espinho('cauda6', z+A(.022,-.015,.23), (0,-.075,.0), .01, '#d8cc9a,#fffbe0', (0,0,-.02), 4, par=True)
     # juba em camadas, com pontas em brasa
-    for i in range(5): _juba(B,'cabeca' if i == 0 else 'pescoco' if i < 4 else 'peito',(0,2.02-.035*i,1.56-.16*i),.23+.075*min(i,3),15,.36+.02*i,.2,['#6a2c10,#ffb04a','#4a1c0a,#d8742a','#34140a,#a84a1c','#24100a,#7a3416','#1c0c08,#5a2814'][i],-.62,a0=.21*i)
-    for i in range(17): a = i/17*6.283; B.lamina('cabeca', c+A(.2*math.sin(a),.02+.21*math.cos(a),.03-.05*math.cos(a)), A(math.sin(a)*.24,math.cos(a)*.24,-.09), (.0,.0,1), .16, '#5a240c,#ffc060', (0,-.07,-.12))
+    for i in range(5): _juba(B,'cabeca' if i == 0 else 'pescoco' if i < 4 else 'peito',(0,2.02-.035*i,1.56-.16*i),.23+.075*min(i,3),23,.38+.02*i,.125,['#6a2c10,#ffb04a','#4a1c0a,#d8742a','#34140a,#a84a1c','#24100a,#7a3416','#1c0c08,#5a2814'][i],-.62,a0=.21*i)
+    for i in range(23): a = i/23*6.283; B.lamina('cabeca', c+A(.2*math.sin(a),.02+.21*math.cos(a),.03-.05*math.cos(a)), A(math.sin(a)*.24,math.cos(a)*.24,-.09), (.0,.0,1), .11, '#5a240c,#ffc060', (0,-.07,-.12))
     for i in range(9): B.lamina('peito', (.28*math.sin((i-4)*.33),1.42-.05*(i%2),1.02+.12*math.cos((i-4)*.33)), (.03*(i-4),-.3,.1), (.12*(i-4),.2,1), .2, '#34140a,#a84a1c', (0,-.08,-.1))
     for i in range(6): B.lamina('mandib', c+A((i-2.5)*.03,-.2,.34-.03*abs(i-2.5)), ((i-2.5)*.02,-.2,.0), (0,0,1), .07, '#4a1c0a,#d8742a', (0,-.02,-.06))
     for i in range(6): B.lamina('bodeC', o+A((i-2.5)*.012,-.13,.27-.012*i), (0,-.17+.02*abs(i-2.5),.03), (0,0,1), .05, '#1c1412,#8a7a6a', (0,0,-.05))
-    for i in range(7): B.lamina('bodeN' if i < 4 else 'bodeP', A(0,2.72-.13*i,.2-.06*i), (0,.03,-.2), (1,0,0), .16, '#140e0c,#6a5a4e', (0,-.12,-.02))
+    for i in range(7): B.lamina('bodeN' if i < 4 else 'bodeP', A(0,3.05-.17*i,.12-.06*i), (0,.03,-.2), (1,0,0), .16, '#140e0c,#6a5a4e', (0,-.12,-.02))
     garras(B,'#1a1410,#e8dcb8',1.15); [B.espinho('raiz' if i > 2 else 'coluna', (0,1.8-.02*i,-.12-.2*i), (0,.2-.02*i,-.12), .05, '#3a2416,#e8b070', (0,.0,-.07), 5) for i in range(5)]
     return B

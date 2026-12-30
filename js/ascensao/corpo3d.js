@@ -123,7 +123,7 @@ function a3BichoNovo(J, e){
   const T = THREE, D = B.D, cheio = e.elite || e.chefe || e.sub || e.tipo === 'lepus', ch = nome + (cheio ? '+' : ''); a3BxAux(); J.bxGeo = J.bxGeo || {}; J.bxTex = J.bxTex || {};
   if (!J.bxGeo[ch]){ const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(B.p, 3)); g.setAttribute('normal', new T.BufferAttribute(B.m, 3)); g.setAttribute('uv', new T.BufferAttribute(B.u, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(B.b, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(B.w, 4)); g.setAttribute('aLustro', new T.BufferAttribute(B.l, 1)); g.setIndex(new T.BufferAttribute(B.i, 1)); if (!cheio) g.setDrawRange(0, D.t * 3); J.bxGeo[ch] = g; }
   if (!J.bxTex[nome]) J.bxTex[nome] = B.im.map((i, k) => { const t = new T.Texture(i); if (!k) t.encoding = T.sRGBEncoding; t.anisotropy = J.leve ? 1 : 4; t.needsUpdate = true; return t; });
-  const tx = J.bxTex[nome], mat = a3Couro(T, {cor:tx[0], relevo:tx[1], lustro:true, brilho:nome === 'gorgona' ? 46 : 26, especular:nome === 'gorgona' ? 0x4a544a : 0x26241f, molha:nome === 'gorgona' ? .6 : .32, forca:1.05, brasa:D.brasa, borda:e.elite ? 0xa8842e : 0x5a74a8, fim:D.brasa, alt:D.alt});
+  const tx = J.bxTex[nome], mat = a3Couro(T, {cor:tx[0], relevo:tx[1], lustro:true, brilho:nome === 'gorgona' ? 46 : 26, especular:nome === 'gorgona' ? 0x4a544a : 0x26241f, molha:nome === 'gorgona' ? .6 : .32, forca:1.05, brasa:D.brasa, borda:e.elite ? 0xa8842e : e.chefe || e.sub ? 0x33405e : 0x5a74a8, fim:D.brasa, alt:D.alt});
   mat.userData.U.uPano = {value:nome === 'sacerdote' ? 1 : 0};
   const grp = new T.Group(), ossos = [], inv = [], por = {}, idx = {}, P0 = [], pai = [], off = [], W = [], Q = [], raizObj = new T.Bone();
   D.j.forEach(([n, p, x, y, z], i) => { const b = new T.Bone(); b.position.set(x, y, z); ossos.push(b); raizObj.add(b); inv.push(new T.Matrix4().makeTranslation(-x, -y, -z)); por[n] = b; idx[n] = i; P0.push(new T.Vector3(x, y, z)); pai.push(p); off.push(p < 0 ? new T.Vector3() : new T.Vector3(x, y, z).sub(P0[p])); W.push(b.position); Q.push(b.quaternion); });
@@ -153,8 +153,8 @@ function a3BichosAquecer(J){
 function a3BichoApanha(e, dx, dz, forte, crit, bloq){
   const M = e.m3, s = Math.sin(M.giro || 0), c = Math.cos(M.giro || 0), d = Math.hypot(dx, dz) || 1, lx = (dx * c - dz * s) / d, lz = (dx * s + dz * c) / d, J2 = M.jeito, o = M.mo, f = (bloq ? .45 : forte ? 2.3 : crit ? 1.8 : 1.05) * (J2.pesado ? .55 : 1) * (e.chefe || e.sub ? .55 : 1), al = M.sorte();
   /* mo: 0 tronco arfa, 2 tronco rola, 4 tronco torce, 6 cabeça arfa, 8 cabeça vira, 10 quadril x, 12 y, 14 z, 16 braços voam, 18 cabeça rola */
-  o[0] += lz * .1 * f; o[1] += lz * 3.6 * f; o[3] -= lx * 3.4 * f; o[2] -= lx * .06 * f; const tor = (al - .5) * 2 || .5; o[5] += (lx * 2.2 + tor * 2.4) * f; o[4] += (lx * .1 + tor * .06) * f;
-  o[6] -= lz * .1 * f; o[7] -= lz * 5.2 * f * (al > .4 ? 1 : .4); o[8] += lx * .24 * f; o[9] += lx * 6 * f; o[11] += lx * .9 * f * M.E; o[13] -= (forte || crit ? 1.5 : .5) * f * M.E; o[15] += lz * .9 * f * M.E; o[17] += (forte ? 5 : 2) * f;
+  o[0] += lz * .15 * f; o[1] += lz * 6.4 * f; o[3] -= lx * 5.6 * f; o[2] -= lx * .1 * f; const tor = (al - .5) * 2 || .5; o[5] += (lx * 3.6 + tor * 3.6) * f; o[4] += (lx * .16 + tor * .1) * f;
+  o[6] -= lz * .1 * f; o[7] -= lz * 8 * f * (al > .4 ? 1 : .4); o[8] += lx * .24 * f; o[9] += lx * 6 * f; o[11] += lx * .9 * f * M.E; o[13] -= (forte || crit ? 1.5 : .5) * f * M.E; o[15] += lz * .9 * f * M.E; o[17] += (forte ? 5 : 2) * f;
   M.dor = Math.max(M.dor || 0, forte ? 1 : crit ? .8 : .45); if (bloq){ M.escudoT = .22; }
 }
 /* ---------------------------------------------------------------- membros */
@@ -246,7 +246,7 @@ function a3BichoViva(J, e, dt, op){
   const anda = M.anda, ph = M.ph * 6.2832, resp = Math.sin(tp * (N.pesado ? 1.5 : 2.1) + M.fase); M.alvoPonta = 0;
   if (Y[32] > .01 && !solto && M.idx.arma != null && M.gAto && M.gAto.x != null && (M.gAto.clava || M.gAto.machado === 'alto')){ M.alvoPonta = Y[32]; a3BxLocal(M.alvoP, M.gAto.x, a3dChao(J, M.gAto.z) + .06 * k, M.gAto.z); }
   /* olhar: cada criatura vigia o alvo dela, com pequenos desvios */
-  { const des = Math.sin(tp * .53 + M.fase * 3) > .82 && !emG ? .5 * Math.sin(M.fase * 7) : 0; let oy = Math.atan2(Math.sin(mira + des - M.giro), Math.cos(mira + des - M.giro)) - Y[7] * .8; oy = a3BxC(oy, -1.05, 1.05); const ds = Math.hypot(alvo.x - e.x, alvo.z - e.z), alt = (X.gy + M.P0[M.idx.cabeca].y * k) - ((alvo.y || 0) + 1.3), pt = a3BxC(Math.atan2(alt, Math.max(1, ds)), -.4, .75); if (vivo && !(tt > .3)){ const r = 1 - Math.exp(-dt * 7); M.olhoY += (oy - M.olhoY) * r; M.olhoP += (pt - M.olhoP) * r; } else { M.olhoY *= Math.exp(-dt * 4); M.olhoP *= Math.exp(-dt * 4); } }
+  { const des = Math.sin(tp * .53 + M.fase * 3) > .82 && !emG ? .5 * Math.sin(M.fase * 7) : 0; let oy = Math.atan2(Math.sin(mira + des - M.giro), Math.cos(mira + des - M.giro)) - Y[7] * .8; oy = a3BxC(oy, -1.05, 1.05); const ds = Math.hypot(alvo.x - e.x, alvo.z - e.z), alt = (X.gy + M.P0[M.idx.cabeca].y * k) - ((alvo.y || 0) + 1.3), pt = a3BxC(Math.atan2(alt, Math.max(1, ds)), -.4, M.D.tipo === 'quadrupede' ? .34 : .75); if (vivo && !(tt > .3)){ const r = 1 - Math.exp(-dt * 7); M.olhoY += (oy - M.olhoY) * r; M.olhoP += (pt - M.olhoP) * r; } else { M.olhoY *= Math.exp(-dt * 4); M.olhoP *= Math.exp(-dt * 4); } }
   if (M.D.tipo === 'quadrupede') a3CorpoQuatro(J, e, M, Y, dt, X, solto, anda, ph, resp, exato, vivo);
   else a3CorpoEreto(J, e, M, Y, dt, X, solto, anda, ph, resp, exato, vivo, voa);
   if (M.cai && M.cai.monte) a3BxMonte(J, e, M, dt, X);
