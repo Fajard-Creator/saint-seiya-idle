@@ -88,7 +88,7 @@ const Palco3D = (() => {
       return this.com(async () => {
         const d = this.dir(A, B), alc = (PALCO3D.alcance[A.arma || 'espada'] || 1.15) + B.raio * .75 + (A.e ? A.raio * .7 - .1 : 0) + (B.chefe ? .1 : 0), px = B.x - d.x * alc, pz = B.z - d.z * alc, dist = Math.max(0, d.d - alc), corre = lim(dist * 46, PALCO3D.corrida[0], PALCO3D.corrida[1]), D = big ? .6 : A.e ? .46 : A.cls === 'tanque' ? .54 : A.cls === 'assassino' ? .38 : .46;
         A.olhar(B.x, B.z); const combo = u.comboVis = ((u.comboVis | 0) + 1) % (big ? 1 : 2);
-        const prep = big ? 190 : A.e ? 130 : A.cls === 'assassino' ? 70 : 110; if (A.ir){ A.ir('esq'); A.t = .2; } this.foco('golpe', prep + corre + 620, {a:A, b:B, forca:big ? 1.15 : .62});
+        const prep = big ? 190 : A.e ? 130 : A.cls === 'assassino' ? 70 : 110; if (A.ir){ A.ir('esq'); A.t = .2; } this.foco('golpe', prep + corre + 620, {a:A, b:B, forca:big ? 1.1 : .5});
         await sleep(b, prep);
         if (blink){ som('esquiva'); const p = A.peito(this.V[3]); this.fx.brasas(p.setY(.2), A.cor, 16, .4, 1.6, .5); this.fx.onda(A.x, A.z, 1.1, A.cor, .4); A.visivel = false; await sleep(b, 90); A.por(B.x + d.x * alc * .92, B.z + d.z * alc * .92); A.olhar(B.x, B.z, true); A.visivel = true; this.fx.brasas(A.peito(this.V[3]).setY(.2), A.cor, 14, .4, 1.6, .5); d.x *= -1; d.z *= -1; A.atacar(200, {combo:2, dur:D}); await sleep(b, 200); }
         else { somUnidade(u, 'golpe'); if (A.ir) A.ir('livre'); A.mover(px, pz, corre, {arco:big ? .5 : A.key === 'lobo' ? .35 : 0}); if (dist > 1.5 && A.vivo) this.poeira(A.x, A.z); const contato = corre + (big ? 90 : 60); A.atacar(contato, {combo:big ? 2 : combo, dur:D, forte:big, lateral:!big && combo === 1}); await sleep(b, contato); }

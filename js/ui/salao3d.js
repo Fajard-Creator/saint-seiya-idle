@@ -13,6 +13,8 @@ const SALAO3D = {
   },
   /* [x, distância, giro]: 0 = líder. Deitado: o cartaz fica entre o perfil e o menu; em pé: embaixo da faixa da Ascensão */
   deitado:{janela:.60, topo:.288, centro:.592, vagas:[[-.05, 9.35, .10], [-1.52, 10.3, .34], [1.40, 10.35, -.30], [-2.92, 11.7, .46], [2.78, 11.9, -.42], [.78, 12.7, -.08]]},
+  /* tela grande: o painel de missões ocupa a esquerda, então o grupo fica no meio e mais junto */
+  mesa:{janela:.60, topo:.285, centro:.5, vagas:[[-.05, 9.35, .10], [-1.22, 10.2, .32], [1.22, 10.3, -.30], [-2.18, 11.7, .42], [2.16, 11.9, -.40], [.62, 12.9, -.08]]},
   empe:{janela:.90, topo:.045, centro:.5, vagas:[[-.02, 9.0, .08], [-.84, 10.3, .30], [.84, 10.5, -.28], [-.60, 13.8, .2], [.66, 14.2, -.2], [.02, 16.6, 0]]},
 };
 const Salao3D = (() => {
@@ -43,7 +45,7 @@ const Salao3D = (() => {
       const chao = new T.Mesh(new T.PlaneGeometry(30, 22), new T.ShadowMaterial({color:Q.sombra, opacity:.62, depthWrite:false})); chao.rotation.x = -Math.PI / 2; chao.position.set(0, 0, -11); chao.receiveShadow = true; chao.renderOrder = 1; c.add(chao);
       this.fx = efeitos3dCriar(T, c, {leve:true}); this.asp = innerWidth / innerHeight; this.jan = {x:.5, y:.5, s:.6, vx:0}; this.alvoJan(this.jan);
     }
-    cfg(){ return emPe() ? SALAO3D.empe : SALAO3D.deitado; }
+    cfg(){ return emPe() ? SALAO3D.empe : innerHeight >= 560 ? SALAO3D.mesa : SALAO3D.deitado; }
     visivel(){ return !coberto(); }
     tamanho(w, h){ this.asp = w / h; this.alvoJan(this.jan, true); this.dom = true; }
     /* a janela da pintura que a tela mostra: centro (x, y) e fração da altura */
