@@ -22,7 +22,7 @@ Meta: visual de AAA atual, rodando **primeiro no celular**. Referência de sensa
 ## C3PO (Muse) — crítico e piloto de testes. Branch `c3po/critica-150`
 1. **Jogar em aparelho de verdade.** Abrir a branch de trabalho no computador e no celular e registrar em `docs/CRITICA-150.md`: aparelho, navegador, FPS (Configurações → medidor de FPS) nos templos 1, 12, 24 e 37, tempo de carga e aquecimento. É a medida que falta: aqui só há render por software.
 2. **Crítica visual sem dó.** Dez defeitos que mais afastam a Ascensão de um AAA atual, por impacto e esforço, com o templo, o momento e uma captura de cada.
-3. **Vozes.** Ouvir as falas novas em `js/data/vozes-pt.js` (tocam na luta) e apontar quais soam artificiais.
+3. **Vozes.** Ouvir as falas novas em `js/data/vozes/` (tocam na luta) e apontar quais soam artificiais.
 4. **Armas nas mãos.** Para cada personagem jogável, dizer se a arma está bem empunhada parado, correndo e atacando, com captura do que estiver errado.
 5. **Peso dos golpes.** Para cada herói e deus, dizer onde o golpe não parece encostar no corpo do inimigo, onde falta antecipação e qual especial precisa de voz ou efeito próprio.
 

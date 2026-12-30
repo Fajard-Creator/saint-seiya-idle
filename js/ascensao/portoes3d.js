@@ -280,6 +280,16 @@ function a3dPortoesPasso(J, dt){
 /* colunas e muros barram o Hades. Entrada: cada coluna é um círculo (empurra para fora). Saída: fora do vão, uma
    linha 1 m à frente do portão (cobre colunas e muros) com FUNIL — empurrar contra ela desliza o Hades para o vão, então
    quem anda reto (e o AUTO) não trava; no vão, as folhas fechadas barram até abrirem. */
+/* juiz 1.50: inimigo comum tambem respeita colunas e muros do portao (antes so herois:
+   satiro/harpia pelo flanco, separacao e knockback entravam no muro e pareciam escalar a parede).
+   Sem o funil do heroi: fora do vao, para 1 m antes da linha do portao, sem teleporte lateral. */
+function a3dColidirInimigo(J, e){
+  if (!J.colisores || e.chefe || e.sub || e.voa || e.b.tita) return;
+  for (const c of J.colisores){ const dx = e.x - c.x, dz = e.z - c.z, d = Math.hypot(dx, dz), m = c.r + .38;
+    if (d < m && d > 1e-4){ e.x = c.x + dx / d * m; e.z = c.z + dz / d * m; } }
+  for (const p of J.portoes || []){ const z = p.s.z1, lim = A3D_PORTAO.vao - .5;
+    if (e.z <= z + .4 && Math.abs(e.x) > lim && e.z > z - 1) e.z = z - 1; }
+}
 function a3dColidirPortoes(J, H){
   if (!J.colisores) return;
   for (const c of J.colisores){ const dx = H.x - c.x, dz = H.z - c.z, d = Math.hypot(dx, dz), m = c.r + .38;

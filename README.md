@@ -9,9 +9,34 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
-## v1.50 — O Olimpo desperta
+## v1.58 — Titãs de pé e arte nova
 
-[Abrir KLEOS v1.50](https://fajard-creator.github.io/saint-seiya-idle/?v=1.50)
+[Abrir KLEOS v1.58](https://fajard-creator.github.io/saint-seiya-idle/?v=1.58)
+
+- **Hecatonquiro de volta:** o titã do templo 84 não aparecia na 1.57; a luta funciona de novo.
+- **Arte nova:** Ianthe, Myron, Damon, Eudora e Lykos ganharam pinturas na ficha, sete trajes têm pintura própria e Atividades, Oráculo e Mercado têm fundos novos.
+- **Combate mais legível:** o aviso de golpe em cone tem borda, e o inimigo comum não atravessa mais colunas e muros.
+- **Mais estável no iPhone:** menos memória na Ascensão e capas mais curtas, que deixam as pernas à vista.
+
+## v1.55 — Salão novo
+
+[Abrir KLEOS v1.55](https://fajard-creator.github.io/saint-seiya-idle/?v=1.55)
+
+- **Menu inicial redesenhado:** os heróis tomam a tela e a interface encosta nas bordas. A Ascensão vira a ação principal, os modos aparecem em lista, e a missão da vez fica sempre à vista: toque nela para abrir todas.
+
+## v1.54 — Batalhas e salão em 3D
+
+[Abrir KLEOS v1.54](https://fajard-creator.github.io/saint-seiya-idle/?v=1.54)
+
+- **Batalha por turnos em 3D:** História e Atividades ganharam arena, luz e sombra. Heróis e inimigos correm até o alvo, acertam o corpo e reagem na direção do golpe, com corte de câmera no especial.
+- **Tela inicial em 3D:** a sua equipe em tamanho grande no salão. Toque em um herói para aproximar.
+- **Ficha do personagem em 3D**, com os trajes logo abaixo.
+- **Vozes:** 154 falas em português de heróis, deuses e guardiões, com a mesma frase da legenda.
+- **Correção:** na escolha das duas pontes, a mureta e o braseiro não atravessam mais o caminho.
+
+## v1.53 — O Olimpo desperta
+
+[Abrir KLEOS v1.53](https://fajard-creator.github.io/saint-seiya-idle/?v=1.53)
 
 - **Mundo novo na Ascensão:** os sete domínios viraram lugares de verdade, com mármore, falésias, pontes, vegetação e céu próprios.
 - **Luz de cinema:** o sol recorta o contorno dos heróis, o ouro e a magia brilham, e o golpe forte puxa a imagem para o ponto do acerto.
@@ -20,6 +45,10 @@ Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, manten
 - **Hidra de Lerna:** sete cabeças com vontade própria. Cada uma olha, provoca, recua e morde no seu tempo.
 - **Criaturas esculpidas:** lobos, harpias, sátiros, minotauro, quimera e guardiões com forma e movimento novos.
 - **Caçada Elemental em 3D:** sete chefes vivos, um por elemento, que sentem cada golpe onde acertou e racham conforme perdem vida.
+- **Golpes por elemento:** cada herói tem três golpes, habilidade e especial próprios, com a matéria do seu elemento: brasa, cristal, maré, raiz, sombra, raio.
+- **Movimento de verdade:** corrida, caminhada e respiração novas, com joelhos e cotovelos dobrando e o pé firme no chão.
+- **Portões que abrem com peso:** o selo do domínio racha, as trancas correm e a luz vaza pela fresta.
+- **Falas dos heróis e dos guardiões** na entrada, na virada de fase, na queda e na vitória; a engrenagem pausa a luta.
 - **Vozes em português:** deuses, heróis e titãs falam na entrada, no especial, na fúria e na vitória.
 - **Tela de luta mais limpa:** os avisos encostam nas bordas e deixam o centro para o combate.
 - **Correções:** o golpe de magos, arqueiros e curandeiros não trava mais a batalha por turnos, e a esquiva apertada antes da hora não se perde.

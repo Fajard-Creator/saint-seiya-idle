@@ -10,7 +10,7 @@
    · Pacote que não carrega ou não monta: volta o corpo de pele3d.js, sem erro na tela.
    ========================================================= */
 const HADES_NOVO = {
-  arquivo:'js/data/herois3d/hades-novo.js?v=1.50',
+  arquivo:'js/data/herois3d/hades-novo.js?v=1.58',
   lamina:[0, 0, 1.10],                       /* do osso da espada à ponta */
   longe:118,                                 /* px de altura na tela abaixo dos quais entra a malha leve */
   corpo:{coxa:.105, canela:.092, tronco:.175},

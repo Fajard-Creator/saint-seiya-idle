@@ -461,18 +461,20 @@ const SOM = (() => {
     vozBuf[cid] = 'carregando';
     fetch(VOZES[cid]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { vozBuf[cid] = b; }).catch(() => { delete vozBuf[cid]; });
   }
-  /* v1.50: falas em português por momento (js/data/vozes-pt.js: FALAS_PT[id] = {esp, esp2, hab, entra, vence, fase}).
-     O arquivo só é pedido quando alguém vai falar; com o jogo em inglês continuam as falas antigas (VOZES). */
-  const FP = {buf:{}, pedido:false, falhou:false, vez:{}};
-  const falasPt = cid => !FP.falhou && !(typeof idiomaAtual === 'function' && idiomaAtual() === 'en') && (typeof FALAS_PT !== 'object' || !!FALAS_PT[cid]);
+  /* v1.50: falas em português por momento, um arquivo por personagem (js/data/vozes/<id>.js: FALAS_PT[id] = {esp, esp2, hab,
+     entra, vence, chefe, queda, fase, fase3}). Só é pedido quando aquele personagem entra em cena; em inglês ficam as antigas. */
+  const FP = {buf:{}, pedido:{}, falhou:{}, vez:{}};
+  const FALAS_TEM = new Set('aurelios automato chloris ciclope cronos damon encelado equidna erebos eudora gorgona hades hecatonquiro helion hercules hidra hiperion ianthe kallias kraken leandros lykos minotauro myron nikias nyxara panaceia perseu phaedra poseidon quimera thalassa theron tifao zeus'.split(' '));
+  const falasPt = cid => FALAS_TEM.has(cid) && !FP.falhou[cid] && !(typeof idiomaAtual === 'function' && idiomaAtual() === 'en');
   function carregarFalas(cid){
-    if (typeof FALAS_PT !== 'object'){
-      (FP.fila || (FP.fila = new Set())).add(cid); if (FP.pedido || typeof document === 'undefined') return; FP.pedido = true;
-      const el = document.createElement('script'); el.src = 'js/data/vozes-pt.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : ''); el.async = true;
-      el.onload = () => { const f = [...FP.fila]; FP.fila.clear(); f.forEach(carregarFalas); }; el.onerror = () => { FP.falhou = true; }; document.head.appendChild(el); return;
-    }
-    if (FP.buf[cid] || !FALAS_PT[cid] || !G) return; const D = FP.buf[cid] = {};
-    for (const m in FALAS_PT[cid]) fetch(FALAS_PT[cid][m]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { D[m] = b; }).catch(() => {});
+    const F = window.FALAS_PT && window.FALAS_PT[cid];
+    if (!F){ if (FP.pedido[cid] || typeof document === 'undefined') return; FP.pedido[cid] = true;
+      const el = document.createElement('script'); el.src = 'js/data/vozes/' + cid + '.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : ''); el.async = true;
+      el.onload = () => { if (window.FALAS_PT && window.FALAS_PT[cid]) carregarFalas(cid); else FP.falhou[cid] = true; }; el.onerror = () => { FP.falhou[cid] = true; }; document.head.appendChild(el); return; }
+    if (FP.buf[cid] || !G) return; const D = FP.buf[cid] = {};
+    const prontos=Object.keys(FP.buf); while(prontos.length>8){ const velho=prontos.shift(); if(velho!==cid){ delete FP.buf[velho]; if(FP.pedido) delete FP.pedido[velho]; } }
+    for (const m in F) fetch(F[m]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { D[m] = b; }).catch(() => {});
+    delete window.FALAS_PT[cid];   /* o texto do áudio não fica na memória */
   }
   function falaPt(cid, m){
     const D = FP.buf[cid]; if (!D){ carregarFalas(cid); return null; }
@@ -495,7 +497,7 @@ const SOM = (() => {
      personagem decodifica só as próprias chaves: arma no ar e no acerto, elemento, assinatura e o ESPECIAL próprio
      (heróis); grito e queda (monstros). Enquanto não chegou — ou com "Efeitos dos golpes: Sintetizados" — toca a
      síntese de antes, que continua sendo a reserva de tudo. */
-  const SG = {buf:{}, ult:{}, fila:new Set(), perfis:{}, pedido:false, falhou:false};
+  const SG = {buf:{}, ult:{}, uso:{}, fila:new Set(), perfis:{}, pedido:false, falhou:false};
   const ASS_GRAV = {trovao:'el-trovao', rocha:'el-terra', labareda:'el-fogo', onda:'ass-mare', coro:null};   /* assinaturas que reaproveitam outro som (o coro fica sintetizado) */
   const chaveAss = P => !P.ass ? null : P.ass in ASS_GRAV ? ASS_GRAV[P.ass] : 'ass-' + P.ass;
   const gravadosLigados = () => cfg('efeitosGravados', true) !== false;
@@ -512,7 +514,13 @@ const SOM = (() => {
     if (!SONS_GRAV[k]){ SG.buf[k] = 'sem'; return; }
     SG.buf[k] = 'carregando';
     Promise.all(SONS_GRAV[k].map(u => fetch(u).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab))))
-      .then(bs => { SG.buf[k] = bs; }).catch(() => { SG.buf[k] = 'falhou'; });
+      .then(bs => { SG.buf[k] = bs; SG.uso[k] = performance.now();
+        /* crash iOS: buffer decodificado e grande (float32) e nunca saia; teto de 36 chaves,
+           as mais antigas sem uso voltam a ser decodificadas sob demanda (a sintese cobre o meio) */
+        const prontas = Object.keys(SG.buf).filter(x => Array.isArray(SG.buf[x]));
+        const teto=(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)?18:36; if (prontas.length > teto){ prontas.sort((a, b) => (SG.uso[a] || 0) - (SG.uso[b] || 0));
+          for (const x of prontas.slice(0, prontas.length - teto)){ delete SG.buf[x]; delete SG.uso[x]; } }
+      }).catch(() => { SG.buf[k] = 'falhou'; });
   }
   function chavesDe(id, P){
     if (!P) return [];
@@ -529,7 +537,7 @@ const SOM = (() => {
      dur: corta antes do fim com saída suave (camada de elemento nos acertos comuns). */
   function gravado(t, dest, k, vol, o = {}){
     if (!gravadosLigados()) return false;
-    const bs = SG.buf[k]; if (!Array.isArray(bs)){ carregarSom(k); return false; }
+    const bs = SG.buf[k]; if (!Array.isArray(bs)){ carregarSom(k); return false; } SG.uso[k] = performance.now();
     let i = Math.floor(Math.random() * bs.length); if (bs.length > 1 && i === SG.ult[k]) i = (i + 1) % bs.length; SG.ult[k] = i;
     const b = bs[i], src = fonte(), r = (o.tom || 1) * (1 + (Math.random() * 2 - 1) * .04), g = ganho(vol);
     src.buffer = b; src.playbackRate.value = r; src.connect(g); g.connect(dest);
@@ -880,10 +888,10 @@ const SOM = (() => {
       return true;
     },
     /* v1.50: fala de um momento ('esp', 'hab', 'entra', 'vence', 'fase'). O especial e a entrada têm prioridade. */
-    falaDe(cid, momento = 'esp', o = {}){ return SOM.falar(cid, Object.assign({momento, prioridade:momento === 'esp' || momento === 'entra' || momento === 'fase', vol:momento === 'hab' ? .8 : 1}, o)); },
+    falaDe(cid, momento = 'esp', o = {}){ return SOM.falar(cid, Object.assign({momento, prioridade:/^(esp|entra|fase|fase3|queda|vence)$/.test(momento), vol:momento === 'hab' ? .8 : 1}, o)); },
     pararVoz(){ const a = SOM._vozAtual; SOM._vozAtual = null;
       if (a && a.src){ try { a.src.onended = null; a.src.stop(); } catch (_){} } },
-    temVoz:cid => (typeof FALAS_PT === 'object' && !!FALAS_PT[cid]) || (typeof VOZES === 'object' && !!VOZES[cid]),
+    temVoz:cid => falasPt(cid) || (typeof VOZES === 'object' && !!VOZES[cid]),
     /* v0.22: toca uma gravação solta (cena da invocação). o: {vol, tom, atraso (s), eco, abafar (s de música
        abaixada), reserva (nome de um som sintetizado para quando a gravação ainda não chegou ou está desligada)} */
     efeito(k, o = {}){

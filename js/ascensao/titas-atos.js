@@ -140,7 +140,7 @@ function t3Foice(S,C,pose,peso){  /* pose: {x: direção da ponta, y: cabo acima
   return F;
 }
 T3_ATOS.cronos={voz:['bronze',1.15,.13,1],alto:18.5,K:2.6,pos:[0,-11.9,13],po:0xc8a060,onda:0xf0c878,racha:[3.2,1.7,.45],
-  luz:{solC:[2.0,1.5,1.0],ceu:[.09,.12,.21],chao:[.07,.045,.03],contraC:[1.5,.95,.4],contraD:[.45,.3,1],emi:[3.6,2.1,.6],emi2:[1.6,.7,.12],nevoa:[.115,.10,.10],golpeC:[2.6,1.7,.7]},def:{FIM_AREIA:1},
+  luz:{solC:[2.0,1.5,1.0],ceu:[.09,.12,.21],chao:[.07,.045,.03],contraC:[1.5,.95,.4],contraD:[.45,.3,1],emi:[3.6,2.1,.6],emi2:[1.6,.7,.12],nevoa:[.115,.10,.10],golpeC:[2.6,1.7,.7]},def:{FIM_AREIA:1},duplo:1, /* capa/barba folhas: verso visivel */
   monta(J,S,T,C){
     const h=S.harpe=new T.Group(),R=C.R,B=C.maos.R;S.pontaHarpe=new T.Vector3(...C.B.D.ponta);
     const m=C.solta('foice',h);m.position.set(0,0,0);S.foiceMalha=m;m.frustumCulled=false;h.scale.setScalar(T3_FO.esc);
@@ -227,6 +227,23 @@ T3_ATOS.kraken={voz:['agua',5.5,.32],alto:21,K:2.35,pos:[0,-2.2,17.2],po:0x6fb6a
   monta(J,S,T,C){
     const D=C.B.D;S.nT=J.leve?7:9;S.te=t3Moles(J,S,T,C,'tentaculo',S.nT,D.nb,D.comp);S.tq=[0,1].map(()=>null);S.fogo=t3Raio(J,S,T,[.16,.62,.66],{vel:6});
     S.pinga=[[-4.1,4.35,-1.2],[-3.0,4.15,.2],[-1.3,4.35,1.1],[1.05,4.4,1.2],[2.8,4.1,.3],[4.0,4.4,-1.1]].map((p,i)=>{const f=t3Fio(J,S,T,[.10,.22,.23],{vel:1.7+i*.13});f.o.scale.set(.10+.07*(i%3),9,.10);f.p=p;S.raiz.add(f.o);return f;});
+    /* corpo: manto sob o casco, do queixo ao mar, raizes laterais p/ tentaculos (filho de C.G) */
+    { const pele=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:42,specular:0x356575});
+      const tinta=(g,base,frente)=>{const p=g.attributes.position,c=[],A=new T.Color(base),B=new T.Color(frente),tmp=new T.Color();
+        for(let i=0;i<p.count;i++){const y=p.getY(i),r=Math.hypot(p.getX(i),p.getZ(i))||1,f=Math.max(0,p.getZ(i)/r);
+          tmp.copy(A).lerp(B,f*.55).multiplyScalar(.72+.28*Math.min(1,Math.max(0,(y+1)/3.4))*(.92+.08*Math.sin(y*7)));c.push(tmp.r,tmp.g,tmp.b);}
+        g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g;};
+      const grupo=S.manto=new T.Group();grupo.position.set(0,0,-.7);C.G.add(grupo);
+      const perfil=[[0,-1.15],[3.9,-1.05],[4.35,-.35],[4.15,.55],[3.75,1.35],[3.35,2.05],[2.75,2.55],[1.7,2.85],[0,2.95]].map(p=>new T.Vector2(p[0],p[1]));
+      const manto=new T.Mesh(tinta(new T.LatheGeometry(perfil,48),0x103845,0x3a2a3a),pele);
+      manto.name='Kraken manto';manto.scale.set(1,1,.78);manto.frustumCulled=false;grupo.add(manto);
+      const colar=new T.Mesh(tinta(new T.TorusGeometry(3.05,.46,12,44),0x0e3442,0x2a7a82),pele);
+      colar.name='Kraken colar';colar.rotation.x=Math.PI/2;colar.position.y=2.28;colar.scale.set(1,.78,1);colar.frustumCulled=false;grupo.add(colar);
+      for(const d of [-1,1])for(const [x,y,z,sx,sy,sz] of [[3.85,.28,1.05,1.6,1.05,1.3],[4.2,-.55,-.5,1.35,.85,1.15]]){
+        const raiz=new T.Mesh(tinta(new T.SphereGeometry(1,28,18),0x103845,0x3a2a3a),pele);
+        raiz.position.set(d*x,y,z);raiz.scale.set(sx,sy,sz);raiz.rotation.z=-d*.35;raiz.frustumCulled=false;grupo.add(raiz); }
+      const garganta=new T.Mesh(tinta(new T.SphereGeometry(1,28,18),0x103845,0x3a2a3a),pele);
+      garganta.position.set(0,.35,1.75);garganta.scale.set(2,1.2,.95);garganta.frustumCulled=false;grupo.add(garganta); }
   },
   toque(J,e,S,C,a){
     const z=a.z-S.centro;if(a.crava){t3Impacto(J,S,a.x,z,a.r,{forca:1.8,cine:.6});a3dPoeira(J,a.x,a.z,J.leve?10:20,2.6,{cor:0x7fcfc6,sobe:4});}
@@ -238,7 +255,7 @@ T3_ATOS.kraken={voz:['agua',5.5,.32],alto:21,K:2.35,pos:[0,-2.2,17.2],po:0x6fb6a
     /* cabeça: boia, espreita, recua e dá o bote junto com o tentáculo */
     const L=v.olho,H=e.alvo||J.h,yaw=t3lim(H.x*.045,-.4,.4)*-1;L[0]=t3Mola(L[0],yaw,1.8,dt);const ent=t3ss(v.entra,.7,2.2),av=(a&&(a.crava||a.varre)?-1.2*s.lev*(1-s.bat)+1.5*s.firme:0)+(cone?-1.4*s.lev*(id<0?1:0)+1.1*(1-t3ss(id,.3,1)):0);
     v.av=t3Mola(v.av||0,av,s.firme>.05?14:4,dt);
-    C.G.position.set(.7*Math.sin(t*.37)+v.lado*1.1,-2.2+.42*Math.sin(t*.83)-13*(1-ent)-1.7*q-20*mo+(v.morto?2.2*t3ss(mt,0,.5)*(1-t3ss(mt,.8,1.4)):0),17.2-v.av+v.tras*.7);C.G.rotation.y=Math.PI+L[0];C.prepara();
+    if(S.manto)S.manto.scale.set(1+.015*Math.sin(t*1.7),1,1+.02*Math.sin(t*1.7+1)); C.G.position.set(.7*Math.sin(t*.37)+v.lado*1.1,-2.2+.42*Math.sin(t*.83)-13*(1-ent)-1.7*q-20*mo+(v.morto?2.2*t3ss(mt,0,.5)*(1-t3ss(mt,.8,1.4)):0),17.2-v.av+v.tras*.7);C.G.rotation.y=Math.PI+L[0];C.prepara();
     const ruge=Math.max(v.ruge,v.morto?t3ss(mt,0,.3)*(1-t3ss(mt,1.6,2.6)):0),boca=Math.max(ruge,.42*s.seg+.25*s.pancada,cone?(id<0?.35+.6*a.k:1-t3ss(id,.4,.9)):0,chu?s.lev*.8:0,.10+.06*Math.sin(t*1.1),q*.5);v.boca=t3Mola(v.boca||0,boca,9,dt);
     const pit=.05*Math.sin(t*.7)-.34*ruge+(cone?-.22*s.lev*(id<0?1:0)+.16*(id>=0?1-t3ss(id,.3,.9):0):0)-(chu?.30*s.lev:0)+.02*q+.10*s.firme-v.tras*.10-(v.morto?.5*t3ss(mt,1,2.6):0);v.pit=t3Mola(v.pit||0,pit,7,dt);
     R.gira('cabeca',v.pit,0,.05*Math.sin(t*.53)+v.lado*.12+(v.morto?.35*t3ss(mt,1,3):0));R.fk('cabeca');R.gira('mandibula',.10+.62*v.boca,0,0);R.fk('mandibula');C.mat.uniforms.emiK.value=v.morto?1-t3ss(mt,.8,2):(1-.75*v.palp)*(1+.9*s.lev);
@@ -459,9 +476,9 @@ T3_ATOS.encelado={voz:['pesado',6.5,.20],alto:18,K:2.75,pos:[0,-12.9,13.4],po:0x
 /* =====================  HECATONQUIRO  =====================
    Coro de braços: os dois da frente mandam, os de trás repetem em onda; rochas e correntes nas mãos. */
 T3_ATOS.hecatonquiro={voz:['trovao',8,.22],alto:20,K:2.6,pos:[0,-12.1,13.2],po:0x8a86a0,onda:0xa8c0ff,racha:[.9,1.4,3.4],
-  luz:{solC:[2.3,2.15,2.1],solD:[-.6,.66,-.45],ceu:[.085,.095,.16],chao:[.045,.04,.065],contraC:[.75,.80,1.75],contraD:[.3,.45,.85],emi:[1.4,1.9,3.8],emi2:[.35,.32,1.2],nevoa:[.060,.055,.095],nevoaY:[.6,-4.8],golpeC:[1.2,1.5,3],vento:.4},
+  luz:{solC:[2.45,2.3,2.25],solD:[-.6,.66,-.45],ceu:[.085,.095,.16],chao:[.045,.04,.065],contraC:[.95,1.0,2.1],contraD:[.3,.45,.85],emi:[1.4,1.9,3.8],emi2:[.35,.32,1.2],nevoa:[.060,.055,.095],nevoaY:[.6,-4.8],golpeC:[1.2,1.5,3],vento:.4},
   monta(J,S,T,C){
-    const D=C.B.D,n=S.nB=J.leve?12:22;S.bx=t3Moles(J,S,T,C,'bracox',n,3,1,{repouso:D.bracoR});S.cx=t3Moles(J,S,T,C,'cabx',J.leve?5:8,2,1,{repouso:D.cabR});S.fogo=t3Raio(J,S,T,[.55,.75,1.9],{vel:9});
+    const D=C.B.D,n=S.nB=J.leve?10:16;S.bx=t3Moles(J,S,T,C,'bracox',n,3,1,{repouso:D.bracoR});S.cx=t3Moles(J,S,T,C,'cabx',2,2,1 /* tres irmaos: central + 2 */,{repouso:D.cabR});S.fogo=t3Raio(J,S,T,[.55,.75,1.9],{vel:9});
     S.elos=[t3Corrente(J,S,T,C,'elo',J.leve?7:10,1.0,{x:7,esc:C.K*.9})];S.pedras=t3Pedras(J,S,T,C,'pedra',J.leve?4:7);
     S.bq=Array.from({length:n},(_,i)=>({q:[new T.Quaternion(),new T.Quaternion()],m:new T.Vector3(0,6,14),f:i*2.37,ini:true}));for(const l of 'LR')C.cadeia(['cab'+l,'cab'+l+'2'],{rig:70,am:6,peso:6});C.cadeia(['barba1','barba2','barba3'],{rig:60,am:6,peso:7});
   },
@@ -472,32 +489,26 @@ T3_ATOS.hecatonquiro={voz:['trovao',8,.22],alto:20,K:2.6,pos:[0,-12.1,13.2],po:0
     const de=S.boca||(S.boca=new T.Vector3());C.ponto(de,'mandibula');de.z-=2.4;t3Cone(J,S,C,a,s,de,{r:1.3});
     /* braços de trás: raiz nas costas, dois ossos resolvidos por alvo da mão */
     const F=S.hx||(S.hx={o:new T.Vector3(),m:new T.Vector3(),w:new T.Vector3(),p:new T.Vector3(),c:new T.Vector3(),q:new T.Quaternion(),y:new T.Vector3(0,1,0),M:new T.Matrix4(),x:new T.Vector3(),z:new T.Vector3(),b:new T.Vector3()}),pi=R.i.peito,D=C.B.D,K=C.K,L1=D.L1*K,L2=D.L2*K;
-    const marcas=(J.perigos||[]).filter(p=>p.fonte===e);
+    /* bracos de tras: muralha em pose unica, um balanco global so (decisao do Alessandro) */
+    const bal=Math.sin(t*.55)*.30,balY=Math.sin(t*.42+1.3)*.22;
+    const sobe=(v.ruge>0?1.6*Math.sin(Math.min(1,v.ruge)*1.57):0)-5.0*v.quebra-(v.morto?7*t3ss(mt,.4,1.9):0)
+      +(a&&id<0&&(cr||chu)?(chu?1.2:1.6)*t3ss(a.k,.05,.55):0);
     for(let i=0;i<S.nB;i++){
-      const g=S.bq[i],d=i%2?1:-1,l=i>>1,n=Math.ceil(S.nB/2),u=l/(n-1),an=t3mix(-.20,1.36,u),esc=(1.0-.22*Math.abs(u-.4))*(.86+.1*((i*7)%3)/2),w=t*(.55+.1*(i%4))+g.f,onda=l*.10+(d>0?.05:0);
+      const g=S.bq[i],d=i%2?1:-1,l=i>>1,n=Math.ceil(S.nB/2),u=l/(n-1),an=t3mix(-.34,1.48,u),esc=(1.16-.24*Math.abs(u-.4))*(.88+.1*((i*7)%3)/2),w=g.f;
       F.o.set(-d*(.55+1.45*Math.cos(an)),4.75+1.55*Math.sin(an),-.95-.30*(i%3)).sub(R.d.peito).applyQuaternion(R.gq[pi]).add(R.gp[pi]);C.paraArena(F.o,F.o);
-      const ax=d*Math.cos(an),ay=Math.sin(an),r=(L1+L2)*esc;F.m.set(F.o.x+ax*r*(.86+.05*Math.sin(w)),F.o.y+ay*r*.84+2.2+.7*Math.sin(w*1.2+1),F.o.z+1.5-1.6*Math.cos(w*.8)-1.9*(i%3));
-      if(v.ruge>0){F.m.y+=2.4*v.ruge*Math.sin(Math.min(1,v.ruge)*1.57);F.m.z-=.8*v.ruge;}
-      if(a&&id<0){const uu=t3ss(a.k-onda*.6,.05,.55);if(cr||chu){F.m.y+=(chu?2.4:3.2)*uu;F.m.z+=1.8*uu;F.m.x-=d*.6*uu;F.m.y+=.25*Math.sin(t*34+i)*s.seg;}if(a.varre){F.m.x+=a.varre*2.6*uu;}if(cone){F.m.z-=2.2*uu;F.m.y-=1.2*uu;}}
-      if(a&&id>=0){const q=id-onda*1.4,b=t3ss(q,0,.16)*(1-t3ss(q,.7,1.7));if(cr){F.m.lerp(F.c.set(t3mix(F.o.x+ax*6,a.x+d*3.2,.35+.3*(1-u)),1.8+2.2*u,t3mix(6.4,a.z-S.centro+2,.3)),b*.8);}if(chu){F.m.z-=5*b;F.m.y-=2.5*b;}if(a.varre)F.m.x-=a.varre*4*b;if(cone){F.m.z-=2.6*b;}}
-      /* punhos extras: cada marca do golpe é batida por um par de braços */
-      let duro=0;if(l<2&&marcas.length){const p=marcas[(d>0?0:1)%marcas.length];if(p&&p.x!=null){const falta=p.falta??((p.prep??p.dur??1)-(p.t||0)),k=t3ss(falta,.34,0);if(falta<.34&&falta>-.05){duro=k;g.solta=.45;g.a=(g.a||new T.Vector3()).set(p.x,.9,p.z-S.centro);}}}
-      if(g.solta>0){g.solta-=dt;F.m.lerp(g.a,Math.max(duro,Math.min(1,g.solta/.25)));}
-      if(v.quebra>0){F.m.y-=5.5*v.quebra*(.5+.5*u);F.m.z-=1.2*v.quebra;}if(v.morto){const k=t3ss(mt,.4+l*.12,1.5+l*.12);F.m.y=t3mix(F.m.y+Math.sin(t*12+i)*1.2*(1-k),F.o.y-8,k);}
-      F.m.y=t3mix(F.o.y-7,F.m.y,ent);
-      if(g.ini){g.m.copy(F.m);g.ini=false;}g.m.lerp(F.m,duro>.9?1:1-Math.exp(-dt*(a&&id>=0&&id<.6?13:4.4)));
-      /* ombro -> cotovelo -> pulso */
+      const ax=d*Math.cos(an),ay=Math.sin(an),r=(L1+L2)*esc;F.m.set(F.o.x+ax*r*(.88+.05*Math.sin(w))+bal*(.4+.6*u),F.o.y+ay*r*.86+2.2+.7*Math.sin(w*1.2+1)+balY+sobe,F.o.z+1.5-1.6*Math.cos(w*.8)-1.9*(i%3));
+      F.m.y=t3mix(F.o.y-7,F.m.y,ent); g.m.copy(F.m);
       F.w.subVectors(g.m,F.o);const l1=L1*esc,l2=L2*esc;let D_=F.w.length();const est=Math.max(1,D_/((l1+l2)*.985));F.w.normalize();F.p.set(d*.55,-.75,.35).addScaledVector(F.w,-F.w.x*d*.55+F.w.y*.75-F.w.z*.35).normalize();const a1=l1*est,a2=l2*est,c=t3lim((a1*a1+D_*D_-a2*a2)/(2*a1*D_),-1,1);F.c.copy(F.w).multiplyScalar(c).addScaledVector(F.p,Math.sqrt(1-c*c));
       const posta=(k,pos,dir,sy)=>{const o=S.bx.osso(i,k);F.b.copy(F.p);F.z.copy(F.b).addScaledVector(dir,-F.b.dot(dir)).normalize();F.x.crossVectors(dir,F.z);F.M.makeBasis(F.x,dir,F.z);o.quaternion.setFromRotationMatrix(F.M);o.position.copy(pos);o.scale.set(K*esc,K*esc*sy,K*esc);};
       posta(0,F.o,F.c,est);const co=F.y.copy(F.o).addScaledVector(F.c,a1);F.w.copy(F.o).add(S.aux.subVectors(g.m,F.o));const d2=S.aux.subVectors(F.w,co).normalize();posta(1,co,d2,est);posta(2,F.w,S.aux2?S.aux2.copy(d2):(S.aux2=d2.clone()),1);
       if(i>3&&i-4<S.pedras.n)S.pedras.poe(i-4,F.w,d2,g,a,id,chu,l,dt,t);if(i===S.nB-3)g.punho=(g.punho||new T.Vector3()).copy(F.w);
     }
     if(S.elos[0])S.elos[0].passa(dt,S.bq[S.nB-3].punho||S.aux.set(8,8,14));
-    /* cabeças: cada uma olha um herói e abre a boca no coro */
-    const hs=a3dHerois(J),nc=S.cx.ossos.length/2;for(let i=0;i<nc;i++){const d=i%2?1:-1,l=i>>1,H=hs[(i+Math.floor(t*.2+i*.3))%hs.length]||J.h,e_=(.66-.05*l)*K;F.o.set(d*[1.55,2.55,1.35,3.45][l],[6.75,6.55,8.15,6.15][l]+.05*Math.sin(t*1.2+i),[-.55,-1.15,-1.75,-1.7][l]).sub(R.d.peito).applyQuaternion(R.gq[pi]).add(R.gp[pi]);C.paraArena(F.o,F.o);
-      F.w.set(H.x-F.o.x,1.4-F.o.y,H.z-S.centro-F.o.z).normalize();const g=S.cx['g'+i]||(S.cx['g'+i]={o:F.w.clone(),b:0});g.o.lerp(F.w,1-Math.exp(-dt*2.2)).normalize();const boca=Math.max(v.ruge,cone||chu?(id<0?t3ss(a.k-l*.07,.2,.7):1-t3ss(id-l*.06,.3,.9)):0,.12+.12*Math.sin(t*1.7+i*2),v.morto?1-t3ss(mt,1,2):0,v.quebra*.6);g.b=t3Mola(g.b,boca,9,dt);
+    /* os dois irmaos: simetricos, mesmo alvo da central, boca em coro com atraso */
+    const H=e.alvo&&!e.alvo.caido?e.alvo:J.h,nc=S.cx.ossos.length/2;for(let i=0;i<nc;i++){const d=i%2?1:-1,e_=.76*K;F.o.set(d*1.85,6.60+.04*Math.sin(t*1.1+d),-.80).sub(R.d.peito).applyQuaternion(R.gq[pi]).add(R.gp[pi]);C.paraArena(F.o,F.o);
+      F.w.set(H.x-F.o.x,1.4-F.o.y,H.z-S.centro-F.o.z).normalize();const g=S.cx['g'+i]||(S.cx['g'+i]={o:F.w.clone(),b:0});g.o.lerp(F.w,1-Math.exp(-dt*2.2)).normalize();const boca=Math.max(v.ruge,cone||chu?(id<0?t3ss(a.k-(d>0?.07:0),.2,.7):1-t3ss(id-(d>0?.06:0),.3,.9)):0,.10+.08*Math.sin(t*1.4+d*1.2),v.morto?1-t3ss(mt,1,2):0,v.quebra*.6);g.b=t3Mola(g.b,boca,9,dt);
       F.z.copy(g.o);F.z.y+=.25*g.b-.5*v.quebra;F.z.normalize();F.x.crossVectors(F.y.set(d*.08*Math.sin(t+i),1,0),F.z).normalize();F.y.crossVectors(F.z,F.x);F.M.makeBasis(F.x,F.y,F.z);const o=S.cx.osso(i,0),j=S.cx.osso(i,1);o.quaternion.setFromRotationMatrix(F.M);o.position.copy(F.o);o.scale.setScalar(e_);j.quaternion.setFromAxisAngle(F.b.set(1,0,0),.42*g.b).premultiply(o.quaternion);j.position.fromArray(D.cabR[1]).applyQuaternion(o.quaternion).multiplyScalar(e_).add(o.position);j.scale.copy(o.scale);}
-    const U=C.mat.uniforms;U.pedra.value=v.morto?t3ss(mt,1,2.6):0;U.emiK.value=v.morto?1-t3ss(mt,1,2.4):1;
+    const U=C.mat.uniforms;U.pedra.value=v.morto?t3ss(mt,1.3,3):0;U.emiK.value=v.morto?1+1.4*Math.exp(-Math.pow((mt-.6)*4,2))-t3ss(mt,1.1,2.8):1;
   }
 };
 /* rochas nas mãos de trás: na chuva voam em arco e voltam a nascer na palma */

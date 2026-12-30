@@ -79,24 +79,24 @@ function g3Ponta(H, mao){
 }
 /* jato de partículas do mesmo tipo em volta de um ponto. o: {n, r0, r1, sobe, fora, roda, ...g3P} */
 function g3Jato(J, tipo, id, x, y, z, n, o = {}){
-  const G = g3(J); if (!G) return; n = Math.max(1, Math.round(n * G.k)); for (let i = 0; i < n; i++){ const a = (o.giro0 || 0) + i / n * 6.283 + Math.random() * .6, r = (o.r0 || 0) + ((o.r1 ?? o.r0 ?? .5) - (o.r0 || 0)) * Math.sqrt(Math.random()), s = Math.sin(a), c = Math.cos(a), fo = (o.fora || 0) * (.6 + .8 * Math.random()), ro = o.roda || 0;
+  const G = typeof g3 === 'function' && g3(J); if (!G) return; n = Math.max(1, Math.round(n * G.k)); for (let i = 0; i < n; i++){ const a = (o.giro0 || 0) + i / n * 6.283 + Math.random() * .6, r = (o.r0 || 0) + ((o.r1 ?? o.r0 ?? .5) - (o.r0 || 0)) * Math.sqrt(Math.random()), s = Math.sin(a), c = Math.cos(a), fo = (o.fora || 0) * (.6 + .8 * Math.random()), ro = o.roda || 0;
     g3P(G, tipo, id, x + s * r, y + (o.alto || 0) * Math.random(), z + c * r, {v:[s * fo + c * ro, (o.sobe || 0) * (.6 + .8 * Math.random()), c * fo - s * ro], tam:(o.tam || .2) * (.7 + .6 * Math.random()), dur:(o.dur || .6) * (.75 + .5 * Math.random()), grav:o.grav || 0, freio:o.freio || 0, ang:Math.random() * 6.28, giro:(Math.random() - .5) * (o.gira ?? 8), alonga:o.alonga || 1, piso:o.piso, atraso:(o.atraso || 0) + (o.espalha || 0) * Math.random()}); }
 }
 /* relâmpago que cai do céu: tronco grosso, ramos, clarão no ponto e o piso queimado */
 function g3Coluna(J, x, z, forca = 1, dur = .3){
-  const G = g3(J); if (!G) return false; const y = a3dChao(J, z), t = (Math.random() - .5) * 2.4; g3Raio(J, [x + t, y + 11, z + 1.2], [x, y + .05, z], {larg:1.45 * forca, dur, ramos:J.leve ? 2 : 4, n:15, caos:.07, brilho:1.2}); g3Risco(J, [x + t, y + 11, z + 1.2], [x, y, z], {idioma:'raio', larg:2.2 * forca, dur:.16, varre:0, brilho:.32, ponta:1}); g3Raio(J, [x + t * .4, y + 11, z + 1.2], [x, y + .05, z], {larg:.55 * forca, dur:dur * .8, ramos:1, n:13, caos:.10});
+  const G = typeof g3 === 'function' && g3(J); if (!G) return false; const y = a3dChao(J, z), t = (Math.random() - .5) * 2.4; g3Raio(J, [x + t, y + 11, z + 1.2], [x, y + .05, z], {larg:1.45 * forca, dur, ramos:J.leve ? 2 : 4, n:15, caos:.07, brilho:1.2}); g3Risco(J, [x + t, y + 11, z + 1.2], [x, y, z], {idioma:'raio', larg:2.2 * forca, dur:.16, varre:0, brilho:.32, ponta:1}); g3Raio(J, [x + t * .4, y + 11, z + 1.2], [x, y + .05, z], {larg:.55 * forca, dur:dur * .8, ramos:1, n:13, caos:.10});
   g3Chao(J, 'queimado', 'raio', x, z, 1.9 * forca, 1.5); g3Jato(J, 'faisca', 'raio', x, y + .15, z, 14 * forca, {r0:.1, r1:.4, sobe:6.5, fora:5, tam:.10, dur:.4, grav:15, freio:1.2, alonga:5, piso:y + .03}); return true;
 }
 /* ramalhete de cristais (gelo, bronze ou pedra) que irrompe do chão */
 function g3Cristais(J, id, x, z, n, alt, o = {}){
-  if (!g3(J)) return; const y = a3dChao(J, z) - .06; for (let i = 0; i < n; i++){ const a = i * 2.4 + (o.ang || 0), r = i ? (o.r || .34) * (.6 + Math.random() * .7) : 0, h = alt * (i ? .45 + Math.random() * .4 : 1), t = i ? .38 : .08; g3Solido(J, 'cristal', id, x + Math.sin(a) * r, y, z + Math.cos(a) * r, {eixo:g3n(Math.sin(a) * t + (o.dx || 0), 1, Math.cos(a) * t + (o.dz || 0)), alt:h, larg:h * (o.gordo || .17), dur:(o.dur || .9) * (.85 + Math.random() * .3), ang:Math.random() * 6, atraso:(o.atraso || 0) + i * .012}); }
+  if (typeof g3 !== 'function' || !g3(J)) return; const y = a3dChao(J, z) - .06; for (let i = 0; i < n; i++){ const a = i * 2.4 + (o.ang || 0), r = i ? (o.r || .34) * (.6 + Math.random() * .7) : 0, h = alt * (i ? .45 + Math.random() * .4 : 1), t = i ? .38 : .08; g3Solido(J, 'cristal', id, x + Math.sin(a) * r, y, z + Math.cos(a) * r, {eixo:g3n(Math.sin(a) * t + (o.dx || 0), 1, Math.cos(a) * t + (o.dz || 0)), alt:h, larg:h * (o.gordo || .17), dur:(o.dur || .9) * (.85 + Math.random() * .3), ang:Math.random() * 6, atraso:(o.atraso || 0) + i * .012}); }
 }
-function g3Ondear(J, id, x, z, raio, dur, atraso){ g3Chao(J, 'onda', id, x, z, raio, dur, {atraso}); }
+function g3Ondear(J, id, x, z, raio, dur, atraso){ if (typeof g3Chao === 'function') g3Chao(J, 'onda', id, x, z, raio, dur, {atraso}); }
 function g3Camera(J, H, forca, ponto, y = 1){ if (H !== J.h) return; if (J.cine3) cineImpacto(J, forca, (J.cineP || (J.cineP = new THREE.Vector3())).set(ponto.x, a3dChao(J, ponto.z) + y, ponto.z), a3CorElemento(H)); if (J.chute && !J.sutil) J.chute.set(0, -.34 * forca, .12 * forca); }
 
 /* ---------- onda do Poseidon: parede de água que atravessa a arena ---------- */
 function g3Onda(J, H, larg, alt, dist, dur, atras){
-  const G = g3(J); if (!G) return; const T = THREE; let o = J.g3onda;
+  const G = typeof g3 === 'function' && g3(J); if (!G) return; const T = THREE; let o = J.g3onda;
   if (!o){ const nx = J.leve ? 26 : 44, ny = 12, g = new T.BufferGeometry(), p = [], uv = [], ix = [];
     /* perfil: costas longas, crista que dobra para a frente e fios que caem */
     const pf = [[-3.2, 0], [-2.2, .10], [-1.35, .34], [-.72, .66], [-.26, .90], [.14, 1.0], [.50, .97], [.74, .82], [.70, .64], [.40, .46], [.22, .22], [.42, 0]];
@@ -163,7 +163,7 @@ const G3_INVOCA = {
 /* a matéria de cada elemento quando o golpe chega ao chão: fogo arde, gelo ergue cristal, água jorra, raiz brota,
    pedra racha, metal risca, luz desce em feixe, sombra engole */
 function g3Materia(J, id, x, z, k = 1){
-  const G = g3(J); if (!G) return false; const y = a3dChao(J, z), m = g3Mat(id), lingua = (n, r, alt, larg, o) => { for (let i = 0; i < n; i++){ const a = i / n * 6.283 + Math.random() * .6; g3Risco(J, [x + Math.sin(a) * r * .25, y - .05, z + Math.cos(a) * r * .25], [x + Math.sin(a) * r, y + alt * (i % 2 ? .72 : 1), z + Math.cos(a) * r], Object.assign({idioma:id, larg, dur:.48, varre:.09, atraso:i * .018, sobe:1, ponta:1}, o)); } };
+  const G = typeof g3 === 'function' && g3(J); if (!G) return false; const y = a3dChao(J, z), m = g3Mat(id), lingua = (n, r, alt, larg, o) => { for (let i = 0; i < n; i++){ const a = i / n * 6.283 + Math.random() * .6; g3Risco(J, [x + Math.sin(a) * r * .25, y - .05, z + Math.cos(a) * r * .25], [x + Math.sin(a) * r, y + alt * (i % 2 ? .72 : 1), z + Math.cos(a) * r], Object.assign({idioma:id, larg, dur:.48, varre:.09, atraso:i * .018, sobe:1, ponta:1}, o)); } };
   if (m === 'fogo'){ lingua(5, .8 * k, 1.9 * k, .85 * k, {fecha:.4}); g3Chao(J, 'brasas', id, x, z, 1.7 * k, 1.3); g3Jato(J, 'brasa', id, x, y + .2, z, 12 * k, {r0:.1, r1:.6, fora:2.2, sobe:3.6, grav:2, tam:.16, dur:.8}); if (id === 'magma') g3Cristais(J, id, x, z, 3, .9 * k, {r:.7, gordo:.32, dur:.9}); }
   else if (m === 'gelo'){ g3Cristais(J, id, x, z, 5, 1.6 * k, {r:.55, dur:1}); g3Chao(J, 'geada', id, x, z, 1.8 * k, 1.3); g3Jato(J, 'estilhaco', id, x, y + .4, z, 10 * k, {r0:.1, r1:.4, fora:3.6, sobe:4.6, grav:13, tam:.2, dur:.6, alonga:1.7, gira:18, piso:y + .03}); }
   else if (m === 'agua'){ lingua(5, .9 * k, 2.0 * k, .85 * k, {corre:1}); g3Chao(J, 'espuma', id, x, z, 2.1 * k, 1.1); g3Jato(J, 'gota', id, x, y + .2, z, 16 * k, {r0:.1, r1:.5, fora:3.2, sobe:5.6, grav:15, tam:.17, dur:.7, alonga:1.7, piso:y + .04}); }
@@ -215,7 +215,7 @@ const G3_CLIMAX = {
 /* ---------- assinaturas dos golpes fortes e das habilidades ---------- */
 /* chamada no instante do contato, acerte ou não: o que o golpe deixa no ar e no chão */
 function g3Assina(J, H, combo){
-  const G = g3(J); if (!G) return; const id = g3Nome(H), [fx, fz] = g3Frente(H), lider = H === J.h, k = lider ? 1 : .7, y = H.y, x = H.x + fx * 1.7, z = H.z + fz * 1.7;
+  const G = typeof g3 === 'function' && g3(J); if (!G) return; const id = g3Nome(H), [fx, fz] = g3Frente(H), lider = H === J.h, k = lider ? 1 : .7, y = H.y, x = H.x + fx * 1.7, z = H.z + fz * 1.7;
   if (H.kit.tiro) return; if (combo < 2){
     if (H.k === 'leandros' && combo === 1) g3Escudada(J, H, id, k, fx, fz);
     if ((H.k === 'leandros' || H.k === 'poseidon') && combo === 0){ const L = H.k === 'poseidon' ? 3.9 : 3.6, dx = -fz * .42, dz = fx * .42; g3Risco(J, [H.x + fx * .2 + dx, y + 1.35, H.z + fz * .2 + dz], [H.x + fx * L, y + 1.12, H.z + fz * L], {idioma:id, larg:.80 * k, dur:.28, varre:.05, ponta:0, afia:.5, corre:1}); g3P(G, 'aro', id, H.x + fx * 1.5 + dx * .6, y + 1.25, H.z + fz * 1.5 + dz * .6, {tam:.95 * k, dur:.2}); if (H.k === 'poseidon') for (const s of [-.16, .16]) g3Risco(J, [H.x + fx * 1.1 + dx, y + 1.3, H.z + fz * 1.1 + dz], [H.x + Math.sin(H.rot + s) * L, y + 1.05, H.z + Math.cos(H.rot + s) * L], {idioma:id, larg:.20 * k, dur:.22, varre:.05}); }
@@ -236,18 +236,18 @@ function g3Assina(J, H, combo){
 }
 /* encontrão de escudo: o ar se comprime na frente dele e sai em leque */
 function g3Escudada(J, H, id, k, fx, fz){
-  const G = g3(J), y = H.y; g3P(G, 'aro', id, H.x + fx * 1.1, y + 1.05, H.z + fz * 1.1, {tam:2.3 * k, dur:.24}); for (const s of [-.6, -.3, 0, .3, .6]) g3Risco(J, [H.x + fx, y + 1.05 + Math.abs(s) * .5, H.z + fz], [H.x + Math.sin(H.rot + s) * 3.3, y + .95 + Math.abs(s), H.z + Math.cos(H.rot + s) * 3.3], {idioma:id, larg:.44 * k, dur:.26, varre:.05, atraso:Math.abs(s) * .04}); g3Jato(J, 'fumaca', id, H.x + fx * 1.1, y + .3, H.z + fz * 1.1, 8 * k, {r0:.1, r1:.5, fora:3, sobe:.8, tam:1.1, dur:.6});
+  const G = typeof g3 === 'function' && g3(J), y = H.y; if (!G) return; g3P(G, 'aro', id, H.x + fx * 1.1, y + 1.05, H.z + fz * 1.1, {tam:2.3 * k, dur:.24}); for (const s of [-.6, -.3, 0, .3, .6]) g3Risco(J, [H.x + fx, y + 1.05 + Math.abs(s) * .5, H.z + fz], [H.x + Math.sin(H.rot + s) * 3.3, y + .95 + Math.abs(s), H.z + Math.cos(H.rot + s) * 3.3], {idioma:id, larg:.44 * k, dur:.26, varre:.05, atraso:Math.abs(s) * .04}); g3Jato(J, 'fumaca', id, H.x + fx * 1.1, y + .3, H.z + fz * 1.1, 8 * k, {r0:.1, r1:.5, fora:3, sobe:.8, tam:1.1, dur:.6});
 }
 /* disparo: o que sai da mão ou da arma no instante em que o tiro nasce */
 function g3Disparo(J, H, combo){
-  const G = g3(J); if (!G) return; const id = g3Nome(H), [fx, fz] = g3Frente(H), k = H === J.h ? 1 : .7, p = H.k === 'zeus' && combo === 0 ? g3Ponta(H, 'maoE') : H.kit.tiro === 'flecha' || H.k === 'erebos' || H.k === 'nyxara' ? new THREE.Vector3(H.x + fx * .7, H.y + 1.35, H.z + fz * .7) : g3Ponta(H);
+  const G = typeof g3 === 'function' && g3(J); if (!G) return; const id = g3Nome(H), [fx, fz] = g3Frente(H), k = H === J.h ? 1 : .7, p = H.k === 'zeus' && combo === 0 ? g3Ponta(H, 'maoE') : H.kit.tiro === 'flecha' || H.k === 'erebos' || H.k === 'nyxara' ? new THREE.Vector3(H.x + fx * .7, H.y + 1.35, H.z + fz * .7) : g3Ponta(H);
   H.saiDe = p; g3Solta(G, id, p, [fx * .8, .1, fz * .8], 6 * k, .7, .5, H.y + .04);
   if (id === 'raio') g3Raio(J, [p.x, p.y, p.z], [H.x + fx * 2.4, H.y + 1.25, H.z + fz * 2.4], {larg:.34 * k, dur:.16, ramos:2, n:8, caos:.16});
   else if (combo === 1) g3Arco(J, {idioma:id, x:H.x, y:H.y + 1.2, z:H.z, rot:H.rot, raio:1.9, larg:.7 * k, de:1.2, ate:-1.2, dur:.26, varre:.06, tombo:.12});
 }
 /* habilidade por idioma, no instante em que ela acerta */
 function g3Habilidade(J, H, pts){
-  const G = g3(J); if (!G) return false; const id = g3Nome(H), [fx, fz] = g3Frente(H), y = H.y, k = H === J.h ? 1 : .72;
+  const G = typeof g3 === 'function' && g3(J); if (!G) return false; const id = g3Nome(H), [fx, fz] = g3Frente(H), y = H.y, k = H === J.h ? 1 : .72;
   if (H.kit.tiro === 'raio' && pts){   /* corrente de alvo em alvo */
     const mt = g3Mat(id);
     for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i];
@@ -265,11 +265,12 @@ function g3Habilidade(J, H, pts){
 }
 /* cura: pétalas ou fagulhas de luz que sobem do chão de cada aliado */
 function g3Cura(J, H, A, forte){
-  const G = g3(J); if (!G) return false; const id = g3Nome(H), m = g3Mat(id), sobe = {natureza:'folha', agua:'gota', gelo:'floco'}[m] || 'brasa'; g3Jato(J, sobe, id, A.x, A.y + .1, A.z, forte ? 16 : 9, {r0:.4, r1:.95, sobe:2.4, roda:1.6, tam:sobe === 'folha' ? .22 : .15, dur:1.1, espalha:.25});
+  const G = typeof g3 === 'function' && g3(J); if (!G) return false; const id = g3Nome(H), m = g3Mat(id), sobe = {natureza:'folha', agua:'gota', gelo:'floco'}[m] || 'brasa'; g3Jato(J, sobe, id, A.x, A.y + .1, A.z, forte ? 16 : 9, {r0:.4, r1:.95, sobe:2.4, roda:1.6, tam:sobe === 'folha' ? .22 : .15, dur:1.1, espalha:.25});
   const voltas = id === 'serpente' ? 2 : 1; for (let i = 0; i < voltas; i++) g3Arco(J, {idioma:id, x:A.x, y:A.y + .3, z:A.z, rot:A.rot + i * 3.14, raio:.80, vert:.26, de:0, ate:id === 'serpente' ? 9 : 6, sobe:1.8, dur:.8, varre:.40, forma:2, n:34, brilho:.8}); g3Chao(J, m === 'natureza' ? 'flor' : m === 'agua' ? 'espuma' : 'onda', id, A.x, A.z, m === 'natureza' ? 1.3 : 1.7, m === 'natureza' ? 1.3 : .7); return true;
 }
 /* os sete golpes do céu dos magos: cada um no idioma de quem chama */
 function g3Celeste(J, H, id, x, y, z, i){
+  if (typeof g3 !== 'function') return;   /* sem golpes3d.js, o chamador usa o raio antigo */
   const cheia = !!H.espCheia, k = cheia ? 1 : .72, G = J.g3;
   if (id === 'raio'){ g3Coluna(J, x, z, (i === 6 ? 1.35 : .95) * k, i === 6 ? .42 : .30); if (cheia && (i === 0 || i === 3 || i === 6)) g3Camera(J, H, i === 6 ? .7 : .4, {x, z}); }
   else if (id === 'gelo'){ g3Solido(J, 'cristal', id, x, y + 2.5 * k, z, {modo:'cai', eixo:g3n(.10, -1, .05), alt:2.8 * k, larg:.36 * k, dur:.75, tempo:.11, dist:9, ang:i}); g3Risco(J, [x + .9, y + 8, z - .6], [x, y + 1.4, z], {idioma:id, larg:.42 * k, dur:.22, varre:.08, afia:.4, brilho:.7}); g3Cristais(J, id, x, z, 4, 2.1 * k, {r:.55, dur:1}); g3Jato(J, 'estilhaco', id, x, y + .4, z, 9 * k, {r0:.1, r1:.4, fora:3.6, sobe:5, grav:13, tam:.2, dur:.6, alonga:1.7, gira:18, piso:y + .03}); }
@@ -286,15 +287,16 @@ G3_CLIMAX.comum = (J, H, cheia) => {
 };
 /* Poseidon: a frente da onda passa e fere na ordem em que alcança cada inimigo (mesmo alcance de 10 m e mesmo dano) */
 function g3Diluvio(J, H){
+  if (typeof g3 !== 'function' || !g3(J)) return false;   /* sem golpes3d.js, a trindade usa o dilúvio antigo */
   const G = g3(J), cheia = !!H.espCheia, [fx, fz] = g3Frente(H), atrasOnda = 4.4; if (!cheia) g3Onda(J, H, 8, 1.8, 10, .85, 3); g3Chao(J, 'espuma', 'agua', H.x + fx * 2, H.z + fz * 2, cheia ? 6.4 : 4, 2.1); g3Jato(J, 'gota', 'agua', H.x, H.y + .3, H.z, cheia ? 34 : 14, {r0:.4, r1:1.2, fora:5, sobe:6, grav:14, tam:.19, dur:.8, alonga:1.7, piso:H.y + .04});
   const alvos = a3dEmVolta(J, H.x, H.z, 10).map(e => ({e, f:(e.x - H.x) * fx + (e.z - H.z) * fz})).sort((a, b) => a.f - b.f); let n = 0;
-  for (const {e, f} of alvos) a3dDepois(J, Math.max(0, Math.min(.58, (f - 3.3) * .08)), () => {   /* no contato a crista já está a 3,3 m */ if (!e.vivo) return; a3dFerir(J, e, 5.7, {de:H, stun:1.1, forte:true, empurra:2.6, postura:32, energia:0, dir:[fx, 0, fz]}); g3Acerta(J, H, e, [fx * .95, .3, fz * .95]); if (n++ < (cheia ? 5 : 2)) g3Tridente(J, e.x, e.z, cheia ? 1 : .7); });
+  for (const {e, f} of alvos) a3dDepois(J, Math.max(0, Math.min(.58, (f - 3.3) * .08)), () => {   /* no contato a crista já está a 3,3 m */ if (!e.vivo) return; a3dFerir(J, e, 5.7, {de:H, stun:1.1, forte:true, empurra:2.6, postura:32, energia:0, dir:[fx, 0, fz]}); if (typeof g3Acerta === 'function') g3Acerta(J, H, e, [fx * .95, .3, fz * .95]); if (n++ < (cheia ? 5 : 2)) g3Tridente(J, e.x, e.z, cheia ? 1 : .7); });
   if (!alvos.length) a3dDepois(J, .3, () => g3Tridente(J, H.x + fx * 4, H.z + fz * 4, cheia ? 1 : .7));
   if (cheia){ a3dDepois(J, .34, () => { const C = g3Centro(J, H, 10, 5); g3Tridente(J, C.x + fx * .8, C.z + fz * .8, 1.75); g3Camera(J, H, .7, C, 1.6); }); }
   a3dDesfazerProjeteis(J, 10, null, H); a3dTremor(J, H === J.h ? .46 : .18); if (typeof som === 'function') som('agua', {vol:1.25});
 }
 function g3Tridente(J, x, z, k){
-  const y = a3dChao(J, z), G = g3(J); if (!G) return; g3Solido(J, 'tridente', 'agua', x, y - .15, z, {modo:'surge', alt:3.5 * k, larg:3.5 * k, dur:1.05, ang:Math.random() * .8 - .4, eixo:g3n((Math.random() - .5) * .2, 1, .05)});
+  const y = a3dChao(J, z), G = typeof g3 === 'function' && g3(J); if (!G) return; g3Solido(J, 'tridente', 'agua', x, y - .15, z, {modo:'surge', alt:3.5 * k, larg:3.5 * k, dur:1.05, ang:Math.random() * .8 - .4, eixo:g3n((Math.random() - .5) * .2, 1, .05)});
   for (let i = 0; i < 3; i++){ const a = i * 2.1; g3Risco(J, [x + Math.sin(a) * .3, y, z + Math.cos(a) * .3], [x + Math.sin(a) * .9 * k, y + 2.7 * k, z + Math.cos(a) * .9 * k], {idioma:'agua', larg:1.1 * k, dur:.55, varre:.10, atraso:i * .03, sobe:1.2, ponta:1, corre:1}); } g3Chao(J, 'espuma', 'agua', x, z, 1.9 * k, 1.3); g3Jato(J, 'gota', 'agua', x, y + .2, z, 12 * k, {r0:.1, r1:.5, fora:2.6, sobe:7, grav:15, tam:.18, dur:.8, alonga:1.7, piso:y + .04});
 }
 
@@ -330,7 +332,7 @@ G3_CLIMAX.erebos = (J, H, cheia) => { const C = g3Centro(J, H, 12), id = 'abismo
 G3_CLIMAX.nyxara = (J, H, cheia) => { const C = g3Centro(J, H, 12), id = 'obsidiana', y = a3dChao(J, C.z), k = cheia ? 1 : .62; g3P(g3(J), 'orbe', id, C.x, y + 4.4 * k, C.z + 1, {tam:4.6 * k, dur:1.25}); g3Arco(J, {idioma:id, x:C.x, y:y + 4.4 * k, z:C.z + .9, rot:H.rot, raio:2.5 * k, larg:.5 * k, de:-3.1, ate:3.1, prof:.05, inclina:20, dur:1.1, varre:.35, n:40}); for (let i = 0; i < 8 * k; i++){ const a = i * 2.4, r = 1 + i * .5, x = C.x + Math.sin(a) * r, z = C.z + Math.cos(a) * r; g3Solido(J, 'cristal', id, x, y + 1.9, z, {modo:'cai', eixo:g3n(.12, -1, .1), alt:2.1, larg:.24, dur:1, tempo:.12, dist:6, atraso:i * .05, ang:i}); } g3Chao(J, 'rachadura', id, C.x, C.z, 5 * k, 1.8); if (cheia) g3Escurece(J, .62, .9); g3Camera(J, H, .6, C); };
 /* curandeiras: Chloris abre o lótus, Panaceia solta as duas serpentes do cajado, Ianthe faz a fonte jorrar */
 function g3CuraCheia(J, H){
-  const G = g3(J); if (!G) return false; const id = g3Nome(H), m = g3Mat(id), k = H.espCheia ? 1 : .68, y = H.y;
+  const G = typeof g3 === 'function' && g3(J); if (!G) return false; const id = g3Nome(H), m = g3Mat(id), k = H.espCheia ? 1 : .68, y = H.y;
   if (m === 'natureza'){ g3Chao(J, 'flor', id, H.x, H.z, 6.6 * k, 2.6); for (let i = 0; i < 14; i++){ const f = i < 6, n = f ? 6 : 8, a = (f ? i : i - 6) / n * 6.283 + (f ? .3 : 0), s = Math.sin(a), c = Math.cos(a), r0 = f ? .8 : 1.5, r1 = (f ? 1.9 : 3.6) * k; g3Risco(J, [H.x + s * r0, y, H.z + c * r0], [H.x + s * r1, y + (f ? 2.4 : 1.7) * k, H.z + c * r1], {idioma:id, larg:1.25 * k, dur:1.15, varre:.28, atraso:(f ? .12 : 0) + i * .01, afia:.6, fecha:.25, brilho:.8}); } g3Jato(J, 'folha', id, H.x, y + .4, H.z, 44 * k, {r0:.6, r1:4.5, sobe:2.6, roda:2.6, grav:.6, tam:.24, dur:1.5, espalha:.3}); }
   else if (m === 'agua'){ g3Chao(J, 'espuma', id, H.x, H.z, 6 * k, 2.2); for (let i = 0; i < 7; i++){ const a = i / 7 * 6.283; g3Risco(J, [H.x + Math.sin(a) * .5, y, H.z + Math.cos(a) * .5], [H.x + Math.sin(a) * 2.2 * k, y + 3.2 * k, H.z + Math.cos(a) * 2.2 * k], {idioma:id, larg:1.1 * k, dur:.9, varre:.2, atraso:i * .02, sobe:.6, corre:1, ponta:1}); } g3Jato(J, 'gota', id, H.x, y + 2.2, H.z, 44 * k, {r0:.2, r1:1, fora:3.4, sobe:4, grav:9, tam:.17, dur:1.1, alonga:1.6, piso:y + .04}); }
   else { for (let i = 0; i < 2; i++) g3Arco(J, {idioma:id, x:H.x, y:y + .2, z:H.z, rot:H.rot + i * 3.14, raio:1.5 * k, vert:.42, de:0, ate:12, sobe:3.6 * k, dur:1.25, varre:.6, forma:2, n:60, brilho:1}); g3Chao(J, 'sol', id, H.x, H.z, 5.6 * k, 2.2); g3Risco(J, [H.x, y + 9, H.z], [H.x, y, H.z], {idioma:id, larg:2.2 * k, dur:.7, varre:.1, afia:.25, ponta:1, brilho:.5}); g3Jato(J, 'brasa', id, H.x, y + .2, H.z, 40 * k, {r0:.5, r1:4.5, sobe:3, grav:-.4, tam:.15, dur:1.4, espalha:.3}); }
@@ -338,6 +340,6 @@ function g3CuraCheia(J, H){
 }
 /* arqueiros: a flecha abre a arena; paredes da matéria dela sobem dos dois lados do caminho */
 function g3FlechaCheia(J, H){
-  const G = g3(J); if (!G) return false; const id = g3Nome(H), [fx, fz] = g3Frente(H), k = H.espCheia ? 1 : .65, n = H.espCheia ? 6 : 3; g3Materia(J, id, H.x, H.z, 1.1 * k); g3Arco(J, {idioma:id, x:H.x + fx * 1.2, y:H.y + 1.3, z:H.z + fz * 1.2, rot:H.rot, raio:1.5 * k, larg:.5, de:-3.1, ate:3.1, prof:.05, inclina:20, dur:.45, varre:.1, cresce:.9, n:32});
+  const G = typeof g3 === 'function' && g3(J); if (!G) return false; const id = g3Nome(H), [fx, fz] = g3Frente(H), k = H.espCheia ? 1 : .65, n = H.espCheia ? 6 : 3; g3Materia(J, id, H.x, H.z, 1.1 * k); g3Arco(J, {idioma:id, x:H.x + fx * 1.2, y:H.y + 1.3, z:H.z + fz * 1.2, rot:H.rot, raio:1.5 * k, larg:.5, de:-3.1, ate:3.1, prof:.05, inclina:20, dur:.45, varre:.1, cresce:.9, n:32});
   for (let i = 1; i <= n; i++) a3dDepois(J, i * .075, () => { for (const s of [-1, 1]){ const d = i * 2.1, x = H.x + fx * d + fz * s * 1.5, z = H.z + fz * d - fx * s * 1.5, y = a3dChao(J, z); g3Risco(J, [x, y, z], [x + fz * s * .9 + fx * .6, y + (2.6 - i * .15) * k, z - fx * s * .9 + fz * .6], {idioma:id, larg:1.25 * k, dur:.6, varre:.1, sobe:.9, ponta:1, corre:1}); if (i % 2) g3Chao(J, G3_CHAO[id], id, x, z, 1.5 * k, 1.4); g3Jato(J, {agua:'gota', natureza:'folha', gelo:'floco'}[g3Mat(id)] || 'brasa', id, x, y + .2, z, 5, {r0:.1, r1:.5, fora:1.6, sobe:4.4, grav:8, tam:.17, dur:.7}); } }); g3Camera(J, H, .5, {x:H.x + fx * 4, z:H.z + fz * 4}, 1.3); return true;
 }

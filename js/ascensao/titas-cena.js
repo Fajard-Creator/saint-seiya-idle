@@ -67,7 +67,7 @@ function a3TitaCenaPasso(J, e, S){
     if (!S.t3) S.raiz.scale.setScalar(E.escala + (1 - E.escala) * ss(tE, E.cresceDe, E.cresceAte));   /* o titã novo emerge por conta própria (titas-atos.js) */
     if (!S.cenaRajada && tE >= E.rajada){ S.cenaRajada = true; a3TitaRajada(J, C, tp.x, S.piso + 1, tp.z - 3, 1); a3dTremor(J, .35); }
     if (!S.cenaRugido && tE >= E.rugido){ S.cenaRugido = true; e.ruge = Math.max(e.ruge || 0, 1.3);
-      if (typeof SOM === 'object') SOM.ataque('monstro:' + e.tipo, 'especial'); a3Fala(e.tipo, 'entra', {atraso:.9}); a3dTremor(J, .8); a3dVibrar(J, A3D_VIBRA.forte);
+      if (typeof SOM === 'object') SOM.ataque('monstro:' + e.tipo, 'especial'); a3dTremor(J, .8); a3dVibrar(J, A3D_VIBRA.forte);
       const tm = A3_COLOSSO_TEMAS[e.tipo]; if (tm) a3dAviso(`<small>${tm.lugar}</small>${tm.titulo}`, A3_TITA_ENTRADA.titulo, 'chefe'); }
   } else if (S.raiz.scale.x !== 1 && e.vivo) S.raiz.scale.setScalar(1);
   /* faísca do elemento no núcleo a cada golpe sofrido (com intervalo) */

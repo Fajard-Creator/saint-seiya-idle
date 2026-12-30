@@ -16,7 +16,7 @@ target.parent.mkdir(exist_ok=True)
 with TemporaryDirectory(dir=target.parent) as stage:
     out = Path(stage) / 'web'
     for path in ['js','css','assets/abertura','assets/ascensao','assets/audio',
-                 'assets/elementais','assets/oraculo','assets/titas','assets/vivos','assets/icones']:
+                 'assets/arte150','assets/elementais','assets/oraculo','assets/titas','assets/vivos','assets/icones']:
         shutil.copytree(root/path,out/path)
     shutil.copyfile(root/'index.html',out/'index.html')
     for extra in ['manifest.webmanifest','sw.js']:   # v1.21: versão instalável

@@ -50,7 +50,7 @@ function t3Geo(T,m,copias){
 const T3_LUZ_PADRAO={solD:[-.62,.62,-.5],solC:[3.1,2.35,1.6],ceu:[.16,.20,.30],chao:[.10,.065,.05],contraD:[.35,.35,1],contraC:[1.5,.9,.45],emi:[3.2,1.5,.35],emi2:[1.2,.35,.05],nevoa:[.10,.075,.06],nevoaY:[1.2,-5.5],vento:.5};
 function t3Materia(T,tex,L,o={}){
   L={...T3_LUZ_PADRAO,...L};
-  const tx=(i,s)=>{if(!i)return null;const t=new T.Texture(i);t.anisotropy=4;t.needsUpdate=true;return t;};
+  const tx=(i,s)=>{if(!i)return null;let img=i;try{const pesado=(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)&&typeof a3NivelGrafico==='function'&&['alta','ultra'].includes(a3NivelGrafico());if(pesado&&Math.max(i.width,i.height)>512){const c=document.createElement('canvas'),e=512/Math.max(i.width,i.height);c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c;}}catch(e){}const t=new T.Texture(img);t.anisotropy=4;t.needsUpdate=true;return t;};
   const v3=a=>({value:new T.Vector3(...a)});
   const U={mCor:{value:tx(tex.cor)},mNor:{value:tx(tex.nor)},mMas:{value:tx(tex.mas)},solD:{value:new T.Vector3(...L.solD).normalize()},solC:v3(L.solC),ceu:v3(L.ceu),chao:v3(L.chao),
     contraD:{value:new T.Vector3(...L.contraD).normalize()},contraC:v3(L.contraC),emi:v3(L.emi),emi2:v3(L.emi2),nevoa:v3(L.nevoa),nevoaY:{value:new T.Vector2(...L.nevoaY)},

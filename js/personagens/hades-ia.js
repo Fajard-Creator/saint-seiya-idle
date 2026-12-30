@@ -53,7 +53,7 @@ function caixaDaVista(img, soAlfa){
 }
 /* material: MeshStandard com a cor vinda das 4 projeções (onBeforeCompile); alfa = vistas com fundo transparente */
 function materialProjetado(T, vistas, caixas, bb, alfa){
-  const m = new T.MeshStandardMaterial({roughness:.62, metalness:.18});
+  const m = new T.MeshStandardMaterial({roughness:.62, metalness:.18, side:T.DoubleSide, shadowSide:T.BackSide});
   const U = {
     tFrente:{value:vistas.frente}, tCostas:{value:vistas.costas}, tEsq:{value:vistas.esq}, tDir:{value:vistas.dir},
     cFrente:{value:new T.Vector4(...caixas.frente)}, cCostas:{value:new T.Vector4(...caixas.costas)}, cEsq:{value:new T.Vector4(...caixas.esq)}, cDir:{value:new T.Vector4(...caixas.dir)},

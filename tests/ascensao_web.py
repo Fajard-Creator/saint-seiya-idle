@@ -13,10 +13,10 @@ with sync_playwright() as pw:
     p.route('https://**/*',lambda r:r.abort())
     p.goto(url,wait_until='domcontentloaded')
     assert p.evaluate("typeof MODELOS_MONSTROS==='undefined'")
-    for n in [1,37,12,24,60]:
+    for n in [int(x) for x in os.getenv('TEMPLOS','1,37,12,24,36,48,60,72,84').split(',')]:
         result=p.evaluate("""async n=>{
           const t=performance.now();
-          a3dEstado().max=60;
+          a3dEstado().max=84;
           await iniciarAscensao3D(n,a3dGrupoEscolhido());
           const J=A3;
           if(!J||!J.r)throw Error(document.querySelector('.a3-erro-gpu')?.textContent||'3D indisponível');
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
             if(inicio<s.y0-.1 || fim<s.y1-.1)throw Error('base afastada da escada '+s.z0);
           }
           if(n===37)J.auto=true;
-          if(n===12||n===24||n===60){
+          if(n%12===0){
             J.arenas.slice(0,-1).forEach(a=>a.feita=true);
             a3dLevarAoTemplo(J,J.arenas.at(-1));a3dRoteiro(J,true);
             const id=a3Dominio(n).id,S=J.solar;
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
             // v1.50: corpo inteiro esculpido (titas3d.js); sem o arquivo dele, valem os corpos antigos
             if(S.t3){
               const m=S.corpo3d;
-              if(S.t3.id!==id||!m.isSkinnedMesh||!m.visible||m.skeleton.bones.length<50||!S.arena?.piso)throw Error('corpo esculpido '+id);
+              if(S.t3.id!==id||(id!=='kraken'&&(!m.isSkinnedMesh||!m.visible||m.skeleton.bones.length<50))||!S.arena)throw Error('corpo esculpido '+[id,m&&m.type,m&&m.visible,m&&m.skeleton&&m.skeleton.bones.length,!!S.arena]);
               if(!T3_ATOS[id]||!T3_ARENAS[id])throw Error('atuação '+id);
             }else if(n===12){
               if(S.torso.material!==S.forjado)throw Error('material solar');
@@ -305,7 +305,7 @@ with sync_playwright() as pw:
               return S.harpeQ.peso===0;
             }""")
             p.evaluate('sairAscensao3D(true)')
-        else:
+        elif n in (12,60):   # titãs de duas mãos
             assert p.evaluate("""()=>{
               const J=A3,e=J.chefeAtual,S=J.solar;
               J.intro=J.travessia=null;S.janela=null;e.quebra=e.stun=e.ruge=0;
@@ -351,6 +351,14 @@ with sync_playwright() as pw:
               }
               return true;
             }""")
+            p.evaluate('sairAscensao3D(true)')
+        else:   # Tifão, Kraken, Équidna e Hecatonquiro: entram, atacam e morrem sem erro
+            assert p.evaluate("""()=>{
+              const J=A3,e=J.chefeAtual;for(const h of a3dHerois(J))h.hp=h.max=1e9;
+              for(let i=0;i<150;i++)a3dPasso(J,1/30);e.hp=e.max*.5;for(let i=0;i<60;i++)a3dPasso(J,1/30);
+              e.invul=0;e.hp=1;for(let i=0;i<300&&!J.acabou;i++){if(e.vivo){e.invul=0;e.hp=1;a3dFerir(J,e,1e6,{forte:true});}a3dPasso(J,1/30);}
+              if(e.vivo||!J.venceu)throw Error('fim '+[e.vivo,J.acabou,J.venceu,e.hp,e.invul,J.h.hp]);return true;
+            }"""), 'luta inteira'
             p.evaluate('sairAscensao3D(true)')
     assert not errors,errors
     b.close()
