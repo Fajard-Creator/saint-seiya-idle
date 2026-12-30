@@ -152,7 +152,7 @@ def t_rosto(V,N):
     s=Tela('rosto'); k=N[:,2]>-.35; x,y,z=V[k].T; fi=np.arctan2(x,z-.030); f=(s.a-.5)*np.radians(210); yy=2.10-(1-s.b)*.42; q=np.stack([fi,y*6],1); X=LI(q,x)(f,yy*6); X=np.where(np.isnan(X),NI(q,x)(f,yy*6),X); X=np.where(abs(f)>.75,np.sin(f)*gf(np.abs(X/np.where(abs(np.sin(f))<.2,.2,np.sin(f))),14),X); ax=gf(abs(X),1.5); n=fbm(s.h,s.w,(6,6),5); po=rng.random((s.h,s.w))
     frente=np.exp(-(f/1.25)**6); g=lambda cx,cy,rx,ry,p=2: np.exp(-(np.hypot((ax-cx)/rx,(yy-cy)/ry))**p)
     pele=lerp(C(.755,.655,.640),C(.835,.745,.725),np.clip(.35+n*.6,0,1)); pele=lerp(pele,C(.86,.60,.60),.12*g(.052,1.905,.026,.020)+.14*g(0,1.893,.014,.012)); pele=lerp(pele,C(.60,.46,.58),.42*g(.040,1.945,.034,.017)+.20*g(.024,1.950,.012,.014)); pele=lerp(pele,C(.66,.52,.56),.42*sm(1.835,1.785,yy)+.40*sm(.045,.080,ax)*sm(1.925,1.85,yy)*sm(1.80,1.84,yy)); pele=lerp(pele,C(.97,.93,.92),.45*g(0,1.925,.006,.030)+.30*g(0,2.005,.040,.022))
-    pele=lerp(pele,C(.52,.36,.40),.45*g(0.013,1.898,.004,.007)+.30*g(0,1.8805,.012,.0028)+.40*g(0,1.8365,.013,.0032)); pele=lerp(pele,C(.30,.26,.36),.55*sm(2.035,2.065,yy)+.5*sm(.082,.10,ax)*sm(1.96,2.0,yy))
+    pele=lerp(pele,C(.52,.36,.40),.30*g(0,1.8805,.012,.0028)+.40*g(0,1.8365,.013,.0032)); pele=lerp(pele,C(.30,.26,.36),.55*sm(2.035,2.065,yy)+.5*sm(.082,.10,ax)*sm(1.96,2.0,yy))
     rug=.50+.06*(n-.5)+.03*(po-.5); cor=pele
     # boca
     cx=.0235; t=np.clip(ax/cx,0,1); meio=1.8512+.0010*np.sin(t*np.pi)-.0022*t**2; cima=meio+(.0098+.0012*np.exp(-((ax-.005)/.0035)**2)-.0008*np.exp(-(ax/.0025)**2))*(1-t**1.7)*.72; baixo=meio-.0092*(1-t**2.4)**.8; sv=.0008

@@ -15,7 +15,7 @@ const HADES_NOVO = {
   longe:118,                                 /* px de altura na tela abaixo dos quais entra a malha leve */
   corpo:{coxa:.105, canela:.092, tronco:.175},
   cabelo:{g:7.5, puxa:26, solta:3.4, ar:.55},
-  pano:{g:8.5, ar:.9, passo:1 / 72, voltas:5},
+  pano:{g:8.5, ar:.9, passo:1 / 55, voltas:6},
 };
 
 /* ---------- leitor ---------- */
