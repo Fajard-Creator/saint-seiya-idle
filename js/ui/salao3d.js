@@ -50,7 +50,7 @@ const Salao3D = (() => {
     alvoJan(d){ const c = this.cfg(), a = this.asp || innerWidth / innerHeight, s = Math.min(c.janela, 1.47 / a); d.s = s; d.x = lim(c.centro, .012 + s * a / 3, .988 - s * a / 3); d.y = Math.min(c.topo - (this.Q.sobe || 0) + s / 2, 1 - s / 2); return d; }
     /* quem está na equipe; o mais forte com corpo 3D lidera o cartaz */
     async elenco(){
-      const time = (S.team || []).filter(Boolean), forca = c => { try { return charPower(c); } catch (e){ return 0; } }; await Promise.all(time.map(k => Teatro3D.temCorpo(k) ? Teatro3D.carregarCorpo(k) : null)); if (SL !== this) return;
+      const time = (S.team || []).filter(Boolean), forca = c => { try { return charPower(c); } catch (e){ return 0; } }; await Promise.all(time.map(k => Teatro3D.temCorpo(k) ? Teatro3D.carregarCorpo(k) : null)); if (SL !== this || coberto()) return;
       const lider = [...time].sort((a, b) => (Teatro3D.temCorpo(b) - Teatro3D.temCorpo(a)) || forca(b) - forca(a))[0], resto = time.filter(c => c !== lider), peso = c => ({tanque:0, guerreiro:0, assassino:1, arqueiro:1, curandeiro:2, mago:2}[C(c).cls] ?? 1); resto.sort((a, b) => peso(a) - peso(b)); const ordem = lider ? [lider, ...resto] : [];
       this.vagas.filter(v => !ordem.includes(v.cid)).forEach(v => this.tirar(v)); this.vagas = this.vagas.filter(v => ordem.includes(v.cid));
       ordem.forEach((cid, i) => { let v = this.vagas.find(x => x.cid === cid); if (!v){ v = {cid, A:null}; this.vagas.push(v); } v.i = i; if (!v.A && Teatro3D.temCorpo(cid)){ const h = Teatro3D.tomarCorpo(cid, this); if (h){ v.h = h; v.A = new Teatro3D.Heroi(this.J, h, {cor:ELEM[C(cid).el].c, cls:C(cid).cls}); v.A.semRastro = true; v.A.guarda = v.A.guardaAlvo = i ? .22 : .5; this.reflexo(v); } } });
@@ -84,7 +84,7 @@ const Salao3D = (() => {
     pose(v, seg){ v.A.ir('vitoria'); v.solta = this.rel + seg; }
     focar(cid){ const v = this.vagas.find(x => x.cid === cid); if (!v || !v.A) return false; this.foco = v; v.solta = 0; $('scene').classList.add('salao-foco'); v.A.ir('vitoria'); this.fx.onda(v.x, v.z, 1.5, v.A.cor, 1.1, 1); this.fx.brasas(this.V[0].set(v.x, .1, v.z), v.A.cor, 40, .8, 1.2, 1.2); this.toque = performance.now() + 2500; return true; }
     desfocar(){ if (!this.foco) return; const v = this.foco; this.foco = null; $('scene').classList.remove('salao-foco'); if (v.A) v.A.ir('livre'); }
-    voltar(){ if (SL !== this) return; const s = $('scene'); if (!s) return; Teatro3D.entrar(this, s, s.querySelector('.cena-reflexo')); this.elenco(); if (!this.on) this.ligar(); }
+    voltar(){ if (SL !== this || coberto()) return; const s = $('scene'); if (!s) return; Teatro3D.entrar(this, s, s.querySelector('.cena-reflexo')); this.elenco(); if (!this.on) this.ligar(); }
     ligar(){ this.on = true; $('scene').classList.add('salao3d'); this.dom = true; const cv = Teatro3D.canvas; if (cv && cv.animate) cv.animate([{opacity:0}, {opacity:1}], {duration:600, easing:'ease-out'}); }
     perdeu(){ this.on = false; if (SL === this) SL = null; const s = $('scene'); if (s) s.classList.remove('salao3d'); document.querySelectorAll('#heroes .hero').forEach(e => { e.classList.remove('h3', 'h3-pintado', 'h3-fundo'); e.style.translate = ''; }); this.vagas.forEach(v => { if (v.el){ v.el.style.translate = ''; } if (v.r){ v.r.geometry.dispose(); v.r.material.dispose(); } if (v.A) try { v.A.dispor(); } catch (e){} }); this.vagas = []; this.tex.dispose(); try { Teatro3D.descartar(this.J.cena); } catch (e){} const h = $('heroes'); if (h && h.children.length && !coberto()) renderHeroes(); }
   }
@@ -92,8 +92,9 @@ const Salao3D = (() => {
   async function montar(){
     if (SL || montando || !Teatro3D.disponivel() || falhou > 1) return; if (coberto() || document.hidden){ marcar(700); return; } montando = true; let s = null;
     try { const base = await Teatro3D.abrir(); if (!base) return; const chave = chaveCena(), img = await Teatro3D.imagem(SALAO3D.cenas[chave].img); if (!img || Teatro3D.base !== base) return;
-      const J = Teatro3D.criarJ({area:5}); s = SL = new Salao(J, chave, img); await s.elenco(); if (SL !== s || Teatro3D.base !== base) return; if (!s.vagas.some(v => v.A)){ SL = null; falhou = 9; return; }
-      s.asp = innerWidth / innerHeight; s.alvoJan(s.jan); s.camera(.016); await Teatro3D.aquecer(J, () => SL === s && !BT); if (SL !== s || Teatro3D.base !== base || BT) return; Teatro3D.entrar(s, $('scene'), $('scene').querySelector('.cena-reflexo')); requestAnimationFrame(() => requestAnimationFrame(() => { if (SL === s){ s.ligar(); s.ligarDom(); } })); }
+      const J = Teatro3D.criarJ({area:5}); s = SL = new Salao(J, chave, img); const largar = () => { if (SL === s) SL = null; s.vagas.forEach(v => s.tirar(v)); s.tex.dispose(); if (Teatro3D.base === base) Teatro3D.descartar(J.cena); };   /* outra tela abriu no meio: os corpos ficam livres para ela */
+      await s.elenco(); if (SL !== s || Teatro3D.base !== base) return; if (coberto()){ largar(); return; } if (!s.vagas.some(v => v.A)){ SL = null; falhou = 9; return; }
+      s.asp = innerWidth / innerHeight; s.alvoJan(s.jan); s.camera(.016); await Teatro3D.aquecer(J, () => SL === s && !BT); if (SL !== s || Teatro3D.base !== base) return; if (BT || coberto()){ largar(); return; } Teatro3D.entrar(s, $('scene'), $('scene').querySelector('.cena-reflexo')); requestAnimationFrame(() => requestAnimationFrame(() => { if (SL === s){ s.ligar(); s.ligarDom(); } })); }
     catch (e){ console.warn('Salão 3D indisponível:', e); falhou++; if (s) s.perdeu(); SL = null; }
     finally { montando = false; }
   }
