@@ -232,7 +232,7 @@ def asa(R):
         t0=.14+.25*i; P=C; c0=curva(C,np.array([t0]))[0]; c1=curva(C,np.array([min(1,t0+.34)]))[0]; T=nz(c1-c0); n=nz(np.cross(T,[0,0,1.])); X.append(lamina(np.linspace(c0,c1+n*.030,5)+np.array([0,0,-.022]),np.array([.022,.040,.038,.022,0]),np.array([.016,.020,.016,.010,.002]),R,'espinho',n=(0,0,-1),nome='asa-escama').liga(rig(('asaE1',1) if i<2 else ('asaE2',1))))
         X.append(lamina(np.linspace(c0,c1+n*.030,5)+np.array([0,0,.018]),np.array([.022,.040,.038,.022,0]),np.array([.012,.016,.014,.010,.002]),R,'espinho',n=(0,0,1),nome='asa-escama').liga(rig(('asaE1',1) if i<2 else ('asaE2',1))))
     # gancho que sobe e volta para dentro
-    H=curva([a2+[-.03,-.05,0],a2+[.035,.05,-.005],a2+[.02,.14,-.005],a2+[-.055,.215,0]],np.linspace(0,1,9)); X.append(lamina(H,np.array([.044,.062,.064,.058,.048,.036,.024,.012,0]),np.linspace(.026,.001,9),R,'pena',n=(0,0,1),nome='gancho').liga(rig(('asaE2',1))))
+    H=curva([a2+[-.03,-.05,0],a2+[.035,.05,-.005],a2+[.03,.105,-.005],a2+[-.055,.145,0]],np.linspace(0,1,9)); X.append(lamina(H,np.array([.044,.062,.064,.058,.048,.036,.024,.012,0]),np.linspace(.026,.001,9),R,'pena',n=(0,0,1),nome='gancho').liga(rig(('asaE2',1))))
     pts=[[(0,0),(.20,.03),(.37,-.22),(.455,-.72)],[(0,0),(.17,-.03),(.33,-.35),(.405,-1.02)],[(0,0),(.13,-.08),(.235,-.34),(.255,-.80)],[(0,0),(.09,-.10),(.165,-.31),(.190,-.63)],[(0,0),(.05,-.10),(.105,-.27),(.135,-.50)]]; W=[.088,.098,.086,.074,.060]
     for i,(P,w) in enumerate(zip(pts,W)):
         o=np.array(PENAS[i]); C=o+np.stack([[x for x,_ in P],[y for _,y in P],[0,-.012,-.010,.02]],-1); n=12 if i<2 else 9; s=np.linspace(0,1,n); C=curva(C,s); L=w*np.interp(s,[0,.12,.30,.62,.86,1],[.42,.86,1.,.86,.46,0]); D=np.stack([L*1.0,L*.85],-1)
