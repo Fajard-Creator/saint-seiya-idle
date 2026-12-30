@@ -27,7 +27,7 @@ const A3_DOMINIO_TEMA={
   equidna:{elemento:'veneno',
     regioes:['Pântano das Víboras','Caverna dos Ovos','Bosque Peçonhento','Ruínas da Ninhada','Covil das Quimeras','Escamas de Pedra',
       'Fonte Venenosa','Galeria das Serpentes','Jardim de Espinhos','Toca da Esfinge','Câmara das Crias','Ninho de Équidna'],
-    rapido:['lobo','satiro'],voador:['harpia'],pesado:['piton','hoplita'],distancia:['gorgona'],
+    rapido:['lobo','satiro'],voador:['harpia'],pesado:['piton','hoplita','piton'],distancia:['gorgona'],
     tinta:[.8,.72,.95],brilho:0x9cff4a,clima:{tipo:'esporos',cor:0xb8ff7a,n:240,vel:.18,tam:.08}},
   hecatonquiro:{elemento:'tempestade',
     regioes:['Portões do Tártaro','Correntes de Bronze','Escadaria dos Cem','Campo dos Raios','Muralhas Rachadas','Cárcere dos Titãs',
@@ -49,11 +49,12 @@ function a3MobDominio(tema,tipo,k){
 function a3AplicarDominio(n,rota){
   const tema=a3TemaDominio(n);if(!tema)return typeof a3BestasHiperion==='function'?a3BestasHiperion(n,rota):rota;
   rota.regiao=tema.regioes[n-tema.inicio]||rota.regiao;
-  let k=n;
-  for(const s of rota.seg)for(const p of s.postos||[])if(p.bando)p.bando=p.bando.map(t=>a3MobDominio(tema,t,k++));
+  /* v1.58: onde há espécie nova, cada papel tem a sua vez (com uma conta só, a paridade podia nunca chamar a nova) */
+  let k=n;const vez={},nova=/karkinos|piton|ortro/.test([...tema.rapido,...tema.pesado].join()),conta=t=>{if(!nova)return k++;const p=A3_PAPEL[t];return n+(vez[p]=(vez[p]||0)+1);};
+  for(const s of rota.seg)for(const p of s.postos||[])if(p.bando)p.bando=p.bando.map(t=>a3MobDominio(tema,t,conta(t)));
   for(const a of rota.arenas){
     const o=a.onda;if(!o||o.chefe||!o.mobs)continue;
-    o.mobs=o.mobs.map(t=>a3MobDominio(tema,t,k++));
+    o.mobs=o.mobs.map(t=>a3MobDominio(tema,t,conta(t)));
   }
   rota.elemento=tema.id;
   return rota;
