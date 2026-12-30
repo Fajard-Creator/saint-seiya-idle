@@ -189,7 +189,7 @@ function t3Corpo(J,S,T,B,cfg){
 }
 /* membros moles (tentáculo, serpente, cauda): n cópias numa malha só; cada cópia segue uma curva por pontos (metros da arena) */
 function t3Moles(J,S,T,C,nome,n,nb,comp,o={}){
-  const m=C.B.malhas[nome],ex=o.extra||0,tot=nb+ex,ossos=[],V=()=>new T.Vector3();m.nOssos=tot;
+  const m=C.B.malhas[nome],ex=o.extra||0,tot=nb+ex,ossos=[],V=()=>new T.Vector3();m.nOssos=tot;for(let i=0;i<m.si.length;i++)if(m.si[i]>=tot)m.si[i]=tot-1;   /* v1.60: a ponta das caudas apontava para um osso que não existe e virava uma vara atravessando a tela */
   for(let c=0;c<n;c++)for(let i=0;i<tot;i++){const b=new T.Bone();b.position.set(...(o.repouso?o.repouso[i]:i<nb?[0,(i+.5)/nb*comp,0]:o.pos[i-nb]));ossos.push(b);}
   const sk=new T.SkinnedMesh(t3Geo(T,m,n),C.mat);sk.name=nome;sk.frustumCulled=false;sk.add(...ossos);S.raiz.add(sk);S.raiz.updateMatrixWorld(true);
   const rel=new T.Matrix4().copy(S.raiz.matrixWorld).invert();const inv=ossos.map(b=>new T.Matrix4().multiplyMatrices(rel,b.matrixWorld).invert());sk.bind(new T.Skeleton(ossos,inv),new T.Matrix4());

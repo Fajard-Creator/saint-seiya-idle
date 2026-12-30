@@ -85,7 +85,8 @@ function a3TitaCenaPasso(J, e, S){
     a3dAviso(`<small>Postura quebrada</small>${C.quebra}`, 1500, 'quebra'); }
   /* morte em três tempos */
   if (!e.vivo){ const M = A3_TITA_MORTE;
-    if (!S.cenaMorte){ S.cenaMorte = 1; J.finalLento = Math.max(J.finalLento || 0, M.lento); a3dVibrar(J, A3D_VIBRA.forte); }
+    if (!S.cenaMorte){ S.cenaMorte = 1; J.ov.classList.add('tita-morto'); for (const c of J.inimigos) if (c !== e && c.vivo){ c.invul = 0; a3dFerir(J, c, 1e9, {forte:true}); }   /* v1.60: as crias caem com o titã e a barra dele sai */
+      J.finalLento = Math.max(J.finalLento || 0, M.lento); a3dVibrar(J, A3D_VIBRA.forte); }
     if (S.cenaMorte === 1 && e.t >= M.rajada){ S.cenaMorte = 2; a3TitaRajada(J, C, tp.x, tp.y, tp.z, 1.3); a3dTremor(J, .6); }
     if (S.cenaMorte === 2 && e.t >= M.queda){ S.cenaMorte = 3; a3dOnda(J, 0, S.centro, C.cor, 14, 1.2); a3dLascas(J, 0, S.centro + 3, J.leve ? 12 : 26, 2);
       a3dPoeira(J, 0, S.centro + 3, 26, 2, {cor:0x2b2326, sobe:2}); a3dTremor(J, 1); if (typeof som === 'function') som('pesado', {intervalo:0}); }
@@ -98,7 +99,7 @@ function a3TitaCenaPasso(J, e, S){
    plano aberto mostra a queda inteira. A distância sai da altura da cabeça e do campo de visão (retrato e paisagem).
    altura: cabeça→topo da coroa; larg: largura do corpo com os braços (× altura); folga: margem; sobe/olha: altura da câmera
    e do alvo (× altura) no começo e no fim da grua; grua: segundos da subida. Números PROVISÓRIOS. */
-const A3_TITA_PLANO = {altura:1.75, larg:1.15, folga:1.15, sobe:[.08, .42], olha:[.62, .5], grua:1.9, morte:[.5, 3, 3.4]};
+const A3_TITA_PLANO = {altura:1.75, larg:1.15, folga:1.15, sobe:[.08, .42], olha:[.62, .5], grua:1.9, morte:[.5, 8, 9]};
 /* o voo antigo da travessia fica parado na posição de luta (o plano entra por cima, depois do lookAt) */
 function a3TitaCamEntrada(J, S, ret, t){ return S.aux.copy(J.cam.position); }
 function a3TitaCamPlano(J, S, c, ret, f){

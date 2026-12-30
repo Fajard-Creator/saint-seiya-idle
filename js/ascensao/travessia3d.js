@@ -31,7 +31,7 @@ function a3dTravessia(J, alvo){
   const arte = G.tita?'':J.cargaArte ? `<div class="a3-trav-arte" style="background-image:url(${J.cargaArte})"></div>`
     : `<div class="a3-trav-arte sem">${G.arte||A[G.img] ? `<img src="${G.arte||A[G.img]}" alt="">` : ''}</div>`;
   el.innerHTML = `${arte}<div class="a3-trav-veu"></div>
-    <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif">${G.nome}</b><p>${C.frase}</p>
+    <div class="a3-trav-txt"><small>Templo ${J.nivel} · ${C.lugar}</small><b class="serif" style="--n:${G.nome.length}">${G.nome}</b><p>${C.frase}</p>
       <div class="a3-trav-barra"><i></i></div></div>`;
   J.ov.appendChild(el); J.travEl = el;
   if (typeof som === 'function') som('sombra');   /* passagem grave e curta (a acústica do templo vem sozinha em a3dTemploPasso) */

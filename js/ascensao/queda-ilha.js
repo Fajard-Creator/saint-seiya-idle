@@ -72,7 +72,7 @@ function a3QuedaPasso(J, V, real){
   const Q = V.queda, P = A3_QUEDA, T = THREE; Q.t += real; const t = Q.t, y0 = Q.y, ss = T.MathUtils.smoothstep, cor = a3TitaCorDe(J);
   if (t < P.treme){ a3dTremor(J, .15 + .55 * t / P.treme); Q.fenda.material.opacity = 0; if (!Q.po && t > .3){ Q.po = 1; a3dPoeira(J, Q.gx, Q.zc + Q.gz, 14, 1.1); } return true; }
   J.parado = .1;
-  if (!Q.solto){ Q.solto = true; J.cena.remove(Q.s.patamar);   /* aderecos3d.js religa o patamar a cada quadro: aqui ele sai da cena (sol.js ainda o descarta) */
+  if (!Q.solto){ Q.solto = true; if (J.mundo && J.mundo.fundo) J.mundo.fundo.visible = false; J.cena.remove(Q.s.patamar);   /* aderecos3d.js religa o patamar a cada quadro: aqui ele sai da cena (sol.js ainda o descarta) */
     if (Q.s.barreira) J.cena.remove(Q.s.barreira); Q.topo.visible = Q.lado.visible = true; if (J.vegetacao) J.vegetacao.visible = false;
     const G = a3Guardiao(J.nivel); a3dAviso(`<small>${G.lugar || ''}</small>A ilha desaba`, 1500, 'chefe'); a3dTremor(J, 1); a3dVibrar(J, A3D_VIBRA.forte); if (typeof som === 'function') som('pesado', {intervalo:0});
     if (typeof SOM === 'object') SOM.ataque('monstro:' + G.tipo, 'especial'); const sb = J.cena.getObjectByName('Contato dos heróis'); if (sb) sb.visible = false;

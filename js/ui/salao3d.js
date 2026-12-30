@@ -14,7 +14,7 @@ const SALAO3D = {
   /* [x, distância, giro]: 0 = líder. Deitado: o cartaz fica entre o perfil e o menu; em pé: embaixo da faixa da Ascensão */
   deitado:{janela:.60, topo:.288, centro:.592, vagas:[[-.05, 9.35, .10], [-1.52, 10.3, .34], [1.40, 10.35, -.30], [-2.92, 11.7, .46], [2.78, 11.9, -.42], [.78, 12.7, -.08]]},
   /* tela grande: o painel de missões ocupa a esquerda, então o grupo fica no meio e mais junto */
-  mesa:{janela:.60, topo:.285, centro:.5, vagas:[[-.05, 9.35, .10], [-1.22, 10.2, .32], [1.22, 10.3, -.30], [-2.18, 11.7, .42], [2.16, 11.9, -.40], [.62, 12.9, -.08]]},
+  mesa:{janela:.60, topo:.285, centro:.512, vagas:[[-.05, 9.35, .10], [-1.10, 10.2, .32], [1.12, 10.3, -.30], [-1.88, 11.7, .42], [1.92, 11.9, -.40], [.60, 12.9, -.08]]},
   empe:{janela:.94, topo:.03, centro:.5, vagas:[[-.02, 11.4, .08], [-.74, 12.7, .30], [.74, 12.9, -.28], [-.52, 16.6, .2], [.56, 17.0, -.2], [.02, 19.6, 0]]},
 };
 const Salao3D = (() => {

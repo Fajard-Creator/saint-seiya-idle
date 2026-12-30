@@ -606,7 +606,7 @@ function a3SolImpacto(J,e){
 }
 // Reações do titã (metros e radianos locais; segundos do jogo). Valores de apresentação, não de balanço.
 const A3_SOL_REACAO={queda:2.3,inclina:.15,costas:.55,cabeca:.2,olhos:.8,calor:.65,apoio:[-6.2,.9,5.9],cotApoio:[-9.6,5.4,8.4]};
-const A3_SOL_FIM={agonia:.95,tomba:1.75,some:3.4,fundo:15};
+const A3_SOL_FIM={agonia:.95,tomba:1.75,some:4.4,fundo:15};
 function a3AnimarColosso(J,e){
   if(J.solar.t3)return t3Animar(J,e);
   const S=J.solar,t=J.tempo+(S.tempoEntrada||0),g=e.golpe,prep=e.estado==='prep',atq=e.estado==='atq';

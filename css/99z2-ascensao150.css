@@ -43,3 +43,8 @@
 
 /* v1.59: queda da ilha — só a cena e o título na tela */
 .a3.queda .a3-bts,.a3.queda .a3-joy,.a3.queda .a3-grupo,.a3.queda .a3-topo,.a3.queda #a3Prog,.a3.queda .a3-mapa,.a3.queda .a3-dica,.a3.queda .a3-passo,.a3.queda .a3-en,.a3.queda .a3-flut,.a3.queda .a3-distancia,.a3.queda .a3-rota,.a3.queda .a3-preparo,.a3.queda .a3-cadeia,.a3.queda .a3-res{opacity:0!important;transition:opacity .35s;pointer-events:none}
+/* v1.60: nome comprido (Hecatonquiro) cabe inteiro na entrada e na barra; barra do titã some quando ele cai */
+#a3 .a3-tita .a3-trav-txt b{font-size:min(clamp(40px,min(13vw,16dvh),96px),calc(100vw/(var(--n,8)*.92)));white-space:nowrap}
+.a3.solar #a3ChefeN{white-space:nowrap;letter-spacing:.06em}
+.a3.solar.retrato #a3ChefeN{font-size:13px;letter-spacing:.03em}
+.a3.tita-morto .a3-chefe{opacity:0!important;transition:opacity .4s}

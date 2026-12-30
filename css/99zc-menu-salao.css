@@ -131,3 +131,36 @@
   #app.mn .bottom .navb{min-width:92px!important}#app.mn .bottom .navb .med{width:56px!important;height:56px!important}#app.mn .bottom .navb .med svg{width:30px!important;height:30px!important}#app.mn .bottom .navb span{font-size:14px!important}
 }
 @media (prefers-reduced-motion:reduce){#app.mn .pa-ir,#app.mn .trilha.pronta i{animation:none!important}}
+
+/* v1.60 (foto do dono): a moldura do retrato tinha 54 px num espaço de 44 e cobria o nome e o nível */
+#app.mn .profile{gap:12px!important}
+#app.mn .profile .avatar{position:relative!important;display:block!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#app.mn .profile .avatar .av-frame{width:100%!important;height:100%!important;box-sizing:border-box!important;margin:0!important;transform:none!important}
+#app.mn .profile .avatar .lvl{position:absolute!important;inset:auto auto -5px 50%!important;translate:-50% 0!important;transform:none!important;min-width:24px!important;height:15px!important;padding:0 5px!important;border-radius:8px!important;font:800 11px/15px var(--sans)!important;text-align:center!important;background:linear-gradient(180deg,#ffe9ae,#d19a3e)!important;color:#2b1608!important;border:0!important;box-shadow:0 0 0 1.5px #1a0e10!important}
+#app .painel-mesa{display:none}
+@media (min-width:1100px) and (min-height:600px){
+  #app.mn .hud.top{height:64px!important}
+  #app.mn .profile{height:64px!important;gap:16px!important}
+  #app.mn .profile .avatar{width:64px!important;height:64px!important;flex-basis:64px!important}
+  #app.mn .profile .avatar .lvl{min-width:30px!important;height:18px!important;font-size:13px!important;line-height:18px!important}
+  #app.mn .profile .pname{font-size:21px!important}#app.mn .profile .xpbar{width:170px!important;height:5px!important;margin:6px 0 5px!important}#app.mn .profile .xptxt{font-size:13.5px!important}
+  #app.mn .res{height:36px!important;border-radius:18px!important;padding:0 6px 0 10px!important}#app.mn .res span{font-size:16px!important}#app.mn .res .ico{width:21px!important;height:21px!important}#app.mn .res button{width:26px!important;height:26px!important}
+  #app.mn .btn-events{height:36px!important;border-radius:18px!important;padding:0 18px!important;font-size:15px!important}
+  #app.mn .corner .icon-btn{width:46px!important}#app.mn .corner .icon-btn svg{width:25px!important;height:25px!important}
+  #app.mn .trilha{display:none!important}
+  #app.mn .hud.side-right{top:calc(var(--mn-t) + 86px)!important}
+  #app.mn .painel-mesa{display:flex;flex-direction:column;gap:2px;position:absolute;z-index:12;left:var(--mn-e);top:calc(var(--mn-t) + 96px);width:clamp(270px,21vw,350px)}
+  #app.mn .painel-mesa[hidden]{display:none}
+  .painel-mesa header{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 6px;border-bottom:1px solid #e9c67c66}
+  .painel-mesa header b{font:700 17px/1 var(--serif);letter-spacing:.06em;color:#ffe9b8;text-shadow:0 1px 4px #000}
+  .painel-mesa header button{background:none;border:0;font:600 13px/1 var(--sans);color:#e9c67c;cursor:pointer;padding:6px 0;text-shadow:0 1px 3px #000}
+  .painel-mesa .pm-i{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 10px 12px 12px;background:linear-gradient(90deg,#120a0ec7,#120a0e59 78%,transparent);border:0;text-align:left;color:#fbeecd;cursor:pointer}
+  .painel-mesa .pm-i:hover{background:linear-gradient(90deg,#4a2618d9,#4a261859 78%,transparent)}
+  .painel-mesa .pm-i b{display:block;font:600 15px/1.2 var(--sans);text-shadow:0 1px 3px #000}.painel-mesa .pm-i small{display:block;margin-top:3px;font:500 12.5px/1.1 var(--sans);color:#d9c49a}
+  .painel-mesa .pm-i em{flex:0 0 auto;font:700 12.5px/1 var(--sans);font-style:normal;color:#ffdf94}.painel-mesa .pm-i em.g{color:#a9e4ff}
+  .painel-mesa .pm-i u{position:absolute;left:12px;right:10px;bottom:4px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffd97f calc(var(--p)*100%),#ffffff24 0);text-decoration:none}
+  .painel-mesa .pm-i.ok small{color:#ffe08a;font-weight:700}.painel-mesa .pm-i.ok{box-shadow:inset 3px 0 0 #ffcf6a}
+  .painel-mesa .pm-caca{margin-top:12px;min-height:104px;padding:14px 16px;border:0;text-align:left;color:#fff0cd;cursor:pointer;background-size:cover,cover;background-position:center,70% 28%;box-shadow:inset 0 0 0 1px #e9c67c80;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+  .painel-mesa .pm-caca:hover{filter:brightness(1.18)}
+  .painel-mesa .pm-caca small{display:block;font:600 12.5px/1.2 var(--sans);color:#f1cd8c}.painel-mesa .pm-caca b{display:block;margin:4px 0 2px;font:800 23px/1 var(--serif);letter-spacing:.05em;text-shadow:0 2px 6px #000}.painel-mesa .pm-caca i{font:500 13px/1.2 var(--sans);font-style:normal;color:#ead7b0;text-shadow:0 1px 3px #000}
+}

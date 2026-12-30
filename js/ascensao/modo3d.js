@@ -2422,7 +2422,9 @@ function a3dCamera(J, dt){
   if(J.solar){
     const S=J.solar,frente=Math.max(0,H.z-S.centro);
     const recuo=Math.max(0,Math.min(1,(S.centro-H.z)/8));
-    c.position.set(H.x*.82+tm.x,S.piso+(ret?6.1:A3D_CAM_TITA.alt)+tm.y,H.z-(ret?13:A3D_CAM_TITA.dist)-frente*.63+ch.z);
+    /* v1.60: em pé a tela é estreita: mais recuo, e ainda mais enquanto o titã arma o golpe, para a mão dele aparecer */
+    const eT=J.chefeAtual,armaT=ret&&eT&&eT.vivo&&eT.estado==='prep'?1:0;S.recuoCam=(S.recuoCam||0)+(armaT-(S.recuoCam||0))*(1-Math.exp(-dt*(armaT?4:1.6)));const rc=S.recuoCam;
+    c.position.set(H.x*.82+tm.x,S.piso+(ret?7.5+1*rc:A3D_CAM_TITA.alt)+tm.y,H.z-(ret?16.8+2.8*rc:A3D_CAM_TITA.dist)-frente*.63+ch.z);
     const v=J.travessia;
     const f=v?1-THREE.MathUtils.smoothstep(v.t,2.42,3.56):0;
     if(f){
@@ -2432,7 +2434,7 @@ function a3dCamera(J, dt){
       S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29)+.16*S.rugido.value;
       S.halo.rotation.z=t*.086;
     }
-    c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?A3D_CAM_TITA.miraRet:A3D_CAM_TITA.mira-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
+    c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?A3D_CAM_TITA.miraRet+.9+.7*(S.recuoCam||0):A3D_CAM_TITA.mira-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
     if(typeof a3TitaCamPlano==='function')a3TitaCamPlano(J,S,c,ret,f);   /* v1.44: titã inteiro na entrada e na morte (titas-cena.js) */
   }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018+acao*(J.ladoBatida||1)*.026);
@@ -2646,7 +2648,7 @@ function a3dFim(J, venceu){
       R.addEventListener('pointerdown', parar, true); b.textContent = `${txt} (${k})`;
       J.seguir = setInterval(() => { if (A3 !== J || !R.classList.contains('on')){ fim(); return; } if (document.hidden) return; k--; if (k > 0) b.textContent = `${txt} (${k})`; else { fim(); b.click(); } }, 1000); } }
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
-  }, venceu ? (J.solar ? 4400 : J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado; v0.42: a queda inteira do Hipérion */
+  }, venceu ? (J.solar ? 6400 : J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado; v0.42: a queda inteira do Hipérion */
 }
 function a3dSoltarObjetos(raizes, extras){
   const geometrias=new Set(), materiais=new Set(), texturas=new Set(extras||[]);
