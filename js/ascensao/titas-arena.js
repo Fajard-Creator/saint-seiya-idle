@@ -9,7 +9,7 @@ const T3_RUIDO=`float hs(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.34
   float raioz(vec2 p,float t,float s){float k=floor(t*1.3+s*7.),l=fract(t*1.3+s*7.),v=step(.62,hs(vec2(k,s)))*exp(-l*7.)*(.6+.4*step(.5,fract(l*9.)));float x=(hs(vec2(k,s+3.))-.5)*90.,d=abs(p.x-x+(rd(vec2(p.y*.35,k))-.5)*13.+(rd(vec2(p.y*1.3,k+4.))-.5)*4.);return v*(1.6/(.35+d)*smoothstep(-8.,14.,p.y)*.55+.12*exp(-d*.05));}`;
 function t3Ceu(J,S,T,corpo,o={}){
   const U={t:{value:0},fase:{value:0},carga:{value:0},morte:{value:0}};
-  const m=new T.Mesh(new T.PlaneGeometry(210,130),new T.ShaderMaterial({depthWrite:false,fog:false,uniforms:U,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  const m=new T.Mesh(new T.PlaneGeometry(320,150),new T.ShaderMaterial({depthWrite:false,fog:false,uniforms:U,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying vec2 p;uniform float t,fase,carga,morte;${T3_RUIDO}
     void main(){vec3 c;${corpo}
       gl_FragColor=vec4(max(c,0.),1.);
@@ -86,9 +86,9 @@ T3_ARENAS.cronos={fundo:[.008,.012,.03],nevoa:[.035,.035,.06],piso:{brilho:[2.6,
 };
 /* fio que escorre: areia, água, lava ou veneno (cilindro com textura que corre) */
 function t3Fio(J,S,T,cor,o={}){
-  const U={t:{value:0},cor:{value:new T.Color(...cor)},k:{value:1},vel:{value:o.vel||2.2}},m=new T.Mesh(new T.CylinderGeometry(1,o.boca||1.25,1,10,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:o.normal?T.NormalBlending:T.AdditiveBlending,uniforms:U,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 u;uniform float t,k,vel;uniform vec3 cor;${T3_RUIDO}
-    void main(){float n=rd(vec2(u.x*14.,u.y*5.+t*vel))*.6+rd(vec2(u.x*30.,u.y*11.+t*vel*1.5))*.4,b=smoothstep(0.,.1,u.y)*smoothstep(1.,.9,u.y);gl_FragColor=vec4(cor*k*(.25+1.1*n*n),b*smoothstep(.12,.6,n+.12));
+  const U={t:{value:0},cor:{value:new T.Color(...cor)},k:{value:1},vel:{value:o.vel||2.2}},m=new T.Mesh(new T.CylinderGeometry(1,o.boca||1.25,1,10,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:o.normal?T.NormalBlending:T.AdditiveBlending,uniforms:U,vertexShader:'varying vec2 u;varying vec3 n,q;void main(){u=uv;vec4 w=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*vec3(normal.x,0.,normal.z));q=w.xyz;gl_Position=projectionMatrix*w;}',
+    fragmentShader:`varying vec2 u;varying vec3 n,q;uniform float t,k,vel;uniform vec3 cor;${T3_RUIDO}
+    void main(){float m=rd(vec2(u.x*14.,u.y*5.+t*vel))*.6+rd(vec2(u.x*30.,u.y*11.+t*vel*1.5))*.4,b=smoothstep(0.,.1,u.y)*smoothstep(1.,.9,u.y);float f_=pow(abs(dot(normalize(n),normalize(q))),1.4);gl_FragColor=vec4(cor*k*(.2+1.5*m*m)*(.35+f_),b*f_*smoothstep(.20,.62,m+.10));
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     }`}));return {o:m,U};
@@ -144,4 +144,54 @@ T3_ARENAS.hiperion={fundo:[.02,.014,.014],nevoa:[.075,.045,.035],piso:{brilho:[3
   passa(J,e,S,C,A,v,a,s,dt,t){const q=A.troca;A.c.position.set(S.solP.x*.8,S.solM.position.y,24.5);A.g=(A.g||0)+dt*(.05+.06*A.fase+(q?1.2*Math.exp(-q.t):0));A.c.rotation.z=A.g;A.c.scale.setScalar(C.K*(.98+.03*Math.sin(t))*S.solM.scale.x);
     A.cac.forEach((c,i)=>{c.position.y=(i?1:3)+3.5*Math.min(1,A.fase)+.8*Math.sin(t*.5+i*2);c.rotation.x+=dt*.05;c.rotation.z+=dt*.06;});A.veu(t);A.po.t.value=t;A.po.k.value=.7+.6*A.fase+C.mat.uniforms.carga.value;
     if(q&&!q.feito&&q.t>.6){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+6,0xffc35a,18,1.3);for(let i=0;i<4;i++){const an=i*1.57+.4+q.n,r=6;t3Rachar(J,S,Math.sin(an)*r,Math.cos(an)*r,3.4,C.cfg.racha);a3dFaiscas(J,S.aux.set(Math.sin(an)*r,S.piso+.5,S.centro+Math.cos(an)*r),J.leve?6:14,0xffd98a,2.6);}}}
+};
+
+/* lava em volta da arena: crosta escura que se parte sobre o metal vivo */
+function t3Lava(J,S,T,o={}){
+  const U={t:{value:0},k:{value:1},alt:{value:.35}},m=new T.Mesh(new T.RingGeometry(9,96,J.leve?48:72,J.leve?8:14),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:'uniform float t,alt;varying vec2 w;void main(){vec3 p=position;w=p.xy;float r=length(p.xy);p.z+=alt*(sin(p.x*.4+t*.6)+sin(p.y*.33-t*.5))*smoothstep(10.,18.,r);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+    fragmentShader:`uniform float t,k;varying vec2 w;${T3_RUIDO}
+    void main(){float r=length(w);vec2 q=w*.16+vec2(t*.03,-t*.045);float a=rd(q*1.+rd(q*2.3+t*.05)*1.4),b=rd(q*3.1-vec2(t*.08,0.)+a*1.5),f=abs(a*.65+b*.35-.5)*2.;float v=pow(1.-smoothstep(0.,.42,f),1.6),c2=smoothstep(.62,.9,b)*.5;
+      vec3 c=mix(vec3(.022,.010,.008),vec3(.09,.022,.010),b);c+=mix(vec3(1.0,.13,.008),vec3(3.0,.78,.08),v*v)*v*k*mix(1.,.22,smoothstep(1.,11.,w.y))+vec3(.7,.10,.01)*c2*k*.4;c+=vec3(.9,.15,.015)*smoothstep(13.,9.5,r)*k*.7;c=mix(c,vec3(${(o.longe||[.20,.045,.015]).join(',')}),smoothstep(26.,96.,r)*.92);gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      #include <encodings_fragment>
+    }`}));m.rotation.x=-Math.PI/2;m.position.y=o.y??-2.6;m.frustumCulled=false;S.raiz.add(m);return {m,U};
+}
+/* ---------- TIFÃO: caldeira sob a tempestade ---------- */
+T3_ARENAS.tifao={fundo:[.02,.010,.010],nevoa:[.12,.032,.014],piso:{brilho:[2.8,.55,.05],tom:[1.25,1.2,1.25],rug:.5},
+  ceu:`vec2 q=p*vec2(.021,.036);float v=nv(q+vec2(t*.014,-t*.006)),n2=nv(q*2.4+vec2(t*.02,v*2.2-t*.02)),r1=raioz(p,t*1.1,2.),r2=raioz(p-vec2(20.,0.),t*.9,6.),rel=r1+r2;
+    float nu=smoothstep(.28,.82,v*.55+n2*.5),b=smoothstep(26.,-20.,p.y+14.*(n2-.5));c=mix(vec3(.010,.012,.022),vec3(.085,.088,.125),nu*nu);c+=vec3(.50,.085,.018)*b*b*b*(.25+1.1*pow(n2,2.))*(.8+.5*fase);c+=vec3(1.2,.24,.03)*pow(max(0.,n2-.55),2.)*b*5.*(.6+.6*carga);
+    c+=vec3(.75,.85,1.7)*rel*(.8+.9*nu);c*=1.-.6*morte;`,
+  monta(J,S,T,C,A){A.lava=t3Lava(J,S,T,{});A.a=A.peca('picoA',-24,-3,30);A.b=A.peca('picoB',22,-3,26);A.c2=A.peca('picoB',-33,-3,44);A.c2.scale.multiplyScalar(1.5);A.veu=t3Veu(J,S,T,[.30,.085,.03],{y:-2.6,op:.7});A.po=t3Poeira(J,S,T,[2.6,.55,.06],{n:420,vel:.10});},
+  passa(J,e,S,C,A,v,a,s,dt,t){const q=A.troca;A.lava.U.t.value=t*(1+.25*A.fase);A.lava.U.k.value=.75+.25*A.fase+.35*C.mat.uniforms.carga.value-(v.morto?.45*t3ss(v.tm,1.5,4):0);A.lava.m.position.y=-2.6+.55*A.fase+(q?.8*Math.sin(Math.min(1,q.t/2.4)*Math.PI):0);A.veu(t);A.po.t.value=t;A.po.k.value=.7+.5*A.fase+C.mat.uniforms.carga.value*.8;
+    if(q&&!q.feito&&q.t>.6){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+6,0xff6a2a,18,1.3);for(let i=0;i<5;i++){const an=i*1.257+q.n,r=6.4;t3Rachar(J,S,Math.sin(an)*r,Math.cos(an)*r,3.4,C.cfg.racha);a3dLascas(J,Math.sin(an)*r,S.centro+Math.cos(an)*r,J.leve?3:7,1.8);}}}
+};
+
+/* ---------- ÉQUIDNA: gruta dos ninhos ---------- */
+T3_ARENAS.equidna={fundo:[.014,.008,.022],nevoa:[.050,.030,.080],piso:{brilho:[.45,1.7,.30],tom:[1.1,1.08,1.15],rug:.5},
+  ceu:`vec2 q=p*vec2(.030,.030);float v=nv(q+t*.006),n2=nv(q*2.5+vec2(v*2.,-t*.02)),d=length((p-vec2(0.,6.))*vec2(.75,1.));float ab=smoothstep(34.,8.,d+13.*(v-.5));
+    float par=nv(p*vec2(.16,.055)+vec2(0.,v*2.));c=mix(vec3(.012,.008,.020)+vec3(.030,.020,.045)*par*par*2.,vec3(.16,.075,.30)*(.45+.9*n2),ab*.9);float fx=pow(max(0.,rd(vec2(p.x*.16+p.y*.05,3.+t*.04))-.42),1.6)*smoothstep(-16.,26.,p.y);c+=vec3(.55,.34,1.0)*fx*ab*1.5*(.8+.4*fase);
+    c+=vec3(.10,.42,.10)*pow(n2,2.)*smoothstep(4.,-22.,p.y+8.*v)*(.35+.4*fase+.5*carga);`,
+  monta(J,S,T,C,A){A.est=[[-13,24,20,'estalA'],[12,25,24,'estalB'],[-4,27,30,'estalB'],[19,26,17,'estalA'],[-21,25,30,'estalB'],[5,28,36,'estalA']].map(([x,y,z,n])=>A.peca(n,x,y,z));A.p=[A.peca('picoA',-25,-5,30),A.peca('picoA',27,-6,36)];A.p[1].rotation.y=2;
+    A.nin=[[-14.6,-.8,9.5],[14.9,-.9,10.5],[-18,1.4,19],[18.5,2,21]].map(([x,y,z],i)=>{const n=A.peca('ninho',x,y,z),o=A.peca('ovos',x,y,z);n.rotation.y=o.rotation.y=i*1.3;const k=i>1?1.35:1.1;n.scale.multiplyScalar(k);o.scale.multiplyScalar(k);return {n,o,f:i*2.1,e:0};});
+    A.veu=t3Veu(J,S,T,[.115,.065,.185],{y:-1.6,op:.8,n:7});A.po=t3Poeira(J,S,T,[.55,1.7,.35],{n:220,vel:.022,tam:30});},
+  passa(J,e,S,C,A,v,a,s,dt,t){const q=A.troca,ag=a&&a.tipo==='chuva'?1:0;for(const n of A.nin){n.e=t3Mola(n.e,ag?1:0,2,dt);const k=Math.max(0,Math.sin(t*2.3+n.f)-.72)*3.2+n.e*1.4+.25*A.fase;n.o.rotation.z=Math.sin(t*31+n.f)*.030*k;n.o.rotation.x=Math.cos(t*27+n.f)*.026*k;n.o.position.y=n.n.position.y+.05*k;}
+    A.veu(t);A.po.t.value=t;A.po.k.value=.7+.5*A.fase;if(q&&!q.feito&&q.t>.6){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+6,0xb87aff,18,1.3);A.est.slice((q.n-1)*2,(q.n-1)*2+2).forEach(m=>m.userData.cai=0);for(let i=0;i<4;i++){const an=i*1.57+.5+q.n,r=6.4;t3Rachar(J,S,Math.sin(an)*r,Math.cos(an)*r,3.2,C.cfg.racha);a3dPoeira(J,Math.sin(an)*r,S.centro+Math.cos(an)*r,9,1.8,{cor:0x7ad05a,sobe:3});}}
+    for(const m of A.est)if(m.userData.cai!=null){m.userData.cai+=dt;m.position.y-=dt*m.userData.cai*30;if(m.position.y<-30)m.visible=false;}}
+};
+/* ---------- ENCÉLADO: a cratera do Etna ---------- */
+T3_ARENAS.encelado={fundo:[.030,.006,.008],nevoa:[.12,.022,.016],piso:{brilho:[2.9,.60,.05],tom:[1.15,1.1,1.1],rug:.62},
+  ceu:`vec2 q=p*vec2(.024,.030);float v=nv(q+vec2(t*.006,-t*.022)),n2=nv(q*2.6+vec2(v*2.4,-t*.05)),x=abs(p.x-2.)*.055;float col=exp(-x*x*(2.2-smoothstep(-10.,40.,p.y)*1.5));
+    c=mix(vec3(.085,.007,.012),vec3(.40,.030,.022),smoothstep(34.,-14.,p.y+14.*(v-.5)))*(.45+.9*n2);float fu=smoothstep(.34,.78,n2*.6+v*.5);c=mix(c,vec3(.030,.022,.024)+vec3(.55,.10,.02)*pow(1.-fu,2.)*col,fu*(.55+.4*col));c+=vec3(1.9,.40,.04)*col*pow(max(0.,1.-abs(n2-.5)*5.),2.)*smoothstep(30.,-8.,p.y)*(.55+.5*fase+.6*carga);
+    float mo=smoothstep(.0,-1.2,p.y+7.-12.*nv(vec2(p.x*.045,2.))+abs(p.x)*.05);c=mix(c,vec3(.026,.010,.012)+vec3(1.1,.13,.012)*pow(max(0.,1.-abs(rd(vec2(p.x*.26+p.y*.12,p.y*.34+t*.05))-.5)*9.),3.)*smoothstep(-24.,-8.,p.y),mo);c*=1.-.6*morte;`,
+  monta(J,S,T,C,A){A.lava=t3Lava(J,S,T,{});A.serra=A.peca('serra',0,-2.4,15.5);A.a=A.peca('picoA',-26,-3,27);A.b=A.peca('picoA',25,-5,31);A.b.rotation.y=2.3;A.veu=t3Veu(J,S,T,[.28,.085,.035],{y:-2.4,op:.7});A.po=t3Poeira(J,S,T,[2.8,.62,.06],{n:420,vel:.12});A.er=t3Fio(J,S,T,[2.4,.50,.05],{vel:2.6});A.er.o.scale.set(2.2,26,2.2);A.er.o.position.set(-26,18,27.5);S.raiz.add(A.er.o);},
+  passa(J,e,S,C,A,v,a,s,dt,t){const q=A.troca,L=A.lava;L.U.t.value=t*(1+.25*A.fase);L.U.k.value=.75+.3*A.fase+.35*C.mat.uniforms.carga.value-(v.morto?.5*t3ss(v.tm,1.5,4):0);L.m.position.y=-2.6+.6*A.fase;A.veu(t);A.po.t.value=t;A.po.k.value=.7+.5*A.fase+C.mat.uniforms.carga.value;A.er.U.t.value=-t;A.er.U.k.value=(a&&a.tipo==='chuva'?1:.25)+.4*A.fase+(q?1:0);A.er.o.visible=!v.morto;
+    if(q&&!q.feito&&q.t>.6){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+6,0xff7a2a,18,1.3);for(let i=0;i<5;i++){const an=i*1.257+q.n,r=6.4;t3Rachar(J,S,Math.sin(an)*r,Math.cos(an)*r,3.6,C.cfg.racha);a3dLascas(J,Math.sin(an)*r,S.centro+Math.cos(an)*r,J.leve?3:8,2.2);}}}
+};
+/* ---------- HECATONQUIRO: muralha do Tártaro sob trovões ---------- */
+T3_ARENAS.hecatonquiro={fundo:[.014,.014,.030],nevoa:[.050,.046,.085],piso:{brilho:[.7,1.1,2.8],tom:[1.1,1.1,1.16],rug:.62},
+  ceu:`vec2 q=p*vec2(.021,.036);float v=nv(q+vec2(t*.016,0.)),n2=nv(q*2.4+vec2(-t*.03,v*2.)),r1=raioz(p,t*1.2,3.),r2=raioz(p+vec2(26.,0.),t,8.),r3=raioz(p-vec2(24.,0.),t*.85,11.)*step(.5,fase),rel=r1+r2+r3;
+    float nu=smoothstep(.25,.82,v*.55+n2*.5);c=mix(vec3(.012,.012,.034),vec3(.105,.090,.175),nu*nu);c+=vec3(.20,.15,.42)*pow(max(0.,n2-.45),1.5)*2.2;c*=.7+.6*smoothstep(-12.,30.,p.y);c+=vec3(.95,1.0,2.3)*rel*(.75+.9*nu)*(.85+.35*fase);c+=vec3(.16,.13,.28)*exp(-pow((p.y+14.)*.075,2.))*(.6+.6*n2);c*=1.-.45*morte;`,
+  monta(J,S,T,C,A){A.m=[A.peca('muro',-22,-4,25),A.peca('muro',22.5,-5,27)];A.m[0].rotation.y=Math.PI-.45;A.m[1].rotation.y=Math.PI+.45;A.cac=[A.peca('cacos',-14.5,2,14),A.peca('cacos',15,5,17),A.peca('cacos',3,17,26)];A.cac.forEach((c,i)=>c.rotation.y=i*2);A.chu=t3Chuva(J,S,T,[.20,.22,.40],{vento:-5,n:200});A.veu=t3Veu(J,S,T,[.125,.115,.20],{y:-2.8,op:.8});},
+  passa(J,e,S,C,A,v,a,s,dt,t){const q=A.troca;A.cac.forEach((c,i)=>{c.position.y=[2,5,17][i]+3*Math.min(1,A.fase)+1.1*Math.sin(t*.45+i*2);c.rotation.x+=dt*.05*(1+A.fase);c.rotation.z+=dt*.07;});A.chu.t.value=t;A.chu.k.value=.6+.4*A.fase;A.veu(t);
+    if(q&&!q.feito&&q.t>.6){q.feito=true;a3dTremor(J,1);a3dOnda(J,0,S.centro+6,0xa8c0ff,18,1.3);for(let i=0;i<5;i++){const an=i*1.257+q.n,r=6.4;t3Rachar(J,S,Math.sin(an)*r,Math.cos(an)*r,3.4,C.cfg.racha);if(typeof a3Relampago==='function')a3Relampago(J,[new THREE.Vector3(Math.sin(an)*r,S.piso+22,S.centro+Math.cos(an)*r+3),new THREE.Vector3(Math.sin(an)*r,S.piso+.2,S.centro+Math.cos(an)*r)],.5);}}}
 };

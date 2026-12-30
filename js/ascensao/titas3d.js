@@ -61,7 +61,12 @@ function t3Materia(T,tex,L,o={}){
       #include <skinbase_vertex>
       #include <skinnormal_vertex>
       #include <skinning_vertex>
-      vec4 w=modelMatrix*vec4(transformed,1.);vW=w.xyz;vN=mat3(modelMatrix)*objectNormal;gl_Position=projectionMatrix*viewMatrix*w;
+      #ifdef USE_INSTANCING
+        mat4 im=modelMatrix*instanceMatrix;
+      #else
+        mat4 im=modelMatrix;
+      #endif
+      vec4 w=im*vec4(transformed,1.);vW=w.xyz;vN=mat3(im)*objectNormal;gl_Position=projectionMatrix*viewMatrix*w;
     }`,
     fragmentShader:`uniform sampler2D mCor,mNor,mMas;uniform vec3 solD,solC,ceu,chao,contraD,contraC,emi,emi2,nevoa,golpeC;uniform vec2 nevoaY;uniform vec4 golpe[3];uniform vec4 bate;
     uniform float t,carga,ferida,emiK,fim,pedra,pisoY;varying vec3 vW,vN,vR;varying vec2 vU;
@@ -85,8 +90,8 @@ function t3Materia(T,tex,L,o={}){
       vec3 cor=dif*(solC*luz+amb*2.)+F0*solC*min(D*vis,9.)*luz+(F0+(1.-F0)*fr*(1.-rug)*.7)*ref*ao*(1.-.45*rug);
       cor+=contraC*(c*.75+.045)*pow(1.-nv,2.6)*clamp(dot(N,contraD)*.7+.55,0.,1.)*ao;
       /* fendas: as que já vivem acesas e as que abrem com a carga do golpe e os ferimentos */
-      float fl=.72+.34*sin(vR.y*2.6-t*1.9+2.2*sin(vR.x*1.7+t*.5)),lim=mix(.66,.10,clamp(ferida,0.,1.)),e=smoothstep(lim,lim+.22,k.r)*(fl+carga*.9)+k.r*k.r*carga*.8;
-      cor+=mix(emi2,emi,smoothstep(.25,1.,e))*e*emiK*(1.-pedra);
+      float fl=.72+.34*sin(vR.y*2.6-t*1.9+2.2*sin(vR.x*1.7+t*.5)),lim=mix(.66,.10,clamp(ferida,0.,1.)),e=smoothstep(lim,lim+.22,k.r)*(fl+carga*.40)+k.r*k.r*carga*.35;
+      cor+=mix(mix(emi2,emi,smoothstep(.25,1.,e)),c*4.2,step(.97,k.b))*e*emiK*(1.-pedra);   /* metal pleno marca olho: brilha na própria cor */
       for(int i=0;i<3;i++){float r=distance(vW,golpe[i].xyz),g=golpe[i].w*exp(-r*r*.42);cor+=golpeC*g*(.10+.5*c+.9*smoothstep(.10,.5,k.r))*(.6+.6*max(dot(N,V),0.));}
       {float r=distance(vW,bate.xyz);cor+=golpeC*bate.w*exp(-r*r*.05)*(c+.03);}
       cor+=emi*beira*1.6;
@@ -179,7 +184,7 @@ function t3Corpo(J,S,T,B,cfg){
 /* membros moles (tentáculo, serpente, cauda): n cópias numa malha só; cada cópia segue uma curva por pontos (metros da arena) */
 function t3Moles(J,S,T,C,nome,n,nb,comp,o={}){
   const m=C.B.malhas[nome],ex=o.extra||0,tot=nb+ex,ossos=[],V=()=>new T.Vector3();m.nOssos=tot;
-  for(let c=0;c<n;c++)for(let i=0;i<tot;i++){const b=new T.Bone();b.position.set(...(i<nb?[0,(i+.5)/nb*comp,0]:o.pos[i-nb]));ossos.push(b);}
+  for(let c=0;c<n;c++)for(let i=0;i<tot;i++){const b=new T.Bone();b.position.set(...(o.repouso?o.repouso[i]:i<nb?[0,(i+.5)/nb*comp,0]:o.pos[i-nb]));ossos.push(b);}
   const sk=new T.SkinnedMesh(t3Geo(T,m,n),C.mat);sk.name=nome;sk.frustumCulled=false;sk.add(...ossos);S.raiz.add(sk);S.raiz.updateMatrixWorld(true);
   const rel=new T.Matrix4().copy(S.raiz.matrixWorld).invert();const inv=ossos.map(b=>new T.Matrix4().multiplyMatrices(rel,b.matrixWorld).invert());sk.bind(new T.Skeleton(ossos,inv),new T.Matrix4());
   const N=30,am=Array.from({length:N+1},V),ac=new Float32Array(N+1),t=V(),b=V(),x=V(),p=V(),q=V(),M=new T.Matrix4();
@@ -189,8 +194,22 @@ function t3Moles(J,S,T,C,nome,n,nb,comp,o={}){
     let j=0;const em=(s,out)=>{while(j<N-1&&ac[j+1]<s)j++;while(j>0&&ac[j]>s)j--;const f=(s-ac[j])/Math.max(1e-5,ac[j+1]-ac[j]);return out.lerpVectors(am[j],am[j+1],Math.max(-.2,Math.min(1.2,f)));};
     b.copy(barriga);for(let i=0;i<nb;i++){const s=(i+.5)/nb*L;em(s,p);em(Math.min(L,s+L*.022),q);em(Math.max(0,s-L*.022),t);t.subVectors(q,t).normalize();b.addScaledVector(t,-b.dot(t));if(b.lengthSq()<1e-6)b.set(0,1,.01).addScaledVector(t,-t.y);b.normalize();if(torce){b.applyAxisAngle(t,torce);}
       x.crossVectors(t,b);const h=ossos[c*tot+i];M.makeBasis(x,t,b);h.quaternion.setFromRotationMatrix(M);h.position.copy(p);h.scale.setScalar(C.K*esp);}
-    return L;};
-  return {sk,ossos,curva,nb,tot,osso:(c,i)=>ossos[c*tot+i]};
+    fimP.copy(am[N]);fimT.subVectors(am[N],am[N-1]).normalize();fimB.copy(b);fimE=esp;return L;};
+  const fimP=V(),fimT=V(),fimB=V();let fimE=1;
+  /* cabeça da serpente: segue o fim da curva, vira para o alvo e abre a boca */
+  const cabeca=(c,olhar,quanto,boca)=>{const h=ossos[c*tot+nb],j=ossos[c*tot+nb+1];if(!h)return;q.subVectors(olhar,fimP).normalize();t.copy(fimT).lerp(q,quanto).normalize();b.copy(fimB).addScaledVector(t,-fimB.dot(t));if(b.lengthSq()<1e-5)b.set(0,-1,0);b.normalize();x.crossVectors(t,b);M.makeBasis(x,t,b);h.quaternion.setFromRotationMatrix(M);h.position.copy(fimP);h.scale.setScalar(C.K*fimE);
+    if(j){j.quaternion.setFromAxisAngle(p.set(1,0,0),.95*boca).premultiply(h.quaternion);p.fromArray(o.pos[1]).sub(q.fromArray(o.pos[0])).applyQuaternion(h.quaternion).multiplyScalar(C.K*fimE);j.position.copy(h.position).add(p);j.scale.copy(h.scale);}return h;};
+  return {sk,ossos,curva,cabeca,nb,tot,fimP,osso:(c,i)=>ossos[c*tot+i]};
+}
+/* corrente com peso: elos instanciados presos a um ponto que se move; o chão da arena a segura */
+function t3Corrente(J,S,T,C,nome,n,passo,o={}){
+  const g=t3Geo(T,C.B.malhas[nome]);S.raiz.remove(C.solta(nome,S.raiz));const m=new T.InstancedMesh(g,C.matS,n);m.frustumCulled=false;m.name='Corrente';S.raiz.add(m);
+  const P=Array.from({length:n+1},(_,i)=>new T.Vector3((o.x||0),4-i*passo,8)),A=P.map(p=>p.clone()),q=new T.Quaternion(),q2=new T.Quaternion(),y=new T.Vector3(0,1,0),d=new T.Vector3(),M=new T.Matrix4(),sc=new T.Vector3(),c=new T.Vector3();let ini=true;
+  return {m,P,passa(dt,ancora,puxa){if(ini){ini=false;P.forEach((p,i)=>{p.copy(ancora);p.y-=i*passo;A[i].copy(p);});}
+    const k=Math.max(1,Math.min(4,Math.ceil(dt/.017))),h=dt/k;for(let s=0;s<k&&dt>0;s++){for(let i=1;i<=n;i++){const p=P[i],a=A[i];d.subVectors(p,a).multiplyScalar(.985);a.copy(p);p.add(d);p.y-=(o.g||26)*h*h;if(puxa)p.addScaledVector(puxa,h*h*i/n);}
+      P[0].copy(ancora);for(let r=0;r<5;r++){for(let i=0;i<n;i++){d.subVectors(P[i+1],P[i]);const L=d.length()||1e-4,e=(L-passo)/L;if(i===0)P[1].addScaledVector(d,-e);else{P[i].addScaledVector(d,e*.5);P[i+1].addScaledVector(d,-e*.5);}}
+        for(let i=1;i<=n;i++){const p=P[i];if(p.y<.28&&p.y>-1.6&&Math.hypot(p.x,p.z)<11){p.y=.28;A[i].x+=(p.x-A[i].x)*.25;A[i].z+=(p.z-A[i].z)*.25;}}}}
+    for(let i=0;i<n;i++){d.subVectors(P[i+1],P[i]);q.setFromUnitVectors(y,d.normalize());q2.setFromAxisAngle(y,i%2*Math.PI/2+.2);q.multiply(q2);c.lerpVectors(P[i],P[i+1],.5);m.setMatrixAt(i,M.compose(c,q,sc.setScalar(o.esc||1)));}m.instanceMatrix.needsUpdate=true;}};
 }
 /* mola pesada para números e vetores */
 function t3Mola(x,alvo,w,dt){const k=1-Math.exp(-w*dt);return x+(alvo-x)*k;}
