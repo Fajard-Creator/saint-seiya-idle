@@ -72,4 +72,4 @@ P = [bloco((0,1.20,.05), (.66,.40,.50), .06, (4,0,2), 21, 2600, 'peito', 'peito'
 OS = ossos_par([('raiz', '', (0,0,0)), ('ventre2', 'raiz', (.03,.24,.06)), ('torso', 'raiz', (0,.45,0)), ('ventre1', 'torso', (0,.62,.08)), ('peito', 'torso', (0,1.1,0)), ('nucleo', 'peito', (0,1.18,.50)), ('gola', 'peito', (0,1.7,0)), ('pico', 'peito', (0,1.8,-.5)), ('cabeca', 'peito', (0,1.74,.1)),
      ('ombroE', 'peito', (1.0,1.6,0)), ('bracoE', 'ombroE', (1.40,1.22,.08)), ('pedraE', 'bracoE', (1.66,.92,.2)), ('antebE', 'bracoE', (1.66,.92,.22)), ('maoE', 'antebE', (1.88,.26,.54))])
 CORES = [(.36,.27,.19), (.44,.40,.36), (.8,.5,.15), (1.,.7,.2), (1.0,.62,.12), (1.0,.75,.45), (.45,.5,.8)]
-if __name__ == '__main__': principal('terra', P, OS, CORES, qual=(46, 38))
+if __name__ == '__main__': principal('terra', P, OS, CORES, qual=(42, 34))
