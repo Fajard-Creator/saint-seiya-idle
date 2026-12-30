@@ -11,7 +11,7 @@ const THREE_EXTRAS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader
 const KLEOS_V = ((document.currentScript && /[?&]v=([^&]+)/.exec(document.currentScript.src)) || [])[1] || '';
 function loadScript(src){ if (KLEOS_V && !/^(https?:|data:|blob:)|\?/.test(src)) src += '?v=' + KLEOS_V; return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false;
   /* C3PO: timeout — CDN que aceita a conexão e não responde não pode travar a tela de carga para sempre */
-  const limite = setTimeout(() => { s.remove(); rej(new Error('tempo esgotado: ' + src)); }, 12000);
+  const limite = setTimeout(() => { s.remove(); rej(new Error('tempo esgotado: ' + src)); }, /^https?:/.test(src) ? 12000 : 60000);   /* v1.50: os arquivos do próprio jogo são grandes; 12 s derrubava quem tem internet lenta no celular */
   s.onload = () => { clearTimeout(limite); res(); }; s.onerror = () => { clearTimeout(limite); rej(new Error(src)); }; document.head.appendChild(s); }); }
 /* Retratos, visualizador e Ascensão podem pedir o motor simultaneamente. */
 let cargaThree = null, cargaBloom = null;

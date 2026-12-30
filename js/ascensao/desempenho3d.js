@@ -65,7 +65,7 @@ function a3SombrasLeves(J,ms){
   if(!J.sombrasLeves){ J.sombrasLeves=[]; const c=J.cena,antes=c.onBeforeRender;
     c.onBeforeRender=function(r,...a){ if(r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate))
       for(const m of J.sombrasLeves){ const s=m.geometry.userData.sombra; if(s)m.geometry.setDrawRange(s[0],s[1]); } return antes.call(this,r,...a); }; }
-  for(const m of ms)if(m?.isMesh&&m.castShadow&&!J.sombrasLeves.includes(m)&&a3SombraLeve(THREE,m,26))J.sombrasLeves.push(m);
+  for(const m of ms)if(m?.isMesh&&m.castShadow&&!J.sombrasLeves.includes(m)&&a3SombraLeve(THREE,m,20))J.sombrasLeves.push(m);
 }
 // Altura aproximada em pixels do alvo de renderização. A banda evita trocas
 // sucessivas com o balanço da câmera. O líder mantém a malha cheia por mais tempo.
