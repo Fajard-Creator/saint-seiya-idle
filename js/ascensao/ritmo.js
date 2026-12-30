@@ -103,8 +103,8 @@ function a3Qualidade(J){
     if(J.sol.shadow.map){J.sol.shadow.map.dispose();J.sol.shadow.map=null;}
   }
   if(J.faiscasDom)J.faiscasDom.visible=!J.leve;
-  J.cena.fog.near=G.nevoa[0];
-  J.cena.fog.far=G.nevoa[1];
+  J.cena.fog.near=(J.nevoaMundo||G.nevoa)[0];   /* v1.50: o mundo novo tem o ar de cada domínio */
+  J.cena.fog.far=(J.nevoaMundo||G.nevoa)[1];
   $('a3Fps').hidden=!S.settings.a3Fps;
 }
 function a3Monitor(J,dt){

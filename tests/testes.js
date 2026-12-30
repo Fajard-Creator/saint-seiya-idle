@@ -841,10 +841,10 @@
     ok(!$('bTita') && !$('s-batalha').classList.contains('tita-on') && !$('s-batalha').classList.contains('tita-intro'), 'painel fora da Caçada'); ok(!$('bIntro').classList.contains('tita'));
   } finally { if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
   test('Titãs v0.25: titãs de verdade — cena colossal, heróis minúsculos, rosto visível, golpe com impacto e treino livre', async () => { freshA(); forte(); let b; try {
-    const nomes = ATIV.titas.chefes.map(c => c.n); ['Hipérion', 'Cronos', 'Tifão', 'Hecatonquiro'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
+    const nomes = ATIV.titas.chefes.map(c => c.n); ['Heliarco', 'Litógon', 'Drímon', 'Críon'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
     ATIV.titas.chefes.forEach(c => { ok(c.cena && TITA_CENAS[c.cena], 'sem cena: ' + c.n); ok(c.t, 'sem epíteto: ' + c.n); });
     const carrega = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = src; });
-    for (const c of ATIV.titas.chefes){ ok(await carrega(`assets/titas/${c.cena}.webp`) >= 1000, 'pintura ' + c.cena); ok(await carrega(`assets/titas/${c.cena}-mini.webp`) > 0, 'miniatura ' + c.cena); }
+    for (const c of ATIV.titas.chefes){ ok(await carrega(`assets/elementais/${c.cena}.webp`) >= 1000, 'pintura ' + c.cena); ok(await carrega(`assets/elementais/${c.cena}-mini.webp`) > 0, 'miniatura ' + c.cena); }
     const pr = MODOS.titas.preparar(); ok(pr.ok, pr.msg); ok(pr.cfg.colosso && pr.cfg.colosso.cena, 'sem a cena do titã');
     b = openBattle(opcoesBatalha('titas', pr.cfg)); b.paused = true;
     const scr = $('s-batalha'), T = titaDe(b), cena = $('bColosso');
@@ -869,7 +869,7 @@
     ok(!$('bColosso') && !$('s-batalha').classList.contains('colosso'), 'cena colossal fora da Caçada'); ok(b.heroes.every(u => !u.cpos), 'posições colossais fora da Caçada');
     b.cancel = true; closeBattle(); b = null;
     /* treino livre: qualquer titã, sem gastar caçada, sem recompensa e sem recorde */
-    const n0 = tentativasRestantes('titas'), tr = MODOS.titas.preparar({treino:1, tita:'mares'}); ok(tr.ok, tr.msg); ok(tr.cfg.titulo.includes('Hecatonquiro'), tr.cfg.titulo); eq(tr.cfg.colosso.cena, 'hecatonquiro');
+    const n0 = tentativasRestantes('titas'), tr = MODOS.titas.preparar({treino:1, tita:'mares'}); ok(tr.ok, tr.msg); ok(tr.cfg.titulo.includes('Críon'), tr.cfg.titulo); eq(tr.cfg.colosso.cena, 'gelo');
     const g0 = S.gems, out = resolverLuta(abrirLuta('titas', {treino:1, tita:'mares'}), resV({win:false, danoChefe:5000, fracChefe:.6}));
     ok(out.treino); eq(out.rw.length, 0); eq(S.gems, g0); eq(tentativasRestantes('titas'), n0, 'treino gastou caçada'); ok(!(estadoModo('titas').hist.rec || {}).mares, 'treino mexeu no recorde');
     for (let i = 0; i < n0; i++) resolverLuta(abrirLuta('titas', {}), resV({win:false, danoChefe:10, fracChefe:.01}));
@@ -882,7 +882,7 @@
   test('Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe', async () => { freshA(); forte(); let b; const rnd = Math.random; try {
     const ids = ATIV.titas.chefes.map(c => c.id), nomes = ATIV.titas.chefes.map(c => c.n);
     eq(ATIV.titas.chefes.length, 7, 'um titã por dia da semana'); eq(new Set(ids).size, 7, 'id repetido');
-    ['Kraken', 'Equidna', 'Encélado'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
+    ['Talassor', 'Nictero', 'Pirakto'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
     const abrir = id => { if (b){ b.cancel = true; closeBattle(); } const pr = MODOS.titas.preparar({treino:1, tita:id}); ok(pr.ok, pr.msg); b = openBattle(opcoesBatalha('titas', pr.cfg)); b.paused = true; return titaDe(b); };
     /* Kraken: a cada 3 turnos os 2 heróis de maior ataque perdem a vez */
     let T = abrir('kraken'); eq(T.mec, 'agarrar'); ok(titaMecTexto(T, b).includes('3 turnos'), titaMecTexto(T, b));
@@ -893,7 +893,7 @@
     b.fast = true; const h0 = T.hp; await takeTurn(b, fortes[0]); eq(T.hp, h0, 'herói agarrado agiu'); ok(!fortes[0].status.some(s => s.t === 'agarrado'), 'agarrado por mais de um turno');
     /* Equidna: ninhada no 1º turno; com cria viva, metade do dano */
     T = abrir('equidna'); eq(T.mec, 'ninhada'); ok(titaMecTexto(T, b).includes('1º turno'), titaMecTexto(T, b));
-    mecanicaChefe(b, T); const crias = b.enemies.filter(e => e.alive && e.cria); eq(crias.length, 2, 'ninhada'); ok(crias.every(c => c.name === 'Cria de Equidna'));
+    mecanicaChefe(b, T); const crias = b.enemies.filter(e => e.alive && e.cria); eq(crias.length, 2, 'ninhada'); ok(crias.every(c => c.name === 'Cria de Nictero'));
     ok(titaMecTexto(T, b).includes('metade'), titaMecTexto(T, b));
     Math.random = () => .5; const H = b.heroes[0], comCria = calcDmg(H, T, 1, false, b).d;
     crias.forEach(c => { c.alive = false; }); const semCria = calcDmg(H, T, 1, false, b).d; Math.random = rnd;
@@ -905,7 +905,7 @@
     ok(titaMecTexto(T, b).includes('próximo'), titaMecTexto(T, b)); mecanicaChefe(b, T);
     const vivos = b.heroes.filter(h => h.alive); ok(vivos.length && vivos.every(h => h.status.some(s => s.t === 'queimadura' && s.v > 0 && s.n === TITA_MEC.erupcao.turnos)), 'erupção sem queimar todos');
     /* cada titã novo tem cena, pintura e miniatura */
-    ['kraken', 'equidna', 'encelado'].forEach(c => { const C = TITA_CENAS[c]; ok(C && C.tronco.length === 4 && C.rosto.length === 2 && C.golpeMs > 0, 'cena ' + c); });
+    ['agua', 'sombra', 'fogo'].forEach(c => { const C = TITA_CENAS[c]; ok(C && C.tronco.length === 4 && C.rosto.length === 2 && C.golpeMs > 0, 'cena ' + c); });
     ok(UI_ATIV.titas.corpo().split('class="at-ts').length - 1 === 7, 'seletor sem os 7 titãs');
     ATIV.titas.chefes.forEach(c => ok(SOM.nomes().includes(TITA_SOM[c.cena]), 'sem som de elemento: ' + c.n));   /* v0.26: cor e som do elemento de cada titã */
   } finally { Math.random = rnd; atEsc.titas.sel = null; if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
@@ -1758,8 +1758,8 @@
       J.cam.position.set(0,J.cam.position.y,gz-12);a3dPortoesPasso(J,0);ok(p.fE.visible&&p.fD.visible,'longe: folhas à vista');
       J.cam.position.set(-.6,J.cam.position.y,gz-2);a3dPortoesPasso(J,0);ok(!p.fE.visible&&!p.fD.visible,'cruzando o vão: folhas somem');
       J.cam.position.set(0,J.cam.position.y,gz+6);a3dPortoesPasso(J,0);ok(p.fE.visible,'depois do vão: voltam');
-      const cp=J.ciprestes[0],cx=cp.position.x,cz=cp.position.z;J.h.x=cx;J.h.z=cz+4;J.cam.position.set(cx,J.cam.position.y,cz-4);a3dCiprestes(J);ok(!cp.visible,'cipreste entre a câmera e o herói some');
-      J.h.x=-cx;a3dCiprestes(J);ok(cp.visible,'fora do corredor de visão, volta');
+      if(J.ciprestes){const cp=J.ciprestes[0],cx=cp.position.x,cz=cp.position.z;J.h.x=cx;J.h.z=cz+4;J.cam.position.set(cx,J.cam.position.y,cz-4);a3dCiprestes(J);ok(!cp.visible,'cipreste entre a câmera e o herói some');
+      J.h.x=-cx;a3dCiprestes(J);ok(cp.visible,'fora do corredor de visão, volta');}   /* v1.50: no mundo novo quem abre o corredor é o shader (a3Vao) */
       /* v1.45 (Ascensão r11): o pórtico some por QUEM ELE TAPA (líder além do vão, câmera antes), com transição curta no tempo */
       const o=J.porticos[1],hz=J.h.z;J.h.z=o.z+2;J.cam.position.set(0,o.y+6,o.z-3);a3dPortoesPasso(J,1);ok(!o.m.visible,'câmera alta a 3 m com o líder além: o pórtico não vira placa translúcida');
       J.cam.position.set(0,o.y+6,o.z-12);a3dPortoesPasso(J,1);ok(!o.m.visible,'a 12 m, ainda tapando o líder: some por inteiro');
@@ -1807,7 +1807,7 @@
       for(const g of ordem){
         a3Preferencia('a3Graf',g);eq(J.graf,g);eq(S.settings.a3Graf,g);
         const G=A3_GRAFICOS[g];
-        eq(J.r.shadowMap.enabled,G.sombra>0);eq(J.cena.fog.far,G.nevoa[1]);
+        eq(J.r.shadowMap.enabled,G.sombra>0);eq(J.cena.fog.far,(J.nevoaMundo||G.nevoa)[1]);
         if(G.sombra)eq(J.sol.shadow.mapSize.x,J.movel?G.sombra:(G.sombraPC||G.sombra));
         const pr=a3Densidade({...J,movel:true},393,852,3),pix=393*852*pr*pr;
         ok(pix<=G.pixels+1&&Math.min(393,852)*pr<=G.lado+.01,'teto do celular em '+g);
@@ -1866,6 +1866,7 @@
       const h=J.h;
       await atlasFisionomia.decode();
       for(const a of [h,...J.aliados]){
+        if(a.malha.userData.pele){ok(a.malha.isSkinnedMesh&&a.malha.geometry.attributes.position.array.every(Number.isFinite),a.k+' corpo novo');continue;}   /* v1.50: rosto e armadura já vêm no corpo novo */
         const arm=a.malha.getObjectByName('armadura-'+a.k);
         ok(arm && arm.skeleton===a.malha.skeleton);
         for(const lado of ['E','D'])for(const parte of ['coxa','canela','pe']){
@@ -1888,7 +1889,7 @@
       const pos=aliado.grp.position.clone();
       for(const aspecto of [.46,2.16]){
         cam.aspect=aspecto;cam.updateProjectionMatrix();cam.position.set(0,4,-8);cam.lookAt(0,2,3);
-        aliado.grp.position.set(1.8,0,-6);
+        aliado.grp.position.set(1.8,0,-4);   /* v1.50: a câmera não recua mais de 5 m; quem fica muito atrás pode sair do quadro */
         a3EnquadrarGrupo(J,1/30);cam.updateMatrixWorld();
         const ndc=aliado.grp.position.clone().project(cam);
         ok(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1);
@@ -2131,11 +2132,15 @@
       await iniciarAscensao3D(1);
       const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
       const arenas = J.seg.filter(s => s.t === 'arena'), escadas = J.seg.filter(s => s.t === 'escada');
+      if (J.mundo){   /* v1.50: esculturas e colunas do mundo novo, juntas por trecho, com versão leve ao longe */
+        const T_ = J.mundo.trechos; ok(T_.length > 8 && T_.some(t => t.lv) && T_.every(t => t.o.geometry.attributes.position.array.every(Number.isFinite)), 'trechos do mundo');
+      } else {
       ok(J.colunas3d && J.colunas3d.length >= 1 && J.colunas3d.length <= escadas.length, 'colunas 3D: ' + (J.colunas3d || []).length + ' malhas');
       J.colunas3d.forEach(m => { const p = m.geometry.attributes.position; ok(p.count > 100 && p.count % 3 === 0, 'malha de colunas vazia');
-        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; ok(isFinite(b.min.y) && b.max.y - b.min.y > 4, 'colunas sem altura'); });
+        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; ok(isFinite(b.min.y) && b.max.y - b.min.y > 4, 'colunas sem altura'); }); }
       const nTpl = typeof a3dTemploBraseiros === 'function' ? a3dTemploBraseiros(arenas[arenas.length - 1]).length : 0;   /* v0.23: altar e naves do templo */
-      eq(J.chamas.length, arenas.length * 4 + nTpl, 'chamas (4 braseiros por arena + templo)'); eq(J.posFogos.length, arenas.length * 4 + nTpl, 'luzes dos braseiros');
+      const nVia = (J.fogosMundo || []).length;   /* v1.50: piras ao longo das vias */
+      eq(J.chamas.length, arenas.length * 4 + nTpl + nVia, 'chamas (4 braseiros por arena + templo)'); eq(J.posFogos.length, arenas.length * 4 + nTpl + nVia, 'luzes dos braseiros');
       /* nenhum cartão de coluna ou braseiro sobrou na cena */
       const cartoes = []; J.cena.traverse(o => { if (o.isSprite && o.material.map && [J.imgs['escadaria/coluna'], J.imgs['escadaria/braseiro']].includes(o.material.map.image)) cartoes.push(o); });
       eq(cartoes.length, 0, 'cartões de coluna/braseiro na cena');
@@ -2146,7 +2151,8 @@
       ok(tempos.size === 12 && Math.abs(F.U.uT.value - J.tempo) < 1e-9, 'o fogo não tremula (tempo parado no shader)');
       let sprites = 0; J.cena.traverse(o => { if (o.isSprite && o.material.map === F.camadas.material.map) sprites++; }); eq(sprites, 0, 'sprites de chama sobrando');
       /* titã acorrentado: com a forma gerada ele é 3D (mesmo lugar e altura do cartão); sem ela, o cartão */
-      if (typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS.tita){
+      if (J.mundo) ok(J.mapaCeu && J.mapaCeu.textura.image && J.dirSolCeu, 'céu do mundo não exposto');
+      else if (typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS.tita){
         ok(J.tita && J.tita.isGroup, 'titã não virou 3D'); const bt = new THREE.Box3().setFromObject(J.tita);
         ok(bt.max.y - bt.min.y > 40 && bt.max.y - bt.min.y < 70, 'altura do titã 3D: ' + (bt.max.y - bt.min.y).toFixed(1));
         ok(isFinite(bt.min.x) && Math.abs((bt.min.z + bt.max.z) / 2 - J.tita.position.z) < 20, 'titã fora do lugar');
@@ -2221,7 +2227,7 @@
       /* sombra: dentro do templo o sol enquadra o templo inteiro; fora, volta ao normal */
       ok(J.sol.shadow.camera.right >= 18, 'sombra curta dentro do templo'); J.h.z = 5; a3dTemploPasso(J, .016); eq(J.sol.shadow.camera.right, 8, 'a sombra não voltou ao normal'); eq(SOM.fatorAmbiente, A3D_TEMPLO.ecoFora, 'a escadaria não ficou ao ar livre');
       /* braseiros do altar e das naves; a poeira dourada se move */
-      eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
+      eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4 + (J.fogosMundo || []).length, 'braseiros (4 por arena + 4 do templo)');
       const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
       /* v0.23.1: fúria da Quimera — na fase 3 as runas ficam vermelhas e o emblema arde; passada a luta, voltam */
       const rBase = M.runa.material.color.clone();   /* v1.39: cada tema tem a sua cor de runa (a Quimera é laranja) */
@@ -2317,7 +2323,7 @@
       /* peças grandes: o que fica atrás da câmera some e volta quando ela retorna */
       const b = J.braseiros3d[0]; b.updateMatrixWorld(true); const zb = new THREE.Box3().setFromObject(b).max.z;
       J.cam.position.z = zb + A3D_LONGE.atras + 10; a3dLonge(J); ok(!b.visible && b.userData.longe, 'braseiro atrás da câmera ainda desenhado');
-      ok(J.longe.length >= J.braseiros3d.length + J.colunas3d.length, 'peças registradas no corte: ' + J.longe.length);
+      ok(J.longe.length >= J.braseiros3d.length + (J.colunas3d || []).length, 'peças registradas no corte: ' + J.longe.length);
       J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
       /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
       const d = J.dyn; ok(d && d.alvoMax === (J.economia?60:0), 'resolução dinâmica com teto próprio');
@@ -3392,54 +3398,66 @@
       A3.vivo=false;ok(!K.arena,'Ascensão encerrada');
     }finally{A3=antes;}
   });
+  test('v1.50 · Corpo novo dos heróis: todo pacote abre, pesos somam 1, a arma tem osso, o pacote ruim volta ao corpo antigo e o traje fica no save',async()=>{
+    for(const k of HEROIS3D_PRONTOS.filter(k=>k!=='protagonista')){
+      ok(await pele3dCarregar(k),k+': pacote não abriu');const D=PELE3D_DADOS[k],L=D.lida||pele3dLer(D),n=L.position[0].length/3;
+      ok(D.nt>8000&&D.nt<=12000,k+': '+D.nt+' triângulos');ok(D.ossos.some(o=>o.n===D.arma.osso)&&D.ossos.some(o=>o.n==='cabeca')&&D.ossos.some(o=>o.n==='maoD'),k+': ossos');
+      for(let i=0;i<n;i+=97){const w=L.skinWeight[0],j=L.skinIndex[0];ok(Math.abs(w[i*4]+w[i*4+1]+w[i*4+2]+w[i*4+3]-1)<.01&&j[i*4]<D.ossos.length,k+': peso');ok(L.uv[0][i*2]>=0&&L.uv[0][i*2]<=1,k+': uv');}
+      ok(L.idx.every(v=>v<n),k+': índice');
+    }
+    const bom=PELE3D_DADOS.theron,aviso=console.warn;let ex=false;console.warn=()=>{};
+    try{PELE3D_DADOS.theron={...bom,imgs:null,malha:btoa('estragado'.repeat(9))};ok(await carregarHeroi3D('theron'),'sem reserva');ex=!!HEROI3D_DADOS.theron.imgs;}finally{PELE3D_DADOS.theron=bom;console.warn=aviso;}
+    ok(ex,'a reserva é o corpo antigo');
+    const t0=S.trajes;try{S.trajes=undefined;vestirTraje('theron','eclipse');eq(S.trajes.theron,'eclipse');eq(pele3dTraje('theron'),'eclipse');vestirTraje('theron','origem');eq(pele3dTraje('theron'),'origem');S.trajes={theron:'nada'};eq(pele3dTraje('theron'),'origem','traje desconhecido');}finally{S.trajes=t0;save();}
+  });
   test('v0.65 · Aurélios em 3D (feito só com ferramentas locais): rig, vistas e golpe de montante',async()=>{
     ok(heroi3dPronto('aurelios'),'Aurélios fora da lista 3D');eq(HEROIS3D.aurelios.arma,'montante');
     ok(POSE_ARMA.montante&&typeof POSE_ARMA.montante.golpe==='function','golpe de montante ausente');
-    ok(await carregarHeroi3D('aurelios'),'arquivo 3D não carregou');
+    ok(await carregarHeroi3DAntigo('aurelios'),'arquivo 3D não carregou');
     const D=HEROI3D_DADOS.aurelios;eq(D.arma.osso,'arma');ok(['frente','costas','esq','dir'].every(v=>D.imgs[v]&&D.imgs[v].width>0),'vistas');
     const n=D.rig.ossos?D.rig.ossos.length:(D.rig.nomes||[]).length;ok(n>=20,'ossos: '+n);
     const usados=new Set();POSE_ARMA.montante.golpe((o)=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoE')&&usados.has('antebracoE'),'o golpe move a mão do espadão');
   });
   test('v0.66 · Nyxara em 3D: rig, vistas e magia com o espelho',async()=>{
     ok(heroi3dPronto('nyxara'),'Nyxara fora da lista 3D');eq(HEROIS3D.nyxara.arma,'espelho');
-    ok(await carregarHeroi3D('nyxara'),'arquivo 3D não carregou');
+    ok(await carregarHeroi3DAntigo('nyxara'),'arquivo 3D não carregou');
     const D=HEROI3D_DADOS.nyxara;eq(D.arma.osso,'arma');ok(['frente','costas','esq','dir'].every(v=>D.imgs[v]&&D.imgs[v].width>0),'vistas');
     const usados=new Set();POSE_ARMA.espelho.golpe(o=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoD')&&usados.has('maoE'),'a mão livre lança e o espelho acompanha');
   });
   test('v0.66 · Hélion em 3D: glaive de duas mãos com golpe pelo tronco',async()=>{
     ok(heroi3dPronto('helion'),'Hélion fora da lista 3D');eq(HEROIS3D.helion.arma,'glaive');
-    ok(await carregarHeroi3D('helion'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.helion.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('helion'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.helion.arma.osso,'arma');
     const r={};POSE_ARMA.glaive.golpe((o,x=0,y=0,z=0)=>{r[o]=Math.max(r[o]||0,Math.abs(x),Math.abs(y),Math.abs(z));},{k:.45,combo:0});
     ok((r.coluna||0)>.1&&(r.coxaE||0)>.2,'o golpe vem do tronco e do passo');ok((r.bracoD||0)<.6,'braço direito contido (a capa sobre ele não estica)');
   });
   test('v0.67 · Érebo em 3D: orbe de sombra e conjuração com o braço contido',async()=>{
     ok(heroi3dPronto('erebos'),'Érebo fora da lista 3D');eq(HEROIS3D.erebos.arma,'orbe');
-    ok(await carregarHeroi3D('erebos'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.erebos.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('erebos'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.erebos.arma.osso,'arma');
     const a={},b={};POSE_ARMA.espelho.golpe((o,x=0)=>{a[o]=x;},{k:.45,combo:0});POSE_ARMA.orbe.golpe((o,x=0)=>{b[o]=x;},{k:.45,combo:0});
     ok(Math.abs(b.bracoD)<Math.abs(a.bracoD),'braço direito do Érebo mais contido que o da Nyxara');
   });
   test('v0.67 · Theron em 3D: cajado de gelo à frente do corpo',async()=>{
     ok(heroi3dPronto('theron'),'Theron fora da lista 3D');eq(HEROIS3D.theron.arma,'cajado');
-    ok(await carregarHeroi3D('theron'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.theron.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('theron'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.theron.arma.osso,'arma');
     ok(['frente','costas','esq','dir'].every(v=>HEROI3D_DADOS.theron.imgs[v].width>0),'vistas');
   });
   test('v0.68 · Chloris em 3D: cajado de lótus',async()=>{
     ok(heroi3dPronto('chloris'),'Chloris fora da lista 3D');eq(HEROIS3D.chloris.arma,'cajado');eq(HEROIS3D.chloris.cls,'curandeiro');
-    ok(await carregarHeroi3D('chloris'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.chloris.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('chloris'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.chloris.arma.osso,'arma');
   });
   test('v0.68 · Leandros em 3D: lança e escudo firme (parede de escudo)',async()=>{
     ok(heroi3dPronto('leandros'),'Leandros fora da lista 3D');eq(HEROIS3D.leandros.arma,'lanca');
-    ok(await carregarHeroi3D('leandros'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.leandros.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('leandros'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.leandros.arma.osso,'arma');
     ok(HEROI3D_DADOS.leandros.rig.ossos.some(o=>(o.nome||o.n||o[0])==='escudo')||JSON.stringify(HEROI3D_DADOS.leandros.rig).includes('escudo'),'osso do escudo');
     [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.lanca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
   });
   test('v0.69 · Kallias em 3D: espada curva na mão direita',async()=>{
     ok(heroi3dPronto('kallias'),'Kallias fora da lista 3D');eq(HEROIS3D.kallias.arma,'espada');
-    ok(await carregarHeroi3D('kallias'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.kallias.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('kallias'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.kallias.arma.osso,'arma');
   });
   test('v0.69 · Nikias em 3D: maça e escudo-torre firme',async()=>{
     ok(heroi3dPronto('nikias'),'Nikias fora da lista 3D');eq(HEROIS3D.nikias.arma,'maca');
-    ok(await carregarHeroi3D('nikias'),'arquivo 3D não carregou');ok(JSON.stringify(HEROI3D_DADOS.nikias.rig).includes('escudo'),'osso do escudo');
+    ok(await carregarHeroi3DAntigo('nikias'),'arquivo 3D não carregou');ok(JSON.stringify(HEROI3D_DADOS.nikias.rig).includes('escudo'),'osso do escudo');
     [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.maca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
   });
   test('v0.70 · Ascensão sem o sol dourado sobre os arcos das arenas',async()=>{
@@ -3672,7 +3690,7 @@
     const dec = window.a3dDecal; window.a3dDecal = (J2) => { J2.efeitos.push({t:0, dur:A3D_CICATRIZ.dur}); };
     try { for (let i = 0; i < A3D_CICATRIZ.max + 4; i++) a3dCicatriz(J, i, 0, 1); } finally { window.a3dDecal = dec; }
     ok(J.cicatrizes.length <= A3D_CICATRIZ.max, 'cicatrizes acumulam sem limite');
-    ok(/A3D_PESO\.crit/.test(a3dGolpe.toString()) && /A3D_PESO\.aliado/.test(a3dGolpe.toString()), 'crítico ou aliado sem peso');
+    ok(A3D_PESO.crit > 0 && ['tanque','guerreiro','assassino','arqueiro','mago','curandeiro'].every(c => { const p = a3dPesoClasse({cls:c}); return p.parado[1] > p.parado[0] && p.chute[1] > p.chute[0] && p.pre.length === 2; }), 'classe sem peso de golpe');
     ok(/habAnt/.test(a3dHud.toString()), 'habilidade pronta sem aviso');
     const cid = Object.keys(S.owned)[0]; ok(cid, 'sem herói para testar');
     const antes = fotoPoder(cid); ok(antes && antes.p > 0, 'foto de poder vazia');

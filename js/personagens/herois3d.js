@@ -37,7 +37,11 @@ Object.defineProperty(HEROIS3D, 'protagonista', {enumerable:false, get(){
 HEROIS3D_PRONTOS.unshift('protagonista');
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
-function carregarHeroi3D(k){
+function carregarHeroi3D(k){   /* v1.50: primeiro o corpo novo (pele3d.js); se ele falhar, o de antes */
+  if (k !== 'protagonista' && heroi3dPronto(k) && typeof pele3dCarregar === 'function') return pele3dCarregar(k).then(ok => ok || carregarHeroi3DAntigo(k));
+  return carregarHeroi3DAntigo(k);
+}
+function carregarHeroi3DAntigo(k){
   if (k === 'hades') return Promise.resolve(typeof MODELO_HADES === 'object');
   if (k === 'protagonista') return typeof carregarProt3D === 'function' && heroi3dPronto(k) ? carregarProt3D().then(ok => !!ok) : Promise.resolve(false);   /* P-E3 */
   if (!heroi3dPronto(k)) return Promise.resolve(false);
@@ -52,6 +56,7 @@ function carregarHeroi3D(k){
 
 /* malha animada do herói (SkinnedMesh com a pintura projetada); imgsHades só para o Hades */
 function criarHeroi3D(T, k, imgsHades){
+  if (k !== 'protagonista' && typeof pele3dCriar === 'function'){ const p = pele3dCriar(T, k); if (p){ p.userData.rig.abaixa = HEROIS3D[k] && HEROIS3D[k].bracos || 0; return p; } }
   if (k === 'hades') return typeof criarHadesIA === 'function' ? criarHadesIA(T, imgsHades) : null;
   if (k === 'protagonista') return typeof criarProtagonista3DLuta === 'function' ? criarProtagonista3DLuta(T) : null;   /* P-E3 */
   const D = window.HEROI3D_DADOS && window.HEROI3D_DADOS[k]; if (!D || !D.imgs) return null;

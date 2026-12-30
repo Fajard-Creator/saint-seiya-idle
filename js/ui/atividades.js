@@ -278,18 +278,18 @@ const UI_ATIV = {
     corpo(){
       /* v0.25/v0.26: os 7 titãs (um por dia da semana) para escolher; o de hoje vale a caçada (recompensa), os outros são treino livre */
       const H = titaDoDia(), T = titaPorId(atEsc.titas.sel) || H, hoje = T.id === H.id, r = (estadoModo('titas').hist.rec || {})[T.id], fr = hoje && r ? r.f : -1, k = !T.cena && sprite2dInimigo(T.key);
-      const sel = ATIV.titas.chefes.map(c => `<button class="at-ts ${c.id === T.id ? 'on' : ''}" onclick="selTita('${c.id}')">${c.cena ? `<img src="assets/titas/${c.cena}-mini.webp" alt="" loading="lazy">` : ''}<b>${c.n}</b>${c.id === H.id ? '<em>Hoje</em>' : ''}</button>`).join('');
-      const arte = T.cena ? `<div class="at-tita-arte cena" style="background-image:url(assets/titas/${T.cena}.webp)"></div>` : k ? `<div class="at-tita-arte">${sprite2dMiniHTML(k)}</div>` : '';
+      const sel = ATIV.titas.chefes.map(c => `<button class="at-ts ${c.id === T.id ? 'on' : ''}" onclick="selTita('${c.id}')">${c.cena ? `<img src="assets/elementais/${c.cena}-mini.webp" alt="" loading="lazy">` : ''}<b>${c.n}</b>${c.id === H.id ? '<em>Hoje</em>' : ''}</button>`).join('');
+      const arte = T.cena ? `<div class="at-tita-arte cena" style="background-image:url(assets/elementais/${T.cena}.webp)"></div>` : k ? `<div class="at-tita-arte">${sprite2dMiniHTML(k)}</div>` : '';
       return `<div class="at-tita-sel">${sel}</div>
-        <div class="at-tita">${arte}<div><b class="serif">${T.n}</b>${T.t ? `<i class="at-tita-ep">${T.t}</i>` : ''}<p>${T.d}</p><small>${hoje ? `Titã de hoje (gira a cada dia) · ${ATIV.titas.turnosChefe} turnos do titã por caçada` : 'Treino livre: não gasta caçada, sem recompensa e sem recorde'}</small></div></div>
-        <div class="at-nota">Égide · ${EGIDE.cargas} cargas por luta. Ative antes da vez do titã para reduzir em ${Math.round(EGIDE.reducao * 100)}% o dano direto dele nesse turno. Guarde uma carga para quando a energia dele estiver cheia.</div>
+        <div class="at-tita">${arte}<div><b class="serif">${T.n}</b>${T.t ? `<i class="at-tita-ep">${T.t}</i>` : ''}<p>${T.d}</p><small>${hoje ? `Elemental de hoje (gira a cada dia) · ${ATIV.titas.turnosChefe} turnos do elemental por caçada` : 'Treino livre: não gasta caçada, sem recompensa e sem recorde'}</small></div></div>
+        <div class="at-nota">Égide · ${EGIDE.cargas} cargas por luta. Ative antes da vez do elemental para reduzir em ${Math.round(EGIDE.reducao * 100)}% o dano direto dele nesse turno. Guarde uma carga para quando a energia dele estiver cheia.</div>
         ${hoje ? `<div class="at-faixas">${ATIV.titas.faixas.map(x => `<div class="at-faixa ${fr >= x.f ? 'feita' : ''}"><b>${x.n}</b><small>${x.f ? Math.round(x.f * 100) + '% da vida' : 'qualquer dano'}</small><span>${textoRw(x.rw)}</span></div>`).join('')}</div>` : ''}`;
     },
     acoes(){ const r = tentativasRestantes('titas'), H = titaDoDia(), T = titaPorId(atEsc.titas.sel) || H, rec = (estadoModo('titas').hist.rec || {})[H.id];
       const treino = {t:'⚔ Treinar', cls:T.id === H.id ? '' : 'gold', f:`iniciarLutaAtiv('titas',{treino:1,tita:'${T.id}'})`, tit:'Luta livre: não gasta caçada, sem recompensa'};
       if (T.id !== H.id) return [treino];
       if (!r) return [treino];
-      return [treino, {t:'⚡ Caçada rápida', f:`rapidaUI('titas',{})`, dis:!rec || !r, tit:'Usa o seu recorde contra este titã'}, {t:'🗡 Caçar', cls:'gold', f:`iniciarLutaAtiv('titas',{})`}]; },
+      return [treino, {t:'⚡ Caçada rápida', f:`rapidaUI('titas',{})`, dis:!rec || !r, tit:'Usa o seu recorde contra este elemental'}, {t:'🗡 Caçar', cls:'gold', f:`iniciarLutaAtiv('titas',{})`}]; },
   },
 };
 function selTita(id){ atEsc.titas.sel = id; render_atividades(); }
@@ -325,7 +325,7 @@ function resumoCacada(res){
   const dano = res.danoChefe || 0, proxima = ATIV.titas.faixas.find(x => x.f > res.fracChefe);
   const meta = proxima && res.vidaChefe ? `Faltaram ${fmt(Math.ceil(proxima.f * res.vidaChefe - dano))} de dano para ${proxima.n}` : 'Faixa máxima';
   const ranking = Object.entries(res.stats.porHeroi || {}).sort((a,b) => b[1] - a[1]);
-  return `<div class="tt-resumo"><b>${fmt(dano)} de dano no titã · ${res.turnosChefe || 0}/${ATIV.titas.turnosChefe} turnos</b>
+  return `<div class="tt-resumo"><b>${fmt(dano)} de dano no elemental · ${res.turnosChefe || 0}/${ATIV.titas.turnosChefe} turnos</b>
     <small>${meta}${res.win ? ' · +50% em pontos na caçada oficial' : ''}</small>
     ${ranking.map(([k,v]) => `<div><span>${C(k).n}</span><meter min="0" max="${dano || 1}" value="${v}"></meter><b>${fmt(v)}</b></div>`).join('')}</div>`;
 }
@@ -334,8 +334,8 @@ function resultadoAtiv(id, p, res, out, alvo, fechar = 'closeBattle()'){
   som(ok ? 'vitoria' : 'derrota');
   let tit = res.win ? 'Vitória' : 'Derrota', sub = '';
   if (id === 'defesa'){ tit = 'Defesa encerrada'; sub = `${out.ondas || 0} onda(s) defendida(s)${out.recorde ? ' · <b>novo recorde!</b>' : ''}`; }
-  if (id === 'titas' && out.treino){ tit = res.win ? 'Titã derrubado!' : 'Treino encerrado'; sub = `${fmt(out.pontos)} pontos · faixa <b>${out.faixa.n}</b> · treino (sem recompensa)`; }
-  else if (id === 'titas'){ tit = res.win ? 'Titã derrubado!' : 'Caçada encerrada'; sub = out.faixa ? `${fmt(out.pontos)} pontos · faixa <b>${out.faixa.n}</b>${out.recorde ? ' · <b>novo recorde!</b>' : ''}` : ''; }
+  if (id === 'titas' && out.treino){ tit = res.win ? 'Elemental derrubado!' : 'Treino encerrado'; sub = `${fmt(out.pontos)} pontos · faixa <b>${out.faixa.n}</b> · treino (sem recompensa)`; }
+  else if (id === 'titas'){ tit = res.win ? 'Elemental derrubado!' : 'Caçada encerrada'; sub = out.faixa ? `${fmt(out.pontos)} pontos · faixa <b>${out.faixa.n}</b>${out.recorde ? ' · <b>novo recorde!</b>' : ''}` : ''; }
   if (id === 'torre' && res.win) sub = `Andar ${p.andar} conquistado${out.marco ? ' · marco!' : ''}`;
   if (id === 'infinito' && res.win) sub = `Etapa ${out.etapa} vencida`;
   if (out.dup) sub = out.msg;
@@ -400,7 +400,7 @@ function regrasAtividade(id){
   let extra = '';
   if (id === 'equipe') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${ECO.cartas.raridades.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${difsProvacao().map((E, i) => { const P = ATIV.equipe.pesos[i], t = Object.values(P).reduce((a, b) => a + b, 0); return `<tr><td>${E.n}</td>${ECO.cartas.raridades.map(r => `<td>${(P[r] / t * 100).toFixed(1)}%</td>`).join('')}</tr>`; }).join('')}</table>`;
   if (id === 'ruinas') extra = `<table class="at-tab"><tr><th>Dificuldade</th>${EQ_RAR.map(r => `<th style="color:${RAR[r].hex}">${RAR[r].n}</th>`).join('')}</tr>${ATIV.ruinas.dificuldades.map(D => `<tr><td>${D.n}</td>${hfDistribuicao(D.pesosEquip).map(x => `<td>${x}%</td>`).join('')}</tr>`).join('')}</table>`;
-  if (id === 'titas') extra = `<table class="at-tab"><tr><th>Faixa</th><th>Dano no titã</th><th>Recompensa</th></tr>${ATIV.titas.faixas.map(x => `<tr><td>${x.n}</td><td>${Math.round(x.f * 100)}%</td><td>${textoRw(x.rw)}</td></tr>`).join('')}</table><p class="note">Cartas da Caçada: ${ECO.cartas.raridades.map(r => `${RAR[r].n} ${ATIV.titas.pesosCartas[r]}%`).join(' · ')}</p>`;
+  if (id === 'titas') extra = `<table class="at-tab"><tr><th>Faixa</th><th>Dano no elemental</th><th>Recompensa</th></tr>${ATIV.titas.faixas.map(x => `<tr><td>${x.n}</td><td>${Math.round(x.f * 100)}%</td><td>${textoRw(x.rw)}</td></tr>`).join('')}</table><p class="note">Cartas da Caçada: ${ECO.cartas.raridades.map(r => `${RAR[r].n} ${ATIV.titas.pesosCartas[r]}%`).join(' · ')}</p>`;
   if (id === 'fendas') extra = `<p><b>Modificadores possíveis:</b> ${Object.values(MODIFICADORES).map(m => m.n).join(' · ')}</p>`;
   modal(`<h3>${M.n}</h3><p>${M.foco}</p><ul class="at-regras">${M.regras.map(r => `<li>${r}</li>`).join('')}</ul>${extra}
     <p class="note">${PERFIL_QA ? 'Parâmetros de teste. ' : ''}Reinício: ${M.reset === 'diario' ? 'diário' : M.reset === 'semanal' ? 'semanal (segunda-feira)' : 'nenhum (permanente)'}, pelo relógio protegido do jogo.</p>

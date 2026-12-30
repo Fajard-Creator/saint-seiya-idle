@@ -206,12 +206,14 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
     if (J.grupoIds.length !== grupo.length) toast('Parte do grupo não carregou. Confira os arquivos 3D do jogo.');
     if (typeof a3dCargaPreparar === 'function') a3dCargaPreparar(J);   /* v0.25: pintura da tela de carregamento do chefe */
     const pedraHD = typeof a3dPedraHDCarregar === 'function' ? a3dPedraHDCarregar(J) : null;   /* v0.25: pedra fotográfica do templo, em paralelo */
+    const mundo = typeof a3MundoCarregar === 'function' ? a3MundoCarregar(J) : null;   /* v1.50: cenário novo (mundo3d.js); sem os arquivos, fica o anterior */
     J.colosso=a3TemaColosso(nivel);   /* v0.73: colosso do domínio (12, 24, 36…) */
     J.dominioTema=a3TemaDominio(nivel);   /* v0.73: cor, brilho e clima do domínio (a partir do 13) */
     const [imgs,atlas,arte]=await Promise.all([a3dCarregarImagens(),J.colosso?a3CarregarAtlasSolar(J.colosso):null,a3ArteCacada(J.colosso)]);
     J.arteCacada=arte;
     J.atlasSolar=atlas;
     if (pedraHD) await pedraHD;
+    if (mundo) await mundo;
     if (!J.vivo) return;
     const estatuas=auroraLer(THREE);
     a3dMontar(J, imgs);
@@ -307,6 +309,7 @@ function a3dMontar(J, imgs){
   for (const s of seg){
     if(s.t==='via'){a3ConstruirVia(J,s,T);continue;}
     if (s.t === 'escada'){
+      if (J.mundo){ a3MundoEscada(J, T, s); continue; }   /* v1.50 */
       const g = new T.BoxGeometry(s.meia * 2, s.alto, s.fundo), m = new T.InstancedMesh(g, marm([3, .4]), s.n), mt = new T.Matrix4();
       for (let i = 0; i < s.n; i++){ mt.makeTranslation(0, s.y0 + s.alto * (i + .5) - s.alto * .5 + s.alto / 2, s.z0 + s.fundo * (i + .5)); m.setMatrixAt(i, mt); }
       // Girar o bloco inteiro empurrava o topo cerca de 7 m para o caminho anterior.
@@ -317,8 +320,9 @@ function a3dMontar(J, imgs){
       base.receiveShadow = true; cena.add(base);
       m.receiveShadow = true; cena.add(m);s.degraus=m;s.base=base;
     } else {
+      if (J.mundo && !(s.onda && s.onda.chefe && !a3Colossal(J.nivel))) a3MundoArena(J, T, s); else {
       const p = new T.Mesh(new T.BoxGeometry(s.meia * 2, .5, s.z1 - s.z0), marm([s.meia / 2.5, (s.z1 - s.z0) / 5])); p.position.set(0, s.y - .25, (s.z0 + s.z1) / 2); p.receiveShadow = true; cena.add(p);s.patamar=p;
-      const hP = 3 + A3D_PLINTO.fundo, borda = plinto(s.meia * 2 + .5, hP, s.z1 - s.z0 + .5); borda.position.set(0, s.y - .55 - hP / 2, (s.z0 + s.z1) / 2); borda.receiveShadow = true; cena.add(borda);s.borda=borda;
+      const hP = 3 + A3D_PLINTO.fundo, borda = plinto(s.meia * 2 + .5, hP, s.z1 - s.z0 + .5); borda.position.set(0, s.y - .55 - hP / 2, (s.z0 + s.z1) / 2); borda.receiveShadow = true; cena.add(borda);s.borda=borda; }
       /* barreira de runas (aparece quando a arena fecha) */
       const bar = new T.Mesh(new T.CylinderGeometry(Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, Math.max(s.meia, (s.z1 - s.z0) / 2) * 1.05, 3.2, 48, 1, true),
         new T.MeshBasicMaterial({color:0xc8405a, map:a3dTexBarreira(T, J), transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending}));
@@ -352,7 +356,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
         if (!((k === 1 && i > 0) || s.z1 - zz < 1)){
           if (ad3){ cols3.push({x:-s.meia - .75, y:yy, z:zz, s:i}, {x:s.meia + .75, y:yy, z:zz, s:i}); }
           else { cartao(imgs['escadaria/coluna'], 4.2, -s.meia - .6, yy, zz); cartao(imgs['escadaria/coluna'], 4.2, s.meia + .6, yy, zz); } }
-        if (k % 8 === 1){ for (const lado of [-1, 1]){ const c = cartao(imgs['escadaria/cipreste'], 5.5, lado * (s.meia + 2.4), yy - .6, zz + .8); if (c) (J.ciprestes || (J.ciprestes = [])).push(c); } } } }
+        if (k % 8 === 1 && !J.mundo){ for (const lado of [-1, 1]){ const c = cartao(imgs['escadaria/cipreste'], 5.5, lado * (s.meia + 2.4), yy - .6, zz + .8); if (c) (J.ciprestes || (J.ciprestes = [])).push(c); } } } }
     else {
       const cs = [[-s.meia + .6, s.z0 + .8], [s.meia - .6, s.z0 + .8], [-s.meia + .6, s.z1 - .8], [s.meia - .6, s.z1 - .8]];
       cs.forEach(([x, zz]) => { const b = ad3 ? bras3.push({x, y:s.y, z:zz, s:i}) : cartao(imgs['escadaria/braseiro'], 1.6, x, s.y, zz); if (b) J.posFogos.push(new T.Vector3(x, s.y + 1.7, zz)); });
@@ -361,7 +365,8 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
       else if (s.onda && s.onda.chefe && imgs['escadaria/templo']){ const tp = cartao(imgs['escadaria/templo'], 13, 0, s.y - .3, s.z1 + 2.5); if (tp) tp.material.fog = true; }
     }
   });
-  if (ad3){ a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
+  if (J.fogosMundo) J.fogosMundo.forEach(b => { bras3.push(b); J.posFogos.push(new T.Vector3(b.x, b.y + 1.7, b.z)); });
+  if (ad3){ if (J.mundo) a3MundoColunas(J, cols3); else a3dColunas(J, T, cols3); a3dBraseiros(J, T, bras3, imgs['escadaria/braseiro']); }
   /* v0.18: pórticos de pedra na entrada das arenas e portões de bronze na saída (js/ascensao/portoes3d.js) */
   if (typeof a3dPortoes === 'function') a3dPortoes(J, T);
   if (!a3Colossal(J.nivel) && typeof a3dTemplo === 'function'){ const sc = seg.find(x => x.onda && x.onda.chefe); if (sc) a3dTemplo(J, T, sc); }   /* v0.23 */
@@ -456,8 +461,8 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   const cfg = typeof HEROIS3D === 'object' && HEROIS3D[k] || {cls:'guerreiro', arma:'espada', escala:.82};
   h.scale.setScalar(cfg.escala || .82); h.castShadow = true;
   const grp = new T.Group(); grp.add(h); J.cena.add(grp);
-  // As placas finas e as dobras continuam visíveis durante a passada.
-  if(!Array.isArray(h.material))h.material.side=T.DoubleSide;h.frustumCulled=false;
+  // As placas finas e as dobras continuam visíveis durante a passada. O corpo novo (pele3d.js) é casca fechada: um lado basta.
+  if(!Array.isArray(h.material)&&!h.userData.pele)h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
   const pos=J.grupoIds.length===6 ? (i?a3FormacaoSeis(i-1):{x:0,z:0}) : null;
   const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:pos?pos.x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:pos?2.62+pos.z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
@@ -1264,9 +1269,20 @@ const A3D_MORDE = .35;   /* fração do avanço pós-impacto que sobra quando o 
    Desenha só os pixels do herói que ficam ATRÁS de alguma coisa (depthFunc = GreaterDepth): onde ele está visível nada muda.
    Mesma geometria e mesmo esqueleto do corpo (nenhuma malha nova na memória, 1 chamada de desenho quando aparece). */
 const A3D_SILHUETA = {cor:0xe8a646, opac:.72, opacTapa:.3, vel:6, perto:1.2};   /* perto: m além do raio do gigante em que o contorno já liga. v1.39 (crítica 1.38): ouro quente e mais forte; opacTapa: com o gigante já transparente */
+/* v1.50: fantasma e contorno deixam de ser um recorte chapado: o miolo quase some e a borda do corpo acende */
+function a3dSoBorda(mat, miolo, brilho){
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vNB, vVB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <defaultnormal_vertex>\nvNB = transformedNormal;\n#include <begin_vertex>')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvVB = -mvPosition.xyz;');
+    sh.fragmentShader = 'varying vec3 vNB, vVB;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float rb = pow(1. - abs(dot(normalize(vNB), normalize(vVB))), 1.7); diffuseColor.a *= ${miolo.toFixed(2)} + ${(1 - miolo).toFixed(2)} * rb; diffuseColor.rgb *= 1. + ${brilho.toFixed(2)} * rb; }`);
+  };
+  mat.customProgramCacheKey = () => 'so-borda-' + miolo + '-' + brilho; return mat;
+}
 function a3dSilhueta(H){
   const m = H.malha; if (!m || !m.isSkinnedMesh) return null;
   const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(A3D_SILHUETA.cor).convertSRGBToLinear(), transparent:true, opacity:0, depthWrite:false, depthFunc:THREE.GreaterDepth, skinning:true, fog:false, toneMapped:false});
+  if (m.geometry.attributes.normal) a3dSoBorda(mat, .30, .5);
   const s = new THREE.SkinnedMesh(m.geometry, mat); s.bind(m.skeleton, m.bindMatrix); s.renderOrder = 5; s.frustumCulled = false; s.visible = false; s.name = 'Silhueta do herói';
   m.add(s); return s;
 }
@@ -1342,6 +1358,8 @@ function a3dEntrada(J){
     J.filaManual={k:pedida,ate:J.tempo+.19};
   const fila=J.filaManual;
   if(fila){
+    /* v1.50: o pré-impacto ficou mais lento que a memória do comando e engolia a esquiva; até o acerto, o comando espera. */
+    if(fila.k!=='atk' && H.estado==='golpe' && !H.bateu) fila.ate=Math.max(fila.ate,J.tempo+.1);
     if(fila.ate<J.tempo || (pedida && H.estado==='livre')) J.filaManual=null;
     else if(H.estado==='livre' || (H.estado==='golpe' && (
       (fila.k==='atk' && H.t>H.kit.golpes[H.combo].dur*.4) ||
@@ -1628,6 +1646,7 @@ function a3dFantasma(J, H = J.h){
   H.grp.updateMatrixWorld(true);
   const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0xc8405a : H.aura.material.color.getHex(),
     transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
+  if (h.geometry.attributes.normal && h.skeleton){ a3dSoBorda(mat, .03, 1.3); mat.blending = T.AdditiveBlending; mat.opacity = .5; }
   const m = h.skeleton ? new T.SkinnedMesh(h.geometry,mat) : new T.Mesh(h.geometry,mat);
   m.matrixAutoUpdate=false; m.matrix.copy(h.matrixWorld);
   if(h.skeleton){

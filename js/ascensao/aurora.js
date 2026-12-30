@@ -38,6 +38,7 @@ function auroraTrama(T,folha){
   const tx=new T.CanvasTexture(tela);tx.wrapS=tx.wrapT=T.RepeatWrapping;return tx;
 }
 function auroraVale(J,T){
+  if(J.mundo)return;   /* v1.50: o terreno novo já é um só (mundo-obra3d.js) */
   const N=56,p=[],uv=[],cores=[],idx=[],rnd=a3dRuido(107+J.nivel),col=new T.Color();
   const amb=a3Ambiente(J),terra=amb?amb.terra:[0xa68770,0x796953,0x445650];   /* v0.74: chão no elemento do domínio */
   const n=Math.ceil(J.fimZ+64),altura=(x,z)=>{

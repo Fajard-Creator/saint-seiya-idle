@@ -153,8 +153,8 @@ const ATIV = {
       regras:['14 etapas em sequência (quantidade configurável).', 'Só personagens de teste, com nível/estrelas/equipamento fixos da etapa: investimento não decide sozinho.', 'Personagens de teste nunca entram na coleção.', 'Recompensa na 1ª conclusão de cada etapa; tentativas livres.']},
     titas:{n:'Caçada Elemental', sub:'Chefes colossais', cor:'#ff6a5a', arte:'atividades/titas', reset:'diario', req:{nivel:20, capitulo:1},
       foco:'Recompensas especiais de chefes.', recursos:['gems', 'cartas', 'centelha', 'fragAleat', 'bau_rec'],
-      intro:'Titãs despertam um a cada dia. Não é preciso derrubá-los: cada golpe vale pontos, e cada titã exige uma estratégia diferente.',
-      regras:['Chefe rotativo por dia, com mecânica própria.', '4 tentativas por dia; a luta dura 12 turnos do titã.', 'Pontuação = dano causado (×1,5 se derrubar o titã); recompensa por faixa.', 'Caçada rápida usa o seu recorde contra esse titã (nunca acima dele).', 'Pacotes de cartas sem Primevas.']},
+      intro:'Sete elementais, um a cada dia: o ápice de cada elemento. Não é preciso derrubá-los: cada golpe vale pontos, e cada elemental exige uma estratégia diferente.',
+      regras:['Chefe rotativo por dia, com mecânica própria.', '4 tentativas por dia; a luta dura 12 turnos do elemental.', 'Pontuação = dano causado (×1,5 se derrubar o elemental); recompensa por faixa.', 'Caçada rápida usa o seu recorde contra esse elemental (nunca acima dele).', 'Pacotes de cartas sem Primevas.']},
     /* v0.16 (§16): conquista territorial — gênero de batalhas de multidão com bases; conteúdo 100% original */
     conquista:{n:'Conquista do Vale', sub:'Conquista territorial', cor:'#e0703a', arte:'atividades/conquista', reset:'diario', req:{nivel:12},
       foco:'Batalha de multidão: tome postos, defenda-os e derrube o general.', recursos:['gold', 'gems', 'lingote', 'refino', 'centelha'],
@@ -321,16 +321,15 @@ const ATIV = {
   titas:{
     tentativas:4, turnosChefe:12,
     chefes:[
-      /* v0.25: titãs de verdade (Hipérion, Cronos, Tifão, Hecatonquiro) — os ids antigos ficam (recordes salvos continuam valendo);
-         cena = pintura + vídeos em assets/titas (js/batalha/tita.js). Regras e números iguais aos de antes. */
-      {id:'colosso', key:'ciclope', n:'Hipérion', t:'O Senhor da Luz', cena:'hiperion', mec:'regen', d:'A luz eterna o reacende e ele regenera 3% por turno: exige dano contínuo (queimadura, veneno, ataques em área).'},
-      {id:'furia', key:'minotauro', n:'Cronos', t:'O Devorador das Eras', cena:'cronos', mec:'furia', d:'Golpes devastadores com a foice e fúria abaixo de 50%: exige tanques e curandeiros.'},
-      {id:'serpentes', key:'gorgona', n:'Tifão', t:'O Pai dos Monstros', cena:'tifao', mec:'invocar', d:'Cem cabeças de serpente; invoca crias a cada 3 turnos: exige dano em área.'},
-      {id:'mares', key:'hidra', n:'Hecatonquiro', t:'O de Cem Braços', cena:'hecatonquiro', mec:'alternar', d:'Cem braços e cinquenta cabeças; muda de elemento resistido a cada turno: exige uma equipe variada.'},
-      /* v0.26 (pedido do usuário): mais três, um titã por dia da semana. Mecânicas novas em TITA_MEC (js/batalha/logica.js), valores provisórios */
-      {id:'kraken', key:'hidra', n:'Kraken', t:'O Destruidor dos Abismos', cena:'kraken', mec:'agarrar', d:'Tentáculos do tamanho de torres: a cada 3 turnos agarra os 2 heróis mais fortes, que perdem a vez. Exige dano bem distribuído na equipe.'},
-      {id:'equidna', key:'gorgona', n:'Equidna', t:'A Mãe dos Monstros', cena:'equidna', mec:'ninhada', d:'Choca uma ninhada no 1º turno e a cada 4 turnos; enquanto alguma cria viver, recebe só metade do dano. Exige dano em área.'},
-      {id:'encelado', key:'quimera', n:'Encélado', t:'O Gigante do Etna', cena:'encelado', mec:'erupcao', d:'Preso sob o vulcão pelos deuses, desperta com ele: a cada 2 turnos uma chuva de lava queima toda a equipe. Exige curandeiros e vida alta.'},
+      /* v1.50 (pedido do usuário): cada chefe é o ápice de um elemento, vivo em 3D (js/cacada). Os ids antigos ficam: recordes
+         salvos, mecânicas e números são os mesmos de antes. cena = estilo em js/cacada/estilo-<cena>.js + quadro em assets/elementais. */
+      {id:'colosso', key:'ciclope', n:'Heliarco', t:'A Coroa do Meio-Dia', cena:'luz', mec:'regen', d:'Placas de ouro giram em volta de um sol vivo, que se refaz em luz e regenera 3% por turno: exige dano contínuo (queimadura, veneno, ataques em área).'},
+      {id:'furia', key:'minotauro', n:'Litógon', t:'A Montanha Desperta', cena:'terra', mec:'furia', d:'Uma montanha de blocos com punhos-rochedo; entra em fúria abaixo de 50%: exige tanques e curandeiros.'},
+      {id:'serpentes', key:'gorgona', n:'Drímon', t:'A Floresta que Anda', cena:'natureza', mec:'invocar', d:'Raízes, galhada e uma flor por coração; faz brotar crias a cada 3 turnos: exige dano em área.'},
+      {id:'mares', key:'hidra', n:'Críon', t:'A Presa do Inverno', cena:'gelo', mec:'alternar', d:'Fera de cristal que muda a cor do gelo, e com ela o elemento resistido, a cada turno: exige uma equipe variada.'},
+      {id:'kraken', key:'hidra', n:'Talassor', t:'A Maré Faminta', cena:'agua', mec:'agarrar', d:'Um oceano de pé sob uma carapaça de coral: a cada 3 turnos suas ondas agarram os 2 heróis mais fortes, que perdem a vez. Exige dano bem distribuído na equipe.'},
+      {id:'equidna', key:'gorgona', n:'Nictero', t:'O Vazio de Mil Olhos', cena:'sombra', mec:'ninhada', d:'Solta uma ninhada de sombras no 1º turno e a cada 4 turnos; enquanto alguma viver, recebe só metade do dano. Exige dano em área.'},
+      {id:'encelado', key:'quimera', n:'Pirakto', t:'O Coração da Fornalha', cena:'fogo', mec:'erupcao', d:'Obsidiana sobre magma, com um vulcão em cada ombro: a cada 2 turnos uma chuva de lava queima toda a equipe. Exige curandeiros e vida alta.'},
     ],
     /* Após o nível 20, o nível do titã cresce mais devagar que o grupo.
        Os invocadores dividem a atenção da equipe entre o chefe e as crias. */

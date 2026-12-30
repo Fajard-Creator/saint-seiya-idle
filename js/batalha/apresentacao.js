@@ -200,7 +200,7 @@ function refresh(b, u){
 }
 function renderTurnbar(b){
   const tb = $('turnbar'); if (!tb) return;
-  tb.innerHTML = previewOrder(b, 8).map((u,i) => `<div class="tb-i tb-${u.side}${i === 0 ? ' now' : i === 1 ? ' prox' : ''}" style="--i:${i}">${unitSVG(u, true)}</div>`).join('');   /* r13: atual, próximo e a fila esmaecendo */
+  tb.innerHTML = previewOrder(b, 8).map((u,i) => `<div class="tb-i tb-${u.side}${i === 0 ? ' now' : i === 1 ? ' prox' : ''}" style="--i:${i}">${u.colosso && b.colosso ? `<img src="assets/elementais/${b.colosso.cena}-mini.webp" alt="">` : unitSVG(u, true)}</div>`).join('');   /* r13: atual, próximo e a fila esmaecendo */
 }
 
 /* ---------- efeitos ---------- */
@@ -257,9 +257,9 @@ const PESO_BASICO = {
   tanque:{prep:230, recua:10, baixa:3, hs:70, avanco:300, volta:280},
   guerreiro:{prep:190, recua:8, baixa:2, hs:55, avanco:240, volta:230},
   assassino:{prep:120, recua:5, baixa:4, hs:40, avanco:165, volta:150},
-  arqueiro:{prep:160, recua:9, baixa:2, hs:35},
-  mago:{prep:150, recua:7, baixa:1, hs:45},
-  curandeiro:{prep:140, recua:6, baixa:1, hs:40},
+  arqueiro:{prep:160, recua:9, baixa:2, hs:35, avanco:220, volta:210},
+  mago:{prep:150, recua:7, baixa:1, hs:45, avanco:250, volta:240},
+  curandeiro:{prep:140, recua:6, baixa:1, hs:40, avanco:250, volta:240},
 };   /* C3PO (juiz): avanço/volta por classe e peso também à distância */
 async function lunge(b, u, t, onHit, big, blink){
   if (u.colosso) return titaGolpe(b, u, t, onHit, big);   /* v0.25: o titã golpeia o chão (vídeo + impacto) */

@@ -1,7 +1,7 @@
 // Reutiliza os atributos do modelo. Em plano aberto a GPU só precisa do
 // índice reduzido. Não junta vértices de ossos diferentes nem muda a textura.
 function a3IndiceDistante(T,g,passo){
-  const p=g.attributes.position,idx=g.index;
+  const p=g.attributes.position,idx=g.userData.cheio?{array:g.index.array.subarray(0,g.userData.cheio),count:g.userData.cheio}:g.index;
   // Um índice global não preserva os intervalos de materiais ou de desenho.
   if(!p||!idx||g.groups?.length||g.drawRange?.start||g.drawRange?.count<idx.count)return null;
   const proteger=Object.keys(g.attributes)
@@ -36,6 +36,37 @@ function a3IndiceDistante(T,g,passo){
   forma.setIndex(faces);
   return forma;
 }
+// v1.50: a sombra não mostra pintura nem costura, então ela é desenhada com uma malha bem menor. O índice reduzido
+// vai no fim do mesmo índice; a cena liga o trecho da sombra e cada corpo volta ao trecho cheio na hora de aparecer.
+function a3SombraLeve(T,m,passo){
+  const g=m?.geometry,p=g?.attributes.position,idx=g?.index,osso=g?.attributes.skinIndex,peso=g?.attributes.skinWeight;
+  if(!p||!idx||g.userData.sombra||g.groups?.length||g.drawRange.start||g.drawRange.count<idx.count)return !!g?.userData.sombra;
+  const dono=i=>{ if(!osso)return 0; let q=0,mx=-1; for(const [k,f] of [[0,'getX'],[1,'getY'],[2,'getZ'],[3,'getW']]){ const w=peso[f](i); if(w>mx){mx=w;q=osso[f](i);} } return q; };
+  const mapa=new Map(),vert=new Uint32Array(p.count),faces=[];
+  for(let i=0;i<p.count;i++){
+    const k=Math.round(p.getX(i)*passo)+','+Math.round(p.getY(i)*passo)+','+Math.round(p.getZ(i)*passo)+','+dono(i);
+    let j=mapa.get(k); if(j===undefined){j=i;mapa.set(k,i);} vert[i]=j;
+  }
+  const visto=new Set();
+  for(let i=0;i<idx.count;i+=3){
+    const a=vert[idx.getX(i)],b=vert[idx.getX(i+1)],c=vert[idx.getX(i+2)];
+    if(a===b||a===c||b===c)continue;
+    const [x,y,z]=[a,b,c].sort((q,w)=>q-w),k=x+','+y+','+z; if(visto.has(k))continue; visto.add(k); faces.push(a,b,c);
+  }
+  if(!faces.length||faces.length>idx.count*.7)return false;
+  const n=new T.BufferGeometry(); for(const k in g.attributes)n.setAttribute(k,g.attributes[k]);
+  n.boundingSphere=g.boundingSphere; n.boundingBox=g.boundingBox; Object.assign(n.userData,g.userData);
+  const tudo=new (p.count>65535?Uint32Array:Uint16Array)(idx.count+faces.length); tudo.set(idx.array.subarray(0,idx.count)); tudo.set(faces,idx.count);
+  n.setIndex(new T.BufferAttribute(tudo,1)); n.setDrawRange(0,idx.count); n.userData.sombra=[idx.count,faces.length]; n.userData.cheio=idx.count; m.geometry=n;
+  const antes=m.onBeforeRender; m.onBeforeRender=function(...a){ const s=this.geometry.userData.sombra; if(s)this.geometry.setDrawRange(0,s[0]); return antes.apply(this,a); };
+  return true;
+}
+function a3SombrasLeves(J,ms){
+  if(!J.sombrasLeves){ J.sombrasLeves=[]; const c=J.cena,antes=c.onBeforeRender;
+    c.onBeforeRender=function(r,...a){ if(r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate))
+      for(const m of J.sombrasLeves){ const s=m.geometry.userData.sombra; if(s)m.geometry.setDrawRange(s[0],s[1]); } return antes.call(this,r,...a); }; }
+  for(const m of ms)if(m?.isMesh&&m.castShadow&&!J.sombrasLeves.includes(m)&&a3SombraLeve(THREE,m,20))J.sombrasLeves.push(m);
+}
 // Altura aproximada em pixels do alvo de renderização. A banda evita trocas
 // sucessivas com o balanço da câmera. O líder mantém a malha cheia por mais tempo.
 function a3LodDistante(cam,pos,altura,distante,lider,leve){
@@ -46,6 +77,7 @@ function a3LodDistante(cam,pos,altura,distante,lider,leve){
   return pixels<limite+(distante?9:-9);
 }
 function a3Detalhe(J,H){
+  if(!H.sombraLeve&&H.malha?.isSkinnedMesh){ H.sombraLeve=true; const ms=[]; H.grp.traverse(o=>{if(o.isMesh&&(o.geometry?.index?.count||0)>6000)ms.push(o);}); a3SombrasLeves(J,ms); }
   if(!J.movel||!H.malha?.isSkinnedMesh)return;
   if(!H.detalhe){
     H.detalhe=[];
