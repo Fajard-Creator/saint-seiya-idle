@@ -134,10 +134,10 @@ function a3HidraNova(J, e){
       estado:'vigia', t:0, dur:1 + n * .37, alvo:null, alvoT:0, fase:n * 2.13, choque:0, disparo:-1, tiros:[], corte:-1, cresce:1, rope:null, frame:v()}; });
   const mat = a3Couro(T, {cor:tx[0], relevo:tx[1], partes:true, lados:true, brilho:46, especular:0x4a544a, molha:.7, forca:1.05, brasa:0xffffff, olho:0xffffff, borda:0x2a4a44, fim:0x9ef04a});
   mat.vertexColors = true; mat.userData.U.uBrasa.value.setRGB(...C.veia); mat.userData.U.uOlhoCor.value.setRGB(...C.olho);
-  const g = J.leve ? Object.assign(new T.BufferGeometry(), {}) : null; let geom = geo; if (g){ g.copy(geo); g.setDrawRange(0, geo.userData.grosso); geom = g; }
+  const geom = J.hiGeo || (J.hiGeo = new T.BufferGeometry()); if (!geom.index){ for (const n in geo.attributes) geom.setAttribute(n, new T.BufferAttribute(geo.attributes[n].array, geo.attributes[n].itemSize)); geom.setIndex(new T.BufferAttribute(geo.index.array, 1)); if (J.leve) geom.setDrawRange(0, geo.userData.grosso); }
   const m = new T.SkinnedMesh(geom, mat); m.add(raiz); m.bind(new T.Skeleton(ossos, inv), id); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; grp.add(m); J.cena.add(grp); e.sp.visible = false;
   const rabo = new T.Object3D();   /* leitura do arco da cauda (quem consulta de fora) */
-  const M = {grp, m1:m, cabecas, cauda:rabo, alt:5.5, giro:null, acao:new T.Vector3(), propria:geom !== geo, ossos, raiz, quadril, peito, elos:cauda, patas, U:mat.userData.U, viva:a3HidraViva,
+  const M = {grp, m1:m, cabecas, cauda:rabo, alt:5.5, giro:null, acao:new T.Vector3(), propria:false, ossos, raiz, quadril, peito, elos:cauda, patas, U:mat.userData.U, viva:a3HidraViva,
     c:{y:0, vy:0, pit:0, vpit:0, rol:0, vrol:0, ava:0, vava:0, yaw:0, vyaw:0, imp:new T.Vector3(), abre:0}, raboYaw:new Float32Array(7), raboV:new Float32Array(7), cortes:0, sorteio:7717 + J.inimigos.length * 31, briga:2.5, rugir:0, qC:new T.Quaternion(), pC:new T.Vector3(), px:null, vx:0, vz:0, pousos:0};
   M.sorte = () => ((M.sorteio = Math.imul(M.sorteio, 1664525) + 1013904223 >>> 0) / 4294967296);
   M.cuspir = (i, atraso) => { const L = M.fila && M.fila.length ? M.fila : a3HiOrdem(M, null), h = L[i % L.length]; h.tiros.push(atraso); return h; };
@@ -149,6 +149,12 @@ function a3HiBase(T, a, b, pol, s){   /* base (direção, lado) de repouso de um
 }
 const a3HiX = {pronto:false};
 function a3HiAux(T){ if (!a3HiX.pronto){ for (const k of ['a','b','c','d','f','g','x','y','z','u','w','t0','n0']) a3HiX[k] = new T.Vector3(); for (const k of ['q','q2','q3']) a3HiX[k] = new T.Quaternion(); a3HiX.m = new T.Matrix4(); a3HiX.e = new T.Euler(0, 0, 0, 'YXZ'); a3HiX.pts = Array.from({length:22}, () => new T.Vector3()); a3HiX.ac = new Float32Array(22); a3HiX.pronto = true; } return a3HiX; }
+/* corpo ↔ mundo: usam o quadro atual guardado em a3HiX (sem criar função por quadro) */
+function a3HiLocal(v, x, y, z){ const X = a3HiX, a = (x - X.gx) / X.k, b = (z - X.gz) / X.k; return v.set(a * X.co - b * X.si, (y - X.gy) / X.k, a * X.si + b * X.co); }
+function a3HiMundo(v, x, y, z){ const X = a3HiX; return v.set(X.gx + (x * X.co + z * X.si) * X.k, X.gy + y * X.k, X.gz + (-x * X.si + z * X.co) * X.k); }
+function a3HiChao(x, z){ return a3dChao(a3HiX.J, z); }
+function a3HiCorpo(v, x, y, z){ const M = a3HiX.M; return v.set(x, y - 1.15, z + .55).applyQuaternion(M.qC).add(M.pC); }
+function a3HiVira(o, de, para, pol, base){ const X = a3HiX; X.y.copy(para).sub(de).normalize(); X.w.copy(pol).sub(de); X.x.crossVectors(X.y, X.w).normalize(); X.z.crossVectors(X.x, X.y); o.position.copy(de); o.quaternion.setFromRotationMatrix(X.m.makeBasis(X.x, X.y, X.z)).multiply(base); }
 const a3HiSuave = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const a3HiMola = (o, p, v, alvo, w, z, dt) => { const n = Math.max(1, Math.ceil(dt * w / .5)), h = dt / n; for (let i = 0; i < n; i++){ o[v] += (w * w * (alvo - o[p]) - 2 * z * w * o[v]) * h; o[p] += o[v] * h; } };
 function a3HiMolaV(p, v, alvo, w, z, dt){ const n = Math.max(1, Math.ceil(dt * w / .5)), h = dt / n, k = w * w, c = 2 * z * w; for (let i = 0; i < n; i++){ v.x += (k * (alvo.x - p.x) - c * v.x) * h; v.y += (k * (alvo.y - p.y) - c * v.y) * h; v.z += (k * (alvo.z - p.z) - c * v.z) * h; p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; } }
@@ -162,7 +168,7 @@ const a3HiEstado = (h, s, dur) => { h.estado = s; h.t = 0; h.dur = dur; };
 /* passo do quadro: mente → corpo → pescoços → pele */
 function a3HidraViva(J, e, dt, op){
   const M = e.m3, C = A3_HI, X = a3HiAux(THREE), g = e.golpe, tp = J.tempo, k = e.b.alt / M.alt, vivo = e.vivo && e.estado !== 'morto', H = a3dHerois(J); dt = Math.min(dt, .05);
-  const chao = (x, z) => a3dChao(J, z);
+  const chao = a3HiChao; X.J = J;
   /* ---- corpo: vira antes de andar, com inércia */
   const alvo = e.alvo && !e.alvo.caido ? e.alvo : J.h, emGolpe = (e.estado === 'prep' || e.estado === 'atq') && g, rumo = emGolpe && g.fx != null && (g.fx || g.fz) ? Math.atan2(g.fx, g.fz) : Math.atan2(alvo.x - e.x, alvo.z - e.z), solta = e.stun > 0 || e.quebra > 0;
   if (M.giro == null){ M.giro = rumo; M.vgiro = 0; }
@@ -185,10 +191,10 @@ function a3HidraViva(J, e, dt, op){
   const ent = e.entra > 0 ? Math.min(1, e.entra / .8) : 0, afunda = ent * ent * 5.4;
   const yawT = M.giro + c.yaw, sY = Math.sin(yawT), cY = Math.cos(yawT), gx = e.x, gy = e.y - afunda + (e.altSalto || 0), gz = e.z;
   M.grp.position.set(gx, gy, gz); M.grp.rotation.set(0, yawT, 0); M.grp.scale.setScalar(k);
-  const local = (v, x, y, z) => { const a = (x - gx) / k, b = (z - gz) / k; return v.set(a * cY - b * sY, (y - gy) / k, a * sY + b * cY); }, mundo = (v, x, y, z) => v.set(gx + (x * cY + z * sY) * k, gy + y * k, gz + (-x * sY + z * cY) * k);
+  X.gx = gx; X.gy = gy; X.gz = gz; X.si = sY; X.co = cY; X.k = k; X.M = M; const local = a3HiLocal, mundo = a3HiMundo;
   /* tronco: gira em volta do ventre */
   X.e.set(c.pit, 0, c.rol); M.qC.setFromEuler(X.e); M.pC.set(0, 1.15 + c.y, -.55 + c.ava);
-  const corpo = (v, x, y, z) => v.set(x, y - 1.15, z + .55).applyQuaternion(M.qC).add(M.pC);
+  const corpo = a3HiCorpo;
   corpo(M.peito.position, 0, 1.6, .1); M.peito.quaternion.copy(M.qC); const rs = 1 + .012 * resp; M.peito.scale.set(rs, 1, rs);
   X.e.set(c.pit * .45, 0, c.rol * .8 + .03 * Math.sin(tp * 2.6) * M.anda); X.q.setFromEuler(X.e); X.a.set(0, 1.35 - 1.15, -1.4 + .55).applyQuaternion(X.q); M.quadril.position.copy(X.a).add(M.pC); M.quadril.position.z -= c.ava * .45; M.quadril.quaternion.copy(X.q);
   /* cauda: cada elo segue o anterior com atraso; arrasta quando o corpo vira */
@@ -199,12 +205,12 @@ function a3HidraViva(J, e, dt, op){
       X.c.set(-Math.sin(ac) * hz, dy, -Math.cos(ac) * hz); X.e.set(0, ac, 0); X.q.setFromEuler(X.e); X.d.set(0, b[1] - a[1], b[2] - a[2]).normalize().applyQuaternion(X.q); X.a.copy(X.c).normalize(); X.q2.setFromUnitVectors(X.d, X.a); o.quaternion.copy(X.q2).multiply(X.q); p.add(X.c); }
     M.cauda.rotation.y = cauda ? chicote * (tz <= .3 ? 1 : .4) : M.raboYaw[0]; }
   /* patas: plantadas no mundo; passo em pares diagonais */
-  for (let q = 0; q < 4; q++){ const P = M.patas[q], par = M.patas[3 - q], out = [M.patas[q ^ 1], M.patas[(q + 2) % 4]];
+  for (let q = 0; q < 4; q++){ const P = M.patas[q], o1 = M.patas[q ^ 1], o2 = M.patas[(q + 2) % 4];
     mundo(X.a, P.casa.x, 0, P.casa.z); X.a.x += M.vx * .2; X.a.z += M.vz * .2; const yG = chao(X.a.x, X.a.z);
     if (P.giro == null || ent > 0){ P.pe.set(X.a.x, yG, X.a.z); P.giro = yawT; P.t = -1; }
     const longe = Math.hypot(P.pe.x - X.a.x, P.pe.z - X.a.z) / k, dg = Math.atan2(Math.sin(yawT - P.giro), Math.cos(yawT - P.giro));
     const bate = cauda && P.f === 0 && tz > -cauda.prep * .8 && tz < .02;
-    if (P.t < 0 && vivo && !bate && dt > 0 && (longe > C.passo.dist || Math.abs(dg) > .42 || longe > .2 && and < .05 && !emGolpe) && (out[0].t < 0 && out[1].t < 0 || longe > 1.5)){ P.t = 0; P.de.copy(P.pe); P.giroDe = P.giro; P.dur = C.passo.dur * (longe > 1.2 ? .7 : 1); }
+    if (P.t < 0 && vivo && !bate && dt > 0 && (longe > C.passo.dist || Math.abs(dg) > .42 || longe > .2 && and < .05 && !emGolpe) && (o1.t < 0 && o2.t < 0 || longe > 1.5)){ P.t = 0; P.de.copy(P.pe); P.giroDe = P.giro; P.dur = C.passo.dur * (longe > 1.2 ? .7 : 1); }
     let ergue = 0;
     if (P.t >= 0){ P.t += dt; const f = Math.min(1, P.t / P.dur), s = f * f * (3 - 2 * f); P.pe.set(P.de.x + (X.a.x - P.de.x) * s, 0, P.de.z + (X.a.z - P.de.z) * s); P.pe.y = P.de.y + (yG - P.de.y) * s; ergue = Math.sin(f * Math.PI) * C.passo.alto * (.6 + .4 * Math.min(1, longe + .3)); P.giro = P.giroDe + Math.atan2(Math.sin(yawT - P.giroDe), Math.cos(yawT - P.giroDe)) * s;
       if (f >= 1){ P.t = -1; if (vivo) a3HiPisada(J, e, M, P, .5); } }
@@ -216,8 +222,7 @@ function a3HidraViva(J, e, dt, op){
     X.c.copy(X.b).sub(X.t0); let D = X.c.length(); const mx = (P.l1 + P.l2) * .995; if (D > mx){ X.c.multiplyScalar(mx / D); X.b.copy(X.t0).add(X.c); D = mx; } X.c.normalize();
     X.d.set(P.s * .85, .25, P.f ? .8 : -.75); X.d.addScaledVector(X.c, -X.d.dot(X.c)).normalize();
     const ca = Math.max(-1, Math.min(1, (P.l1 * P.l1 + D * D - P.l2 * P.l2) / (2 * P.l1 * D))), sa = Math.sqrt(1 - ca * ca); X.f.copy(X.t0).addScaledVector(X.c, P.l1 * ca).addScaledVector(X.d, P.l1 * sa);
-    const vira = (o, de, para, pol, base) => { X.y.copy(para).sub(de).normalize(); X.w.copy(pol).sub(de); X.x.crossVectors(X.y, X.w).normalize(); X.z.crossVectors(X.x, X.y); o.position.copy(de); o.quaternion.setFromRotationMatrix(X.m.makeBasis(X.x, X.y, X.z)).multiply(base); };
-    vira(P.o[0], X.t0, X.f, X.b, P.b1); X.g.set(X.f.x, X.f.y - .5, X.f.z + (P.f ? 1 : -1)); vira(P.o[1], X.f, X.b, X.g, P.b2);
+    a3HiVira(P.o[0], X.t0, X.f, X.b, P.b1); X.g.set(X.f.x, X.f.y - .5, X.f.z + (P.f ? 1 : -1)); a3HiVira(P.o[1], X.f, X.b, X.g, P.b2);
     P.o[2].position.copy(X.b); X.e.set(ergue * (P.f ? .9 : .75) + (cauda && P.f === 0 ? .3 * ergue : 0), Math.atan2(Math.sin(P.giro - yawT), Math.cos(P.giro - yawT)), 0); P.o[2].quaternion.setFromEuler(X.e); }
   /* ---- mentes */
   a3HidraMentes(J, e, M, dt, H, vivo, emGolpe ? g : null, tc, mundo);

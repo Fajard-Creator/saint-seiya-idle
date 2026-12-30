@@ -1710,6 +1710,14 @@ function a3dAlvo(J, e, dt = 0){
   let m = J.h, md = Infinity; for (const A of L){ const d = Math.hypot(A.x - e.x, A.z - e.z) * (A === J.h ? .8 : 1); if (d < md){ md = d; m = A; } }
   return m;
 }
+/* v1.50: enquanto o golpe não volta, a criatura cerca o alvo: anda de lado, para, muda de ideia e ajusta a distância.
+   Fica sempre dentro do alcance de ataque, então o ritmo dos golpes não muda. */
+function a3dCerco(J, e, b, d, fx, fz, indice, dt){
+  if (!e.m3?.jeito && !e.m3?.cabecas || !(d > .05)) return;
+  const f = J.tempo * .55 + indice * 2.4, on = Math.sin(f) + .55 * Math.sin(f * 2.3 + indice), quer = Math.max(0, Math.abs(on) - .45), lado = on < 0 ? -1 : 1;
+  const v = b.vel * (e.chefe ? .16 : e.sub ? .22 : b.distancia ? .26 : .38) * Math.min(1, quer * 1.6), anel = b.distancia ? Math.max(d, b.distancia) : Math.max(1.3, b.alc * .7), r = Math.max(-1, Math.min(1, (d - anel) * 1.4)) * b.vel * .22;
+  e.x += (-fz * lado * v + fx * r) * dt; e.z += (fx * lado * v + fz * r) * dt;
+}
 function a3dInimigos(J, dt){
   for (const e of J.inimigos){
     // A preparação e a recuperação não avançam enquanto o corpo está atordoado.
@@ -1749,10 +1757,10 @@ function a3dInimigos(J, dt){
           const flanco=e.tipo==='harpia'||e.tipo==='satiro';
           const margem=flanco?a3dSeg(J,e.z).meia-Math.abs(e.x):0;
           const lateral=flanco&&margem>1.6?(indice%2?1:-1)*Math.min(.65,Math.max(0,(d-b.alc)/3)):0;
-          const v=b.vel/Math.sqrt(1+lateral*lateral);
+          const v=b.vel/Math.sqrt(1+lateral*lateral)*(e.m3?.jeito?Math.max(.35,Math.cos(Math.atan2(dx,dz)-(e.m3.giro??Math.atan2(dx,dz)))):1);   /* v1.50: primeiro vira o corpo, depois acelera */
           e.x+=((fx+fz*lateral)*v+sx*1.5)*dt;
           e.z+=((fz-fx*lateral)*v+sz*1.5)*dt;
-        } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; }
+        } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; if(e.cd>.2) a3dCerco(J,e,b,d,fx,fz,indice,dt); }
         if (!recuando && perto && d>.04 && e.cd <= 0){
           // Espaça os avisos dirigidos à mesma vítima sem travar alvos diferentes.
           if(e.chefe || e.sub || J.tempo>=(H.proximoAviso||0)){

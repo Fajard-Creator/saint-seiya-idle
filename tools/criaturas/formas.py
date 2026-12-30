@@ -73,14 +73,14 @@ def hoplita():
     for i in range(3): t.ell(q+A(.036,.13-.066*i,.098),(.034,.032,.022),.012)
     t.box(p+A(0,.29,0),(.2,.1,.2),.01,.02,op=1); t.ell(g('bracoE')+A(.03,-.02,0),(.075,.1,.085),.01,op=1); t.cap(p+A(.15,.12,.06),p+A(.13,.17,-.04),.03,.03,.01); t.box(r+A(0,-.02,0),(.4,.06,.3),.01,.02,op=1); t.tubo([r+A(0,.055,.118),r+A(.09,.06,.095),r+A(.146,.06,0),r+A(.09,.06,-.09),r+A(0,.055,-.112)],[.016]*5,.006,3)
     def gorg(Q,N,k,gl,c_,ao): d = Q-(p+A(0,.035,.13)); m = (N[:,2]>.3)*np.exp(-((np.hypot(d[:,0],d[:,1])-.034)/.006)**2); m2 = (N[:,2]>.3)*(1-ss(np.hypot(d[:,0],d[:,1]),.012,.02)); return mix(k,hexa('#e8c27a'),m*.7), np.clip(m*.6+m2,0,1)
-    B.parte('couraca', t, t_metal('#80592a','#f0c878',pat=.35,extra=gorg), 900, 190, osso=None, rel=r_metal(), lustro=1., vox=.01)
+    B.parte('couraca', t, t_metal('#6e4c26','#e6bc74',pat=.35,extra=gorg), 900, 190, osso=None, rel=r_metal(), lustro=1., vox=.01)
     s = Barro()
     for i in range(9): a = i/8*math.pi; L = .125 if i%2 else .14; s.box(r+A(.155*math.sin(a),-.07-L*.4,.125*math.cos(a)),(.031,L,.012),.008,.01,gira(-9*math.cos(a),math.degrees(a),8*math.sin(a)))
     s.ell(r,(.135,.4,.105),.01,op=1); s.box(r+A(0,.14,0),(.4,.1,.4),.002,.004,op=1); B.parte('saiote', s, t_liso('#5a2f7a','#180c22','#c79a4a'), 620, 128, osso=None, rel=r_pano(), vox=.01, ao=.14)
-    v = Barro(); grevas(B,v,1.12); B.parte('grevas', v, t_metal('#80592a','#f0c878',pat=.4), 260, 84, osso='canelaE', rel=r_metal(), lustro=1., vox=.009)
-    v = Barro(); bracel(B,v,1.15); B.parte('bracel', v, t_metal('#80592a','#f0c878',pat=.4), 160, 64, osso='antebE', rel=r_metal(), lustro=1., vox=.008)
-    v = Barro(); ombreira(B,v,1.1); B.parte('ombros', v, t_metal('#80592a','#f0c878',pat=.4), 260, 84, osso='bracoE', rel=r_metal(), lustro=1., vox=.008)
-    B.parte('elmo', elmo_corintio(B,c,1.05), t_metal('#80592a','#f0c878',pat=.3), 700, 150, osso='cabeca', rel=r_metal(), lustro=1., vox=.0075)
+    v = Barro(); grevas(B,v,1.12); B.parte('grevas', v, t_metal('#6e4c26','#e6bc74',pat=.4), 260, 84, osso='canelaE', rel=r_metal(), lustro=1., vox=.009)
+    v = Barro(); bracel(B,v,1.15); B.parte('bracel', v, t_metal('#6e4c26','#e6bc74',pat=.4), 160, 64, osso='antebE', rel=r_metal(), lustro=1., vox=.008)
+    v = Barro(); ombreira(B,v,1.1); B.parte('ombros', v, t_metal('#6e4c26','#e6bc74',pat=.4), 260, 84, osso='bracoE', rel=r_metal(), lustro=1., vox=.008)
+    B.parte('elmo', elmo_corintio(B,c,1.05), t_metal('#6e4c26','#e6bc74',pat=.3), 700, 150, osso='cabeca', rel=r_metal(), lustro=1., vox=.0075)
     for i in range(15): a = -1.15+i*.21; B.espinho('cabeca', c+A(0,.115+.115*math.cos(a),-.01-.122*math.sin(a)), A(0,.15*math.cos(a)+.02,-.13*math.sin(a)-.045), .03, '#2a1038,#8d4fc0', (0,.0,-.06), 4, .36)
     B.junta('arma','maoD',g('maoD')+A(0,-.045,.0)); w = Barro(False); w.cap((0,-.75,0),(0,1.05,0),.0135,.0125,.004); w.cap((0,-.76,0),(0,-.88,0),.02,.004,.006); w.tubo([(0,1.03,0),(0,1.09,0),(0,1.17,0),(0,1.36,0)],[.02,.024,.04,.004],.01); w.box((.1,1.2,0),(.088,.2,.2),.001,.004,op=1); w.box((-.1,1.2,0),(.088,.2,.2),.001,.004,op=1); w.box((0,.0,0),(.018,.09,.018),.008,.004)
     leva(w,g('arma')); B.parte('lanca', w, lambda Q,N,h,c_,ao,cel: (np.where(((Q[:,1]-g('arma')[1])>1.0)[:,None]|((Q[:,1]-g('arma')[1])<-.73)[:,None], mix(hexa('#8a8474'),hexa('#f4ecd8'),ss(c_,.0,.4)), hexa('#4a2c18')*(.7+.4*h)[:,None]), 0*h), 240, 100, osso='arma', rel=r_metal(), lustro=.7, vox=.009)
@@ -88,7 +88,7 @@ def hoplita():
     [s.cap((math.cos(a)*.37,math.sin(a)*.37,-.03),(math.cos(a+.27)*.37,math.sin(a+.27)*.37,-.03),.022,.022,.006) for a in np.arange(0,6.28,.262)]
     s.p = [_gx(q) for q in s.p]; leva(s,g('escudo'))
     def coruja(Q,N,k,gl,c_,ao): d = Q-g('escudo'); u, v_ = -d[:,2], d[:,1]; r_ = np.hypot(u,v_); f = N[:,0]>.2; k = mix(k,hexa('#3a1a52'),f*(r_<.335)*.9); a = np.arctan2(v_,u); ch = np.abs(((a/6.28318*12)%1)-.5)*2; m = f*((np.abs(r_-.3)<.012)|((r_>.09)&(r_<.09+.16*(1-ch)**1.3))); k = mix(k,hexa('#e9bd68'),m*.95); n = f*(r_<.05); return mix(k,hexa('#d8a8ff'),n*.8), n*.9+m*.12
-    B.parte('escudo', s, t_metal('#80592a','#f0c878',pat=.3,extra=coruja), 420, 150, osso='escudo', rel=r_metal(), lustro=.9, vox=.015)
+    B.parte('escudo', s, t_metal('#6e4c26','#e6bc74',pat=.3,extra=coruja), 420, 150, osso='escudo', rel=r_metal(), lustro=.9, vox=.015)
     # elite: crista atravessada, chifres no ombro e capa
     for i in range(13): a = -1.3+i*.215; B.espinho('cabeca', c+A(.115*math.sin(a),.12+.115*math.cos(a),-.01), A(.17*math.sin(a),.19*math.cos(a)+.02,-.03), .032, '#5a1020,#ff7a3a', (0,.0,-.04), 4, .4, elite=1)
     B.espinho('bracoE', g('bracoE')+A(.06,.05,0), (.12,.12,-.02), .032, '#5a3a18,#f0d080', (.0,.1,0), 5, 1., par=True, elite=1, lustro=.9)
@@ -152,7 +152,7 @@ def automato():
     for i in range(3): t.ell(q+E(0,.14-.062*i,.012),Z(.145-.012*i,.034,.125-.006*i),.004)
     t.tubo([p+E(.07,.075,.165),p+E(.13,.11,.13),p+E(.19,.12,.05)],[.012*e]*3,.008,3)
     def nuc(Q,N,k,gl,c_,ao): d = np.hypot(Q[:,0],Q[:,1]-p[1]-.03*e); m = (Q[:,2]>.08*e)*(1-ss(d,.042*e,.06*e)); an = (Q[:,2]>.08*e)*np.exp(-((d-.076*e)/.008)**2); return mix(mix(k,hexa('#ffb050'),m),hexa('#f0c070'),an*.8), m
-    br = ('#8a5a26','#f5c66a','#22180c','#3f7a68')
+    br = ('#5e4326','#cf9f5c','#17120a','#3f7f6c')
     B.parte('peitoral', t, t_metal(*br,.55,nuc), 1300, 300, osso='peito', rel=r_metal(e), lustro=1., vox=.014)
     s = Barro(); s.cap(r+E(0,-.02,0),r+E(0,.06,0),.15*e,.14*e,.02); [s.box(r+E(.15*math.sin(a),-.085,.125*math.cos(a)),Z(.052,.1,.017),.02,.006,gira(-12*math.cos(a),math.degrees(a),12*math.sin(a))) for a in (0,.78,1.57,2.36,3.1416)]; s.ell(r+E(0,-.12,0),Z(.13,.14,.105),.01,op=1); s.box(r+E(0,.13,0),Z(.3,.06,.3),.004,.01,op=1)
     B.parte('cinta', s, t_metal(*br,.6), 640, 190, osso='raiz', rel=r_metal(e), lustro=1., vox=.014)

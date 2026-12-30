@@ -110,7 +110,7 @@ def r_madeira(eixo=(0,1,0), e=1.):
         return h
     return faz
 # ---------------------------------------------------------------- tintas: recebem (Q,N,h,c,ao,cel) e devolvem cor, brasa
-def t_metal(base='#7a5426', luz='#e8bd6c', funda='#24301f', patina='#3f6f5c', pat=.5, extra=None):
+def t_metal(base='#664625', luz='#dcb06a', funda='#1a1d13', patina='#3f6f5c', pat=.5, extra=None):
     def f(Q, N, h, c, ao, cel):
         n = ruido(Q, 7., 3); k = mix(hexa(base), hexa(luz), ss(c, .05, .5)*.85+.12*ss(n, .5, .8)); k = mix(k, hexa(patina), pat*ss(n, .5, .7)*ss(.98-ao, -.05, .25)); k = mix(k, hexa(funda), ss(-c, .05, .55)*.8); k = k*(.55+.5*h)[:, None]; g = np.zeros(len(Q))
         return extra(Q, N, k, g, c, ao) if extra else (k, g)
@@ -162,17 +162,25 @@ def pesa(B, V, raios, dur=6.):
 def assa(B, destino, raios={}, previa=None, qual=(82, 78)):
     W = B.atlas; COR = np.zeros((W, W, 3)); NOR = np.zeros((W, W, 3)); OK = np.zeros((W, W), bool); nomes = list(B.j); fim = []; x = y = lin = 0; TIL = 24
     nl = 1+(len({(q[4], q[10]) for q in B.esp}|{(q[5], q[9]) for q in B.lam})-1)//8
+    for p in B.partes:   # primeiro a malha e o desdobramento; o atlas e montado com o formato real de cada ilha
+        b = p['b']; lo, hi = caixa(b, p['folga'])
+        if b.esp: lo[0] = -p['vox']*3
+        p['vol'] = Volume(b, lo, hi, p['vox']); v, t = p['vol'].malha(); m = reduz(v, t, p['tri']*(.6 if b.esp else 1), corta='x' if b.esp else None)
+        i, t2, uv, (w, h) = desdobra(*m, p['px'], p['px'], 2); uv = uv*(np.array([w, h]) if uv.max() <= 1.001 else 1); uv = uv-uv.min(0); w, h = uv.max(0)
+        if h > w: uv = uv[:, ::-1].copy(); w, h = h, w
+        p['m'], p['i'], p['t2'], p['uv'], p['w'], p['h'] = m, i, t2, uv, w, h; p['e'] = p['px']/math.sqrt(w*h)
     def cabe(f):   # prateleiras; o rodape direito guarda os azulejos dos espinhos
         x = y = lin = 0; o = []
-        for p in sorted(B.partes, key=lambda p: -p['px']):
-            t = int(p['px']*f); 
-            if x+t > W: x = 0; y += lin; lin = 0
-            if y+t > W-TIL*nl and x+t > W-TIL*8: x = 0; y += lin; lin = 0
-            if y+t > W: return None
-            o.append((p, x, y, t)); x += t; lin = max(lin, t)
+        for p in sorted(B.partes, key=lambda p: -p['h']*p['e']):
+            tw, th = int(p['w']*p['e']*f)+6, int(p['h']*p['e']*f)+6
+            if x+tw > W: x = 0; y += lin; lin = 0
+            if y+th > W-TIL*nl and x+tw > W-TIL*8: x = 0; y += lin; lin = 0
+            if y+th > W or tw > W: return None
+            o.append((p, x, y, p['e']*f)); x += tw; lin = max(lin, th)
         return o
-    f = next(f for f in np.arange(2.2, .3, -.02) if cabe(f))
-    for p, x, y, t in cabe(f): p['x'], p['y'], p['px'] = x, y, t
+    f = next(f for f in np.arange(2.6, .2, -.02) if cabe(f))
+    class Ilha: pass
+    for p, x, y, e in cabe(f): P = p['P'] = Ilha(); P.v = p['m'][0][p['i']]; P.t = p['t2']; P.uv = p['uv']*e+A(x+3, y+3); P.n = normais(*p['m'])[p['i']]
     ty, tx = W-TIL*nl, W-TIL*8
     cores = {}
     for s in B.esp: cores.setdefault((s[4], s[10]), len(cores))
@@ -183,9 +191,7 @@ def assa(B, destino, raios={}, previa=None, qual=(82, 78)):
     def poe(V, N, UV, ix, w, lu, T, el):
         nonlocal base; G['p'].append(V); G['n'].append(N/np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)); G['u'].append(UV); G['si'].append(ix); G['sw'].append(w); G['l'].append(np.full(len(V), lu)); idx[el].append(T+base); base += len(V)
     for p in B.partes:
-        b = p['b']; lo, hi = caixa(b, p['folga']); vol = Volume(b, lo, hi, p['vox']); 
-        if b.esp: lo2 = lo.copy(); lo2[0] = -p['vox']*3; vol = Volume(b, lo2, hi, p['vox'])
-        v, t = vol.malha(); m = reduz(v, t, p['tri']*(.6 if b.esp else 1), corta='x' if b.esp else None); P = Parte(*m, p['x'], p['y'], p['px'], 2)
+        b, vol, P = p['b'], p['vol'], p['P']
         ok, X, N, U, V_ = texels(P, W, W); N[np.linalg.norm(N, axis=1) < .5] = A(0,1,0); Q = projeta(vol, X, N, 5, .04); Ng = b.grad(Q, .003*B.alt/1.8); ruim = ~((Ng*N).sum(1) >= .2); Ng[ruim] = N[ruim]
         e = p['vox']*1.5; a = np.cross(Ng, np.where(np.abs(Ng[:, :1]) < .8, A(1,0,0), A(0,1,0))); a /= np.linalg.norm(a, axis=1, keepdims=True); c = np.cross(Ng, a); curv = (b(Q+a*e)+b(Q-a*e)+b(Q+c*e)+b(Q-c*e))/(2*e)
         ao = vol.ao(Q, Ng, p['ao']*B.alt/1.8, 24, b.esp); ao = np.clip(ao/np.percentile(ao, 80), 0, 1)
