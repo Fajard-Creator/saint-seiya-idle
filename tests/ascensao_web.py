@@ -111,13 +111,15 @@ with sync_playwright() as pw:
         elif n==37:
             assert p.evaluate("""()=>{
               const J=A3,v=new THREE.Vector3();
-              if(!J.emLuta || J.vista<.8 || J.cam.getWorldDirection(v).y>-.45)
-                throw Error('ângulo de combate');
-              for(const h of a3dHerois(J)){
-                v.copy(h.grp.position);v.y+=.9;v.project(J.cam);
-                if(!(Math.abs(v.x)<1 && Math.abs(v.y)<1 && Math.abs(v.z)<1))
-                  throw Error('fora do quadro '+h.k);
-              }
+              // v1.50: câmera deitada mais baixa, com horizonte. O líder e o inimigo mais perto nunca saem do quadro.
+              const olha=J.cam.getWorldDirection(v).y;
+              if(!J.emLuta || J.vista<.8 || olha>-.1 || olha<-.62)throw Error('ângulo de combate '+olha);
+              const noQuadro=(x,y,z,m=1)=>{v.set(x,y,z).project(J.cam);return Math.abs(v.x)<m && Math.abs(v.y)<m && Math.abs(v.z)<1;};
+              if(!noQuadro(J.h.grp.position.x,J.h.grp.position.y+.9,J.h.grp.position.z,.8))throw Error('líder fora do quadro');
+              const perto=a3dMaisPerto(J,6);
+              if(perto && !noQuadro(perto.x,perto.y+.6,perto.z))throw Error('inimigo perto fora do quadro');
+              const vistos=a3dHerois(J).filter(h=>noQuadro(h.grp.position.x,h.grp.position.y+.9,h.grp.position.z)).length;
+              if(vistos<Math.ceil(a3dHerois(J).length*.6))throw Error('grupo fora do quadro: '+vistos);
               const grupo=a3dHerois(J);
               for(const h of grupo){
                 const mat=h.malha.material;
