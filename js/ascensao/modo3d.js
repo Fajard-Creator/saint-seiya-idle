@@ -1004,11 +1004,13 @@ function a3dSofrer(J, mult, fonte, o = {}, H = J.h){
 /* v1.42 (rodada 9): GOLPE CARREGADO do protagonista. Segurar ATACAR depois do 3º golpe carrega (nível 1 em .35 s, 2 em .8 s);
    soltar dispara o golpe da classe com a animação do 3º golpe. A esquiva cancela. Números PROVISÓRIOS. */
 const A3D_SEGURA = {n1:.35, n2:.8, mult:[0, 1, 1.5]};
-function a3dSeguraPode(J, H){ return H === J.h && H.combo === 2 && !H.cargaSoltou && !!(J.tecla.KeyJ || J.dedoAtk != null); }
+/* v1.58: o combo tem o tamanho da lista de golpes do kit (Hades: 5; os outros: 3) */
+function a3dUltimo(H){ return (H.kit || A3D_KIT_HADES).golpes.length - 1; }
+function a3dSeguraPode(J, H){ return H === J.h && H.combo === a3dUltimo(H) && !H.cargaSoltou && !!(J.tecla.KeyJ || J.dedoAtk != null); }
 function a3dSeguraCor(H){ if (H.rastroProt && H.rastroProt.hex != null) return H.rastroProt.hex;
   return typeof ELEM === 'object' && S.protagonista && ELEM[S.protagonista.el] ? new THREE.Color(ELEM[S.protagonista.el].c).getHex() : 0xffd27a; }
 /* pose: o 3º golpe "segura" no alto, logo antes do impacto, tremendo de leve no nível 2 */
-function a3dSeguraPose(H){ const G = (H.kit || A3D_KIT_HADES).golpes[2]; return G.imp * (.8 + .12 * Math.min(1, H.t / A3D_SEGURA.n2)) + Math.sin(H.t * 38) * .004 * (H.cargaN || 0); }
+function a3dSeguraPose(H){ const G = (H.kit || A3D_KIT_HADES).golpes[a3dUltimo(H)]; return G.imp * (.8 + .12 * Math.min(1, H.t / A3D_SEGURA.n2)) + Math.sin(H.t * 38) * .004 * (H.cargaN || 0); }
 function a3dSeguraBotao(J, n){ const b = J.ov.querySelector('.a3-b.atk'); if (!b) return;
   b.style.filter = n ? (n > 1 ? 'brightness(1.4)' : 'brightness(1.2)') : ''; b.style.boxShadow = n ? `0 0 ${n > 1 ? 22 : 12}px ${n > 1 ? 6 : 2}px #${new THREE.Color(a3dSeguraCor(J.h)).getHexString()}` : ''; }
 function a3dSeguraPasso(J, H, ent, dt){
@@ -1021,7 +1023,7 @@ function a3dSeguraPasso(J, H, ent, dt){
   if (J.tecla.KeyJ || J.dedoAtk != null) return;
   const nv = H.cargaN || 0; H.cargaN = 0; a3dSeguraBotao(J, 0);
   if (!nv){ H.estado = 'livre'; H.comboT = 0; return; }
-  H.cargaSolta = nv; H.cargaSoltou = true; H.combo = 2; const tp = a3dSeguraPose(H); a3dIniciarGolpe(J, H); H.t = tp;   /* solta de onde segurou: o impacto vem logo */
+  H.cargaSolta = nv; H.cargaSoltou = true; H.combo = a3dUltimo(H); const tp = a3dSeguraPose(H); a3dIniciarGolpe(J, H); H.t = tp;   /* solta de onde segurou: o impacto vem logo */
 }
 /* o impacto do golpe carregado, por classe (no lugar do 3º golpe comum) */
 function a3dCarregado(J, H, n){
@@ -1105,7 +1107,7 @@ function a3dGolpe(J, H = J.h, contatos = null){
   if (H.cargaSolta){ const n = H.cargaSolta; H.cargaSolta = 0; return a3dCarregado(J, H, n); }   /* v1.42: golpe carregado */
   const K = H.kit || A3D_KIT_HADES, G = K.golpes[H.combo], lider = H === J.h;
   if (H.k === 'protagonista' && H.combo === 2 && typeof a3dFinalProt === 'function') a3dFinalProt(J, H);   /* v0.90: finalização da classe */
-  const G3 = typeof g3 === 'function' && g3(J); if (G3 && typeof g3Assina === 'function') g3Assina(J, H, H.combo);
+  const G3 = typeof g3 === 'function' && g3(J); if (G3 && typeof g3Assina === 'function') g3Assina(J, H, H.combo === a3dUltimo(H) ? 2 : H.k === 'hades' ? 0 : H.combo);
   if (K.tiro && typeof a3dTiro === 'function'){ a3dTiro(J, H, G); return; }   /* v0.21: arqueira, mago e curandeira atiram */
   const forte = !!G.forte, alc = G.alc, mult = G.mult;
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
@@ -1494,7 +1496,7 @@ function a3dPreImpacto(J, H){
   if (H.bateu || J.sutil) return 1;
   const lider = H === J.h, K = H.kit || A3D_KIT_HADES;
   let imp = null;
-  if (H.estado === 'golpe' && (lider || H.combo === 2)) imp = K.golpes[H.combo] && K.golpes[H.combo].imp;
+  if (H.estado === 'golpe' && (lider || H.combo === a3dUltimo(H))) imp = K.golpes[H.combo] && K.golpes[H.combo].imp;
   else if (H.estado === 'hab' && lider && !H.habFeito) imp = K.hab && K.hab.imp;
   if (imp == null) return 1;
   const pre = a3dPesoClasse(H).pre, janela = Math.min(pre[0], imp * .6);
@@ -1524,17 +1526,17 @@ function a3dAtor(J, H, ent, dt){
   else if (H.estado === 'golpe'){
     const G = K.golpes[H.combo], dur = G.dur, imp = G.imp;
     a3PassoCombo(J,H,G,dt);
-    if (!H.bateu && H.t >= imp){ H.bateu = true; a3Fita(J,H,'golpe'); const f = (G.avanco != null ? G.avanco : H.combo === 2 ? 5 : 3) * (a3dGolpe(J, H, contatos = []) ? A3D_MORDE : 1); H.vx += Math.sin(H.rot) * f; H.vz += Math.cos(H.rot) * f; }
+    if (!H.bateu && H.t >= imp){ H.bateu = true; a3Fita(J,H,'golpe'); const f = (G.avanco != null ? G.avanco : H.combo === a3dUltimo(H) ? 5 : 3) * (a3dGolpe(J, H, contatos = []) ? A3D_MORDE : 1); H.vx += Math.sin(H.rot) * f; H.vz += Math.cos(H.rot) * f; }
     if (ent.atk && H.t > dur * .4) H.fila = true;
-    const liga=lider && H.fila && H.combo<2 && H.bateu && H.t>=dur*.84;
-    if (liga || H.t >= dur){ if (H.fila && H.combo < 2){ H.combo++;
+    const liga=lider && H.fila && H.combo<a3dUltimo(H) && H.bateu && H.t>=dur*.84;
+    if (liga || H.t >= dur){ if (H.fila && H.combo < a3dUltimo(H)){ H.combo++;
       const alvo=a3dMaisPerto(J,K.tiro ? K.alcance : 4.7,H);
       if(alvo) H.rot=Math.atan2(alvo.x-H.x,alvo.z-H.z);
       a3dIniciarGolpe(J, H); } else if (a3dSeguraPode(J, H)){ H.estado = 'carga'; H.t = 0; H.cargaN = 0; } else { H.estado = 'livre'; H.comboT = .4; } }   /* v1.42: segurou depois do 3º golpe: carrega */
   } else if (H.estado === 'esq'){
     if (ent.atk) H.saida = true;   /* v0.14: corte de saída — atacar durante a esquiva emenda direto no golpe forte */
     if (H.t > .32){ H.estado = 'livre';
-      if (H.saida){ H.saida = false; H.combo = 2; const a = a3dMaisPerto(J, 5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); H.giroSaida = !K.tiro; if (lider) H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
+      if (H.saida){ H.saida = false; H.combo = a3dUltimo(H); const a = a3dMaisPerto(J, 5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); H.giroSaida = !K.tiro; if (lider) H.cortesSaida = (H.cortesSaida || 0) + 1; } } }
   else if (H.estado === 'hab' || H.estado === 'esp'){
     const A = K[H.estado], fk = H.estado === 'hab' ? 'habFeito' : 'espFeito';
     if (!H[fk] && H.t >= A.imp){ H[fk] = true; a3Fita(J,H,H.estado); A.fazer(J, H); if (typeof a3dTecnicaGrau === 'function') a3dTecnicaGrau(J, H, H.estado); if (typeof a3dMarcaElemento === 'function') a3dMarcaElemento(J, H, H.estado);
@@ -1551,7 +1553,7 @@ function a3dAtor(J, H, ent, dt){
       a3dPoeira(J, H.x - dx * .3, H.z - dz * .3, A3D_PISADA.esq, .55, {tam:.6, op:.6, sobe:.5, dur:.8, cor:A3D_PISADA.cor}); }   /* v0.24: o arranque da esquiva levanta poeira */
     else if (ent.esp && H.energia >= 100) K.esp.iniciar(J, H);
     else if (ent.hab && H.cdHab <= 0) K.hab.iniciar(J, H);
-    else if (ent.atk){ H.combo = H.comboT > 0 ? (H.combo + 1) % 3 : 0; const a = a3dMaisPerto(J, K.tiro ? K.alcance || 9 : 4.5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); }
+    else if (ent.atk){ H.combo = H.comboT > 0 ? (H.combo + 1) % (a3dUltimo(H) + 1) : 0; const a = a3dMaisPerto(J, K.tiro ? K.alcance || 9 : 4.5, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z); a3dIniciarGolpe(J, H); }
     else { const m = Math.hypot(ent.mx, ent.mz); if (m > .05){ const ganho=1-Math.exp(-dt*25);
       H.vx += (ent.mx/Math.max(1,m)*vel-H.vx)*ganho;
       H.vz += (ent.mz/Math.max(1,m)*vel-H.vz)*ganho; H.rot = ent.rot != null ? ent.rot : Math.atan2(ent.mx, ent.mz); } else { const freio=Math.exp(-dt*32); H.vx *= freio; H.vz *= freio; if (ent.rot != null) H.rot = ent.rot; } }
@@ -1560,6 +1562,7 @@ function a3dAtor(J, H, ent, dt){
     H.auraAtiva=true;a3AscenderAura(J,H);
   }
   if(H.estado!=='esp')H.auraAtiva=false;
+  if(H.k==='hades'){ const n=H.estado==='esq'?(H.t>.20?2:H.t>.09?1:0):0; if(n>(H.fantN||0)&&!J.leve)a3dFantasma(J,H); H.fantN=n; }   /* passo de sombra: deixa silhuetas pelo caminho */
   if (H.estado !== 'livre'){ H.vx *= Math.pow(.02, dt); H.vz *= Math.pow(.02, dt); }
   H.x += H.vx * dt; H.z += H.vz * dt;
   /* limites: corredor da escada / arena; arena fechada prende até a onda acabar */
@@ -1583,8 +1586,8 @@ function a3dAtor(J, H, ent, dt){
   const curva = Math.sin(H.rot - (H.giroV ?? H.rot));
   H.banco = (H.banco || 0) + ((andando ? curva : 0) - (H.banco || 0)) * (1 - Math.exp(-dt*9));
   if (H.estado === 'esq') salto = -.13 * Math.sin(Math.PI * Math.min(1,H.t/.32));
-  const coreo = typeof coreoDe === 'function' && !H.giroSaida && (H.estado === 'golpe' || H.estado === 'carga' || H.estado === 'hab' || H.estado === 'esp') ? coreoDe(H.k, H.estado === 'carga' ? 'golpe' : H.estado, H.estado === 'carga' ? 2 : H.combo, H.cls) : null;
-  const tI = H.estado === 'golpe' ? G.imp : H.estado === 'hab' ? K.hab.imp : K.esp.imp, tF = H.estado === 'golpe' ? durG : H.estado === 'hab' ? K.hab.fim : K.esp.fim, tau = H.estado === 'carga' ? a3dSeguraPose(H) / K.golpes[2].imp : H.t < tI ? H.t / tI : 1 + Math.min(1, (H.t - tI) / Math.max(.05, tF - tI));   /* 0 começo, 1 contato, 2 fim */
+  const coreo = typeof coreoDe === 'function' && !H.giroSaida && (H.estado === 'golpe' || H.estado === 'carga' || H.estado === 'hab' || H.estado === 'esp') ? coreoDe(H.k, H.estado === 'carga' ? 'golpe' : H.estado, H.estado === 'carga' ? a3dUltimo(H) : H.combo, H.cls) : null;
+  const tI = H.estado === 'golpe' ? G.imp : H.estado === 'hab' ? K.hab.imp : K.esp.imp, tF = H.estado === 'golpe' ? durG : H.estado === 'hab' ? K.hab.fim : K.esp.fim, tau = H.estado === 'carga' ? a3dSeguraPose(H) / K.golpes[a3dUltimo(H)].imp : H.t < tI ? H.t / tI : 1 + Math.min(1, (H.t - tI) / Math.max(.05, tF - tI));   /* 0 começo, 1 contato, 2 fim */
   if (coreo) salto += coreoAltura(coreo, tau);
   else if (H.estado === 'golpe' && !K.tiro) salto -= .08 * Math.sin(Math.PI*Math.min(1,kG*2));
   if(H.estado==='golpe' && !H.giroSaida && H.combo===2 && H.k==='poseidon'){
@@ -1624,7 +1627,7 @@ function a3dAtor(J, H, ent, dt){
     const deslocamento=H.passoX==null?0:Math.hypot(H.x-H.passoX,H.z-H.passoZ);
     H.passoX=H.x;H.passoZ=H.z;
     const passo=({hercules:1.62,panaceia:1.27,perseu:1.36,poseidon:1.54,zeus:1.5})[H.k]||1.48;
-    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado === 'carga' ? 'golpe' : H.estado, t:H.estado === 'carga' ? a3dSeguraPose(H) : H.t, k:H.estado === 'carga' ? a3dSeguraPose(H) / durG : kG, combo:H.estado === 'carga' ? 2 : H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, quem:H.k, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco, coreo, tau,
+    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado === 'carga' ? 'golpe' : H.estado, t:H.estado === 'carga' ? a3dSeguraPose(H) : H.t, k:H.estado === 'carga' ? a3dSeguraPose(H) / durG : kG, combo:H.estado === 'carga' ? a3dUltimo(H) : H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, quem:H.k, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco, coreo, tau,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro, chao:H.y}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
@@ -1690,7 +1693,7 @@ function a3dFantasma(J, H = J.h){
   const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0xc8405a : H.aura.material.color.getHex(),
     transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
   if (h.geometry.attributes.normal && h.skeleton){ a3dSoBorda(mat, .03, 1.3); mat.blending = T.AdditiveBlending; mat.opacity = .5; }
-  const m = h.skeleton ? new T.SkinnedMesh(h.geometry,mat) : new T.Mesh(h.geometry,mat);
+  const m = h.skeleton ? new T.SkinnedMesh(h.userData.leve || h.geometry,mat) : new T.Mesh(h.geometry,mat);
   m.matrixAutoUpdate=false; m.matrix.copy(h.matrixWorld);
   if(h.skeleton){
     const ossos=h.skeleton.bones.map(b=>{const o=new T.Bone(); o.matrixWorld.copy(b.matrixWorld); return o;});

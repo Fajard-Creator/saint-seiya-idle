@@ -115,6 +115,7 @@ function hadesNovoCriar(T){
     const geo = L => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(L.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(L.nor, 3)); g.setAttribute('uv', new T.BufferAttribute(L.uv, 2)); g.setAttribute('extra', new T.BufferAttribute(L.ex, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(L.si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(L.sw, 4)); if (L.tan) g.setAttribute('fio', new T.BufferAttribute(L.tan, 3));
       g.setIndex(new T.BufferAttribute(L.idx, 1)); g.setDrawRange(0, L.t); g.userData.sombra = [L.t, L.l]; g.userData.cheio = L.t; g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
     if (!D.geo) D.geo = {corpo:geo(D.lido.corpo), cabelo:geo(D.lido.cabelo)};
+    if (!D.leve){ const g = D.leve = new T.BufferGeometry(), o = D.geo.corpo; for (const n in o.attributes) g.setAttribute(n, o.attributes[n]); g.setIndex(new T.BufferAttribute(D.lido.corpo.idx.slice(D.lido.corpo.t), 1)); g.boundingSphere = o.boundingSphere; }   /* silhuetas da esquiva */
     const el = new T.Color(PELE3D_ELEM('hades')).convertSRGBToLinear(), mx = Math.max(el.r, el.g, el.b, .01), aceso = new T.Color(el.r / mx, el.g / mx, el.b / mx);
     const U = {tMat:{value:tex.mat}, uTempo:{value:0}, uRecorte:{value:new T.Color(.62, .50, .66)}, uVeio:{value:new T.Color(0, 0, 0)}, uTA:{value:new T.Vector4()}, uTB:{value:new T.Vector4()}, uTM:{value:new T.Vector4()}, uPolido:{value:0}, uBrasa:{value:new T.Vector4(2.2, .8, .8, .9)}, aceso};
     const mC = hadesNovoMaterial(T, tex, 'corpo', U), mK = hadesNovoMaterial(T, tex, 'cabelo', U), mP = hadesNovoMaterial(T, tex, 'pano', U); mC.skinning = mK.skinning = true; mC.userData.vestir = hadesNovoVestir(U); mC.userData.vestir(pele3dTraje('hades'));
@@ -125,7 +126,7 @@ function hadesNovoCriar(T){
     const mesh = new T.SkinnedMesh(D.geo.corpo, mC); mesh.add(ossos[0]); mesh.updateMatrixWorld(true); mesh.bind(rig.esq); const cab = new T.SkinnedMesh(D.geo.cabelo, mK); cab.bind(rig.esq, mesh.bindMatrix); cab.name = 'cabelo'; mesh.add(cab);
     const V = rig.vida = hadesVida(T, rig, D, U), pano = new T.Mesh(V.panos.geo, mP); pano.name = 'panos'; mesh.add(pano);
     for (const m of [mesh, cab, pano]){ m.frustumCulled = false; m.castShadow = true; }
-    Object.assign(mesh.userData, {rig, heroi:'hades', arma:{osso:'espada', tipo:'espada', lamina:HADES_NOVO.lamina}, pele:true, partes:[mesh, cab, pano]});
+    Object.assign(mesh.userData, {rig, heroi:'hades', arma:{osso:'espada', tipo:'espada', lamina:HADES_NOVO.lamina}, pele:true, partes:[mesh, cab, pano], leve:D.leve});
     rig.depois = (R, s, dt) => V.passo(s, dt); rig.antes = (add, R, s, t, v) => V.estilo(add, s, t, v); rig.punho = (s, dt) => V.punho(s, dt);
     /* de longe, a malha leve (mesmos pontos, outro índice) */
     const c = new T.Vector3(), tam = new T.Vector2(), lod = g => function(r, cena, cam){ const n = g.userData.sombra; c.setFromMatrixPosition(mesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse); r.getSize(tam); const alto = r.getRenderTarget() ? r.getRenderTarget().height : tam.y * r.getPixelRatio(), px = 1.7 * alto * .5 * cam.projectionMatrix.elements[5] / Math.max(.1, -c.z); g.setDrawRange(px < HADES_NOVO.longe ? n[0] : 0, px < HADES_NOVO.longe ? n[1] : n[0]); U.uTempo.value = performance.now() / 1000 % 1000; };

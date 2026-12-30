@@ -53,7 +53,7 @@ def cabelo(R):
             Y=cadeiaP(n)[:,1]; topo=sm(1.84,1.93,V[:,1]); seg=np.interp(-V[:,1],-Y,np.arange(len(Y))); W={'%s_%d'%(n,s+1):np.clip(1-abs(np.clip(seg-.5,0,3)-s),0,1)*(1-topo) for s in range(4)}; W['cabeca']=topo; return W
         return f
     def mecha(P,L,N,W,n=9,curv=.42,ponta=.35,nome='mecha',raiz=.55,longe=2):
-        C=curva(P,np.linspace(0,1,n)); s=np.linspace(0,1,n); Nn=curva(N,np.linspace(0,1,n)); T=nz(np.gradient(C,axis=0)); Nn=nz(Nn-T*np.sum(Nn*T,-1,keepdims=True)); w=L*np.interp(s,[0,.18,1-ponta,1],[raiz,1,.92,0]); w=w*(1+.10*np.sin(s*9+P[0][0]*90)); B=np.cross(T,Nn)
+        s=np.linspace(0,1,n)**(1.3 if n>=10 else 1.); C=curva(P,s); Nn=curva(N,s); T=nz(np.gradient(C,axis=0)); Nn=nz(Nn-T*np.sum(Nn*T,-1,keepdims=True)); w=L*np.interp(s,[0,.18,1-ponta,1],[raiz,1,.92,0]); w=w*(1+.10*np.sin(s*9+P[0][0]*90)); B=np.cross(T,Nn)
         V=np.stack([C-B*w[:,None],C+Nn*(w*curv)[:,None],C+B*w[:,None]],1); i=np.arange(n*3).reshape(n,3); F=grade(i); V=V.reshape(-1,3); fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); F=F if np.sum(fn*Nn[F[:,0]//3])>0 else F[:,::-1]
         u0=rng.uniform(0,.72); u,v=np.broadcast_arrays(s[:,None],np.array([0,.5,1.])[None]); q=Peca(V,limpa(V,F),uvr(r,u0+v*.26,u).reshape(-1,2),limpa(V,grade(i[np.ix_(sub(n,longe),[0,2])]) if longe else np.zeros((0,3),int)),nome); 
         # normal arredondada: segue a mecha, com um pouco do volume da cabeleira
@@ -80,8 +80,8 @@ def cabelo(R):
         for x0,P1,P2,P3,L in ((.006,(.030,2.072,.166),(.064,2.018,.176),(.083,1.935,.142),.0150),(.012,(.044,2.066,.158),(.078,2.012,.158),(.097,1.905,.112),.0170),(.004,(.020,2.066,.176),(.040,2.012,.190),(.052,1.963,.181),.0085),(.018,(.050,2.074,.150),(.088,2.020,.132),(.105,1.93,.080),.0175),(.010,(.034,2.080,.160),(.070,2.035,.166),(.090,1.965,.140),.0120),(.030,(.066,2.066,.126),(.098,2.000,.098),(.108,1.880,.062),.0165),(.003,(.012,2.070,.178),(.022,2.028,.193),(.026,1.985,.187),.0065)):
             K=np.array([[x0*sg,2.098,.092]]+[[a*sg,b,c] for a,b,c in (P1,P2,P3)]); N=nz(K-(C0+[0,0,-.02])); mecha(K,L,N,Wf(fr),n=9,ponta=.55,raiz=.75)
         # ---- pontas curtas e arrepiadas dos lados e da nuca
-        for i in range(9):
-            az=(78+i*12)*sg; h=.024; K=[couro(az-10*sg,.36,h),couro(az,.72+.02*(i%3),h+.010)]; d=nz(np.array([np.sin(np.radians(az)),0,np.cos(np.radians(az))])); b=K[-1]; ln=[.075,.095,.080][i%3]; K+=[b+d*.026+np.array([0,-ln*.62,0]),b+d*(.060+.012*(i%2))+np.array([0,-ln*1.05,0])]; K=np.array(K); mecha(K,.0150,nz(K-C0),rig(('cabeca',1)),n=7,ponta=.6,longe=3)
+        for i in range(8):
+            az=(76+i*11)*sg; h=.026; v0=[.62,.84,.70,.92,.58,.80,.66,.88][i]; K=[couro(az-10*sg,v0*.5,h),couro(az,v0,h+.010)]; d=nz(np.array([np.sin(np.radians(az)),0,np.cos(np.radians(az))])); b=K[-1]; ln=[.075,.095,.080][i%3]; K+=[b+d*.026+np.array([0,-ln*.62,0]),b+d*(.060+.012*(i%2))+np.array([0,-ln*1.05,0])]; K=np.array(K); mecha(K,.0150,nz(K-C0),rig(('cabeca',1)),n=7,ponta=.6,longe=3)
     # topo: mechas penteadas para trás por baixo da coroa
     for i in (0,1,6,7):
         az=(i+.5)*45; K=np.array([couro(az,.05,.012),couro(az,.25,.020),couro(az,.5,.022),couro(az,.80,.016)]); mecha(K,.030,nz(K-C0),rig(('cabeca',1)),n=6,ponta=.4,longe=0)

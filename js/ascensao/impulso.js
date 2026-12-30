@@ -56,7 +56,7 @@ function a3PassoCombo(J,H,G,dt){
   if(folga<=0)return;
   const k=H.t/G.imp, falta=Math.max(dt,G.imp-H.t);
   /* recolhe quase parado, dispara no fim: chega junto com a lâmina */
-  const avanco=Math.min(folga,dt*Math.min(H.combo===2?15:13,folga/falta*(k<.35?.35:1.25)));
+  const avanco=Math.min(folga,dt*Math.min(H.combo===a3dUltimo(H)?15:13,folga/falta*(k<.35?.35:1.25)));
   H.x+=avanco*dx/d;H.z+=avanco*dz/d;
 }
 

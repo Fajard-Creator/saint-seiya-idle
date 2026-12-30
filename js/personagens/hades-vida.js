@@ -34,6 +34,7 @@ function hadesVida(T, rig, D, U){
   const tabela = (L, t) => { if (!L) return 0; let i = 1; while (i < L.length - 1 && L[i][0] < t) i++; const A = L[i - 1], B = L[i]; return A[1] + (B[1] - A[1]) * sua(A[0], B[0], t); };
   function punho(s, dt){
     const M = s.coreo, st = s.estado; let k = 420, am = 34, tem = false; if (M && M.L && typeof coreoDir === 'function'){ const r = coreoDir(M.L, s.tau, tmpD); if (r){ alvoD.copy(r); k = 2600; am = 80; tem = true; } }
+    if (!tem && s.giroSaida && s.tau != null){ const g = -2.0 + 2.0 * Math.min(1, s.tau) + 1.3 * lim(s.tau - 1, 0, .6); alvoD.set(Math.sin(g), -.10, Math.cos(g)).normalize(); k = 2600; am = 80; tem = true; }   /* corte de saída da esquiva */
     if (!tem){ const v = lim(s.vel || 0, 0, 1), gd = lim(s.guarda || 0, 0, 1) * (1 - v); alvoD.copy(st === 'vitoria' ? LIVRE.vitoria : st === 'derrota' ? LIVRE.derrota : st === 'esq' ? LIVRE.esq : LIVRE.parado);
       if (st === 'livre'){ alvoD.lerp(LIVRE.guarda, sua(.1, .9, gd)).lerp(LIVRE.corre, sua(.15, .7, v)); alvoD.y += .05 * Math.sin((s.tempo || 0) * 1.7); } alvoD.normalize(); if (st === 'golpe' || st === 'esq'){ k = 900; am = 50; } }
     if (pD.d.dot(alvoD) < -.25) alvoD.multiplyScalar(.5).add(tmpD.set(-.9, -.1, 0)).normalize();   /* nunca atravessa o corpo: passa por fora */
@@ -146,8 +147,16 @@ function hadesVida(T, rig, D, U){
   }
   function normais(F, w, H, o){ const s = F.p === manto || F.p === saia ? 1 : -1; for (let j = 0; j < H; j++) for (let i = 0; i < w; i++){ const k = o + j * w + i, l = (i ? k - 1 : k) * 3, r = (i < w - 1 ? k + 1 : k) * 3, t = (j ? k - w : k) * 3, m = (j < H - 1 ? k + w : k) * 3, ax = gp[r] - gp[l], ay = gp[r + 1] - gp[l + 1], az = gp[r + 2] - gp[l + 2], bx = gp[m] - gp[t], by = gp[m + 1] - gp[t + 1], bz = gp[m + 2] - gp[t + 2]; let x = (ay * bz - az * by) * s, y = (az * bx - ax * bz) * s, z = (ax * by - ay * bx) * s; const q = Math.hypot(x, y, z) || 1; gn[k * 3] = x / q; gn[k * 3 + 1] = y / q; gn[k * 3 + 2] = z / q; } }
   /* ---------- jeito próprio: somado aos alvos da pose ---------- */
+  /* sola no chão em qualquer estado: não afunda; no ar, fica livre */
+  const SOLA = [[0, -.088, .205], [0, -.088, -.055]]; let solo = 0;
+  function pisa(s, dt){
+    const co = s.corpo; if (!co || co.chao == null || s.estado === 'livre'){ solo *= Math.exp(-dt * 14); if (Math.abs(solo) > .001){ por.raiz.position.y += solo; } return; }
+    cine(); let y = 9; for (const l of ['E', 'D']) for (const p of SOLA){ a.fromArray(p).applyQuaternion(Q[IX['pe' + l]]).add(X[IX['pe' + l]]); y = Math.min(y, a.y); }
+    const alt = co.y - co.chao, falta = .010 - (y + alt / E); const alvo = falta > 0 ? falta : alt < .02 ? falta : 0; solo += (alvo - solo) * (alvo > solo ? 1 - Math.exp(-dt * 60) : 1 - Math.exp(-dt * 16)); if (alvo > solo + .03) solo = alvo - .03; por.raiz.position.y += solo;
+  }
   const est = {freia:0, vAnt:0, lz:mola1(120, 22), lx:mola1(120, 22)};
   function estilo(add, s, t, v){
+    if (s.estado === 'esq'){ const k = Math.sin(Math.PI * Math.min(1, (s.t || 0) / .32)); add('coluna', .22 * k); add('cabeca', -.30 * k); add('coxaE', -.35 * k); add('canelaE', .45 * k); add('coxaD', .75 * k); add('canelaD', .30 * k); add('bracoD', .55 * k, 0, -.30 * k); add('bracoE', .55 * k, 0, .40 * k); add('antebracoE', -.35 * k); }   /* passo de sombra */
     if (s.estado !== 'livre') return; const cor = sua(.35, .85, v), gd = lim(s.guarda || 0, 0, 1) * (1 - v), cal = (1 - v) * (1 - gd), f = est.freia, c = Math.sin(rig.fase);
     /* corrida baixa: tronco à frente, braço da espada para trás e para fora, passada comprida */
     add('raiz', .10 * cor); add('coluna', .26 * cor); add('peito', .10 * cor); add('cabeca', -.38 * cor); add('coxaE', -.16 * cor); add('coxaD', -.16 * cor); add('canelaE', .26 * cor); add('canelaD', .26 * cor);
@@ -157,14 +166,14 @@ function hadesVida(T, rig, D, U){
     /* guarda: base larga, espada à frente, mão esquerda como garra */
     add('bracoD', -.10 * gd, 0, .06 * gd); add('antebracoD', -.55 * gd); add('coxaE', -.16 * gd, 0, .06 * gd); add('coxaD', .10 * gd, 0, -.10 * gd); add('canelaE', .20 * gd); add('canelaD', .26 * gd); add('peito', 0, -.16 * gd); add('cabeca', 0, .12 * gd); add('bracoE', .22 * gd, 0, .10 * gd); add('antebracoE', -.35 * gd);
     /* freada: o corpo passa do ponto, o pé da frente trava e desliza */
-    if (f > .01){ add('raiz', -.10 * f, -.30 * f); add('coluna', -.20 * f, .10 * f); add('cabeca', .16 * f, .20 * f); add('coxaE', -.52 * f); add('canelaE', .10 * f); add('coxaD', .02 * f); add('canelaD', .74 * f); add('bracoD', -.85 * f, 0, -.35 * f); add('bracoE', .55 * f, 0, .55 * f); }
+    if (f > .01){ add('raiz', -.04 * f, -.34 * f); add('coluna', -.06 * f, .12 * f); add('cabeca', .16 * f, .22 * f); add('coxaE', -.52 * f); add('canelaE', .10 * f); add('coxaD', .02 * f); add('canelaD', .74 * f); add('bracoD', -.10 * f, 0, -.40 * f); add('bracoE', -.25 * f, 0, .60 * f); }
   }
   function passo(s, dt){
     const v = lim(s.vel || 0, 0, 1); corpoAndou(s, dt);
     if (dt > 0){ est.freia = Math.max(0, est.freia - dt * 3.1); if (s.estado !== 'livre') est.freia = 0; else if (est.vAnt > .72 && v < .30) est.freia = 1; est.vAnt = Math.max(v, est.vAnt - dt * 5);
       /* peso: o corpo sai depois e chega deslizando */
       const vx = inerc.vale ? inerc.x / dt : 0, vz = inerc.vale ? inerc.z / dt : 0, k = s.estado === 'livre' ? .042 : 0; passoM(est.lz, lim(-vz * k, -.30, .30), dt); passoM(est.lx, lim(-vx * k, -.2, .2), dt); por.raiz.position.x = POS0[0].x + est.lx.x; por.raiz.position.z = POS0[0].z + est.lz.x; }
-    asas(s, dt); rosto(s, dt); cine(); punho(s, dt); cine(); cabelo(s, dt); panos(s, dt);
+    pisa(s, dt); asas(s, dt); rosto(s, dt); cine(); punho(s, dt); cine(); cabelo(s, dt); panos(s, dt);
   }
   return {panos:{geo:G}, passo, estilo, punho, X, Q, IX, cine, est, PN};
 }
