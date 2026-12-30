@@ -424,7 +424,8 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
     S.settings.a3Auto = J.auto; S.settings.a3Semi = J.semi; save(); modoAuto(); };
   J.alternarVel = () => { J.vel2 = !J.vel2; S.settings.a3Vel2 = J.vel2; save(); modoAuto(); };
   modoAuto();
-  if (typeof SOM === 'object'){ SOM.prepararVozes(ids);
+  if (typeof SOM === 'object'){ SOM.prepararVozes(J.nivel % 12 === 0 ? [...ids, a3Dominio(J.nivel).id] : ids);   /* v1.50: o titã também fala */
+    setTimeout(() => { if (A3 === J && J.vivo && !J.acabou && !J.chefeAtual) a3Fala(J.h.k, 'entra'); }, 2300);
     SOM.efeitos.prepararChaves(SOM.efeitos.chaves('monstro:'+a3Guardiao(J.nivel).tipo)); }
   if (typeof a3dHudLider === 'function') a3dHudLider(J);
   a3dHud(J);
@@ -2077,10 +2078,13 @@ function a3dPreparar(J, e, fx, fz, encadeia){
   if (g.salto) e.salto = {x0:e.x, z0:e.z, x1:g.x, z1:g.z - .01, alt:g.altSalto};   /* o salto em arco acontece durante a preparação */
 }
 /* fases do chefe: a 70% e 35% ruge (invulnerável por instantes), muda os golpes e chama reforços */
+/* v1.50: fala de um momento (js/core/som.js, falaDe); sem a gravação, silêncio */
+function a3Fala(id, momento, o){ return typeof SOM === 'object' && !!SOM.falaDe && SOM.falaDe(id, momento, o); }
 function a3dFases(J, e){
   const f = e.hp / e.max, alvo = f <= .35 ? 3 : f <= .7 ? 2 : 1;
   if (alvo > e.fase){ e.fase = alvo; e.invul = 1.4; e.stun = 1.2; e.ruge = 1.3; a3dTremor(J, .7); a3dOnda(J, e.x, e.z, 0xff4a2a, 9, .8); if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.chefe ? e.tipo : 'minotauro'), 'especial');
     a3dAviso(`<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, 1600, 'chefe');
+    if (e.chefe && alvo === 2) a3Fala(e.tipo, 'fase', {atraso:.55});
     if (e.chefe){ if (J.templo) J.templo.clarao = 1;   /* v0.23.1: as runas do templo dão um clarão */
       const ambF = typeof a3Ambiente === 'function' ? a3Ambiente(J) : null;   /* C3PO B2: fase intensifica o domínio, não pinta laranja fixo */
       J.faseLuz = {t:0, deSol:J.sol.color.clone(),
@@ -2248,6 +2252,8 @@ function a3dCiprestes(J){
 /* v1.50: com a tela deitada a câmera olhava quase de cima e só se via o chão. Agora ela desce e o horizonte entra no quadro.
    ang: quanto ela sobe na luta (rad); mira: quanto o olhar sobe (m) andando / na luta; alt e dist: ajuste do plano base. */
 const A3D_CAM_DEITADO = {ang:.11, mira:[1.25, 1.15], alt:-.75, dist:.1, fov:46};
+/* v1.50: diante do titã a câmera desce, recua e olha para cima: heróis pequenos embaixo, o rosto dele inteiro acima. */
+const A3D_CAM_TITA = {alt:4.5, dist:12.6, mira:4.75, miraRet:2.9, fov:52};
 /* v1.50: sol de lado e um pouco à frente (recorta o contorno e alonga a sombra); de trás da câmera tudo ficava chapado */
 const A3D_SOL = {x:-9, y:8.6, z:3.6, forca:2.1, ceu:1, contra:.6, area:12};
 function a3dCamera(J, dt){
@@ -2317,7 +2323,7 @@ function a3dCamera(J, dt){
   else J.camAlvo.lerp(mira,1-Math.exp(-dt*6.8));
   const acao=J.sutil||J.chefeAtual?0:(J.batida||0);
   J.batida=(J.batida||0)*Math.exp(-dt*10);
-  const fov=(ret?62:J.solar?50:A3D_CAM_DEITADO.fov)+(J.sutil?0:(J.embalo*3.1-especial*2.2-acao*3.4)*pulso);
+  const fov=(ret?62:J.solar?A3D_CAM_TITA.fov:A3D_CAM_DEITADO.fov)+(J.sutil?0:(J.embalo*3.1-especial*2.2-acao*3.4)*pulso);
   if(Math.abs(c.fov-fov)>.04){c.fov=fov;c.updateProjectionMatrix();}
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
@@ -2334,7 +2340,7 @@ function a3dCamera(J, dt){
   if(J.solar){
     const S=J.solar,frente=Math.max(0,H.z-S.centro);
     const recuo=Math.max(0,Math.min(1,(S.centro-H.z)/8));
-    c.position.set(H.x*.82+tm.x,S.piso+(ret?6.1:5.25)+tm.y,H.z-(ret?13:11.55)-frente*.63+ch.z);
+    c.position.set(H.x*.82+tm.x,S.piso+(ret?6.1:A3D_CAM_TITA.alt)+tm.y,H.z-(ret?13:A3D_CAM_TITA.dist)-frente*.63+ch.z);
     const v=J.travessia;
     const f=v?1-THREE.MathUtils.smoothstep(v.t,2.42,3.56):0;
     if(f){
@@ -2344,7 +2350,7 @@ function a3dCamera(J, dt){
       S.cabeca.rotation.x=-.42+.23*THREE.MathUtils.smoothstep(t,.15,1.29)+.16*S.rugido.value;
       S.halo.rotation.z=t*.086;
     }
-    c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?2.48:3.98-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
+    c.lookAt(H.x*.37+f*(ret?0:1.25),S.piso+(ret?A3D_CAM_TITA.miraRet:A3D_CAM_TITA.mira-.6*recuo)+tm.y*.4+f*(ret?3.45:3.48),S.centro+4+f*7.5);
     if(typeof a3TitaCamPlano==='function')a3TitaCamPlano(J,S,c,ret,f);   /* v1.44: titã inteiro na entrada e na morte (titas-cena.js) */
   }
   if (!J.sutil) c.rotateZ(tm.giro*.6+(H.banco||0)*.018+acao*(J.ladoBatida||1)*.026);
@@ -2500,7 +2506,7 @@ function a3dHud(J, dt = 1 / 60){
 
 /* ---------- fim ---------- */
 function a3dFim(J, venceu){
-  if (J.acabou) return; J.acabou = true; J.venceu = !!venceu; J.intro = null; J.ov.classList.remove('cinema'); a3dLimparPerigos(J); if (typeof a3dGrupoLimpar === 'function') a3dGrupoLimpar(J);
+  if (J.acabou) return; J.acabou = true; J.venceu = !!venceu; if (venceu) a3Fala(J.h.k, 'vence', {atraso:J.solar ? 2.2 : 1, prioridade:true}); J.intro = null; J.ov.classList.remove('cinema'); a3dLimparPerigos(J); if (typeof a3dGrupoLimpar === 'function') a3dGrupoLimpar(J);
   const Hf = J.h, todos = [Hf, ...(J.aliados || [])], grupo = todos.length > 1; J.camZoom = Math.max(J.camZoom || 0, venceu ? 1 : .6);
   for (const A of todos){ A.estado = venceu && !A.caido ? 'vitoria' : 'derrota'; A.t = A === Hf ? 0 : -.25 * Math.random(); A.vx = A.vz = 0; if (A.rastro) A.rastro.limpar();
     if (venceu && J.chefeAtual){ const c = J.chefeAtual; A.rot = Math.atan2(c.x - A.x, c.z - A.z); A.grp.rotation.y = A.rot; } }

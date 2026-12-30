@@ -4,7 +4,7 @@ const A3_SENTINELAS={
   ciclope:{nome:'Ciclope das Ruínas',lugar:'Pedreira dos Gigantes',dica:'Saia da marca quando a clava subir. Ataque após a queda.',alt:6.35,alc:5.2,vel:2.1,prep:1.18,ia:'clava',cor:0xffb552},
   gorgona:{nome:'Medusa',lugar:'Jardim de Pedra',dica:'Flanqueie o olhar verde. Na curta distância, desvie da cauda.',alt:4.85,alc:7,distancia:4,vel:2.5,ia:'olhar',cor:0x5bffbd},
   automato:{nome:'Talos, o Gigante de Bronze',lugar:'Bastião de Creta',dica:'Não fique na linha da investida. Recue antes da descarga circular.',alt:5.9,alc:6,vel:2.35,cor:0xff6524},
-  hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e evite o veneno verde.',alt:6.25,alc:6.7,vel:2.3,cor:0x43ede6}
+  hidra:{nome:'Hidra de Lerna',lugar:'Abismo das Sete Bocas',dica:'Observe as cabeças erguidas. Cruze as mordidas de lado e evite o veneno verde.',alt:7.9,alc:7.2,vel:2.3,cor:0x43ede6}
 };
 // Cada bloco traz as cinco espécies, em ordem própria. A última é colossal.
 // A derivação pelo número permite revisitar qualquer templo sem guardar a rota.

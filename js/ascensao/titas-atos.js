@@ -98,14 +98,16 @@ function t3Animar(J,e){
   if(S.passaArena)S.passaArena(J,e,S,C,v,a,s);
   if(typeof a3TitaCenaPasso==='function')a3TitaCenaPasso(J,e,S);
 }
+/* v1.50: postura quebrada. O titã cede, mas o rosto continua no quadro: é ele que o jogador quer ver sofrer. */
+const A3T_CANSADO={tronco:.34,cabeca:-.24};
 /* coluna e cabeça de um humanoide: pitch e yaw repartidos, respiração, dor e olhar */
 function t3Tronco(C,S,v,o){
-  const R=C.R,t=C.t,r=Math.sin(t*(o.ritmo||1.25)),p=o.pitch+(v.tras*-.10)+.62*v.quebra,y=o.yaw,z=(o.roll||0)+v.lado*.09;
+  const R=C.R,t=C.t,r=Math.sin(t*(o.ritmo||1.25)),p=o.pitch+(v.tras*-.10)+A3T_CANSADO.tronco*v.quebra,y=o.yaw,z=(o.roll||0)+v.lado*.09;
   R.gira('raiz',p*.5+.012*r,y*.35,z*.4);R.fk('raiz');R.gira('lombar',p*.24+.016*r,y*.25,z*.3);R.fk('lombar');R.gira('torax',p*.2-.03*r,y*.25,z*.3);R.fk('torax');R.gira('peito',p*.1-.022*r+(o.peito||0),y*.15,0);R.fk('peito');
   C.paraCorpoPronto=true;
 }
 function t3Cabeca(J,e,S,C,v,o={}){
-  const R=C.R,L=t3Olhar(J,e,S,C),pg=o.pitch||0,q=v.quebra;let yaw=L[0]*(1-q)-(o.yaw||0),pit=(L[1]-(o.tronco||0))*(1-q)+.55*q+pg-.10*v.tras-.5*v.ruge;
+  const R=C.R,L=t3Olhar(J,e,S,C),pg=o.pitch||0,q=v.quebra;let yaw=L[0]*(1-q)-(o.yaw||0),pit=(L[1]-(o.tronco||0))*(1-q)+A3T_CANSADO.cabeca*q+pg-.10*v.tras-.5*v.ruge;
   R.gira('pescoco',pit*.4,yaw*.4,v.lado*.10);R.fk('pescoco');R.gira('cabeca',pit*.6,yaw*.6,v.lado*.12+(o.roll||0)+.025*Math.sin(C.t*.9));R.fk('cabeca');
   const boca=Math.max(v.ruge,o.boca||0,q*.35);R.gira('mandibula',.46*boca+.015*Math.sin(C.t*1.25),0,0);R.fk('mandibula');
   for(const l of ['L','R']){const s=R.o['sobr'+l],f=(o.raiva??.35)+.5*boca;s.position.copy(s.userData.r);s.position.y-=.035*f-.05*v.palp*0-.06*q;s.quaternion.setFromAxisAngle(S.eixoZ||(S.eixoZ=new THREE.Vector3(0,0,1)),(l==='L'?1:-1)*.22*f);R.fk('sobr'+l);
@@ -238,7 +240,7 @@ T3_ATOS.kraken={voz:['agua',5.5,.32],alto:21,K:2.35,pos:[0,-2.2,17.2],po:0x6fb6a
     v.av=t3Mola(v.av||0,av,s.firme>.05?14:4,dt);
     C.G.position.set(.7*Math.sin(t*.37)+v.lado*1.1,-2.2+.42*Math.sin(t*.83)-13*(1-ent)-1.7*q-20*mo+(v.morto?2.2*t3ss(mt,0,.5)*(1-t3ss(mt,.8,1.4)):0),17.2-v.av+v.tras*.7);C.G.rotation.y=Math.PI+L[0];C.prepara();
     const ruge=Math.max(v.ruge,v.morto?t3ss(mt,0,.3)*(1-t3ss(mt,1.6,2.6)):0),boca=Math.max(ruge,.42*s.seg+.25*s.pancada,cone?(id<0?.35+.6*a.k:1-t3ss(id,.4,.9)):0,chu?s.lev*.8:0,.10+.06*Math.sin(t*1.1),q*.5);v.boca=t3Mola(v.boca||0,boca,9,dt);
-    const pit=.05*Math.sin(t*.7)-.34*ruge+(cone?-.22*s.lev*(id<0?1:0)+.16*(id>=0?1-t3ss(id,.3,.9):0):0)-(chu?.30*s.lev:0)+.24*q+.10*s.firme-v.tras*.10-(v.morto?.5*t3ss(mt,1,2.6):0);v.pit=t3Mola(v.pit||0,pit,7,dt);
+    const pit=.05*Math.sin(t*.7)-.34*ruge+(cone?-.22*s.lev*(id<0?1:0)+.16*(id>=0?1-t3ss(id,.3,.9):0):0)-(chu?.30*s.lev:0)+.02*q+.10*s.firme-v.tras*.10-(v.morto?.5*t3ss(mt,1,2.6):0);v.pit=t3Mola(v.pit||0,pit,7,dt);
     R.gira('cabeca',v.pit,0,.05*Math.sin(t*.53)+v.lado*.12+(v.morto?.35*t3ss(mt,1,3):0));R.fk('cabeca');R.gira('mandibula',.10+.62*v.boca,0,0);R.fk('mandibula');C.mat.uniforms.emiK.value=v.morto?1-t3ss(mt,.8,2):(1-.75*v.palp)*(1+.9*s.lev);
     const de=S.boca||(S.boca=new T.Vector3());C.paraArena(de,S.aux.set(0,1.35,1.5));t3Cone(J,S,C,a,s,de,{r:1.05});
     /* tentáculos que batem */
