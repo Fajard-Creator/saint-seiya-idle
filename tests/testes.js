@@ -1814,6 +1814,20 @@
       J.apertos={};toque();ok(!J.pc&&vis(joy),'toque não voltou ao celular');ok(!J.apertos.atk,'toque no cenário atacou');
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('Tudo no máximo v1.62: libera tudo, fica visível nas Configurações e devolve o progresso real ao desligar',()=>{
+    fresh();S.a3d=a3dEstado();S.gold=123;S.nick='Real';save();const real=JSON.stringify({o:S.owned,g:S.gold,c:S.chapter,st:S.stage,i:S.inv,a:S.a3d.max,n:S.storage.length,k:S.cartas.length});
+    try{
+      openScreen('config');ok($('cfg-tudo-max'),'botão nas Configurações');ok($('cfg-tudo-max').getBoundingClientRect().height>=40,'botão grande');
+      $('cfg-tudo-max').click();ok(tudoMaxLigado(),'ligado');
+      ROSTER.forEach(c=>{const o=S.owned[c.id];ok(o&&o.lvl===CONFIG.progressao.nivelMax&&o.stars===ECO.estrelas.teto&&o.habNv===HABILIDADE_NIVEL.max,'herói '+c.id);
+        SLOTS.forEach(x=>{const it=itemById(o.eq[x.id]);ok(it&&it.r==='primevo'&&it.lvl===HEFESTO.max,'peça '+c.id+' '+x.id);});ok(o.cartas.every(u=>cartaPorUid(u)),'cartas '+c.id);ok(Number.isFinite(charPower(c.id))&&charPower(c.id)>0,'poder '+c.id);});
+      ok(S.a3d.max>=84&&S.settings.a3Livre&&S.escadaria.max>=12&&S.chapter>=HIST_CAPS.length,'modos');
+      load();ok(tudoMaxLigado(),'continua depois de recarregar');['inventario','personagens','equipe','historia','config'].forEach(t=>openScreen(t));
+      $('cfg-tudo-max').click();ok(!tudoMaxLigado(),'desligado');
+      eq(JSON.stringify({o:S.owned,g:S.gold,c:S.chapter,st:S.stage,i:S.inv,a:S.a3d.max,n:S.storage.length,k:S.cartas.length}),real,'progresso real de volta');eq(S.nick,'Real');
+      S.tudoMax=1;ok(!alternarTudoMaximo()&&S.tudoMax,'sem a cópia, nada muda');
+    }finally{localStorage.removeItem(SAVE_KEY+TUDO_MAX.sufixo);fresh();closeScreens();}
+  });
   test('Ascensão v1.59: a ilha desaba antes do titã — piso em blocos, grupo cai e a arena abre inteira',async()=>{
     fresh();a3dEstado().max=84;await iniciarAscensao3D(12,['hades','zeus','poseidon']);
     const J=A3;cancelAnimationFrame(J.raf);

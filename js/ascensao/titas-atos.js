@@ -342,7 +342,7 @@ T3_ATOS.hiperion={voz:['luz',7,.28],alto:18,K:2.6,pos:[0,-11.9,13],po:0xe8b878,o
       void main(){float d=length(p),a=atan(p.y,p.x),R=10.2;vec2 q=p*.42;float g=rd(q*1.1+vec2(t*.10,-t*.06))*.55+rd(q*2.7-vec2(t*.16,t*.05))*.3+rd(q*6.1+t*.2)*.15,bor=smoothstep(R,R-.35,d);
         float ch=rd(vec2(a*5.1+sin(t*.2),d*.55-t*1.1))*.6+rd(vec2(a*11.,d*.9-t*1.7))*.4,cor=exp(-max(0.,d-R)*.62)*(.35+1.1*ch*ch)+exp(-max(0.,d-R)*.20)*.10,raio=pow(.5+.5*sin(a*12.+t*.12),9.)*exp(-max(0.,d-R)*.17)*.30;
         vec3 c=mix(vec3(1.1,.24,.03),vec3(2.3,1.05,.22),smoothstep(.30,.72,g))*(.50+.65*pow(d/R,3.))*bor;c+=vec3(3.2,1.9,.7)*exp(-abs(d-R)*3.2)*.8;c+=vec3(2.5,1.0,.24)*(cor+raio)*(1.-bor);
-        c*=k*(1.-apaga);c=mix(c,vec3(.02,.012,.01)*bor,apaga*.6);gl_FragColor=vec4(c,bor*.96);
+        c*=k*(1.-apaga);c=mix(c,vec3(.02,.012,.01)*bor,apaga*.6);gl_FragColor=vec4(c,bor*.96);gl_FragColor*=1.-smoothstep(17.,27.,length(p));
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`}));m.rotation.y=Math.PI;m.renderOrder=-50;m.frustumCulled=false;S.raiz.add(m);S.solP=new T.Vector3(0,9,22);S.solE=1;
@@ -446,7 +446,7 @@ T3_ATOS.equidna={voz:['sombra',6,.30],alto:18,K:2.6,pos:[0,-11.7,13],po:0x6a5a78
 /* =====================  ENCÉLADO  =====================
    A montanha que acorda: lento, punhos fechados, grilhões partidos que arrastam e chicoteiam. */
 T3_ATOS.encelado={voz:['pesado',6.5,.20],alto:18,K:2.75,pos:[0,-12.9,13.4],po:0x4a3832,onda:0xff7a2a,racha:[3.2,.66,.05],
-  luz:{solC:[2.0,1.75,1.65],solD:[-.6,.62,-.5],ceu:[.10,.10,.14],chao:[.20,.055,.018],contraC:[3.2,1.0,.22],contraD:[.3,.4,.9],emi:[3.2,.62,.05],emi2:[1.5,.14,.01],nevoa:[.13,.022,.012],nevoaY:[1.4,-4],golpeC:[2.4,.75,.16],vento:.6},
+  luz:{solC:[2.0,1.75,1.65],solD:[-.6,.62,-.5],ceu:[.12,.14,.21],chao:[.10,.045,.03],contraC:[3.2,1.0,.22],contraD:[.3,.4,.9],emi:[3.2,.62,.05],emi2:[1.5,.14,.01],nevoa:[.13,.022,.012],nevoaY:[1.4,-4],golpeC:[2.4,.75,.16],vento:.6},
   monta(J,S,T,C){
     S.fogo=t3Raio(J,S,T,[1.3,.32,.04],{vel:5});S.elos=['L','R'].map((l,i)=>t3Corrente(J,S,T,C,'elo',J.leve?8:11,1.12,{x:i?7:-7,esc:C.K}));
     C.cadeia(['barba1','barba2','barba3'],{rig:60,am:6,peso:7});for(const l of 'LR')C.cadeia(['cab'+l,'cab'+l+'2'],{rig:170,am:13,peso:1,vento:1.6,f:l==='L'?0:2});

@@ -75,6 +75,7 @@ function render_config(){
   const linha = (rot, dica, ctrl) => `<div class="cfg-l" ${dica ? `title="${dica}"` : ''}><span class="cfg-rot">${rot}</span><div class="cfg-c">${ctrl}</div></div>`;
   const som = S.settings.som !== false, mus = S.settings.musica !== false, voz = S.settings.vozes !== false;
   $('b-config').innerHTML = `<div class="cfg">
+  ${typeof tudoMaxHTML === 'function' ? tudoMaxHTML() : ''}
   <section class="cfg-g"><h4 class="kicker">Geral</h4>
     ${typeof ABERTURA_VERSAO==='string' && /^\d+(?:\.\d+)+$/.test(ABERTURA_VERSAO)
       ? linha('Versão do jogo', '', '<strong class="notranslate" id="cfg-versao">v'+ABERTURA_VERSAO+'</strong>') : ''}
@@ -152,7 +153,7 @@ function render_design(){
    <div class="ds-sec"><h3>Tokens</h3><div class="ds-tok">${tokens}</div></div>`;
 }
 function askReset(){ modal(`<h3>Reiniciar progresso?</h3><p>Apenas o progresso ${PERFIL_QA?'da demonstração QA':'desta conta'} neste navegador será apagado.</p><div class="row"><button class="btn red" onclick="doReset()">Reiniciar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`); }
-function doReset(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} S = defaultState(); save(); closeModal(); closeScreens(); }
+function doReset(){ try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + '-antes-do-maximo'); } catch(e){} S = defaultState(); save(); closeModal(); closeScreens(); }
 function openNotif(){ const n = []; const nv = novidadesPerfil().length; if (nv) n.push(`🏅 ${nv} ${plural(nv, 'conquista nova', 'conquistas novas')} no perfil.`); if (S.mail.some(m => !m.read)) n.push('📬 Você tem correspondência não coletada.'); const a = afkAmount(); if (a.gold > 500) n.push(`⏳ ${fmt(a.gold)} dracmas acumuladas no AFK.`); const d = DAILY().filter(x => (S.daily.p[x.k] || 0) < x.goal).length; if (d) n.push(`📜 ${d} ${plural(d, 'missão diária pendente', 'missões diárias pendentes')}.`); modal(`<h3>Notificações</h3><p>${n.join('<br>') || 'Nada novo por aqui.'}</p><button class="btn" onclick="closeModal()">Fechar</button>`); }
 
 /* v1.21: cópia de segurança do progresso em arquivo .json (área de transferência como reserva).
