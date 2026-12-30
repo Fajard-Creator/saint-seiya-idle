@@ -25,7 +25,7 @@ const G3_IDIOMAS = {
   natureza:  {cor:[.13, .42, .045], miolo:[.80, .92, .38], fundo:[.012, .060, .012], opac:.80, ganho:1.45, r:[2.4, .34, 0, .40, 0]},
   luz:       {cor:[1, .37, .045], miolo:[1, .80, .42], fundo:[.20, .085, .012], opac:.56, ganho:2.2, r:[2.4, .28, .4, .42, 0]},
   /* segundos idiomas: dois heróis do mesmo elemento não usam a mesma tinta */
-  aurora:    {cor:[1, .60, .26],  miolo:[1, .92, .76], fundo:[.22, .13, .06],   opac:.38, ganho:2.6, r:[5.0, .08, .5, .34, 0]},
+  aurora:    {cor:[1, .30, .16],  miolo:[1, .82, .66], fundo:[.20, .055, .06],  opac:.50, ganho:2.1, r:[4.6, .08, .5, .38, 0]},
   serpente:  {cor:[.70, .52, .07], miolo:[1, .92, .58], fundo:[.045, .070, .012], opac:.62, ganho:1.55, r:[1.6, .34, 0, .44, 0]},
   magma:     {cor:[1, .10, .006], miolo:[1, .38, .06], fundo:[.045, .022, .014], opac:.96, ganho:2.8, r:[1.5, .75, .1, .14, 0]},
   prata:     {cor:[.42, .80, .86], miolo:[.95, 1, 1],  fundo:[.05, .10, .12],   opac:.50, ganho:2.1, r:[6.0, .06, 1, .30, .25]},
