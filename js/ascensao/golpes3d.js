@@ -186,7 +186,7 @@ function g3Criar(J){
         float gr = max(g1, g2 * .8) * smoothstep(1., .72, r); float q = exp(-t * 5.); c = vFundo.rgb * .25 * gr + (vCor.rgb * q + vMiolo.rgb * q * q) * g * .85 * gr; float pe = smoothstep(.9, .1, r) * n * .35; c += vFundo.rgb * pe * .6; a = sai; cob = clamp(gr * .92 + pe, 0., 1.); }
       else if (tp < 2.5){   /* geada: braços de cristal que correm pelo chão */
         float br = abs(cos(an * 3. + vP.z)); float cres = smoothstep(0., .25, t) * (.72 + .28 * br) - (n - .5) * .35; float d = cres - r; float dentro = smoothstep(0., .12, d); float veio = smoothstep(.3, .9, m4.b) + smoothstep(.02, .0, (1. - br) * r) * .5;
-        c = (vFundo.rgb * .9 + vec3(.20, .34, .42) * (.45 + .6 * n)) * dentro + vMiolo.rgb * (veio * .55 + smoothstep(.09, .0, abs(d - .03)) * 1.3 * (1. - t)) * dentro + vMiolo.rgb * step(.93, m4.a) * dentro * 1.6 * (.5 + .5 * sin(tempo * 9. + n * 40.)); a = sai; cob = dentro * .72; }
+        c = (vFundo.rgb * .9 + vec3(.34, .46, .54) * (.35 + .7 * n)) * dentro + vMiolo.rgb * (veio * .26 + smoothstep(.07, .0, abs(d - .03)) * .8 * (1. - t)) * dentro + vMiolo.rgb * step(.93, m4.a) * dentro * 1.6 * (.5 + .5 * sin(tempo * 9. + n * 40.)); a = sai; cob = dentro * .72; }
       else if (tp < 3.5){   /* queimado do raio: ramos que correm do ponto do golpe */
         float w = an + (n4.r - .5) * 2.1 * r + (m4.r - .5) * .9, ra = abs(fract(w * 1.432 + vP.z * 5.) - .5) * 2., l = smoothstep(.13 * (1.15 - r), .0, ra * (.25 + r)) * smoothstep(1., .55, r + .25 * n); float ce = smoothstep(.34, .0, r); float q = exp(-t * 7.) * (.7 + .3 * sin(tempo * 70. + n * 20.));
         c = vec3(.012, .012, .02) * (l + ce) + (vCor.rgb * 1.1 + vMiolo.rgb * q) * g * q * (l + ce * .35); a = sai; cob = clamp(l * .75 + ce * .6 * (1. - t * .5), 0., 1.); }
@@ -225,8 +225,8 @@ function g3Criar(J){
     void main(){
       vec3 N = normalize(vN), V = normalize(vV); if (dot(N, V) < 0.) N = -N; float g = vMiolo.a; vec4 n4 = texture2D(ruido, vec2(vL.x + vL.z * .7, vL.y * vP.w) * .9 + vP.z); float fim = smoothstep(.70, 1., vP.x); if (n4.r * .8 + .1 < fim) discard;
       float l = max(dot(N, sol), 0.), rim = pow(1. - max(dot(N, V), 0.), 2.4), metal = vEst.y; vec3 h = normalize(sol + V); float esp = pow(max(dot(N, h), 0.), 28.);
-      vec3 b = mix(vFundo.rgb * 1.5, vCor.rgb * .55, .22 + .35 * n4.r + metal * .2) + vMiolo.rgb * .10 * (1. - vCor.a * .8); float ceu = smoothstep(-.1, .9, reflect(-V, N).y);
-      vec3 c = b * (.30 + l * solCor) + vMiolo.rgb * esp * (.6 + metal) + b * ceu * metal * 1.1; c += vCor.rgb * g * rim * .75 + vMiolo.rgb * g * pow(rim, 3.) * .5;
+      vec3 b = mix(vFundo.rgb * 1.5, vCor.rgb * .55, (.22 + .35 * n4.r + metal * .15) * min(1., vEst.z * 2.)) + vMiolo.rgb * .10 * (1. - vCor.a * .8); float ceu = smoothstep(-.1, .9, reflect(-V, N).y);
+      vec3 c = b * (.30 + l * solCor) + vMiolo.rgb * esp * (.6 + metal) + b * ceu * metal * 1.1; c += vCor.rgb * g * (rim * (.18 + vEst.z) + pow(rim, 3.) * .55) + vMiolo.rgb * g * pow(rim, 4.) * .45;
       float v = smoothstep(.55, .95, n4.b) * (1. - metal * .7); c += vCor.rgb * g * v * .55 * exp(-vP.y * 1.2); c += (vCor.rgb + vMiolo.rgb * .5) * g * smoothstep(.10, .0, n4.r * .8 + .1 - fim) * step(.001, fim);
       gl_FragColor = vec4(c, 1.);${G3_FIM}
     }`});

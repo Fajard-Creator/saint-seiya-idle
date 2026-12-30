@@ -92,7 +92,7 @@ function a3dAgenda(J, dt){
 function a3dCurar(J, A, frac){
   if (!A || A.caido) return 0;
   const antes = A.hp; A.hp = Math.min(A.max, A.hp + Math.round(A.max * frac)); const g = A.hp - antes;
-  A.curaFx = 1; if (g > 0) a3dNum(J, a3dV(A.x, A.y + 2.1, A.z), '+' + fmt(g), 'cura');
+  A.curaFx = Math.max(A.curaFx || 0, Math.min(1, .25 + frac * 5)); if (g > 0) a3dNum(J, a3dV(A.x, A.y + 2.1, A.z), '+' + fmt(g), 'cura');
   return g;
 }
 function a3dLevantar(J, A, frac){
