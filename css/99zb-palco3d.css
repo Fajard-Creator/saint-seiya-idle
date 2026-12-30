@@ -57,3 +57,6 @@
 #b-detalhe .det-palco:has(.ficha3d){width:100%}
 @media (orientation:landscape) and (max-height:500px){#b-detalhe .big.ficha3d{height:calc(100dvh - 116px);min-height:190px}}
 #b-detalhe .trajes .traje i{height:52px}
+/* no corte de perto a tela é do herói: cartões e topo saem por menos de um segundo (o toque continua valendo) */
+.battle.p3 .b-cards,.battle.p3 .b-top,.battle.p3 .b-bonus{transition:opacity .16s}
+.battle.p3:has(.field.p3-perto) .b-cards,.battle.p3:has(.field.p3-perto) .b-top,.battle.p3:has(.field.p3-perto) .b-bonus{opacity:0}

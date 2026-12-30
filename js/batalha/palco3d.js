@@ -153,7 +153,8 @@ const Palco3D = (() => {
   /* ---------- abrir ---------- */
   const chaves = b => ({herois:[...new Set([...b.heroes.map(u => u.cid), ...b.enemies.map(u => PALCO3D.duble[u.key])].filter(k => k && Teatro3D.temCorpo(k)))], feras:[...new Set(b.enemies.map(u => u.key))]});
   async function carregar(J, L){ const [m, , ...h] = await Promise.all([a3MundoCarregar(J), Teatro3D.carregarMonstros(L.feras), ...L.herois.map(k => Teatro3D.carregarCorpo(k))]); return {mundo:m, prontos:new Set(L.herois.filter((k, i) => h[i]))}; }
-  async function abrir(b, o){
+  const abrir = (b, o) => Teatro3D.segurar(() => montar(b, o));
+  async function montar(b, o){
     if (b.fast || b.colosso || !Teatro3D.disponivel()) return; const base = await Teatro3D.abrir(), vale = () => base && Teatro3D.base === base && BT === b && !b.cancel && !b.fast && !b.over; if (!vale()) return;
     const nome = arena3dReceita(b.mode === 'afk' ? {chapter:S.chapter, stage:S.stage} : o), J = Teatro3D.criarJ(); J.nivel = arena3dNivel(ARENA3D.receitas[nome].dom); let P = null;
     try { const L = await carregar(J, chaves(b)); if (!vale()) return; if (!L.mundo) throw new Error('cenário não carregou'); const T = Teatro3D.T;

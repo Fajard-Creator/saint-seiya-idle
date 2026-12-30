@@ -14,7 +14,7 @@ const TEATRO = {
   desiste:{quadros:45, seg:.16},   /* nem na menor resolução passa de ~6 quadros por segundo: volta à apresentação de antes */
 };
 const Teatro3D = (() => {
-  let T = null, r = null, cv = null, K = null, base = null, abrindo = null, raf = 0, ant = 0, cena = null, falhas = 0, dyn = null, W = 0, H = 0, ociosoDesde = 0, vigia = 0, recusa = '', lentos = 0;
+  let T = null, r = null, cv = null, K = null, base = null, abrindo = null, raf = 0, ant = 0, cena = null, falhas = 0, dyn = null, W = 0, H = 0, ociosoDesde = 0, vigia = 0, recusa = '', lentos = 0, presos = 0;
   const cenas = new Set(), corpos = [], imagens = {};
   const lim = (x, a, b) => x < a ? a : x > b ? b : x, liso = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); }, passa = (a, b, x) => liso((x - a) / (b - a));
   const angulo = d => Math.atan2(Math.sin(d), Math.cos(d));
@@ -52,7 +52,7 @@ const Teatro3D = (() => {
   function vigiar(){
     if (!base) return;
     if (typeof A3 === 'object' && A3 && A3.vivo){ soltar('ascensao'); return; } if (calmo()){ soltar('reduzido'); return; }
-    const vista = cena && cena.visivel(); if (vista){ ociosoDesde = 0; acordar(); return; }
+    const vista = cena && cena.visivel(); if (vista || presos > 0){ ociosoDesde = 0; if (vista) acordar(); return; }
     ociosoDesde = ociosoDesde || performance.now(); if (performance.now() - ociosoDesde > TEATRO.guarda[base.leve ? 1 : 0]) soltar('ocioso');
   }
   function soltar(motivo){
@@ -237,6 +237,8 @@ const Teatro3D = (() => {
     pose(){ this.grp.position.set(this.x, this.y, this.z); }
     dispor(){ this.J.cena.remove(this.grp); }
   }
-  return {disponivel, aquecer, folga, abrir, soltar, entrar, sair, acordar, criarJ, descartar, temCorpo, carregarCorpo, tomarCorpo, devolverCorpo, temMonstro, carregarMonstros, imagem, calmo, lim, liso, passa, angulo, Heroi, Monstro, Figura,
+  /* enquanto uma cena carrega (rede lenta), o motor não conta como parado */
+  const segurar = async f => { presos++; try { return await f(); } finally { presos--; } };
+  return {disponivel, segurar, aquecer, folga, abrir, soltar, entrar, sair, acordar, criarJ, descartar, temCorpo, carregarCorpo, tomarCorpo, devolverCorpo, temMonstro, carregarMonstros, imagem, calmo, lim, liso, passa, angulo, Heroi, Monstro, Figura,
     get T(){ return T; }, get r(){ return r; }, get base(){ return base; }, get canvas(){ return cv; }, get cena(){ return cena; }, get K(){ return K; }, info:() => r && ({recusa, w:cv.width, h:cv.height, pr:dyn && +dyn.pr.toFixed(2), calls:r.info.render.calls, tri:r.info.render.triangles, geo:r.info.memory.geometries, tex:r.info.memory.textures, prog:r.info.programs.length, corpos:corpos.length})};
 })();
