@@ -113,7 +113,7 @@ def satiro():
     for i in range(9): a = i/8*math.pi*2; B.espinho('coxaE', g('coxaE')+A(.09*math.sin(a),-.05,.09*math.cos(a)-.01), (.03*math.sin(a),-.13,.03*math.cos(a)), .036, '#1a0e07,#7a4f2c', (0,-.03,0), 3, .8, par=True)
     B.espinho('raiz', r+A(0,.03,-.11), (0,.07,-.12), .035, '#1a0e07,#7a4f2c', (0,.07,-.02), 5, 1.)
     v = Barro(); bracel(B,v,1.2); B.parte('bracel', v, t_liso('#5a3218','#1c0e06','#c08a4a'), 160, 60, osso='antebE', rel=r_pano(), vox=.008)
-    v = Barro(); v.tubo([p+A(-.0,.17,.05),p+A(.06,.09,.115),p+A(.14,.0,.09),p+A(.16,-.05,.0),p+A(.1,.02,-.11),p+A(.0,.15,-.09)],[.016]*6,.006,4); v.esp = False
+    v = Barro(); v.tubo([p+A(-.12,.2,.05),p+A(-.03,.12,.15),p+A(.1,.0,.14),p+A(.18,-.09,.03),p+A(.12,-.02,-.12),p+A(-.02,.13,-.14),p+A(-.12,.2,.05)],[.02]*7,.006,4); v.esp = False
     B.parte('faixa', v, t_liso('#6a7a34','#1c240c','#b8c860'), 200, 64, osso='peito', rel=r_pano(), vox=.008)
     # punhos: garras de bronze (katares) para o salto
     B.espinho('maoE', g('maoE')+A(.0,-.06,.05), (.02,-.12,.16), .02, '#5a4a28,#f0dc9a', (0,-.05,.0), 4, .5, par=True, lustro=.8); B.espinho('maoE', g('maoE')+A(.0,-.07,.02), (.02,-.16,.11), .02, '#5a4a28,#f0dc9a', (0,-.04,.02), 4, .5, par=True, lustro=.8)

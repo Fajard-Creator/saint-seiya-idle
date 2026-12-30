@@ -56,12 +56,12 @@ function a3AtosDe(nome){
       carga:[{q:[0, -.16, -.16], t:[.25, -.7, 0], D:[-.42, .0, -.22], w:[-.3, .55, -.78], E:[.2, .1, .4], c:[-.1, .6, 0]}, {q:[0, -.16, .2], t:[.5, .6, 0], D:[-.04, .0, .52], w:[.1, .1, 1], pD:[-.02, 0, .3], c:[-.3, -.5, 0]}, {t:[.45, .9, 0], D:[.24, -.06, .4], w:[.7, 0, .7]}, .16],
       descarga:[{q:[0, -.1, 0], t:[.3, 0, 0], D:[-.2, .0, .3], w:[0, .98, .2], E:[.24, .0, .3], c:[.35, 0, 0]}, {q:[0, .03, 0], t:[-.28, 0, 0], D:[-.46, .16, .02], w:[-.6, .8, 0], E:[.46, .16, .02], c:[-.4, 0, 0]}, null, .1]});
     R.ciclope = a3Golpes({q:[0, -.05, 0], t:[.2, .1, 0], D:[-.46, -.26, .14], w:[-.16, .95, .22], E:[.46, -.3, .12], pD:[-.05, 0, -.08], pE:[.05, 0, .08], c:[-.1, 0, 0]}, {
-      clava:[{q:[-.02, .0, -.14], t:[-.34, -.12, 0], D:[-.16, .56, -.04], w:[0, .6, -.8], E:[.04, .5, -.02], a2:1, c:[.25, .1, 0], b:.7, pE:[.05, 0, .16]}, {q:[0, -.2, .2], t:[.72, .1, 0], D:[-.06, -.2, .58], w:[0, -.5, .86], a2:1, pD:[-.04, 0, .1], pE:[.06, 0, .3], c:[-.35, 0, 0], g:[1, 0, 0]}, {q:[0, -.22, .2], t:[.76, .1, 0], D:[-.06, -.24, .56], w:[0, -.52, .85], a2:1, pE:[.06, 0, .3], c:[-.3, 0, 0], g:[.7, 0, 0]}, .29],
+      clava:[{q:[-.02, .0, -.14], t:[-.34, -.12, 0], D:[-.16, .62, .02], w:[0, .9, -.43], E:[.04, .5, -.02], a2:1, c:[.25, .1, 0], b:.7, pE:[.05, 0, .16]}, {q:[0, -.2, .2], t:[.72, .1, 0], D:[-.06, -.2, .58], w:[0, -.5, .86], a2:1, pD:[-.04, 0, .1], pE:[.06, 0, .3], c:[-.35, 0, 0], g:[1, 0, 0]}, {q:[0, -.22, .2], t:[.76, .1, 0], D:[-.06, -.24, .56], w:[0, -.52, .85], a2:1, pE:[.06, 0, .3], c:[-.3, 0, 0], g:[.7, 0, 0]}, .29],
       varre:[{q:[-.04, -.1, -.08], t:[.12, -1.0, .06], D:[-.52, .08, -.16], w:[-.82, .16, -.55], E:[.24, .0, .4], c:[-.05, .8, 0]}, {q:[0, -.16, .14], t:[.36, .35, 0], D:[.0, -.12, .6], w:[.1, -.2, 1], E:[.5, -.1, .0], pD:[-.02, 0, .2], c:[-.2, -.25, 0]}, {q:[.04, -.14, .12], t:[.34, 1.1, -.08], D:[.42, -.06, .3], w:[.96, .1, -.2], E:[.56, -.1, -.2]}, .24]});
     R.minotauro = a3Golpes({q:[0, -.06, 0], t:[.26, .15, 0], D:[-.44, -.2, .2], w:[.12, .9, .42], E:[.46, -.28, .14], pD:[-.06, 0, -.1], pE:[.06, 0, .1], c:[-.12, -.1, 0]}, {
-      alto:[{q:[-.02, .02, -.12], t:[-.38, -.15, 0], D:[-.16, .58, -.04], w:[0, .66, -.76], E:[.06, .5, -.02], a2:1, c:[.3, .1, 0], b:.6, pE:[.06, 0, .16]}, {q:[0, -.22, .2], t:[.76, .1, 0], D:[-.05, -.2, .56], w:[0, -.55, .84], a2:1, pE:[.07, 0, .32], c:[-.4, 0, 0], g:[1, 0, 0]}, {q:[0, -.23, .2], t:[.8, .1, 0], D:[-.05, -.22, .55], w:[0, -.56, .83], a2:1, pE:[.07, 0, .32], g:[.8, 0, 0]}, .22],
+      alto:[{q:[-.02, .02, -.12], t:[-.38, -.15, 0], D:[-.16, .62, .0], w:[0, .88, -.47], E:[.06, .5, -.02], a2:1, c:[.3, .1, 0], b:.6, pE:[.06, 0, .16]}, {q:[0, -.22, .2], t:[.76, .1, 0], D:[-.05, -.2, .56], w:[0, -.55, .84], a2:1, pE:[.07, 0, .32], c:[-.4, 0, 0], g:[1, 0, 0]}, {q:[0, -.23, .2], t:[.8, .1, 0], D:[-.05, -.22, .55], w:[0, -.56, .83], a2:1, pE:[.07, 0, .32], g:[.8, 0, 0]}, .22],
       lateral:[{q:[-.04, -.12, -.1], t:[.18, -1.1, .06], D:[-.5, .1, -.2], w:[-.7, .4, -.6], E:[.2, .02, .42], c:[-.05, .9, 0]}, {q:[0, -.18, .16], t:[.4, .5, 0], D:[.02, -.1, .56], w:[.2, -.1, 1], a2:0, pD:[-.02, 0, .26], c:[-.2, -.35, 0]}, {q:[.04, -.16, .12], t:[.36, 1.2, -.1], D:[.44, -.04, .24], w:[.95, .1, -.3]}, .2],
-      pisao:[{q:[-.1, .05, -.06], t:[-.3, .1, .14], D:[-.52, .1, .1], w:[-.4, .85, .2], E:[.52, .12, .1], pE:[.02, .52, .22], c:[-.35, 0, 0], b:.9}, {q:[.03, -.24, .1], t:[.62, 0, -.06], D:[-.5, -.2, .1], E:[.5, -.24, .1], w:[-.5, .7, .4], pE:[.05, 0, .26], c:[-.35, 0, 0]}, null, .2],
+      pisao:[{q:[-.1, .05, -.06], t:[-.3, .1, .14], D:[-.52, .1, .1], w:[-.4, .85, .2], E:[.52, .12, .1], pE:[.02, .52, .22], c:[-.35, 0, 0], b:.9}, {q:[.03, -.13, .1], t:[.62, 0, -.06], D:[-.5, -.2, .1], E:[.5, -.24, .1], w:[-.5, .7, .4], pE:[.05, 0, .26], c:[-.35, 0, 0]}, null, .2],
       chifres:[{q:[0, -.24, -.2], t:[.95, 0, 0], D:[-.46, -.16, -.28], w:[-.5, .2, -.85], E:[.46, -.16, -.28], c:[.05, 0, 0]}, {q:[0, -.26, .16], t:[1.05, 0, 0], D:[-.5, .0, -.34], w:[-.6, .3, -.75], E:[.5, .0, -.34], c:[.15, 0, 0]}, {q:[0, -.1, .1], t:[.2, .0, 0], c:[-.5, 0, 0], D:[-.5, .1, .1], E:[.5, .1, .1]}, .16]});
     R.gorgona = a3Golpes({q:[0, 0, 0], t:[.06, 0, 0], D:[-.3, -.12, .2], E:[.32, -.06, .16], c:[0, 0, 0]}, {
       olhar:[{q:[0, .1, -.14], t:[-.3, 0, 0], D:[-.42, .22, -.02], E:[.42, .22, -.02], c:[.35, 0, 0], g:[1, 0, 0]}, {q:[0, -.08, .24], t:[.5, 0, 0], D:[-.4, .0, -.12], E:[.4, .0, -.12], c:[-.4, 0, 0], b:1, g:[1, 0, 0]}, null, .16],
@@ -72,7 +72,7 @@ function a3AtosDe(nome){
     /* quatro patas: q = garupa (lado, alto, frente); D/E = pata da frente (lado, alto, frente) fora do chão; g[0..1] = peito (alto, frente) */
     const Q4 = o => Object.assign({}, o);
     R.lobo = a3Golpes(Q4({q:[0, -.03, 0], g:[-.05, 0, 0], t:[.1, 0, 0], c:[.05, 0, 0]}), {
-      bote:[{q:[0, -.22, -.04], g:[-.12, -.1, 0], t:[-.05, 0, 0], c:[-.1, 0, 0], b:.8}, {q:[0, .04, .06], g:[.12, .16, 0], t:[-.2, 0, 0], c:[-.15, 0, 0], D:[0, .3, .34], E:[0, .26, .3], pD:[0, .1, -.2], pE:[0, .1, -.2], b:1}, {q:[0, 0, 0], g:[-.1, .05, 0], c:[.2, 0, .3], b:.1}, .13]});
+      bote:[{q:[0, -.28, -.02], g:[-.24, -.2, 0], t:[.25, 0, 0], c:[-.35, 0, 0], D:[-.04, 0, .1], E:[.04, 0, .1], b:.85}, {q:[0, .12, .1], g:[.24, .3, 0], t:[-.25, 0, 0], c:[-.1, 0, 0], D:[-.02, .42, .4], E:[.02, .34, .36], pD:[0, .12, -.3], pE:[0, .14, -.34], b:1.1}, {q:[0, .04, .04], g:[-.16, .12, 0], t:[.2, 0, 0], c:[.15, 0, .35], b:.05}, .13]});
     R.lepus = a3Golpes(Q4({q:[0, 0, 0], g:[.04, 0, 0], t:[-.1, 0, 0], c:[.1, 0, 0]}), {
       bote:[{q:[0, -.2, -.05], g:[-.08, -.1, 0], c:[.1, 0, 0]}, {q:[0, .1, .06], g:[.1, .16, 0], D:[0, .26, .3], E:[0, .26, .3], pD:[0, .16, -.26], pE:[0, .16, -.26], c:[.2, 0, 0], b:.5}, null, .13],
       salto:[{q:[0, -.3, -.04], g:[-.12, -.05, 0], c:[-.2, 0, 0]}, {q:[0, -.18, .02], g:[-.26, .06, 0], t:[.2, 0, 0], c:[.3, 0, 0], D:[-.05, 0, .1], E:[.05, 0, .1]}, null, .1],
@@ -238,6 +238,7 @@ function a3BichoViva(J, e, dt, op){
   if (!vivo) a3BxMorrendo(J, e, M, V, dt, X);
   const voo = vivo && e.vooCombo ? Math.min(1, (e.altSalto || 0) / 1.1) : 0; if (voo > 0){ V[6] -= .75 * voo; V[9] -= .5 * voo; V[13] += .3 * voo; V[19] += .3 * voo; V[14] += .16 * voo; V[20] += .16 * voo; V[26] += .3 * voo; V[29] += .12 * voo; V[25] += .12 * voo; M.deitado = 1; } else if (M.deitado > 0 && !solto){ M.deitado = Math.max(0, M.deitado - dt * 2.6); const q = a3BxS(M.deitado, 0, 1); V[1] -= .42 * q; V[6] += .8 * q; V[13] -= .2 * q; V[14] += .16 * q; V[19] -= .2 * q; }
   /* a pose atual persegue a pedida (no golpe ela é exata) */
+  { const salto = emG && Math.abs(M.tc - (M.gAnt === g ? M.tcAnt : -M.prep)) > dt * 2.5 + .02; M.tcAnt = M.tc; M.gAnt = g; if (salto) exato = true; }   /* tempo que pulou (volta de aba, conferência): pose direta */
   M.exato = exato || dt === 0; const q = exato ? 1 : dt > 0 ? 1 - Math.exp(-dt * taxa) : emG ? 1 : 0; for (let i = 0; i < A3_NCAN; i++) M.pose[i] += (V[i] - M.pose[i]) * q; const Y = M.pose;
   /* --- molas: massa do tronco, da cabeça e do quadril (é aqui que a pancada aparece) */
   if (dt > 0){ const m = N.mola, z = N.amor; for (const [i, f, zz] of A3_MOLAS) a3BxMola(o, i, 0, m * f, z * zz, dt); }
@@ -248,6 +249,7 @@ function a3BichoViva(J, e, dt, op){
   if (M.D.tipo === 'quadrupede') a3CorpoQuatro(J, e, M, Y, dt, X, solto, anda, ph, resp, exato, vivo);
   else a3CorpoEreto(J, e, M, Y, dt, X, solto, anda, ph, resp, exato, vivo, voa);
   if (M.cai && M.cai.monte) a3BxMonte(J, e, M, dt, X);
+  if (vivo && dt > 0 && A && M.nome === 'quimera') a3BxFogo(J, e, M, dt, tz);
   a3BichoPele(J, e, M, op, arma, bate, vivo, emG);
   a3BxLeitura(M);
 }
@@ -257,7 +259,7 @@ function a3BxTranco(M, dt){ const i = M.impacto, f = Math.min(1, i.t / i.dur), c
 function a3BxLeitura(M){
   const a = M.rig.ang, X = a3Bx, eu = X.e, i = M.idx, le = (n, k) => { if (k == null) return; X.q1.copy(M.Q[M.pai[k] < 0 ? k : M.pai[k]]); if (M.pai[k] >= 0) X.q1.invert().multiply(M.Q[k]); eu.setFromQuaternion(X.q1); const o = a[n]; o[0] = eu.x; o[1] = eu.y; o[2] = eu.z; };
   le('peito', i.peito); le('cabeca', i.cabeca); le('coluna', i.coluna); a.peito[1] += a.coluna[1]; for (const L of M.bracos){ X.a.copy(M.W[L.b]).sub(M.W[L.a]).normalize(); a[L.s < 0 ? 'bracoD' : 'bracoE'][0] = Math.acos(a3BxC(-X.a.y, -1, 1)); }
-  for (const L of M.pernas){ X.a.copy(M.W[L.b]).sub(M.W[L.a]).normalize(); const n = L.frente ? 'braco' : 'coxa'; a[n + (L.s < 0 ? 'D' : 'E')][0] = Math.atan2(X.a.z, -X.a.y); }
+  for (const L of M.pernas){ X.a.copy(M.W[L.b]).sub(M.W[L.a]).normalize(); const n = L.frente ? 'braco' : 'coxa'; X.b.copy(M.P0[L.b]).sub(M.P0[L.a]); a[n + (L.s < 0 ? 'D' : 'E')][0] = Math.atan2(X.a.z, -X.a.y) - Math.atan2(X.b.z, -X.b.y); }
 }
 /* ---------------------------------------------------------------- em pé: gente, bicho de duas patas, serpente e ave */
 function a3CorpoEreto(J, e, M, Y, dt, X, solto, anda, ph, resp, exato, vivo, voa){
@@ -330,6 +332,12 @@ function a3BxMorrendo(J, e, M, V, dt, X){
   if (t > pes && dt > 0){ const h = M.alt * .55, mx = modo === 'lado' ? 1.35 : 1.45; M.quedaV += 9.8 / h * Math.sin(Math.min(1.5, M.quedaA + .12)) * 1.5 * dt; M.quedaA += M.quedaV * dt; if (M.quedaA > mx){ M.quedaA = mx; if (!C.bateu){ C.bateu = true; const A = e.b.alt, qx = C.lx * X.co + C.lz * X.si, qz = -C.lx * X.si + C.lz * X.co, L = A * .55; a3dPoeira(J, e.x + qx * L, e.z + qz * L, A > 3 ? 12 : 5, .3 + .1 * A, {tam:.5 + .14 * A, op:.75, sobe:.5, dur:1.1, cor:0x7a6a52}); if (A > 3){ a3dTremor(J, .5); a3dLascas(J, e.x + qx * L, e.z + qz * L, 7, 1); } if (typeof som === 'function') som('pesado', {intervalo:80, vol:Math.min(1, .25 + A * .16)}); } M.quedaV = -M.quedaV * .22; } }
   if (modo === 'lado'){ X.f.set(0, 0, (C.lx >= 0 ? -1 : 1)); M.grp.quaternion.multiply(X.q1.setFromAxisAngle(X.f, M.quedaA)); M.grp.position.y += Math.sin(M.quedaA) * .16 * M.alt * X.k * .6; }
   else { X.f.set(C.lz, 0, -C.lx).normalize(); M.grp.quaternion.multiply(X.q1.setFromAxisAngle(X.f, M.quedaA)); M.grp.position.y += Math.sin(M.quedaA) * .085 * M.alt * X.k; if (modo === 'despenca') M.grp.position.y = Math.max(e.y + .1, X.gy - 1.4 * t * t * 6); }
+}
+/* quimera: o leão sopra fogo pela boca; o bode cospe brasa para o alto. A área é a mesma do aviso no chão */
+function a3BxFogo(J, e, M, dt, tz){
+  const g = M.gAto, X = a3Bx; if (!g || tz < -.16 || tz > .42) return; const bode = g.tipo === 'chuva', b = bode ? M.por.bodeC : M.por.mandib; if (!(bode || g.tipo === 'cone' && g.forte)) return;
+  if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0); M.fogo = (M.fogo || 0) + dt; const passo = J.leve ? .05 : .022; X.a.set(0, bode ? .1 : .05, bode ? .4 : .5); M.grp.updateMatrixWorld(true); b.localToWorld(X.a);
+  const base = Math.atan2(g.fx ?? Math.sin(M.giro), g.fz ?? Math.cos(M.giro)); while (M.fogo > passo){ M.fogo -= passo; const al = M.sorte() - .5, q = M.sorte(); a3Sopro(J, X.a.x, X.a.y - .6, X.a.z, base + al * (bode ? 6 : g.ang * .8), bode ? .8 : (g.r || 6) * (1.1 + .7 * q), .9, {tam:.9, op:.95, sobe:bode ? 6 : .35, dur:bode ? .7 : .55, cor:q > .62 ? 0xffc05a : q > .25 ? 0xff6a1c : 0x8a2408}); }
 }
 /* esqueleto: os ossos se soltam e viram um monte */
 function a3BxMonte(J, e, M, dt, X){

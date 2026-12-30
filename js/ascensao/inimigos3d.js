@@ -411,14 +411,15 @@ function a3dCadeiaFim(J){
 /* ---------- v0.14: o corpo caído se desfaz em cinzas escuras e algumas faíscas (almas) que sobem; v1.26: ouro pálido no lugar do verde-água ---------- */
 function a3dCinzas(J, e, corBrasa = 0xf0c890){
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
-  const A = e.b.alt, gr = e.chefe || e.sub ? 2.2 : 1, n = Math.round(13 * gr), m = Math.round(6 * gr);
+  const A = e.b.alt, gr = e.chefe || e.sub ? 2.2 : 1, n = Math.round(9 * gr), m = Math.round(11 * gr); if (e.m3?.D) corBrasa = J.dominioTema && !e.chefe && !e.sub ? J.dominioTema.brilho : e.m3.D.brasa;
   for (let i = 0; i < n + m; i++){
-    const brasa = i >= n, tam = (brasa ? .26 + Math.random() * .18 : .5 + Math.random() * .4) * Math.sqrt(gr);
+    const brasa = i >= n, tam = (brasa ? .09 + Math.random() * .1 : .5 + Math.random() * .4) * Math.sqrt(gr);   /* v1.50: fagulha miúda e viva, sem bola clara */
     const chave = brasa ? 'cinzaBrasa' : 'cinzaFumo';   /* v1.32: cinzas voltam para a reserva (uma por mistura) */
     let sp = typeof a3dDoPool === 'function' && a3dDoPool(J, chave);
     if (sp) sp.material.color.set(brasa ? corBrasa : 0x241a2c);
     else sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:brasa ? corBrasa : 0x241a2c, transparent:true, opacity:.9, depthWrite:false,
       blending:brasa ? THREE.AdditiveBlending : THREE.NormalBlending}));
+    if (brasa) sp.material.color.multiplyScalar(2.2);
     sp.userData.pool = chave;
     sp.position.set(e.x + (Math.random() - .5) * A * .9, e.y + .1 + Math.random() * A * .35, e.z + (Math.random() - .5) * .6);
     sp.scale.set(tam, tam, 1); J.cena.add(sp);
