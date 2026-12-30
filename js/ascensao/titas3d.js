@@ -129,7 +129,9 @@ function t3Base(T){
 /* ---------- corpo em cena: braços com cinemática inversa, mãos de cinco dedos, cadeias com peso ----------
    As medidas de comando são metros da arena (origem no centro do chão, titã olhando para -Z). */
 function t3Corpo(J,S,T,B,cfg){
-  const C={B,cfg,K:cfg.K,t:0,dt:0},R=C.R=t3Esqueleto(T,B.ossos),mat=C.mat=t3Materia(T,B.tex,cfg.luz,cfg);
+  /* o osso da torção fica exatamente na linha cotovelo-pulso: girar o antebraço não desloca a mão */
+  const oss=B.ossos.map(o=>[o[0],o[1],[...o[2]]]),de=n=>oss.find(o=>o[0]===n);for(const l of ['L','R']){const a=de('ante'+l),t=de('torc'+l),m=de('mao'+l);if(a&&t&&m){const d=m[2].map((x,i)=>x-a[2][i]),q=d.reduce((s,x,i)=>s+x*(t[2][i]-a[2][i]),0)/d.reduce((s,x)=>s+x*x,0);t[2]=a[2].map((x,i)=>x+d[i]*q);}}
+  const C={B,cfg,K:cfg.K,t:0,dt:0},R=C.R=t3Esqueleto(T,oss),mat=C.mat=t3Materia(T,B.tex,cfg.luz,cfg);
   const G=C.G=new T.Group();G.rotation.order='YXZ';G.rotation.y=Math.PI;G.scale.setScalar(cfg.K);G.position.set(...cfg.pos);S.raiz.add(G);
   const m=B.malhas.corpo;m.nOssos=R.n;const corpo=C.malha=new T.SkinnedMesh(t3Geo(T,m),mat);corpo.name='Titã · '+B.id;corpo.frustumCulled=false;corpo.add(...R.raizes);G.add(corpo);G.updateMatrixWorld(true);
   C.esq=new T.Skeleton(R.B);corpo.bind(C.esq,corpo.matrixWorld);corpo.castShadow=false;
