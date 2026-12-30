@@ -13,14 +13,14 @@ const A3M_DIR = 'assets/ascensao/mundo/';
 /* az do sol do céu: graus para a direita da tela (−x); el: altura. A sombra vem do mesmo lado (A3D_SOL). */
 const A3M_SOL = {az:24, el:7};
 const A3M_DOM = {
-  hiperion:{faixa:'egeu', ganho:1.12, solCeu:0xffc070, sol:0xffcf98, solF:1.12, hemi:0xb4a8ea, hemiB:0x6a4a50, hemiF:.46, contra:0xb08cff, contraF:.34, exp:.92, nevoa:0x74464a, ar:118,
+  hiperion:{faixa:'egeu', ganho:1.12, solCeu:0xffc070, sol:0xffcf98, solF:1.12, hemi:0xb4a8ea, hemiB:0x6a4a50, hemiF:.46, contra:0xb08cff, contraF:.34, exp:.86, nevoa:0x74464a, ar:118,
     fx:[0x5d3a5c, 0xffcf96, 0xd08a72], piso:0xf0e8da, pisoE:0x8c3a34, pisoC:0xf4e3c0, bronze:0xd99a48, junta:0x4e5a2c, muro:0xe6dcc8, rocha:0xe8dccb, solo:0xc4ab84, relva:0x86a03c, folha:[1, 1, 1], pedra:0xf0e8dc, acento:0xffb648, pano:0x9c2036,
     baixo:'nuvem', baixoC:[0x7a4a62, 0xffc09a], arvores:[['oliva0', 3], ['oliva1', 3], ['cipreste', 4], ['pinheiro', 3]], arbustos:[['louro', 2], ['oleandro', 3]], tufos:[8, 8, 9, 10, 11, 11], denso:1, formas:['coluna_quebrada', 'capitel', 'tambor', 'anfora']},
   cronos:{faixa:'egeu', vira:1, ganho:1.05, solCeu:0xffd890, sol:0xffdca4, solF:1.1, hemi:0x9ab2d6, hemiB:0x5a4834, hemiF:.44, contra:0xffb070, contraF:.32, exp:.90, nevoa:0x7c6440, ar:100,
     fx:[0x6a4a32, 0xffdc9c, 0xd6b076], piso:0xe8dabc, pisoE:0x5a4030, pisoC:0xf2dcae, bronze:0xd8a040, junta:0xb08a52, muro:0xe2d0aa, rocha:0xd2b48c, solo:0xd8bc8a, relva:0xb8a458, folha:[1.0, .86, .5], pedra:0xecdcb8, acento:0xffc04a, pano:0x8a5a1c,
     baixo:'nuvem', baixoC:[0x8a6236, 0xf6cf8e], arvores:[['morta', 4], ['oliva1', 2], ['cipreste', 1]], arbustos:[['louro', 1]], tufos:[9, 9, 9, 13], denso:.5, formas:['relogio', 'ampulheta', 'relogio', 'coluna_quebrada', 'ampulheta', 'tambor']},
-  tifao:{faixa:'vulcao', ganho:.84, solCeu:0xff5a18, sol:0xffb084, solF:1.0, hemi:0x7a6a98, hemiB:0x3a1814, hemiF:.40, contra:0xff4a20, contraF:.42, exp:.92, nevoa:0x260a08, ar:92, lava:0xff4a10,
-    fx:[0x14060a, 0xd04a20, 0x7a2210], piso:0x8e8486, pisoE:0x2a1a1e, pisoC:0xb8a094, bronze:0xd06a30, junta:0x2a1210, muro:0x726a6c, rocha:0x4c4648, solo:0x3a3436, relva:0x4a3028, folha:[.5, .22, .15], pedra:0x8a8284, acento:0xff5a18, pano:0x8c1a0c,
+  tifao:{faixa:'vulcao', ganho:.74, solCeu:0xff7026, sol:0xffb084, solF:1.0, hemi:0x7a6a98, hemiB:0x3a1814, hemiF:.40, contra:0xff4a20, contraF:.42, exp:.92, nevoa:0x260a08, ar:92, lava:0xff4a10,
+    fx:[0x120809, 0xb8542c, 0x5e2a1e], piso:0x8e8486, pisoE:0x2a1a1e, pisoC:0xb8a094, bronze:0xd06a30, junta:0x2a1210, muro:0x726a6c, rocha:0x4c4648, solo:0x3a3436, relva:0x4a3028, folha:[.5, .22, .15], pedra:0x8a8284, acento:0xff5a18, pano:0x8c1a0c,
     baixo:'lava', baixoC:[0x1c0806, 0xff4a0c], arvores:[['morta', 1]], arbustos:[], tufos:[13], denso:.35, carvao:1, formas:['cristal0', 'basalto', 'cristal1', 'coluna_quebrada']},
   kraken:{faixa:'mar', ganho:1.0, solCeu:0xa8fff0, sol:0xfff0d6, solF:1.0, hemi:0x7accd6, hemiB:0x1a3a44, hemiF:.52, contra:0x4ac8e0, contraF:.46, exp:.94, nevoa:0x153c46, ar:104,
     fx:[0x0c2c34, 0x96e6da, 0x4f949a], piso:0xc2cec8, pisoE:0x1c4a5a, pisoC:0xd8efe4, bronze:0x5ab89a, junta:0x2e6a58, muro:0xa8b4ac, rocha:0x8c9896, solo:0x9a9e8a, relva:0x4e8a5e, folha:[.45, 1, .95], pedra:0xc4d0c8, acento:0x38e0e8, pano:0x145a74, molhado:1,
@@ -28,7 +28,7 @@ const A3M_DOM = {
   encelado:{faixa:'vulcao', vira:1, ganho:1.02, solCeu:0xffa040, sol:0xffc68c, solF:1.05, hemi:0x8e94b4, hemiB:0x3a2a20, hemiF:.40, contra:0xff8a40, contraF:.36, exp:.92, nevoa:0x3e2416, ar:98, lava:0xff7a18, lavaK:.55,
     fx:[0x221812, 0xf0a05c, 0xa0683c], piso:0xb2aaa2, pisoE:0x3a2a24, pisoC:0xd8b890, bronze:0xe09040, junta:0x6a4a2a, muro:0x968e88, rocha:0x706a68, solo:0x605852, relva:0x74723a, folha:[.85, .62, .3], pedra:0xaaa29a, acento:0xffa028, pano:0x6a3414,
     baixo:'lava', baixoC:[0x241208, 0xff8a1c], arvores:[['morta', 3], ['cipreste', 1]], arbustos:[['louro', 1]], tufos:[9, 13, 9], denso:.4, formas:['basalto', 'cristal0', 'basalto', 'mao', 'cristal1', 'basalto']},
-  equidna:{faixa:'vulcao', ganho:1.0, solCeu:0xc8ff80, sol:0xf0ffd2, solF:.92, hemi:0x9c7ae4, hemiB:0x2a1c3a, hemiF:.52, contra:0xa060ff, contraF:.56, exp:.94, nevoa:0x1c2a24, ar:88,
+  equidna:{faixa:'vulcao', ganho:1.0, solCeu:0xc8ff80, sol:0xf0ffd2, solF:.92, hemi:0xa694da, hemiB:0x2a1c3a, hemiF:.52, contra:0xa060ff, contraF:.56, exp:.94, nevoa:0x1c2a24, ar:88,
     fx:[0x1a0e2c, 0x9cd070, 0x606a68], piso:0xb6b2ba, pisoE:0x3a1c4e, pisoC:0xd8d0c0, bronze:0x9ab04a, junta:0x5a9a34, muro:0x9c96a2, rocha:0x7c7684, solo:0x5a5848, relva:0x5c8c34, folha:[.95, .62, 1.35], pedra:0xb6b0bc, acento:0x9cff4a, pano:0x4a1c66,
     baixo:'nuvem', baixoC:[0x2a1c3a, 0x8ec860], arvores:[['morta', 3], ['oliva1', 3]], arbustos:[['oleandro', 1], ['louro', 2]], tufos:[12, 12, 8, 11], denso:1, formas:['cogumelo', 'ninho', 'cogumelo', 'cogumelo', 'coluna_quebrada']},
   hecatonquiro:{faixa:'tartaro', ganho:1.0, solCeu:0xc8dcff, sol:0xeaf0ff, solF:.95, hemi:0x5e7ad4, hemiB:0x1a2038, hemiF:.52, contra:0x5a80ff, contraF:.55, exp:.94, nevoa:0x111a32, ar:104,
@@ -74,7 +74,7 @@ function a3mTex(J, T, n, cor, rep = true, aniso){
 function a3mU(J, T){
   const M = J.mundo; if (M.U) return M.U; const D = M.D, a = A3M_SOL.az * Math.PI / 180, e = A3M_SOL.el * Math.PI / 180;
   J.dirSolCeu = new T.Vector3(-Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
-  return M.U = {cAr:{value:new T.Color(D.nevoa)}, cArSol:{value:a3mCor(T, D.solCeu).multiplyScalar(.9)}, arK:{value:D.ar}, dSolC:{value:J.dirSolCeu}, uT:{value:0}, uH:{value:new T.Vector3(0, -99, 0)}, cContra:{value:a3mCor(T, D.solCeu)},
+  return M.U = {cAr:{value:new T.Color(D.nevoa)}, cArSol:{value:a3mCor(T, D.solCeu).multiplyScalar(.9)}, arK:{value:D.ar}, dSolC:{value:J.dirSolCeu}, uT:{value:0}, uH:{value:new T.Vector3(0, -99, 0)}, uCamP:{value:new T.Vector3()}, cContra:{value:a3mCor(T, D.solCeu)},
     tCeu:{value:a3mCeuTex(J, T)}};
 }
 function a3mCeuTex(J, T){ const M = J.mundo; if (M.tex.ceu) return M.tex.ceu; const t = a3mTex(J, T, 'ceu', false, false, 2); t.wrapS = T.MirroredRepeatWrapping; t.wrapT = T.ClampToEdgeWrapping; return t; }
@@ -121,7 +121,7 @@ function a3mMat(J, T, tipo, o = {}){
       /* lajes de 4 m por imagem; a mancha larga e a tinta por laje quebram a repetição */
       cab += `uniform sampler2D tN, tCeu; uniform vec3 cE, cC, cB, cJ; uniform float molha; varying vec2 vUm; ${o.arte ? 'uniform sampler2D tA; varying vec2 vArte;' : ''} vec3 a3Rel; float a3Bronze;\n`;
       cor += `vec2 u = vUm * .215; a3Rel = texture2D(tR, u).xyz; vec3 pc = texture2D(tC, u).rgb; pc *= pc; vec3 mn = texture2D(tN, vPm.xz * .021).rgb; float mancha = mn.r * .6 + mn.g * .4;
-        float junta = 1.0 - smoothstep(.16, .52, a3Rel.b); vec3 c = pc * cP * 1.10 * (.62 + .62 * mancha); a3Bronze = 0.0;
+        float junta = 1.0 - smoothstep(.16, .52, a3Rel.b); vec3 c = pc * cP * 1.0 * (.60 + .62 * mancha); a3Bronze = 0.0;
         ${o.arte ? `vec3 e = texture2D(tA, vArte).rgb; ${o.arte === 'emblema' ? 'e *= step(abs(vArte.x - .5), .5) * step(abs(vArte.y - .5), .5);' : 'e *= step(vArte.y, 1.0) * step(0.0, vArte.y);'}
         float gasto = .80 + .20 * smoothstep(.30, .62, mn.b); e *= gasto * (1.0 - junta * .7); float vv = .55 + pc.g * .95; c = mix(c, cE * vv, e.r * .93); c = mix(c, cC * vv, e.b * .86); a3Bronze = e.g; c = mix(c, cB * (.55 + .5 * mancha), a3Bronze * .92);` : ''}
         float mus = smoothstep(.46, .72, mn.g + junta * .16 - .06); c = mix(c, cJ * (.45 + pc.g), junta * (.12 + .62 * mus)); c *= 1.0 - junta * .22; c = mix(c, c * mix(vec3(1.0), cJ * 2.4, .5), mus * .26);
@@ -142,7 +142,7 @@ function a3mMat(J, T, tipo, o = {}){
         vec3 rx = texture2DGradEXT(tR, ux, gx1, gy1).xyz, rz = texture2DGradEXT(tR, uz, gx2, gy2).xyz; vec3 rc = texture2DGradEXT(tC, ux, gx1, gy1).rgb * lado.x + texture2DGradEXT(tC, uz, gx2, gy2).rgb * lado.y; rc *= rc; vec3 rr = rx * lado.x + rz * lado.y;
         vec2 ut = vPm.xz * .165; vec3 sr = texture2D(tV, ut).xyz; vec3 sc = texture2D(tS, ut).rgb; sc *= sc; float sl = dot(sc, vec3(.35, .5, .15));
         float topo = smoothstep(.46, .70, n0.y + (rr.z - .5) * .36 + (sr.z - .5) * .12); float verde = clamp(vMix.x * 1.5 * (.25 + sr.z), 0.0, 1.0);
-        float faixa = .86 + .26 * sin(vPm.y * 1.35 + 2.2 * sin(vPm.x * .11) + 1.7 * sin(vPm.z * .083)); vec3 cr = rc * cP * 2.35 * faixa; vec3 cs = mix(cS, cR, verde) * (.30 + sl * 2.5);
+        float faixa = .86 + .26 * sin(vPm.y * 1.35 + 2.2 * sin(vPm.x * .11) + 1.7 * sin(vPm.z * .083)); vec3 cr = rc * cP * 2.0 * faixa; vec3 cs = mix(cS, cR, verde) * (.30 + sl * 2.5);
         diffuseColor.rgb = mix(cr, cs, topo) * vColor; a3Liso = (1.0 - topo) * (.10 + rr.z * .22) + molha * .55 * (1.0 - .6 * topo); a3Emi = 0.0;
         vec2 px = (rx.xy * 2.0 - 1.0), pz = (rz.xy * 2.0 - 1.0), pt = (sr.xy * 2.0 - 1.0); 
         a3Nw = normalize(n0 + (a3Tg(e1, px) * lado.x + a3Tg(e2, pz) * lado.y) * 1.15 * (1.0 - topo) + vec3(pt.x, 0.0, -pt.y) * 1.0 * topo);
@@ -191,6 +191,8 @@ function a3mMatFolha(J, T, tufo){
       .replace('#include <fog_fragment>', '').replace('#include <tonemapping_fragment>', `gl_FragColor.rgb += fo.rgb * vTi * cContra * vTr * eF * vFo.x * .42;
         if (brasa > .5 && vFo.y < .5){ float b = smoothstep(.52, .20, fo.g * 2.2) * smoothstep(3.2, .0, vPm.y - vFo.z); gl_FragColor.rgb += cAc * b * b * (2.0 + .7 * sin(uT * 2.0 + vPm.y * 4.0)); }
         gl_FragColor.rgb = a3Ar(gl_FragColor.rgb, vPm);\n#include <tonemapping_fragment>`);
+    /* o r128 não manda `cameraPosition` para o material Lambert: vai por conta própria */
+    for (const k of ['vertexShader', 'fragmentShader']) sh[k] = 'uniform vec3 uCamP;\n' + sh[k].replace(/cameraPosition/g, 'uCamP');
   };
   m.customProgramCacheKey = () => 'a3m|' + k;
   if (!tufo){   /* sombra recortada das folhas no caminho */

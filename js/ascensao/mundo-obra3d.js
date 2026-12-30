@@ -37,16 +37,14 @@ function a3mBloco(F, x, y, z, w, h, d, ry = 0, tom = 1, bloco = 1, bronze = 0, t
 function a3mArco(F, x, y, z, ry, vao, alt, prof = 1.5){
   const c = Math.cos(ry), s = Math.sin(ry), r = vao / 2, imp = alt, N = 14, L = 1.5;
   for (const l of [-1, 1]){ const X = l * (r + L / 2), wx = x + X * c, wz = z - X * s;
-    a3mBloco(F, wx, y - 1.4, wz, L + .5, 1.9, prof + .5, ry, .92); a3mBloco(F, wx, y + .5, wz, L, imp - .5, prof, ry, 1); a3mBloco(F, wx, y + imp - .1, wz, L + .28, .3, prof + .28, ry, 1.08, 0);
-    a3mBloco(F, wx - l * (L / 2 + .02) * c, y + 1.1, wz + l * (L / 2 + .02) * s, .07, imp - 1.8, prof * .5, ry, 1.05, 0, .9); }
+    a3mBloco(F, wx, y - 1.4, wz, L + .5, 1.9, prof + .5, ry, .92); a3mBloco(F, wx, y + .5, wz, L, imp - .5, prof, ry, 1); a3mBloco(F, wx, y + imp - .1, wz, L + .28, .3, prof + .28, ry, 1.08, 0); }
   const quad = (a, b, d, e, n, u) => { const v = F.p.length / 3; [a, b, d, e].forEach((q, i) => { F.p.push(x + q[0] * c + q[2] * s, y + q[1], z - q[0] * s + q[2] * c); F.n.push(n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c); F.u.push(u[i][0], u[i][1]); const t = .82 + .18 * Math.min(1, (q[1] - imp) / r); F.c.push(t, t, t); F.m.push(1, 0, 0); }); F.i.push(v, v + 1, v + 2, v, v + 2, v + 3); };
   const topo = imp + r + 1.0, Z = prof / 2;
   for (let i = 0; i < N; i++){ const a = Math.PI * i / N, b = Math.PI * (i + 1) / N, xa = -Math.cos(a) * r, ya = imp + Math.sin(a) * r, xb = -Math.cos(b) * r, yb = imp + Math.sin(b) * r;
     quad([xb, yb, -Z], [xa, ya, -Z], [xa, topo, -Z], [xb, topo, -Z], [0, 0, -1], [[xb, yb], [xa, ya], [xa, topo], [xb, topo]]); quad([xa, ya, Z], [xb, yb, Z], [xb, topo, Z], [xa, topo, Z], [0, 0, 1], [[xa, ya], [xb, yb], [xb, topo], [xa, topo]]);
     const n = [Math.cos((a + b) / 2), -Math.sin((a + b) / 2), 0]; quad([xa, ya, -Z], [xb, yb, -Z], [xb, yb, Z], [xa, ya, Z], n, [[0, a * r], [0, b * r], [prof, b * r], [prof, a * r]]); }
   for (const l of [-1, 1]) a3mBloco(F, x + l * (r + L / 2) * c, y + imp + .2, z - l * (r + L / 2) * s, L, r + .8, prof, ry, 1);
-  a3mBloco(F, x, y + topo, z, vao + 2 * L + .5, .34, prof + .5, ry, 1.06, 0); a3mBloco(F, x, y + topo + .34, z, vao + 2 * L - .3, .95, prof - .1, ry, .98); a3mBloco(F, x, y + topo + 1.29, z, vao + 2 * L + .1, .24, prof + .3, ry, 1.08, 0);
-  a3mBloco(F, x, y + topo - .02, z - .29 * 0, vao + 2 * L + .54, .08, prof + .54, ry, 1, 0, 1);
+  a3mBloco(F, x, y + topo, z, vao + 2 * L + .5, .34, prof + .5, ry, 1.06, 0);   a3mBloco(F, x, y + topo - .02, z - .29 * 0, vao + 2 * L + .54, .08, prof + .54, ry, 1, 0, 1);
 }
 function a3mMalha(J, T, F, mat, nome){
   const g = new T.BufferGeometry(), f = (k, a, n) => g.setAttribute(k, new T.Float32BufferAttribute(a, n));
@@ -59,7 +57,7 @@ function a3mPoe(J, lote, nome, x, y, z, ry = 0, e = 1, o = {}){
   (L[k] || (L[k] = [])).push({nome, x, y, z, ry, e, ...o});
 }
 function a3mFecharLotes(J, T){
-  const M = J.mundo, D = M.D, E = new T.Euler(), R = new T.Matrix4(), lin = h => { const c = a3mCor(T, h); return [c.r, c.g, c.b]; }, ped = lin(D.pedra), ace = lin(D.acento), bro = lin(D.bronze), pano = lin(D.pano);
+  const M = J.mundo, D = M.D, E = new T.Euler(), R = new T.Matrix4(), lin = h => { const c = a3mCor(T, h); return [c.r, c.g, c.b]; }, ped = lin(D.pedra), ace = lin(D.acento), bro = lin(D.bronze).map(q => q * 2.1), pano = lin(D.pano);
   M.blocos = M.blocos || [];
   /* cada trecho tem duas versões: a cheia (perto) e a leve (longe, sem miudeza); a leve também projeta as sombras */
   const MIUDO = /^(pedra[012]|anfora|busto|capitel|tambor|pedestal)$/, leve = L => L.filter(i => !(MIUDO.test(i.nome) && i.e < 1.35)).map(i => M.pecas[i.nome + '_s'] ? {...i, nome:i.nome + '_s'} : i);
@@ -131,7 +129,7 @@ function a3MundoVia(J, s, T){
       a3mVarre(F, Q, [[.02, -.1, .6], [.02, .5, .95], [.10, .55, 1], [.10, i => H[i] - .16, 1], [.04, i => H[i] - .12, 1.05], [.04, i => H[i], 1.12, .8], [.98, i => H[i], 1.1, .8], [.98, i => H[i] - .5, .95], [.98, -1, .5]]); }
   }
   /* arcos triunfais: um por trecho de 16 m nas galerias; nas outras vias, um portal no meio */
-  const portal = z => { const e = a3Eixo(s, z), dx = (a3Eixo(s, z + .3) - a3Eixo(s, z - .3)) / .6; a3mArco(F, e, s.y, z, Math.atan(dx), 2 * a3Largura(s, z) + 1.5, 4.4 + (s.arcos ? .4 : 0)); };
+  const portal = z => { const e = a3Eixo(s, z), dx = (a3Eixo(s, z + .3) - a3Eixo(s, z - .3)) / .6; a3mArco(F, e, s.y, z, Math.atan(dx), 2 * a3Largura(s, z) + 1.5, s.arcos ? 4.9 : 5.5); };
   if (s.arcos) for (let i = 8; i < s.comp - 3; i += 16) portal(s.z0 + i); else if (!s.bif && !s.praca) portal(s.z0 + s.comp * .5);
   s.lote = a3mMalha(J, T, F, a3mMat(J, T, 'muro', {dupla:false}), 'Cantaria da via'); s.lote.castShadow = !J.leve; s.lote.receiveShadow = !J.leve; J.cena.add(s.lote);
   if (s.bif && s.curva > 0){ const outra = {...s, curva:-s.curva}; s.outra = outra; a3MundoVia(J, outra, T); outra.piso.position.y -= .004; }
@@ -259,7 +257,7 @@ function a3mPlantar(J, T){
   /* pedras: miúdas na beira, matacões e paredões escaneados colados na falésia */
   for (let z = -8; z < fimZ + 24; z += 1.25) for (const l of [-1, 1]){ if (al() < .38) continue; const b = M.bordas(z)[l < 0 ? 0 : 1], g = al() < .16, d = g ? 3.2 + al() * 9 : .75 + al() * al() * 7, x = b + l * d, y = M.altura(x, z), e = g ? 1.4 + al() * 2.6 : .28 + al() * al() * 1.1; if (g && boca(z, d - 2)) continue;
     a3mPoe(J, 'rocha', 'pedra' + Math.floor(al() * (g ? 5 : 3)), x, y - e * .14, z, al() * 6.3, e, {rx:(al() - .5) * .5, rz:(al() - .5) * .5, cor:[1, 1, 1].map(() => .82 + al() * .3), mix:[g ? .7 : .3, D.lava ? .35 : 0]}); }
-  for (let z = -6, k = 0; z < fimZ + 34; z += 8.5 + al() * 5, k++) for (const l of [1, -1]){ const P = M.par(z), H = l > 0 ? P[1] : P[4], p = l > 0 ? P[0] : P[3], r = l > 0 ? P[2] : P[5]; if (l < 0 && H < 0 && al() < .45) continue; if (Math.abs(H) < 7) continue; const d = p + r * (H > 0 ? .34 : .30), x = M.bordas(z)[l < 0 ? 0 : 1] + l * d, n = 'falesia' + (k + (l > 0 ? 0 : 1)) % 3, e = 1.05 + al() * .75;
+  for (let z = 13, k = 0; z < fimZ + 34; z += 8.5 + al() * 5, k++) for (const l of [1, -1]){ const P = M.par(z), H = l > 0 ? P[1] : P[4], p = l > 0 ? P[0] : P[3], r = l > 0 ? P[2] : P[5]; if (l < 0 && H < 0 && al() < .45) continue; if (Math.abs(H) < 7) continue; const d = p + r * (H > 0 ? .34 : .30), x = M.bordas(z)[l < 0 ? 0 : 1] + l * d, n = 'falesia' + (k + (l > 0 ? 0 : 1)) % 3, e = 1.05 + al() * .75;
     a3mPoe(J, 'rocha', n, x, M.altura(x, z) - (H > 0 ? 1.6 : 4.2) * e, z, (H > 0 ? -l : l) * Math.PI / 2 + (al() - .5) * .7, e, {rx:(al() - .5) * .14, cor:[1, 1, 1].map(() => .9 + al() * .16), mix:[.8, D.lava ? .8 : 0]}); }
   /* tufos na beira do caminho */
   const cel = D.tufos.map(i => nomes[i]); for (let z = -9; z < fimZ + 8; z += .42 / (caro * (.35 + .65 * D.denso))) for (const l of [-1, 1]){ const b = M.bordas(z)[l < 0 ? 0 : 1], d = .55 + al() * al() * 8.5, x = b + l * d; if (R.fbm(x * .16 + 7, z * .16) < .38 && d > 1.4) continue; if (incl(x, z) > 1.0) continue; const c = cel[Math.floor(al() * cel.length)], flor = c === 'gazania' || c === 'asfodelo';
@@ -277,7 +275,7 @@ function a3mPlantar(J, T){
 }
 /* escolhe o que a câmera vê (a cada ~1 m andado ou 2° girados) */
 function a3mVegetar(J){
-  const M = J.mundo, c = J.cam; if (!M || !M.grupos || !c) return; a3mTrechos(J); const e = c.matrixWorld.elements, fx = -e[8], fz = -e[10], x0 = c.position.x, z0 = c.position.z, u = M.ult || (M.ult = [1e9, 0, 0, 0]);
+  const M = J.mundo, c = J.cam; if (!M || !M.grupos || !c || M.dentro) return; a3mTrechos(J); const e = c.matrixWorld.elements, fx = -e[8], fz = -e[10], x0 = c.position.x, z0 = c.position.z, u = M.ult || (M.ult = [1e9, 0, 0, 0]);
   if (Math.abs(u[0] - x0) + Math.abs(u[1] - z0) < .9 && Math.abs(u[2] - fx) + Math.abs(u[3] - fz) < .035) return; M.ult = [x0, z0, fx, fz];
   const l = Math.hypot(fx, fz) || 1, ax = fx / l, az = fz / l, th = Math.tan(c.fov * Math.PI / 360) * c.aspect * 1.06, k = J.leve ? .6 : 1, perto = J.leve ? 15 : J.movel ? 21 : 30;
   for (const G of M.grupos){ const lim = G.longe * k, C = [0, 0]; let a = 0, b = G.n; while (a < b){ const m = (a + b) >> 1; if (G.zs[m] < z0 - 10) a = m + 1; else b = m; }
@@ -287,8 +285,13 @@ function a3mVegetar(J){
 }
 /* perto: versão cheia; longe: leve; atrás ou além do ar: nada */
 function a3mTrechos(J){
-  const M = J.mundo, z = J.cam.position.z, lim = J.leve ? 84 : 150, perto = J.leve ? 6 : J.movel ? 20 : 34;
+  const M = J.mundo; if (M.dentro || !M.trechos) return; const z = J.cam.position.z, lim = J.leve ? 84 : 150, perto = J.leve ? 6 : J.movel ? 20 : 34;
   for (const t of M.trechos){ const vis = t.z1 > z - 6 && t.z0 < z + lim, pt = t.z < z + perto && !(J.leve && t.z + A3M_TRECHO < z); t.o.visible = vis && (t.lv ? !pt : pt); if (t.caster) t.caster.visible = t.z < z + 26 && t.z + A3M_TRECHO > z - 8; }
+}
+/* dentro do templo final nada de fora aparece: sai da conta */
+function a3MundoDentro(J){
+  const M = J.mundo; if (!M || !J.templo || M.dentro) return; M.dentro = true;
+  for (const o of [J.ceu, M.fundo, ...J.terreno, ...M.trechos.flatMap(t => [t.o, t.caster]), ...M.grupos.flatMap(g => g.ms.map(s => s.m))]) if (o) o.visible = false;
 }
 /* ---------- segundo plano: ilhas de rocha, templos, colossos e aqueduto sobre o vão ---------- */
 function a3mSegundoPlano(J){
@@ -298,7 +301,7 @@ function a3mSegundoPlano(J){
     const b = M.bordas(Math.min(z, fimZ))[0], x = b - 30 - al() * 34, y = chao(z), topo = y - 5 + al() * 11, r = 5.5 + al() * 5, h = topo - (y - 34); a3mPoe(J, 'rocha', 'pina' + q % 3, x, y - 34, z, al() * 6, r, {ey:h / r / .95, cor:[1, 1, 1].map(() => .85 + al() * .2), mix:[.9, D.lava ? .9 : 0]});
     if (q % 3 === 0) a3mPoe(J, 'peca', 'templo', x, topo - .9, z, al() * 3, Math.min(1.05, r / 7.5)); else if (q % 3 === 1){ for (let i = 0; i < 3; i++) a3mPoe(J, 'peca', i ? 'coluna' : 'coluna_quebrada', x + (i - 1) * 2, topo - .5, z + al(), al() * 6, 1.25); } }
   /* colosso: um por prova, de pé no vão, olhando para o caminho */
-  J.arenas.forEach((s, i) => { if (i % 2 || s.onda && s.onda.chefe && J.templo) return; const x = -(s.meia + 30 + al() * 6), z = s.z1 + 26; a3mPoe(J, 'peca', 'colosso', x, s.y - 13, z, 2.2 + al() * .5, 12.5); a3mPoe(J, 'rocha', 'pina1', x, s.y - 44, z, 1, 11, {ey:2.95, cor:[.9, .9, .9], mix:[.7, 0]}); });
+  J.arenas.forEach((s, i) => { if (i % 2 || s.onda && s.onda.chefe && J.templo) return; const x = -(s.meia + 30 + al() * 6), z = s.z1 + 26; const e = ['colosso', 'cavalo', 'leao'][(J.nivel + i / 2) % 3]; a3mPoe(J, 'peca', e, x, s.y - (e === 'leao' ? 9 : 12), z, (e === 'colosso' ? 2.75 : e === 'cavalo' ? 1.9 : 2.5) + al() * .3, e === 'leao' ? 11 : 11.5); a3mPoe(J, 'rocha', 'pina1', x, s.y - 44, z, 1, 11, {ey:2.95, cor:[.9, .9, .9], mix:[.7, 0]}); });
   /* aqueduto ao longe, atravessando o vão */
   for (let k = 0; k < 2; k++){ const z0 = 34 + k * 150; if (z0 > fimZ - 30) break; const y = chao(z0) + 1.5; for (let i = 0; i < 13; i++){ if (i === 7 || i === 8) continue; a3mPoe(J, 'peca', 'arco', -62 - i * 3.2, y, z0 + i * 13.0, Math.atan2(-13.0, -3.2) + Math.PI, 1.5); } }
   if (J.dominioTema && J.dominioTema.id === 'hecatonquiro') for (let z = 40; z < fimZ; z += 58){ const b = M.bordas(z)[0]; for (let i = 0; i < 3; i++) a3mPoe(J, 'peca', 'corrente', b - 14 - i * 21, chao(z) + 9 - i * 2.5, z + 6, 0, 1.75); }
@@ -314,7 +317,7 @@ function a3MundoEntorno(J, T){
   let t = 0, base = null, calor = 0;
   return {
     atualizar(dt){ t += dt; U.uT.value = t; const H = J.h, c = J.cam && J.cam.position; if (!c) return;
-      if (H) U.uH.value.set(H.x, H.y + 1.0, H.z); J.ceu.position.copy(c); const y = a3dChao(J, Math.max(0, Math.min(c.z + 24, J.fimZ))); M.nivel = M.nivel == null ? y : M.nivel + (y - M.nivel) * Math.min(1, dt * .8); M.fundo.position.set(c.x, M.nivel - (M.D.baixo === 'mar' ? 12.5 : 13.5), c.z + 40);
+      U.uCamP.value.copy(c); if (H) U.uH.value.set(H.x, H.y + 1.0, H.z); J.ceu.position.copy(c); const y = a3dChao(J, Math.max(0, Math.min(c.z + 24, J.fimZ))); M.nivel = M.nivel == null ? y : M.nivel + (y - M.nivel) * Math.min(1, dt * .8); M.fundo.position.set(c.x, M.nivel - (M.D.baixo === 'mar' ? 12.5 : 13.5), c.z + 40);
       if (base == null || J.sol.intensity < base) base = J.sol.intensity; const u = J.ceu.material.uniforms; u.raio.value = Math.max(0, Math.min(1, (J.sol.intensity / (base || 1) - 1) / 2.6)); u.calor.value += (calor - u.calor.value) * Math.min(1, dt); },
     fase(n){ calor = n === 3 ? .55 : .28; }
   };

@@ -78,4 +78,5 @@ function a3dLevarAoTemplo(J, s){
 function a3dExibirSala(J){
   for(const o of J.salaOculta||[])J.cena.add(o);
   J.salaOculta=[];
+  if(J.mundo)a3MundoDentro(J);   /* v1.50 */
 }
