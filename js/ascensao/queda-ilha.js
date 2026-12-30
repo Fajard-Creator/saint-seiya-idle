@@ -58,7 +58,7 @@ function a3QuedaMontar(J, V){
   Q.nevoa = J.cena.fog ? {de:J.cena.fog.color.clone(), para:new T.Color(cor.r * .10 + .012, cor.g * .10 + .010, cor.b * .10 + .016)} : null; Q.luz = J.sol ? J.sol.intensity : 0; Q.fenda = brilho(s.meia * 1.5, -1.2, 1);
   /* v1.61: os olhos do titã se abrem no fundo, na cor dele: [x, y, largura, inclinação] numa tela de 512 */
   { const tipo = a3Guardiao(J.nivel).tipo, O = A3_QUEDA_OLHOS[tipo] || A3_QUEDA_OLHOS.hiperion, co = document.createElement('canvas'); co.width = co.height = 512; const c = co.getContext('2d');
-    for (const [ox, oy, w, inc] of O){ c.save(); c.translate(ox, oy); c.rotate(inc); const h = w * .42; c.shadowColor = css(1, 1.4); c.shadowBlur = w * .5; const g = c.createRadialGradient(0, 0, 1, 0, 0, w * .55); g.addColorStop(0, '#fff'); g.addColorStop(.35, css(1, 1.7)); g.addColorStop(1, css(1, .9)); c.fillStyle = g;
+    for (const [ox, oy, w, inc] of O){ c.save(); c.translate(ox, oy); c.rotate(inc); const h = w * .42; c.shadowColor = css(.8, .7); c.shadowBlur = w * .4; const g = c.createRadialGradient(0, 0, 1, 0, 0, w * .55); g.addColorStop(0, css(1, 1.15)); g.addColorStop(.4, css(1, .80)); g.addColorStop(1, css(1, .42)); c.fillStyle = g;
       c.beginPath(); c.moveTo(-w / 2, 0); c.quadraticCurveTo(0, -h, w / 2, 0); c.quadraticCurveTo(0, h * .7, -w / 2, 0); c.fill(); c.shadowBlur = 0; c.fillStyle = 'rgba(8,3,4,.92)'; c.beginPath(); c.ellipse(0, -h * .04, w * .05, h * .34, 0, 0, 7); c.fill(); c.restore(); }
     Q.texO = new T.CanvasTexture(co); Q.olhos = brilho(17, -A3_QUEDA.abismo + 2.5, 2); Q.olhos.material.map = Q.texO; Q.olhos.rotation.y = Math.PI; Q.olhos.position.z += 3; }
   /* o resto do mundo: cada peça cai inteira, da mais distante do grupo para a mais perto; céu e horizonte ficam */
@@ -67,7 +67,7 @@ function a3QuedaMontar(J, V){
     if (o === J.ceu || o.name === 'Contato dos heróis' || /c[eé]u|domo|faixa/i.test(o.name || '')) continue;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); cx.copy(o.geometry.boundingBox); if (!isFinite(cx.min.x)) continue; o.updateMatrixWorld(); cx.applyMatrix4(o.matrixWorld); cx.getCenter(v); cx.getSize(t); const terreno = o.name === 'Terreno do mundo', meu = [H, ...J.aliados].some(h => { for (let q = o; q; q = q.parent) if (q === h.grp) return true; return false; }); if (meu) continue;
     const arena = Math.abs(v.z - zc) < 13 && t.z < 34, d = Math.min(1, Math.hypot(v.x, v.z - zc) / 60);
-    Q.objs.push({o, y:o.position.y, rx:o.rotation.x, rz:o.rotation.z, x:o.position.x, terreno, ini:A3_QUEDA.treme + (terreno ? .12 : arena ? .5 + al() * .45 : .05 + (1 - d) * .4 + al() * .2), g:terreno ? 15 : 11 + al() * 6, ax:terreno ? 0 : (al() - .5) * .1, az:terreno ? 0 : (al() - .5) * .1}); }
+    Q.objs.push({o, y:o.position.y, rx:o.rotation.x, rz:o.rotation.z, x:o.position.x, terreno, ini:A3_QUEDA.treme + (terreno ? .12 : arena ? .5 + al() * .45 : .05 + (1 - d) * .4 + al() * .2), g:terreno ? 42 : 11 + al() * 6, ax:terreno ? 0 : (al() - .5) * .1, az:terreno ? 0 : (al() - .5) * .1}); }
   return Q;
 }
 function a3TitaCorDe(J){ const C = typeof A3_TITA_CENA === 'object' && A3_TITA_CENA[a3Guardiao(J.nivel).tipo]; return C ? C.cor : 0xff8a3a; }
@@ -87,7 +87,7 @@ function a3QuedaPasso(J, V, real){
     if (typeof SOM === 'object') SOM.ataque('monstro:' + G.tipo, 'especial'); const sb = J.cena.getObjectByName('Contato dos heróis'); if (sb) sb.visible = false;
     for (const e of J.inimigos || []){ if (e.golpe && typeof a3dCancelarGolpe === 'function') a3dCancelarGolpe(J, e); for (const o of [e.aura, e.grp, e.sp, e.sombra, e.m3 && e.m3.grp]) if (o && o.isObject3D) o.visible = false; } }
   a3dTremor(J, .32); Q.fenda.material.opacity = .95 * ss(t, P.treme, P.treme + .3) * (1 - ss(t, P.treme + .7, P.treme + 1.4)); Q.fundo.material.opacity = ss(t, P.treme, P.treme + .7); if (Q.nevoa) J.cena.fog.color.copy(Q.nevoa.de).lerp(Q.nevoa.para, ss(t, P.treme, P.treme + 1.3)); if (J.sol) J.sol.intensity = Q.luz * (1 - .55 * ss(t, P.treme, P.treme + 1.6));
-  if (Q.olhos){ const ab = ss(t, P.treme + .85, P.treme + 1.35), pis = Math.abs(t - P.treme - 1.95) < .08 ? .1 : 1; Q.olhos.scale.set(1, 1, Math.max(.02, ab * pis)); Q.olhos.material.opacity = Math.min(1, ab * 1.4); Q.olhos.position.x = Q.gx + .3 * Math.sin(t * 3); }
+  if (Q.olhos){ const ab = ss(t, P.treme + .6, P.treme + 1.05), pis = Math.abs(t - P.treme - 1.8) < .08 ? .1 : 1; Q.olhos.scale.set(1, 1, Math.max(.02, ab * pis)); Q.olhos.material.opacity = Math.min(1, ab * 1.4); Q.olhos.position.x = Q.gx + .3 * Math.sin(t * 3); }
   /* blocos */
   const q = Q.quat || (Q.quat = new T.Quaternion()), v = Q.vec || (Q.vec = new T.Vector3());
   for (const b of Q.blocos){ const u = Math.max(0, t - b.ini), pre = b.grupo ? 0 : Math.max(0, Math.min(1, (t - b.ini + .22) / .22)), dy = u > 0 ? -.5 * b.g * u * u : -.05 * pre + .03 * Math.sin(t * 60 + b.c[0]) * pre; b.dy = dy; if (u > 0 && !b.pop){ b.pop = 1; if (b.t0 % 3 < 2) a3dPoeira(J, b.c[0], Q.zc + b.c[1], 5, .9); if (typeof som === 'function' && !(t - (Q.somT || 0) < .16)){ Q.somT = t; som('terra', {intervalo:0}); } }

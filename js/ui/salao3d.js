@@ -15,7 +15,7 @@ const SALAO3D = {
   deitado:{janela:.60, topo:.288, centro:.592, vagas:[[-.05, 9.35, .10], [-1.52, 10.3, .34], [1.40, 10.35, -.30], [-2.92, 11.7, .46], [2.78, 11.9, -.42], [.78, 12.7, -.08]]},
   /* tela grande: o painel de missões ocupa a esquerda, então o grupo fica no meio e mais junto */
   mesa:{janela:.60, topo:.285, centro:.512, vagas:[[-.05, 9.35, .10], [-1.10, 10.2, .32], [1.12, 10.3, -.30], [-1.88, 11.7, .42], [1.92, 11.9, -.40], [.60, 12.9, -.08]]},
-  empe:{janela:.94, topo:.03, centro:.5, vagas:[[-.02, 11.4, .08], [-.74, 12.7, .30], [.74, 12.9, -.28], [-.52, 16.6, .2], [.56, 17.0, -.2], [.02, 19.6, 0]]},
+  empe:{janela:.94, topo:.03, centro:.5, vagas:[[-.02, 11.4, .08], [-.86, 12.8, .30], [.86, 13.0, -.28], [-1.62, 16.4, .3], [1.62, 16.8, -.3], [.62, 18.8, -.1]]}   /* v1.63: a fileira de trás abre para os lados: os seis aparecem */,
 };
 const Salao3D = (() => {
   const {lim, passa} = Teatro3D; let SL = null, montando = false, espera = 0, falhou = 0;

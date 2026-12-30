@@ -51,10 +51,13 @@ def cenario(H,P,K):
     def cen(L,mat,grupo,dens,k=None):
         k=k or 1/K;V,F,q,R=junta(L) if isinstance(L,list) else L;P.append(Peca(V*k,F,mat,pes(len(V),0),q,dens,grupo,grupo=grupo,R={**R,'ab':R['ab']*k}))
     return cen
-def rosto_pintado(H,Pn,R_,Pp,N,cor,h,emi,forca=1.1,dirv=(0,-.42,.9),y=(6.75,7.0),z=(.55,.95),det=.026,misto=.5):
+def rosto_pintado(H,Pn,R_,Pp,N,cor,h,emi,forca=1.1,dirv=(0,-.42,.9),y=(6.75,7.0),z=(.55,.95),det=.026,misto=.5,tinta=0,base_=None):
     rosto=ss(Pp[:,1],*y)*ss(Pp[:,2],*z);i=np.where(rosto>.01)[0]
     if len(i):
-        yt=H.V[np.abs(H.V[:,0])<.5][:,1].max();q=R_(Pp[i]);w=(1-.92*ss(Pp[i,1],yt-1.05,yt-.62))*rosto[i]*ss(N[i]@norma(A(*dirv)[None])[0],.02,.34);cf=Pn.ler(q);base=np.median(cf[w>.7],0) if (w>.7).any() else cf.mean(0);cor[i]=mist(cor[i]*(1-misto)+misto*base*forca,cf*forca,w);h[i]=h[i]*(1-.55*w)+1.5*det*w*Pn.ler(q,'det');emi[i]*=1-w
+        yt=H.V[np.abs(H.V[:,0])<.5][:,1].max();q=R_(Pp[i]);w=(1-.92*ss(Pp[i,1],yt-1.05,yt-.62))*rosto[i]*ss(N[i]@norma(A(*dirv)[None])[0],.02,.34);cf=Pn.ler(q);base=np.median(cf[w>.7],0) if (w>.7).any() else cf.mean(0);
+        if tinta:  # v1.63: da pintura fica só o claro-escuro; a cor é a da pele, sem o preto metálico nem o clarão da testa
+            lu=cf.mean(1);md=np.median(lu[w>.7]);cl=np.clip((lu/max(md,1e-4))**.55,.62,1.28);bz=base if base_ is None else hexc(base_)*.62;cf=mist(cf,bz*cl[:,None],tinta);base=bz
+        cor[i]=mist(cor[i]*(1-misto)+misto*base*forca,cf*forca,w);h[i]=h[i]*(1-.55*w)+1.5*det*w*Pn.ler(q,'det');emi[i]*=1-w
     return cor,h,emi
 def olho_brasa(cl,es):
     def f(c):

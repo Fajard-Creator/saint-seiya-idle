@@ -45,7 +45,7 @@ function t3Dor(J,e,S,C,f){
 /* olhar: a cabeça persegue quem ataca, devagar; os olhos chegam antes */
 function t3Olhar(J,e,S,C,alto,lim=.72){
   const v=S.vida,H=e.alvo&&!e.alvo.caido?e.alvo:J.h,cab=C.ponto(S._cab||(S._cab=new THREE.Vector3()),'cabeca'),dx=H.x-cab.x,dy=1.2-cab.y,dz=(H.z-S.centro)-cab.z;
-  const yaw=t3lim(Math.atan2(-dx,-dz),-lim,lim),pit=t3lim(Math.atan2(-dy,Math.hypot(dx,dz)),-.3,.62);
+  const yaw=t3lim(Math.atan2(-dx,-dz),-lim,lim),pit=t3lim(Math.atan2(-dy,Math.hypot(dx,dz)),-.3,.30);   /* v1.63: com .62 o rosto virava para o chão e só a testa aparecia em pé */
   v.olho[0]=t3Mola(v.olho[0],yaw,2.1,C.dt);v.olho[1]=t3Mola(v.olho[1],pit,2.1,C.dt);return v.olho;
 }
 /* rachaduras que ficam no chão até o fim da luta */
