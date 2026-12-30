@@ -107,11 +107,17 @@ function hadesNovoVestir(U){ return nome => {
   v(U.uTA, t.a); v(U.uTB, t.b); v(U.uTM, t.m); if (t.el) U.uTA.value.set(a.r * .22 + .012, a.g * .22 + .012, a.b * .22 + .012, t.a[3]);
   const c = t.el ? a : t.veio ? new THREE.Color().fromArray(t.veio) : null; U.uVeio.value.setRGB(0, 0, 0); if (c) U.uVeio.value.copy(c).multiplyScalar((t.forca || 1) * .8); U.uPolido.value = (t.polido || 0) * .6; U.traje = nome; }; }
 
+/* celular: cor em 1024 e material em 512 (o rosto continua nítido a um braço de distância; memória de vídeo cai de 32 para 12 MB) */
+function hadesNovoTeto(D, n){
+  const i = D.imgs[n], l = n === 'mat' ? 512 : 1024; if (!(typeof DESEMPENHO === 'object' && DESEMPENHO.movel) || i.width <= l) return i; const k = n + l; if (D.imgs[k]) return D.imgs[k];
+  try { const c = document.createElement('canvas'); c.width = c.height = l; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, l, l); return D.imgs[k] = c; } catch (e){ return i; }
+}
+
 /* ---------- montar ---------- */
 function hadesNovoCriar(T){
   const D = window.HADES_NOVO_DADOS; if (!D || !D.imgs || typeof S === 'object' && S.settings && S.settings.hadesNovo === false) return null;
   try {
-    const tex = {}; for (const n of ['cor', 'mat', 'nrm']){ const t = new T.Texture(D.imgs[n]); t.flipY = false; if (n === 'cor') t.encoding = T.sRGBEncoding; t.anisotropy = n === 'cor' ? 4 : 2; t.needsUpdate = true; tex[n] = t; }
+    const tex = {}; for (const n of ['cor', 'mat', 'nrm']){ const t = new T.Texture(hadesNovoTeto(D, n)); t.flipY = false; if (n === 'cor') t.encoding = T.sRGBEncoding; t.anisotropy = n === 'cor' ? 4 : 2; t.needsUpdate = true; tex[n] = t; }
     const geo = L => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(L.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(L.nor, 3)); g.setAttribute('uv', new T.BufferAttribute(L.uv, 2)); g.setAttribute('extra', new T.BufferAttribute(L.ex, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(L.si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(L.sw, 4)); if (L.tan) g.setAttribute('fio', new T.BufferAttribute(L.tan, 3));
       g.setIndex(new T.BufferAttribute(L.idx, 1)); g.setDrawRange(0, L.t); g.userData.sombra = [L.t, L.l]; g.userData.cheio = L.t; g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
     if (!D.geo) D.geo = {corpo:geo(D.lido.corpo), cabelo:geo(D.lido.cabelo)};
@@ -127,9 +133,9 @@ function hadesNovoCriar(T){
     const V = rig.vida = hadesVida(T, rig, D, U), pano = new T.Mesh(V.panos.geo, mP); pano.name = 'panos'; mesh.add(pano);
     for (const m of [mesh, cab, pano]){ m.frustumCulled = false; m.castShadow = true; }
     Object.assign(mesh.userData, {rig, heroi:'hades', arma:{osso:'espada', tipo:'espada', lamina:HADES_NOVO.lamina}, pele:true, partes:[mesh, cab, pano], leve:D.leve});
-    rig.depois = (R, s, dt) => V.passo(s, dt); rig.antes = (add, R, s, t, v) => V.estilo(add, s, t, v); rig.punho = (s, dt) => V.punho(s, dt);
+    rig.prepara = s => V.prepara(s); rig.depois = (R, s, dt) => V.passo(s, dt); rig.antes = (add, R, s, t, v) => V.estilo(add, s, t, v); rig.punho = (s, dt) => V.punho(s, dt);
     /* de longe, a malha leve (mesmos pontos, outro índice) */
-    const c = new T.Vector3(), tam = new T.Vector2(), lod = g => function(r, cena, cam){ const n = g.userData.sombra; c.setFromMatrixPosition(mesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse); r.getSize(tam); const alto = r.getRenderTarget() ? r.getRenderTarget().height : tam.y * r.getPixelRatio(), px = 1.7 * alto * .5 * cam.projectionMatrix.elements[5] / Math.max(.1, -c.z); g.setDrawRange(px < HADES_NOVO.longe ? n[0] : 0, px < HADES_NOVO.longe ? n[1] : n[0]); U.uTempo.value = performance.now() / 1000 % 1000; };
+    const c = new T.Vector3(), tam = new T.Vector2(), lod = g => function(r, cena, cam){ const n = g.userData.sombra; c.setFromMatrixPosition(mesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse); r.getSize(tam); const alto = r.getRenderTarget() ? r.getRenderTarget().height : tam.y * r.getPixelRatio(), px = 1.7 * alto * .5 * cam.projectionMatrix.elements[5] / Math.max(.1, -c.z); g.setDrawRange(px < HADES_NOVO.longe ? n[0] : 0, px < HADES_NOVO.longe ? n[1] : n[0]); U.uTempo.value = performance.now() / 1000 % 1000; const k = 1 + 1.1 * Math.max(0, Math.min(1, (230 - px) / 150)); U.uRecorte.value.setRGB(.62 * k, .50 * k, .66 * k); };   /* pequeno na tela: contorno mais aceso */
     mesh.onBeforeRender = lod(D.geo.corpo); cab.onBeforeRender = lod(D.geo.cabelo);
     V.passo({estado:'livre', tempo:0}, 0); return mesh;
   } catch (e){ console.warn('Hades novo não montou, corpo anterior:', e && e.message); return null; }

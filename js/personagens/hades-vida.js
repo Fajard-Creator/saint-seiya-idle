@@ -88,7 +88,7 @@ function hadesVida(T, rig, D, U){
       for (let q = 0; q < passos; q++){ alvo(0).toArray(P, 0);
         for (let i = 1; i < m; i++){ const o = i * 3, u = i / (m - 1), pu = (C.puxa * (1 - u) * (1 - u) + C.solta) * (K.frente ? 2.2 : 1); alvo(i); const vt = Math.sin(tem * 1.9 + K.j * 1.3 - i * .8) * .55 + Math.sin(tem * 3.1 + K.j * 2.1 - i) * .25;
           for (let k = 0; k < 3; k++){ const x = P[o + k], vel = (x - A[o + k]) * Math.exp(-h * 3.2); A[o + k] = x; P[o + k] = x + vel + (pu * (k === 0 ? a.x - x : k === 1 ? a.y - x : a.z - x) + (k === 1 ? -C.g * .35 : k === 0 ? vt * C.ar : vt * C.ar * .5 - vv * .10)) * h * h * (k === 1 ? 1 : 1); }
-          fora(P, o, 0, 2, K.frente ? .012 : .055); if (K.frente){ const zf = .125 + .02 * u; leva(c.set(K.r[i].x, K.r[i].y, zf), REST.pei, iP, b); if (P[o + 2] < b.z) P[o + 2] = b.z; } }
+          fora(P, o, 0, 2, K.frente ? .012 : .055); if (K.frente){ const zf = .125 + .02 * u; leva(c.set(K.r[i].x, K.r[i].y, zf), REST.pei, iP, b); if (P[o + 2] < b.z) P[o + 2] = b.z; if (i < 3){ const g = K.r[0].x > 0 ? 1 : -1, X0 = X[iC]; c.set(g, 0, 0).applyQuaternion(Q[iC]); const d = (P[o] - X0.x) * c.x + (P[o + 1] - X0.y) * c.y + (P[o + 2] - X0.z) * c.z; if (d < .108){ P[o] += c.x * (.108 - d); P[o + 1] += c.y * (.108 - d); P[o + 2] += c.z * (.108 - d); } } } }   /* não cruza o rosto */
         for (let i = 1; i < m; i++){ const o = i * 3, x = P[o] - P[o - 3], y = P[o + 1] - P[o - 2], z = P[o + 2] - P[o - 1], l = Math.hypot(x, y, z) || 1, k = K.l[i - 1] / l; P[o] = P[o - 3] + x * k; P[o + 1] = P[o - 2] + y * k; P[o + 2] = P[o - 1] + z * k; } }
       /* cordão → ossos: cada um gira o mínimo a partir da cabeça */
       let pai = Q[iC]; for (let i = 0; i < K.o.length; i++){ const o = i * 3; a.copy(K.d0[i]).applyQuaternion(pai); b.set(P[o + 3] - P[o], P[o + 4] - P[o + 1], P[o + 5] - P[o + 2]).normalize(); q1.setFromUnitVectors(a, b); const B = rig.ossos[K.o[i]], z = Q[K.o[i]]; z.multiplyQuaternions(q1, pai); B.quaternion.copy(pai).invert().multiply(z); pai = z; } }
@@ -126,7 +126,7 @@ function hadesVida(T, rig, D, U){
     nC = 0; const cr = HADES_NOVO.corpo; cap(IX.raiz, IX.peito, cr.tronco, .25); cap(IX.raiz, IX.coluna, cr.tronco); cap(IX.coxaE, IX.canelaE, cr.coxa); cap(IX.canelaE, IX.peE, cr.canela, .1); cap(IX.coxaD, IX.canelaD, cr.coxa); cap(IX.canelaD, IX.peD, cr.canela, .1);
     const C = HADES_NOVO.pano, passos = dt > 0 ? Math.min(3, Math.ceil(dt / C.passo)) : 0, h = passos ? dt / passos : 0, vz = dt > 0 && inerc.vale ? inerc.z / dt : 0;
     for (const p of PN){ const {N, M, P, A, L} = p, novo = !p.ok || !passos; p.ok = true;
-      for (let k = 0; k < N * M; k++){ const j = k / N | 0, v = j / (M - 1); if (novo){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); if (j) fora(P, k * 3, p.de, p.ate, p.folga); } else if (j){ const g = p.arr * sua(0, .55, v); arrasta(P, k * 3, g, g * p.sobe); arrasta(A, k * 3, g, g * p.sobe); } }
+      for (let k = 0; k < N * M; k++){ const j = k / N | 0, v = j / (M - 1); if (!novo && !(Math.abs(P[k * 3]) + Math.abs(P[k * 3 + 1]) + Math.abs(P[k * 3 + 2]) < 9)){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); } if (novo){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); if (j) fora(P, k * 3, p.de, p.ate, p.folga); } else if (j){ const g = p.arr * sua(0, .55, v); arrasta(P, k * 3, g, g * p.sobe); arrasta(A, k * 3, g, g * p.sobe); } }
       if (novo && passos) for (let k = 0; k < A.length; k++) A[k] = P[k];
       for (let q = 0; q < passos; q++){
         for (let k = 0; k < N * M; k++){ const j = k / N | 0, i = k % N, o = k * 3, v = j / (M - 1); alvoPano(p, k, v); if (!j){ b.toArray(P, o); continue; } const pu = p.puxa[1] + (p.puxa[0] - p.puxa[1]) * (1 - v) ** 5, u = i / (N - 1) * 2 - 1, on = Math.sin(tem * 1.6 + u * 2.4 - v * 3) * .7 + Math.sin(tem * 2.7 - u * 3.1 - v * 4) * .4, fr = Math.exp(-h * 2.6);
@@ -152,7 +152,17 @@ function hadesVida(T, rig, D, U){
   function pisa(s, dt){
     const co = s.corpo; if (!co || co.chao == null || s.estado === 'livre'){ solo *= Math.exp(-dt * 14); if (Math.abs(solo) > .001){ por.raiz.position.y += solo; } return; }
     cine(); let y = 9; for (const l of ['E', 'D']) for (const p of SOLA){ a.fromArray(p).applyQuaternion(Q[IX['pe' + l]]).add(X[IX['pe' + l]]); y = Math.min(y, a.y); }
-    const alt = co.y - co.chao, falta = .010 - (y + alt / E); const alvo = falta > 0 ? falta : alt < .02 ? falta : 0; solo += (alvo - solo) * (alvo > solo ? 1 - Math.exp(-dt * 60) : 1 - Math.exp(-dt * 16)); if (alvo > solo + .03) solo = alvo - .03; por.raiz.position.y += solo;
+    por.raiz.position.y += solto.salto; y += solto.salto; const alt = co.y - co.chao + solto.salto * E, falta = .010 - (y + (co.y - co.chao) / E); const alvo = falta > 0 ? falta : alt < .02 ? falta : 0; solo += (alvo - solo) * (alvo > solo ? 1 - Math.exp(-dt * 60) : 1 - Math.exp(-dt * 16)); if (alvo > solo + .03) solo = alvo - .03; por.raiz.position.y += solo;
+  }
+  /* fora da Ascensão (História, ficha) ninguém manda coreografia: a pose sai daqui, com o contato no mesmo instante de sempre.
+     O giro e o salto acontecem dentro do esqueleto, porque lá o grupo não gira nem pula */
+  const solto = {gira:0, salto:0, n:0, t:9, i:0};
+  function prepara(s){
+    solto.gira = solto.salto = 0; const e = s.estado; if (s.coreo || s.giroSaida || typeof coreoDe !== 'function' || !(e === 'golpe' || e === 'esp' || e === 'hab')){ if (e !== 'golpe') solto.t = 9; return; }
+    const t = s.t || 0; let i = 0; if (e === 'golpe'){ if (t < solto.t){ solto.i = (s.combo || 0) >= 2 ? 4 : solto.n++ % 4; } solto.t = t; i = solto.i; }
+    const M = coreoDe('hades', e, i); if (!M) return; const imp = e === 'golpe' ? .48 : e === 'esp' ? 1.02 : .30, k = e === 'golpe' ? s.k || 0 : t, fim = e === 'golpe' ? 1 : e === 'esp' ? 1.32 : .95; s.coreo = M; s.tau = k < imp ? k / imp : 1 + Math.min(1, (k - imp) / (fim - imp)); const u = Math.min(1, s.tau);
+    const G = typeof A3D_KITS_HEROI === 'object' && A3D_KITS_HEROI.hades && A3D_KITS_HEROI.hades.golpes[i] || {}; if (e === 'golpe'){ if (i === 2) solto.gira = Math.PI * 2 * u * u * (3 - 2 * u); const v = lim((u - .1) / .9, 0, 1); solto.salto = s.tau < 1 ? 4 * v * (1 - v) * (G.salto || [0, 0, 0, .85, .55][i]) * .75 : 0; } if (e === 'esp') solto.salto = .5 * sua(.22, .62, s.tau) * (1 - lim((s.tau - .86) / .14, 0, 1) ** 2);
+    solto.salto /= E; if (s.corpo && s.corpo.chao == null && Math.abs(s.corpo.y) < 2) s.corpo.chao = 0;
   }
   const est = {freia:0, vAnt:0, lz:mola1(120, 22), lx:mola1(120, 22)};
   function estilo(add, s, t, v){
@@ -169,11 +179,11 @@ function hadesVida(T, rig, D, U){
     if (f > .01){ add('raiz', -.04 * f, -.34 * f); add('coluna', -.06 * f, .12 * f); add('cabeca', .16 * f, .22 * f); add('coxaE', -.52 * f); add('canelaE', .10 * f); add('coxaD', .02 * f); add('canelaD', .74 * f); add('bracoD', -.10 * f, 0, -.40 * f); add('bracoE', -.25 * f, 0, .60 * f); }
   }
   function passo(s, dt){
-    const v = lim(s.vel || 0, 0, 1); corpoAndou(s, dt);
+    dt = Math.max(0, dt || 0); const v = lim(s.vel || 0, 0, 1); corpoAndou(s, dt);
     if (dt > 0){ est.freia = Math.max(0, est.freia - dt * 3.1); if (s.estado !== 'livre') est.freia = 0; else if (est.vAnt > .72 && v < .30) est.freia = 1; est.vAnt = Math.max(v, est.vAnt - dt * 5);
       /* peso: o corpo sai depois e chega deslizando */
       const vx = inerc.vale ? inerc.x / dt : 0, vz = inerc.vale ? inerc.z / dt : 0, k = s.estado === 'livre' ? .042 : 0; passoM(est.lz, lim(-vz * k, -.30, .30), dt); passoM(est.lx, lim(-vx * k, -.2, .2), dt); por.raiz.position.x = POS0[0].x + est.lx.x; por.raiz.position.z = POS0[0].z + est.lz.x; }
-    pisa(s, dt); asas(s, dt); rosto(s, dt); cine(); punho(s, dt); cine(); cabelo(s, dt); panos(s, dt);
+    if (solto.gira) por.raiz.quaternion.premultiply(q1.setFromAxisAngle(a.set(0, 1, 0), solto.gira)); pisa(s, dt); asas(s, dt); rosto(s, dt); cine(); punho(s, dt); cine(); cabelo(s, dt); panos(s, dt);
   }
-  return {panos:{geo:G}, passo, estilo, punho, X, Q, IX, cine, est, PN};
+  return {panos:{geo:G}, prepara, passo, estilo, punho, X, Q, IX, cine, est, PN};
 }
