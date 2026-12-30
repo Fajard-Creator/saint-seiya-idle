@@ -308,3 +308,10 @@
 @media(max-width:380px){#a3.retrato .a3-ctl button{min-width:44px;height:44px;padding:0 4px}}   /* C3PO C2: 44px também no celular estreito */
 .op-sw{height:40px}
 .op-topo button{width:40px;height:40px}
+
+/* ponte legível: placa escura atrás do aviso da escolha (sobre cenário claro o texto dourado sumia) */
+.a3-aviso.ponte{width:min(92vw,560px);padding:10px 18px 12px;border:1px solid #c9a25c88;border-radius:10px;
+  background:linear-gradient(90deg,transparent,#100c14e6 14%,#100c14e6 86%,transparent);
+  color:#ffe9bd;font-size:clamp(17px,4.4vw,27px);text-shadow:0 2px 4px #000}
+.a3-aviso.ponte small{color:#d8b878}
+.op-luta{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}

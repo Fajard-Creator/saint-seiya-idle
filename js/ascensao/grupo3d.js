@@ -62,6 +62,7 @@ function a3dGHab(J, H, antes){
   const nomeH = prot ? protTecnica('hab').n : A.nome;   /* v0.75: o protagonista usa a técnica do grau atual */
   if (prot && grau) a3dOnda(J, H.x, H.z, grau === 2 ? 0xffd27a : 0xd8b07a, 2.4 + grau * .8, .45);   /* graus 2 e 3: a técnica abre com uma onda */
   if (lider) a3dAviso(`<small>${a3dNome(H)}</small>${nomeH}`, 900, 'hab');
+  else if (!J.sutil && typeof a3dOnda === 'function') a3dOnda(J, H.x, H.z, ({tanque:0xffb04a,assassino:0xb48cff,arqueiro:0x7fd6ee,mago:0x9cc4ff,curandeiro:0xf2d46a}[H.cls] || 0xffd27a), 1.7, .35);   /* C3PO frente C: aliado assina a habilidade, sem cine */
   if (typeof SOM === 'object') SOM.ataque('heroi:' + H.k, 'ativa', {vol:lider ? 1 : .6});
   if (typeof a3dVoz === 'function') a3dVoz(J, H, 'hab');   /* v1.50 */
 }
@@ -141,7 +142,8 @@ function a3dNovoTiro(J, H, o){
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
   const T = THREE, P = A3D_TIROS[o.tipo] || A3D_TIROS.flecha, esc = o.escala || 1;
   const mat = (cor, op) => new T.SpriteMaterial({map:J.texPoeira, color:cor, transparent:true, opacity:op, depthWrite:false, blending:T.AdditiveBlending});
-  const b = new T.Sprite(mat(P.brilho, .9)); b.scale.set(P.tam * esc, P.tam * esc, 1); J.cena.add(b);
+  const corEl = typeof a3dCorElemento === 'function' ? a3dCorElemento(H) : null;   /* C3PO frente C: o tiro carrega o elemento de quem atira */
+  const b = new T.Sprite(mat(corEl ? new T.Color(corEl).getHex() : P.brilho, .9)); b.scale.set(P.tam * esc, P.tam * esc, 1); J.cena.add(b);
   let nu;
   if (P.flecha){ J.geoFlecha = J.geoFlecha || new T.BoxGeometry(.05, .05, 1);
     nu = new T.Mesh(J.geoFlecha, new T.MeshBasicMaterial({color:P.nucleo, transparent:true, opacity:.95, depthWrite:false, blending:T.AdditiveBlending})); nu.scale.setScalar(esc); }
@@ -149,7 +151,7 @@ function a3dNovoTiro(J, H, o){
   J.cena.add(nu);
   const fx = Math.sin(o.ang), fz = Math.cos(o.ang);
   const t = {o:nu, b, P, etapa:o.etapa, de:H, x:H.x + fx * .6, z:H.z + fz * .6, fx, fz, vel:o.vel || P.vel, alc:o.alc || P.alc, dist:0, t:0, rastro:0, mult:o.mult, forte:!!o.forte,
-    area:o.area || 0, perfura:!!o.perfura, raio:o.raio || P.raio, alvo:o.alvo || null, giro:P.giro || 0, acertados:new Set(), escala:esc, cura:o.cura || 0, crit:!!o.crit};
+    area:o.area || 0, perfura:!!o.perfura, raio:o.raio || P.raio, alvo:o.alvo || null, giro:P.giro || 0, acertados:new Set(), escala:esc, cura:o.cura || 0, crit:!!o.crit, corEl};
   (J.tiros = J.tiros || []).push(t); return t;
 }
 function a3dTiros(J, dt){
@@ -169,7 +171,7 @@ function a3dTiros(J, dt){
       /* C3PO A10: rastro reusando pool de sprites (material próprio de cada um, cor trocada no reuso) */
       const pool = J.poolRastroTiro || (J.poolRastroTiro = []);
       const r = pool.pop() || new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
-      r.material.color.setHex(p.P.rastroCor); r.material.opacity = .6;
+      r.material.color.set(p.corEl || p.P.rastroCor); r.material.opacity = .6;
       const s = .55 * p.escala; r.position.set(p.x, y, p.z); r.scale.set(s, s, 1); J.cena.add(r);
       J.efeitos.push({o:r, t:0, dur:.28, cresce:.3, base:s, prop:1, gira:0, poolTiro:true}); }
     let fim = p.dist >= p.alc;
@@ -180,7 +182,7 @@ function a3dTiros(J, dt){
       if (p.area){ fim = true; break; }
       p.acertados.add(e);
       a3dFerir(J, e, p.mult, {de:p.de, etapa:p.etapa, forte:p.forte, empurra:p.forte ? 2 : .7, stun:p.forte ? .45 : .16, crit:p.crit, dir:[p.fx, 0, p.fz]});
-      if (!g3Acerta(J, p.de, e, [p.fx * .97, .2, p.fz * .97], p.forte)) a3dFx(J, 'vfx/hades-impacto', p.P.corImpacto, a3dV(e.x, e.y + e.b.alt * .55, e.z), p.forte ? 1.8 : 1.2, .22);
+      if (!g3Acerta(J, p.de, e, [p.fx * .97, .2, p.fz * .97], p.forte)) a3dFx(J, 'vfx/hades-impacto', p.corEl || p.P.corImpacto, a3dV(e.x, e.y + e.b.alt * .55, e.z), p.forte ? 1.8 : 1.2, .22);
       a3dTiroAcerto(J, p);
       if (!p.perfura) fim = true;
     }
@@ -199,7 +201,7 @@ function a3dTiroAcerto(J, p){
 }
 function a3dExplodirTiro(J, p, y){
   if (p.de === J.h) a3dTremor(J, .25);
-  if (!(typeof g3Explode === 'function' && g3Explode(J, p, y, p.area))){ a3dFx(J, 'vfx/neutro-explosao', p.P.corExp, a3dV(p.x, y, p.z), p.area * 1.6, .35); a3dOnda(J, p.x, p.z, p.P.brilho, p.area * 1.2, .35); }
+  if (!(typeof g3Explode === 'function' && g3Explode(J, p, y, p.area))){ a3dFx(J, 'vfx/neutro-explosao', p.corEl || p.P.corExp, a3dV(p.x, y, p.z), p.area * 1.6, .35); a3dOnda(J, p.x, p.z, p.corEl ? new THREE.Color(p.corEl).getHex() : p.P.brilho, p.area * 1.2, .35); }
   for (const e of a3dEmVolta(J, p.x, p.z, p.area)) a3dFerir(J, e, p.mult, {de:p.de, etapa:p.etapa, forte:true, empurra:1.6, stun:.4, crit:p.crit});
   if (p.cura) for (const A of a3dHerois(J)) if (Math.hypot(A.x - p.x, A.z - p.z) < p.area + 1.5) a3dCurar(J, A, p.cura);
   if (typeof som === 'function') som('explosao', {intervalo:110, vol:.6});
@@ -459,8 +461,11 @@ function a3dCair(J, H){
   if (J.provoca && J.provoca.H === H) J.provoca = null;
   const de = [J.h, ...(J.aliados || [])].filter(A => !A.caido);
   if (!de.length){ a3dFim(J, false); return; }
-  if (H === J.h) a3dTrocar(J, de.find(A => a3dMeu(A.k)) || de[0], true);   /* v1.41: um herói da conta assume; a prévia só se não sobrar nenhum */
-  else a3dAviso(`<small>${a3dNome(H)}</small>caiu`, 1000, 'chefe');
+  if (H === J.h){ a3dTrocar(J, de.find(A => a3dMeu(A.k)) || de[0], true);   /* v1.41: um herói da conta assume; a prévia só se não sobrar nenhum */
+    /* Frente D: a fala de queda do líder vem depois do aviso de quem assume */
+    setTimeout(() => { if (J.vivo && !J.acabou && typeof a3Fala === 'function') a3Fala(J, H, 'queda', {prioridade:true, ms:1600}); }, 1500); }
+  /* Frente D: aliado caído fala em legenda (o nome continua no aviso) */
+  else if (!(typeof a3Fala === 'function' && a3Fala(J, H, 'queda', {prioridade:true, ms:1600, cls:'chefe'}))) a3dAviso(`<small>${a3dNome(H)}</small>caiu`, 1000, 'chefe');
   if (typeof som === 'function') som('derrota', {vol:.5, intervalo:400});
 }
 function a3dTrocar(J, A, caiu){
