@@ -12,8 +12,8 @@ const A3_BICHO_DE = {esqueleto:'esqueleto', hoplita:'hoplita', satiro:'satiro', 
 const A3_BICHOS = {pronto:{}, carga:{}};
 function a3BichoCarregar(nome){
   if (A3_BICHOS.carga[nome]) return A3_BICHOS.carga[nome];
-  if (typeof loadScript !== 'function' || typeof Image !== 'function') return Promise.resolve(false);
-  return A3_BICHOS.carga[nome] = (window.BICHOS && BICHOS[nome] ? Promise.resolve() : loadScript('js/data/bichos/' + nome + '.js')).then(() => { const D = BICHOS[nome], pr = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; }); return Promise.all([pr(D.cor), pr(D.nor)]).then(im => { D.cor = D.nor = ''; const n = a3CouroNumeros;
+  if (typeof Image !== 'function') return Promise.resolve(false);
+  return A3_BICHOS.carga[nome] = (window.BICHOS && BICHOS[nome] ? Promise.resolve() : a3CouroScript('js/data/bichos/' + nome + '.js')).then(() => { const D = BICHOS[nome], pr = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; }); return Promise.all([pr(D.cor), pr(D.nor)]).then(im => { D.cor = D.nor = ''; const n = a3CouroNumeros;
       const p16 = n(D.p, Int16Array), p = new Float32Array(p16.length), m8 = n(D.m, Int8Array), m = new Float32Array(m8.length), u16 = n(D.u, Uint16Array), u = new Float32Array(u16.length), l8 = n(D.l, Uint8Array), l = new Float32Array(l8.length); for (let i = 0; i < p.length; i++){ p[i] = p16[i] * D.s / 32767; m[i] = m8[i] / 127; } for (let i = 0; i < u.length; i += 2){ u[i] = u16[i] / 65535; u[i + 1] = 1 - u16[i + 1] / 65535; } for (let i = 0; i < l.length; i++) l[i] = l8[i] / 255;
       const w8 = n(D.w, Uint8Array), w = new Float32Array(w8.length); for (let i = 0; i < w.length; i++) w[i] = w8[i] / 255;
       A3_BICHOS.pronto[nome] = {nome, D, im, p, m, u, l, w, b:new Uint16Array(n(D.b, Uint8Array)), i:n(D.i, Uint16Array)}; D.p = D.m = D.u = D.l = D.w = D.b = D.i = ''; return true; }); })
@@ -26,7 +26,8 @@ function a3BichosCarregar(n){
   return Promise.all([...T].map(a3BichoCarregar));
 }
 if (typeof carregarMalhasAscensao === 'function'){ const antes = carregarMalhasAscensao; window.carregarMalhasAscensao = function(){ const n = typeof A3 === 'object' && A3 && A3.nivel || 1;
-  return Promise.all([antes(), a3BichosCarregar(n).catch(() => 0), a3TipoGuardiao(n) === 'hidra' ? a3HidraCarregar() : 0]).then(r => r[0]); }; }
+  /* primeiro o essencial; depois as esculturas, com espera curta: quem não chegar a tempo entra na luta seguinte */
+  return antes().then(r => Promise.race([Promise.all([a3BichosCarregar(n), a3TipoGuardiao(n) === 'hidra' ? a3HidraCarregar() : 0]).catch(() => 0), new Promise(ok => setTimeout(ok, 15000))]).then(() => r)); }; }
 
 /* ---------------------------------------------------------------- poses
    medidas em "corpos" (1 = homem de 1,80 m). D/E = mão direita/esquerda a partir do peito; w = para onde a arma aponta; s = para onde o escudo olha;
@@ -118,7 +119,7 @@ function a3BichoNome(e){ if (e.sub) return 'minotauro'; const i = m3NomeDe(e.b.i
 /* base (direção, joelho/cotovelo) de repouso: o osso gira do repouso para o ponto pedido sem torcer a pele */
 function a3BxBase(a, b, pol){ const T = THREE, y = b.clone().sub(a).normalize(), x = new T.Vector3().crossVectors(y, pol).normalize(), z = new T.Vector3().crossVectors(x, y); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)).invert(); }
 function a3BichoNovo(J, e){
-  const nome = a3BichoNome(e), B = nome && A3_BICHOS.pronto[nome]; if (!B || !J.r.capabilities.floatVertexTextures) return null;
+  const nome = a3BichoNome(e), B = nome && A3_BICHOS.pronto[nome]; if (!J.r.capabilities.floatVertexTextures) return null; if (!B){ if (nome) a3BichoCarregar(nome); return null; }   /* rede lenta: esta vem no corpo antigo e a próxima já vem no novo */
   const T = THREE, D = B.D, cheio = e.elite || e.chefe || e.sub || e.tipo === 'lepus', ch = nome + (cheio ? '+' : ''); a3BxAux(); J.bxGeo = J.bxGeo || {}; J.bxTex = J.bxTex || {};
   if (!J.bxGeo[ch]){ const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(B.p, 3)); g.setAttribute('normal', new T.BufferAttribute(B.m, 3)); g.setAttribute('uv', new T.BufferAttribute(B.u, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(B.b, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(B.w, 4)); g.setAttribute('aLustro', new T.BufferAttribute(B.l, 1)); g.setIndex(new T.BufferAttribute(B.i, 1)); if (!cheio) g.setDrawRange(0, D.t * 3); J.bxGeo[ch] = g; }
   if (!J.bxTex[nome]) J.bxTex[nome] = B.im.map((i, k) => { const t = new T.Texture(i); if (!k) t.encoding = T.sRGBEncoding; t.anisotropy = J.leve ? 1 : 4; t.needsUpdate = true; return t; });
@@ -140,6 +141,12 @@ function a3BichoNovo(J, e){
   if (D.tipo === 'quadrupede'){ const F = nome === 'lepus' ? [0, .46, .1, .52] : [0, .5, .5, 0]; pernas.forEach((p, i) => { p.fase = F[i]; p.frente = i % 2 === 0; }); } else pernas.forEach((p, i) => { p.fase = i * .5; });
   if (e.tipo === 'lebre') M.pequena = true;
   return M;
+}
+/* antes da luta: uma cópia minúscula de cada espécie pronta (e da Hidra) passa pela placa de vídeo */
+function a3BichosAquecer(J){
+  const L = []; try { for (const nome in A3_BICHOS.pronto){ const M = a3BichoNovo(J, {tipo:nome, x:0, z:0, sub:nome === 'minotauro', b:{img:nome, alt:1, ia:'corte'}, sp:{visible:true}}); if (!M) continue; J.cena.remove(M.grp); M.grp.remove(M.m1); M.m1.scale.setScalar(.004); M.m1.castShadow = true; L.push(M.m1); }
+    if (a3HidraCarregar.imagens && J.r.capabilities.floatVertexTextures && a3TipoGuardiao(J.nivel) === 'hidra'){ const M = a3HidraNova(J, {tipo:'hidra', x:0, z:0, b:{alt:1}, sp:{visible:true}}); J.cena.remove(M.grp); M.grp.remove(M.m1); M.m1.scale.setScalar(.004); L.push(M.m1); } } catch (er){ console.warn('Aquecimento das criaturas', er); }
+  return L;
 }
 /* pancada: lado e força no referencial do corpo; o deslocamento de verdade continua com a lógica */
 function a3BichoApanha(e, dx, dz, forte, crit, bloq){
@@ -195,7 +202,7 @@ function a3BxBracos(M, V, dt, tremor){
     if (dt > 0 && !M.exato){ const n = 2, h = dt / n, w = d ? 24 : 20; for (let q = 0; q < n; q++){ b.vel.x += (w * w * (X.a.x - b.v.x) - 1.5 * w * b.vel.x) * h; b.vel.y += (w * w * (X.a.y - b.v.y) - 1.5 * w * b.vel.y) * h; b.vel.z += (w * w * (X.a.z - b.v.z) - 1.5 * w * b.vel.z) * h; b.v.addScaledVector(b.vel, h); } } else { if (dt > 0) b.vel.copy(X.a).sub(b.v).multiplyScalar(.35 / dt); b.v.copy(X.a); }
     X.a.copy(b.v); X.a.x += tremor * (M.sorte() - .5); X.a.applyQuaternion(qp).add(wp); X.n.set(b.s * .75, -.55, -.6).applyQuaternion(qp); a3BxDois(M, b, X.a, X.n); M.Q[b.c].copy(M.Q[b.b]);
     if (d && M.idx.arma != null){ const ia = M.idx.arma; X.b.set(V[15], V[16], V[17]).normalize().applyQuaternion(qp); if (M.alvoPonta > .01) X.b.lerp(M.dirArma, M.alvoPonta).normalize(); if (!M.exato && dt > 0) M.dirA.lerp(X.b, 1 - Math.exp(-dt * 20)).normalize(); else M.dirA.copy(X.b); X.y.copy(M.dirA); X.n.set(0, -.55, 1).applyQuaternion(qp); X.x.crossVectors(X.y, X.n); if (X.x.lengthSq() < 1e-4) X.x.set(1, 0, 0); X.x.normalize(); X.z.crossVectors(X.x, X.y); M.Q[ia].setFromRotationMatrix(X.m.makeBasis(X.x, X.y, X.z)); X.a.copy(M.W[b.c]).sub(M.W[b.b]).normalize(); M.W[ia].copy(M.W[b.c]).addScaledVector(X.a, .045 * E); }
-    if (!d && M.idx.escudo != null){ const is = M.idx.escudo; X.x.set(V[21], V[22], V[23]).normalize().applyQuaternion(qp); X.y.set(0, 1, 0); X.z.crossVectors(X.x, X.y).normalize(); X.y.crossVectors(X.z, X.x); M.Q[is].setFromRotationMatrix(X.m.makeBasis(X.x, X.y, X.z)); M.W[is].copy(M.W[b.b]).lerp(M.W[b.c], .55).addScaledVector(X.x, .05 * E); } }
+    if (!d && M.idx.escudo != null){ const is = M.idx.escudo; X.x.set(V[21], V[22], V[23]).normalize().applyQuaternion(qp); X.y.set(0, 1, 0); X.z.crossVectors(X.x, X.y).normalize(); X.y.crossVectors(X.z, X.x); M.Q[is].setFromRotationMatrix(X.m.makeBasis(X.x, X.y, X.z)); M.W[is].copy(M.W[b.b]).lerp(M.W[b.c], .78).addScaledVector(X.x, .1 * E); } }
 }
 /* ---------------------------------------------------------------- quadro */
 function a3BichoViva(J, e, dt, op){
@@ -288,7 +295,7 @@ function a3BxSerpente(J, e, M, Y, dt, X, vivo, anda){
   let ac = 0; X.a.copy(M.off[I.c1]).applyQuaternion(X.q1.setFromEuler(X.e.set(Y[3] * .3, 0, 0))).add(M.W[0]); const n = 10; M.sfase = (M.sfase || 0) + dt * (1.1 + 5 * anda);
   for (let j = 0; j < n; j++){ const on = anda * .42 * Math.sin(M.sfase - j * .95) + (1 - anda) * (.05 * Math.sin(tp * .9 - j * .6) + (j > 2 ? .56 : 0) * (cauda ? .25 : 1)), al = (j < 2 ? on * .3 : on) + (j > 1 ? ch : 0); if (dt > 0){ const w = 9.5 - j * .45, h = dt / 2; for (let q = 0; q < 2; q++){ M.raboV[j] += (w * w * (al - M.rabo[j]) - 1.2 * w * M.raboV[j]) * h; M.rabo[j] += M.raboV[j] * h; } } else M.rabo[j] = al;
     ac += M.rabo[j]; const i = I['c' + (j + 1)], p = M.P0[i], nx = j < n - 1 ? M.P0[I['c' + (j + 2)]] : null; M.W[i].copy(X.a); const L = nx ? nx.distanceTo(p) : .4 * M.E, y1 = nx ? nx.y + (j < 1 ? (M.W[0].y - M.P0[0].y) * .5 : 0) + (cauda && j > 3 ? .16 * Math.abs(M.rabo[j]) : 0) + (j > 7 ? .05 * (1 + Math.sin(tp * 5 + j)) : 0) : .03; X.b.copy(nx || X.b.set(p.x, p.y, p.z - L)).sub(p).normalize(); const dy = a3BxC(y1 - X.a.y, -L * .97, L * .97), hz = Math.sqrt(L * L - dy * dy); X.c.set(-Math.sin(ac) * hz, dy, -Math.cos(ac) * hz).multiplyScalar(1 / L); X.e.set(0, ac, 0); X.q1.setFromEuler(X.e); X.b.applyQuaternion(X.q1); X.q2.setFromUnitVectors(X.b, X.c); M.Q[i].copy(X.q2).multiply(X.q1); X.a.addScaledVector(X.c, L); }
-  const abre = Math.max(0, Y[32]); for (let s = 0; s < 2; s++) for (let i = 0; i < 5; i++){ const l = s ? 'D' : 'E', f = tp * (2.1 + i * .37) + i * 1.9 + s * 2.6 + M.fase, q = vivo ? 1 : .15; a3BxFilho(M, I['h' + i + l], (.22 * Math.sin(f) - .5 * abre - M.mo[6] * .8) * q + (vivo ? 0 : .8), (.25 * Math.sin(f * .8 + 1) - M.mo[8]) * q, (.2 * Math.sin(f * .6) + (s ? 1 : -1) * .25 * abre) * q); a3BxFilho(M, I['k' + i + l], (.5 * Math.sin(f - 1.1) + .5 * abre) * q, .5 * Math.sin(f * .8 - .2) * q, 0); }
+  const abre = Math.max(0, Y[32]); for (let s = 0; s < 2; s++) for (let i = 0; i < 5; i++){ const l = s ? 'D' : 'E', f = tp * (2.1 + i * .37) + i * 1.9 + s * 2.6 + M.fase, q = vivo ? 1 : .15; a3BxFilho(M, I['h' + i + l], (.24 * Math.sin(f) - .45 * abre - M.mo[6] * .8 + .16) * q + (vivo ? 0 : .8), (.3 * Math.sin(f * .8 + 1) - M.mo[8]) * q, (.2 * Math.sin(f * .6) + (s ? 1 : -1) * (.34 * (1 - abre) - .2 * abre)) * q); a3BxFilho(M, I['k' + i + l], (.65 * Math.sin(f - 1.1) + .75 * abre + .35) * q, .7 * Math.sin(f * .8 - .2) * q, (s ? 1 : -1) * (.75 - 1.1 * abre) * q); }
 }
 /* ---------------------------------------------------------------- quatro patas: garupa e peito independentes, espinha entre eles */
 function a3CorpoQuatro(J, e, M, Y, dt, X, solto, anda, ph, resp, exato, vivo){

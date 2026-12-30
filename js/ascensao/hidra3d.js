@@ -29,8 +29,8 @@ const A3_HI = {
 let a3HiMalha = null, a3HiCarga = null;
 function a3HidraCarregar(){
   if (a3HiCarga) return a3HiCarga;
-  if (typeof loadScript !== 'function' || typeof Image !== 'function') return Promise.resolve(false);
-  return a3HiCarga = (typeof MODELO_HIDRA === 'object' ? Promise.resolve() : loadScript('js/data/modelo-hidra.js')).then(() => { const D = MODELO_HIDRA, pr = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; }); return Promise.all([pr(D.cor), pr(D.nor)]); })
+  if (typeof Image !== 'function') return Promise.resolve(false);
+  return a3HiCarga = (typeof MODELO_HIDRA === 'object' ? Promise.resolve() : a3CouroScript('js/data/modelo-hidra.js')).then(() => { const D = MODELO_HIDRA, pr = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; }); return Promise.all([pr(D.cor), pr(D.nor)]); })
     .then(i => { a3HidraCarregar.imagens = i; return true; }).catch(er => { a3HiCarga = null; console.warn('Hidra nova indisponível', er && er.message); return false; });
 }
 /* ---------------------------------------------------------------- malha */

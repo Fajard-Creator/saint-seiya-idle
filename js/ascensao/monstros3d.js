@@ -546,7 +546,8 @@ function a3dTita3D(J, T, tex, img, card, WT, HT){
 }
 /* pré-aquecimento: decodifica as formas de todos os tipos e devolve um material para compilar o shader antes da luta */
 function a3dAquecer3D(J){
-  if (typeof MODELOS_MONSTROS !== 'object') return null;
+  const novas = typeof a3BichosAquecer === 'function' ? a3BichosAquecer(J) : [];
+  if (typeof MODELOS_MONSTROS !== 'object'){ J.vsAquecer = novas; return null; }
   let mat = null;
   Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]).forEach(b => {
     const n = m3NomeDe(b.img), g = m3Geometria(J, n); m3Geometria(J, n + '-ataque');
@@ -559,7 +560,7 @@ function a3dAquecer3D(J){
   const tudo = Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]);
   const matV = n => { const b = tudo.find(x => x && m3NomeDe(x.img) === n), img = b && J.imgs[b.img], g = img && m3Geometria(J, n), V = g && m3Vistas(J, n, g);
     return mat && V ? materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), g.userData.caixa, V, n) : mat; };
-  J.vsAquecer = [];
+  J.vsAquecer = novas;   /* v1.50: malha, pele e programa das criaturas esculpidas sobem antes da luta */
   if (mat){ const feitas = new Set(); for (const n of Object.keys(M3_VISTAS)){ const k = Math.min(3, M3_VISTAS[n].length); if (feitas.has(k)) continue;
     const m = matV(n); if (m === mat) continue; feitas.add(k); const o = new THREE.Mesh(new THREE.PlaneGeometry(.01, .01), m); o.castShadow = true; J.vsAquecer.push(o); } }
   if (mat && typeof a3dQuimeraAquecer === 'function') J.qmAquecer = a3dQuimeraAquecer(J, matV('quimera'));   /* v0.26: o shader com esqueleto */

@@ -64,6 +64,11 @@ vec3 a3Relevo(vec3 P,vec3 N,vec3 m,float fd){
   };
   return m;
 }
+/* baixa um arquivo de criatura sem disputar o tempo-limite dos arquivos essenciais (45 s; se passar, fica o corpo antigo) */
+function a3CouroScript(src){
+  if (typeof KLEOS_V !== 'undefined' && KLEOS_V && !/\?/.test(src)) src += '?v=' + KLEOS_V;
+  return new Promise((ok, no) => { const s = document.createElement('script'), fim = setTimeout(() => { s.remove(); no(new Error('tempo esgotado: ' + src)); }, 45000); s.src = src; s.async = true; s.onload = () => { clearTimeout(fim); ok(); }; s.onerror = () => { clearTimeout(fim); no(new Error(src)); }; document.head.appendChild(s); });
+}
 /* textura embutida (data:) decodificada antes de aparecer na luta; vale também por file:// */
 function a3CouroTex(T, src, srgb){
   return new Promise((ok, erro) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; i.onerror = () => erro(new Error('textura')); i.src = src; });

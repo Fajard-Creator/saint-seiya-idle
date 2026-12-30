@@ -77,11 +77,14 @@ def r_escama(r, quilha=.3, fluxo=None, seed=1):
         return h
     return faz
 def r_pelo(comp=.09, fio=95., alto=.012, fluxo=None):
+    """tufos: cada um nasce fundo e termina em ponta clara por cima do seguinte; fio = fios por metro"""
     def faz(vol, f):
+        v, t = vol.malha(); r0 = 4.2/fio; c, rr, _ = sementes(v, np.full(len(v), r0), 2); nn = f.grad(c); F = fluxo(c) if fluxo else np.tile(A(0,-1.,-.2), (len(c), 1)); F = F-nn*(F*nn).sum(1)[:, None]; F /= np.maximum(np.linalg.norm(F, axis=1, keepdims=True), 1e-6)
+        L = np.cross(nn, F); g = (ruido(c, 3.5, 2)[:, None]-.5)*1.5; F = F+L*g; F /= np.linalg.norm(F, axis=1, keepdims=True); L = np.cross(nn, F); arv = cKDTree(c); fase = np.modf(np.abs(np.sin(np.arange(len(c))*12.9898)*43758.5453))[0]
         def h(Q, N):
-            F = fluxo(Q) if fluxo else np.tile(A(0,-1.,-.2), (len(Q), 1)); F = F-N*(F*N).sum(1)[:, None]; F /= np.maximum(np.linalg.norm(F, axis=1, keepdims=True), 1e-6)
-            w = ruido(Q, 9., 2)[:, None]-.5; G = F+np.cross(N, F)*w*1.4; G /= np.linalg.norm(G, axis=1, keepdims=True); s = (Q*G).sum(1); P = Q-G*(s*(1-1/(comp*fio)))[:, None]
-            a = ruido(P, fio, 2); b = ruido(P+5, fio*.38, 2); q = .5*a+.5*b; mecha = ruido(Q-G*(s*.75)[:, None], 16., 2); q = .6*q+.4*mecha; return q*alto*2, q*1.5-.05, None
+            d, i = arv.query(Q, k=12, workers=3); q = Q[:, None]-c[i]; al = (q*F[i]).sum(2)/r0; la = (q*L[i]).sum(2)/r0; la = la+.18*np.sin(al*1.6+fase[i]*6.28)
+            m = np.sqrt((np.where(al > .4, (al-.4)/1.9, (al-.4)/.9))**2+(la/(.95-.16*np.clip(al, 0, 2.2)))**2)+fase[i]*.12-.16*np.clip(al, -.5, 2); j = np.argmin(m, 1); k = np.arange(len(Q)); al, la, m = al[k, j], la[k, j], m[k, j]
+            fi = .5+.5*np.cos(la*15+fase[i[k, j]]*9+al*1.1); q = np.clip(1-m*.8, 0, 1)*.6+.2*fi+.28*np.clip((al+.4)/2.2, 0, 1); return q*alto*2.2, q*1.25-.05, None
         return h
     return faz
 def r_pele(e=1., fundo=.004):
@@ -184,9 +187,10 @@ def assa(B, destino, raios={}, previa=None, qual=(82, 78)):
     ty, tx = W-TIL*nl, W-TIL*8
     cores = {}
     for s in B.esp: cores.setdefault((s[4], s[10]), len(cores))
+    folhas = {(s[5], s[9]) for s in B.lam}
     for s in B.lam: cores.setdefault((s[5], s[9]), len(cores))
     for (c, br), i in cores.items():
-        X, Y = tx+(i % 8)*TIL, ty+(i//8)*TIL; a, b = [hexa(v) for v in c.split(',')]; yy, xx = np.mgrid[0:TIL, 0:TIL]/(TIL-1.); R = np.s_[Y:Y+TIL, X:X+TIL]; COR[R] = mix(a, b, 1-yy)*(.8+.2*np.sin(yy*40))[..., None]; NOR[R] = np.stack([0*xx+.5, .5+.18*np.cos(yy*40), br*(1-yy)], -1); OK[R] = True
+        X, Y = tx+(i % 8)*TIL, ty+(i//8)*TIL; a, b = [hexa(v) for v in c.split(',')]; yy, xx = np.mgrid[0:TIL, 0:TIL]/(TIL-1.); R = np.s_[Y:Y+TIL, X:X+TIL]; COR[R] = mix(a, b, 1-yy)*((.86+.14*np.sin(yy*26)) if (c, br) not in folhas else (.62+.42*(1-np.abs(xx*2-1)**1.3)+.16*np.sin((xx*2-1)*13+yy*5*np.sign(xx-.5))))[..., None]; NOR[R] = np.stack([(0*xx+.5) if (c, br) not in folhas else .5+.2*np.cos((xx*2-1)*13), .5+(.1*np.cos(yy*26) if (c, br) not in folhas else 0*yy), br*(1-yy)], -1); OK[R] = True
     G = dict(p=[], n=[], u=[], si=[], sw=[], l=[]); idx = {0:[], 1:[]}; base = 0
     def poe(V, N, UV, ix, w, lu, T, el):
         nonlocal base; G['p'].append(V); G['n'].append(N/np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)); G['u'].append(UV); G['si'].append(ix); G['sw'].append(w); G['l'].append(np.full(len(V), lu)); idx[el].append(T+base); base += len(V)
