@@ -177,6 +177,7 @@ function a3Morre(J, e, M, V, dt, X){
     e.fimT = C.pre + (cheio && K.congela ? .9 : .55 + fk + (grande ? .75 : 0)) + .75; if (e.chefe) e.fimT = Math.max(2.8, e.fimT); e.cinzaT = e.fimT - .8; if (cheio && K.congela) e.cinzaT = 9;
     M.mo[1] += C.lz * 5; M.mo[3] -= C.lx * 5; M.mo[7] -= C.lz * 7; if (cheio && !e.voa) a3CausaNasce(J, e, C); if (grande && C.lz > .2) M.joelho = {t:0, dur:1.6, bateu:false};
   }
+  if (C && !C.fila){ C.fila = true; const L = J.inimigos.filter(o => o.estado === 'morto' && o !== e && o.m3 && o.fimT && !o.chefe && !o.sub); for (let i = 0; i < L.length - (J.movel ? 2 : 4); i++) if (L[i].t < L[i].cinzaT){ L[i].fimT = L[i].t + .7; L[i].cinzaT = L[i].t; } }   /* no chão ficam poucos corpos: o mais antigo vira cinza antes */
   const t = e.t; if (C.grande && !M.joelho && !M.trapo){ const q = a3BxS(t, 0, C.pre), quad = M.D.tipo !== 'bipede'; V[1] -= .2 * q; V[31] = Math.max(V[31], q); if (quad){ V[32] += .2 * q; V[6] -= .4 * q; } else { V[6] -= .42 * q; V[9] -= .45 * q; V[12] -= .16 * q; V[18] += .16 * q; V[13] += .34 * q; V[19] += .34 * q; V[30] *= 1 - q; V[29] -= .1 * q; } }   /* o gigante arqueia antes de tombar */
   if (C.pano){ a3BxMorrendo(J, e, M, V, dt, X); return; }
   if (C.cheio && C.K.congela){ if (dt > 0 && t < C.pre) M.parou = true; if (t >= C.pre && !C.quebrou){ C.quebrou = true; a3Estilhaca(J, e, C); } return; }

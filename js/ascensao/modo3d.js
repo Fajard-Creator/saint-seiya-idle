@@ -2234,10 +2234,14 @@ function a3dLascas(J, x, z, n = A3D_LASCAS.n, forca = 1){
   if (S.settings && S.settings.fxReduz) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++){
     const a = Math.random() * Math.PI * 2, v = P.vel * forca * (.45 + Math.random() * .7), r = P.tam[0] + Math.random() * (P.tam[1] - P.tam[0]);
-    const o = new THREE.Mesh(g, m); o.position.set(x + Math.cos(a) * .6, ch + r, z + Math.sin(a) * .6); o.scale.setScalar(r / .62); o.rotation.set(Math.random() * 6, Math.random() * 6, 0); J.cena.add(o);
+    const o = new THREE.Mesh(g, m); o.position.set(x + Math.cos(a) * .6, ch + r, z + Math.sin(a) * .6); o.scale.setScalar(r / .62); o.rotation.set(Math.random() * 6, Math.random() * 6, 0);   /* v1.58: quem desenha é o lote (a3dLascasLote): uma chamada para todas */
     J.efeitos.push({o, t:0, dur:P.dur * (.8 + Math.random() * .4), lasca:true, comp:true, r, chao:ch,
       vel:new THREE.Vector3(Math.cos(a) * v, P.sobe * forca * (.6 + Math.random() * .6), Math.sin(a) * v), giro:new THREE.Vector3((Math.random() - .5) * 14, 0, (Math.random() - .5) * 14)});
   }
+}
+function a3dLascasLote(J){
+  let L = J.loteLasca, n = 0; for (const f of J.efeitos) if (f.lasca){ if (!L){ L = J.loteLasca = new THREE.InstancedMesh(a3dGeoPedra(J), J.matLasca, 72); L.frustumCulled = false; L.name = 'Lascas'; J.cena.add(L); } if (n >= 72) break; f.o.updateMatrix(); L.setMatrixAt(n++, f.o.matrix); }
+  if (L){ L.count = n; L.visible = n > 0; if (n) L.instanceMatrix.needsUpdate = true; }
 }
 function a3dLascaPasso(f, dt, k){
   const P = A3D_LASCAS, o = f.o; f.vel.y -= P.grav * dt; o.position.addScaledVector(f.vel, dt); o.rotation.x += f.giro.x * dt; o.rotation.z += f.giro.z * dt;
@@ -2299,6 +2303,7 @@ function a3dEfeitos(J, dt){
       if (f.contorno){ f.contorno.material.dispose(); if (f.geoPropria) f.contorno.geometry.dispose(); }
       J.efeitos.splice(i, 1); }
   }
+  a3dLascasLote(J);
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3;
       s.barreira.visible = s.barreira.material.opacity > .01 || alvo > 0; } });
   /* as 4 luzes seguem os braseiros mais próximos (reordena 4x por segundo; troca só o que mudou de lugar) */

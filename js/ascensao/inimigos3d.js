@@ -435,6 +435,9 @@ function a3dCadeiaFim(J){
 function a3dCinzas(J, e, corBrasa = 0xf0c890){
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);
   const A = e.b.alt, gr = e.chefe || e.sub ? 2.2 : 1, n = Math.round(9 * gr), m = Math.round(11 * gr); if (e.m3?.D) corBrasa = J.dominioTema && !e.chefe && !e.sub ? J.dominioTema.brilho : e.m3.D.brasa;
+  /* v1.58: cinza e fagulha saem do lote de partículas (nenhuma chamada nova por morte), do lugar onde o corpo ficou */
+  { const G = typeof g3 === 'function' && g3(J); if (G){ const K = e.m3 && e.m3.cai && e.m3.cai.cheio && e.m3.cai.K.cinza || corBrasa, id = g3Cor(G, K), f0 = g3Cor(G, 0x3a3040), P = e.m3 && e.m3.trapo ? e.m3.trapo.P : null, q = Math.max(.6, G.k || 1);
+    for (let i = 0; i < Math.round((n + m + 6) * q); i++){ const p = P ? P[Math.random() * P.length | 0] : null, x = p ? p.x : e.x + (Math.random() - .5) * A * .8, z = p ? p.z : e.z + (Math.random() - .5) * .6, y = p ? p.y : e.y + .1 + Math.random() * A * .35, br = i % 3 > 0; g3P(G, br ? 'brasa' : 'fumaca', br ? id : f0, x + (Math.random() - .5) * .25, y, z + (Math.random() - .5) * .25, {v:[(Math.random() - .5) * .7, (br ? 1 : .6) + Math.random() * .8, (Math.random() - .5) * .7], tam:br ? .11 + Math.random() * .08 : .5 + Math.random() * .4, dur:(br ? 1 : .9) + Math.random() * .5, grav:-.7, freio:1, atraso:Math.random() * .45, ang:Math.random() * 6, giro:2}); } return; } }
   for (let i = 0; i < n + m; i++){
     const brasa = i >= n, tam = (brasa ? .09 + Math.random() * .1 : .5 + Math.random() * .4) * Math.sqrt(gr);   /* v1.50: fagulha miúda e viva, sem bola clara */
     const chave = brasa ? 'cinzaBrasa' : 'cinzaFumo';   /* v1.32: cinzas voltam para a reserva (uma por mistura) */
