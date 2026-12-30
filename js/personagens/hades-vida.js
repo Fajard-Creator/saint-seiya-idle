@@ -102,11 +102,11 @@ function hadesVida(T, rig, D, U){
     for (let j = 0; j < M; j++) for (let i = 0; i < N; i++){ const k = j * N + i; if (j) liga(k - N, k, 1); if (i) liga(k - 1, k, .7); if (i && j){ liga(k - N - 1, k, .35); liga(k - N, k - 1, .35); } if (j > 1) liga(k - 2 * N, k, .12); }
     const p = Object.assign({N, M, R:P.slice(), P, A:P.slice(), L, faces:[]}, o); PN.push(p); return p; }
   /* manto: nasce sob as ombreiras, cai pelas costas e abre em duas caudas: as pernas aparecem de costas (pedido do dono) */
-  const manto = novoPano(11, 11, (u, v) => { const k = v ** .85, q = Math.abs(u); return [u * (.235 + .36 * k), 1.625 - .03 * q * q - 1.285 * v, -.160 + .135 * q ** 2.6 - (.27 - .20 * q ** 2) * k]; }, {osso:[IX.peito, IX.raiz], o:[REST.pei, REST.rai], puxa:[90, 2.6], de:0, ate:6, folga:.018, arr:.88});
+  const manto = novoPano(11, 11, (u, v) => { const k = v ** .85, q = Math.abs(u); return [u * (.235 + .36 * k), 1.625 - .03 * q * q - 1.285 * v, -.160 + .135 * q ** 2.6 - (.27 - .20 * q ** 2) * k]; }, {osso:[IX.peito, IX.raiz], o:[REST.pei, REST.rai], puxa:[90, 2.6], de:0, ate:6, folga:.018, arr:.88, sobe:.34, atras:.05});
   /* saia: do cinto aos joelhos, aberta na frente */
-  const saia = novoPano(15, 7, (u, v) => { const g = 180 + u * 146, q = Math.abs(u), y = 1.088 - (.47 - .13 * q ** 3) * v, r = .018 + .125 * v ** .9 * (1 - .25 * q ** 4); return cinto(g, y, r); }, {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5.5], de:2, ate:6, folga:.014, arr:.70});
-  const faixa = novoPano(3, 9, (u, v) => [u * (.050 + .018 * v), 1.078 - .84 * v, .152 + .045 * v ** .7], {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5], de:2, ate:6, folga:.030, arr:.62, adiante:.03});
-  const fitas = [1, -1].map(g => novoPano(2, 6, (u, v) => { const p = cinto(40 * g, 1.075 - .47 * v, .052 + .035 * v); p[0] += u * .017; return p; }, {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5], de:2, ate:6, folga:.040, arr:.62}));
+  const saia = novoPano(15, 7, (u, v) => { const g = 180 + u * 146, q = Math.abs(u), y = 1.088 - (.47 - .13 * q ** 3) * v, r = .018 + .125 * v ** .9 * (1 - .25 * q ** 4); return cinto(g, y, r); }, {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5.5], de:2, ate:6, folga:.014, arr:.70, sobe:.4});
+  const faixa = novoPano(3, 9, (u, v) => [u * (.050 + .018 * v), 1.078 - .84 * v, .152 + .045 * v ** .7], {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5], de:2, ate:6, folga:.030, arr:.48, sobe:.3});
+  const fitas = [1, -1].map(g => novoPano(2, 6, (u, v) => { const p = cinto(40 * g, 1.075 - .47 * v, .052 + .035 * v); p[0] += u * .017; return p; }, {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5], de:2, ate:6, folga:.040, arr:.48, sobe:.3}));
   /* malha fina: cada face desenha um trecho do pano, com pregas que crescem até a barra */
   const ret = (r, u, v) => [r[0] + u * r[2], r[1] + v * r[3]]; let nv = 0, ni = 0;
   const face = (p, nu, nvv, fo, de, o = {}) => { const F = Object.assign({p, nu, nv:nvv, de0:nv, fora:RD[fo], dentro:RD[de], u0:0, u1:1, v1:1, sobe:0, prega:() => 0, barra:() => 0}, o); nv += (nu + 1) * (nvv + 1); ni += nu * nvv * 6; p.faces.push(F); return F; };
@@ -125,14 +125,16 @@ function hadesVida(T, rig, D, U){
     nC = 0; const cr = HADES_NOVO.corpo; cap(IX.raiz, IX.peito, cr.tronco, .25); cap(IX.raiz, IX.coluna, cr.tronco); cap(IX.coxaE, IX.canelaE, cr.coxa); cap(IX.canelaE, IX.peE, cr.canela, .1); cap(IX.coxaD, IX.canelaD, cr.coxa); cap(IX.canelaD, IX.peD, cr.canela, .1);
     const C = HADES_NOVO.pano, passos = dt > 0 ? Math.min(3, Math.ceil(dt / C.passo)) : 0, h = passos ? dt / passos : 0, vz = dt > 0 && inerc.vale ? inerc.z / dt : 0;
     for (const p of PN){ const {N, M, P, A, L} = p, novo = !p.ok || !passos; p.ok = true;
-      for (let k = 0; k < N * M; k++){ const j = k / N | 0, v = j / (M - 1); if (novo){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); if (j) fora(P, k * 3, p.de, p.ate, p.folga); } else if (j){ const g = p.arr * sua(0, .55, v); arrasta(P, k * 3, g, g * .8); arrasta(A, k * 3, g, g * .8); } }
+      for (let k = 0; k < N * M; k++){ const j = k / N | 0, v = j / (M - 1); if (novo){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); if (j) fora(P, k * 3, p.de, p.ate, p.folga); } else if (j){ const g = p.arr * sua(0, .55, v); arrasta(P, k * 3, g, g * p.sobe); arrasta(A, k * 3, g, g * p.sobe); } }
       if (novo && passos) for (let k = 0; k < A.length; k++) A[k] = P[k];
       for (let q = 0; q < passos; q++){
         for (let k = 0; k < N * M; k++){ const j = k / N | 0, i = k % N, o = k * 3, v = j / (M - 1); alvoPano(p, k, v); if (!j){ b.toArray(P, o); continue; } const pu = p.puxa[1] + (p.puxa[0] - p.puxa[1]) * (1 - v) ** 5, u = i / (N - 1) * 2 - 1, on = Math.sin(tem * 1.6 + u * 2.4 - v * 3) * .7 + Math.sin(tem * 2.7 - u * 3.1 - v * 4) * .4, fr = Math.exp(-h * 2.6);
           const vx = (P[o] - A[o]) * fr, vy = (P[o + 1] - A[o + 1]) * fr, vzz = (P[o + 2] - A[o + 2]) * fr; A[o] = P[o]; A[o + 1] = P[o + 1]; A[o + 2] = P[o + 2]; const hh = h * h;
           P[o] += vx + (pu * (b.x - P[o]) + on * C.ar * .8 * v) * hh; P[o + 1] += vy + (pu * .8 * (b.y - P[o + 1]) - C.g * .22 + Math.abs(vz) * .35 * v) * hh; P[o + 2] += vzz + (pu * (b.z - P[o + 2]) + on * C.ar * v - Math.max(0, vz) * .30 * v) * hh; }
         for (let r = 0; r < C.voltas; r++) for (const l of L){ const x = l[0], y = l[1], dx = P[y] - P[x], dy = P[y + 1] - P[x + 1], dz = P[y + 2] - P[x + 2], D2 = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, m = (D2 - l[2]) / D2 * l[3] * (l[3] < .5 && D2 < l[2] ? .4 : 1), px = x < N * 3 ? 0 : y < N * 3 ? 0 : .5, py = 1 - px; if (y < N * 3) continue; P[x] += dx * m * px; P[x + 1] += dy * m * px; P[x + 2] += dz * m * px; P[y] -= dx * m * py; P[y + 1] -= dy * m * py; P[y + 2] -= dz * m * py; }
-        for (let k = N; k < N * M; k++) fora(P, k * 3, p.de, p.ate, p.folga); }
+        for (let k = N; k < N * M; k++) fora(P, k * 3, p.de, p.ate, p.folga);
+        if (p.atras != null){ const o = X[IX.peito]; c.set(0, 0, 1).applyQuaternion(Q[IX.peito]); w.set(0, 1, 0).applyQuaternion(Q[IX.peito]);   /* o manto fica atrás do peito e não passa por cima da cabeça */
+          for (let k = N; k < N * M; k++){ const i = k * 3, u = Math.abs((k % N) / (N - 1) * 2 - 1), x = P[i] - o.x, y = P[i + 1] - o.y, z = P[i + 2] - o.z, d = x * c.x + y * c.y + z * c.z, al = p.atras + .10 * u - .10, up = x * w.x + y * w.y + z * w.z, te = .36; if (d > al){ const m = d - al; P[i] -= c.x * m; P[i + 1] -= c.y * m; P[i + 2] -= c.z * m; } if (up > te){ const m = (up - te) * .6; P[i] -= w.x * m; P[i + 1] -= w.y * m; P[i + 2] -= w.z * m; } } } }
       desenha(p); }
     G.attributes.position.needsUpdate = G.attributes.normal.needsUpdate = true;
   }

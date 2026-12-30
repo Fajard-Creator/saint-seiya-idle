@@ -71,7 +71,7 @@ def cabelo(R):
     for sg,n in ((1,'cbE'),(-1,'cbD')):
         cd=cadeiaP(n)
         for i in range(6):
-            o=(i-2.5)/2.5; az=(74+o*20)*sg; K=[couro(az-18*sg,.30,.018),couro(az,.80,.020),cd[0]+[sg*(.004+.010*o),-.02,-.012*o]]
+            o=(i-2.5)/2.5; az=(80+o*17)*sg; K=[couro(az-18*sg,.30,.018),couro(az,.80,.020),cd[0]+[sg*(.006+.010*o),-.02,-.016-.012*o]]
             fim=[1.30,1.17,1.12,1.20,1.27,1.38][i]; 
             for j,yy in enumerate(np.linspace(1.74,fim,4)): K.append(np.array([np.interp(-yy,-cd[:,1],cd[:,0])+sg*(o*.026*(1-j*.14)+.006*np.sin(j*2+i)),yy,np.interp(-yy,-cd[:,1],cd[:,2])+.010*np.cos(i*2.1)+.006*j*(i%2)]))
             K=np.array(K); N=nz(np.array([K[0]-C0,K[1]-C0,[sg*.8,0,.6]]+[[sg*.35,0,1.]]*4)); mecha(K,.0165*rng.uniform(.85,1.2),N,peso_lado(n),n=11,ponta=.45)
@@ -83,6 +83,6 @@ def cabelo(R):
         for i in range(9):
             az=(78+i*12)*sg; h=.024; K=[couro(az-10*sg,.36,h),couro(az,.72+.02*(i%3),h+.010)]; d=nz(np.array([np.sin(np.radians(az)),0,np.cos(np.radians(az))])); b=K[-1]; ln=[.075,.095,.080][i%3]; K+=[b+d*.026+np.array([0,-ln*.62,0]),b+d*(.060+.012*(i%2))+np.array([0,-ln*1.05,0])]; K=np.array(K); mecha(K,.0150,nz(K-C0),rig(('cabeca',1)),n=7,ponta=.6,longe=3)
     # topo: mechas penteadas para trás por baixo da coroa
-    for i in range(8):
+    for i in (0,1,6,7):
         az=(i+.5)*45; K=np.array([couro(az,.05,.012),couro(az,.25,.020),couro(az,.5,.022),couro(az,.80,.016)]); mecha(K,.030,nz(K-C0),rig(('cabeca',1)),n=6,ponta=.4,longe=0)
     return X

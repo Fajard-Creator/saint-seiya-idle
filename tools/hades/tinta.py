@@ -4,7 +4,7 @@ from scipy.ndimage import gaussian_filter as gf, zoom
 from PIL import Image, ImageDraw
 from malha import curva, sm
 T=2048
-TAM=dict(rosto=(704,704),cabelo=(512,512),manto_fora=(512,512),manto_dentro=(512,448),couro=(448,480),couro2=(256,480),peito=(512,416),ombro1=(448,256),ombro2=(448,192),bracal=(384,288),costas=(320,288),joelho=(256,288),greva=(288,288),quadril=(256,240),tab=(176,448),tabv=(176,448),saia=(480,256),saia_dentro=(256,128),ventre=(144,240),biqueira=(192,160),mao=(160,176),
+TAM=dict(rosto=(704,704),cabelo=(512,512),manto_fora=(512,512),manto_dentro=(512,448),couro=(448,480),couro2=(256,480),peito=(512,416),ombro1=(448,256),ombro2=(448,192),bracal=(384,288),costas=(320,288),joelho=(256,288),greva=(288,288),quadril=(256,240),tab=(176,448),tabv=(176,448),saia=(480,256),saia_dentro=(320,160),ventre=(144,240),biqueira=(192,160),mao=(160,176),
   lamina=(1024,176),pena=(512,144),lame=(384,88),gola=(448,96),cinto=(448,64),fita=(64,256),espinho=(192,64),olho=(176,176),cabo=(64,128),dedo=(96,64),garra=(96,64),prata=(512,28),prata2=(512,48),gema=(96,96),alma=(256,32),escuro=(32,32),cilio=(24,24))
 def empacota():
     R={};x=y=lin=0
@@ -72,7 +72,7 @@ def escamas(s,nu,nv,base,alto,met,rug,ponta=.55):
     h=np.clip(1-e**2.2,0,1); v=fbm(s.h,s.w,(5,5),4); id_=np.sin(np.floor(x)*12.9+l*78.2)*43758.5; id_-=np.floor(id_); s.cor=lerp(base,alto,np.clip(h*.55+.35*fy-.18+.25*(id_-.5)+.35*(v-.5),0,1)); s.met[:]=met; s.rug=rug-.14*h; s.alt+=h*1.3; s.cor*=(.42+.58*sm(.0,.32,h))[...,None]
 def t_couro(n,nu,nv): s=Tela(n); escamas(s,nu,nv,C(.13,.12,.155),C(.36,.33,.41),.72,.46); return s
 def t_prata(n):
-    s=Tela(n); k=fbm(s.h,s.w,(1,40),4); s.cor=lerp(PRS,PRA,np.clip(.30+k*.8,0,1)); s.met[:]=1; s.rug=.20+.18*(k-.4); s.alt=.25*fbm(s.h,s.w,(2,90),3)
+    s=Tela(n); k=fbm(s.h,s.w,(1,9),4); s.cor=lerp(PRS,PRA,np.clip(.50+k*.55,0,1)); s.met[:]=1; s.rug=.20+.18*(k-.4); s.alt=.12*fbm(s.h,s.w,(2,60),3)
     e=np.minimum(s.b,1-s.b); s.cor*=(.70+.30*sm(0,.30,e))[...,None]; return s
 def t_gema():
     s=Tela('gema'); x,y=s.a*2-1,s.b*2-1; r=np.hypot(x,y); an=np.arctan2(y,x); f=.5+.5*np.sin(an*8+r*5); s.cor=lerp(C(.42,.0,.03),C(1.,.13,.14),np.clip(1-r*.75+.25*f-.1+.2*(y>0),0,1)); s.cor=lerp(s.cor,C(1.,.62,.55),np.exp(-((x+.22)**2+(y-.3)**2)/.018)*.8); s.rug[:]=.08; s.met[:]=.0; s.luz=np.clip(.55-.35*r+.12*f,0,1); return s
@@ -113,7 +113,7 @@ def t_garra(): s=Tela('garra'); aco(s,1.3,.25); prata(s,sm(.18,.75,s.a),.6,False
 def t_cabelo():
     s=Tela('cabelo'); f=np.zeros((s.h,s.w)); 
     for k,a in ((18,.5),(46,.8),(110,.7),(200,.45)): q=zoom(rng.random((5,k)),((s.h)/5+.01,s.w/k+.01),order=1,mode='nearest')[:s.h,:s.w]; q=np.pad(q,((0,s.h-q.shape[0]),(0,s.w-q.shape[1])),'edge'); f+=q*a
-    f=(f-f.min())/(f.max()-f.min()); t=1-s.b; s.cor=lerp(C(.022,.027,.062),C(.135,.175,.345),np.clip((f-.30)*1.5,0,1)*(.45+.55*sm(.0,.5,t))); s.cor=lerp(s.cor,C(.10,.20,.38),sm(.72,1.,t)*.40); s.rug=.42+.2*(f-.5); s.alt=f*2.; return s
+    f=(f-f.min())/(f.max()-f.min()); t=1-s.b; s.cor=lerp(C(.026,.034,.090),C(.170,.235,.480),np.clip((f-.30)*1.5,0,1)*(.45+.55*sm(.0,.5,t))); s.cor=lerp(s.cor,C(.10,.20,.38),sm(.72,1.,t)*.40); s.rug=.42+.2*(f-.5); s.alt=f*2.; return s
 def pregas(s,n,f=1.): q=.5+.5*np.sin(s.a*n*2*np.pi+1.8*np.sin(s.a*7.)+.7*np.sin(s.b*5)); return q*f*(.35+.65*(1-s.b))
 def barra(s,w=.022,recorte=True):
     d=np.minimum(s.b*s.h,np.minimum(s.a,1-s.a)*s.w*1.) ; m=(1-sm(w*s.h*.85,w*s.h,d))*(d>1); return m
@@ -132,7 +132,7 @@ def t_manto(n,dentro):
         g=s.tracos(L); s.cor=lerp(s.cor,ouro,g*.8); s.met=np.maximum(s.met,g*.8); s.pano*=1-g*.8
     return s
 def t_saia(n,dentro):
-    s=Tela(n); k=fbm(s.h,s.w,(3,8),5); f=fbm(s.h,s.w,(50,90),2); v=np.clip(.25+.5*pregas(s,9)+.4*(k-.5),0,1)
+    s=Tela(n); k=fbm(s.h,s.w,(3,8),5); f=fbm(s.h,s.w,(50,90),2); v=np.clip(.40+.25*pregas(s,9)+.22*(k-.5),0,1)
     s.cor=lerp(C(.22,.0,.03),C(.66,.03,.085),v) if dentro else lerp(C(.055,.050,.070),C(.215,.195,.255),v); s.cor*=(.92+.16*(f[...,None]-.5)); s.pano[:]=.95 if dentro else .34; s.rug=.68-.12*v; s.alt=.3*f
     m=barra(s,.026); prata(s,m*(0 if dentro else 1),.9,False); return s
 def t_tab(n,verm):
@@ -151,7 +151,7 @@ def t_rosto(V,N):
     from scipy.interpolate import LinearNDInterpolator as LI, NearestNDInterpolator as NI
     s=Tela('rosto'); k=N[:,2]>-.35; x,y,z=V[k].T; fi=np.arctan2(x,z-.030); f=(s.a-.5)*np.radians(210); yy=2.10-(1-s.b)*.42; q=np.stack([fi,y*6],1); X=LI(q,x)(f,yy*6); X=np.where(np.isnan(X),NI(q,x)(f,yy*6),X); ax=abs(X); n=fbm(s.h,s.w,(6,6),5); po=rng.random((s.h,s.w))
     frente=np.exp(-(f/1.25)**6); g=lambda cx,cy,rx,ry,p=2: np.exp(-(np.hypot((ax-cx)/rx,(yy-cy)/ry))**p)
-    pele=lerp(C(.800,.705,.690),C(.880,.795,.775),np.clip(.35+n*.6,0,1)); pele=lerp(pele,C(.86,.60,.60),.12*g(.052,1.905,.026,.020)+.14*g(0,1.893,.014,.012)); pele=lerp(pele,C(.60,.46,.58),.42*g(.040,1.945,.034,.017)+.20*g(.024,1.950,.012,.014)); pele=lerp(pele,C(.66,.52,.56),.42*sm(1.835,1.785,yy)+.40*sm(.045,.080,ax)*sm(1.925,1.85,yy)*sm(1.80,1.84,yy)); pele=lerp(pele,C(.97,.93,.92),.45*g(0,1.925,.006,.030)+.30*g(0,2.005,.040,.022))
+    pele=lerp(C(.755,.655,.640),C(.835,.745,.725),np.clip(.35+n*.6,0,1)); pele=lerp(pele,C(.86,.60,.60),.12*g(.052,1.905,.026,.020)+.14*g(0,1.893,.014,.012)); pele=lerp(pele,C(.60,.46,.58),.42*g(.040,1.945,.034,.017)+.20*g(.024,1.950,.012,.014)); pele=lerp(pele,C(.66,.52,.56),.42*sm(1.835,1.785,yy)+.40*sm(.045,.080,ax)*sm(1.925,1.85,yy)*sm(1.80,1.84,yy)); pele=lerp(pele,C(.97,.93,.92),.45*g(0,1.925,.006,.030)+.30*g(0,2.005,.040,.022))
     pele=lerp(pele,C(.52,.36,.40),.45*g(0.013,1.898,.004,.007)+.30*g(0,1.8805,.012,.0028)+.40*g(0,1.8365,.013,.0032)); pele=lerp(pele,C(.30,.26,.36),.55*sm(2.035,2.065,yy)+.5*sm(.082,.10,ax)*sm(1.96,2.0,yy))
     rug=.50+.06*(n-.5)+.03*(po-.5); cor=pele
     # boca
@@ -162,6 +162,7 @@ def t_rosto(V,N):
     # contorno dos olhos: linha de cima grossa que puxa para fora, dobra e linha de baixo leve
     u=np.clip((ax-.0195)/.0415,0,1); sup=1.9432+.0092*np.sin(u**.86*np.pi)**.80+.0026*u; inf=1.9428-.0078*np.sin(u**1.1*np.pi)**.85+.0024*u; dz=(ax>.0165)*(ax<.0665)
     li=np.exp(-(np.maximum(0,yy-sup)/(.0011+.0007*u))**2)*(yy>sup-.004)*sm(.017,.021,ax)*(1-sm(.0625,.0665,ax)); cor=lerp(cor,C(.05,.035,.06),np.clip(li*1.1,0,1)*dz*frente); cor=lerp(cor,C(.34,.22,.26),np.exp(-((yy-inf)/.0009)**2)*.45*dz*frente); cor=lerp(cor,C(.50,.34,.38),np.exp(-((yy-sup-.0052)/.0009)**2)*.60*dz*sm(.02,.03,ax)*(1-sm(.056,.064,ax))*frente)
+    g_=1-sm(1.722,1.726,yy+.02*sm(.02,.06,ax)); fr=np.exp(-((yy+.02*sm(.02,.06,ax)-1.727)/.0022)**2); cor=lerp(cor,C(.10,.092,.118),g_); cor=lerp(cor,PRS,fr); s.met=np.maximum(g_*.5,fr*.9)
     s.cor=np.clip(cor,0,1); s.rug=rug; s.pano[:]=.05; s.alt=.10*po+.25*n; return s
 def pinta(V,N):
     L=[t_rosto(V,N),t_olho(),t_cabelo(),t_manto('manto_fora',False),t_manto('manto_dentro',True),t_saia('saia',False),t_saia('saia_dentro',True),t_tab('tab',False),t_tab('tabv',True),t_fita(),t_peito(),t_couro('couro',16,20),t_couro('couro2',7,18),t_pena(),t_espinho(),t_lamina(),t_cabo(),t_dedo(),t_garra(),t_prata('prata'),t_prata('prata2'),t_gema(),t_alma()]
