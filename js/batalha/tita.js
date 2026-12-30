@@ -39,7 +39,7 @@ function titaMontar(b){
       <span class="tt-turnos"><small>Turnos</small><b>${b.limite}</b></span></div>
     <div class="tt-vida"><i class="tt-rec"></i><i class="tt-hp"></i>${marcas}</div><div class="tt-ener"><i></i></div>
     <div class="tt-base"><span class="tt-pts">⚔ <b>0</b> pts</span><span class="tt-faixa"></span></div>
-    <div class="tt-tatica"><button type="button" title="Protege a equipe do próximo ataque direto do titã" aria-pressed="false"></button><span></span></div>`;
+    <div class="tt-tatica"><button type="button" title="Protege a equipe do próximo ataque direto do elemental" aria-pressed="false"></button><span></span></div>`;
   el.querySelector('.tt-tatica button').onclick = () => armarEgide(b);
   scr.appendChild(el); b.titaFaixa = 0; titaAtualizar(b);
   if (colossoDe(b)) arrumarCampo();   /* v0.25: a pintura se acomoda abaixo do painel */
@@ -86,7 +86,7 @@ function titaFaixaAviso(x){
 /* começo da vez do titã (logica.js, depois de contar o turno) */
 function titaVez(b){
   if (b.fast || !titaDe(b)) return;
-  titaAtualizar(b);
+  titaAtualizar(b); colossoMecanica(b, titaDe(b)); colossoFase(b);
   const scr = $('s-batalha'); scr.classList.remove('tita-vez'); void scr.offsetWidth; scr.classList.add('tita-vez');
 }
 /* abertura da Caçada: o titã desperta */
@@ -97,8 +97,9 @@ async function titaIntro(b){
   el.innerHTML = `<small class="bi-k">Caçada Elemental</small><b>${T ? T.name : ''}</b>${ep}<p class="bi-marco">${T && titaMecTexto(T, b) ? titaMecTexto(T, b) + ' · ' : ''}${b.limite} turnos</p>`;
   const scr = $('s-batalha'); scr.classList.add('tita-intro');   /* o painel espera a abertura acabar */
   await quadroLivre(); if (b.cancel || BT !== b){ scr.classList.remove('tita-intro'); return; }   /* a abertura só começa com a tela livre (apresentacao.js) */
-  void el.offsetWidth; el.classList.add('on');
-  const cena = $('bColosso'); if (cena){ cena.classList.remove('desperta'); void cena.offsetWidth; cena.classList.add('desperta'); colossoTremor(b, 9, 1400); }   /* v0.25: o titã desperta na própria cena */
+  const cena = $('bColosso'); if (cena && cena.carga3d) await Promise.race([cena.carga3d, new Promise(r => setTimeout(r, 3500))]); if (b.cancel || BT !== b){ scr.classList.remove('tita-intro'); return; }
+  void el.offsetWidth; el.classList.add('on'); const vivo3d = colossoPalco(); if (vivo3d){ vivo3d.ritmo(b.speed); vivo3d.entrada(TITA_VISUAL.introMs); }
+  if (cena){ cena.classList.remove('desperta'); void cena.offsetWidth; cena.classList.add('desperta'); colossoTremor(b, 9, 1400); }   /* v0.25: o titã desperta na própria cena */
   const campo = $('field');
   if (campo && campo.animate) campo.animate([{translate:'0 0'}, {translate:'-6px 3px'}, {translate:'5px -3px'}, {translate:'-3px 2px'}, {translate:'0 0'}], {duration:620, delay:420, easing:'ease-out'});
   if (T && T.dom){
@@ -121,18 +122,19 @@ async function titaIntro(b){
    - Golpe do titã: o vídeo do golpe toca; no quadro do impacto a tela treme forte, poeira e onda de choque onde ele bate.
    - Sem vídeo (arquivo ausente ou efeitos reduzidos): a pintura parada, com respiração e investida em CSS.
    ========================================================= */
-/* v0.26: camada de som do impacto de cada titã (sons sintetizados de js/core/som.js, volume moderado) */
-const TITA_SOM = {tifao:'trovao', hiperion:'luz', cronos:'corte', hecatonquiro:'metal', kraken:'agua', equidna:'sombra', encelado:'fogo'};
-/* por cena: tronco = caixa do alvo na pintura [x0,y0,x1,y1] (frações); golpeMs = quando o golpe do vídeo atinge o chão */
+/* v1.50: os sete ELEMENTAIS — cada chefe é o ápice de um elemento e vive em 3D na própria arena (js/cacada/palco.js e
+   js/cacada/elementais3d.js). O quadro parado de assets/elementais/<cena>.webp é a reserva: carregamento, sem WebGL e
+   efeitos reduzidos. camada de som do impacto: sons sintetizados de js/core/som.js, volume moderado. */
+const TITA_SOM = {fogo:'fogo', gelo:'metal', sombra:'sombra', agua:'agua', terra:'pesado', natureza:'corte', luz:'luz'};
+/* por cena: tronco = caixa do alvo no quadro 3:2 [x0,y0,x1,y1] (frações); golpeMs = quando o golpe atinge o chão */
 const TITA_CENAS = {
-  tifao:{tronco:[.37, .24, .63, .58], rosto:[.5, .1], golpeMs:870},
-  hiperion:{tronco:[.36, .3, .66, .62], rosto:[.52, .13], golpeMs:540},   /* o punho bate no chão no quadro 13 */
-  cronos:{tronco:[.35, .32, .65, .7], rosto:[.5, .27], golpeMs:750},   /* a foice crava no quadro 18 */
-  hecatonquiro:{tronco:[.36, .24, .64, .6], rosto:[.52, .14], golpeMs:875},   /* as correntes batem no chão no quadro 21 */
-  /* v0.26 */
-  kraken:{tronco:[.34, .2, .68, .6], rosto:[.52, .3], golpeMs:1458},   /* os tentáculos sobem (0-7), batem no mar (14) e o estouro chega ao platô no quadro 35 */
-  equidna:{tronco:[.34, .3, .66, .68], rosto:[.5, .16], golpeMs:1125},   /* recua a mão e crava as garras no platô no quadro 27 */
-  encelado:{tronco:[.34, .22, .67, .56], rosto:[.505, .155], golpeMs:1500},   /* o punho acorrentado vem na direção da equipe e esmaga o platô no quadro 36 */
+  fogo:{tronco:[.32, .28, .68, .66], rosto:[.5, .29], golpeMs:1100},
+  gelo:{tronco:[.32, .30, .68, .68], rosto:[.5, .42], golpeMs:900},
+  sombra:{tronco:[.34, .24, .66, .64], rosto:[.5, .24], golpeMs:1000},
+  agua:{tronco:[.33, .28, .67, .66], rosto:[.5, .26], golpeMs:1250},
+  terra:{tronco:[.32, .26, .68, .66], rosto:[.5, .28], golpeMs:1150},
+  natureza:{tronco:[.33, .28, .67, .66], rosto:[.5, .27], golpeMs:1050},
+  luz:{tronco:[.35, .26, .65, .62], rosto:[.5, .2], golpeMs:850},
 };
 const TITA_COLOSSO = {
   pe:.88,          /* fração da pintura onde ficam os pés dos heróis (no platô) */
@@ -146,52 +148,52 @@ const TITA_COLOSSO = {
   golpeSemVideo:650, impactoMs:420, especialZoom:1.12,
 };
 const colossoDe = b => b && b.colosso && TITA_CENAS[b.colosso.cena] ? b.colosso : null;
-const colossoArq = (c, x) => `assets/titas/${c}${x}`;
+const colossoArq = (c, x) => `assets/elementais/${c}${x}`;
 /* openBattle: monta a cena antes do campo (as posições dependem do tamanho da pintura) */
 function colossoSoltar(){
-  const velho = $('bColosso'); if (velho){ if(velho.retomar){
-    document.removeEventListener('visibilitychange',velho.retomar);
-    $('s-batalha').removeEventListener('pointerdown',velho.retomar);
-  } velho.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); velho.remove(); }
+  const velho = $('bColosso'); if (!velho) return;
+  if (velho.palco){ velho.palco.dispor(); velho.palco = null; }
+  velho.solto = true; velho.remove();
 }
 function colossoPreparar(b){
   colossoSoltar();
   const scr = $('s-batalha'), C = colossoDe(b); scr.classList.toggle('colosso', !!C); scr.classList.remove('tc-ataca', 'tc-especial');
-  if (C) scr.dataset.tita = C.cena; else delete scr.dataset.tita;   /* v0.26: cores do impacto de cada titã (css/99p-titas.css) */
+  if (C) scr.dataset.tita = C.cena; else delete scr.dataset.tita;   /* cores do impacto de cada elemental (css/99p-titas.css) */
   if (!C) return;
   b.enemies.forEach(e => { if (e.boss) e.colosso = true; });
   const el = document.createElement('div'); el.id = 'bColosso'; el.className = 'tc-cena tc-' + C.cena;
-  const img = colossoArq(C.cena, '.webp'), vivo = !(S.settings && S.settings.fxReduz);   /* efeitos reduzidos: só a pintura parada */
+  const img = colossoArq(C.cena, '.webp');
   el.innerHTML = `<div class="tc-lado e" style="background-image:url(${img})"></div><div class="tc-lado d" style="background-image:url(${img})"></div>
-    <div class="tc-quadro"><img class="tc-img" src="${img}" alt="">${vivo ? `<video class="tc-vid idle" muted loop playsinline preload="auto" src="${colossoArq(C.cena, '-idle.webm')}"></video>
-    <video class="tc-vid golpe" muted playsinline preload="none" src="${colossoArq(C.cena, '-golpe.webm')}"></video>` : ''}</div><div class="tc-veu"></div><div class="tc-clarao"></div>`;
+    <div class="tc-quadro"><img class="tc-img" src="${img}" alt=""></div><div class="tc-veu"></div><div class="tc-clarao"></div>`;
   scr.insertBefore(el, $('bfBg').nextSibling);
-  el.querySelectorAll('video').forEach(v => { v.addEventListener('error', () => v.remove()); });
-  const idle = el.querySelector('.tc-vid.idle');
-  const golpe = el.querySelector('.tc-vid.golpe');
-  if(golpe)golpe.addEventListener('ended',()=>{el.classList.remove('golpe');if(el.retomar)el.retomar();});   /* volta ao início escondido: pronto para o próximo golpe */
-  /* o laço começou: o golpe é "aquecido" (toca e pausa no 1º quadro, invisível) para não demorar a começar na hora do ataque */
-  if(idle){
-    el.classList.add('tc-ambiente');
-    const ambiente=document.createElement('div');
-    ambiente.className='tc-atmosfera';
-    ambiente.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%100}%;--d:${3+i%6*.65}s;animation-delay:-${i*.81}s"></i>`).join('');
-    el.querySelector('.tc-quadro').appendChild(ambiente);
-    // Alguns navegadores suspendem o vídeo ao voltar de outra aba ou em economia de energia.
-    const voltar=()=>{
-      if(!idle.isConnected||document.hidden||b.cancel||idle.error)return;
-      if(idle.paused)idle.play().catch(()=>el.classList.remove('vivo'));
-    };
-    idle.muted=true; if(golpe)golpe.muted=true;
-    el.retomar=voltar;document.addEventListener('visibilitychange',voltar);
-    el.addEventListener('pointerdown',voltar);
-    scr.addEventListener('pointerdown',voltar);
-    idle.addEventListener('error',()=>el.classList.remove('vivo'));
-    idle.addEventListener('playing',()=>el.classList.add('vivo'));
-  }
-  if (idle){ idle.addEventListener('playing', () => { el.classList.add('vivo'); if (golpe){ const g = golpe.play(); if (g && g.then) g.then(() => { golpe.pause(); try { golpe.currentTime = 0; } catch (e){} }, () => {}); } }, {once:true});
-    const p = idle.play(); if (p && p.catch) p.catch(() => {}); }
+  if (!(S.settings && S.settings.fxReduz) && !b.fast) colosso3D(b, el, C);   /* efeitos reduzidos: só o quadro parado */
   colossoLayout(b);
+}
+/* liga a criatura viva por cima do quadro parado; qualquer falha deixa o quadro como está */
+function colosso3D(b, el, C){
+  if (typeof PalcoElemental === 'undefined' || typeof loadThree !== 'function' || !Elementais.ESTILOS[C.cena]) return;
+  const movel = matchMedia('(pointer: coarse)').matches, g = S.settings || {}, leve = !!g.a3Leve || g.a3Graf === 'baixa' || (navigator.deviceMemory || 8) <= 3 || (movel && (navigator.hardwareConcurrency || 8) <= 4);
+  const desiste = e => { if (e) console.warn('elemental 3D indisponível:', e.message || e); if (el.palco){ const p = el.palco; el.palco = null; p.dispor(); } el.classList.remove('d3', 'vivo'); };
+  el.carga3d = Promise.all([loadThree(), Elementais.carregar(C.cena)]).then(() => {
+    if (el.solto || BT !== b) return;
+    const palco = el.palco = PalcoElemental.criar(C.cena, el, {leve, movel, perdeu:() => desiste('contexto perdido')});
+    el.insertBefore(palco.canvas, el.querySelector('.tc-veu')); colossoLayout(b);
+    return palco.pronto.then(() => { if (el.solto || !el.palco) return; const T = titaDe(b); palco.ritmo(b.speed); palco.est.furia = !!(T && T.furia); colossoFase(b, true); palco.simula(.1); palco.desenha(); palco.inicia(); el.classList.add('d3', 'vivo'); });
+  }).catch(desiste);
+}
+const colossoPalco = () => { const el = $('bColosso'); return el && el.palco && el.classList.contains('d3') ? el.palco : null; };
+/* aos 70% e 35% de vida o corpo e a arena mudam (não volta atrás se ele se curar) */
+function colossoFase(b, calado){
+  const T = titaDe(b), P = colossoPalco() || ($('bColosso') && $('bColosso').palco); if (!T || !P || !P.el.carregado) return;
+  const f = T.hp / T.maxHp, n = f <= .35 ? 2 : f <= .7 ? 1 : 0; P.est.furia = !!T.furia; P.est.vida = f;
+  if (n > (T.fase3d || 0)){ T.fase3d = n; P.el.fase(n, calado); if (!calado){ P.treme(.8); P.clarao(.4); som('pesado', {intervalo:0, vol:.7}); } } else if (calado && T.fase3d) P.el.fase(T.fase3d, true);
+}
+/* a mecânica do turno aparece no corpo: regeneração, fúria, brotos, troca de resistência, agarrão, ninhada e erupção */
+function colossoMecanica(b, T){
+  const P = colossoPalco(); if (!P) return; const n = T.mecN || 0, cor = c => { const v = parseInt(String(c).slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255].map(x => x * x); };
+  if (T.mec === 'alternar' && T.resistEl) P.est.resiste = cor(ELEM[T.resistEl].c);
+  const agora = {regen:T.hp < T.maxHp, furia:!!T.furia && !T.furiaVista, invocar:n % 3 === 0, alternar:true, agarrar:n % TITA_MEC.agarrar.cada === 0, ninhada:(n - 1) % TITA_MEC.ninhada.cada === 0, erupcao:n % TITA_MEC.erupcao.cada === 0}[T.mec];
+  if (T.furia) T.furiaVista = true; if (agora) P.el.gesto(T.mec, 520);
 }
 /* tamanho e lugar da pintura, do titã (área do tronco) e de cada herói — chamado também ao girar a tela */
 function colossoLayout(b){
@@ -208,6 +210,7 @@ function colossoLayout(b){
   const w = s * 1.5, x0 = (W - w) / 2, y0 = yPe - K.pe * s;
   const q = el.querySelector('.tc-quadro');
   Object.assign(q.style, {left:x0 + 'px', top:y0 + 'px', width:w + 'px', height:s + 'px'});
+  if (el.palco) el.palco.layout(W, R.height || innerHeight, x0, y0, w, s);   /* mesmo enquadramento do quadro, cobrindo a tela toda */
   el.querySelectorAll('.tc-lado').forEach((l, i) => Object.assign(l.style, {top:y0 + 'px', height:s + 'px', width:w + 'px', left:(i ? x0 + w - 1 : x0 - w + 1) + 'px', display:x0 > 1 ? '' : 'none'}));   /* 1 px sobreposto: sem fresta na emenda */
   scr.style.setProperty('--cs', s.toFixed(1) + 'px');
   scr.style.setProperty('--c-ceu', Math.max(0, y0 + s * .06).toFixed(0) + 'px');
@@ -237,6 +240,7 @@ function colossoLayout(b){
 }
 /* ponto do corpo do titã onde um golpe acerta (perto do herói que ataca) */
 function colossoAlvo(b, u, t){
+  const P = colossoPalco(); if (P && u){ t.fxCor = u.elem && ELEM[u.elem] ? ELEM[u.elem].c : null; if (u.dom) P.est.alvo = colossoChao(P, u); }   /* a cabeça segue quem ataca */
   const z = center(b, t), a = u && u.bd ? center(b, u) : z, lado = Math.max(-1, Math.min(1, (a.x - z.x) / (z.w * .8 || 1)));
   return {x:z.x + lado * z.w * .32 + (Math.random() - .5) * z.w * .16, y:z.y + (Math.random() - .35) * z.h * .4, w:Math.min(120, z.w * .4), h:Math.min(140, z.h * .35)};
 }
@@ -247,6 +251,12 @@ function colossoTremor(b, px, ms){
 }
 /* o titã foi atingido: a pintura acende e estremece de leve onde o golpe entrou */
 function colossoFerido(b, u){
+  const P = b.fast ? null : colossoPalco();
+  if (P){   /* reage no ponto atingido, na cor do golpe, com recuo proporcional ao dano */
+    const antes = u.hpVisto == null ? u.maxHp : u.hpVisto, f = Math.max(0, antes - u.hp) / u.maxHp; u.hpVisto = u.hp; const F = $('field').getBoundingClientRect(), R = $('bColosso').getBoundingClientRect(), z = u.fxPonto || center(b, u), k = R.width / ($('bColosso').offsetWidth || R.width), kf = F.width / ($('field').offsetWidth || F.width);
+    const v = u.fxCor ? parseInt(u.fxCor.slice(1), 16) : 0, cor = u.fxCor ? [v >> 16 & 255, v >> 8 & 255, v & 255].map(x => Math.pow(x / 255, 1.8) * 3.2) : null;
+    P.reagir((F.left - R.left + z.x * kf) / k, (F.top - R.top + z.y * kf) / k, Math.min(1.1, .16 + f * 9), cor); if (u.fxPonto) fxBurst(b, u.fxPonto, u.fxCor || '#ffe2b0', 60); colossoFase(b); return;
+  }
   const q = $('bColosso') && $('bColosso').querySelector('.tc-quadro'); if (!q || b.fast) return;
   q.animate([{filter:'brightness(1.45) saturate(1.15)', translate:'0 0'}, {translate:'2px -1px', offset:.25}, {filter:'none', translate:'0 0'}], {duration:240 / b.speed, easing:'ease-out'});
   if (u.fxPonto) fxBurst(b, u.fxPonto, '#ffe2b0', 70);
@@ -254,21 +264,13 @@ function colossoFerido(b, u){
     const pd = fxEl('tc-pedra', u.fxPonto.x, u.fxPonto.y), dx = (Math.random() - .5) * 70, dy = -20 - Math.random() * 30;
     anim(b, pd, [{translate:'0 0', rotate:'0deg', opacity:1}, {translate:`${dx * .6}px ${dy}px`, rotate:'160deg', opacity:1, offset:.4}, {translate:`${dx}px ${-dy * .6}px`, rotate:'300deg', opacity:0}], 600, 'linear').finished.then(() => pd.remove()); }
 }
-/* vídeo do golpe: toca por cima do laço; resolve quando o vídeo de fato começou, com o tempo (ms) até o golpe
-   atingir o chão — o impacto na tela sai junto com o do vídeo. 0 = sem vídeo (fica a investida em CSS). */
-async function colossoVideo(b, lento){
-  const el = $('bColosso'), v = el && el.querySelector('.tc-vid.golpe'), C = colossoDe(b);
-  if (!v || !C || !el.classList.contains('vivo') || v.readyState < 2) return 0;
-  const taxa = b.speed * (lento || 1);
-  try { if (v.currentTime > .04) v.currentTime = 0; v.playbackRate = taxa; } catch (e){ return 0; }
-  const comecou = new Promise(r => { v.addEventListener('playing', r, {once:true}); setTimeout(r, 400); });
-  const p = v.play(); if (p && p.catch) p.catch(() => {});
-  await comecou;
-  el.classList.add('golpe');
-  clearTimeout(b.tcFimT);
-  const dur = (isFinite(v.duration) ? v.duration : 3) * 1000 / taxa;
-  b.tcFimT = setTimeout(() => el.classList.remove('golpe'), Math.max(400, dur - 350));
-  return TITA_CENAS[C.cena].golpeMs / (lento || 1);
+/* ponto do chão da arena sob uma unidade (coordenadas do mundo 3D) */
+function colossoChao(P, u){ const R = $('bColosso').getBoundingClientRect(), r = u.dom.getBoundingClientRect(), k = R.width / ($('bColosso').offsetWidth || R.width); return P.noChao((r.left + r.width / 2 - R.left) / k, (r.bottom - R.top) / k); }
+/* começa o golpe da criatura e devolve quanto falta (ms de jogo) para ele atingir o chão. 0 = sem 3D (investida em CSS) */
+function colossoGolpe(b, tipo, alvos, antes = 0){
+  const P = colossoPalco(), C = colossoDe(b); if (!P || !C) return 0;
+  const ms = TITA_CENAS[C.cena].golpeMs * (tipo === 'especial' ? 1.15 : 1), v = alvos.filter(t => t.dom).map(t => colossoChao(P, t)); P.ritmo(b.speed);
+  const x = v.length ? v.reduce((a, p) => a + p.x, 0) / v.length : 0; P.est.alvo = v[0] || null; P.atacar(tipo, antes + ms, x); return ms;
 }
 /* impacto no chão: tremor forte, clarão, poeira e onda de choque nos pés de quem apanha; os heróis perto recuam */
 function colossoImpacto(b, alvos, forte){
@@ -294,7 +296,7 @@ async function titaGolpe(b, u, t, onHit, forte){
   if (b.fast){ onHit(); return; }
   const scr = $('s-batalha');
   somUnidade(u, 'golpe');
-  const ms = await colossoVideo(b);
+  const ms = colossoGolpe(b, 'golpe', [t]);
   scr.classList.remove('tc-ataca'); void scr.offsetWidth; scr.classList.add('tc-ataca');
   await sleep(b, ms || TITA_COLOSSO.golpeSemVideo);
   somUnidade(u, forte ? 'forte' : 'acerto');
@@ -311,19 +313,19 @@ async function titaEspecial(b, u, foes, skill){
   som('especial'); somUnidade(u, 'especial');
   el.className = 'tita tc-esp'; el.innerHTML = `<small class="bi-k">${u.name}</small><b>${skill || ''}</b>`;
   void el.offsetWidth; el.classList.add('on');
-  scr.classList.add('tc-especial');
+  scr.classList.add('tc-especial'); const ms = colossoGolpe(b, 'especial', foes, 900), P = colossoPalco(); if (P) P.zoom(1);
   await sleep(b, 900);
-  const ms = await colossoVideo(b, .8);
   scr.classList.add('tc-ataca');
   await sleep(b, ms || TITA_COLOSSO.golpeSemVideo * 1.3);
   if (typeof fxPausaImpacto === 'function') fxPausaImpacto(b, foes, 120);
   colossoImpacto(b, foes, true);
   fxWave(b, 'hero', ELEM[u.elem].c);
-  scr.classList.remove('tc-especial', 'tc-ataca');
+  scr.classList.remove('tc-especial', 'tc-ataca'); if (P) P.zoom(0);
   setTimeout(() => el.classList.remove('on'), 300);
 }
 /* o titã cai (dano total): a pintura escurece e afunda, a arena treme longamente */
 function colossoQueda(b){
   const el = $('bColosso'); if (!el || b.fast) return;
-  el.classList.add('caiu'); colossoTremor(b, 18, 1600); som('pesado', {intervalo:0});
+  const P = colossoPalco(); if (P){ el.classList.add('fim'); P.el.morrer(2400); P.zoom(.7); P.treme(1); } else el.classList.add('caiu');
+  colossoTremor(b, 18, 1600); som('pesado', {intervalo:0});
 }

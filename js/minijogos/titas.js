@@ -6,10 +6,10 @@ const RAIDE = {
 };
 MINIJOGOS.titas = {
   n:'Pontos fracos', musica:'acao',
-  como:`<p>A equipe ataca o titã sozinha; o seu papel é <b>abrir as brechas</b>.</p><ul>
-    <li><b>Toque nas runas</b> que brilham no corpo do titã: dano enorme. Acertos seguidos aumentam o <b>combo</b>; deixar uma runa sumir zera o combo.</li>
+  como:`<p>A equipe ataca o elemental sozinha; o seu papel é <b>abrir as brechas</b>.</p><ul>
+    <li><b>Toque nas runas</b> que brilham no corpo do elemental: dano enorme. Acertos seguidos aumentam o <b>combo</b>; deixar uma runa sumir zera o combo.</li>
     <li>Quando aparecer <b>⚠ GOLPE TITÂNICO</b>, toque em <b>Escudo</b> (Espaço) a tempo. Sem escudo, a equipe sofre muito.</li>
-    <li>Cada titã tem uma mecânica própria (veja abaixo). A pontuação é o dano causado.</li></ul>`,
+    <li>Cada elemental tem uma mecânica própria (veja abaixo). A pontuação é o dano causado.</li></ul>`,
   preparo(J){ const T = titaDoDia(); return `<div class="mj-mec"><b>${T.n}</b> · ${RAIDE.MEC[T.mec] || ''}</div>`; },
   iniciar(J){
     const e = J.cfg.inimigos.find(x => x.boss) || J.cfg.inimigos[0], eq = mjEquipe(J.cfg), T = titaDoDia();
@@ -18,11 +18,13 @@ MINIJOGOS.titas = {
     J.s = {e:{key:e.key, n:e.name, hp:e.hp, max:e.hp, atk:e.atk, def:e.def, mec:e.mec || T.mec}, eq, hp, max, dps, atkMedio:eq.reduce((a, h) => a + h.st.atk, 0) / Math.max(1, eq.length),
       defMedia:eq.reduce((a, h) => a + h.st.def, 0) / Math.max(1, eq.length), dur:(ATIV.titas.turnosChefe || 12) * 5, runas:[], proxRuna:.8, combo:0, maxCombo:0, ataque:6, aviso:0, escudo:false, cdEscudo:0,
       ultimoAcerto:0, crias:[], proxCria:12, blindado:0, proxBlind:9, tick:0, dano:0};
-    $('mjPalco').innerHTML = `<div class="ti" id="tiArena"><div class="ti-tita" id="tiTita">${mjMonstroGrande(J.s.e.key)}</div><div id="tiRunas"></div><div id="tiCrias"></div>
+    $('mjPalco').innerHTML = `<div class="ti" id="tiArena"><div class="ti-tita" id="tiTita">${this.figura(J)}</div><div id="tiRunas"></div><div id="tiCrias"></div>
       <div class="ti-aviso" id="tiAviso">⚠ GOLPE TITÂNICO</div><div class="ti-equipe">${eq.map(h => `<span class="ti-h">${mjCabeca(h.cid)}</span>`).join('')}<div class="ti-hp">${mjBarra(1, 'vida')}</div></div></div>`;
     $('mjBase').innerHTML = `<button class="btn mj-bt grande ti-escudo" id="tiEscudo" onclick="MINIJOGOS.titas.escudo(MJ)">🛡 Escudo <small>(Espaço)</small></button>`;
     this.desenhar(J);
   },
+  /* v1.50: o elemental do dia (quadro da criatura); sem cena, a figura antiga */
+  figura(J){ const T = titaDoDia(); return T.cena ? `<img class="ti-elem" src="assets/elementais/${T.cena}.webp" alt="">` : mjMonstroGrande(J.s.e.key); },
   escudo(J){
     const s = J.s; if (!J.comecou || J.pausado || J.fim || s.cdEscudo > 0) return;
     if (s.aviso > 0){ s.escudo = true; som('metal'); mjFlut(30, 70, 'BLOQUEADO!', 'ok'); }
@@ -54,7 +56,7 @@ MINIJOGOS.titas = {
   ferir(J, d){ const s = J.s; const r = Math.min(d, s.e.hp); s.e.hp -= r; s.dano += r; J.stats.dealt += r; },
   sofrer(J, d, txt){ const s = J.s; s.hp = Math.max(0, s.hp - d); J.stats.taken += d; mjFlut(22, 78, (txt ? txt + ' ' : '') + '-' + fmt(d), 'mal'); },
   passo(J, dt){
-    const s = J.s, E = s.e, furia = E.mec === 'furia' && E.hp < E.max * .5;
+    const s = J.s, E = s.e, T = titaDoDia(), furia = E.mec === 'furia' && E.hp < E.max * .5;
     /* dano automático da equipe */
     s.tick += dt; if (s.tick >= .5){ this.ferir(J, Math.round(s.dps * s.tick * (s.blindado > 0 ? .4 : 1))); s.tick = 0; }
     /* runas */
@@ -69,8 +71,8 @@ MINIJOGOS.titas = {
     s.cdEscudo = Math.max(0, s.cdEscudo - dt);
     if (s.aviso > 0){ s.aviso -= dt; if (s.aviso <= 0){
         const d = mjDano(E.atk, s.defMedia, 4.2); if (s.escudo) this.sofrer(J, Math.round(d * .1), 'Bloqueio'); else { this.sofrer(J, d, 'Golpe titânico'); som('pesado'); }
-        s.escudo = false; $('tiTita').innerHTML = mjMonstroGrande(E.key); } }
-    else { s.ataque -= dt; if (s.ataque <= 0){ s.ataque = furia ? 4.5 : 7; s.aviso = 1.6; som('sombra'); $('tiTita').innerHTML = mjMonstroGrande(E.key, 'impacto'); } }
+        s.escudo = false; $('tiTita').classList.remove('golpe'); if (!T.cena) $('tiTita').innerHTML = mjMonstroGrande(E.key); } }
+    else { s.ataque -= dt; if (s.ataque <= 0){ s.ataque = furia ? 4.5 : 7; s.aviso = 1.6; som('sombra'); if (T.cena) $('tiTita').classList.add('golpe'); else $('tiTita').innerHTML = mjMonstroGrande(E.key, 'impacto'); } }
     /* mecânicas */
     if (E.mec === 'regen' && J.t - s.ultimoAcerto > 3){ E.hp = Math.min(E.max, E.hp + E.max * .006 * dt); }
     if (E.mec === 'invocar'){ s.proxCria -= dt; if (s.proxCria <= 0){ s.proxCria = 14; for (let i = 0; i < 2; i++){ const c = {id:'c' + Math.random().toString(36).slice(2, 7), x:mjRnd(14, 34), y:mjRnd(25, 60), v:3};

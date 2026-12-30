@@ -839,10 +839,10 @@
     ok(!$('bTita') && !$('s-batalha').classList.contains('tita-on') && !$('s-batalha').classList.contains('tita-intro'), 'painel fora da Caçada'); ok(!$('bIntro').classList.contains('tita'));
   } finally { if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
   test('Titãs v0.25: titãs de verdade — cena colossal, heróis minúsculos, rosto visível, golpe com impacto e treino livre', async () => { freshA(); forte(); let b; try {
-    const nomes = ATIV.titas.chefes.map(c => c.n); ['Hipérion', 'Cronos', 'Tifão', 'Hecatonquiro'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
+    const nomes = ATIV.titas.chefes.map(c => c.n); ['Heliarco', 'Litógon', 'Drímon', 'Críon'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
     ATIV.titas.chefes.forEach(c => { ok(c.cena && TITA_CENAS[c.cena], 'sem cena: ' + c.n); ok(c.t, 'sem epíteto: ' + c.n); });
     const carrega = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = src; });
-    for (const c of ATIV.titas.chefes){ ok(await carrega(`assets/titas/${c.cena}.webp`) >= 1000, 'pintura ' + c.cena); ok(await carrega(`assets/titas/${c.cena}-mini.webp`) > 0, 'miniatura ' + c.cena); }
+    for (const c of ATIV.titas.chefes){ ok(await carrega(`assets/elementais/${c.cena}.webp`) >= 1000, 'pintura ' + c.cena); ok(await carrega(`assets/elementais/${c.cena}-mini.webp`) > 0, 'miniatura ' + c.cena); }
     const pr = MODOS.titas.preparar(); ok(pr.ok, pr.msg); ok(pr.cfg.colosso && pr.cfg.colosso.cena, 'sem a cena do titã');
     b = openBattle(opcoesBatalha('titas', pr.cfg)); b.paused = true;
     const scr = $('s-batalha'), T = titaDe(b), cena = $('bColosso');
@@ -867,7 +867,7 @@
     ok(!$('bColosso') && !$('s-batalha').classList.contains('colosso'), 'cena colossal fora da Caçada'); ok(b.heroes.every(u => !u.cpos), 'posições colossais fora da Caçada');
     b.cancel = true; closeBattle(); b = null;
     /* treino livre: qualquer titã, sem gastar caçada, sem recompensa e sem recorde */
-    const n0 = tentativasRestantes('titas'), tr = MODOS.titas.preparar({treino:1, tita:'mares'}); ok(tr.ok, tr.msg); ok(tr.cfg.titulo.includes('Hecatonquiro'), tr.cfg.titulo); eq(tr.cfg.colosso.cena, 'hecatonquiro');
+    const n0 = tentativasRestantes('titas'), tr = MODOS.titas.preparar({treino:1, tita:'mares'}); ok(tr.ok, tr.msg); ok(tr.cfg.titulo.includes('Críon'), tr.cfg.titulo); eq(tr.cfg.colosso.cena, 'gelo');
     const g0 = S.gems, out = resolverLuta(abrirLuta('titas', {treino:1, tita:'mares'}), resV({win:false, danoChefe:5000, fracChefe:.6}));
     ok(out.treino); eq(out.rw.length, 0); eq(S.gems, g0); eq(tentativasRestantes('titas'), n0, 'treino gastou caçada'); ok(!(estadoModo('titas').hist.rec || {}).mares, 'treino mexeu no recorde');
     for (let i = 0; i < n0; i++) resolverLuta(abrirLuta('titas', {}), resV({win:false, danoChefe:10, fracChefe:.01}));
@@ -880,7 +880,7 @@
   test('Titãs v0.26: Kraken agarra, Equidna se protege com a ninhada e Encélado queima a equipe', async () => { freshA(); forte(); let b; const rnd = Math.random; try {
     const ids = ATIV.titas.chefes.map(c => c.id), nomes = ATIV.titas.chefes.map(c => c.n);
     eq(ATIV.titas.chefes.length, 7, 'um titã por dia da semana'); eq(new Set(ids).size, 7, 'id repetido');
-    ['Kraken', 'Equidna', 'Encélado'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
+    ['Talassor', 'Nictero', 'Pirakto'].forEach(n => ok(nomes.includes(n), 'falta ' + n));
     const abrir = id => { if (b){ b.cancel = true; closeBattle(); } const pr = MODOS.titas.preparar({treino:1, tita:id}); ok(pr.ok, pr.msg); b = openBattle(opcoesBatalha('titas', pr.cfg)); b.paused = true; return titaDe(b); };
     /* Kraken: a cada 3 turnos os 2 heróis de maior ataque perdem a vez */
     let T = abrir('kraken'); eq(T.mec, 'agarrar'); ok(titaMecTexto(T, b).includes('3 turnos'), titaMecTexto(T, b));
@@ -903,7 +903,7 @@
     ok(titaMecTexto(T, b).includes('próximo'), titaMecTexto(T, b)); mecanicaChefe(b, T);
     const vivos = b.heroes.filter(h => h.alive); ok(vivos.length && vivos.every(h => h.status.some(s => s.t === 'queimadura' && s.v > 0 && s.n === TITA_MEC.erupcao.turnos)), 'erupção sem queimar todos');
     /* cada titã novo tem cena, pintura e miniatura */
-    ['kraken', 'equidna', 'encelado'].forEach(c => { const C = TITA_CENAS[c]; ok(C && C.tronco.length === 4 && C.rosto.length === 2 && C.golpeMs > 0, 'cena ' + c); });
+    ['agua', 'sombra', 'fogo'].forEach(c => { const C = TITA_CENAS[c]; ok(C && C.tronco.length === 4 && C.rosto.length === 2 && C.golpeMs > 0, 'cena ' + c); });
     ok(UI_ATIV.titas.corpo().split('class="at-ts').length - 1 === 7, 'seletor sem os 7 titãs');
     ATIV.titas.chefes.forEach(c => ok(SOM.nomes().includes(TITA_SOM[c.cena]), 'sem som de elemento: ' + c.n));   /* v0.26: cor e som do elemento de cada titã */
   } finally { Math.random = rnd; atEsc.titas.sel = null; if (b) b.cancel = true; closeBattle(); closeScreens(); fim(); } });
