@@ -84,7 +84,7 @@ function a3TrapoNovo(J, e, M, o){
   for (let i = 0; i < n; i++){ if (A3_FORA.test(D[i][0])) continue; a3BxMundo(u, M.W[i].x, M.W[i].y, M.W[i].z); ix[i] = pt(u.x, u.y, u.z, raio(D[i][0]) * E, i); }
   const filhos = {}, liga = (a, b, tipo, min = 0, max = 0) => L.push({a, b, d:dist(a, b), d0:dist(a, b), tipo, min, max});
   for (let i = 0; i < n; i++){ if (ix[i] < 0) continue; const nm = D[i][0], p = paiS(i); if (p >= 0) (filhos[p] = filhos[p] || []).push(i); const solto = R.solta.some(q => nm.startsWith(q)); if (p < 0 || solto) continue;
-    liga(ix[i], ix[p], 0); const a = paiS(p); if (a >= 0 && !R.solta.some(q => D[p][0].startsWith(q))){ const s = dist(ix[i], ix[p]) + dist(ix[p], ix[a]); liga(ix[i], ix[a], 1, s * .46, s * .998); } }
+    liga(ix[i], ix[p], 0); const a = paiS(p); if (a >= 0 && !R.solta.some(q => D[p][0].startsWith(q))){ const s = dist(ix[i], ix[p]) + dist(ix[p], ix[a]); const d0 = dist(ix[i], ix[a]); liga(ix[i], ix[a], 1, Math.min(s * .46, d0 * .97), Math.max(s * .998, d0)); } }
   for (const p in filhos){ const F = filhos[p].filter(i => !R.solta.some(q => D[i][0].startsWith(q))); for (let a = 0; a < F.length; a++) for (let b = a + 1; b < F.length; b++) liga(ix[F[a]], ix[F[b]], 0); }
   for (const l of ['E', 'D']) if (M.idx['coxa' + l] != null && M.idx['braco' + l] != null && !R.solta.length) liga(ix[M.idx['coxa' + l]], ix[M.idx['braco' + l]], 2);
   /* ponta da cabeça e das armas: dão peso e direção */
@@ -99,6 +99,8 @@ function a3TrapoNovo(J, e, M, o){
       const novo = (id, sin) => { const a = extra(id, 0, 0, 0, .03, true), alt = plano ? .3 : Math.max(.3, (M.ponta.position.y || .8) / M.E * (parte ? .45 : .9)), b = plano ? extra(id, 0, alt, sin * .12, .03, true) : extra(id, 0, alt, 0, .035, true), c = plano ? extra(id, 0, 0, sin * .3 || .3, .03, true) : null; liga(a, b, 0); if (c != null){ liga(a, c, 0); liga(b, c, 0); }
         const O = {i:id, a, b, c, fix:null}; a3TrapoArma(R, O, X.q2, X.a); O.fix = X.q2.clone().invert().multiply(M.Q[id]); O.des = M.W[id].clone().sub(X.a).applyQuaternion(X.q1.copy(X.q2).invert()); R.armas.push(O); const f = parte ? 1 : .45, vx = o.ix * 3.4 * f + (M.sorte() - .5) * 3, vz = o.iz * 3.4 * f + (M.sorte() - .5) * 3, vy = (parte ? 4.2 : 1.8) + M.sorte() * 1.2; for (const q of [a, b, c]) if (q != null){ const w = q === b ? 1.5 : .8; P[q].ax -= vx * w / 90; P[q].ay -= vy * w / 90; P[q].az -= vz * w / 90; P[q].arma = true; } return O; };
       if (parte){ novo(i, -1); novo(M.idx[nm2], 1); if (!J.sutil) a3dFaiscas(J, a3BxMundo(new THREE.Vector3(), M.W[i].x, M.W[i].y, M.W[i].z), 9, 0xffd89a, 1); if (typeof som === 'function') som('metal', {intervalo:60, vol:.8}); } else { novo(i, 1); const j = M.idx[nm2]; if (j != null) R.ossos[j].junto = true; } }
+  for (const p of P){ const g0 = a3dChao(J, p.z); if (p.y - p.r < g0) p.r = Math.max(.012, p.y - g0); }   /* pé já encostado não vira mola */
+  if (o.finca){ R.finca = o.finca; for (const l of M.pernas) if (ix[l.c] >= 0){ const p = P[ix[l.c]]; p.m0 = p.m; p.m = 0; p.preso = true; } }   /* o gigante tomba como árvore: o pé só solta depois */
   R.lado = a3TrapoLado(J, e.z); M.camb = M.joelho = null; M.volta = null;
   a3TrapoEmpurra(e, R, o.ix, o.iz, o.v, o.sobe, o.reg, o.giro);
   if (o.rola){ let lo = 1e9; for (const p of P) lo = Math.min(lo, p.y); for (const p of P) if (!p.arma){ const h = (p.y - lo) * 2.6 * o.rola; p.ax -= X.co * h / 90; p.az += X.si * h / 90; } }   /* quatro patas tombam de lado */
@@ -124,10 +126,11 @@ function a3TrapoArma(R, O, Q, C){
 }
 function a3TrapoSim(J, e, M, R, h){
   const P = R.P, L = R.L, S1 = R.lado, ton = R.tonus(R.t), gv = R.grav * h * h, ar = .992, mur = A3_IMP.mureta; let mexe = 0;
-  for (const p of P){ const vx = (p.x - p.ax) * ar, vy = (p.y - p.ay) * ar, vz = (p.z - p.az) * ar; p.ax = p.x; p.ay = p.y; p.az = p.z; p.x += vx; p.y += vy - gv; p.z += vz; p.chao = false; mexe = Math.max(mexe, vx * vx + vy * vy + vz * vz); }
+  if (R.finca && R.t > R.finca){ R.finca = 0; for (const p of P) if (p.preso){ p.preso = false; p.m = p.m0; p.ax = p.x; p.ay = p.y; p.az = p.z; } }
+  for (const p of P){ if (p.preso){ p.ax = p.x; p.ay = p.y; p.az = p.z; continue; } const vx = (p.x - p.ax) * ar, vy = (p.y - p.ay) * ar, vz = (p.z - p.az) * ar; p.ax = p.x; p.ay = p.y; p.az = p.z; p.x += vx; p.y += vy - gv; p.z += vz; p.chao = false; mexe = Math.max(mexe, vx * vx + vy * vy + vz * vz); }
   for (let it = 0; it < 6; it++){
-    for (const l of L){ const a = P[l.a], b = P[l.b], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6; let alvo = l.d, f = 1; if (l.tipo === 1){ if (d < l.min) alvo = l.min; else if (l.max && d > l.max) alvo = l.max; else { alvo = l.d * R.curva; f = ton; } } else if (l.tipo === 2) f = .12 + ton * .5; else if (l.tipo === 3){ if (ton < .9) continue; f = .8; } const q = (d - alvo) / d * f / (a.m + b.m), qa = q * a.m, qb = q * b.m; a.x += dx * qa; a.y += dy * qa; a.z += dz * qa; b.x -= dx * qb; b.y -= dy * qb; b.z -= dz * qb; }
-    for (const p of P){ const lx = p.x - S1.eixo, s = lx < 0 ? -1 : 1, d = Math.abs(lx), y0 = a3dChao(J, p.z) - (p.arma ? 0 : R.afunda); let piso = y0;
+    for (const l of L){ const a = P[l.a], b = P[l.b], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6; let alvo = l.d, f = 1; if (l.tipo === 1){ if (d < l.min) alvo = l.min; else if (l.max && d > l.max) alvo = l.max; else { alvo = l.d * R.curva; f = ton; } } else if (l.tipo === 2) f = .12 + ton * .5; else if (l.tipo === 3){ if (ton < .9) continue; f = .8; } const q = (d - alvo) / d * f / (a.m + b.m || 1), qa = q * a.m, qb = q * b.m; a.x += dx * qa; a.y += dy * qa; a.z += dz * qa; b.x -= dx * qb; b.y -= dy * qb; b.z -= dz * qb; }
+    for (const p of P){ if (p.preso) continue; const lx = p.x - S1.eixo, s = lx < 0 ? -1 : 1, d = Math.abs(lx), y0 = a3dChao(J, p.z) - (p.arma ? 0 : R.afunda); let piso = y0;
       if (d + p.r > S1.larg){ const livre = !R.vivo && S1.cai(s); if (!livre || p.y - p.r < y0 + mur && d < S1.larg + .22 && !p.passou){ if (!livre || d < S1.larg + .22){ const vn = (p.x - p.ax) * s / h; p.x = S1.eixo + s * (S1.larg - p.r); if (vn > 1.6 && !R.muro && p.i >= 0){ R.muro = true; R.muroP = [p.x, p.y, p.z, s, vn]; } p.az += (p.z - p.az) * .3; if (p.y > p.ay) p.ay += (p.y - p.ay) * .3; } } else if (d < S1.larg + .5) piso = y0 + mur; else { p.passou = true; piso = y0 - A3_IMP.abismo; if (p.i === 0) R.fora = true; } }
       if (p.y - p.r < piso){ if (it === 0 && !p.arma && p.r > .09 * M.E * R.k){ const vn = (p.ay - p.y) / h; if (vn > 2.1 && !R.bateu && R.t > .05){ R.bateu = true; R.bateuP = [p.x, p.z, vn]; } } if (it === 0 && p.arma && (p.ay - p.y) / h > 1.5 && !R.armaSom && typeof som === 'function'){ R.armaSom = true; som('bronze', {intervalo:90, vol:.5}); } p.y = piso + p.r; p.chao = true; } }
   }
@@ -163,7 +166,7 @@ function a3TrapoVolta(M, dt){ const V = M.volta; V.t += dt; const q = 1 - a3BxS(
 const A3_CAUSA = {
   fogo:{fica:1.5, tinta:[.09, .072, .066], cinza:0xff6a1c, curva:.86, tonus:t => .3 + .5 * a3BxS(t, .3, .9)},
   gelo:{congela:.52, fica:.2, tinta:[1.05, 1.75, 2.5], cinza:0x9adfff},
-  raio:{fica:1.4, v:.6, tinta:[.34, .33, .38], cinza:0x9cc4ff, treme:.42, tonus:t => t < 1 ? 1 : .3},
+  raio:{fica:1.4, v:.4, tinta:[.34, .33, .38], cinza:0x9cc4ff, treme:.42, tonus:t => t < 1 ? 1 : .3},
   sombra:{fica:1.0, v:.22, sobe:.3, tinta:[.16, .11, .24], cinza:0x9a4cff, traga:true},
   terra:{fica:1.6, cinza:0xffa040, grav:2.3, esmaga:true}, agua:{fica:1.5, cinza:0x7fe0ff, atrito:.34, v:1.35, molha:1.6}, metal:{fica:1.6, cinza:0xffd89a, parte:true}, luz:{fica:1.0, cinza:0xffe09a, grav:.62}, natureza:{fica:1.5, cinza:0x9cff6a, tonus:t => .25}
 };
@@ -182,7 +185,7 @@ function a3Morre(J, e, M, V, dt, X){
   if (C.pano){ a3BxMorrendo(J, e, M, V, dt, X); return; }
   if (C.cheio && C.K.congela){ if (dt > 0 && t < C.pre) M.parou = true; if (t >= C.pre && !C.quebrou){ C.quebrou = true; a3Estilhaca(J, e, C); } return; }
   if (t >= C.pre && dt > 0 && !M.trapo){ const K = C.cheio ? C.K : {}, P = C.grande, f = C.forte ? 1 : .55, corte = C.forte && (C.causa === 'metal' || C.causa === 'sombra' || M.sorte() < .4), pecas = A3_PECAS[M.nome] && (M.nome === 'esqueleto' || C.forte) && !K.traga && !K.treme;
-    M.solta = {vivo:false, larga:true, parte:corte, solta:pecas ? A3_PECAS[M.nome] : [], ix:C.ix, iz:C.iz, reg:C.reg, vx:C.vx * .6, vz:C.vz * .6, v:(P ? 1.5 : e.b.pesado ? 2.9 : 5.4) * f * (K.v || 1) * (K.esmaga ? .35 : 1), sobe:(P ? .2 : e.b.pesado ? 1.1 : 2.7) * f * (K.esmaga ? -3 : 1) * (K.sobe || 1) - (e.impCrava ? 11 : 0), duro:C.pedra || !!K.treme, rola:M.D.tipo !== 'bipede' ? (C.lx > 0 ? 1 : -1) * (.6 + M.sorte() * .6) : 0, giro:(M.sorte() - .5) * (C.forte ? 5 : 2), tonus:C.pedra ? () => 1 : K.tonus || (P ? t => .55 * (1 - a3BxS(t, .2, .9)) + .05 : null), causa:K}; }
+    M.solta = {vivo:false, larga:true, parte:corte, solta:pecas ? A3_PECAS[M.nome] : [], ix:C.ix, iz:C.iz, reg:C.reg, vx:C.vx * .6, vz:C.vz * .6, v:(P ? 2.4 : e.b.pesado ? 2.9 : 5.4) * f * (K.v || 1) * (K.esmaga ? .35 : 1), sobe:(P ? .2 : e.b.pesado ? 1.1 : 2.7) * f * (K.esmaga ? -3 : 1) * (K.sobe || 1) - (e.impCrava ? 11 : 0), duro:C.pedra || !!K.treme, finca:P && !e.voa ? .62 : 0, rola:M.D.tipo !== 'bipede' ? (C.lx > 0 ? 1 : -1) * (.6 + M.sorte() * .6) : 0, giro:(M.sorte() - .5) * (C.forte ? 5 : 2), tonus:C.pedra ? () => 1 : K.tonus || (P ? t => .55 * (1 - a3BxS(t, .2, .9)) + .05 : null), causa:K}; }
 }
 /* o que o elemento deixa no lugar, no instante do golpe final */
 function a3CausaNasce(J, e, C){

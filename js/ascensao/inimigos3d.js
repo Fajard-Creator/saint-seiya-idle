@@ -101,7 +101,7 @@ function a3dGeoPedra(J){
 function a3dRastroMob(J,e,g){
   if(!e.m3?.gesto || J.sutil || g.fx==null)return;
   const reta=g.tipo==='linha';
-  if((!reta && g.tipo!=='cone') || g.petrifica || g.sopra)return;
+  if((!reta && g.tipo!=='cone') || g.petrifica || g.sopra || g.ato)return;
   const T=THREE,p=[],idx=[],lanca=e.tipo==='hoplita';
   const r=reta?g.comp:g.r, altura=e.voa?1.17:g.cauda ? .48 : e.b.alt*.53;
   const n=12;

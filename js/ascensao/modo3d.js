@@ -1894,7 +1894,7 @@ function a3dInimigos(J, dt){
             a3dPoeira(J,g.x,g.z,8,1.3,{cor:0x927151});
             a3dTremor(J,.36);
           }else if (g.forte){ a3dTremor(J, .5); if (e.b.alt >= A3D_PISADA_GIG.desde) a3dLascas(J, g.x, g.z, A3D_LASCAS.n, .85);   /* v0.25 */
-            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', g.avancou != null ? new THREE.Vector3(e.x + g.fx * 1.4, e.y + 1, e.z + g.fz * 1.4) : new THREE.Vector3(g.x + (g.tipo === 'cone' ? g.fx * g.r * .6 : 0), a3dChao(J, g.z) + .6, g.z + (g.tipo === 'cone' ? g.fz * g.r * .6 : 0)), g.r ? g.r * (g.tipo === 'cone' ? .9 : 1.6) : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
+            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', g.avancou != null ? new THREE.Vector3(e.x + g.fx * 1.4, e.y + 1, e.z + g.fz * 1.4) : new THREE.Vector3(g.x + (g.tipo === 'cone' ? g.fx * g.r * .6 : 0), a3dChao(J, g.z) + .6, g.z + (g.tipo === 'cone' ? g.fz * g.r * .6 : 0)), (g.r ? g.r * (g.tipo === 'cone' ? .9 : 1.6) : 3) * (e.chefe || e.sub ? 1 : .45), .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
       } else if (e.estado === 'atq'){
