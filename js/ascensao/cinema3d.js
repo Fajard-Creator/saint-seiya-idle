@@ -101,10 +101,10 @@ function cineCriar(J, T){
       vec3 c;
       vec2 u = vU, para = foco - vU;
       if (golpe > .004){   /* impacto: a imagem corre para o ponto do golpe e as cores se separam um instante */
-        vec2 d = para * golpe * .085; float r2 = min(1.0, dot(para, para) * 3.0);
-        c = vec3(0.0);
-        for (int i = 0; i < 5; i++){ float q = float(i) * .25; vec3 s = ve(u + d * q * r2); c += s; }
-        c *= .2; vec2 x = para * golpe * .012 * r2; c.r = mix(c.r, ve(u - x).r, .6); c.b = mix(c.b, ve(u + x).b, .6);
+        vec2 d = para * golpe * .062; float r2 = min(1.0, dot(para, para) * 3.0);
+        c = vec3(0.0); float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * .25;
+        for (int i = 0; i < 5; i++){ float q = float(i) * .2 + jit; vec3 s = ve(u + d * q * r2); c += s; }
+        c *= .2; vec2 x = para * golpe * .006 * r2; c.r = mix(c.r, ve(u - x).r, .6); c.b = mix(c.b, ve(u + x).b, .6);
       } else {
         c = ve(u);
         #ifdef SUAVE
@@ -177,7 +177,7 @@ function cineDesenhar(J, K, dt = 0){
   }
   const id = J.dominioTema && J.dominioTema.id || J.colosso && J.colosso.id, G = CINE.cor[id] || CINE.cor.padrao;
   if (K.corDom !== G){ K.corDom = G; U.sombra.value.set(...G.sombra); U.luz.value.set(...G.luz); U.sat.value = G.sat; U.contraste.value = G.contraste; }
-  K.golpe *= Math.exp(-dt * 9); if (K.golpe < .004) K.golpe = 0;
+  K.golpe *= Math.exp(-dt * 13); if (K.golpe < .004) K.golpe = 0;
   K.clarao.multiplyScalar(Math.exp(-dt * 12));
   const lento = J.lento > 0 && !J.sutil ? 1 : 0; K.lento = (K.lento || 0) + (lento - (K.lento || 0)) * Math.min(1, dt * 9);
   U.t.value = fonte; U.px.value.set(1 / K.W, 1 / K.H); U.golpe.value = K.golpe; U.clarao.value.copy(K.clarao);
