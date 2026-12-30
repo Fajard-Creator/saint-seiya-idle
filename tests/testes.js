@@ -1552,7 +1552,7 @@
   test('v1.50 · criaturas esculpidas: pé não desliza, golpe com antecipação e contato, reação com direção e queda', async () => {
     fresh(); S.settings.a3Auto = false;
     try {
-      await Promise.all(Object.keys(A3_JEITO).map(a3BichoCarregar)); eq(Object.keys(A3_BICHOS.pronto).length, 12, 'esculturas');
+      await Promise.all(Object.keys(A3_JEITO).map(a3BichoCarregar)); eq(Object.keys(A3_BICHOS.pronto).length, 16, 'esculturas');
       await iniciarAscensao3D(1, ['hades']); const J = A3; cancelAnimationFrame(J.raf); J.auto = false; J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dInimigos(J, .01);
       for (const [tipo, o] of [...Object.keys(A3D.mobs).map(t => [t, {}]), ['minotauro', {sub:true}], ['quimera', {chefe:true}]]){
         const e = a3dCriarInimigo(J, tipo, 0, J.h.z + 4, o), M = e.m3; ok(M && M.viva === a3BichoViva, tipo + ' sem escultura'); e.entra = 0; e.alvo = J.h; e.cd = 99;
