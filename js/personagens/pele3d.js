@@ -107,7 +107,7 @@ vec3 ceuPele(vec3 d, float r){
   float a = .05 + r * .9, h = d.y; vec3 c = mix(vec3(.10, .070, .085), vec3(.62, .43, .32), smoothstep(-a, a * .6, h)); c = mix(c, vec3(.23, .27, .44), smoothstep(-.05, .25 + a * 1.4, h - .05));
   float faixa = smoothstep(.10 + a * .5, .0, abs(h - .34 - d.x * .22)); return c + vec3(1.25, .98, .70) * faixa * (1. - r) * (.55 + .45 * d.x);
 }
-vec3 tingir(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), q = pow(l + .0005, .62); return mix(c, t.rgb * (.22 + 1.30 * q) + vec3(.16) * q * q * q, w * t.a); }
+vec3 tingir(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), q = pow(l + .0005, .62); return mix(c, t.rgb * (.22 + 1.30 * q) + (t.rgb * .55 + .035) * q * q * q, w * t.a); }
 ` + sh.fragmentShader
       .replace('#include <map_fragment>', `
   gMat = texture2D(tMat, vUv).rgb; vec4 tx = mapTexelToLinear(texture2D(map, vUv));
@@ -116,8 +116,9 @@ vec3 tingir(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), 
   cb = tingir(cb, uTA, mA * (1. - gMat.r)); cb = tingir(cb, uTB, mB * (1. - gMat.r)); cb = tingir(cb, uTM, gMat.r);
   gVeio = 0.;
   if (uVeio.r + uVeio.g + uVeio.b > .001){   /* bordado: o que a pintura tem de mais claro que o pano em volta */
-    float lm = dot(mapTexelToLinear(texture2D(map, vUv, 4.2)).rgb, vec3(.299, .587, .114)); gVeio = smoothstep(.42, 1.25, (lb - lm) / (lm + .05)) * max(gPano, gMat.r * .8) * (1. - .6 * smoothstep(.5, .9, lm)); }
-  cb = max(vec3(0.), mix(vec3(lb), cb, 1.14)) * mix(.86 / (1. + 1.45 * lb), .95, max(gMat.r * .7, gMat.b));   /* a pintura já vem iluminada: comprime o claro para o sol da cena ter o que acender */
+    float lm = dot(mapTexelToLinear(texture2D(map, vUv, 4.2)).rgb, vec3(.299, .587, .114)); gVeio = smoothstep(.42, 1.25, (lb - lm) / (lm + .05)) * max(gPano, gMat.r * .8) * (1. - .6 * smoothstep(.5, .9, lm));
+    gVeio += .34 * smoothstep(.62, 1., vBal) * gPano * (.6 + .4 * sin(vUv.x * 91. + vUv.y * 67. - uTempo * 1.6)); }   /* e a barra do pano, como brasa que corre */
+  cb = max(vec3(0.), mix(vec3(lb), cb, 1.05)) * mix(.98 / (1. + 1.45 * lb), .95, max(gMat.r * .7, gMat.b));   /* a pintura já vem iluminada: comprime o claro para o sol da cena ter o que acender */
   diffuseColor.rgb *= min(cb, vec3(.9));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(.86 - .16 * gPano * smoothstep(.02, .2, lb), .40 - uPolido - .12 * smoothstep(.1, .6, lb), gMat.r) - gMat.b * .3, .16, 1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMat.r * .82;')
@@ -130,7 +131,7 @@ vec3 tingir(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), 
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
   { vec3 rv = inverseTransformDirection(reflect(-geometry.viewDir, geometry.normal), viewMatrix); radiance += ceuPele(rv, roughnessFactor) * mix(.35, 1.25, gMat.r); }`)
       .replace('#include <aomap_fragment>', `
-  reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO; reflectedLight.directDiffuse *= mix(.62, 1., gAO); reflectedLight.directSpecular *= gAO;
+  reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO; reflectedLight.directDiffuse *= mix(.62, 1., gAO); reflectedLight.directSpecular = min(reflectedLight.directSpecular * gAO, vec3(1.15));
   reflectedLight.indirectDiffuse += diffuseColor.rgb * ${PELE3D.base.toFixed(2)} * gAO;`)
       .replace('#include <tonemapping_fragment>', `
   { float nv = clamp(dot(normal, normalize(vViewPosition)), 0., 1.), alto = inverseTransformDirection(normal, viewMatrix).y;
@@ -143,7 +144,7 @@ vec3 tingir(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), 
   }
   #include <tonemapping_fragment>`);
   };
-  m.customProgramCacheKey = () => 'pele3d-3';
+  m.customProgramCacheKey = () => 'pele3d-5';
   return m;
 }
 

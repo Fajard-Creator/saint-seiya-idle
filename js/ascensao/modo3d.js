@@ -1635,7 +1635,7 @@ function a3dFantasma(J, H = J.h){
   H.grp.updateMatrixWorld(true);
   const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0xc8405a : H.aura.material.color.getHex(),
     transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
-  if (h.geometry.attributes.normal && h.skeleton){ a3dSoBorda(mat, .10, 2.4); mat.blending = T.AdditiveBlending; mat.opacity = .5; }
+  if (h.geometry.attributes.normal && h.skeleton){ a3dSoBorda(mat, .03, 1.3); mat.blending = T.AdditiveBlending; mat.opacity = .5; }
   const m = h.skeleton ? new T.SkinnedMesh(h.geometry,mat) : new T.Mesh(h.geometry,mat);
   m.matrixAutoUpdate=false; m.matrix.copy(h.matrixWorld);
   if(h.skeleton){

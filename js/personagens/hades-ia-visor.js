@@ -62,7 +62,7 @@ async function abrirHades3D(k = 'hades'){
       if (rig){ st.ta += dt; poseHades(rig, Object.assign(visorEstado(st, grupo, t, dt), {arma})); }
       else { h.scale.set(1, 1 + Math.sin(t * 2) * .006, 1); grupo.rotation.z = Math.sin(t * .9) * .008; }   /* respiração (sem esqueleto) */
       rubro.intensity = 1.1 + Math.sin(t * 3.1) * .25;
-      cam.position.set(Math.sin(ang) * dist, 1.15 + alt * dist, Math.cos(ang) * dist); cam.lookAt(0, 1.1, 0);
+      cam.position.set(Math.sin(ang) * dist, 1.15 + alt * dist, Math.cos(ang) * dist); cam.lookAt(0, cam.aspect < 1 && ov.querySelector('.trajes') ? .66 : 1.1, 0);
       r.render(cena, cam);
     };
     st.raf = requestAnimationFrame(quadro);
