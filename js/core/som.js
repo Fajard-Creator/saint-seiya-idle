@@ -836,19 +836,29 @@ const SOM = (() => {
       if (!ligado() || cfg('vozes', true) === false) return false;
       if (!iniciar()) return false;
       const b = vozBuf[cid]; if (!b || b === 'carregando'){ carregarVoz(cid); return false; }
+      /* C3PO C5: trava global — cooldown ~2,5 s, sem sobreposição; prioridade (líder) interrompe a fala comum */
+      const ms = performance.now(), atual = SOM._vozAtual;
+      if (atual && ms < atual.ate){ if (!o.prioridade || atual.prioridade) return false; SOM.pararVoz(); }
+      else if (!o.prioridade && SOM._vozUltima && ms - SOM._vozUltima < 2500) return false;
       if (G.ac.state === 'suspended') G.ac.resume().catch(() => {});
       const fx = VOZ_FX[cid] || {}, t = agora() + (o.atraso || 0);
       const src = G.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = fx.tom || 1;
       const grave = filtro('lowshelf', 180, null); grave.gain.value = fx.grave || 1.5;
       const presenca = filtro('peaking', 2800, 1); presenca.gain.value = fx.brilho || 1.5;
-      const g = ganho(1.15), eco = ganho(fx.eco != null ? fx.eco : .3);
+      const g = ganho(1.15 * (o.vol != null ? o.vol : 1)), eco = ganho((fx.eco != null ? fx.eco : .3) * (o.vol != null ? o.vol : 1));
       src.connect(grave); grave.connect(presenca); presenca.connect(g); g.connect(G.voz); presenca.connect(eco); eco.connect(G.eco);
-      if (fx.coro){ const d = G.ac.createDelay(.05); d.delayTime.value = .018; const gd = ganho(.35); presenca.connect(d); d.connect(gd); gd.connect(G.voz); }
-      src.onended = () => [g, eco, grave, presenca].forEach(n => { try { n.disconnect(); } catch (_){} });   /* v0.13: sai do grafo ao terminar */
+      if (fx.coro){ const d = G.ac.createDelay(.05); d.delayTime.value = .018; const gd = ganho(.35 * (o.vol != null ? o.vol : 1)); presenca.connect(d); d.connect(gd); gd.connect(G.voz); }
+      const durMs = b.duration / (fx.tom || 1) * 1000;
+      SOM._vozAtual = {src, prioridade:!!o.prioridade, ate:ms + (o.atraso || 0) * 1000 + durMs};
+      SOM._vozUltima = ms;
+      src.onended = () => { [g, eco, grave, presenca].forEach(n => { try { n.disconnect(); } catch (_){} });   /* v0.13: sai do grafo ao terminar */
+        if (SOM._vozAtual && SOM._vozAtual.src === src) SOM._vozAtual = null; };
       src.start(t);
       MUS.abafadoAte = performance.now() + (b.duration / (fx.tom || 1) + .6) * 1000; ajustarMusica();
       return true;
     },
+    pararVoz(){ const a = SOM._vozAtual; SOM._vozAtual = null;
+      if (a && a.src){ try { a.src.onended = null; a.src.stop(); } catch (_){} } },
     temVoz:cid => typeof VOZES === 'object' && !!VOZES[cid],
     /* v0.22: toca uma gravação solta (cena da invocação). o: {vol, tom, atraso (s), eco, abafar (s de música
        abaixada), reserva (nome de um som sintetizado para quando a gravação ainda não chegou ou está desligada)} */

@@ -15,8 +15,9 @@ function afkAmount(){
 }
 const hm = m => `${Math.floor(m / 60)}h${String(Math.floor(m % 60)).padStart(2, '0')}`;
 function renderAfk(){
-  const a = afkAmount();
-  $('afkInfo').textContent = `${hm(a.mins)} · ${fmt(a.gold)} dracmas`;
+  if (document.hidden) return;   /* C3PO A8: tick escondido não escreve no DOM */
+  const a = afkAmount(), info = $('afkInfo'), txt = `${hm(a.mins)} · ${fmt(a.gold)} dracmas`;
+  if (info.textContent !== txt) info.textContent = txt;
   $('dotAfk').classList.toggle('on', a.mins >= 60);   /* v1.33: só com 1 h de saque */
 }
 function openAfk(){
@@ -25,13 +26,21 @@ function openAfk(){
   openBattle({mode:'afk', chapter:S.chapter, stage:Math.max(1, S.stage), title:`Treino AFK · Capítulo ${S.chapter}`, opt:{noBoss:true}});
 }
 function renderAfkPanel(){
-  if (!BT || BT.mode !== 'afk') return;
-  const a = afkAmount();
-  $('afkPanel').innerHTML = `<div class="ap-h">Recompensas acumuladas <small>${a.mins >= CONFIG.afk.capMin ? "Cheio · colete agora" : "máx. " + hm(CONFIG.afk.capMin)}</small></div>
-    <div class="ap-bar"><i style="width:${a.mins / CONFIG.afk.capMin * 100}%"></i></div>
-    <div class="ap-row"><span>⏳ ${hm(a.mins)}</span><span>🪙 ${fmt(a.gold)}</span><span>💎 ${a.gems}</span><span>✦ ${a.xp} XP</span><span>🪨 ${a.mat}</span></div>
-    <div class="ap-row"><span>Ondas vencidas: <b>${BT.wave}</b></span></div>
-    <button class="btn gold" onclick="collectAfk()">Coletar</button>`;
+  if (!BT || BT.mode !== 'afk' || document.hidden) return;   /* C3PO A8 */
+  const a = afkAmount(), painel = $('afkPanel');
+  /* estrutura 1×; os ticks só atualizam texto/barra comparando antes de escrever */
+  if (!painel.dataset.montado){ painel.dataset.montado = '1';
+    painel.innerHTML = `<div class="ap-h">Recompensas acumuladas <small data-ap="teto"></small></div>
+    <div class="ap-bar"><i data-ap="barra"></i></div>
+    <div class="ap-row"><span data-ap="tempo"></span><span data-ap="ouro"></span><span data-ap="gemas"></span><span data-ap="xp"></span><span data-ap="mat"></span></div>
+    <div class="ap-row"><span>Ondas vencidas: <b data-ap="ondas"></b></span></div>
+    <button class="btn gold" onclick="collectAfk()">Coletar</button>`; }
+  const poe = (k, v) => { const e = painel.querySelector(`[data-ap="${k}"]`); if (e && e.textContent !== v) e.textContent = v; };
+  poe('teto', a.mins >= CONFIG.afk.capMin ? 'Cheio · colete agora' : 'máx. ' + hm(CONFIG.afk.capMin));
+  poe('tempo', `⏳ ${hm(a.mins)}`); poe('ouro', `🪙 ${fmt(a.gold)}`); poe('gemas', `💎 ${a.gems}`);
+  poe('xp', `✦ ${a.xp} XP`); poe('mat', `🪨 ${a.mat}`); poe('ondas', String(BT.wave));
+  const barra = painel.querySelector('[data-ap="barra"]'), w = Math.round(a.mins / CONFIG.afk.capMin * 1000) / 10 + '%';
+  if (barra && barra.style.width !== w) barra.style.width = w;
 }
 function collectAfk(){
   const a = afkAmount();

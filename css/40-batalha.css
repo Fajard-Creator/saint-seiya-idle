@@ -40,7 +40,15 @@
 .unit .u-body{animation:bidle 2.2s ease-in-out infinite}
 .unit:nth-child(2n) .u-body{animation-delay:-.7s}.unit:nth-child(3n) .u-body{animation-delay:-1.3s}
 @keyframes bidle{50%{translate:0 -2%}}
-.u-plat{position:absolute;left:0;right:0;bottom:-8px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.5),transparent 70%)}
+.u-plat{position:absolute;left:0;right:0;bottom:-8px;height:clamp(14px,16%,26px);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.62) 0 38%,rgba(0,0,0,.34) 58%,transparent 72%)}   /* C3PO: sombra com núcleo e massa */
+/* C3PO: sombra respira junto do idle (encolhe quando o corpo sobe), como já faz o lobby */
+.unit .u-plat{animation:platIdle 2.2s ease-in-out infinite}
+.unit:nth-child(2n) .u-plat{animation-delay:-.7s}.unit:nth-child(3n) .u-plat{animation-delay:-1.3s}
+@keyframes platIdle{50%{transform:scaleX(.92);opacity:.78}}
+.fx-reduz .unit .u-plat{animation:none}
+@media (prefers-reduced-motion:reduce){.unit .u-plat{animation:none}}
+/* C3PO: chefe tem sombra de chefe (mais larga, alta e escura) — tamanho do corpo fica p/ screenshot */
+.unit.boss .u-plat{left:-8%;right:-8%;height:clamp(22px,22%,40px);background:radial-gradient(ellipse,rgba(0,0,0,.72) 0 42%,rgba(0,0,0,.4) 60%,transparent 74%)}
 .unit.acting .u-plat{background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 80%,#fff),transparent 70%);box-shadow:0 0 20px var(--ec)}
 .u-bars{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:max(100%,74px);margin-bottom:2px;text-align:center}
 .u-name{font-size:var(--fs-xs);font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000;margin-bottom:1px}
@@ -174,7 +182,7 @@
 .afk-panel .btn{width:100%;margin-top:4px}
 .battle.afk .b-bonus{display:none}
 /* v1.28: animações da batalha (propostas/batalha-animacoes.md) */
-.battle .bf-bg{transition:filter .3s}
+.battle .bf-bg{filter:brightness(.9) saturate(.92);transition:filter .3s}   /* grade suave da arena: fundo um pouco mais escuro/menos saturado que as unidades (palco/vence/golpe-final continuam mandando) */
 .battle.golpe-final .bf-bg{filter:brightness(.55) contrast(1.1) saturate(.8);transition-duration:.12s}
 .battle .unit.entrando{opacity:0}
 .battle .unit:not(.dead){transition:filter .25s}

@@ -41,7 +41,7 @@
 .a3-chefe-bar i{z-index:1;background:linear-gradient(#e0412c,#7d120e);transition:width .12s}
 .a3-chefe-bar em{position:absolute;z-index:2;top:-1px;bottom:-1px;width:2px;background:#f6e3ad;box-shadow:0 0 4px #000}
 /* v0.14: postura do chefe (enche com os acertos; cheia, ele cambaleia e sofre mais dano) */
-.a3-post{position:relative;height:4px;margin:4px auto 0;width:62%;background:rgba(8,6,8,.85);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
+.a3-post{position:relative;height:6px;margin:4px auto 0;width:62%;background:rgba(8,6,8,.85);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
 .a3-post i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6a2a,#e8c060);transition:width .1s}
 .a3-post.cheia i{background:linear-gradient(90deg,#c9902a,#ffe08a);box-shadow:0 0 8px rgba(255,200,90,.8)}
 .a3-post.quebrada i{background:#fff0c0;box-shadow:0 0 12px #ffd27a;animation:a3PostPisca .3s steps(2) infinite}
@@ -62,9 +62,9 @@
 .a3 .a3-aviso.quebra{top:44%}   /* v1.05: abaixo da barra e do nome do chefe */
 .a3-aviso.quebra{color:#ffe6a8;text-shadow:0 0 22px rgba(255,190,60,.85),0 2px 4px #000}
 .a3-aviso.perfeita{top:40%;letter-spacing:.24em;text-transform:uppercase;font-size:clamp(14px,3.4vw,22px)}
-/* câmera lenta da esquiva perfeita: véu verde-água nas bordas (só uma camada, sem filtro no canvas) */
+/* câmera lenta da esquiva perfeita: véu marfim nas bordas (só uma camada, sem filtro no canvas) */
 .a3::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(141,69,87,.28) 82%,rgba(49,21,28,.55) 100%)}
+  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(240,230,210,.16) 82%,rgba(240,230,210,.16) 100%)}
 .a3.lento::before{opacity:1;transition:opacity .08s}
 /* v0.22.1: vida baixa do líder (< 30%) — bordas vermelhas pulsando como batida de coração */
 .a3-ferido{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;
@@ -76,9 +76,9 @@
 
 /* números de dano e barras dos inimigos comuns */
 .a3-flut{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.a3-num{position:absolute;font:800 18px/1 var(--serif);color:#f4ead4;text-shadow:0 0 4px #000,0 2px 2px #000;white-space:nowrap}
-.a3-num.crit{font-size:25px;color:#ffcf5a;text-shadow:0 0 10px rgba(255,140,30,.8),0 2px 2px #000}
-.a3-num.heroi{color:#ff6a5a;font-size:17px}
+.a3-num{position:absolute;font:800 18px/1 var(--serif);color:#f4ead4;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 2px 3px #000;white-space:nowrap}
+.a3-num.crit{font-size:28px;color:#fff3d6;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 10px rgba(255,180,60,.9),0 0 22px rgba(255,140,30,.55),0 2px 3px #000}
+.a3-num.heroi{color:#ff8a76;font-size:17px}
 .a3-num.bloq{font-size:14px;color:#d8c8a0;letter-spacing:.04em}
 .a3-num.petra{font-size:14px;color:#c8d8a0;letter-spacing:.12em;text-transform:uppercase}
 .a3-num.saque{font-size:13px;color:#e8c27a;letter-spacing:.06em;text-shadow:0 0 8px rgba(200,140,40,.7),0 2px 2px #000}   /* v1.29: dracmas da elite */
@@ -157,7 +157,7 @@
 
 /* celular EM PÉ: controles menores, barra do chefe mais baixa */
 .a3.retrato .a3-heroi{flex-basis:46%}
-.a3.retrato .a3-meio{display:none}
+.a3.retrato .a3-meio{position:absolute;left:50%;transform:translateX(-50%);top:52px;pointer-events:none} /* C3PO: objetivo visível no celular em pé */
 .a3.retrato .a3-chefe{top:calc(max(10px, env(safe-area-inset-top)) + 60px);width:92vw}
 .a3.retrato .a3-joy{width:116px;height:116px}
 .a3.retrato .a3-aviso{top:30%}
@@ -302,3 +302,9 @@
 .a3-erro-gpu p{margin:0 0 12px;line-height:1.5}
 .a3-erro-gpu button{min-height:44px}
 .a3-joy.solto{transition:none;opacity:1}   /* v1.32: nasce sob o polegar sem deslizar desde o canto */
+
+/* C3PO (juiz): alvos de toque do combate a 44px — os mais tocados sob pressão não podem ser os menores */
+#a3 .a3-ctl button{min-width:44px;height:44px}
+@media(max-width:380px){#a3.retrato .a3-ctl button{min-width:44px;height:44px;padding:0 4px}}   /* C3PO C2: 44px também no celular estreito */
+.op-sw{height:40px}
+.op-topo button{width:40px;height:40px}

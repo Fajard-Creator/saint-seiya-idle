@@ -57,8 +57,8 @@ function a3NuvemPasso(J,dt){
    mapa de sombra (0 = sem sombra); nevoa: perto/longe. */
 const A3_GRAFICOS={
   baixa:{nome:'Baixa',leve:true,economia:true,lado:720,pixels:1120000,dprPC:1,sombra:0,nevoa:[10,54]},
-  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[11,63]},
-  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[11,63]},
+  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[14,54]},
+  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[14,54]},
   ultra:{nome:'Ultra',leve:false,economia:false,lado:1440,pixels:3700000,dprPC:2,sombra:2048,nevoa:[13,75]}
 };
 /* Preferência antiga (duas caixas) vira o nível equivalente. */
@@ -69,7 +69,7 @@ function a3NivelGrafico(){
 }
 function a3Densidade(J,w,h,dpr){
   const G=A3_GRAFICOS[J.graf]||A3_GRAFICOS[J.leve?'baixa':J.economia?'media':'alta'];
-  if(!J.movel)return Math.min(dpr,G.dprPC);
+  if(!J.movel)return Math.min(dpr,G.dprPC,Math.sqrt(6000000/(w*h)));   /* teto de ~6 Mpx no computador (monitor grande não estoura a placa) */
   const lado=G.lado, pixels=G.pixels;
   return Math.min(dpr,G.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
 }
@@ -95,7 +95,7 @@ function a3Qualidade(J){
   if(J.graf!==graf || !S.settings.a3Fps){ J.med=null; $('a3Fps').textContent=''; }
   J.graf=graf;J.leve=leve;J.ultra=graf==='ultra';
   J.economia=J.movel && G.economia;
-  if(J.dyn)J.dyn.alvoMax=J.economia?60:0;
+  if(J.dyn)J.dyn.alvoMax=J.movel?60:0;   /* celular: teto de 60 fps em todos os níveis */
   J.r.shadowMap.enabled=G.sombra>0;
   const lado=J.movel?G.sombra:(G.sombraPC||G.sombra);
   if(J.sol && lado && J.sol.shadow.mapSize.x!==lado){
@@ -130,7 +130,6 @@ function a3ResumoQuadros(J){
 }
 function a3Horizonte(J,T){
   a3Qualidade(J);
-  J.cena.fog.color.setHex(0x75566e);
   // Feixes de contraluz no mármore, partículas douradas no lado da montanha.
   const tela=document.createElement('canvas');tela.width=256;tela.height=512;
   const p=tela.getContext('2d');
@@ -163,7 +162,7 @@ function a3Orcamento(J,dt){
   m.total+=dt;m.n++;
   if(m.total>=.85){
     const fps=m.n/m.total;
-    const alvo=Math.min(J.economia?60:120,DESEMPENHO.alvoFps||60);
+    const alvo=J.movel?Math.min(60,DESEMPENHO.alvoFps||60):Math.min(120,DESEMPENHO.alvoFps||60);
     m.atrasos=Math.max(0,Math.min(5,m.atrasos+(fps<alvo*.94?1:fps>=alvo*.985?-1:0)));
     m.n=0;m.total=0;
     if(m.atrasos>=2)m.ritmo=m.atrasos>=4?3:2;

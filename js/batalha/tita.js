@@ -164,7 +164,7 @@ function colossoPreparar(b){
   const img = colossoArq(C.cena, '.webp'), vivo = !(S.settings && S.settings.fxReduz);   /* efeitos reduzidos: só a pintura parada */
   el.innerHTML = `<div class="tc-lado e" style="background-image:url(${img})"></div><div class="tc-lado d" style="background-image:url(${img})"></div>
     <div class="tc-quadro"><img class="tc-img" src="${img}" alt="">${vivo ? `<video class="tc-vid idle" muted loop playsinline preload="auto" src="${colossoArq(C.cena, '-idle.webm')}"></video>
-    <video class="tc-vid golpe" muted playsinline preload="auto" src="${colossoArq(C.cena, '-golpe.webm')}"></video>` : ''}</div><div class="tc-veu"></div><div class="tc-clarao"></div>`;
+    <video class="tc-vid golpe" muted playsinline preload="none" src="${colossoArq(C.cena, '-golpe.webm')}"></video>` : ''}</div><div class="tc-veu"></div><div class="tc-clarao"></div>`;
   scr.insertBefore(el, $('bfBg').nextSibling);
   el.querySelectorAll('video').forEach(v => { v.addEventListener('error', () => v.remove()); });
   const idle = el.querySelector('.tc-vid.idle');

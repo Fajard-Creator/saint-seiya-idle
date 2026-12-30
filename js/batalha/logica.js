@@ -519,7 +519,7 @@ async function battleLoop(b){
       }
       await sleep(b, 120);
     }
-  } catch (e){ if (e !== 'cancel') console.error(e); }
+  } catch (e){ if (e !== 'cancel'){ console.error(e); if (!b.fast && typeof toast === 'function') toast('A luta encontrou um erro e foi encerrada.'); finish(b, false); } }
 }
 async function endCheck(b){
   const hAlive = b.heroes.some(u => u.alive), eAlive = b.enemies.some(u => u.alive);
@@ -550,6 +550,7 @@ async function endCheck(b){
   return true;
 }
 function finish(b, win){
+  if (b.over) return;   /* resultado já fechado: onEnd/recompensas uma única vez */
   b.over = true;
   const hp = b.heroes.reduce((a,u) => a + u.hp, 0) / b.heroes.reduce((a,u) => a + u.maxHp, 0);
   const deaths = b.heroes.filter(u => !u.alive).length;

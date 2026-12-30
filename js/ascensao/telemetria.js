@@ -41,12 +41,33 @@ function a3TelPior(J){
   const tot = ks.reduce((s, k) => s + D[k].v, 0), k = ks.sort((a, b) => D[b].v - D[a].v)[0];
   return {k, nome:D[k].nome, parte:tot ? D[k].v / tot : 0};
 }
+/* C3PO A12: contadores agregados p/ decidir depois (tempo, modo, dom, grupo,
+   faixa poder/recomendado, 1ª vitória × repetição). Só no save; formato antigo segue legível. */
+function a3TelExtra(J, r){
+  r.tempo = (r.tempo || 0) + Math.max(0, J.tempo || 0);
+  const modo = J.auto ? (J.semi ? 'semi' : 'auto') : 'manual';
+  r.modo = r.modo || {}; r.modo[modo] = (r.modo[modo] || 0) + 1;
+  if (J.domId){ r.dom = r.dom || {}; r.dom[J.domId] = (r.dom[J.domId] || 0) + 1; }
+  const grupo = [J.h, ...(J.aliados || [])].filter(Boolean);
+  r.grupoSoma = (r.grupoSoma || 0) + grupo.length; r.grupoN = (r.grupoN || 0) + 1;
+  const rec = typeof A3D === 'object' && A3D.recomendado ? A3D.recomendado(J.nivel) : 0;
+  if (rec > 0){ r.poderFaixaSoma = (r.poderFaixaSoma || 0) + grupo.reduce((s, h) => s + (h.poder || 0), 0) / rec; r.poderFaixaN = (r.poderFaixaN || 0) + 1; }
+  if (J.nivel > a3dEstado().max) r.prim = (r.prim || 0) + 1; else r.rep = (r.rep || 0) + 1;
+}
 /* chamado em a3dFim */
 function a3TelFim(J, venceu){
   if (!J || J.telFeito) return; J.telFeito = true;
   const T = a3TelEstado(), n = J.nivel, r = T[n] || (T[n] = {t:0, v:0, d:0, a:0, c:{}});
   r.t++; if (venceu) r.v++; else r.d++; if (J.auto) r.a++;
+  a3TelExtra(J, r);
   if (!venceu){ const p = a3TelPior(J); if (p) r.c[p.k] = (r.c[p.k] || 0) + 1; }
+}
+/* C3PO: abandono conta como tentativa (campo novo ab; resumos antigos seguem lendo t/v/d/a) */
+function a3TelAbandono(J){
+  if (!J || J.telFeito) return; J.telFeito = true;
+  const T = a3TelEstado(), n = J.nivel, r = T[n] || (T[n] = {t:0, v:0, d:0, a:0, c:{}});
+  r.t++; r.ab = (r.ab || 0) + 1; if (J.auto) r.a++;
+  a3TelExtra(J, r);
 }
 /* linha da tela de derrota (HTML) ou '' */
 function a3TelDica(J){
@@ -58,8 +79,8 @@ function a3TelDica(J){
 function a3TelResumo(){
   const T = a3TelEstado(), B = {};
   for (const n of Object.keys(T)){
-    const r = T[n], b = Math.floor((Number(n) - 1) / 12), o = B[b] || (B[b] = {bloco:b + 1, templos:`${b * 12 + 1}–${b * 12 + 12}`, t:0, v:0, d:0, a:0, c:{}});
-    o.t += r.t; o.v += r.v; o.d += r.d; o.a += r.a; for (const k in r.c) o.c[k] = (o.c[k] || 0) + r.c[k];
+    const r = T[n], b = Math.floor((Number(n) - 1) / 12), o = B[b] || (B[b] = {bloco:b + 1, templos:`${b * 12 + 1}–${b * 12 + 12}`, t:0, v:0, d:0, a:0, ab:0, c:{}});
+    o.t += r.t; o.v += r.v; o.d += r.d; o.a += r.a; o.ab += r.ab || 0; for (const k in r.c) o.c[k] = (o.c[k] || 0) + r.c[k];
   }
   return Object.values(B).sort((x, y) => x.bloco - y.bloco).map(o => {
     const top = Object.keys(o.c).sort((a, b) => o.c[b] - o.c[a])[0];

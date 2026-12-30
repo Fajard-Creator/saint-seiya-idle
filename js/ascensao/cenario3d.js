@@ -527,7 +527,7 @@ function a3dEntorno(J, T, imgs){
   for (let i = 0; i < NB; i++){ nascer(i, {x:0, y:0, z:0}, true); const k = .6 + R.aleat() * .4; cb[i * 3] = 1; cb[i * 3 + 1] = .45 * k + .15; cb[i * 3 + 2] = .12 * k; }
   const gb = new T.BufferGeometry(); gb.setAttribute('position', new T.BufferAttribute(pb, 3)); gb.setAttribute('color', new T.BufferAttribute(cb, 3));
   const brasas = new T.Points(gb, new T.PointsMaterial({size:.2, map:a3dTexBrilho(T, [[0, 'rgba(255,255,255,1)'], [.35, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']]), vertexColors:true, transparent:true, depthWrite:false, blending:T.AdditiveBlending, sizeAttenuation:true}));
-  brasas.frustumCulled = false; brasas.renderOrder = 6; cena.add(brasas);
+  brasas.frustumCulled = false; brasas.renderOrder = 6; cena.add(brasas); J.brasasAbismo = brasas;   /* C3PO B3: referência p/ tingir */
 
   let t = 0;
   return {
@@ -554,7 +554,15 @@ function a3dEntorno(J, T, imgs){
     },
     /* fases do chefe: o céu e o abismo esquentam */
     fase(n){
-      const u2 = ceu.material.uniforms; if (a3Ambiente(J)) return;   /* v0.74: o domínio mantém o próprio céu */
+      const u2 = ceu.material.uniforms, amb = typeof a3Ambiente === 'function' ? a3Ambiente(J) : null;
+      if (amb){   /* C3PO B2: com domínio, a fase intensifica a paleta dele (céu + abismo) em vez de não fazer nada */
+        const k = n === 3 ? .55 : .35;
+        u2.cHor.value.copy(new T.Color(amb.hor)).lerp(new T.Color(0xff5a30), k * .6);
+        u2.cSol.value.copy(new T.Color(amb.sol)).lerp(new T.Color(0xffffff), k * .35);
+        if (n === 3) u2.cTopo.value.copy(new T.Color(amb.topo)).multiplyScalar(.75);
+        J.brilhoAbismo.material.color.copy(new T.Color(amb.hor)).lerp(new T.Color(0xffffff), .3 + k * .4);
+        return;
+      }
       if (n === 2){ u2.cHor.value.setHex(0x7a3440); u2.cSol.value.setHex(0xff7a44); J.brilhoAbismo.material.color.setRGB(1.15, .9, .85); }
       if (n === 3){ u2.cHor.value.setHex(0x84262c); u2.cSol.value.setHex(0xff5a30); u2.cTopo.value.setHex(0x1c0e18); J.brilhoAbismo.material.color.setRGB(1.35, .8, .7); }
     }

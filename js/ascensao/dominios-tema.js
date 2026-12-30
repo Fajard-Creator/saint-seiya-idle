@@ -66,7 +66,8 @@ function a3ClimaDominio(J,T){
   for(let i=0;i<n;i++){pos[i*3]=(R.aleat()-.5)*W;pos[i*3+1]=R.aleat()*H;pos[i*3+2]=(R.aleat()-.5)*D;}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
   const chuva=c.tipo==='chuva';
-  const mat=new T.PointsMaterial({color:c.cor,size:chuva?c.tam*1.4:c.tam,transparent:true,opacity:chuva?.55:.85,depthWrite:false,
+  if(!J.texPoeira&&typeof a3dPoeira==='function')a3dPoeira(J,0,0,0,0);   /* partícula redonda, sem quadradinho */
+  const mat=new T.PointsMaterial({color:c.cor,size:chuva?c.tam*1.4:c.tam,map:J.texPoeira||null,transparent:true,opacity:chuva?.55:.85,depthWrite:false,
     blending:chuva?T.NormalBlending:T.AdditiveBlending,sizeAttenuation:true});
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=5;J.cena.add(pts);
   let t=0,raio=0,prox=4+R.aleat()*5;const base=J.sol.intensity;
@@ -92,17 +93,17 @@ function a3ClimaDominio(J,T){
    árvores, pedra e a arena do colosso. Paletas de apresentação (cores sRGB), não de balanço. */
 const A3_AMBIENTE={
   cronos:{topo:0x1e1a2a,hor:0x9c7a4a,baixo:0x3a3040,sol:0xffd28a,nevoa:0x6a5a48,luz:0xffe2b0,
-    piso:0x9a8050,terra:[0xb8a27a,0x8a7a5a,0x5a5446],folhas:0xd8b860,pedra:0xc9bb98,pano:[1,.9,.7]},
+    piso:0x9a8050,pisoBrilho:4,pisoEspec:0x141210,terra:[0xb8a27a,0x8a7a5a,0x5a5446],folhas:0xd8b860,pedra:0xc9bb98,pano:[1,.9,.7],hemi:0xffe8c8,hemiI:.42,contra:0xd9906a,contraI:.45,exp:.86},
   tifao:{topo:0x1a0808,hor:0x9a2a10,baixo:0x2a1010,sol:0xff5a20,nevoa:0x4a1c14,luz:0xff9a6a,
-    piso:0x6a3a2c,terra:[0x4a3430,0x2e2220,0x1a1414],folhas:0x3a221a,pedra:0x6a5a56,pano:[1,.45,.32]},
+    piso:0x6a3a2c,pisoBrilho:10,pisoEspec:0x2a140c,terra:[0x4a3430,0x2e2220,0x1a1414],folhas:0x3a221a,pedra:0x6a5a56,pano:[1,.45,.32],hemi:0xffb088,hemiI:.34,contra:0xff7a4a,contraI:.38,exp:.82},
   kraken:{topo:0x061a24,hor:0x1f5a66,baixo:0x0c2a36,sol:0x7ff6ec,nevoa:0x1c4650,luz:0x9fe8f0,
-    piso:0x3e6670,terra:[0x5a6e66,0x3a4e4c,0x23363a],folhas:0x2f6f62,pedra:0x8aa8a6,pano:[.45,.8,.85]},
+    piso:0x3e6670,pisoBrilho:42,pisoEspec:0x2a4a52,terra:[0x5a6e66,0x3a4e4c,0x23363a],folhas:0x2f6f62,pedra:0x8aa8a6,pano:[.45,.8,.85],hemi:0xbfe8e2,hemiI:.40,contra:0x6ab8c8,contraI:.42,exp:.88},
   encelado:{topo:0x140a08,hor:0x7a2410,baixo:0x200e0a,sol:0xff6a2a,nevoa:0x3a1a12,luz:0xffa070,
-    piso:0x4a3a34,terra:[0x3a3432,0x262220,0x151312],folhas:0x2a201c,pedra:0x55504c,pano:[.8,.42,.3]},
+    piso:0x4a3a34,pisoBrilho:14,pisoEspec:0x241612,terra:[0x3a3432,0x262220,0x151312],folhas:0x2a201c,pedra:0x55504c,pano:[.8,.42,.3],hemi:0xffc8a8,hemiI:.36,contra:0xff8a5a,contraI:.40,exp:.84},
   equidna:{topo:0x140a1c,hor:0x5a2a6a,baixo:0x1e1028,sol:0xc070ff,nevoa:0x3a2446,luz:0xd8b0ff,
-    piso:0x5a4a66,terra:[0x4a4a3a,0x343a2c,0x22281e],folhas:0x4a2a5a,pedra:0x7a6a82,pano:[.7,.5,.85]},
+    piso:0x5a4a66,pisoBrilho:12,pisoEspec:0x1e1626,terra:[0x4a4a3a,0x343a2c,0x22281e],folhas:0x4a2a5a,pedra:0x7a6a82,pano:[.7,.5,.85],hemi:0xd8c8f0,hemiI:.38,contra:0x9a7ac8,contraI:.40,exp:.85},
   hecatonquiro:{topo:0x0a0e1a,hor:0x3a4a6a,baixo:0x141a2a,sol:0x9cc4ff,nevoa:0x2a3248,luz:0xc8d8ff,
-    piso:0x4e5a70,terra:[0x5a5e66,0x3e424a,0x26282e],folhas:0x3a3e46,pedra:0x8a909a,pano:[.55,.62,.85]}
+    piso:0x4e5a70,pisoBrilho:20,pisoEspec:0x1c2432,terra:[0x5a5e66,0x3e424a,0x26282e],folhas:0x3a3e46,pedra:0x8a909a,pano:[.55,.62,.85],hemi:0xc8d8f0,hemiI:.40,contra:0x8aa8d8,contraI:.44,exp:.87}
 };
 function a3Ambiente(J){
   const t=J&&J.dominioTema;return t&&A3_AMBIENTE[t.id]||null;
@@ -115,6 +116,13 @@ function a3AmbienteCeu(J,T){
   J.cena.background=new T.Color(A.baixo);
   if(J.cena.fog)J.cena.fog.color.setHex(A.nevoa);
   if(J.sol)J.sol.color.setHex(A.luz);
+  if(J.hemi&&A.hemi!=null){J.hemi.color.setHex(A.hemi);J.hemi.intensity=A.hemiI;}
+  if(J.contra&&A.contra!=null){J.contra.color.setHex(A.contra);J.contra.intensity=A.contraI;}
+  if(J.r&&A.exp!=null)J.r.toneMappingExposure=A.exp;
+  /* C3PO B3: camadas esquecidas entram no domínio (abismo, névoas baixas, brasas) */
+  if(J.brilhoAbismo)J.brilhoAbismo.material.color.copy(new T.Color(A.hor)).lerp(new T.Color(0xffffff),.3);
+  if(J.nevoas)J.nevoas.forEach((m,i)=>{m.material.color.copy(new T.Color(A.nevoa)).lerp(new T.Color(A.hor),.25+.15*i);});
+  if(J.brasasAbismo)J.brasasAbismo.material.color.copy(new T.Color(A.sol)).lerp(new T.Color(0xffffff),.45);
 }
 
 /* v0.78: o golpe das criaturas carrega o elemento do domínio (pedido: "criaturas voltadas para o elemento").
@@ -157,7 +165,7 @@ function a3AuraDominio(J,T){
   const porMob=J.leve?5:J.movel?8:14,max=28*porMob,pos=new Float32Array(max*3);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setDrawRange(0,0);
   if(!J.texPoeira&&typeof a3dPoeira==='function')a3dPoeira(J,0,0,0,0);   /* textura redonda e macia */
-  const mat=new T.PointsMaterial({color:A.cor,size:A.tam*9,map:J.texPoeira||null,transparent:true,opacity:.95,depthWrite:false,fog:false,blending:T.NormalBlending,sizeAttenuation:true});
+  const mat=new T.PointsMaterial({color:A.cor,size:A.tam*3.6,map:J.texPoeira||null,transparent:true,opacity:.45,depthWrite:false,fog:true,blending:T.NormalBlending,sizeAttenuation:true});   /* C3PO B8 */
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=6;J.cena.add(pts);J.aura=pts;
   let t=0;
   return dt=>{
@@ -165,13 +173,13 @@ function a3AuraDominio(J,T){
     for(const e of J.inimigos){
       if(n+porMob>max)break;
       if(!e.vivo||e.entra>0||e.chefe||e.sub||!e.b||e.b.tita)continue;
-      const alt=e.b.alt||2,r=A.raio+.5+alt*.32;
+      const alt=e.b.alt||2,r=A.raio+.35+alt*.28;
       for(let i=0;i<porMob;i++){
         const f=((t*A.sobe/alt+i/porMob+e.x*.37)%1+1)%1,ang=i*2.399+t*.8+e.z,j=n*3;
         pos[j]=e.x+Math.sin(ang)*r*(1-.4*f);pos[j+1]=(e.y||0)+.2+f*alt*1.1;pos[j+2]=e.z+Math.cos(ang)*r*(1-.4*f);n++;
       }
     }
     g.setDrawRange(0,n);g.attributes.position.needsUpdate=true;
-    mat.opacity=.88+.1*Math.sin(t*5);
+    mat.opacity=.42+.03*Math.sin(t*5);
   };
 }

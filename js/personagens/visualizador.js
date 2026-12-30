@@ -49,18 +49,22 @@ const V3D_CAMERAS = {corpo:{n:'Corpo inteiro', alvo:[0, 1.45, 0], dist:7.4, yaw:
   espada:{n:'Espada', alvo:[-.3, .85, .55], dist:1.9, yaw:.9, pitch:.25}, asas:{n:'Asas (costas)', alvo:[0, 2.0, -.2], dist:5.2, yaw:Math.PI + .45, pitch:.12},
   armadura:{n:'Armadura', alvo:[0, 1.45, 0], dist:2.9, yaw:-.35, pitch:.05}};
 
+let V3D_ABERTURA = 0;   /* C3PO: token de abertura — toque duplo/sair no meio da carga não vaza renderer nem loop */
 async function abrirVisualizador3D(cid){
   if (!temModelo3D(cid)) return;
+  const abertura = ++V3D_ABERTURA;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   $('s-visual3d').classList.add('on');
   $('v3dTitulo').textContent = C(cid).n;
   $('v3dInfo').textContent = 'Carregando o motor 3D…';
-  try { await loadThree(); } catch (e){ $('v3dInfo').textContent = 'Não foi possível carregar o motor 3D (sem internet?).'; return; }
+  try { await loadThree({bloom:true}); } catch (e){ $('v3dInfo').textContent = 'Não foi possível carregar o motor 3D (sem internet?).'; return; }
+  if (abertura !== V3D_ABERTURA) return;   /* outra abertura (ou saída) venceu a corrida */
   fecharVisualizador3D(true);
   const T = THREE, view = $('v3dView');
-  const renderer = new T.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+  const movelV3D = typeof DESEMPENHO === 'object' && DESEMPENHO.movel;
+  const renderer = new T.WebGLRenderer({antialias:!movelV3D, powerPreference:'high-performance'});   /* C3PO: celular sem MSAA, como na Ascensão */
   const dyn = criarResolucaoDinamica(); renderer.setPixelRatio(dyn.pr); renderer.setSize(view.clientWidth || innerWidth, view.clientHeight || innerHeight);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = movelV3D ? T.PCFShadowMap : T.PCFSoftShadowMap;
   renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping;
   view.innerHTML = ''; view.appendChild(renderer.domElement);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, .05, 80);
@@ -84,7 +88,13 @@ async function abrirVisualizador3D(cid){
   let modelo;
   /* celular: qualidade média (o visualizador forçava a alta em qualquer aparelho) */
   try { modelo = await criarModelo3D(cid, {qualidade:DESEMPENHO.movel ? 'media' : 'alta', escalaAsas:MODELOS_3D[cid].escalaAsas.visualizador}); }
-  catch (e){ $('v3dInfo').textContent = 'Falha ao montar o modelo: ' + e.message; console.error(e); return; }
+  catch (e){ $('v3dInfo').textContent = 'Falha ao montar o modelo: ' + e.message; console.error(e);
+    /* C3PO: falha ao montar devolve o contexto WebGL (antes vazava um por tentativa) */
+    try { if (pos) pos.dispose(); } catch (e2){}
+    try { renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); } catch (e2){}
+    if (renderer.domElement.parentNode) renderer.domElement.remove();
+    return; }
+  if (abertura !== V3D_ABERTURA){ try { if (pos) pos.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); } catch (e){} return; }
   scene.add(modelo.root, modelo.fxRoot);
   modelo.mats.forEach(m => { if (m.envMapIntensity != null) m.userData.envBase = m.envMapIntensity; });
   const cam = Object.assign({}, V3D_CAMERAS.corpo, {alvo:V3D_CAMERAS.corpo.alvo.slice()}), camAlvo = Object.assign({}, cam, {alvo:cam.alvo.slice()});

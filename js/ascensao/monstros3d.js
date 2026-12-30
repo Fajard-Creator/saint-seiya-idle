@@ -161,8 +161,15 @@ function m3Vistas(J, nome, g){
 function m3Caixa(J, img){ J.cx3d = J.cx3d || new Map(); let c = J.cx3d.get(img); if (!c){ c = caixaDaVista(img); J.cx3d.set(img, c); } return c; }
 /* material: Phong (luz por pixel, mais leve que o Standard) com a cor vinda da arte projetada de frente.
    O que fica atrás recebe a mesma pintura, um pouco mais escura; onde a projeção cai fora da figura, bronze escuro. */
-function materialMonstro(T, tex, caixa, bb, vistas){
-  const m = new T.MeshPhongMaterial({shininess:16, specular:0x2c2620});
+/* brilho por material da criatura: bronze/autômato reluz, escama acetina, osso e pelo quase não brilham */
+const M3_MATERIAL={automato:[48,0x6a5a3a],hoplita:[48,0x6a5a3a],
+  gorgona:[32,0x2a3a3a],hidra:[32,0x2a3a3a],kraken:[32,0x2a3a3a],equidna:[32,0x2a3a3a],
+  espartoi:[8,0x1a1611],esqueleto:[8,0x1a1611],
+  lobo:[6,0x14100c],satiro:[6,0x14100c],ciclope:[6,0x14100c],minotauro:[6,0x14100c],quimera:[6,0x14100c],
+  lepus:[6,0x14100c],harpia:[6,0x14100c],tifao:[6,0x14100c],encelado:[6,0x14100c],hecatonquiro:[6,0x14100c]};
+function materialMonstro(T, tex, caixa, bb, vistas, tipo){
+  const [shininess, specular] = M3_MATERIAL[tipo] || [16, 0x2c2620];
+  const m = new T.MeshPhongMaterial({shininess, specular});
   const U = {uMarcha:{value:new T.Vector4()},uMob:{value:0}, uBracos:{value:new T.Vector4()}, uTranco:{value:new T.Vector4()}, tArte:{value:tex}, cArte:{value:new T.Vector4(...caixa)}, bMin:{value:bb.min.clone()}, bMax:{value:bb.max.clone()}, uAcao:{value:new T.Vector3()}, uForma:{value:new T.Vector4()}, uPasso:{value:0}, uAnda:{value:0}, uVoo:{value:0}, uBate:{value:0}, uAuto:{value:0}, uPano:{value:0}, uT:{value:0}, uResp:{value:0}};
   m.userData.U = U;
   const nV = vistas ? vistas.n : 0;
@@ -276,8 +283,8 @@ function materialMonstro(T, tex, caixa, bb, vistas){
     sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
       float faceLuz=dot(normal,vec3(-.46,.74,.49));
       float contorno=abs(dot(normal,normalize(vViewPosition)));
-      vec3 plano=diffuseColor.rgb*(.48+.66*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
-      gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.51),smoothstep(.04,.145,contorno));
+      vec3 plano=diffuseColor.rgb*(.34+.78*smoothstep(.02,.1,faceLuz))+totalEmissiveRadiance;
+      gl_FragColor.rgb=mix(vec3(.007,.004,.016),mix(gl_FragColor.rgb,plano,.34),smoothstep(.04,.145,contorno));
       #include <tonemapping_fragment>`);
     sh.fragmentShader = (nV ? '#define M3_VISTAS ' + nV + '\nuniform sampler2D tV0, tV1, tV2; uniform vec4 cV[3], pV[3]; uniform float kV[3];\n' : '') + 'uniform sampler2D tArte; uniform vec4 cArte; uniform vec3 bMin, bMax; uniform float uAuto; uniform vec3 uAcao; varying vec3 vP0; varying vec3 vN0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   vec3 s = clamp((vP0 - bMin) / (bMax - bMin), 0.0, 1.0);
@@ -313,6 +320,7 @@ function materialMonstro(T, tex, caixa, bb, vistas){
     costas *= 0.35;
   #endif
   diffuseColor.rgb *= sRGBToLinear(vec4(cor * (1.0 - 0.4 * costas), 1.0)).rgb;
+  diffuseColor.rgb *= 0.72 + 0.28 * smoothstep(0.0, 0.35, s.y);   /* C3PO B4: AO de base (pé assenta no chão) */
   float borda = pow(1.0 - abs(dot(normalize(vNormal),normalize(vViewPosition))),3.0);
   totalEmissiveRadiance += diffuseColor.rgb * uAuto + borda * (vec3(0.065,0.035,0.02) + uAcao.x * vec3(0.96,0.13,0.012));`);
   };
@@ -414,7 +422,7 @@ function a3dCorpo3D(J, e){
   /* v0.26: a Quimera (chefe) ganha esqueleto (js/ascensao/quimera3d.js); v0.41: o Minotauro (subchefe) também
      (js/ascensao/minotauro3d.js). Uma forma só, animada osso a osso; rig.pose escolhe o movimento */
   const rig = nome==='ciclope'?a3RigClava(THREE,g1):a3dRigMonstro(THREE,e,nome,g1);
-  const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), bb, g === g1 ? m3Vistas(J, nome, g) : null), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
+  const corpo = (g, tex, img, r) => { const bb = g.userData.caixa, mt = materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), bb, g === g1 ? m3Vistas(J, nome, g) : null, nome), m = r ? a3dQuimeraMalha(THREE, g, mt, r) : new THREE.Mesh(g, mt); m.castShadow = true;
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); grp.add(m); return m; };
   const m1 = corpo(g1, e.t1, im1, rig);
   const gesto=(!e.sub && !e.chefe || nome==='ciclope') && A3D_GESTOS[e.b.ia];
@@ -492,7 +500,10 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const dom = !e.chefe && !e.sub && J.dominioTema;   /* v0.73: criaturas no elemento do domínio */
   if (dom){ r *= dom.tinta[0]; g *= dom.tinta[1]; b *= dom.tinta[2]; }
   for (const m of [M.m1, M.m2]){ if (!m) continue; const mt = m.material, tr = op < .99;
-    mt.color.setRGB(r, g, b); if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x)); mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
+    mt.color.setRGB(r, g, b);
+    if (dom) mt.emissive.setHex(dom.brilho).multiplyScalar(.09 + .05 * Math.sin(J.tempo * 3 + e.x));
+    else if ((e.chefe || e.sub) && J.dominioTema) mt.emissive.setHex(J.dominioTema.brilho).multiplyScalar(.045 + .02 * Math.sin(J.tempo * 3 + e.x));   /* C3PO B4: chefe/sub no domínio, sem tinta cheia */
+    mt.opacity = op; const u = mt.userData.U; u.uPasso.value = e.passo || 0; u.uAnda.value = M.rig ? 0 : M.anda;
     u.uMob.value=M.gesto && !M.rig ? 1 : 0;
     if(u.uMob.value){
       u.uMarcha.value.copy(M.marcha); u.uAcao.value.copy(M.acao); u.uBracos.value.copy(M.bracos); u.uTranco.value.copy(M.tranco);
@@ -537,13 +548,13 @@ function a3dAquecer3D(J){
     const n = m3NomeDe(b.img), g = m3Geometria(J, n); m3Geometria(J, n + '-ataque');
     m3GeometriaLonge(J, n); m3GeometriaLonge(J, n + '-ataque');   /* v0.24: as formas de longe também ficam prontas antes da luta */
     const img = J.imgs[b.img], t = img && a3dTexDe(J, img);
-    if (!mat && g && t) mat = materialMonstro(THREE, t, m3Caixa(J, img), g.userData.caixa);
+    if (!mat && g && t) mat = materialMonstro(THREE, t, m3Caixa(J, img), g.userData.caixa, null, n);
   });
   /* moldes r2: com vistas a chave do shader muda ('m3v' + quantidade). Aquece o material com vistas de cada tipo que tem
      esqueleto, e um corpo sem esqueleto por quantidade de vistas; sem isso o 1º monstro com vistas compilava na luta */
   const tudo = Object.values(A3D.mobs).concat([A3D.chefe, A3D.subchefe]);
   const matV = n => { const b = tudo.find(x => x && m3NomeDe(x.img) === n), img = b && J.imgs[b.img], g = img && m3Geometria(J, n), V = g && m3Vistas(J, n, g);
-    return mat && V ? materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), g.userData.caixa, V) : mat; };
+    return mat && V ? materialMonstro(THREE, m3TexEspalhada(J, img), m3Caixa(J, img), g.userData.caixa, V, n) : mat; };
   J.vsAquecer = [];
   if (mat){ const feitas = new Set(); for (const n of Object.keys(M3_VISTAS)){ const k = Math.min(3, M3_VISTAS[n].length); if (feitas.has(k)) continue;
     const m = matV(n); if (m === mat) continue; feitas.add(k); const o = new THREE.Mesh(new THREE.PlaneGeometry(.01, .01), m); o.castShadow = true; J.vsAquecer.push(o); } }
