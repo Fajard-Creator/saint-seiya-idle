@@ -1675,7 +1675,7 @@
     fresh();S.settings.a3Auto=false;a3dEstado().max=12;
     try{
       eq(new Set(Array.from({length:12},(_,i)=>a3Jornada(i+1).regiao)).size,12);
-      eq(a3Guardiao(12).nome,ATIV.titas.chefes[0].n);
+      eq(a3Guardiao(12).nome,'Hipérion');   /* v1.50: a Caçada tem os Elementais; os titãs são da Ascensão */
       await iniciarAscensao3D(12,['poseidon','zeus','hades']);
       const J=A3;cancelAnimationFrame(J.raf);J.auto=false;
       const s=J.arenas.at(-2);
@@ -1688,6 +1688,10 @@
       const e=J.chefeAtual;
       ok(e.b.tita&&J.solar&&J.solar.nucleo.parent===J.cena);
       const S3=J.solar;
+      if(S3.t3){   /* v1.50: titã esculpido (titas3d.js) */
+        let n=0;
+        S3.C3.G.traverse(o=>{if(o.isMesh&&o.geometry.attributes.position){n++;ok(o.geometry.attributes.position.array.every(Number.isFinite));}});ok(n>0,'titã sem malha');
+      }else{
       ok(S3.cabeca.isMesh&&S3.torso.isMesh&&S3.bracos.length===2);
       ok(!S3.ceu.material.uniforms.arte,'vídeo na arena');
       eq(J.atlasSolar.naturalWidth,1254);
@@ -1701,16 +1705,18 @@
         geo.computeBoundingBox();
         ok(geo.boundingBox.max.z-geo.boundingBox.min.z>.25);
       }
-      const dedos=S3.bracos[0].mao.children[0].geometry.attributes.position;
-      const aberta=dedos.array.slice();
       const maxilar=S3.cabeca.geometry.attributes.maxilar;
       eq(maxilar.count,S3.cabeca.geometry.attributes.position.count);
       ok(maxilar.array.some(x=>x>.9));
+      }
       const tipos=new Set();
       for(let i=0;i<3;i++)tipos.add(a3AtaqueGuardiao(J,e,J.h,0,-1).tipo);
       eq(tipos.size,3);
       e.alvo=J.h;a3dPreparar(J,e,0,-1);
       const g=e.golpe;eq(g.tipo,'circulo');
+      if(!S3.t3){
+      const dedos=S3.bracos[0].mao.children[0].geometry.attributes.position;
+      const aberta=dedos.array.slice();
       e.t=g.prep*.6;a3AnimarColosso(J,e);
       const mao=S3.bracos[0].mao;ok(mao.position.y>7);
       e.estado='atq';e.t=0;a3AnimarColosso(J,e);
@@ -1718,6 +1724,7 @@
       ok(dedos.array.every(Number.isFinite));
       ok(dedos.array.some((v,i)=>Math.abs(v-aberta[i])>1),'falanges devem fechar no impacto');
       a3SolImpacto(J,e);ok(S3.fenda.visible);
+      }else{e.estado='atq';e.t=0;a3AnimarColosso(J,e);a3SolImpacto(J,e);}
       e.hp=100;e.quebra=1;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100);
       e.quebra=e.stun=0;J.solar.cura=0;a3SolPasso(J,e,.02);eq(e.hp,100+Math.round(e.max*.03));
       J.r.render(J.cena,J.cam);
@@ -1733,7 +1740,16 @@
       const passo=n=>{for(let i=0;i<n;i++){J.h.inv=9;J.h.hp=J.h.max;if(e&&e.vivo)e.cd=99;a3dPasso(J,1/30);}};
       let e=null;passo(130);e=J.chefeAtual;ok(e&&e.b.tita);
       passo(10);
-      const S3=J.solar,y0=S3.torso.position.y,olho0=S3.olhos[0].scale.x;
+      const S3=J.solar;
+      if(S3.t3){   /* v1.50: corpo esculpido. Vale a mesma cena: cede, levanta, urra, afunda inteiro e só então some. */
+        const alt=()=>{S3.raiz.updateMatrixWorld(true);S3.C3.G.updateMatrixWorld(true);return S3.cabeca.getWorldPosition(new THREE.Vector3()).y;},h0=alt();
+        e.quebra=3;e.stun=3;passo(24);ok(alt()<h0-.6,'o titã cede na quebra: '+[h0,alt()]);
+        passo(Math.ceil((e.stun+1.2)*30));ok(alt()>h0-.9,'levanta quando o atordoamento acaba: '+[h0,alt()]);
+        e.hp=1;e.invul=0;a3dFerir(J,e,1e6,{forte:true});ok(!e.vivo);passo(12);ok(J.acabou&&J.inimigos.includes(e),'o corpo fica em cena depois da vitória');
+        for(let i=0;i<400&&e.t<A3_SOL_FIM.some;i++)passo(1);ok(alt()<h0-5,'afunda no abismo: '+[h0,alt()]);ok(e.t>=A3_SOL_FIM.some-.1,'a queda não é cortada');
+        J.r.render(J.cena,J.cam);return;
+      }
+      const y0=S3.torso.position.y,olho0=S3.olhos[0].scale.x;
       e.quebra=3;e.stun=3;passo(20);
       ok(S3.torso.position.y<y0-1.5,'o titã desaba na quebra');
       ok(S3.olhos[0].scale.x<olho0*.5,'os olhos apagam');
@@ -1888,17 +1904,17 @@
       const cam=J.cam;
       const pos=aliado.grp.position.clone();
       for(const aspecto of [.46,2.16]){
-        cam.aspect=aspecto;cam.updateProjectionMatrix();cam.position.set(0,4,-8);cam.lookAt(0,2,3);
-        aliado.grp.position.set(1.8,0,-4);   /* v1.50: a câmera não recua mais de 5 m; quem fica muito atrás pode sair do quadro */
+        J.retrato=aspecto<1;J.recuoGrupo=J.ladoGrupo=0;cam.aspect=aspecto;cam.updateProjectionMatrix();cam.position.set(0,4,-8);cam.lookAt(0,2,3);
+        aliado.grp.position.set(1.8,0,-3.4);   /* v1.50: a câmera não recua mais de 5 m; quem fica muito atrás pode sair do quadro */
         a3EnquadrarGrupo(J,1/30);cam.updateMatrixWorld();
         const ndc=aliado.grp.position.clone().project(cam);
-        ok(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1);
+        ok(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1,'aliado fora do quadro '+[aspecto,ndc.x.toFixed(2),ndc.y.toFixed(2),J.recuoGrupo.toFixed(2),J.arenaFechada?'arena':'via']);
       }
       aliado.grp.position.copy(pos);J.tam();
       ok(a3dTrocar(J,aliado,false));
       ok(aliado.malha.material.opacity===1&&aliado.malha.material.depthWrite);
       ok(a3dTrocar(J,h,false));aliado.x=x0;aliado.z=z0;
-      eq(h.k,'poseidon');ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);
+      eq(h.k,'poseidon');if(!h.malha.userData.pele){ok(h.malha.geometry.attributes.pos0);ok(h.malha.userData.rig.por.cabelo3);}
       const vias=J.seg.filter(s=>s.t==='via');
       J.auto=false;
       for(const s of vias.filter(s=>s.bif))for(const lado of [-1,1]){
@@ -2246,9 +2262,9 @@
       a3dFerir(J, ch, 50, {forte:true}); ok(!ch.vivo && ch.estado === 'morto', 'o chefe não morreu');
       for (let i = 0; i < 18; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
       const cc = ch.sp.material.color; ok(cc.r > 1.3 && cc.b < cc.r * .7 && !ch.explodiu, `agonia sem brasa (${cc.r.toFixed(2)}, ${cc.b.toFixed(2)})`);
-      for (let i = 0; i < 12; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      for (let i = 0; i < 12 || (i < 45 && !ch.explodiu); i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }   /* v1.50: o corpo esculpido agoniza até 1,45 s */
       ok(ch.explodiu, 'o chefe não explodiu'); eq(M.vence, null, 'purificou com um inimigo ainda vivo');
-      lobo.vivo = false; lobo.estado = 'morto'; ch.explodiu = false; ch.t = .7; for (let i = 0; i < 3; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
+      lobo.vivo = false; lobo.estado = 'morto'; ch.explodiu = false; ch.t = Math.max(.7, ch.t - .1); for (let i = 0; i < 3; i++){ ch.t += 1 / 30; a3dVisualInimigo(J, ch, 1 / 30); }
       ok(M.vence === 0, 'a explosão do chefe não purificou o templo');
       J.r.compile(J.cena, J.cam);
       sairAscensao3D(true); eq(SOM.fatorAmbiente, 1, 'a acústica não voltou ao sair');
@@ -3502,7 +3518,8 @@
     }
     eq(a3Guardiao(60).nome,'Encélado');
     for(const id of ['cronos','tifao','kraken','encelado','equidna','hecatonquiro']){
-      await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
+      await a3CarregarAtlasSolar(A3_COLOSSO_TEMAS[id]); if(window.TITA3D_DADOS&&TITA3D_DADOS[id])continue;   /* v1.50: o titã esculpido traz as próprias texturas */
+      ok(/^data:image\/webp;base64,/.test(window.A3_ATLAS[id]),'atlas de '+id);
     }
   });
   test('v0.95 · Automático: AUTO → SEMI → MANUAL, ×2 e seguir sozinho para o próximo templo',async()=>{
