@@ -274,16 +274,13 @@ function a3dCicatriz(J, x, z, r){
   J.cicatrizes.push(J.efeitos[J.efeitos.length - 1]);
 }
 // Núcleo opaco e borda escura para manter a leitura contra o mármore e cortes aditivos.
-function a3dVenenoMapa(J){
+function a3dVenenoMapa(J){   /* v1.50: gota viva — miolo claro, casca verde e um respingo; o brilho vem da cor acima de 1 */
   if(J.texVeneno)return J.texVeneno;
-  const c=document.createElement('canvas');
-  c.width=c.height=64;
-  const ctx=c.getContext('2d'),gr=ctx.createRadialGradient(27,25,1,32,32,32);
-  for(const [r,cor] of [[0,'#ffffff'],[.21,'#ecff92'],[.49,'#9aff19'],[.65,'#28920d'],
-    [.72,'#073519'],[.77,'#cef942'],[1,'rgba(150,255,17,0)']])gr.addColorStop(r,cor);
-  ctx.fillStyle=gr;
-  ctx.fillRect(0,0,64,64);
-  J.texVeneno=new THREE.CanvasTexture(c);
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const x=c.getContext('2d'),g=x.createRadialGradient(29,27,1,32,32,30);
+  g.addColorStop(0,'rgba(236,255,190,1)');g.addColorStop(.22,'rgba(176,246,84,1)');g.addColorStop(.5,'rgba(84,186,32,.92)');g.addColorStop(.74,'rgba(34,104,16,.5)');g.addColorStop(1,'rgba(20,70,8,0)');
+  x.fillStyle=g;x.fillRect(0,0,64,64);
+  J.texVeneno=new THREE.CanvasTexture(c);J.texVeneno.encoding=THREE.sRGBEncoding;
   return J.texVeneno;
 }
 function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
@@ -301,7 +298,7 @@ function a3dPerigo(J, fonte, x, z, r, prep, o = {}){
     p.boca=o.veneno;
     p.origem=new THREE.Vector3();
     m.renderOrder=3;
-    m.scale.set(.62,.77,1);
+    m.scale.set(.95,1.1,1); m.material.color.setRGB(1.5,2.3,1.1);
   }
   J.perigos.push(p); return p;
 }
@@ -322,6 +319,8 @@ function a3dPerigos(J, dt){
       p.m.material.opacity=p.lancado?.96:.48;
       p.m.position.set(p.origem.x+(p.x-p.origem.x)*k,
         p.origem.y+(y0+.1-p.origem.y)*k+7*k*(1-k),p.origem.z+(p.z-p.origem.z)*k);
+      { const v=.12*Math.sin(p.t*23+p.x); p.m.scale.set(.95-v,1.1+v,1); }
+      if(p.lancado&&!J.leve&&(p.pinga=(p.pinga||0)-dt)<=0&&k<.95){ p.pinga=.045; a3Sopro(J,p.m.position.x,p.m.position.y,p.m.position.z,p.t*9,.25,.5,{tam:.5,op:.7,sobe:-.8,dur:.45,cor:0x8fe03c}); }
     }else if (falta < A3D_BRASA_QUEDA && falta > 0){ const k = 1 - falta / A3D_BRASA_QUEDA; p.m.visible = true; p.m.material.opacity = .95;
       p.m.position.set(p.x + p.de.dx * (1 - k), y0 + .4 + 10 * (1 - k) * (1 - k), p.z + p.de.dz * (1 - k)); }
     if (falta > 0) continue;
@@ -377,8 +376,8 @@ function a3dChuvaBrasas(J, e, g){
     const a = Math.random() * Math.PI * 2, d = i === 0 ? 0 : 1.6 + Math.random() * 3;
     const s = J.arenaFechada, x = Math.max(s ? -s.meia + 1 : -6, Math.min(s ? s.meia - 1 : 6, H.x + Math.cos(a) * d));
     const z = Math.max(s ? s.z0 + 1 : -1e9, Math.min(s ? s.z1 - 1 : 1e9, H.z + Math.sin(a) * d));
-    const cab=bocas&&bocas[[3,1,5,0,6,2,4][i%7]];
-    if(cab)cab.disparo=.07+i*.2;
+    const nova=bocas&&e.m3.cuspir, cab=bocas&&(nova?e.m3.cuspir(i,.07+i*.2):bocas[[3,1,5,0,6,2,4][i%7]]);   /* v1.50: só cabeça viva cospe, em sequência */
+    if(cab&&!nova)cab.disparo=.07+i*.2;
     a3dPerigo(J,e,x,z,1.5,.95+i*.2,cab?
       {mult:g.mult,veneno:cab.cadeia[6],cor:'#8eea32',corDecal:0x58ac21}:{mult:g.mult});
   }

@@ -414,7 +414,7 @@ function a3dGestoPasso(e,M,dt,g,prepara,tempo){
 /* corpo 3D de um inimigo (parado + ataque); devolve null sem modelo — aí o cartão continua */
 function a3dCorpo3D(J, e){
   if(e.b.finalDominio)return a3FinalModelo(J,e);
-  if(e.tipo==='hidra') return a3CriarHidra(J,e);
+  if(e.tipo==='hidra') return a3HidraCarregar.imagens&&J.r.capabilities.floatVertexTextures ? a3HidraNova(J,e) : a3CriarHidra(J,e);   /* v1.50: a de antes fica de reserva */
   if (J.sem3d) return null;
   const nome = m3NomeDe(e.b.img), g1 = m3Geometria(J, nome), im1 = J.imgs[e.b.img];
   if (!g1 || !im1 || !e.t1) return null;
@@ -445,6 +445,7 @@ function a3dCorpo3D(J, e){
 /* aplica no corpo 3D o que a3dVisualInimigo calculou para o cartão (posição, inclinação, escala, opacidade e cor) */
 function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
   const M = e.m3, k = e.b.alt / M.alt, cam = J.cam.position;
+  if (M.viva){ M.viva(J, e, dt, op); return; }   /* v1.50: criatura com corpo próprio (Hidra) */
   M.grp.position.copy(e.sp.position);
   /* Mantém o volume ao virar. O ataque continua apontado para a área marcada. */
   const alvo = e.alvo && !e.alvo.caido ? e.alvo : J.h;
@@ -516,6 +517,7 @@ function a3dCorpo3DPasso(J, e, dt, rot, sx, sy, op, r, g, b){
 }
 function a3dCorpo3DRemover(J, e){
   if (!e.m3) return;
+  if(e.m3.viva){ e.m3.m1.skeleton.dispose(); e.m3.m1.material.dispose(); if(e.m3.propria)e.m3.m1.geometry.dispose(); J.cena.remove(e.m3.grp); e.m3=null; return; }
   if(e.m3.rig)e.m3.m1.skeleton?.dispose();
   if(e.m3.cabecas||e.m3.pose){e.m3.m1.material.normalMap?.dispose();e.m3.m1.geometry.dispose();e.m3.m1.skeleton.dispose();}
   J.cena.remove(e.m3.grp); [e.m3.m1, e.m3.m2].forEach(m => { if (m) m.material.dispose(); });   /* a forma é compartilhada pelo tipo */

@@ -1807,7 +1807,7 @@ function a3dInimigos(J, dt){
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
   }
-  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.b.tita && typeof A3_SOL_FIM === 'object' ? A3_SOL_FIM.some + .2 : e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
+  for (let i = J.inimigos.length - 1; i >= 0; i--){ const e = J.inimigos[i]; if (e.estado === 'morto' && e.t > (e.b.tita && typeof A3_SOL_FIM === 'object' ? A3_SOL_FIM.some + .2 : e.m3 && e.m3.viva ? A3_HI.morte.fim : e.chefe ? 2.25 : 1.05)){ J.cena.remove(e.sp); J.cena.remove(e.sombra); e.sp.material.dispose(); e.sombra.geometry.dispose(); e.sombra.material.dispose(); if (e.m3) a3dCorpo3DRemover(J, e); if (e.aura){ J.cena.remove(e.aura); e.aura.geometry.dispose(); e.aura.material.dispose(); } if (e.hpEl) e.hpEl.remove(); J.inimigos.splice(i, 1); } }
 }
 /* corpo "vivo" das cartas pintadas: passo, respiração, preparação (recua), ataque (avança), reação ao golpe,
    atordoado (cambaleia), rugido do chefe e queda ao morrer (tomba, vira cinza e some). Tudo procedural. */
@@ -1875,7 +1875,7 @@ function a3dVisualInimigo(J, e, dt){
       e.passo=p0+Math.PI*distancia/(largura*A);
     }else e.passo = p0 + dt * (7 + vel * 1.2) * (gig ? Math.sqrt(G.ref / A)*(e.b.colossal?.69:1) : 1);   /* v0.25: gigante dá passos mais lentos e largos */
     alt += Math.abs(Math.sin(e.passo)) * (marcha ? (e.m3.rig?.012:0) : e.m3 ? .024 : .09) * A * peso; rot += Math.sin(e.passo) * .05 * peso;
-    if (gig && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
+    if (gig && !e.m3?.viva && Math.floor(e.passo / Math.PI) !== Math.floor(p0 / Math.PI)) a3dPisadaGigante(J, e, Math.floor(e.passo / Math.PI) % 2); }
   if (e.estado === 'prep' && e.golpe){ const k = Math.min(1, e.t / e.golpe.prep); rot += rosto * .14 * k * peso; sx *= 1 + .05 * k; sy *= 1 - .045 * k; if (k > .7) tremor += Math.sin(e.t * 60) * .02; }
   if (e.estado === 'atq'){ const f = Math.sin(Math.min(1, e.t / .16) * Math.PI); rot -= rosto * .24 * f * peso; sx *= 1 + .08 * f; sy *= 1 - .03 * f; }
   if (e.reage > 0){ e.reage = Math.max(0, e.reage - dt * (e.b.colossal?3.1:5)); const r = Math.min(1, e.reage); rot += rosto * .3 * r * peso; sx *= 1 + .12 * r * peso; sy *= 1 - .1 * r * peso; }
@@ -1889,8 +1889,9 @@ function a3dVisualInimigo(J, e, dt){
     tremor = e.t < A3D_MORTE_CHEFE.agonia ? Math.sin(e.t * 41) * .06 * (1 - ag * .4) : 0; rot = rosto * 1.25 * q * q; sx *= 1 + .05 * ag * (1 - q); sy *= 1 - .07 * ag - .05 * q;
     cor = q > 0 ? .28 + 1.62 * (1 - q) * (1 - q) : 1 + .9 * ag; brasaM = q > 0 ? 1 - q : ag;
     op = e.t < 1.4 ? 1 : Math.max(0, 1 - (e.t - 1.4) / .8);
-    if (!e.explodiu && e.t >= A3D_MORTE_CHEFE.agonia) a3dMorteChefe(J, e);
-    if (!e.cinza && e.t > 1.2){ e.cinza = true; a3dPoeira(J, e.x, e.z, 12, .8, {cor:0x2b2326, sobe:1.8}); } }
+    const viva = e.m3 && e.m3.viva; if (viva) op = 1;   /* v1.50: a Hidra cai cabeça por cabeça antes de virar cinza */
+    if (!e.explodiu && e.t >= (viva ? A3_HI.morte.some : A3D_MORTE_CHEFE.agonia)) a3dMorteChefe(J, e);
+    if (!e.cinza && !viva && e.t > 1.2){ e.cinza = true; a3dPoeira(J, e.x, e.z, 12, .8, {cor:0x2b2326, sobe:1.8}); } }
   else if (e.estado === 'morto'){ const k = Math.min(1, e.t / .38); rot = rosto * 1.45 * k * k; sy *= 1 - .08 * k; cor = 1 - .72 * Math.min(1, e.t / .5); op = e.t < .55 ? 1 : Math.max(0, 1 - (e.t - .55) / .45);
     if (!e.cinza && e.t > .42){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
   if(e.vooCombo)a3Suspensao(J,e,dt);
