@@ -7,9 +7,10 @@
    ========================================================= */
 const TEATRO = {
   pixels:{movel:1.05e6, mesa:2.2e6}, dpr:{movel:1.6, mesa:2}, prMin:.6,   /* teto da resolução; a dinâmica desce sozinha */
-  guarda:14000,        /* ms sem nenhuma cena à vista até soltar tudo da placa */
+  guarda:[60000, 15000], /* ms sem nenhuma cena à vista até soltar tudo da placa: [normal, aparelho com pouca memória] */
   heroisNaMao:9,       /* corpos de herói guardados entre uma cena e outra */
   sombra:{movel:1024, mesa:1536},
+  malhaSombra:11,      /* células por metro da malha reduzida que faz sombra e reflexo */
   desiste:{quadros:45, seg:.16},   /* nem na menor resolução passa de ~6 quadros por segundo: volta à apresentação de antes */
 };
 const Teatro3D = (() => {
@@ -52,7 +53,7 @@ const Teatro3D = (() => {
     if (!base) return;
     if (typeof A3 === 'object' && A3 && A3.vivo){ soltar('ascensao'); return; }
     const vista = cena && cena.visivel(); if (vista){ ociosoDesde = 0; acordar(); return; }
-    ociosoDesde = ociosoDesde || performance.now(); if (performance.now() - ociosoDesde > TEATRO.guarda) soltar('ocioso');
+    ociosoDesde = ociosoDesde || performance.now(); if (performance.now() - ociosoDesde > TEATRO.guarda[base.leve ? 1 : 0]) soltar('ocioso');
   }
   function soltar(motivo){
     if (!base) return; const b = base; base = null; b.vivo = false; cancelAnimationFrame(raf); raf = 0; clearInterval(vigia);
@@ -112,6 +113,7 @@ const Teatro3D = (() => {
     if (h && h.dono){ h.dono.entregou && h.dono.entregou(h); h.dono = null; }
     if (!h){ let m = null; try { m = criarHeroi3D(T, k, null); } catch (e){ console.warn('corpo 3D não montou:', k, e && e.message); } if (!m || !m.userData.rig) return null;
       const cfg = HEROIS3D[k] || {escala:.8, arma:'espada'}; m.scale.setScalar(cfg.escala || .8); m.castShadow = true; m.traverse(o => { o.userData.corpoTeatro = true; });
+      if (typeof a3SombraLeve === 'function') a3SombraLeve(T, m, TEATRO.malhaSombra);
       const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); h = {k, malha:m, rig:m.userData.rig, alt:g.boundingBox.max.y * m.scale.y, cfg}; corpos.push(h);
       while (corpos.length > TEATRO.heroisNaMao){ const i = corpos.findIndex(c => !c.dono && c !== h); if (i < 0) break; descartarCorpo(corpos.splice(i, 1)[0]); } }
     h.dono = dono; if (h.malha.parent) h.malha.parent.remove(h.malha); const ve = h.malha.material && h.malha.material.userData && h.malha.material.userData.vestir; if (ve) ve(pele3dTraje(k));

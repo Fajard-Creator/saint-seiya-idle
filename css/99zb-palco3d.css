@@ -33,3 +33,14 @@
 .battle.retrato .cutin.ci-3d .ci-txt{left:8%;right:8%;bottom:20%;text-align:center}
 .battle.retrato .cutin.ci-3d .ci-txt b{max-width:none}
 @keyframes p3Nome{from{transform:translateX(46px);opacity:0;letter-spacing:.2em}to{transform:none;opacity:1}}
+/* a vitória respira antes do painel: o golpe final e a pose aparecem inteiros */
+.battle.p3 .b-result.on{animation:p3Resultado .45s ease-out 1.15s both}
+@keyframes p3Resultado{from{opacity:0;visibility:hidden}1%{visibility:visible}to{opacity:1;visibility:visible}}
+/* SALÃO 3D (tela inicial): a pintura passa a ser o fundo da cena; o DOM fica com o toque e as plaquinhas */
+#scene.salao3d .cena-pintada,#scene.salao3d .cena-nevoa,#scene.salao3d .cena-fogo,#scene.salao3d .cena-reflexo,#scene.salao3d .rays{display:none!important}
+#scene.salao3d .hero.h3{left:0!important;top:0!important;width:var(--hw,80px)!important;height:var(--hh,160px)}
+#scene.salao3d .hero.h3>svg,#scene.salao3d .hero.h3>.plat,#scene.salao3d .hero.h3>canvas{display:none}
+#scene.salao3d .hero.h3 .tag{top:-4px}
+#scene.salao3d .vignette{background:linear-gradient(rgba(0,0,0,.28),transparent 24%,transparent 78%,rgba(0,0,0,.42))}
+@media (max-aspect-ratio:1/1){#scene.salao3d .hero.h3-fundo .tag,#scene.salao3d .hero.h3-fundo .h-titulo{display:none}}
+#scene.salao-foco .hero .tag,#scene.salao-foco .hero .h-titulo{opacity:0;transition:opacity .2s}
