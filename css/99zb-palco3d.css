@@ -1,0 +1,59 @@
+/* PALCO 3D DA BATALHA (v1.50): o canvas fica atrás do DOM; barras e números seguem o corpo projetado */
+.teatro3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.battle>.teatro3d{z-index:1}
+.battle.p3 .bf-bg{visibility:hidden}
+.battle.p3 .field{filter:none!important;transform:none!important;scale:none!important}
+.battle.p3 .unit{left:0!important;top:0!important;width:var(--pw,60px)!important;min-width:0!important;filter:none!important;transition:none!important}
+.battle.p3 .unit .u-plat{display:none}
+.battle.p3 .unit.p3-vivo .u-body{height:var(--ph,120px);filter:none!important;animation:none!important;transform:none!important}
+.battle.p3 .unit.p3-vivo .u-body>*{visibility:hidden!important}
+.battle.p3 .unit.p3-vivo.dead{opacity:1!important}
+.battle.p3 .unit.p3-fig.side-hero.dead .u-body{filter:grayscale(.75) brightness(.55)!important;transform:rotate(-8deg) translateY(6%)}
+.battle.p3 .unit.p3-fig .sp2d{filter:brightness(.92) saturate(.95) drop-shadow(0 0 1px rgba(255,214,160,.35)) drop-shadow(0 5px 5px rgba(0,0,0,.55))}
+.battle.p3 .unit.p3-fig.side-enemy.dead{opacity:0;transition:opacity .6s .5s!important}
+.battle.p3 .unit .u-bars{width:clamp(44px,var(--pw,60px),78px);margin-bottom:3px;transition:opacity .16s}
+.battle.p3 .unit.boss .u-bars{width:min(150px,30vw)}
+.battle.p3 .unit .u-hp{height:5px;border-radius:3px}
+.battle.p3 .unit .u-en{height:2.5px;margin-top:1.5px}
+.battle.p3 .unit.acting .u-hp{box-shadow:0 0 0 1px rgba(0,0,0,.8),0 0 0 2px color-mix(in srgb,var(--ec) 80%,#fff)}
+.battle.p3 .field.p3-perto .u-bars,.battle.p3.vence .u-bars{opacity:0}
+.battle.p3 .unit.entrando{opacity:1}
+.battle.p3 .unit.entrando .u-bars{opacity:0}
+/* especial: só o nome do golpe, sobre o corte de câmera, entre duas faixas de cinema */
+.cutin.ci-3d{background:none;align-items:flex-end;opacity:0;transition:opacity .12s}
+.cutin.ci-3d.on{opacity:1;animation:none}
+.cutin.ci-3d::before,.cutin.ci-3d::after{content:'';position:absolute;left:0;right:0;height:9%;background:#07040a;transform:scaleY(0);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.cutin.ci-3d::before{top:0;transform-origin:50% 0}.cutin.ci-3d::after{bottom:0;transform-origin:50% 100%}
+.cutin.ci-3d.on::before,.cutin.ci-3d.on::after{transform:scaleY(1)}
+.cutin.ci-3d .ci-txt{position:absolute;inset:auto auto 15% 50%;left:52%;margin:0;padding:0;text-align:left;transform:none;animation:none;opacity:1}
+.cutin.ci-3d.ci-enemy .ci-txt{left:7%}
+.cutin.ci-3d .ci-txt small{display:block;font:700 13px/1.2 var(--serif);letter-spacing:.22em;text-transform:uppercase;color:color-mix(in srgb,var(--ec) 45%,#fff);text-shadow:0 1px 3px #000}
+.cutin.ci-3d .ci-txt b{display:block;font:800 clamp(24px,6.2vmin,46px)/1.05 var(--serif);color:#fff4de;text-shadow:0 0 18px var(--ec),0 0 4px var(--ec),0 3px 6px #000;max-width:44vw}
+.cutin.ci-3d.on .ci-txt b{animation:p3Nome .5s cubic-bezier(.15,.9,.25,1)}
+.cutin.ci-3d.on .ci-txt small{animation:p3Nome .4s cubic-bezier(.15,.9,.25,1)}
+.battle.retrato .cutin.ci-3d .ci-txt{left:8%;right:8%;bottom:20%;text-align:center}
+.battle.retrato .cutin.ci-3d .ci-txt b{max-width:none}
+@keyframes p3Nome{from{transform:translateX(46px);opacity:0;letter-spacing:.2em}to{transform:none;opacity:1}}
+/* a vitória respira antes do painel: o golpe final e a pose aparecem inteiros */
+.battle.p3 .b-result.on{animation:p3Resultado .45s ease-out 1.15s both}
+@keyframes p3Resultado{from{opacity:0;visibility:hidden}1%{visibility:visible}to{opacity:1;visibility:visible}}
+/* SALÃO 3D (tela inicial): a pintura passa a ser o fundo da cena; o DOM fica com o toque e as plaquinhas */
+#scene.salao3d .cena-pintada,#scene.salao3d .cena-nevoa,#scene.salao3d .cena-fogo,#scene.salao3d .cena-reflexo,#scene.salao3d .rays{display:none!important}
+#scene.salao3d .hero.h3,#scene.salao3d .hero.h3-pintado{left:0!important;top:0!important;width:var(--hw,80px)!important}
+#scene.salao3d .hero.h3,#scene.salao3d .hero.h3-pintado{height:var(--hh,160px)}
+#scene.salao3d .hero.h3-pintado>svg{position:absolute;left:50%;bottom:0;height:104%;width:auto;margin-left:calc(var(--hh,160px) * -.367);max-width:none}
+#scene.salao3d .hero.h3-pintado>svg,#scene.salao3d .hero.h3-pintado>canvas{filter:brightness(.92) saturate(.94) drop-shadow(0 0 1px rgba(255,220,170,.4)) drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#scene.salao3d .hero.h3>svg,#scene.salao3d .hero.h3>.plat,#scene.salao3d .hero.h3>canvas{display:none}
+#scene.salao3d .hero.h3 .tag{top:-4px}
+#scene.salao3d .vignette{background:linear-gradient(rgba(0,0,0,.28),transparent 24%,transparent 78%,rgba(0,0,0,.42))}
+@media (max-aspect-ratio:1/1){#scene.salao3d .hero.h3-fundo .tag,#scene.salao3d .hero.h3-fundo .h-titulo{display:none}}
+#scene.salao-foco .hero .tag,#scene.salao-foco .hero .h-titulo{opacity:0;transition:opacity .2s}
+/* FICHA 3D (detalhe do personagem): o herói é o protagonista da coluna e o traje vem logo abaixo dele */
+#b-detalhe .d-hero>*{order:3}
+#b-detalhe .d-hero>.det-palco,#b-detalhe .d-hero>.pedestal{order:0}
+#b-detalhe .d-hero>.trajes{order:1}
+#b-detalhe .big.ficha3d{position:relative;width:100%;height:clamp(300px,52vh,460px);-webkit-mask:linear-gradient(#0000,#000 9%,#000 90%,#0000),linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 9%,#000 90%,#0000),linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);mask-composite:intersect}
+#b-detalhe .big.ficha3d>:not(.teatro3d),#b-detalhe .det-palco:has(.ficha3d)+.pedestal{display:none!important}
+#b-detalhe .det-palco:has(.ficha3d){width:100%}
+@media (orientation:landscape) and (max-height:500px){#b-detalhe .big.ficha3d{height:calc(100dvh - 116px);min-height:190px}}
+#b-detalhe .trajes .traje i{height:52px}

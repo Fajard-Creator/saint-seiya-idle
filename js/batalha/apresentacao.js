@@ -32,6 +32,7 @@ function openBattle(o){
   if (typeof titaMontar === 'function') titaMontar(b);   /* v0.24: painel do titã (só na Caçada; fora dela remove o anterior) */
   SOM.prepararVozes(b.heroes.map(h => h.cid));
   if (o.mode === 'afk') renderAfkPanel();
+  if (typeof Palco3D === 'object') Palco3D.abrir(b, o);   /* v1.50: o palco 3D entra quando estiver pronto; a luta não espera */
   intro(b, o.abertura).then(() => battleLoop(b));
   return b;
 }
@@ -66,6 +67,7 @@ function closeBattle(){
   if (BT){
     BT.cancel = true; clearTimeout(BT.titaRecT);
     if (BT.colosso) colossoSoltar();
+    if (BT.p3) BT.p3.fechar();
     if (BT.tok && !BT.over && S.atividades.lutas[BT.tok]){ delete S.atividades.lutas[BT.tok]; save(); }
     BT = null;
   }
@@ -80,6 +82,7 @@ function arrumarCampo(){
   if (!BT) return;
   if (BT.colosso && typeof colossoLayout === 'function') colossoLayout(BT);
   [...BT.heroes, ...BT.enemies].forEach(u => { if (!u.dom) return; const p = posTela(u, r); u.dom.style.left = p.x + '%'; u.dom.style.top = p.y + '%'; u.dom.style.zIndex = zOf(u); u.dom.style.setProperty('--pz', p.pz || (r ? pzRetrato(p.y) : 1)); });
+  if (BT.p3) BT.p3.arrumar();
 }
 addEventListener('resize', () => { if ($('s-batalha') && $('s-batalha').classList.contains('on')) arrumarCampo(); });
 function unitHTML(u){
@@ -120,6 +123,7 @@ function placeUnit(b, u){
     if (u.side === 'hero' && C(u.cid).art === 'poseidon'){ vfxAlfa('vfx/agua-mare'); vfxSrc('vfx/neutro-escudo', ELEM.agua.c); }   /* r2: assinatura da maré */
     if (u.side === 'hero' && C(u.cid).art === 'thalassa') vfxAlfa('vfx/agua-redemoinho');   /* r3 */
   }
+  if (palco(b)) b.p3.entrar(u);
   refresh(b, u);
   return d;
 }
@@ -130,6 +134,7 @@ function buildField(b){
 }
 function spawnEnemies(b){
   $('field').querySelectorAll('.unit.side-enemy').forEach(n => n.remove());
+  if (palco(b)) b.p3.limpar();
   b.enemies.forEach((u,i) => { const d = placeUnit(b, u); d.animate([{opacity:0, transform:'translate(-50%,-100%) translateX(120px)'},{opacity:1, transform:'translate(-50%,-100%)'}], {duration:500, delay:i*70, easing:'ease-out', fill:'backwards'}); });
   renderTurnbar(b);
 }
@@ -187,6 +192,7 @@ function refresh(b, u){
   /* r2: status no corpo (tinta e brilho por efeito, no CSS). Nos de controle a figura PARA (gelo, pedra, tentáculos) e volta ao soltar ou cair */
   ST_CORPO.forEach(k => u.dom.classList.toggle('st-' + k, u.status.some(s => s.t === k)));
   { const preso = u.alive && u.status.some(s => STATUS[s.t] && STATUS[s.t].ctrl); if (u.sp && u.sp.degelar && preso !== !!u.stPreso){ u.stPreso = preso; if (preso) u.sp.congelar(36e5); else u.sp.degelar(); } }
+  if (palco(b)) b.p3.status(u);
   if (u.tita) titaAtualizar(b);
   if (u.card){
     u.card.querySelector('.bc-hp i').style.width = pct + '%';
@@ -233,6 +239,7 @@ function fxRastro(b, u){
 const fxCalmo = () => !!(typeof S === 'object' && S.settings && S.settings.fxReduz) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* tremor com decaimento (força ao quadrado) e empurrão no sentido do golpe (vx, vy = direção unitária); no celular em pé é vertical */
 function fxTremor(b, v, vx = 0, vy = 0){
+  if (palco(b)){ b.p3.tremer(v / 9); return; }
   if (b.fast || fxCalmo()) return; const f = $('field'), n = 6, kf = [];
   for (let i = 0; i < n; i++){ const k = (1 - i / n) ** 2, s = i % 2 ? -1 : 1;
     kf.push({transform:`translate(${(vx * .8 + s * .55) * v * k}px,${(vy * .8 + (i % 3 ? .35 : -.35)) * v * k}px)`}); }
@@ -261,7 +268,11 @@ const PESO_BASICO = {
   mago:{prep:150, recua:7, baixa:1, hs:45, avanco:250, volta:240},
   curandeiro:{prep:140, recua:6, baixa:1, hs:40, avanco:250, volta:240},
 };   /* C3PO (juiz): avanço/volta por classe e peso também à distância */
-async function lunge(b, u, t, onHit, big, blink){
+/* v1.50: com o palco 3D no ar, quem encena é js/batalha/palco3d.js; `movendo` diz quando ele pode entrar sem cortar um golpe no meio */
+const palco = b => typeof palco3d === 'function' ? palco3d(b) : null;
+const encena = async (b, f) => { b.movendo = (b.movendo || 0) + 1; try { return await f(); } finally { b.movendo--; } };
+const lunge = (b, u, t, onHit, big, blink) => palco(b) ? b.p3.lunge(b, u, t, onHit, big, blink) : encena(b, () => lungeDom(b, u, t, onHit, big, blink));
+async function lungeDom(b, u, t, onHit, big, blink){
   if (u.colosso) return titaGolpe(b, u, t, onHit, big);   /* v0.25: o titã golpeia o chão (vídeo + impacto) */
   if (b.fast){ onHit(); return; }
   const alvo = t.colosso && typeof colossoAlvo === 'function' ? colossoAlvo(b, u, t) : null;   /* herói salta até o corpo do titã */
@@ -318,7 +329,8 @@ async function lunge(b, u, t, onHit, big, blink){
   await a2.finished; a1.cancel(); a2.cancel(); if (pa) pa.cancel();
   u.dom.style.zIndex = zOf(u);
 }
-async function shoot(b, u, t, type, onHit){
+const shoot = (b, u, t, type, onHit) => palco(b) ? b.p3.shoot(b, u, t, type, onHit) : encena(b, () => shootDom(b, u, t, type, onHit));
+async function shootDom(b, u, t, type, onHit){
   if (u.colosso) return titaGolpe(b, u, t, onHit);
   if (b.fast){ onHit(); return; }
   if (t.colosso && typeof colossoAlvo === 'function') t.fxPonto = colossoAlvo(b, u, t);
@@ -360,7 +372,8 @@ async function projectile(b, u, a, z, type){
   const an = anim(b, p, [0, .25, .5, .75, 1].map(r => ({transform:tr(r)})), type === 'arrow' ? 300 : 380, type === 'arrow' ? 'linear' : 'cubic-bezier(.4,0,.9,.7)');
   await an.finished; p.remove();
 }
-async function volley(b, u, foes, type, onHit){
+const volley = (b, u, foes, type, onHit) => palco(b) ? b.p3.volley(b, u, foes, type, onHit) : encena(b, () => volleyDom(b, u, foes, type, onHit));
+async function volleyDom(b, u, foes, type, onHit){
   if (b.fast){ foes.forEach(onHit); return; }
   const a = center(b, u);
   if (u.sp) u.sp.acao('habilidade');
@@ -399,6 +412,7 @@ function somImpacto(u, k){
   if (k > 1.6) som('pesado', {intervalo:220, vol:.4});   /* golpe que tira muita vida: o chão também sente */
 }
 function fxFlash(b, u, peso = 0, crit = false){
+  if (palco(b)){ const k = Math.min(2.2, .7 + (peso || 0) * 5 + (crit ? .4 : 0)); somImpacto(u, k); b.p3.apanhar(u, k, crit); return; }
   if (u.colosso){ som('dano', {intervalo:90}); if (typeof colossoFerido === 'function') colossoFerido(b, u); return; }
   const k = Math.min(2.2, .7 + (peso || 0) * 5 + (crit ? .4 : 0));
   if (u.sp) u.sp.acao('dano', k);
@@ -505,6 +519,7 @@ function fxArte(b, k, z, w, h, kf, ms){
 const VFX_PROP = {'vfx/hades-corte':.25, 'vfx/agua-corte':.667, 'vfx/agua-onda':.533, 'vfx/agua-mare':.667, 'vfx/neutro-flecha':.133};
 const vfxProp = k => VFX_PROP[Array.isArray(k) ? k[0] : k] || 1;
 function fxCorteArte(b, t, big, el = 'sombra', lado = 1){
+  if (palco(b)) return b.p3.estouro(center(b, t), ELEM[el].c, 150);
   const z = center(b, t), kc = VFX_ELEM.corte(el), ki = VFX_ELEM.impacto(el), agua = kc[0] === 'vfx/agua-corte';
   const w = z.w * (big ? 3.2 : 2.3) * (agua ? .85 : 1), r = lado * ((agua ? 8 : 14) + Math.random() * 8);   /* C3PO: corte espelhado pela direção */
   const ok = !!fxArte(b, kc, z, w, w * vfxProp(kc),
@@ -514,6 +529,7 @@ function fxCorteArte(b, t, big, el = 'sombra', lado = 1){
   return ok;
 }
 function fxSelo(b){
+  if (palco(b)){ b.p3.onda('enemy', '#c8405a'); return; }
   const f = $('field').getBoundingClientRect(), d = Math.min(f.width * .5, f.height * 1.1);
   /* selo deitado no chão: gira no plano (rotate) antes de achatar (scaleY) */
   const T = (s, a) => `translate(-50%,-50%) scale(${s}) scaleY(.4) rotate(${a}deg)`;
@@ -522,15 +538,18 @@ function fxSelo(b){
 }
 /* impacto mágico pintado (explosão branca do Astra tingida); sem a arte, o círculo antigo */
 function fxImpactoMagico(b, z, color, size){
+  if (palco(b) && b.p3.estouro(z, color, size)) return;
   const w = size * 2.1;
   if (!fxArte(b, ['vfx/neutro-explosao', color], z, w, w, [{transform:`translate(-50%,-50%) rotate(${Math.random() * 90}deg) scale(.25)`, opacity:1}, {transform:'translate(-50%,-50%) scale(1)', opacity:.95, offset:.35}, {transform:'translate(-50%,-50%) scale(1.1)', opacity:0}], 460)) fxBurst(b, z, color, size);
 }
 function fxBurst(b, z, color, size){
+  if (palco(b) && b.p3.estouro(z, color, size)) return;
   const s = fxEl('burst', z.x, z.y); s.style.setProperty('--ec', color); s.style.width = s.style.height = size + 'px';
   anim(b, s, [{transform:'translate(-50%,-50%) scale(.2)', opacity:1}, {transform:'translate(-50%,-50%) scale(1.2)', opacity:0}], 420, 'ease-out').finished.then(() => s.remove());
 }
 function fxHeal(b, u){
   som('cura', {intervalo:120});
+  if (palco(b)){ b.p3.cura(u); return; }
   { const z0 = center(b, u), wa = Math.max(70, z0.w * 1.2); if (!fxCalmo() && u.bd){ const a = fxEl('cura-anel', z0.x, z0.y + z0.h * .46); a.style.width = wa.toFixed(0) + 'px'; a.style.height = (wa * .32).toFixed(0) + 'px';
     anim(b, a, [{transform:'translate(-50%,-50%) scale(.3)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-50%) scale(1.15)', opacity:0}], 800, 'ease-out').finished.then(() => a.remove()); } }   /* r15: anel de louro aos pés */
   const z = center(b, u);
@@ -542,6 +561,7 @@ function fxHeal(b, u){
 function fxDeath(b, u){
   if (u.colosso && typeof colossoQueda === 'function') colossoQueda(b);
   if (u.side === 'enemy') somUnidade(u, 'morte'); else som('morte');
+  if (palco(b)){ b.p3.morrer(u); u.dom.classList.add('dead'); if (u.side === 'enemy' && !b.ondas && b.mode !== 'afk' && !b.enemies.some(e => e.alive)) fxGolpeFinal(b, center(b, u)); return; }
   u.dom.classList.add('dead'); if (u.sp) u.sp.acao('derrota');   /* v0.17.1: o corpo desaba (perfil de cada um) */
   const z = center(b, u);
   fxBurst(b, z, ELEM[u.elem].c, 90);   /* r2: '#222' com mistura "screen" era invisível */
@@ -551,6 +571,7 @@ function fxDeath(b, u){
 }
 /* r11: poeira baixa nos pés (golpe pesado, pouso do chefe): um elemento só, abre para os lados e some */
 function fxPoeira(b, u, k = 1){
+  if (palco(b)) return;
   if (b.fast || fxCalmo() || !u.bd || b.speed > 2 || b.mode === 'afk') return;   /* r14: em velocidade alta e no AFK a poeira só somava elementos */
   const z = center(b, u), w = z.w * (1 + .35 * Math.min(2, k));
   const s = fxEl('poeira', z.x, z.y + z.h * .5); s.style.width = w.toFixed(0) + 'px'; s.style.height = (w * .28).toFixed(0) + 'px';
@@ -567,6 +588,7 @@ function fxCinzas(b, z, cor){
   }
 }
 function fxWave(b, side, color){
+  if (palco(b)){ b.p3.onda(side, color); return; }
   const f = $('field').getBoundingClientRect();
   const r = telaRetrato(), w = fxEl('wave', r ? f.width * .5 : side === 'enemy' ? f.width * .78 : f.width * .22, r ? f.height * (side === 'enemy' ? .32 : .8) : f.height * .62); w.style.setProperty('--ec', color);
   if (r){ w.style.width = '90%'; w.style.height = '34%'; }
@@ -574,11 +596,13 @@ function fxWave(b, side, color){
 }
 function fxQuake(b){
   som('pesado'); if (b.fast || fxCalmo()) return;
+  if (palco(b)){ b.p3.tremer(1.3); return; }
   const kf = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const k = (1 - i / 9) ** 1.5; return {transform:`translate(${(i % 2 ? 9 : -9) * k}px,${(i % 3 ? 5 : -5) * k}px)`}; });
   anim(b, $('field'), kf.concat([{transform:'none'}]), 520, 'linear').finished.then(a => a.cancel && a.cancel());
 }
 async function cutIn(b, u, skill){
   if (b.fast || u.colosso) return;   /* o titã anuncia o especial na própria cena (titaEspecial) */
+  if (palco(b)) return b.p3.cutIn(b, u, skill);
   const el = $('cutin');
   el.className = 'cutin ci-' + u.side;
   el.style.setProperty('--ec', ELEM[u.elem].c);
@@ -631,6 +655,7 @@ function fxGolpeFinal(b, z){
   if (b.fast) return;
   const scr = $('s-batalha'), f = $('field');
   scr.classList.add('golpe-final'); setTimeout(() => scr.classList.remove('golpe-final'), 900 / b.speed);
+  if (palco(b)){ b.p3.final(); return; }
   if (fxCalmo() || b.colosso) return;
   const r = f.getBoundingClientRect();
   f.style.transformOrigin = `${(50 + (z.x / r.width * 100 - 50) * .5).toFixed(1)}% ${(50 + (z.y / r.height * 100 - 50) * .5).toFixed(1)}%`;
@@ -903,6 +928,7 @@ function fxEclipse(b, foes){
 function entradaCampo(b){
   const us = [...b.heroes, ...b.enemies].filter(u => u.dom && u.dom.classList.contains('entrando'));
   if (!us.length) return;
+  if (palco(b)){ b.p3.entrada(); return; }
   const r = telaRetrato();
   us.forEach(u => {
     u.dom.classList.remove('entrando');
