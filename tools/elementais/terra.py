@@ -5,7 +5,7 @@ r_ = np.random.default_rng(3)
 def estratos(x, y, z, d, e0, k=1.):   # camadas de rocha, quinas quebradas, veios de cristal
     if d > .16 or d < -.16: return d - .01, 0.
     f = fbm(x * 2.2 + e0, y * 2.2, z * 2.2, 3); w = y * 6.2 + f * 1.1 + e0; s = w - math.floor(w); cam = ss(0., .22, s) * ss(1., .80, s); h = h3(int(math.floor(w)) + 40, int(e0), 3)
-    e, q, t = cel(x * 2.5 + e0, y * 2.5, z * 2.5, 1); r = d - k * (.012 * cam * (.3 + h) + .085 * t + .040 * q) - .016 * cris(x * 5, y * 6, z * 5, 3); v = abs(vn(x * 2.1 + e0 * 3, y * 2.1, z * 2.1) + .35 * vn(x * 5, y * 5, z * 5 + e0)); br = (1 - ss(.012, .05, v)) * ss(-.1, .4, vn(x * 1.3 + 7, y * 1.3, z * 1.3 + e0)); r += .035 * br * k; return r, br
+    e, q, t = cel(x * 2.5 + e0, y * 2.5, z * 2.5, 1); r = d - k * (.012 * cam * (.3 + h) + .045 * t + .030 * q) - .022 * cris(x * 5, y * 6, z * 5, 3); v = abs(vn(x * 2.1 + e0 * 3, y * 2.1, z * 2.1) + .35 * vn(x * 5, y * 5, z * 5 + e0)); br = (1 - ss(.012, .05, v)) * ss(-.1, .4, vn(x * 1.3 + 7, y * 1.3, z * 1.3 + e0)); r += .035 * br * k; return r, br
 def bloco(c, h, r, giro, sem, tris, n, osso, uv=1., cortes=5, corte=.16, extra=None, borda=.02):
     ax, ay, az = np.radians(giro); cx_, sx, cy, sy, cz, sz = np.cos(ax), np.sin(ax), np.cos(ay), np.sin(ay), np.cos(az), np.sin(az)
     M = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx_, -sx], [0, sx, cx_]]); g = np.random.default_rng(sem)

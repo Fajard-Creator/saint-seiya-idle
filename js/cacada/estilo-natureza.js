@@ -7,6 +7,7 @@ Elementais.ESTILOS.natureza = {
   frag:`
     void superficie(inout Sup s, vec3 p, vec3 w, vec4 o, float solta, vec3 V, float pancada){
       vec4 a = tri(p * .8, w), b = tri(p * 3.4, w); float petala = step(.5, vM) * step(vM, 1.5), cogu = step(1.5, vM) * step(vM, 2.5), puro = step(2.5, vM); vec3 No = s.N; if (!gl_FrontFacing && dot(s.N, V) < 0.) s.N = -s.N; float nv = max(dot(s.N, V), 0.);
+      if (petala + cogu + puro < .5 && fase > 1.2 && p.x < -.25 && p.y > 2.95 + (a.r - .5) * .5) discard;   /* fase 3: galhada partida */
       vec3 casca = mix(vec3(.020, .013, .009), vec3(.120, .078, .048), smoothstep(.25, .70, o.g * .6 + b.b * .45)); casca = mix(casca, vec3(.26, .20, .14), smoothstep(.62, .9, o.g) * .5); casca *= .75 + .5 * a.r;
       float mu = smoothstep(.28, .70, No.y * .8 + (a.r - .5) * 1.5 + (b.r - .5) * .6 - .06 - .5 * smoothstep(.5, .2, distance(p, vec3(0., 2.1, .45)))); vec3 musgo = mix(vec3(.014, .028, .009), vec3(.082, .118, .030), b.r * .6 + tri(p * 9., w).a * .5) * mix(.5, 1., o.r); s.cor = mix(casca, musgo, mu); s.N = normalize(s.N + (vec3(b.r, b.b, b.a) - .5) * mix(.5, .9, mu)); s.asp = mix(.70, .95, mu); s.f0 = .035; s.env = .4;
       s.emi = musgo * mu * pow(1. - nv, 2.) * .30;
@@ -35,7 +36,7 @@ Elementais.ESTILOS.natureza = {
   golpes:{golpe:[[.5, 'arma', 'sai'], [.74, 'arma'], [1, 'chicote', 'entra'], ['+240', 'chicote'], ['+1050', {}]], especial:[[.48, 'ergue', 'sai'], [.82, 'ergue'], [1, 'enraiza', 'entra'], ['+520', 'enraiza'], ['+1550', {}]], surgir:[[.01, 'toco'], [.4, 'toco'], [1, 'urro', 'sai'], ['+600', 'urro'], ['+1300', {}]], morrer:[[.4, 'urro', 'sai'], [1, 'seca'], ['+400', 'seca']]},
   gestos:{invocar:[[1, 'enraiza', 'sai'], ['+500', 'enraiza'], ['+1100', {}]], muda:[[.5, 'toco', 'sai'], [1, 'urro', 'entra'], ['+400', 'urro'], ['+1000', {}]]},
   repouso(soma, T, e){ soma(this.poses.base, 1); const r = Math.sin(T * 1.0), k = e.k; soma({torso:[r * .9, Math.sin(T * .37) * 3, Math.sin(T * .5) * 1.6, 0, r * .016, 0], peito:[-r * 1.8, 0, Math.sin(T * .5 - .6) * 1.4], cabeca:[r * 1.6, 0, Math.sin(T * .41) * 5], ombroE:[0, 0, r * 1.6], ombroD:[0, 0, -r * 1.6], bracoE:[Math.sin(T * .7) * 3, 0, Math.sin(T * .8) * 3], bracoD:[Math.sin(T * .7 + 2) * 3, 0, Math.sin(T * .8 + 1) * 3], maoE:[Math.sin(T * 1.4) * 8, 0, 0], maoD:[Math.sin(T * 1.2 + 1) * 10, 0, 0], nucleo:[0, 0, Math.sin(T * .6) * 8]}, k); },
-  olhar:{cabeca:.8, peito:.16}, frente:.45, afunda:2.4, perde:[[], ['ombroD']], morte:'murcha', pulso:(T, f) => .8 + .22 * Math.sin(T * 1.8),
+  olhar:{cabeca:.8, peito:.16}, frente:.45, afunda:2.4, perde:[[], []], morte:'murcha', pulso:(T, f) => .8 + .22 * Math.sin(T * 1.8),
   impacto(e, tipo, estouro){ const V = e.uniformes.nucLoc.value.constructor; if (tipo === 'especial'){ for (let i = 0; i < 5; i++) estouro(new V((i - 2) * .8, .0, 1.4), new V((i - 2) * .2, 1.7, .4), 1, null, {lascas:14, faiscas:20, espalha:.5}); } else if (tipo !== 'rugido') estouro(new V(.1, .1, 1.7), new V(0, 1.1, .5), .9, null, {lascas:16, faiscas:22, espalha:.7}); },
   aoGesto(e, nome, estouro){ const V = e.uniformes.nucLoc.value.constructor; if (nome === 'invocar') for (const s of [1, -1]) estouro(new V(s * .7, .1, 1.4), new V(s * .1, 1.6, .3), 1, [.8, 1.8, .3], {lascas:10, faiscas:40, espalha:.35}); },
   quadro(e, dt){ e.uniformes.dorV.value = e.uniformes.dor.value + (e.carga ? .5 : 0); },

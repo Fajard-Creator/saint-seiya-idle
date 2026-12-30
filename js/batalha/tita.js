@@ -176,7 +176,7 @@ function colosso3D(b, el, C){
   const desiste = e => { if (e) console.warn('elemental 3D indisponível:', e.message || e); if (el.palco){ const p = el.palco; el.palco = null; p.dispor(); } el.classList.remove('d3', 'vivo'); };
   el.carga3d = Promise.all([loadThree(), Elementais.carregar(C.cena)]).then(() => {
     if (el.solto || BT !== b) return;
-    const palco = el.palco = PalcoElemental.criar(C.cena, el, {leve, perdeu:() => desiste('contexto perdido')});
+    const palco = el.palco = PalcoElemental.criar(C.cena, el, {leve, movel, perdeu:() => desiste('contexto perdido')});
     el.insertBefore(palco.canvas, el.querySelector('.tc-veu')); colossoLayout(b);
     return palco.pronto.then(() => { if (el.solto || !el.palco) return; const T = titaDe(b); palco.ritmo(b.speed); palco.est.furia = !!(T && T.furia); colossoFase(b, true); palco.simula(.1); palco.desenha(); palco.inicia(); el.classList.add('d3', 'vivo'); });
   }).catch(desiste);

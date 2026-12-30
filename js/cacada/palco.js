@@ -9,7 +9,8 @@ const PalcoElemental = (() => {
   const TELA = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
   const glHDR = r => { const gl = r.getContext(); if (!r.capabilities.isWebGL2) return false; gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float');
     const t = gl.createTexture(), f = gl.createFramebuffer(), a = gl.getParameter(gl.FRAMEBUFFER_BINDING); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 4, 4, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, a); gl.deleteFramebuffer(f); gl.deleteTexture(t); r.state.reset(); return ok; };
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, ok ? gl.RGBA16F : gl.RGBA8, 4, 4); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb); r.temMSAA = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && gl.getError() === gl.NO_ERROR;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, a); gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.deleteRenderbuffer(rb); gl.deleteFramebuffer(f); gl.deleteTexture(t); r.state.reset(); return ok; };
 
   /* ladrilho do chão: normal (RG), altura (B) e fenda (A), 256² feito na hora */
   function ladrilho(THREE, o = {}){
@@ -29,7 +30,10 @@ const PalcoElemental = (() => {
   function pedra(THREE, semente, alto = 1, d = 2){ const g = new THREE.IcosahedronGeometry(1, d), p = g.attributes.position, h = (i, j, k) => { const n = Math.sin(i * 12.9898 + j * 78.233 + k * 37.719 + semente * 9.1) * 43758.5453; return n - Math.floor(n); };
     const vn = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = liso(x - i), v = liso(y - j), w = liso(z - k); let s = 0; for (let c = 0; c < 8; c++) s += h(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2)) * (c & 1 ? u : 1 - u) * (c & 2 ? v : 1 - v) * (c & 4 ? w : 1 - w); return s; };
     const cortes = []; for (let i = 0; i < 9; i++){ const v = new THREE.Vector3(h(i, 1, 2) - .5, h(i, 3, 4) - .5, h(i, 5, 6) - .5).normalize(); cortes.push([v, .55 + .32 * h(i, 7, 8)]); }
-    for (let i = 0; i < p.count; i++){ const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); let r = 1; for (const [n, q] of cortes){ const c = v.dot(n); if (c > 0) r = Math.min(r, q / c); } r += (vn(v.x * 3 + 9, v.y * 3, v.z * 3) - .5) * .22; p.setXYZ(i, v.x * r, v.y * r * alto, v.z * r); } g.computeVertexNormals(); return g; }
+    for (let i = 0; i < p.count; i++){ const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); let r = 1; for (const [n, q] of cortes){ const c = v.dot(n); if (c > 0) r = Math.min(r, q / c); } r += (vn(v.x * 3 + 9, v.y * 3, v.z * 3) - .5) * .22; p.setXYZ(i, v.x * r, v.y * r * alto, v.z * r); } g.computeVertexNormals();
+    /* quina meio viva: mistura a normal da faceta com a média dos vizinhos */
+    const N = g.attributes.normal, som = new Map(), ch = i => Math.round(p.getX(i) * 400) + ',' + Math.round(p.getY(i) * 400) + ',' + Math.round(p.getZ(i) * 400); for (let i = 0; i < p.count; i++){ const k = ch(i), a = som.get(k) || [0, 0, 0]; a[0] += N.getX(i); a[1] += N.getY(i); a[2] += N.getZ(i); som.set(k, a); }
+    for (let i = 0; i < p.count; i++){ const a = som.get(ch(i)), m = Math.hypot(...a) || 1, x = N.getX(i) * .38 + a[0] / m * .62, y = N.getY(i) * .38 + a[1] / m * .62, z = N.getZ(i) * .38 + a[2] / m * .62, l = Math.hypot(x, y, z) || 1; N.setXYZ(i, x / l, y / l, z / l); } return g; }
 
   const PEDRA_V = `varying vec3 vP, vN, vO; varying float vH; attribute vec3 position2; void main(){ mat4 m = modelMatrix;
     #ifdef USE_INSTANCING
@@ -38,9 +42,10 @@ const PalcoElemental = (() => {
     vec4 w = m * vec4(position, 1.); vP = w.xyz; vO = position; vN = normalize(mat3(m) * normal); vH = uv.y; gl_Position = projectionMatrix * viewMatrix * w; }`.replace('attribute vec3 position2; ', '');
 
   function criar(id, rec, op = {}){
+    if (window.PALCO_TESTE) op = Object.assign({}, op, window.PALCO_TESTE);   /* bancada de fotos: resolução fixa */
     const THREE = window.THREE, E = Elementais.ESTILOS[id], A = E.arena, leve = !!op.leve; const V3 = THREE.Vector3;
     const cv = document.createElement('canvas'); cv.className = 'tc-3d';
-    const r = new THREE.WebGLRenderer({canvas:cv, antialias:false, alpha:false, powerPreference:'high-performance', stencil:false, depth:false}); if (!r.capabilities.isWebGL2 && !r.extensions.get('OES_standard_derivatives')) throw new Error('sem derivadas');
+    const r = new THREE.WebGLRenderer({canvas:cv, antialias:false, alpha:false, powerPreference:'high-performance', stencil:false, depth:false}); if (!r.capabilities.isWebGL2 && !r.extensions.get('OES_standard_derivatives')) throw new Error('sem derivadas'); if (r.capabilities.maxVertexUniforms < 200) throw new Error('poucos uniformes');
     r.autoClear = true; r.info.autoReset = false; r.outputEncoding = THREE.LinearEncoding; r.toneMapping = THREE.NoToneMapping; r.setPixelRatio(1);
     rec.appendChild(cv); const lixo = [], cena = new THREE.Scene(), hdr = glHDR(r), sombra = r.capabilities.isWebGL2 && !leve;
     const cam = new THREE.PerspectiveCamera(CAM.fov, 1.5, .5, 160), alvoCam = new V3(...CAM.alvo); cam.position.set(...CAM.pos); cam.lookAt(alvoCam);
@@ -58,7 +63,7 @@ const PalcoElemental = (() => {
     poe(new THREE.SphereGeometry(120, 24, 16), mat(`varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); gl_Position = p.xyww; }`, `varying vec3 vD; ${A.ceu} void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(ceuEl(d), 1.); }`, {m:{side:THREE.BackSide, depthWrite:false}}), -10);
     /* serras: paredões com relevo, do mais longe ao mais perto */
     (A.serras || []).forEach((s, si) => {
-      const nx = leve ? 70 : 130, ny = leve ? 12 : 22, g = new THREE.PlaneGeometry(s.larg || 90, 1, nx, ny), p = g.attributes.position, uv = g.attributes.uv, hs = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7 + (s.semente || si) * 17.3) * 43758.5453; return n - Math.floor(n); }, vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = liso(x - i), v = liso(y - j); return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - v) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * v; };
+      const nx = leve ? 70 : 170, ny = leve ? 12 : 18, g = new THREE.PlaneGeometry(s.larg || 90, 1, nx, ny), p = g.attributes.position, uv = g.attributes.uv, hs = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7 + (s.semente || si) * 17.3) * 43758.5453; return n - Math.floor(n); }, vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = liso(x - i), v = liso(y - j); return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - v) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * v; };
       for (let i = 0; i < p.count; i++){ const x = p.getX(i), v = p.getY(i) + .5; let a = s.perfil ? s.perfil(x, vn) : s.alt * (.45 + .55 * vn(x * .12, 1)); a += (vn(x * .55, 3) - .5) * (s.quebra || 1.2) + (vn(x * 1.7, 5) - .5) * (s.quebra || 1.2) * .45; a = Math.max(.1, a);
         const rel = (vn(x * .5, v * 3) - .5) * 3 + (vn(x * 1.6, v * 6) - .5) * 1.4 + Math.abs(vn(x * .9, v * 1.4 + 20) - .5) * 3.2; a *= 1 - .10 * vn(x * 2.3, v * 8) * v; p.setXYZ(i, x + (vn(x, v * 5) - .5) * .6, (s.y || -2) + v * a, s.z + rel * (s.rel || 1) - v * a * (s.recuo || .5)); uv.setY(i, v); }
       g.computeVertexNormals(); poe(g, mat(PEDRA_V, `varying vec3 vP, vN, vO; varying float vH; uniform float longe; ${A.pedra} void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vP); vec3 c = pedraEl(vP, N, V, vH, longe); gl_FragColor = vec4(mix(c, nevoaCor * (1. + raio), longe), 1.); }`, {u:{longe:{value:s.nevoa == null ? .5 : s.nevoa}}, m:{side:THREE.DoubleSide}}), -8 + si);
@@ -97,11 +102,11 @@ const PalcoElemental = (() => {
       float v = dot(c0 * vec2(min(razao * .75, 1.25), 1.), c0 * vec2(min(razao * .75, 1.25), 1.)); c *= mix(1., smoothstep(.62, .05, v), ${G.vinheta.toFixed(2)}); c *= vec3(${G.tinta.map(x => x.toFixed(3)).join(',')}); c = filme(c); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, ${G.sat.toFixed(3)}); c = mix(vec3(.18), c, ${G.contraste.toFixed(3)}); c += vec3(${G.sombraCor.map(x => x.toFixed(4)).join(',')}) * (1. - l) * (1. - l); c = pow(max(c, 0.), vec3(1. / 2.2)); c += (texture2D(tR, gl_FragCoord.xy / 256. + fract(t * vec2(3.7, 5.3))).a - .5) * .022; gl_FragColor = vec4(c, 1.); }`, uF);
     let rtC = null, niveis = [], rtS = null, sCam = null;
     if (sombra){ rtS = new THREE.WebGLRenderTarget(1024, 1024, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter}); rtS.depthTexture = new THREE.DepthTexture(1024, 1024, THREE.UnsignedIntType); const s = P.esc; sCam = new THREE.OrthographicCamera(-2.9 * s, 2.9 * s, 2.3 * s, -1.9 * s, .1, 14 * s); lixo.push(rtS); }
-    const LADO = {w:0, h:0}; let quali = op.quali || (leve ? .7 : 1), box = null;
+    const LADO = {w:0, h:0}; let quali = op.quali || (leve ? .7 : op.movel ? .85 : 1), box = null;
     function medidas(){
       if (!box) return; const teto = op.fixa ? 9 : leve ? 700e3 : 1500e3, dpr = op.dpr || Math.min(window.devicePixelRatio || 1, 2); let k = dpr * quali; k = Math.min(k, Math.sqrt(teto / (box.W * box.H))); if (op.fixa) k = op.fixa; const w = Math.max(16, Math.round(box.W * k)), h = Math.max(16, Math.round(box.H * k)); if (w === LADO.w && h === LADO.h) return; LADO.w = w; LADO.h = h; r.setSize(w, h, false);
       const o = {minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, format:THREE.RGBAFormat, type:hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, stencilBuffer:false, generateMipmaps:false}; if (rtC) rtC.dispose(); niveis.forEach(n => n.forEach(x => x.dispose()));
-      rtC = r.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget && !leve ? new THREE.WebGLMultisampleRenderTarget(w, h, o) : new THREE.WebGLRenderTarget(w, h, o); rtC.depthBuffer = true; if (rtC.samples) rtC.samples = 4; niveis = []; for (let i = 0, a = w >> 2, b = h >> 2; i < 4 && a > 3 && b > 3; i++, a >>= 1, b >>= 1) niveis.push([new THREE.WebGLRenderTarget(a, b, Object.assign({depthBuffer:false}, o)), new THREE.WebGLRenderTarget(a, b, Object.assign({depthBuffer:false}, o))]);
+      rtC = r.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget && r.temMSAA && !leve ? new THREE.WebGLMultisampleRenderTarget(w, h, o) : new THREE.WebGLRenderTarget(w, h, o); rtC.depthBuffer = true; if (rtC.samples) rtC.samples = 4; niveis = []; for (let i = 0, a = w >> 2, b = h >> 2; i < 4 && a > 3 && b > 3; i++, a >>= 1, b >>= 1) niveis.push([new THREE.WebGLRenderTarget(a, b, Object.assign({depthBuffer:false}, o)), new THREE.WebGLRenderTarget(a, b, Object.assign({depthBuffer:false}, o))]);
     }
     function pinta(m, alvo){ quad.material = m; r.setRenderTarget(alvo); r.render(cq, cqCam); }
     const tremor = {f:0, t:0}, cam0 = {x:0, y:0, z:0, zoom:0, zAlvo:0, entrada:0};
@@ -119,13 +124,13 @@ const PalcoElemental = (() => {
       uF.tC.value = rtC.texture; uF.tB.value = ult.texture; uF.px.value.set(1 / w, 1 / h); pinta(mFim, null);
     }
     /* ---------- laço ---------- */
-    const est = {alvo:null, furia:false}; let quadroId = 0, antes = 0, viva = true, somaT = 0, somaN = 0, ritmo = 1, proxRaio = 3, pausado = false;
+    const est = {alvo:null, furia:false}; let quadroId = 0, antes = 0, viva = true, somaT = 0, somaN = 0, ritmo = 1, proxRaio = 3, pausado = false, vez = 0, fora = false;
     function simula(dt){
       dt *= ritmo; let q = Math.min(dt, .4); while (q > 1e-4){ const h = Math.min(q, .045); el.atualizar(h, est); q -= h; }
       U.choque.value.z += dt; uF.clarao.value *= Math.exp(-dt * 5); uF.aber.value *= Math.exp(-dt * 6); U.raio.value *= Math.exp(-dt * 7); if (A.raios && (proxRaio -= dt) < 0){ proxRaio = 2.5 + Math.random() * 6 / (1 + eu.fase.value); U.raio.value = .7 + Math.random() * .8; }
       if (el.batida){ el.batida = 0; const f = el.tipo === 'especial' || el.rugido ? 1 : .62; el.rugido = 0; tremor.f = Math.max(tremor.f, f); uF.clarao.value = Math.max(uF.clarao.value, f * .42); uF.aber.value = f; U.choque.value.set(U.choque.x || 0, -.6, 0, f * 1.5); }
       if (A.quadro) A.quadro(dt, U, el); enquadra(dt); }
-    function laco(agora){ if (!viva) return; quadroId = requestAnimationFrame(laco); if (pausado || document.hidden){ antes = 0; return; } const dt = antes ? (agora - antes) / 1000 : .016; antes = agora; simula(dt); desenha();
+    function laco(agora){ if (!viva) return; quadroId = requestAnimationFrame(laco); if (++vez % 30 === 0) fora = !cv.isConnected || !cv.getClientRects().length; if (pausado || fora || document.hidden){ antes = 0; return; } const dt = antes ? (agora - antes) / 1000 : .016; antes = agora; simula(dt); desenha();
       if (!op.fixa && dt < .5){ somaT += dt; somaN++; if (somaT > 1.2){ const m = somaT / somaN; somaT = somaN = 0; if (m > .0195 && quali > .5){ quali = Math.max(.5, quali * (m > .03 ? .78 : .9)); medidas(); } else if (m < .0172 && quali < (leve ? .8 : 1) && Math.random() < .3){ quali = Math.min(leve ? .8 : 1, quali * 1.06); medidas(); } } } }
     const perdeu = e => { e.preventDefault(); if (op.perdeu) op.perdeu(); }; cv.addEventListener('webglcontextlost', perdeu);
     const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), pl = new THREE.Plane(new V3(0, 0, 1), 0);

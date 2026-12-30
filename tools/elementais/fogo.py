@@ -115,7 +115,7 @@ def dedos2(x, y, z):
 CB = (1.30, (0, 1.70, .20), (0, .10, .10))   # cabeca: escala, centro, deslocamento
 P = [dict(n='torso', f=torso, osso='peito', osso2='torso', de=(0, .95, 0), ate=(0, .55, 0), bb=((-1.35,-.42,-.75), (1.35,2.12,.85)), h=.0125, tris=4600, uv=1.0),
      dict(n='nucleo', f=nucleo, osso='nucleo', bb=((-.22,.80,.28), (.22,1.24,.76)), h=.02, tris=260, uv=.5),
-     dict(n='costas', f=costas, osso='peito', bb=((-1.75,1.4,-1.3), (1.75,2.95,-.1)), h=.014, tris=900, uv=.6),
+     dict(n='costas', f=costas, osso='costas', bb=((-1.75,1.4,-1.3), (1.75,2.95,-.1)), h=.014, tris=900, uv=.6),
      escala(dict(n='cabeca', f=cabeca, osso='cabeca', bb=((-.85,1.42,-.04), (.85,2.86,.86)), h=.011, tris=3300, uv=1.35), *CB),
      escala(dict(n='mandibula', f=mandibula, osso='mandibula', bb=((-.38,1.05,.12), (.38,1.75,.78)), h=.011, tris=1500, uv=1.35), *CB),
      *par(dict(n='ombroE', f=ombro, osso='ombroE', bb=((.5,1.0,-.66), (1.95,2.36,.62)), h=.0125, tris=1500, uv=1.0)),
@@ -124,7 +124,7 @@ P = [dict(n='torso', f=torso, osso='peito', osso2='torso', de=(0, .95, 0), ate=(
      *par(dict(n='maoE', f=mao, osso='maoE', bb=((1.48,-.60,.28), (2.36,.12,.92)), h=.011, tris=560, uv=1.0)),
      *par(dict(n='ded1E', f=dedos1, osso='ded1E', bb=((1.64,-.68,.38), (2.34,-.16,.8)), h=.0095, tris=560, uv=1.0)),
      *par(dict(n='ded2E', f=dedos2, osso='ded2E', bb=((1.64,-.95,.52), (2.34,-.42,.9)), h=.009, tris=560, uv=1.0))]
-OS = ossos_par([('raiz', '', (0,0,0)), ('torso', 'raiz', (0,.35,-.05)), ('peito', 'torso', (0,.85,-.08)), ('nucleo', 'peito', (NX,NY,NZ-.04)), ('cabeca', 'peito', (0,1.76,.08)), ('mandibula', 'cabeca', (0,1.72,.38)),
+OS = ossos_par([('raiz', '', (0,0,0)), ('torso', 'raiz', (0,.35,-.05)), ('peito', 'torso', (0,.85,-.08)), ('nucleo', 'peito', (NX,NY,NZ-.04)), ('costas', 'peito', (0,1.8,-.4)), ('cabeca', 'peito', (0,1.76,.08)), ('mandibula', 'cabeca', (0,1.72,.38)),
      ('ombroE', 'peito', (.85,1.50,-.08)), ('bracoE', 'ombroE', (1.30,1.48,.0)), ('antebE', 'bracoE', (1.70,.92,.06)), ('maoE', 'antebE', (1.96,.02,.46)), ('ded1E', 'maoE', (1.99,-.32,.55)), ('ded2E', 'ded1E', (1.99,-.545,.63))])
 CORES = [(.075,.07,.075), (.2,.05,.02), (.05,.045,.05), (.3,.1,.02), (1.0,.42,.08), (1.0,.35,.12), (.35,.4,.9)]
 if __name__ == '__main__': principal('fogo', P, OS, CORES)

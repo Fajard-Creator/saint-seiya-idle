@@ -227,7 +227,7 @@ const Elementais = (() => {
       ultimaPose = {}; for (const n in alvoPose) ultimaPose[n] = alvoPose[n].slice();
       const calma = self.morto ? Math.max(0, 1 - self.fim.t / (self.fim.ms * .3)) : 1; if (E.repouso) E.repouso(somaPose, T, {fase:f.value, furia:u.furia.value, k:calma, vivo:!self.morto, clipe});
       /* olhar: a cabeça e o peito seguem o alvo */
-      const oa = est.alvo ? lim(Math.atan2(est.alvo.x - grupo.position.x, 7) / G, -34, 34) : Math.sin(T * .31) * 9, ob = est.alvo ? 6 : Math.sin(T * .23 + 1) * 3; olhoA[0] += (oa - olhoA[0]) * Math.min(1, dt * 3.2); olhoA[1] += (ob - olhoA[1]) * Math.min(1, dt * 3.2);
+      const la0 = est.alvo ? grupo.worldToLocal(v3.copy(est.alvo)) : null, oa = la0 ? lim(Math.atan2(la0.x, Math.max(la0.z, .8)) / G, -34, 34) : Math.sin(T * .31) * 9, ob = est.alvo ? 6 : Math.sin(T * .23 + 1) * 3; olhoA[0] += (oa - olhoA[0]) * Math.min(1, dt * 3.2); olhoA[1] += (ob - olhoA[1]) * Math.min(1, dt * 3.2);
       const kk = E.olhar || {cabeca:.75, peito:.18}; for (const n in kk) somaPose({[n]:[olhoA[1] * kk[n], olhoA[0] * kk[n], 0]}, calma);
       for (const o of lista){
         const a = alvoPose[o.name], m = mola[o.name], h = Math.min(dt, .05); o.k = o.k || [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 6; i++){ m[i] += (-o.k[i] * 120 - m[i] * 9) * h; o.k[i] += m[i] * h; }
