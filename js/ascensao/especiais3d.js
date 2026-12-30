@@ -2,12 +2,15 @@
    ESPECIAIS 3D (v1.50) — kits por herói e o espetáculo de cada deus.
    Três tempos: invocação (o líder ergue a arma enquanto a fala toca), clímax (o dano sai aqui) e resíduo no chão.
    O aliado entra direto no clímax, em versão curta, sem câmera nem escuridão. O dano, os raios e as recargas são os do
-   kit da classe; mudam os tempos e as poses (coreografia.js), com o dano por segundo mantido (tabela no fim deste arquivo).
+   kit da classe; mudam os tempos e as poses (coreografia.js), com o dano por segundo mantido (tabela abaixo).
    ========================================================= */
 
 /* ---------- kits por herói (o que não está aqui vem da classe) ----------
    solta: enquanto o golpe ainda está sendo armado, a esquiva cancela. Assim a antecipação cresceu sem aumentar o tempo preso. */
-const A3D_ESP_T = {imp:1.42, fim:1.95, pulo:1.18, cine:1.50};
+/* o clímax cai no fim da fala do especial (as gravações duram de 1,5 a 2,4 s) */
+const g3EspT = imp => ({imp, fim:imp + .50, pulo:imp - .24, cine:imp + .08, rastro:[imp - .18, imp + .28]});
+const A3D_FALA_ESP = {kallias:1.55, phaedra:1.52, theron:1.52, leandros:1.62, hades:1.80, zeus:1.62, poseidon:1.70, aurelios:1.70, helion:1.62, erebos:1.80, nyxara:1.78, hercules:1.80, nikias:1.65, damon:1.55, lykos:1.52, myron:1.65, perseu:1.42};
+const A3D_ESP_T = g3EspT(1.50);
 /* tempo que o líder leva nos três golpes (emenda a 84% do 1º e do 2º; .30 s de antecipação lenta e paradas) */
 const g3Tempo = L => .84 * (L[0].dur + L[1].dur) + L[2].dur + .30;
 /* o dano por golpe acompanha a duração nova: o dano por segundo da classe não muda. O tempo preso antes do acerto também não:
@@ -16,41 +19,51 @@ function g3Kit(base, o = {}){
   const B = base === 'hades' ? A3D_KIT_HADES : base === 'poseidon' ? A3_TRIDENTE : A3D_KITS[base], L = B.golpes.map((g, i) => Object.assign({}, g, (o.golpes || [])[i]));
   const k = (g3Tempo(L) / g3Tempo(B.golpes) + (L[0].dur + L[1].dur + L[2].dur) / (B.golpes[0].dur + B.golpes[1].dur + B.golpes[2].dur)) / 2;
   L.forEach((g, i) => { g.mult = Math.round(B.golpes[i].mult * k * 1000) / 1000; g.solta = Math.max(0, Math.round((g.imp - B.golpes[i].imp) * 1000) / 1000); });
-  return Object.assign({}, B, o, {golpes:L, hab:Object.assign({}, B.hab, o.hab), esp:Object.assign({}, B.esp, A3D_ESP_T, {salto:0, curva:null, rastro:[1.24, 1.70]}, o.esp)});
+  return Object.assign({}, B, o, {golpes:L, hab:Object.assign({}, B.hab, o.hab), esp:Object.assign({}, B.esp, o.voz ? g3EspT(A3D_FALA_ESP[o.voz]) : A3D_ESP_T, {salto:0, curva:null}, o.esp)});
 }
 const A3D_KITS_HEROI = {};
+/* Conferido em 30/12 (líder: soma dos golpes ÷ tempo da sequência; preso = parte do tempo em que a esquiva não sai):
+   herói      duração antes → depois           dano/s      preso       herói      duração antes → depois           dano/s      preso
+   hades      .36/.36/.55 → .44/.44/.66        +1,9%    37% → 32%      aurelios   .36/.36/.55 → .52/.50/.84        +3,4%    37% → 27%
+   kallias    .36/.36/.55 → .38/.40/.62        +0,9%    37% → 34%      helion     .36/.36/.55 → .42/.46/.64        +1,9%    37% → 32%
+   phaedra    .30/.30/.44 → .29/.31/.46        +0,2%    35% → 35%      perseu     .36/.36/.55 → .33/.34/.62        −0,2%    37% → 36%
+   leandros   .62/.56/.80 → .60/.58/.82         0,0%    48% → 47%      hercules   .62/.56/.80 → .64/.64/.88        +0,6%    48% → 45%
+   theron     .50/.50/.60 → .50/.50/.62        +0,1%    33% → 33%      nikias     .62/.56/.80 → .52/.58/.80        −0,4%    48% → 47%
+   zeus       .50/.50/.60 → .50/.50/.64        +0,1%    33% → 33%      erebos     .50/.50/.60 → .56/.54/.72        +0,9%    33% → 30%
+   poseidon   igual                             0,0%    43% → 43%      nyxara     .50/.50/.60 → .44/.46/.62        −0,7%    33% → 35%
+   curandeiras e arqueiros: dano/s ±0,1%, preso 36% e 52% (antes 37% e 53%). Aliados: entre −3,1% e +0,7%. */
 const g3G = (dur, imp, o) => Object.assign({dur, imp}, o), g3R = (dur, imp, tau, fim = .72) => [Math.round(tau * imp / dur * 100) / 100, fim];
 /* golpe de lâmina: o rastro acende em `tau` (fração da antecipação) */
 const g3Lam = (dur, imp, tau, o) => g3G(dur, imp, Object.assign({rastro:g3R(dur, imp, tau), zune:Math.round(imp / dur * 82) / 100}, o));
 function g3MontarKits(){
   const K = A3D_KITS_HEROI, SALTA = {salto:1.1, curva:'salta'};
   /* os sete com espetáculo próprio */
-  K.hades = g3Kit('hades', {toque:1.30, golpes:[g3Lam(.44, .21, .62), g3Lam(.44, .20, .30, {gira:-1}), g3Lam(.66, .36, .80, {salto:1.05})], esp:{salto:1.5, curva:'paira'}});
-  K.kallias = g3Kit('guerreiro', {toque:1.20, golpes:[g3Lam(.38, .18, .62), g3Lam(.40, .18, .60), g3Lam(.62, .34, .80, {salto:1.05})], hab:{nome:'Giro Solar', curto:'Giro'}, esp:{salto:1.15, curva:'sobe'}});
-  K.phaedra = g3Kit('assassino', {toque:.80, golpes:[g3Lam(.29, .12, .60), g3Lam(.31, .13, .40, {gira:-1}), g3Lam(.46, .21, .75, {salto:.12})]});
-  K.leandros = g3Kit('tanque', {toque:1.65, rastroFino:true, golpes:[g3Lam(.60, .30, .70), g3Lam(.58, .28, .74, {rastro:null}), g3Lam(.82, .45, .80, {salto:.85})], hab:{nome:'Muralha de Micenas', curto:'Muralha'}, esp:Object.assign({curto:'Égide'}, SALTA)});
-  K.theron = g3Kit('mago', {golpes:[g3G(.50, .21), g3G(.50, .21), g3G(.62, .30, {avanco:0})], hab:{nome:'Trilha de Gelo', curto:'Gelo'}, esp:{curto:'Nevasca'}});
-  K.zeus = g3Kit('mago', {golpes:[g3G(.50, .22), g3G(.50, .21), g3G(.64, .32)]});
-  K.poseidon = g3Kit('poseidon', {toque:1.85, esp:{pulo:1.12}});
+  K.hades = g3Kit('hades', {voz:'hades', toque:1.30, golpes:[g3Lam(.44, .21, .62), g3Lam(.44, .20, .30, {gira:-1}), g3Lam(.66, .36, .80, {salto:1.05})], esp:{salto:1.5, curva:'paira'}});
+  K.kallias = g3Kit('guerreiro', {voz:'kallias', toque:1.20, golpes:[g3Lam(.38, .18, .62), g3Lam(.40, .18, .60), g3Lam(.62, .34, .80, {salto:1.05})], hab:{nome:'Giro Solar', curto:'Giro'}, esp:{salto:1.15, curva:'sobe'}});
+  K.phaedra = g3Kit('assassino', {voz:'phaedra', toque:.80, golpes:[g3Lam(.29, .12, .60), g3Lam(.31, .13, .40, {gira:-1}), g3Lam(.46, .21, .75, {salto:.12})]});
+  K.leandros = g3Kit('tanque', {voz:'leandros', toque:1.65, rastroFino:true, golpes:[g3Lam(.60, .30, .70), g3Lam(.58, .28, .74, {rastro:null}), g3Lam(.82, .45, .80, {salto:.85})], hab:{nome:'Muralha de Micenas', curto:'Muralha'}, esp:Object.assign({curto:'Égide'}, SALTA)});
+  K.theron = g3Kit('mago', {voz:'theron', golpes:[g3G(.50, .21), g3G(.50, .21), g3G(.62, .30, {avanco:0})], hab:{nome:'Trilha de Gelo', curto:'Gelo'}, esp:{curto:'Nevasca'}});
+  K.zeus = g3Kit('mago', {voz:'zeus', golpes:[g3G(.50, .22), g3G(.50, .21), g3G(.64, .32)]});
+  K.poseidon = g3Kit('poseidon', {voz:'poseidon', toque:1.85});
   /* luz: Aurélios pesa (pêndulo do montante), Hélion gira (glaive). metal: Perseu é rápido e mergulha, Nikias empurra, Damon é seco */
-  K.aurelios = g3Kit('guerreiro', {toque:1.45, golpes:[g3Lam(.52, .26, .66), g3Lam(.50, .25, .62), g3Lam(.84, .48, .82)], hab:{nome:'Círculo da Aurora', curto:'Aurora'}, esp:{salto:.7, curva:'paira', curto:'Juízo'}});
-  K.helion = g3Kit('guerreiro', {toque:1.55, golpes:[g3Lam(.42, .20, .28), g3Lam(.46, .22, .36, {gira:1}), g3Lam(.64, .36, .78, {salto:1.25})], hab:{nome:'Roda do Zênite', curto:'Zênite'}, esp:{salto:1.9, curva:'paira', curto:'Sol'}});
-  K.perseu = g3Kit('guerreiro', {toque:1.15, golpes:[g3Lam(.33, .15, .62), g3Lam(.34, .15, .62), g3Lam(.62, .35, .78, {salto:1.7})], hab:{nome:'Passo Alado', curto:'Alado'}, esp:{salto:1.6, curva:'paira', curto:'Górgona'}});
-  K.damon = g3Kit('guerreiro', {toque:1.10, golpes:[g3Lam(.34, .15, .60), g3Lam(.40, .19, .62), g3Lam(.52, .26, .62)]});
-  K.hercules = g3Kit('tanque', {toque:1.25, golpes:[g3Lam(.64, .33, .72), g3Lam(.64, .32, .36, {gira:-1}), g3Lam(.88, .49, .80, {salto:.95})], esp:Object.assign({curto:'Trabalhos'}, SALTA)});
-  K.nikias = g3Kit('tanque', {toque:1.25, golpes:[g3Lam(.52, .26, .66), g3Lam(.58, .28, .62), g3Lam(.80, .43, .60, {rastro:null})], hab:{nome:'Parede de Ferro', curto:'Parede'}, esp:Object.assign({curto:'Bastião'}, SALTA)});
-  K.lykos = g3Kit('assassino', {toque:.80, golpes:[g3Lam(.29, .12, .40, {gira:-1}), g3Lam(.29, .12, .60), g3Lam(.48, .22, .75, {salto:.3})], hab:{nome:'Bote da Nevasca', curto:'Bote'}});
+  K.aurelios = g3Kit('guerreiro', {voz:'aurelios', toque:1.45, golpes:[g3Lam(.52, .26, .66), g3Lam(.50, .25, .62), g3Lam(.84, .48, .82)], hab:{nome:'Círculo da Aurora', curto:'Aurora'}, esp:{salto:.7, curva:'paira', curto:'Juízo'}});
+  K.helion = g3Kit('guerreiro', {voz:'helion', toque:1.55, golpes:[g3Lam(.42, .20, .28), g3Lam(.46, .22, .36, {gira:1}), g3Lam(.64, .36, .78, {salto:1.25})], hab:{nome:'Roda do Zênite', curto:'Zênite'}, esp:{salto:1.9, curva:'paira', curto:'Sol'}});
+  K.perseu = g3Kit('guerreiro', {voz:'perseu', toque:1.15, golpes:[g3Lam(.33, .15, .62), g3Lam(.34, .15, .62), g3Lam(.62, .35, .78, {salto:1.7})], hab:{nome:'Passo Alado', curto:'Alado'}, esp:{salto:1.6, curva:'paira', curto:'Górgona'}});
+  K.damon = g3Kit('guerreiro', {voz:'damon', toque:1.10, golpes:[g3Lam(.34, .15, .60), g3Lam(.40, .19, .62), g3Lam(.52, .26, .62)]});
+  K.hercules = g3Kit('tanque', {voz:'hercules', toque:1.25, golpes:[g3Lam(.64, .33, .72), g3Lam(.64, .32, .36, {gira:-1}), g3Lam(.88, .49, .80, {salto:.95})], esp:Object.assign({curto:'Trabalhos'}, SALTA)});
+  K.nikias = g3Kit('tanque', {voz:'nikias', toque:1.25, golpes:[g3Lam(.52, .26, .66), g3Lam(.58, .28, .62), g3Lam(.80, .43, .60, {rastro:null})], hab:{nome:'Parede de Ferro', curto:'Parede'}, esp:Object.assign({curto:'Bastião'}, SALTA)});
+  K.lykos = g3Kit('assassino', {voz:'lykos', toque:.80, golpes:[g3Lam(.29, .12, .40, {gira:-1}), g3Lam(.29, .12, .60), g3Lam(.48, .22, .75, {salto:.3})], hab:{nome:'Bote da Nevasca', curto:'Bote'}});
   /* sombra: Érebo puxa e esmaga devagar, Nyxara corta com estilhaços e gira. fogo: Eudora semeia brasas */
-  K.erebos = g3Kit('mago', {golpes:[g3G(.56, .25), g3G(.54, .24), g3G(.72, .37)], hab:{nome:'Poço do Abismo', curto:'Abismo'}, esp:{curto:'Vórtice'}});
-  K.nyxara = g3Kit('mago', {golpes:[g3G(.44, .19), g3G(.46, .20, {gira:1}), g3G(.62, .31)], hab:{nome:'Estilhaços da Noite', curto:'Noite'}, esp:{curto:'Eclipse'}});
+  K.erebos = g3Kit('mago', {voz:'erebos', golpes:[g3G(.56, .25), g3G(.54, .24), g3G(.72, .37)], hab:{nome:'Poço do Abismo', curto:'Abismo'}, esp:{curto:'Vórtice'}});
+  K.nyxara = g3Kit('mago', {voz:'nyxara', golpes:[g3G(.44, .19), g3G(.46, .20, {gira:1}), g3G(.62, .31)], hab:{nome:'Estilhaços da Noite', curto:'Noite'}, esp:{curto:'Eclipse'}});
   K.eudora = g3Kit('mago', {golpes:[g3G(.48, .20), g3G(.48, .20), g3G(.64, .31)], hab:{nome:'Trilha de Brasas', curto:'Brasas'}});
   /* cura: a invocação é mais curta, quem caiu não espera */
-  const cura = {imp:.95, fim:1.45, pulo:.63, cine:1.05}; K.panaceia = g3Kit('curandeiro', {golpes:[g3G(.50, .21), g3G(.50, .21), g3G(.62, .29)], esp:cura});
+  const cura = Object.assign(g3EspT(.95), {pulo:.63}); K.panaceia = g3Kit('curandeiro', {golpes:[g3G(.50, .21), g3G(.50, .21), g3G(.62, .29)], esp:cura});
   K.chloris = g3Kit('curandeiro', {golpes:[g3G(.48, .20), g3G(.52, .22), g3G(.64, .30)], hab:{nome:'Jardim da Renovação', curto:'Jardim'}, esp:Object.assign({}, cura, {curto:'Lótus'})}); K.ianthe = g3Kit('curandeiro', {golpes:[g3G(.52, .22), g3G(.48, .20), g3G(.62, .29)], hab:{nome:'Fonte Viva', curto:'Fonte'}, esp:Object.assign({}, cura, {curto:'Águas'})});
   /* arco: Thalassa atira de pé e salta, Myron atira ajoelhado */
-  K.thalassa = g3Kit('arqueiro', {golpes:[g3G(.50, .29), g3G(.50, .29), g3G(.66, .38, {salto:.95})]}); K.myron = g3Kit('arqueiro', {golpes:[g3G(.54, .31), g3G(.46, .27), g3G(.64, .37, {salto:.7})], hab:{nome:'Chuva do Bosque', curto:'Bosque'}});
+  K.thalassa = g3Kit('arqueiro', {golpes:[g3G(.50, .29), g3G(.50, .29), g3G(.66, .38, {salto:.95})]}); K.myron = g3Kit('arqueiro', {voz:'myron', golpes:[g3G(.54, .31), g3G(.46, .27), g3G(.64, .37, {salto:.7})], hab:{nome:'Chuva do Bosque', curto:'Bosque'}});
   /* o protagonista usa o kit da classe: só o especial ganha os três tempos novos */
-  for (const c in A3D_KITS){ const s = A3D_KITS[c].esp; Object.assign(s, c === 'curandeiro' ? cura : A3D_ESP_T, {rastro:[1.24, 1.70]}, c === 'guerreiro' ? {salto:1.15, curva:'sobe'} : c === 'tanque' ? SALTA : {salto:0, curva:null}); }
+  for (const c in A3D_KITS){ const s = A3D_KITS[c].esp; Object.assign(s, c === 'curandeiro' ? cura : A3D_ESP_T, c === 'guerreiro' ? {salto:1.15, curva:'sobe'} : c === 'tanque' ? SALTA : {salto:0, curva:null}); }
 }
 
 /* ---------- ajudantes ---------- */
@@ -160,8 +173,8 @@ function g3Materia(J, id, x, z, k = 1){
   else if (m === 'sombra'){ g3Chao(J, 'fenda', id, x, z, 1.7 * k, 1.05, {prop:.9}); if (id === 'obsidiana') g3Cristais(J, id, x, z, 6, 1.5 * k, {r:.6, gordo:.13, dur:.9}); else { g3P(G, 'orbe', id, x, y + .9, z, {tam:2 * k, dur:.42}); g3Jato(J, 'fumaca', id, x, y + .3, z, 8 * k, {r0:1.2, r1:2, fora:-2.6, sobe:1, tam:1.1, dur:.6}); } g3Jato(J, 'brasa', id, x, y + .2, z, 10 * k, {r0:.2, r1:.9, fora:.6, sobe:3, grav:-1, tam:.13, dur:.7}); }
   else if (m === 'raio') g3Coluna(J, x, z, k);
   else if (id === 'aurora' || z < J.h.z - .6){   /* leque de penas de luz; perto da câmera nenhum feixe sobe */
-    for (let i = 0; i < 7; i++){ const a = (i - 3) * .36, s = Math.sin(a), c = Math.cos(a), h = (2.3 - Math.abs(i - 3) * .22) * k * (z < J.h.z - .6 ? .5 : 1); g3Risco(J, [x + s * .25 * k, y + .05, z], [x + s * h, y + c * h, z + .1], {idioma:id, larg:.42 * k, dur:.52, varre:.10, atraso:Math.abs(i - 3) * .02, afia:.55, ponta:1, fecha:.35}); } g3Chao(J, 'sol', id, x, z, 1.5 * k, 1.1); g3Jato(J, 'brasa', id, x, y + .1, z, 10 * k, {r0:.2, r1:.9, sobe:2.4, grav:-.5, tam:.13, dur:.9}); }
-  else { g3Risco(J, [x, y + 7, z], [x, y, z], {idioma:id, larg:1.15 * k, dur:.42, varre:.06, fecha:.9, afia:.3, ponta:1}); g3Risco(J, [x, y + 7, z], [x, y, z], {idioma:id, larg:.34 * k, dur:.34, varre:.04, afia:.3, ponta:1, brilho:1.2}); g3Chao(J, 'sol', id, x, z, 1.7 * k, 1.1); g3Jato(J, 'brasa', id, x, y + .1, z, 12 * k, {r0:.2, r1:.9, sobe:2.8, grav:-.5, tam:.13, dur:.9}); }
+    for (let i = 0; i < 7; i++){ const a = (i - 3) * .36, s = Math.sin(a), c = Math.cos(a), h = (2.3 - Math.abs(i - 3) * .22) * k * (z < J.h.z - .6 ? .5 : 1); g3Risco(J, [x + s * .25 * k, y + .05, z], [x + s * h, y + c * h, z + .1], {idioma:id, larg:.42 * k, dur:.52, varre:.10, atraso:Math.abs(i - 3) * .02, afia:.55, ponta:1, fecha:.35}); } g3Chao(J, k > .7 ? 'sol' : 'brasas', id, x, z, 1.5 * k, k > .7 ? 1.1 : .7); g3Jato(J, 'brasa', id, x, y + .1, z, 10 * k, {r0:.2, r1:.9, sobe:2.4, grav:-.5, tam:.13, dur:.9}); }
+  else { g3Risco(J, [x, y + 7, z], [x, y, z], {idioma:id, larg:1.15 * k, dur:.42, varre:.06, fecha:.9, afia:.3, ponta:1}); g3Risco(J, [x, y + 7, z], [x, y, z], {idioma:id, larg:.34 * k, dur:.34, varre:.04, afia:.3, ponta:1, brilho:1.2}); g3Chao(J, k > .7 ? 'sol' : 'brasas', id, x, z, 1.7 * k, k > .7 ? 1.1 : .7); g3Jato(J, 'brasa', id, x, y + .1, z, 12 * k, {r0:.2, r1:.9, sobe:2.8, grav:-.5, tam:.13, dur:.9}); }
   return true;
 }
 const G3_CLIMAX = {
