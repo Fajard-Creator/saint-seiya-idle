@@ -6,6 +6,7 @@
 const a3AtlasCarga={};
 async function a3CarregarAtlasSolar(tema){
   const id=(tema&&tema.atlas)||'hiperion';
+  if(typeof t3Carregar==='function'&&await t3Carregar(id))return null;   /* v1.50: o titã esculpido traz as próprias texturas */
   if(!a3AtlasCarga[id]){
     a3AtlasCarga[id]=loadScript('js/data/herois3d/'+(id==='hiperion'?'hiperion':'tita-'+id)+'.js').catch(erro=>{
       a3AtlasCarga[id]=null;
@@ -447,6 +448,7 @@ function a3GrilhoesEtna(T,S){
 function a3Colosso(J,S,T){
   S.tema=J.colosso&&J.colosso.q?J.colosso:null;   /* v0.73: o Hipérion usa as cores originais */
   const raiz=S.raiz=new T.Group();raiz.position.set(0,S.piso,S.centro);J.cena.add(raiz);
+  S.t3=J.arteCacada&&J.arteCacada.t3;if(S.t3){t3Criar(J,S,T);return;}
   a3Liga(T,S);a3MetalSolar(J,S,T);
   if(S.tema&&A3_FORMAS[S.tema.atlas])a3CorpoCacada(J,S,T);
   else{a3Couraca(T,S);a3FaceSolar(T,S);}
@@ -591,8 +593,10 @@ function a3SolImpacto(J,e){
   if(g.tipo!=='circulo')return;
   S.impacto=J.tempo;
   S.bracos[g.mao??0].ultimoImpacto=J.tempo;
+  const novo=!!S.t3;
   /* v1.00: a mão que cravou fica presa por um instante: é a janela para bater no ponto fraco (núcleo na mão) */
   if(g.crava){const A=A3_COLOSSO_JANELA;S.janela={t:A.dur,dur:A.dur,x:g.x,z:g.z,mao:g.mao||0,foice:!!g.foice};a3dAviso(g.foice?'Foice presa! Ataque o núcleo':e.tipo==='kraken'?'Tentáculo preso! Ataque o núcleo':A.aviso,1400,"ok");a3dDecal(J,g.x,g.z,2.4,0xffc84a,A.dur,{enche:false});}   /* v1.04: selo dourado no chão sob a mão presa */
+  if(novo)return;   /* poeira, fenda e tremor do titã novo saem em t3Impacto, no contato do membro */
   if(typeof som==='function')som('fraturaSolar',{intervalo:350});
   S.fenda.visible=true;S.fenda.position.set(g.x,.033,g.z-S.centro);
   a3dLascas(J,g.x,g.z,J.leve?7:15,1.6);
@@ -604,6 +608,7 @@ function a3SolImpacto(J,e){
 const A3_SOL_REACAO={queda:2.3,inclina:.15,costas:.55,cabeca:.2,olhos:.8,calor:.65,apoio:[-6.2,.9,5.9],cotApoio:[-9.6,5.4,8.4]};
 const A3_SOL_FIM={agonia:.95,tomba:1.75,some:3.4,fundo:15};
 function a3AnimarColosso(J,e){
+  if(J.solar.t3)return t3Animar(J,e);
   const S=J.solar,t=J.tempo+(S.tempoEntrada||0),g=e.golpe,prep=e.estado==='prep',atq=e.estado==='atq';
   const suave=THREE.MathUtils.smoothstep;
   const k=prep?e.t/g.prep:atq?1:0,ret=atq?suave(e.t,.095,.4):0;

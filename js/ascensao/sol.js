@@ -93,7 +93,9 @@ function a3SolAbrir(J,s,e){
   J.ov.classList.add('solar');
   for(const o of J.mundoSolar)J.cena.remove(o);
   e.sp.visible=e.sombra.visible=false;e.z=S.z;
-  S.piso=s.y; a3Colosso(J,S,T); a3Eclipse(J,S,T);
+  S.piso=s.y; S.chefe=e; a3Colosso(J,S,T);
+  if(S.t3){t3Arena(J,S,T,e);a3SolNucleo(J,S,T);a3SolVisual(J,e,1);return;}
+  a3Eclipse(J,S,T);
   if(S.relogio&&S.halo)S.halo.visible=false;   /* v1.01: no Cronos o Relógio das Eras toma o lugar do sol */
   const disco=a3SolDisco(T,J);disco.position.set(0,s.y-.01,centro);J.cena.add(disco);
   const pecas=[],tm=S.tema,amb=tm&&a3Ambiente(J);
@@ -108,6 +110,12 @@ function a3SolAbrir(J,s,e){
     for(let j=0;j<5;j++)por(new T.CylinderGeometry(.575,.59,.054,AR.lados),h*.72+j*.083,cOuro);
   }
   J.cena.add(new T.Mesh(a3dJuntar(T,pecas),new T.MeshPhongMaterial({vertexColors:true})));
+  a3SolNucleo(J,S,T);
+  if(typeof a3TitaCenario==='function')a3TitaCenario(J,S,e);   /* v1.44: cenário próprio do titã (titas-cena.js) */
+  a3SolVisual(J,e,1);
+}
+function a3SolNucleo(J,S,T){
+  const tm=S.tema||(J.colosso&&J.colosso.q?J.colosso:null),amb=tm&&a3Ambiente(J);
   const nucleo=S.nucleo=new T.Group();J.cena.add(nucleo);
   const ouro=new T.MeshBasicMaterial({color:a3TemaHex(tm,'ouro',0xffb02c)});
   const estrela=S.estrela=new T.Mesh(new T.IcosahedronGeometry(.54,1),new T.MeshBasicMaterial({color:amb?new T.Color(amb.sol).lerp(new T.Color(0xffffff),.5):0xfff7b9}));
@@ -125,8 +133,6 @@ function a3SolAbrir(J,s,e){
     }
     nucleo.add(m);return m;
   });
-  if(typeof a3TitaCenario==='function')a3TitaCenario(J,S,e);   /* v1.44: cenário próprio do titã (titas-cena.js) */
-  a3SolVisual(J,e,1);
 }
 function a3SolLimitar(S,H){
   H.z=Math.min(H.z,S.z+1.05);
@@ -150,7 +156,7 @@ function a3SolPasso(J,e,dt){
   if(Jn)Jn.t-=dt;
   if(Jn&&Jn.t>0){e.x=Jn.x;e.z=Math.min(Jn.z,S.z);e.cd=Math.max(e.cd||0,Jn.t+.35);}
   else{if(Jn)S.janela=null;e.x=0;e.z=S.z;}
-  if(S.relogio)a3CronosPasso(J,e,dt);
+  if(e.tipo==='cronos')a3CronosPasso(J,e,dt);
   S.cura-=dt;
   if(S.cura<=0){
     S.cura+=10;
@@ -164,7 +170,7 @@ function a3SolPasso(J,e,dt){
 function a3SolVisual(J,e,op){
   const S=J.solar,t=J.tempo;
   a3AnimarColosso(J,e);
-  if(S.relogio)a3CronosAnimar(J,S,e);
+  if(S.relogio&&!S.t3)a3CronosAnimar(J,S,e);
   S.nucleo.scale.setScalar(e.vivo?.51+e.flash*.059:Math.max(0,op)*.51);
   S.aneis[0].rotation.y=t*2;S.aneis[1].rotation.x=t*1.6;S.aneis[2].rotation.z=t*.45;
   S.estrela.material.color.setHex(e.estado==='prep'?0xff500b:e.quebra>0?0xffd36a:0xfff6c3);

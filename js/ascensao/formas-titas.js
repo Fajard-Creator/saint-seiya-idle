@@ -45,6 +45,7 @@ const A3_FORMAS={
   }
 };
 async function a3ArteCacada(tema){
+  if(tema&&typeof t3Carregar==='function'){const t3=await t3Carregar(tema.id);if(t3)return {t3};}   /* v1.50: corpo inteiro esculpido (titas3d.js); sem ele, os corpos antigos */
   if(!tema||!A3_FORMAS[tema.id])return null;
   const img=new Image();
   img.src='assets/titas/'+tema.id+'.webp';

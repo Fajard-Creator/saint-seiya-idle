@@ -45,7 +45,12 @@ with sync_playwright() as pw:
             a3dLevarAoTemplo(J,J.arenas.at(-1));a3dRoteiro(J,true);
             const id=a3Dominio(n).id,S=J.solar;
             if(J.chefeAtual.tipo!==id)throw Error('identidade '+id);
-            if(n===12){
+            // v1.50: corpo inteiro esculpido (titas3d.js); sem o arquivo dele, valem os corpos antigos
+            if(S.t3){
+              const m=S.corpo3d;
+              if(S.t3.id!==id||!m.isSkinnedMesh||!m.visible||m.skeleton.bones.length<50||!S.arena?.piso)throw Error('corpo esculpido '+id);
+              if(!T3_ATOS[id]||!T3_ARENAS[id])throw Error('atuação '+id);
+            }else if(n===12){
               if(S.torso.material!==S.forjado)throw Error('material solar');
             }else{
               if(S.forma?.tronco!==A3_FORMAS[id].tronco || !S.torso.material.isShaderMaterial)throw Error('tronco '+id);
@@ -53,7 +58,8 @@ with sync_playwright() as pw:
             }
           }
           for(let i=0;i<100;i++)a3dPasso(J,1/30);
-          if(n===60&&(J.solar.tema?.atlas!=='encelado'||J.solar.correntes?.count!==16||!J.solar.bracos.every(b=>b.grilhao&&b.dedos)))throw Error('Gigante do Etna');
+          if(n===60&&(J.solar.t3?J.solar.elos?.length!==2||!J.solar.elos.every(c=>c.m.isInstancedMesh&&c.m.instanceMatrix.array.every(Number.isFinite))||!J.solar.bracos.every(b=>b.dedos)
+            :J.solar.tema?.atlas!=='encelado'||J.solar.correntes?.count!==16||!J.solar.bracos.every(b=>b.grilhao&&b.dedos)))throw Error('Gigante do Etna');
           const contato=J.cena.getObjectByName('Contato dos heróis');
           if(!contato || contato.count!==6 || !contato.instanceMatrix.array.every(Number.isFinite))throw Error('sombras');
           for(const m of J.terreno){
@@ -269,8 +275,8 @@ with sync_playwright() as pw:
         elif n==24:
             assert p.evaluate("""()=>{
               const J=A3,e=J.chefeAtual,S=J.solar;
-              if(S.harpe.parent!==S.bracos[1].mao)throw Error('empunhadura');
-              J.intro=null;
+              if(!S.t3||!S.harpe||S.harpe.parent!==S.bracos[1].mao||S.bracos[1].mao!==S.C3.R.o.maoR)throw Error('empunhadura');
+              J.intro=J.travessia=null;
               S.janela=null;
               const verificar=(x,y,z)=>{
                 a3SolVisual(J,e,1);
@@ -294,12 +300,15 @@ with sync_playwright() as pw:
               verificar(g.x,.06,g.z);
               if(!(Math.hypot(S.nucleo.position.x-g.x,S.nucleo.position.z-g.z)<.01))throw Error('núcleo da foice');
               S.janela=null;a3SolVisual(J,e,1);
+              // solta devagar: passado o recuo, a foice volta à guarda
+              for(let i=0;i<90;i++){J.tempo+=1/30;a3SolVisual(J,e,1);}
               return S.harpeQ.peso===0;
             }""")
             p.evaluate('sairAscensao3D(true)')
         else:
             assert p.evaluate("""()=>{
               const J=A3,e=J.chefeAtual,S=J.solar;
+              J.intro=J.travessia=null;S.janela=null;e.quebra=e.stun=e.ruge=0;
               e.estado='atq';
               for(const lado of [-1,1]){
                 const mao=lado<0?0:1;
@@ -318,7 +327,10 @@ with sync_playwright() as pw:
                 e.golpe={tipo:'circulo',mao,x:-2*sinal,z:J.h.z,r:3.4,prep:1,crava:true};
                 e.estado='prep';e.t=.57;
                 a3AnimarColosso(J,e);
-                if(S.chama.parent!==b.mao || sinal*S.torso.rotation.y<.1)throw Error('antecipação '+mao);
+                // antecipação legível: a mão que vai bater sobe acima da cabeça, bem mais alto que a outra
+                if(S.t3){for(let i=0;i<20;i++){J.tempo+=1/30;a3AnimarColosso(J,e);}
+                  if(!(S.bracos[mao].pulso.y>9&&S.bracos[mao].pulso.y-S.bracos[1-mao].pulso.y>4))throw Error('antecipação '+mao+' '+S.bracos.map(b=>b.pulso.y.toFixed(1)));
+                }else if(S.chama.parent!==b.mao || sinal*S.torso.rotation.y<.1)throw Error('antecipação '+mao);
                 e.estado='atq';e.t=0;
                 a3SolImpacto(J,e);
                 a3AnimarColosso(J,e);
@@ -326,7 +338,11 @@ with sync_playwright() as pw:
                 e.t=.18;S.janela.t-=e.t;
                 a3AnimarColosso(J,e);
                 if(!(Math.hypot(S.nucleo.position.x-e.golpe.x,S.nucleo.position.z-e.golpe.z)<.001))throw Error('núcleo '+mao);
-                if(S.correntes){
+                if(S.elos){   // o grilhão partido balança com o pulso
+                  const m=S.elos[mao].m.instanceMatrix.array,antes=m.slice();
+                  for(let i=0;i<6;i++){J.tempo+=1/30;a3AnimarColosso(J,e);}
+                  if(!m.every(Number.isFinite)||m.slice(0,16).every((v,i)=>v===antes[i]))throw Error('elos');
+                }else if(S.correntes){
                   const m=S.correntes.instanceMatrix.array,antes=m.slice();
                   S.atualizarElos(b,J.tempo,0,.12);
                   const ini=mao*128;
