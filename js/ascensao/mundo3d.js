@@ -121,7 +121,7 @@ function a3mMat(J, T, tipo, o = {}){
       /* lajes de 4 m por imagem; a mancha larga e a tinta por laje quebram a repetição */
       cab += `uniform sampler2D tN, tCeu; uniform vec3 cE, cC, cB, cJ; uniform float molha; varying vec2 vUm; ${o.arte ? 'uniform sampler2D tA; varying vec2 vArte;' : ''} vec3 a3Rel; float a3Bronze;\n`;
       cor += `vec2 u = vUm * .215; a3Rel = texture2D(tR, u).xyz; vec3 pc = texture2D(tC, u).rgb; pc *= pc; vec3 mn = texture2D(tN, vPm.xz * .021).rgb; float mancha = mn.r * .6 + mn.g * .4;
-        float junta = 1.0 - smoothstep(.16, .52, a3Rel.b); vec3 c = pc * cP * 1.0 * (.60 + .62 * mancha); a3Bronze = 0.0;
+        float junta = 1.0 - smoothstep(.16, .52, a3Rel.b); vec3 c = pc * cP * .92 * (.52 + .66 * mancha); a3Bronze = 0.0;
         ${o.arte ? `vec3 e = texture2D(tA, vArte).rgb; ${o.arte === 'emblema' ? 'e *= step(abs(vArte.x - .5), .5) * step(abs(vArte.y - .5), .5);' : 'e *= step(vArte.y, 1.0) * step(0.0, vArte.y);'}
         float gasto = .80 + .20 * smoothstep(.30, .62, mn.b); e *= gasto * (1.0 - junta * .7); float vv = .55 + pc.g * .95; c = mix(c, cE * vv, e.r * .93); c = mix(c, cC * vv, e.b * .86); a3Bronze = e.g; c = mix(c, cB * (.55 + .5 * mancha), a3Bronze * .92);` : ''}
         float mus = smoothstep(.46, .72, mn.g + junta * .16 - .06); c = mix(c, cJ * (.45 + pc.g), junta * (.12 + .62 * mus)); c *= 1.0 - junta * .22; c = mix(c, c * mix(vec3(1.0), cJ * 2.4, .5), mus * .26);
@@ -130,7 +130,7 @@ function a3mMat(J, T, tipo, o = {}){
     } else if (muro){
       cab += 'uniform vec3 cJ, cB; varying vec2 vUm; varying vec3 vMat; vec3 a3Rel;\n';
       cor += `vec2 u = vUm * .40; a3Rel = texture2D(tR, u).xyz; vec3 pc = texture2D(tC, u).rgb; pc *= pc; float g = texture2D(tC, vUm * .061 + .3).g; float liso = 1.0 - vMat.x;
-        vec3 c = mix(pc, vec3(.34 + .25 * g), liso * .55) * cP * 2.0 * (.62 + .75 * g); c = mix(c, c * mix(vec3(1.0), cJ * 2.2, .6), smoothstep(.55, .95, vNm.y) * .35 * vMat.x); c = mix(c, cB * (.5 + .7 * g), vMat.y); diffuseColor.rgb = c * vColor; a3Liso = mix(a3Rel.b * .25, .9, vMat.y); a3Emi = 0.0;`;
+        vec3 c = mix(pc * pc * 1.5 + pc * .42, vec3(.32 + .25 * g), liso * .55) * cP * 1.72 * (.58 + .80 * g); c = mix(c, c * mix(vec3(1.0), cJ * 2.2, .6), smoothstep(.55, .95, vNm.y) * .35 * vMat.x); c = mix(c, cB * (.5 + .7 * g), vMat.y); diffuseColor.rgb = c * vColor; a3Liso = mix(a3Rel.b * .25, .9, vMat.y); a3Emi = 0.0;`;
       nor = '{ vec3 n0 = normalize(vNm); vec3 dp1 = dFdx(vPm), dp2 = dFdy(vPm); vec2 d1 = dFdx(vUm), d2 = dFdy(vUm); vec3 q2 = cross(dp2, n0), q1 = cross(n0, dp1); vec3 tg = q2 * d1.x + q1 * d2.x, bt = q2 * d1.y + q1 * d2.y; float k = inversesqrt(max(max(dot(tg, tg), dot(bt, bt)), 1e-12)); vec2 t = (a3Rel.xy * 2.0 - 1.0) * (1.0 - .8 * vMat.y) * mix(.45, 1.15, vMat.x); vec3 w = normalize(n0 + (tg * t.x + bt * t.y) * k); normal = normalize((viewMatrix * vec4(w, 0.0)).xyz); }';
     } else if (rocha){
       cab += `uniform sampler2D tS, tV; uniform vec3 cS, cR; uniform float molha; varying vec2 vMix; vec3 a3Nw; vec2 a3Eixo(int e, vec3 p){ return e == 0 ? p.zy : e == 1 ? p.xz : p.xy; } vec3 a3Tg(int e, vec2 t){ return e == 0 ? vec3(0.0, t.y, t.x) : e == 1 ? vec3(t.x, 0.0, t.y) : vec3(t.x, t.y, 0.0); } ${lava ? 'uniform sampler2D tN; uniform vec3 cL; uniform float uT; vec3 a3Lava;' : ''}\n`;

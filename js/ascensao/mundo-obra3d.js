@@ -1,10 +1,10 @@
 /* =========================================================
    ASCENSÃO 3D · MUNDO, A OBRA (v1.50) — constrói o cenário com os materiais de mundo3d.js.
    Tudo entra em poucas malhas: o terreno é uma só; muros, estátuas, ruínas e pedras são juntados por trecho de
-   24 m; árvores e tufos são instâncias escolhidas a cada passo da câmera (perto: completas; longe: leves).
+   32 m; árvores e tufos são instâncias escolhidas a cada passo da câmera (perto: completas; longe: leves).
    As medidas da via, o piso (`a3dChao`) e as colisões não mudam: aqui só há aparência.
    ========================================================= */
-const A3M_TRECHO = 24;
+const A3M_TRECHO = 32;
 /* ---------- malha de cantaria: perfis varridos ao longo de um caminho ---------- */
 function a3mFaixa(){ return {p:[], n:[], u:[], c:[], m:[], i:[]}; }
 /* secoes: [{x,y,z, ox,oz (para fora), s (metros)}]; perfil: [[fora, altura|f(i), tom, bloco, bronze]] de dentro para fora */
@@ -290,10 +290,11 @@ function a3mTrechos(J){
   const M = J.mundo; if (M.dentro || !M.trechos) return; const z = J.cam.position.z, lim = J.leve ? 84 : 150, perto = J.leve ? 6 : J.movel ? 20 : 34;
   for (const t of M.trechos){ const vis = t.z1 > z - 6 && t.z0 < z + lim, pt = t.z < z + perto && !(J.leve && t.z + A3M_TRECHO < z); t.o.visible = vis && (t.lv ? !pt : pt); if (t.caster) t.caster.visible = t.z < z + 26 && t.z + A3M_TRECHO > z - 8; }
 }
-/* dentro do templo final nada de fora aparece: sai da conta */
-function a3MundoDentro(J){
-  const M = J.mundo; if (!M || !J.templo || M.dentro) return; M.dentro = true;
-  for (const o of [J.ceu, M.fundo, ...J.terreno, ...M.trechos.flatMap(t => [t.o, t.caster]), ...M.grupos.flatMap(g => g.ms.map(s => s.m))]) if (o) o.visible = false;
+/* dentro do templo final nada de fora aparece: sai da conta (e volta se o grupo voltar para fora) */
+function a3mDentro(J){
+  const M = J.mundo, q = !!(J.templo && J.h && !(J.salaOculta || []).length && J.h.z > J.seg[J.seg.length - 1].z0 - .5); if (q === !!M.dentro) return; M.dentro = q; M.ult = null;
+  for (const o of [J.ceu, M.fundo, ...J.terreno]) o.visible = !q;
+  if (q) for (const o of [...M.trechos.flatMap(t => [t.o, t.caster]), ...M.grupos.flatMap(g => g.ms.map(s => s.m))]) if (o) o.visible = false;
 }
 /* ---------- segundo plano: ilhas de rocha, templos, colossos e aqueduto sobre o vão ---------- */
 function a3mSegundoPlano(J){
@@ -315,7 +316,7 @@ function a3MundoEntorno(J, T){
   const g = new T.PlaneGeometry(6.1, 15, 1, 1); g.rotateX(-Math.PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) g.attributes.uv.setXY(i, P.getX(i), P.getZ(i)); const pr = a3mPiso(J, T, g, ''); pr.position.set(0, 0, -7.5);
   const F = a3mFaixa(); for (const l of [-1, 1]) a3mVarre(F, [-15, -7, 0].map(z => ({x:l * 3.05, y:0, z, ox:l, oz:0, s:z + 15})), a3mParapeito(-6, .42)); const mu = a3mMalha(J, T, F, a3mMat(J, T, 'muro'), 'Guarda do patamar'); J.cena.add(mu); M.blocos = [{o:mu, z0:-15, z1:0}, {o:pr, z0:-15, z1:0}];
   a3mTerreno(J, T); a3mPlantar(J, T); a3mSegundoPlano(J); a3mFecharLotes(J, T);
-  J.atualizaVale = () => a3mVegetar(J);
+  J.atualizaVale = () => { a3mDentro(J); a3mVegetar(J); };
   let t = 0, base = null, calor = 0;
   return {
     atualizar(dt){ t += dt; U.uT.value = t; U.arK.value = M.D.ar * (J.leve ? .64 : 1); const H = J.h, c = J.cam && J.cam.position; if (!c) return;
