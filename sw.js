@@ -1,10 +1,13 @@
 /* KLEOS v1.21 (v1.22: limite da mídia): service worker (versão instalável). Rede primeiro para o código, para as atualizações chegarem na hora;
    a cópia guardada só entra sem internet. Mídia de assets/: cópia guardada primeiro, atualizada em segundo plano.
    Trocar VERSAO a cada versão publicada. Desligador de emergência: docs/sw-desligar.js (publicar no lugar deste). */
-const VERSAO = 'kleos-1.55';   /* C3PO A7: SW sem custo no caminho crítico */
+const VERSAO = 'kleos-1.56';   /* C3PO A7: SW sem custo no caminho crítico */
 const MIDIA_MAX = 500;   /* v1.22: limite de arquivos de mídia guardados; os mais antigos saem primeiro */
 const CODIGO = VERSAO + '-codigo', MIDIA = 'kleos-midia';   /* mídia com nome fixo: sobrevive às trocas de versão (sem rebaixar tudo de novo) */
-self.addEventListener('install', () => self.skipWaiting());
+/* crash/reload iOS: a versao nova NAO assume sozinha no meio da partida (skipWaiting+claim trocava o
+   controle e os arquivos sob demanda passavam a vir da versao nova dentro da pagina antiga).
+   Ela espera; a pagina avisa e so manda assumir quando o jogador toca em atualizar fora da luta. */
+self.addEventListener('message', e => { if (e.data === 'KLEOS_ATUALIZAR') self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('kleos-') && k !== MIDIA && k !== CODIGO) await caches.delete(k);   /* só caches antigos do KLEOS; a mídia fixa fica */
   await self.clients.claim();

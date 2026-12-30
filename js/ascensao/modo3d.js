@@ -420,7 +420,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   /* v0.95 (pedido: modos automáticos e fluidez, na linha do Solo Leveling: Arise): o botão passa por AUTO → SEMI → MANUAL.
      SEMI: anda, mira, ataca e esquiva sozinho; a habilidade e o especial ficam com o jogador. ×2 só vale com o AUTO ou o SEMI. */
   J.semi = J.auto && !!S.settings.a3Semi; J.vel2 = !!S.settings.a3Vel2;
-  const modoAuto = () => { const b = $('a3Auto'); if (!b) return; b.textContent = J.auto ? (J.semi ? 'SEMI' : 'AUTO') : 'MANUAL'; b.classList.toggle('on', J.auto); b.classList.toggle('semi', J.semi);
+  const modoAuto = () => { J.ov.classList.toggle('auto', J.auto); const b = $('a3Auto');   /* em AUTO/SEMI o analógico em repouso some (CSS 99z2); tocar à esquerda continua assumindo */ if (!b) return; b.textContent = J.auto ? (J.semi ? 'SEMI' : 'AUTO') : 'MANUAL'; b.classList.toggle('on', J.auto); b.classList.toggle('semi', J.semi);
     b.setAttribute('aria-pressed', String(J.auto)); b.setAttribute('aria-label', J.auto ? (J.semi ? 'Semiautomático: anda e ataca sozinho; habilidade e especial são seus. Toque para manual' : 'Automático: luta sozinho. Toque para semiautomático') : 'Manual: você controla tudo. Toque para automático');
     const v = $('a3Vel'); if (v){ v.hidden = !J.auto; v.classList.toggle('on', J.vel2); v.setAttribute('aria-pressed', String(J.vel2)); } };
   J.alternarAuto = () => { if (J.auto && !J.semi) J.semi = true; else if (J.auto){ J.auto = false; J.semi = false; } else J.auto = true;
@@ -693,7 +693,8 @@ function a3dAviso(html, ms = 1600, cls = ''){
   const pr = A3D_AVISO_PRIO[String(cls).split(' ')[0]] || 1, agora = performance.now();
   if (a.prioAte > agora && pr < a.prio) return;
   a.prio = pr; a.prioAte = agora + ms * .8; a.className = 'a3-aviso ' + cls; a.innerHTML = html; a.getAnimations().forEach(x => x.cancel());
-  a.animate([{opacity:0, transform:'translate(-50%,-50%) scale(1.2)'}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.15}, {opacity:1, offset:.8}, {opacity:0}], {duration:ms, fill:'forwards'});
+  if (String(cls).includes('ganho')) a.animate([{opacity:0, transform:'translateY(4px)'}, {opacity:1, transform:'none', offset:.18}, {opacity:1, offset:.75}, {opacity:0}], {duration:ms, fill:'forwards'});   /* ganho pequeno junto às barras: sem zoom nem centro da tela */
+  else a.animate([{opacity:0, transform:'translate(-50%,-50%) scale(1.2)'}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.15}, {opacity:1, offset:.8}, {opacity:0}], {duration:ms, fill:'forwards'});
 }
 /* v0.22: desenho da barreira de runas — brilho forte no chão que some para cima, faixa de runas gregas e fios
    de luz. Em mistura somada o preto não aparece: de dentro da arena, a parede perto da câmera vira só uma faixa
@@ -1365,7 +1366,7 @@ function a3dPasso(J, real, quadro = null){
 function a3dPoseFinal(J, dt, H = J.h){
   const lider = H === J.h, rig = H.malha.userData.rig; H.t += dt; if (lider) J.tempoFinal = (J.tempoFinal || J.tempo) + dt;
   const gp = H.grp.position;
-  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:(J.tempoFinal || J.tempo) + (H.fase0 || 0), dt, vel:0, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
+  if (rig) poseHades(rig, {estado:H.estado, t:H.t, tempo:(J.tempoFinal || J.tempo) + (H.fase0 || 0), dt, vel:0, arma:H.arma, quem:H.k, classe:H.k === 'protagonista' ? H.cls : null, corpo:{x:gp.x, y:gp.y, z:gp.z, giro:H.grp.rotation.y}});
   if (H.rastro) H.rastro.atualizar(false, dt);
   H.grp.position.y += ((H.estado === 'derrota' ? -.12 : 0) + a3dChao(J, H.z) - H.grp.position.y) * Math.min(1, dt * 6);
   H.grp.rotation.x *= Math.pow(.02, dt);
@@ -2655,10 +2656,22 @@ function sairAscensao3D(silencioso){
   clearInterval(J.seguir);
   // O Three compartilha a geometria de Sprite entre renderers. Os eventos de
   // dispose dela e das malhas reutilizadas retêm o contexto de cada partida.
-  const geometrias = new Set();
+  const geometrias = new Set(), materiais = new Set(), texturas = new Set();
   if (J.geoSprite) geometrias.add(J.geoSprite);
-  J.cena?.traverse(o => { if (o.geometry) geometrias.add(o.geometry); });
+  J.cena?.traverse(o => { if (o.geometry) geometrias.add(o.geometry);
+    for (const m of (Array.isArray(o.material) ? o.material : o.material ? [o.material] : [])){
+      materiais.add(m);
+      for (const k in m) if (m[k] && m[k].isTexture) texturas.add(m[k]);
+      const U = m.userData && m.userData.U;   /* materiais do mundo guardam as texturas nos uniforms */
+      if (U) for (const k in U) if (U[k] && U[k].value && U[k].value.isTexture) texturas.add(U[k].value);
+      if (m.uniforms) for (const k in m.uniforms) if (m.uniforms[k] && m.uniforms[k].value && m.uniforms[k].value.isTexture) texturas.add(m.uniforms[k].value);
+    } });
+  /* dispose de textura so devolve a memoria de video: a imagem guardada nos caches sobe de novo
+     na proxima partida. Sem isto, entrar/sair acumulava textura ate o Safari recarregar a pagina. */
+  for (const t of texturas){ try { t.dispose(); } catch (e){} }
+  for (const m of materiais){ try { m.dispose(); } catch (e){} }
   for (const g of geometrias){ try { g.dispose(); } catch (e){} }
+  J.imgs = null; J.arteCacada = null; J.atlasSolar = null;
   if (typeof cineSoltar === 'function') try { cineSoltar(J); } catch (e){}
   try { J.r?.dispose(); } catch (e){}
   // Cancelar antes de montar o renderer também precisa devolver o contexto.

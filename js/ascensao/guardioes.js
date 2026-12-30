@@ -343,7 +343,7 @@ function a3CaminhoPasso(J){
       if(cura)a3dCurar(J,a,.14);
       else a.energia=Math.min(100,a.energia+23);
     }
-    a3dOnda(J,h.x,h.z,m.cor,3.5,.58);a3dAviso(cura?'Vida do grupo +14%':'Energia do grupo +23',850,'ok');
+    a3dOnda(J,h.x,h.z,m.cor,3.5,.58);a3dAviso(cura?'Vida do grupo +14%':'Energia do grupo +23',1100,'ok ganho');
   }
 }
 

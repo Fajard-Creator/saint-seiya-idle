@@ -44,6 +44,9 @@ function a3MundoCarregar(J){
   if (typeof WebGL2RenderingContext !== 'function' || !(J.contexto instanceof WebGL2RenderingContext)){ J.mundo = null; return Promise.resolve(null); }
   const d = a3Dominio(J.nivel), id = d ? d.id : 'hiperion', D = A3M_DOM[id] || A3M_DOM.hiperion;
   const K = a3mCache || (a3mCache = {img:{}, pecas:null});
+  /* crash iOS: ceu (2048x640) e faixa (3072x384) de dominio antigo saem do cache decodificado;
+     sem a poda, atravessar dominios guardava ~10MB por dominio ate o fim da sessao */
+  for (const n in K.img) if ((n.startsWith('ceu-') && n !== 'ceu-' + id) || (n.startsWith('faixa-') && n !== 'faixa-' + D.faixa)) delete K.img[n];
   const um = n => K.img[n] || (K.img[n] = new Promise(ok => { const im = new Image();
     im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1); ok(im); } catch (e){ ok(null); } };
     im.onerror = () => { delete K.img[n]; ok(null); }; im.src = A3M_DIR + n + '.webp'; }));

@@ -109,6 +109,9 @@ function molasHades(R, s, P, dt){
                         guarda (0–1: parado com inimigos perto), dano (0–1: acabou de levar um golpe)} */
 const HA_PESO_ARMA = {arco:.3, cajado:.5, cetro:.5, espelho:.5, orbe:.5};   /* v0.24: quanto o corpo torce no golpe, por arma (espada/clava/adagas = 1) */
 const HA_PESO_FINAL = 1.6;   /* v1.30: o 3º golpe do protagonista recolhe e entra 60% mais (antecipação da finalização) */
+/* escala y do osso capa*1 por herói de capa longa (barra medida na malha pele3d: hades 0,13 · zeus/poseidon 0,22 ·
+   aurelios 0,10 · chloris 0,03 · erebos 0,08 · nyxara 0,05 · theron 0,21 m; perseu 0,54 e afins ficam de fora) */
+const HA_CAPA_CURTA = {hades:.76, zeus:.78, poseidon:.78, aurelios:.76, chloris:.74, erebos:.76, nyxara:.74, theron:.78};
 const HA_SUAVE = (a, b, k) => { const t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 function poseHadesAlvo(R, s){
   const P = {}, add = (n, x = 0, y = 0, z = 0) => { const v = P[n] || (P[n] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
@@ -119,7 +122,22 @@ function poseHadesAlvo(R, s){
   add('peito', .03 * Math.sin(t * 1.8)); add('cabeca', .02 * Math.sin(t * 1.8 + 1), .07 * Math.sin(t * .55));
   const fl = Math.sin(t * 1.4);
   add('asaE1', 0, 0, .05 * fl); add('asaD1', 0, 0, -.05 * fl); add('asaE2', 0, 0, .05 * Math.sin(t * 1.4 - .6)); add('asaD2', 0, 0, -.05 * Math.sin(t * 1.4 - .6));
-  ['E', 'D'].forEach((l, j) => { for (let k = 1; k <= 3; k++) add('capa' + l + k, (k === 1 ? .03 : 0) + (R.mola && R.mola.capaE1 ? 0 : .035 * Math.sin(t * 1.2 - k * .6 + j * .9))); });   /* com molas, o vento vem delas */
+  /* capa longa (barra a ~0,2 m do chão: Hades/Zeus/Poseidon e afins) pendurada reta vira cortina de costas e
+     esconde as pernas — só sobram as botas soltas embaixo da barra. Base erguida e aberta em leque: a barra
+     sobe para a canela e o meio abre, então coxa/canela/bota leem de costas parado e andando. Correndo, o
+     vento de baixo já ergue, por isso a base encolhe com a velocidade; em golpe/hab/especial fica só um resto. */
+  const capaBase = (s.estado === 'livre' ? 1 : .35) * (1 - .55 * Math.min(1, s.vel || 0));
+  /* a capa é um cone fechado ao redor das pernas: só erguer/abrir alarga o cone e a barra continua na bota.
+     Quem nasceu com a barra a <=0,22 m do chão (medido na malha) encurta a capa no osso (escala y do capa*1),
+     levando a barra para a canela (~0,5 m, como a do Perseu, 0,54 m) sem tocar na malha nem nos dados.
+     Quem não está na tabela (capa já curta, protagonista sem ossos capa*) fica como nasceu. */
+  const capaCurta = HA_CAPA_CURTA[s.quem] || 1;
+  if (R.capaCurta !== capaCurta){ R.capaCurta = capaCurta;
+    for (const l of ['E', 'D']) if (R.por && R.por['capa' + l + '1']) R.por['capa' + l + '1'].scale.y = capaCurta; }
+  ['E', 'D'].forEach((l, j) => { const lado = l === 'E' ? 1 : -1;
+    for (let k = 1; k <= 3; k++) add('capa' + l + k,
+      [.22, .11, .06][k - 1] * capaBase + (R.mola && R.mola.capaE1 ? 0 : .035 * Math.sin(t * 1.2 - k * .6 + j * .9)),
+      0, lado * [.16, .07, .04][k - 1] * capaBase); });   /* com molas, o vento vem delas */
   /* v0.18: parado e sem perigo por perto, o corpo vive: o peso passa de uma perna à outra e a cabeça olha em volta */
   const calmo = s.estado === 'livre' ? Math.max(0, 1 - Math.min(1, (s.vel || 0) * 6)) * (1 - Math.min(1, s.guarda || 0)) : 0;
   /* v1.50: andar, correr e respirar saem de passada.js (juntas de verdade, descontando a pose em que o corpo nasceu) */

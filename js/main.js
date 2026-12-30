@@ -37,4 +37,28 @@ setTimeout(() => { if (typeof prot2dAtualizar === "function") prot2dAtualizar();
 /* v1.21: versão instalável (PWA): ícone na tela inicial, tela cheia e jogo sem internet. Só no site publicado (https)
    e fora do perfil QA: os testes locais em http://127.0.0.1 continuam sem service worker. */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !PERFIL_QA)
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('modo sem internet indisponível:', e.message)));
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    /* versao nova pronta: avisa com botao; NUNCA recarrega sozinho (crash/reload no iPhone).
+       Durante a Ascensao o botao espera a saida da partida. */
+    const avisar = sw => {
+      if (!sw || !navigator.serviceWorker.controller || document.getElementById('kleosAtualizar')) return;
+      const b = document.createElement('button'); b.id = 'kleosAtualizar'; b.className = 'btn gold';
+      b.textContent = 'Nova versão do KLEOS pronta — tocar para atualizar';
+      b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:99998;max-width:92vw';
+      b.onclick = () => {
+        if (typeof A3 !== 'undefined' && A3 && A3.vivo){ if (typeof toast === 'function') toast('Atualização guardada: ela entra quando você sair da partida.'); return; }
+        b.disabled = true; b.textContent = 'Atualizando…';
+        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {once:true});
+        sw.postMessage('KLEOS_ATUALIZAR');
+      };
+      document.body.appendChild(b);
+    };
+    if (reg.waiting) avisar(reg.waiting);
+    reg.addEventListener('updatefound', () => { const sw = reg.installing;
+      if (sw) sw.addEventListener('statechange', () => { if (sw.state === 'installed') avisar(sw); }); });
+    /* procura versao nova de tempos em tempos e ao voltar para a aba (so avisa, nao troca) */
+    let ultima = Date.now();
+    const procurar = () => { if (Date.now() - ultima > 25 * 60000){ ultima = Date.now(); reg.update().catch(() => {}); } };
+    setInterval(procurar, 30 * 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) procurar(); });
+  }).catch(e => console.warn('modo sem internet indisponível:', e.message)));

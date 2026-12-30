@@ -104,13 +104,18 @@
     window.addEventListener('load', fechar);   /* garantia extra: tudo carregou */
     /* arquivo do jogo que não chegou (rede instável): recarrega uma vez; se repetir, avisa em vez de seguir quebrado */
     var falhas = [];
-    document.addEventListener('error', function(e){ var s = e.target; if (s && (s.tagName === 'SCRIPT' || s.tagName === 'LINK')) falhas.push((s.src || s.href || '').split('/').pop()); }, true);
+    function ouvirFalha(e){ var s = e.target; if (s && s.tagName === 'SCRIPT') falhas.push((s.src || '').split('/').pop().split('?')[0]); }
+    document.addEventListener('error', ouvirFalha, true);
     window.addEventListener('load', function(){
-      var ja = false; try { ja = sessionStorage.getItem('kleosRecarga') === '1'; } catch(e){}
-      if (!falhas.length){ try { sessionStorage.removeItem('kleosRecarga'); } catch(e){} return; }
-      if (!ja){ try { sessionStorage.setItem('kleosRecarga', '1'); } catch(e){} location.reload(); return; }
+      document.removeEventListener('error', ouvirFalha, true);   /* script sob demanda que falha depois NAO entra nesta conta */
+      if (!falhas.length) return;
+      /* no maximo UMA recarga automatica a cada 10 min (trava em localStorage: sobrevive a sessao
+         nova que o Safari cria ao recarregar a pagina depois de um crash — sem loop de recarga) */
+      var agora = Date.now(), ultima = 0;
+      try { ultima = +localStorage.getItem('kleosRecargaEm') || 0; } catch(e){}
+      if (agora - ultima > 10 * 60000){ try { localStorage.setItem('kleosRecargaEm', String(agora)); } catch(e){} location.reload(); return; }
       var d = document.createElement('div'); d.className = 'falha-carga'; d.setAttribute('role', 'alert');
-      d.innerHTML = '<span>Parte do jogo não carregou (conexão instável).</span><button onclick="location.reload()">Recarregar</button>';
+      d.innerHTML = '<span>Parte do jogo não carregou (' + falhas.slice(0, 3).join(', ') + ').</span><button onclick="location.reload()">Recarregar</button>';
       document.body.appendChild(d);
     });
     document.addEventListener('load', function(e){

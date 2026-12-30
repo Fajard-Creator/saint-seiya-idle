@@ -498,9 +498,9 @@ function a3dHudLider(J){
   if (!J.aliados || !J.aliados.length){ el.innerHTML = ''; return; }
   el.innerHTML = J.aliados.map(A => { const c = typeof C === 'function' && C(A.k);
     const pv = !a3dMeu(A.k);   /* v1.41: o retrato da prévia fica apagado e não troca o líder */
-    return `<button class="a3-al${pv ? ' previa' : ''}" data-k="${A.k}" aria-label="${pv ? a3dNome(A) + ' (prévia: não lidera)' : 'Trocar para ' + a3dNome(A)}"${pv ? ' style="opacity:.6;filter:saturate(.45)"' : ''}><span class="a3-al-av">${c && typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><span class="a3-al-hp"><i></i></span></button>`; }).join('');
+    return `<button class="a3-al${pv ? ' previa' : ''}" data-k="${A.k}" aria-label="${pv ? a3dNome(A) + ' (prévia: não lidera)' : 'Trocar para ' + a3dNome(A)}"${pv ? ' style="opacity:.6;filter:saturate(.45)"' : ''}><span class="a3-al-av">${c && typeof heroSVG === 'function' ? heroSVG(c, {head:true}) : ''}</span><span class="a3-al-hp"><i></i></span><span class="a3-al-en"><i></i></span></button>`; }).join('');
   el.querySelectorAll('.a3-al').forEach(b => {
-    J.grupoEls[b.dataset.k] = {el:b, hp:b.querySelector('.a3-al-hp i'), f:-1, c:''};
+    J.grupoEls[b.dataset.k] = {el:b, hp:b.querySelector('.a3-al-hp i'), en:b.querySelector('.a3-al-en i'), f:-1, e:-1, c:''};
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const A = (J.aliados || []).find(x => x.k === b.dataset.k); if (A && !(J.trocaCd > 0)) a3dTrocar(J, A); });
   });
   if (!J.onQ){ J.onQ = e => { if (e.code !== 'KeyQ' || e.repeat || A3 !== J || !J.vivo || J.trocaCd > 0) return; const ordem=J.grupoIds, i=ordem.indexOf(J.h.k);
@@ -513,6 +513,7 @@ function a3dHudLider(J){
 function a3dGrupoHud(J){
   for (const A of J.aliados){ const g = J.grupoEls && J.grupoEls[A.k]; if (!g) continue;
     const f = A.caido ? 0 : Math.max(0, A.hp / A.max); if (Math.abs(f - g.f) > .004){ g.f = f; g.hp.style.width = (f * 100).toFixed(1) + '%'; }
+    const en = A.caido ? 0 : Math.max(0, Math.min(1, A.energia / 100)); if (g.en && Math.abs(en - g.e) > .004){ g.e = en; g.en.style.width = (en * 100).toFixed(1) + '%'; }
     const c = A.caido ? 'caido' : A.energia >= 100 ? 'cheio' : ''; if (g.c !== c){ g.c = c; g.el.classList.toggle('caido', c === 'caido'); g.el.classList.toggle('cheio', c === 'cheio'); } }
 }
 

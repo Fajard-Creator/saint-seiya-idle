@@ -19,3 +19,24 @@
 #a3 .a3-joy:active,#a3 .a3-joy.on,#a3 .a3-joy.usa{opacity:1}
 #a3 .a3-b:not(.atk){backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){#a3 .a3-joy{transition:none}}
+
+/* foto Templo 46 (iPhone deitado): correções de HUD.
+   1) Em AUTO/SEMI o analógico em repouso some de vez (era fantasma a .62 sobre o cenário);
+      o toque na metade esquerda faz nascer o flutuante (.solto) e assume, como antes. */
+#a3.auto .a3-joy:not(.solto){opacity:0;pointer-events:none}
+/* 2) Ganho da bênção (vida/energia do grupo): etiqueta pequena sob os retratos, junto às
+      barras — não é aviso de chefe, não atravessa o centro da tela. */
+#a3 .a3-aviso.ganho{left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 104px);
+  transform:none;width:fit-content;max-width:46vw;padding:3px 9px;border:1px solid #c9a25c55;border-radius:999px;
+  background:#100c14cc;font-size:13px;letter-spacing:.04em;text-align:left;text-shadow:0 1px 2px #000}
+@media (orientation:landscape) and (max-height:540px){
+  /* 3) o mapa lateral desce para baixo do selo de FPS (ambos nasciam em ~55px à direita e se cobriam) */
+  #a3 .a3-guia{top:84px}
+  #a3 .a3-aviso.ganho{top:calc(max(6px,env(safe-area-inset-top)) + 100px)}
+}
+/* 4) aliados: vida legível (5px virava um risco) + energia, que só aparecia como brilho aos 100 */
+#a3 .a3-al{height:auto}
+#a3 .a3-al-hp{height:7px}
+#a3 .a3-al-en{position:relative;width:40px;height:5px;background:rgba(10,10,14,.85);border:1px solid rgba(201,162,92,.45);border-radius:2px;overflow:hidden}
+#a3 .a3-al-en i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#f0d078,#b8862e);transition:width .2s ease-out}
+@media (max-height:500px){#a3 .a3-al-en{width:34px}}

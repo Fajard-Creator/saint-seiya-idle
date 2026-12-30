@@ -496,7 +496,7 @@ const SOM = (() => {
      personagem decodifica só as próprias chaves: arma no ar e no acerto, elemento, assinatura e o ESPECIAL próprio
      (heróis); grito e queda (monstros). Enquanto não chegou — ou com "Efeitos dos golpes: Sintetizados" — toca a
      síntese de antes, que continua sendo a reserva de tudo. */
-  const SG = {buf:{}, ult:{}, fila:new Set(), perfis:{}, pedido:false, falhou:false};
+  const SG = {buf:{}, ult:{}, uso:{}, fila:new Set(), perfis:{}, pedido:false, falhou:false};
   const ASS_GRAV = {trovao:'el-trovao', rocha:'el-terra', labareda:'el-fogo', onda:'ass-mare', coro:null};   /* assinaturas que reaproveitam outro som (o coro fica sintetizado) */
   const chaveAss = P => !P.ass ? null : P.ass in ASS_GRAV ? ASS_GRAV[P.ass] : 'ass-' + P.ass;
   const gravadosLigados = () => cfg('efeitosGravados', true) !== false;
@@ -513,7 +513,13 @@ const SOM = (() => {
     if (!SONS_GRAV[k]){ SG.buf[k] = 'sem'; return; }
     SG.buf[k] = 'carregando';
     Promise.all(SONS_GRAV[k].map(u => fetch(u).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab))))
-      .then(bs => { SG.buf[k] = bs; }).catch(() => { SG.buf[k] = 'falhou'; });
+      .then(bs => { SG.buf[k] = bs; SG.uso[k] = performance.now();
+        /* crash iOS: buffer decodificado e grande (float32) e nunca saia; teto de 36 chaves,
+           as mais antigas sem uso voltam a ser decodificadas sob demanda (a sintese cobre o meio) */
+        const prontas = Object.keys(SG.buf).filter(x => Array.isArray(SG.buf[x]));
+        if (prontas.length > 36){ prontas.sort((a, b) => (SG.uso[a] || 0) - (SG.uso[b] || 0));
+          for (const x of prontas.slice(0, prontas.length - 36)){ delete SG.buf[x]; delete SG.uso[x]; } }
+      }).catch(() => { SG.buf[k] = 'falhou'; });
   }
   function chavesDe(id, P){
     if (!P) return [];
@@ -530,7 +536,7 @@ const SOM = (() => {
      dur: corta antes do fim com saída suave (camada de elemento nos acertos comuns). */
   function gravado(t, dest, k, vol, o = {}){
     if (!gravadosLigados()) return false;
-    const bs = SG.buf[k]; if (!Array.isArray(bs)){ carregarSom(k); return false; }
+    const bs = SG.buf[k]; if (!Array.isArray(bs)){ carregarSom(k); return false; } SG.uso[k] = performance.now();
     let i = Math.floor(Math.random() * bs.length); if (bs.length > 1 && i === SG.ult[k]) i = (i + 1) % bs.length; SG.ult[k] = i;
     const b = bs[i], src = fonte(), r = (o.tom || 1) * (1 + (Math.random() * 2 - 1) * .04), g = ganho(vol);
     src.buffer = b; src.playbackRate.value = r; src.connect(g); g.connect(dest);
