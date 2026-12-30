@@ -30,7 +30,7 @@ function passadaCurva(K, fase, c){
 }
 /* como cada corpo nasceu: ângulos de repouso das pernas e braços (graus) e altura do pé */
 function passadaBase(R){
-  if (R.passada) return R.passada; const p = R.por, B = R.passada = {ok:true}, v = n => p[n] && p[n].position;
+  if (R.passada) return R.passada; if (!R.por || !R.por.raiz) return R.passada = {ok:false}; const p = R.por, B = R.passada = {ok:true}, v = n => p[n] && p[n].position;
   for (const l of ['E', 'D']){
     const k = v('canela' + l), q = v('pe' + l), a = v('antebraco' + l), m = v('mao' + l); if (!k || !q || !a || !m){ B.ok = false; return B; }
     const g = u => Math.atan2(u.z, -u.y) / PS_RAD, lado = u => Math.atan2(u.x, -u.y);
