@@ -43,25 +43,25 @@ function hadesVida(T, rig, D, U){
     pD.dev += (ga - pD.dev) * Math.min(1, dt * 30 || 1); rig.ossos[iS].quaternion.setFromAxisAngle(MD.n0, ga); X[iS].copy(rig.ossos[iS].position).applyQuaternion(Q[iM]).add(X[iM]); Q[iS].multiplyQuaternions(Q[iM], rig.ossos[iS].quaternion);
     /* mão esquerda no cabo */
     const quer = M && M.duas ? tabela(M.duas, s.tau) : 0; pE.k += (quer - pE.k) * Math.min(1, dt * 26 || 1); if (pE.k > .01){
-      const lam = tmpD.copy(G0).applyQuaternion(Q[iS]); punhoP.copy(X[iS]).addScaledVector(lam, -.085);
-      for (let i = 0; i < 2; i++){ f.copy(FE0).applyQuaternion(Q[IX.antebracoE]); w.copy(f); maoNoCabo(ME, pE, w, lam, q2); a.set(-.034, -.088, .005).applyQuaternion(q2); c.copy(punhoP).sub(a); polo.set(.75, -.65, -.25).applyQuaternion(Q[IX.peito]); braco2('E', punhoP.clone().sub(a), polo, 1 * pE.k); }
+      const lam = tmpD.copy(G0).applyQuaternion(Q[iS]); punhoP.copy(X[iS]).addScaledVector(lam, -.096);
+      for (let i = 0; i < 2; i++){ f.copy(FE0).applyQuaternion(Q[IX.antebracoE]); w.copy(f); maoNoCabo(ME, pE, w, lam, q2); a.set(-.038, -.099, .006).applyQuaternion(q2); c.copy(punhoP).sub(a); polo.set(.75, -.65, -.25).applyQuaternion(Q[IX.peito]); braco2('E', punhoP.clone().sub(a), polo, 1 * pE.k); }
       f.copy(FE0).applyQuaternion(Q[IX.antebracoE]); w.copy(f); maoNoCabo(ME, pE, w, lam, q2); Q[IX.maoE].multiplyQuaternions(Q[IX.antebracoE], rig.ossos[IX.maoE].quaternion); q1.copy(Q[IX.maoE]).slerp(q2, pE.k); giraLocal(IX.maoE, q1); } else { f.copy(FE0).applyQuaternion(Q[IX.antebracoE]); pE.N.set(-1, 0, 0).applyQuaternion(Q[IX.antebracoE]); }
   }
   /* ---------- asas e rosto ---------- */
   const mola1 = (k, c) => ({x:0, v:0, k, c}), passoM = (m, alvo, dt) => { const h = dt / 3; for (let i = 0; i < 3; i++){ m.v += ((alvo - m.x) * m.k - m.v * m.c) * h; m.x += m.v * h; } return m.x; };
   const AS = {}; for (const l of ['E', 'D']) AS[l] = {ab:mola1(70, 12), arm:mola1(90, 13), y:mola1(60, 11), p:[0, 1, 2, 3, 4].map(i => mola1(80 - i * 8, 10.5 - i * .6))};
-  const FOLHA = [[-.42, 1.02], [-.30, .74], [-.24, .48], [-.22, .26], [-.20, .10]]; let abre = 0, aberto = 0;
+  const FOLHA = [[-.50, 1.02], [-.40, .74], [-.33, .48], [-.29, .26], [-.25, .10]]; let abre = 0, aberto = 0;
   function asas(s, dt){
     const st = s.estado, v = lim(s.vel || 0, 0, 1), t = s.tempo || 0, P = s.alvos && s.alvos.asaE1, extra = P ? -P[2] * 1.5 : 0; let q = .06 + .20 * lim(s.guarda || 0, 0, 1);
     if (st === 'livre') q = Math.max(q, .10 + .52 * sua(.3, .9, v)); if (st === 'golpe') q = .30 + Math.max(0, extra); if (st === 'esq') q = .12; if (st === 'hab') q = .85; if (st === 'esp') q = .55 + Math.max(-.4, extra); if (st === 'vitoria') q = 1; if (st === 'derrota') q = -.15;
     if (s.corpo && s.corpo.y - (s.corpo.chao ?? s.corpo.y) > .25) q = Math.max(q, .95); abre = q; aberto = q; const bat = st === 'livre' ? .035 * Math.sin(t * 1.4) + v * .06 * Math.sin(rig.fase * 2) : 0, tras = sua(.3, .9, v) * (st === 'livre' ? 1 : 0) * .55 + (st === 'esq' ? .7 : 0);
-    for (const l of ['E', 'D']){ const g = l === 'E' ? 1 : -1, A = AS[l], x = passoM(A.ab, q, dt) + bat; rig.eu.set(0, g * (.10 + passoM(A.y, tras, dt) * .8), g * (-.20 + .42 * x)); por['asa' + l + '1'].quaternion.setFromEuler(rig.eu); rig.eu.set(0, g * A.y.x * .35, g * (-.10 + .20 * x)); por['asa' + l + '2'].quaternion.setFromEuler(rig.eu);
+    for (const l of ['E', 'D']){ const g = l === 'E' ? 1 : -1, A = AS[l], x = passoM(A.ab, q, dt) + bat; rig.eu.set(0, g * (.10 + passoM(A.y, tras, dt) * .8), g * (-.30 + .52 * x)); por['asa' + l + '1'].quaternion.setFromEuler(rig.eu); rig.eu.set(0, g * A.y.x * .35, g * (-.10 + .20 * x)); por['asa' + l + '2'].quaternion.setFromEuler(rig.eu);
       for (let i = 0; i < 5; i++){ const F = FOLHA[i], z = passoM(A.p[i], F[0] + (F[1] - F[0]) * q + bat * (1 + i * .3), dt); rig.eu.set(-.04 * i * (1 - q), g * (.05 * i - .02), g * z); por['pena' + l + (i + 1)].quaternion.setFromEuler(rig.eu); } }
   }
   let pisca = 2.2, brasa = [2, .5, .6, .8]; const ang = QT();
   function rosto(s, dt){
     pisca -= dt; if (pisca < -.16) pisca = 2.4 + ((s.tempo || 0) * 7.3 % 3.1); const p = pisca < 0 ? Math.sin(Math.min(1, -pisca / .15) * Math.PI) : 0, cerra = s.estado === 'golpe' || s.estado === 'esp' ? .20 : s.estado === 'derrota' ? .5 : .11; por.palpebra.quaternion.setFromEuler(rig.eu.set(Math.max(p * .60, cerra), 0, 0));
-    const at = s.estado === 'golpe' ? sua(.35, .95, s.tau ?? s.k * 2 ?? 1) * (1 - sua(1.35, 1.9, s.tau ?? 1)) : s.estado === 'esp' || s.estado === 'hab' ? 1 : 0, alvo = [1.9 + 1.1 * at, .55 + 2.9 * at + (s.estado === 'esp' ? 1 : 0), .55 + 1.9 * lim(aberto - .25, 0, 1), .75 + .6 * at]; for (let i = 0; i < 4; i++) brasa[i] += (alvo[i] - brasa[i]) * Math.min(1, dt * 14 || 1); U.uBrasa.value.fromArray(brasa);
+    const at = s.estado === 'golpe' ? sua(.35, .95, s.tau ?? s.k * 2 ?? 1) * (1 - sua(1.35, 1.9, s.tau ?? 1)) : s.estado === 'esp' || s.estado === 'hab' ? 1 : 0, alvo = [1.15 + 1.5 * at, .55 + 2.9 * at + (s.estado === 'esp' ? 1 : 0), .55 + 1.9 * lim(aberto - .25, 0, 1), .75 + .6 * at]; for (let i = 0; i < 4; i++) brasa[i] += (alvo[i] - brasa[i]) * Math.min(1, dt * 14 || 1); U.uBrasa.value.fromArray(brasa);
     /* dedos da mão esquerda: fechados no golpe e na corrida, meio soltos parado, garra aberta na magia */
     const v = lim(s.vel || 0, 0, 1), fe = Math.max(pE.k, s.estado === 'hab' || s.estado === 'esp' && !(pE.k > .2) ? -.25 : s.estado === 'golpe' ? .55 : .10 + .45 * v + .25 * lim(s.guarda || 0, 0, 1)); rosto.f = (rosto.f ?? fe) + (fe - (rosto.f ?? fe)) * Math.min(1, dt * 14 || 1); const x = rosto.f;
     por.dedosE1.quaternion.setFromEuler(rig.eu.set(0, 0, -1.02 * x)); por.dedosE2.quaternion.setFromEuler(rig.eu.set(0, 0, -1.35 * x)); por.polegarE.quaternion.setFromEuler(rig.eu.set(0, .55 * x, -.55 * x));
@@ -88,7 +88,8 @@ function hadesVida(T, rig, D, U){
       for (let q = 0; q < passos; q++){ alvo(0).toArray(P, 0);
         for (let i = 1; i < m; i++){ const o = i * 3, u = i / (m - 1), pu = (C.puxa * (1 - u) * (1 - u) + C.solta) * (K.frente ? 2.2 : 1); alvo(i); const vt = Math.sin(tem * 1.9 + K.j * 1.3 - i * .8) * .55 + Math.sin(tem * 3.1 + K.j * 2.1 - i) * .25;
           for (let k = 0; k < 3; k++){ const x = P[o + k], vel = (x - A[o + k]) * Math.exp(-h * 3.2); A[o + k] = x; P[o + k] = x + vel + (pu * (k === 0 ? a.x - x : k === 1 ? a.y - x : a.z - x) + (k === 1 ? -C.g * .35 : k === 0 ? vt * C.ar : vt * C.ar * .5 - vv * .10)) * h * h * (k === 1 ? 1 : 1); }
-          fora(P, o, 0, 2, K.frente ? .012 : .055); if (K.frente){ const zf = .125 + .02 * u; leva(c.set(K.r[i].x, K.r[i].y, zf), REST.pei, iP, b); if (P[o + 2] < b.z) P[o + 2] = b.z; if (i < 3){ const g = K.r[0].x > 0 ? 1 : -1, X0 = X[iC]; c.set(g, 0, 0).applyQuaternion(Q[iC]); const d = (P[o] - X0.x) * c.x + (P[o + 1] - X0.y) * c.y + (P[o + 2] - X0.z) * c.z; if (d < .108){ P[o] += c.x * (.108 - d); P[o + 1] += c.y * (.108 - d); P[o + 2] += c.z * (.108 - d); } } } }   /* não cruza o rosto */
+          { const te = P[1] + (K.frente ? -.30 : .10) * u; if (P[o + 1] > te) P[o + 1] += (te - P[o + 1]) * .5; }   /* não arrepia para cima */
+          fora(P, o, 0, 2, K.frente ? .012 : .055); if (K.frente){ const zf = .150 + .02 * u; leva(c.set(K.r[i].x, K.r[i].y, zf), REST.pei, iP, b); if (P[o + 2] < b.z) P[o + 2] = b.z; if (i < 3){ const g = K.r[0].x > 0 ? 1 : -1, X0 = X[iC]; c.set(g, 0, 0).applyQuaternion(Q[iC]); const d = (P[o] - X0.x) * c.x + (P[o + 1] - X0.y) * c.y + (P[o + 2] - X0.z) * c.z; if (d < .104){ P[o] += c.x * (.104 - d); P[o + 1] += c.y * (.104 - d); P[o + 2] += c.z * (.104 - d); } } } }   /* não cruza o rosto */
         for (let i = 1; i < m; i++){ const o = i * 3, x = P[o] - P[o - 3], y = P[o + 1] - P[o - 2], z = P[o + 2] - P[o - 1], l = Math.hypot(x, y, z) || 1, k = K.l[i - 1] / l; P[o] = P[o - 3] + x * k; P[o + 1] = P[o - 2] + y * k; P[o + 2] = P[o - 1] + z * k; } }
       /* cordão → ossos: cada um gira o mínimo a partir da cabeça */
       let pai = Q[iC]; for (let i = 0; i < K.o.length; i++){ const o = i * 3; a.copy(K.d0[i]).applyQuaternion(pai); b.set(P[o + 3] - P[o], P[o + 4] - P[o + 1], P[o + 5] - P[o + 2]).normalize(); q1.setFromUnitVectors(a, b); const B = rig.ossos[K.o[i]], z = Q[K.o[i]]; z.multiplyQuaternions(q1, pai); B.quaternion.copy(pai).invert().multiply(z); pai = z; } }
@@ -96,14 +97,14 @@ function hadesVida(T, rig, D, U){
   }
   const franja = {E:{x:mola1(120, 11), z:mola1(120, 11)}, D:{x:mola1(105, 10), z:mola1(105, 10)}};
   /* ---------- panos ---------- */
-  const RD = D.R, PN = [], rad = Math.PI / 180;
+  const RD = D.R, PN = [], rad = Math.PI / 180, PT = D.porte, no = p => [p[0] * PT.geral * 1.06, (p[1] + PT.perna) * PT.geral, p[2] * PT.geral * 1.07];   /* mesmo porte do corpo (tools/hades/porte.py) */
   const cinto = (g, y, r) => { const s = Math.sin(g * rad), c = Math.cos(g * rad); return [(.146 + r) * Math.sign(s) * Math.abs(s) ** .85, y, (c > 0 ? .105 + r : .115 + r) * Math.sign(c) * Math.abs(c) ** .85]; };
-  function novoPano(N, M, ponto, o){ const P = new Float32Array(N * M * 3), L = []; for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) P.set(ponto(i / (N - 1) * 2 - 1, j / (M - 1)), (j * N + i) * 3);
+  function novoPano(N, M, ponto, o){ const P = new Float32Array(N * M * 3), L = []; for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) P.set(no(ponto(i / (N - 1) * 2 - 1, j / (M - 1))), (j * N + i) * 3);
     const dist = (x, y) => Math.hypot(P[x * 3] - P[y * 3], P[x * 3 + 1] - P[y * 3 + 1], P[x * 3 + 2] - P[y * 3 + 2]), liga = (x, y, k) => L.push([x * 3, y * 3, dist(x, y), k]);
-    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++){ const k = j * N + i; if (j) liga(k - N, k, 1); if (i) liga(k - 1, k, .7); if (i && j){ liga(k - N - 1, k, .35); liga(k - N, k - 1, .35); } if (j > 1) liga(k - 2 * N, k, .12); }
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++){ const k = j * N + i; if (j) liga(k - N, k, 1); if (i) liga(k - 1, k, .7); if (i && j){ liga(k - N - 1, k, .35); liga(k - N, k - 1, .35); } if (j > 1) liga(k - 2 * N, k, .55); if (i > 1) liga(k - 2, k, .3); }
     const p = Object.assign({N, M, R:P.slice(), P, A:P.slice(), L, faces:[]}, o); PN.push(p); return p; }
   /* manto: nasce sob as ombreiras, cai pelas costas e abre em duas caudas: as pernas aparecem de costas (pedido do dono) */
-  const manto = novoPano(11, 11, (u, v) => { const k = v ** .85, q = Math.abs(u); return [u * (.235 + .36 * k), 1.625 - .03 * q * q - 1.285 * v, -.160 + .135 * q ** 2.6 - (.27 - .20 * q ** 2) * k]; }, {osso:[IX.peito, IX.raiz], o:[REST.pei, REST.rai], puxa:[90, 2.6], de:0, ate:6, folga:.018, arr:.88, sobe:.34, atras:.05});
+  const manto = novoPano(11, 11, (u, v) => { const k = v ** .85, q = Math.abs(u); return [u * (.270 + .42 * k), 1.640 - .03 * q * q - 1.355 * v, -.175 + .150 * q ** 2.6 - (.26 - .20 * q ** 2) * k]; }, {osso:[IX.peito, IX.raiz], o:[REST.pei, REST.rai], puxa:[90, 7.5], de:0, ate:6, folga:.020, arr:.60, sobe:.30, atras:.05, largo:1});
   /* saia: do cinto aos joelhos, aberta na frente */
   const saia = novoPano(15, 7, (u, v) => { const g = 180 + u * 146, q = Math.abs(u), y = 1.088 - (.47 - .13 * q ** 3) * v, r = .018 + .125 * v ** .9 * (1 - .25 * q ** 4); return cinto(g, y, r); }, {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5.5], de:2, ate:6, folga:.014, arr:.70, sobe:.4});
   const faixa = novoPano(3, 9, (u, v) => [u * (.050 + .018 * v), 1.078 - .84 * v, .152 + .045 * v ** .7], {osso:[IX.raiz, IX.raiz], o:[REST.rai, REST.rai], puxa:[90, 5], de:2, ate:6, folga:.030, arr:.48, sobe:.3});
@@ -111,7 +112,7 @@ function hadesVida(T, rig, D, U){
   /* malha fina: cada face desenha um trecho do pano, com pregas que crescem até a barra */
   const ret = (r, u, v) => [r[0] + u * r[2], r[1] + v * r[3]]; let nv = 0, ni = 0;
   const face = (p, nu, nvv, fo, de, o = {}) => { const F = Object.assign({p, nu, nv:nvv, de0:nv, fora:RD[fo], dentro:RD[de], u0:0, u1:1, v1:1, sobe:0, prega:() => 0, barra:() => 0}, o); nv += (nu + 1) * (nvv + 1); ni += nu * nvv * 6; p.faces.push(F); return F; };
-  face(manto, 32, 20, 'manto_fora', 'manto_dentro', {prega:(u, v) => (.006 + .036 * v ** 1.3) * (Math.cos(u * 6.2832 * 6.5 + 1.1 * Math.sin(u * 9)) + .35 * Math.cos(u * 6.2832 * 13 + 2)), barra:u => { const q = Math.abs(2 * u - 1); return .40 * (1 - sua(0, .62, q)) + .16 * sua(.74, 1, q) + .012 * Math.cos(u * 6.2832 * 6); }});
+  face(manto, 38, 16, 'manto_fora', 'manto_dentro', {prega:(u, v) => (.006 + .036 * v ** 1.3) * (Math.cos(u * 6.2832 * 6.5 + 1.1 * Math.sin(u * 9)) + .35 * Math.cos(u * 6.2832 * 13 + 2)), barra:u => { const q = Math.abs(2 * u - 1); const i = Math.floor(u * 11), f = u * 11 - i, r = Math.abs(Math.sin(i * 12.99 + 4.1) * 43758.5) % 1; return .46 * (1 - sua(.02, .34, q)) + .10 * sua(.80, 1, q) + (.03 + .11 * r) * Math.abs(2 * f - 1) ** .8 + .03 * Math.abs(((u * 26) % 1) * 2 - 1); }});
   face(saia, 34, 9, 'saia', 'saia_dentro', {prega:(u, v) => (.003 + .015 * v) * Math.cos(u * 6.2832 * 11 + Math.sin(u * 13)), barra:u => .06 * Math.cos(u * 6.2832 * 5.5)});
   face(faixa, 4, 14, 'tabv', 'saia_dentro', {prega:(u, v) => .008 * v * Math.cos(u * 9.4 + 1)}); face(faixa, 4, 11, 'tab', 'escuro', {u0:.17, u1:.83, v1:.80, sobe:.010, ponta:.055}); for (const p of fitas) face(p, 2, 6, 'fita', 'saia_dentro', {ponta:.02});
   const G = new T.BufferGeometry(), gp = new Float32Array(nv * 3), gn = new Float32Array(nv * 3), gu = new Float32Array(nv * 2), gd = new Float32Array(nv * 2), gx = new Float32Array(nv * 2), id = new Uint16Array(ni); let ii = 0;
@@ -129,13 +130,13 @@ function hadesVida(T, rig, D, U){
       for (let k = 0; k < N * M; k++){ const j = k / N | 0, v = j / (M - 1); if (!novo && !(Math.abs(P[k * 3]) + Math.abs(P[k * 3 + 1]) + Math.abs(P[k * 3 + 2]) < 9)){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); } if (novo){ alvoPano(p, k, v).toArray(P, k * 3); A.set(P.subarray(k * 3, k * 3 + 3), k * 3); if (j) fora(P, k * 3, p.de, p.ate, p.folga); } else if (j){ const g = p.arr * sua(0, .55, v); arrasta(P, k * 3, g, g * p.sobe); arrasta(A, k * 3, g, g * p.sobe); } }
       if (novo && passos) for (let k = 0; k < A.length; k++) A[k] = P[k];
       for (let q = 0; q < passos; q++){
-        for (let k = 0; k < N * M; k++){ const j = k / N | 0, i = k % N, o = k * 3, v = j / (M - 1); alvoPano(p, k, v); if (!j){ b.toArray(P, o); continue; } const pu = p.puxa[1] + (p.puxa[0] - p.puxa[1]) * (1 - v) ** 5, u = i / (N - 1) * 2 - 1, on = Math.sin(tem * 1.6 + u * 2.4 - v * 3) * .7 + Math.sin(tem * 2.7 - u * 3.1 - v * 4) * .4, fr = Math.exp(-h * 2.6);
+        for (let k = 0; k < N * M; k++){ const j = k / N | 0, i = k % N, o = k * 3, v = j / (M - 1); alvoPano(p, k, v); if (!j){ b.toArray(P, o); continue; } const pb = p.largo && s.estado !== 'livre' ? 24 : p.puxa[1], pu = pb + (p.puxa[0] - pb) * (1 - v) ** 5, u = i / (N - 1) * 2 - 1, on = Math.sin(tem * 1.6 + u * 2.4 - v * 3) * .7 + Math.sin(tem * 2.7 - u * 3.1 - v * 4) * .4, fr = Math.exp(-h * 2.6);
           const vx = (P[o] - A[o]) * fr, vy = (P[o + 1] - A[o + 1]) * fr, vzz = (P[o + 2] - A[o + 2]) * fr; A[o] = P[o]; A[o + 1] = P[o + 1]; A[o + 2] = P[o + 2]; const hh = h * h;
-          P[o] += vx + (pu * (b.x - P[o]) + on * C.ar * .8 * v) * hh; P[o + 1] += vy + (pu * .8 * (b.y - P[o + 1]) - C.g * .22 + Math.abs(vz) * .35 * v) * hh; P[o + 2] += vzz + (pu * (b.z - P[o + 2]) + on * C.ar * v - Math.max(0, vz) * .30 * v) * hh; }
+          P[o] += vx + (pu * (b.x - P[o]) + on * C.ar * .8 * v) * hh; P[o + 1] += vy + (pu * .8 * (b.y - P[o + 1]) - C.g * (p.largo ? .55 : .22) + Math.abs(vz) * .35 * v) * hh; P[o + 2] += vzz + (pu * (b.z - P[o + 2]) + on * C.ar * v - Math.max(0, vz) * .30 * v) * hh; }
         for (let r = 0; r < C.voltas; r++) for (const l of L){ const x = l[0], y = l[1], dx = P[y] - P[x], dy = P[y + 1] - P[x + 1], dz = P[y + 2] - P[x + 2], D2 = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, m = (D2 - l[2]) / D2 * l[3] * (l[3] < .5 && D2 < l[2] ? .4 : 1), px = x < N * 3 ? 0 : y < N * 3 ? 0 : .5, py = 1 - px; if (y < N * 3) continue; P[x] += dx * m * px; P[x + 1] += dy * m * px; P[x + 2] += dz * m * px; P[y] -= dx * m * py; P[y + 1] -= dy * m * py; P[y + 2] -= dz * m * py; }
         for (let k = N; k < N * M; k++) fora(P, k * 3, p.de, p.ate, p.folga);
         if (p.atras != null){ const o = X[IX.peito]; c.set(0, 0, 1).applyQuaternion(Q[IX.peito]); w.set(0, 1, 0).applyQuaternion(Q[IX.peito]);   /* o manto fica atrás do peito e não passa por cima da cabeça */
-          for (let k = N; k < N * M; k++){ const i = k * 3, u = Math.abs((k % N) / (N - 1) * 2 - 1), x = P[i] - o.x, y = P[i + 1] - o.y, z = P[i + 2] - o.z, d = x * c.x + y * c.y + z * c.z, al = p.atras + .10 * u - .10, up = x * w.x + y * w.y + z * w.z, te = .36; if (d > al){ const m = d - al; P[i] -= c.x * m; P[i + 1] -= c.y * m; P[i + 2] -= c.z * m; } if (up > te){ const m = (up - te) * .6; P[i] -= w.x * m; P[i + 1] -= w.y * m; P[i + 2] -= w.z * m; } } } }
+          for (let k = N; k < N * M; k++){ const i = k * 3, u = Math.abs((k % N) / (N - 1) * 2 - 1), x = P[i] - o.x, y = P[i + 1] - o.y, z = P[i + 2] - o.z, d = x * c.x + y * c.y + z * c.z, al = p.atras + .10 * u - .10, up = x * w.x + y * w.y + z * w.z, te = .50; if (d > al){ const m = d - al; P[i] -= c.x * m; P[i + 1] -= c.y * m; P[i + 2] -= c.z * m; } if (up > te){ const m = (up - te) * .3; P[i] -= w.x * m; P[i + 1] -= w.y * m; P[i + 2] -= w.z * m; } } } }
       desenha(p); }
     G.attributes.position.needsUpdate = G.attributes.normal.needsUpdate = true;
   }
@@ -148,7 +149,7 @@ function hadesVida(T, rig, D, U){
   function normais(F, w, H, o){ const s = F.p === manto || F.p === saia ? 1 : -1; for (let j = 0; j < H; j++) for (let i = 0; i < w; i++){ const k = o + j * w + i, l = (i ? k - 1 : k) * 3, r = (i < w - 1 ? k + 1 : k) * 3, t = (j ? k - w : k) * 3, m = (j < H - 1 ? k + w : k) * 3, ax = gp[r] - gp[l], ay = gp[r + 1] - gp[l + 1], az = gp[r + 2] - gp[l + 2], bx = gp[m] - gp[t], by = gp[m + 1] - gp[t + 1], bz = gp[m + 2] - gp[t + 2]; let x = (ay * bz - az * by) * s, y = (az * bx - ax * bz) * s, z = (ax * by - ay * bx) * s; const q = Math.hypot(x, y, z) || 1; gn[k * 3] = x / q; gn[k * 3 + 1] = y / q; gn[k * 3 + 2] = z / q; } }
   /* ---------- jeito próprio: somado aos alvos da pose ---------- */
   /* sola no chão em qualquer estado: não afunda; no ar, fica livre */
-  const SOLA = [[0, -.088, .205], [0, -.088, -.055]]; let solo = 0;
+  const SOLA = [[0, -.092, .235], [0, -.092, -.062]]; let solo = 0;
   function pisa(s, dt){
     const co = s.corpo; if (!co || co.chao == null || s.estado === 'livre'){ solo *= Math.exp(-dt * 14); if (Math.abs(solo) > .001){ por.raiz.position.y += solo; } return; }
     cine(); let y = 9; for (const l of ['E', 'D']) for (const p of SOLA){ a.fromArray(p).applyQuaternion(Q[IX['pe' + l]]).add(X[IX['pe' + l]]); y = Math.min(y, a.y); }

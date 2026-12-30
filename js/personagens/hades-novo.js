@@ -11,9 +11,9 @@
    ========================================================= */
 const HADES_NOVO = {
   arquivo:'js/data/herois3d/hades-novo.js?v=1.60',
-  lamina:[0, 0, 1.10],                       /* do osso da espada à ponta */
+  lamina:[0, 0, 1.24],                       /* do osso da espada à ponta */
   longe:118,                                 /* px de altura na tela abaixo dos quais entra a malha leve */
-  corpo:{coxa:.105, canela:.092, tronco:.175},
+  corpo:{coxa:.122, canela:.104, tronco:.205},
   cabelo:{g:7.5, puxa:26, solta:3.4, ar:.55},
   pano:{g:8.5, ar:.9, passo:1 / 55, voltas:6},
 };
@@ -68,7 +68,7 @@ function hadesNovoMaterial(T, tex, tipo, U){
   vec2 uvx = ${pano ? 'gl_FrontFacing ? vUv : vUvD' : 'vUv'}; gMat = texture2D(tMat, uvx).rgb; vec4 tx = mapTexelToLinear(texture2D(map, uvx)); gSkin = ${cab || pano ? '0.' : 'step(.5, vEx.y) * step(vEx.y, 1.5)'};
   float mA = smoothstep(.62, .92, gMat.g), mB = smoothstep(.22, .30, gMat.g) * (1. - mA); gPano = max(mA, mB) * (1. - gMat.r); vec3 cb = tx.rgb; float lb = dot(cb, vec3(.299, .587, .114));
   cb = tingirHN(cb, uTA, mA * (1. - gMat.r)); cb = tingirHN(cb, uTB, mB * (1. - gMat.r)); cb = tingirHN(cb, uTM, gMat.r * step(.02, uTM.a));
-  diffuseColor.rgb *= min(cb, vec3(.92));`)
+  diffuseColor.rgb *= min(cb, vec3(.92)) * mix(1., .46, gSkin);`)
       .replace('#include <roughnessmap_fragment>', `vec3 tn = texture2D(normalMap, uvx).xyz; float roughnessFactor = clamp(tn.z - uPolido * gMat.r, .14, 1.);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMat.r;')
       .replace('#include <normal_fragment_maps>', `vec3 mapN = vec3(tn.xy * 2. - 1., 0.); mapN.xy *= normalScale * ${cab ? '.5' : '1.'}; mapN.z = sqrt(max(.04, 1. - dot(mapN.xy, mapN.xy))); normal = perturbNormal2Arb(-vViewPosition, normal, mapN, ${cab ? '1.' : 'faceDirection'});`)
@@ -78,22 +78,22 @@ function hadesNovoMaterial(T, tex, tipo, U){
     vec3 ce = tx.rgb / max(.02, max(tx.r, max(tx.g, tx.b))); totalEmissiveRadiance += mix(ce, vec3(1.), .16 * br) * br * ganho;
     if (uVeio.r + uVeio.g + uVeio.b > .001){ float lm = dot(mapTexelToLinear(texture2D(map, uvx, 4.2)).rgb, vec3(.299, .587, .114)), v = smoothstep(.5, 1.4, (lb - lm) / (lm + .05)) * max(gPano, gMat.r) * (1. - gSkin); totalEmissiveRadiance += uVeio * v * (.30 + .22 * sin(uTempo * 1.9 - vViewPosition.y * 2.2)); } }`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-  { vec3 rv = inverseTransformDirection(reflect(-geometry.viewDir, geometry.normal), viewMatrix); radiance += ceuHN(rv, roughnessFactor) * mix(.30, 1.45, gMat.r) * smoothstep(.0, .75, vEx.x + .12); }`)
+  { vec3 rv = inverseTransformDirection(reflect(-geometry.viewDir, geometry.normal), viewMatrix); radiance += ceuHN(rv, roughnessFactor) * mix(${pano ? '.05' : cab ? '.10' : '.30'}, 1.45, gMat.r) * smoothstep(.0, .75, vEx.x + .12); }`)
       .replace('#include <aomap_fragment>', `
-  float oc = clamp(vEx.x * 1.12 + .04, 0., 1.); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= mix(oc, 1., .25); reflectedLight.directDiffuse *= mix(.45, 1., oc); reflectedLight.directSpecular = min(reflectedLight.directSpecular * smoothstep(.05, .7, oc), vec3(${cab ? '.12' : '1.6'}));
+  float oc = clamp(vEx.x * 1.12 + .04, 0., 1.); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= mix(oc, 1., .25); reflectedLight.directDiffuse *= mix(.45, 1., oc); reflectedLight.directSpecular = min(reflectedLight.directSpecular * smoothstep(.05, .7, oc), vec3(${cab ? '.12' : '1.6'}))${pano ? ' * mix(.12, 1., gMat.r)' : ''};
   { float up = inverseTransformDirection(normal, viewMatrix).y; reflectedLight.indirectDiffuse += diffuseColor.rgb * (.16 + .06 * gSkin) * oc + diffuseColor.rgb * gMat.r * smoothstep(.22, .75, lb) * (.20 + .16 * up) * oc; }`)
       .replace('#include <tonemapping_fragment>', `
   { vec3 vd = normalize(vViewPosition); float nv = clamp(dot(normal, vd), 0., 1.), alto = inverseTransformDirection(normal, viewMatrix).y;
-    gl_FragColor.rgb += uRecorte * pow(1. - nv, 3.4) * (.45 + .55 * smoothstep(-.35, .7, alto)) * (.12 + .70 * oc) * (.22 + .5 * lb) * (1. - .6 * gSkin);
+    gl_FragColor.rgb += uRecorte * pow(1. - nv, 3.4) * (.45 + .55 * smoothstep(-.35, .7, alto)) * (.12 + .70 * oc) * (.22 + .5 * lb) * (1. - .6 * gSkin)${cab ? ' * .35' : pano ? ' * .55' : ''};
     #if NUM_DIR_LIGHTS > 0
       vec3 ld = directionalLights[0].direction, lc = directionalLights[0].color; float nl = dot(normal, ld);
       /* pele: a sombra entra em tom quente, e a luz de trás acende orelha e nariz */
-      gl_FragColor.rgb += tx.rgb * lc * gSkin * oc * (smoothstep(-.45, .30, nl) - smoothstep(0., .55, nl)) * vec3(.20, .070, .055);
+      gl_FragColor.rgb += tx.rgb * lc * gSkin * oc * (smoothstep(-.45, .30, nl) - smoothstep(0., .55, nl)) * vec3(.105, .034, .028);
       float tras = max(0., -nl) * max(0., .35 + .65 * dot(vd, -ld)); gl_FragColor.rgb += cb * lc * tras * .10 * gPano * oc;
       ${cab ? `/* fio: dois brilhos em faixa, um claro e um azulado, deslocados pela mecha */
       { vec3 t1 = normalize(vFio + normal * (.10 + .50 * (tn.y - .5))), t2 = normalize(vFio + normal * (-.16 + .6 * (tn.x - .5))), hv = normalize(ld + vd); float a1 = dot(t1, hv), a2 = dot(t2, hv), li = smoothstep(-.25, .45, nl) * oc;
-        gl_FragColor.rgb += lc * li * (vec3(.30, .34, .46) * pow(sqrt(max(0., 1. - a1 * a1)), 110.) * .16 + cb * 2.0 * pow(sqrt(max(0., 1. - a2 * a2)), 26.) * .34);
-        vec3 zc = normalize((viewMatrix * vec4(.15, .9, .35, 0.)).xyz + vd); float a3 = dot(t1, zc); gl_FragColor.rgb += vec3(.07, .10, .20) * pow(sqrt(max(0., 1. - a3 * a3)), 44.) * oc * .45; }` : ''}
+        gl_FragColor.rgb += lc * li * (vec3(.30, .34, .46) * pow(sqrt(max(0., 1. - a1 * a1)), 110.) * .07 + cb * 1.7 * pow(sqrt(max(0., 1. - a2 * a2)), 26.) * .34);
+        vec3 zc = normalize((viewMatrix * vec4(.15, .9, .35, 0.)).xyz + vd); float a3 = dot(t1, zc); gl_FragColor.rgb += vec3(.07, .10, .20) * pow(sqrt(max(0., 1. - a3 * a3)), 44.) * oc * .30; }` : ''}
     #endif
   }
   #include <tonemapping_fragment>`);

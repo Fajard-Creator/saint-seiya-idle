@@ -1,7 +1,7 @@
 # Forja o Hades: python tools/hades/forjar.py [pasta de rascunho]  ->  js/data/herois3d/hades-novo.js
 # Tudo por conta (malha.py, corpo.py, cabelo.py, tinta.py); só o rosto parte de uma base CC0 (ORIGEM.md). Precisa de numpy, scipy, Pillow e bpy (mathutils, só para a sombra de contato).
 import sys,os,io,json,base64,zlib,time; import numpy as np
-from corpo import *; from cabelo import cabeca,cabelo; import tinta
+from corpo import *; from cabelo import cabeca,cabelo; import tinta,porte
 import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
 AQ=os.path.dirname(os.path.abspath(__file__)); t0=time.time(); R=tinta.R; NB=len(OSSOS)
 REG={'rosto':1,'olho':2,'cilio':1,'lamina':3,'guarda':3,'cabo':3,'pomo':3,'pena':4,'gancho':4,'alma':5}
@@ -16,7 +16,7 @@ def pesos(q,V):
 def junta_pecas(L):
     V=[];N=[];U=[];F=[];G=[];W=[];A=[];TG=[];n=0
     for q in L:
-        v,nn,uv,f,fl,de=vinca(q,180. if q.N is not None else 40.); V.append(v);N.append(nn);U.append(uv);F.append(f+n);G.append(fl+n);W.append(pesos(q,q.V)[de]);A.append(np.full(len(v),REG.get(q.nome,0)));TG.append(q.tan[de] if q.tan is not None else np.zeros_like(v)); n+=len(v)
+        Wq=pesos(q,q.V); q.V=porte.pontos(q.V,Wq,q.nome); v,nn,uv,f,fl,de=vinca(q,180. if q.N is not None else 40.); V.append(v);N.append(nn);U.append(uv);F.append(f+n);G.append(fl+n);W.append(Wq[de]);A.append(np.full(len(v),REG.get(q.nome,0)));TG.append(q.tan[de] if q.tan is not None else np.zeros_like(v)); n+=len(v)
     return [np.concatenate(x) for x in (V,N,U,F,G,W,A,TG)]
 P1=corpo(R)+cabeca(R); P2=cabelo(R); M1=junta_pecas(P1); M2=junta_pecas(P2)
 print('corpo',len(M1[0]),len(M1[3]),'longe',len(M1[4]),'| cabelo',len(M2[0]),len(M2[3]),'longe',len(M2[4]))
@@ -51,7 +51,7 @@ def empac(M,ao_,tan):
         x=F.ravel().astype(np.int64); alto=np.maximum.accumulate(np.concatenate([[-1],x]))[:-1]+1; d=alto-x; return d
     d=ind(F); b+=(d&255).astype('u1').tobytes()+(d>>8).astype('u1').tobytes(); x=FL.ravel().astype(np.int64); d=np.diff(np.concatenate([[0],x])); z=np.where(d>=0,2*d,-2*d-1); b+=(z&255).astype('u1').tobytes()+(z>>8).astype('u1').tobytes()
     co=zlib.compressobj(9,zlib.DEFLATED,-15); z=co.compress(b)+co.flush(); return dict(nv=len(V),nt=len(F),nl=len(FL),tan=int(tan),caixa=[mn.round(5).tolist(),mx.round(5).tolist()],b=base64.b64encode(z).decode())
-D=dict(ossos=[dict(n=n,pai=-1 if p is None else NO[p],p=[round(float(x),4) for x in q]) for n,p,q in OSSOS],R={n:[round(float(x),6) for x in r] for n,r in R.items()},cab={k:[list(map(float,p)) for p in v] for k,v in CAB.items()},corpo=empac(M1,a1,False),cabelo=empac(M2,a2,True))
+D=dict(ossos=[dict(n=n,pai=-1 if p is None else NO[p],p=[round(float(x),4) for x in porte.osso(n,q)]) for n,p,q in OSSOS],R={n:[round(float(x),6) for x in r] for n,r in R.items()},cab=porte.cadeias(),porte=porte.PORTE,corpo=empac(M1,a1,False),cabelo=empac(M2,a2,True))
 ras=sys.argv[1] if len(sys.argv)>1 else None
 if ras and '--mesma-tinta' in sys.argv:
     from PIL import Image; im=[Image.open(ras+'/'+n+'.png') for n in ('cor','mat','nrm')]
