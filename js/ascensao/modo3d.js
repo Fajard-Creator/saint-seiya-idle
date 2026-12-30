@@ -486,7 +486,7 @@ function a3dConfirmarAbandono(b){   /* C3PO C3: 1º toque arma, 2º sai — sem 
   sairAscensao3D();
 }
 function a3dPausar(J){
-  if (!J || !J.vivo || !J.h || J.acabou || $('a3Carr')) return;
+  if (!J || !J.vivo || !J.h || J.acabou || $('a3Carr') || J._pausaOpcoes) return;   /* com as Opções abertas, quem retoma é fechar o painel */
   const painel = $('a3Intervalo');
   J.pausado = !J.pausado; J.onBlur(); J.ult = performance.now();
   if (J.pausado && typeof SOM === 'object' && SOM.pararVoz) SOM.pararVoz();   /* C3PO C5 */
@@ -531,7 +531,7 @@ function a3dControles(J){
   /* v0.15: zona morta RADIAL (antes era por eixo, o que "grudava" o movimento nos eixos perto do centro) e magnitude
      analógica reescalada (inclinar pouco = andar devagar). J.toque guarda o eixo da TELA: x para a direita, y para baixo. */
   const mv = e => { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1){ dx /= m; dy /= m; }
-    const a = a3dZonaMorta(dx, dy); J.toque.mx = a.x; J.toque.mz = a.y; jb.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
+    const a = a3dZonaMorta(dx, dy); J.toque.mx = a.x; J.toque.mz = a.y; const curso = Math.max(0, r.width / 2 - jb.offsetWidth / 2); jb.style.transform = `translate(${dx * curso}px,${dy * curso}px)`;   /* o botão do analógico não sai do círculo (deitado o círculo encolhe) */ };
   joy.addEventListener('pointerdown', e => { id = e.pointerId; joy.setPointerCapture(id); mv(e); });
   joy.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
   const volta = () => { joy.style.left = joy.style.top = joy.style.bottom = ''; joy.classList.remove('solto'); };   /* v1.32: o círculo volta ao canto */
@@ -670,7 +670,7 @@ function a3dNum(J, pos, txt, cls, o = {}){
 }
 /* v1.44 (crítica 1.42: "a tela do chefe empilha avisos"): PRIORIDADE. Enquanto um aviso maior está aceso, um menor não o cobre
    (o título do titã não some mais sob o nome de uma habilidade). Sem classe = 1. */
-const A3D_AVISO_PRIO = {chefe:3, quebra:3, esp:2, perfeita:2};
+const A3D_AVISO_PRIO = {chefe:3, quebra:3, esp:2, perfeita:2, ponte:2};   /* a escolha da ponte não some sob o nome de uma habilidade */
 function a3dAviso(html, ms = 1600, cls = ''){
   const a = $('a3Aviso'); if (!a) return;
   const pr = A3D_AVISO_PRIO[String(cls).split(' ')[0]] || 1, agora = performance.now();
@@ -2536,6 +2536,6 @@ function sairAscensao3D(silencioso){
   try {
     if (J.contexto && !J.contexto.isContextLost()) J.contexto.getExtension('WEBGL_lose_context')?.loseContext();
   } catch (e){}
-  J.ov.remove(); A3 = null; { const op = document.getElementById('opLuta'); if (op) op.remove(); }   /* v1.28: o painel Opções da luta não sobrevive à saída */
+  J.ov.remove(); A3 = null; { if (typeof fecharOpcoesLuta === 'function') fecharOpcoesLuta(); else { const op = document.getElementById('opLuta'); if (op) op.remove(); } }   /* v1.28: o painel Opções da luta não sobrevive à saída */
   if (!silencioso) openScreen('percurso');
 }
