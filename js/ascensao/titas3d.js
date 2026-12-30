@@ -176,5 +176,21 @@ function t3Corpo(J,S,T,B,cfg){
   C.passaLuz=dt=>{const U=mat.uniforms;for(const g of U.golpe.value)g.w*=Math.exp(-dt*7);U.bate.value.w*=Math.exp(-dt*5);U.t.value=C.t;};
   return C;
 }
+/* membros moles (tentáculo, serpente, cauda): n cópias numa malha só; cada cópia segue uma curva por pontos (metros da arena) */
+function t3Moles(J,S,T,C,nome,n,nb,comp,o={}){
+  const m=C.B.malhas[nome],ex=o.extra||0,tot=nb+ex,ossos=[],V=()=>new T.Vector3();m.nOssos=tot;
+  for(let c=0;c<n;c++)for(let i=0;i<tot;i++){const b=new T.Bone();b.position.set(...(i<nb?[0,(i+.5)/nb*comp,0]:o.pos[i-nb]));ossos.push(b);}
+  const sk=new T.SkinnedMesh(t3Geo(T,m,n),C.mat);sk.name=nome;sk.frustumCulled=false;sk.add(...ossos);S.raiz.add(sk);S.raiz.updateMatrixWorld(true);
+  const rel=new T.Matrix4().copy(S.raiz.matrixWorld).invert();const inv=ossos.map(b=>new T.Matrix4().multiplyMatrices(rel,b.matrixWorld).invert());sk.bind(new T.Skeleton(ossos,inv),new T.Matrix4());
+  const N=30,am=Array.from({length:N+1},V),ac=new Float32Array(N+1),t=V(),b=V(),x=V(),p=V(),q=V(),M=new T.Matrix4();
+  /* P: pontos de controle; barriga: direção para onde o lado de dentro olha; esp: grossura; fim: fração visível (nasce/some) */
+  const curva=(c,P,barriga,esp=1,torce=0)=>{const k=P.length-1;let L=0;
+    for(let i=0;i<=N;i++){const u=i/N*k,j=Math.min(k-1,u|0),f=u-j,A=P[Math.max(0,j-1)],B=P[j],D=P[j+1],E=P[Math.min(k,j+2)],o=am[i];for(const e of ['x','y','z']){const a=A[e],b_=B[e],c_=D[e],d=E[e];o[e]=b_+.5*f*(c_-a+f*(2*a-5*b_+4*c_-d+f*(3*(b_-c_)+d-a)));}ac[i]=i?(L+=o.distanceTo(am[i-1])):0;}
+    let j=0;const em=(s,out)=>{while(j<N-1&&ac[j+1]<s)j++;while(j>0&&ac[j]>s)j--;const f=(s-ac[j])/Math.max(1e-5,ac[j+1]-ac[j]);return out.lerpVectors(am[j],am[j+1],Math.max(-.2,Math.min(1.2,f)));};
+    b.copy(barriga);for(let i=0;i<nb;i++){const s=(i+.5)/nb*L;em(s,p);em(Math.min(L,s+L*.022),q);em(Math.max(0,s-L*.022),t);t.subVectors(q,t).normalize();b.addScaledVector(t,-b.dot(t));if(b.lengthSq()<1e-6)b.set(0,1,.01).addScaledVector(t,-t.y);b.normalize();if(torce){b.applyAxisAngle(t,torce);}
+      x.crossVectors(t,b);const h=ossos[c*tot+i];M.makeBasis(x,t,b);h.quaternion.setFromRotationMatrix(M);h.position.copy(p);h.scale.setScalar(C.K*esp);}
+    return L;};
+  return {sk,ossos,curva,nb,tot,osso:(c,i)=>ossos[c*tot+i]};
+}
 /* mola pesada para números e vetores */
 function t3Mola(x,alvo,w,dt){const k=1-Math.exp(-w*dt);return x+(alvo-x)*k;}
