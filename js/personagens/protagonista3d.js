@@ -101,7 +101,7 @@ function p3Materiais(T){
   const I = PROT3D.imgs;
   const U = {uBarba:{value:0}, uMarca:{value:0}, uSardas:{value:0}, uCicatriz:{value:0}, uCorCab:{value:new T.Color()}, uCorMarca:{value:new T.Color()}, uRaspado:{value:0},
     uLab:{value:new T.Vector3()}, uOE:{value:new T.Vector3()}, uOD:{value:new T.Vector3()}, uOlhos:{value:.07}, uBrE:{value:new T.Vector4()}, uBrD:{value:new T.Vector4()}, uT:{value:0}, uRoupa:{value:new T.Vector4()}, uLarg:{value:new T.Vector2()}, uCorpoB:{value:0}};
-  const pele = new T.MeshStandardMaterial({map:p3Tex(T, I.pele), roughness:.62, metalness:0, skinning:true});
+  const pele = new T.MeshStandardMaterial({map:p3Tex(T, I.pele), roughness:.62, metalness:0, skinning:true, side:T.DoubleSide, shadowSide:T.BackSide});
   pele.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute vec2 reg;\nvarying vec2 vReg;\nvarying vec3 vP0;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvReg = reg; vP0 = position;');

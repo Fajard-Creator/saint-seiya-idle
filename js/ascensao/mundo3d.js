@@ -40,16 +40,20 @@ const a3mS = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))
 
 /* ---------- carga: imagens e peças ficam guardadas entre partidas ---------- */
 let a3mCache = null;
+function a3MundoSoltarCache(){ if(a3mCache) for(const n in a3mCache.img) delete a3mCache.img[n]; }
 function a3MundoCarregar(J){
   if (typeof WebGL2RenderingContext !== 'function' || !(J.contexto instanceof WebGL2RenderingContext)){ J.mundo = null; return Promise.resolve(null); }
   const d = a3Dominio(J.nivel), id = d ? d.id : 'hiperion', D = A3M_DOM[id] || A3M_DOM.hiperion;
   const K = a3mCache || (a3mCache = {img:{}, pecas:null});
   /* crash iOS: ceu (2048x640) e faixa (3072x384) de dominio antigo saem do cache decodificado;
      sem a poda, atravessar dominios guardava ~10MB por dominio ate o fim da sessao */
-  for (const n in K.img) if ((n.startsWith('ceu-') && n !== 'ceu-' + id) || (n.startsWith('faixa-') && n !== 'faixa-' + D.faixa)) delete K.img[n];
-  const um = n => K.img[n] || (K.img[n] = new Promise(ok => { const im = new Image();
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1); ok(im); } catch (e){ ok(null); } };
-    im.onerror = () => { delete K.img[n]; ok(null); }; im.src = A3M_DIR + n + '.webp'; }));
+  for (const n in K.img) if ((n.startsWith('ceu-') && !n.startsWith('ceu-' + id)) || (n.startsWith('faixa-') && !n.startsWith('faixa-' + D.faixa))) delete K.img[n];
+  const pesado=(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)&&typeof a3NivelGrafico==='function'&&['alta','ultra'].includes(a3NivelGrafico());
+  const um = n => { const chave=n+(pesado?'@512':''); return K.img[chave] || (K.img[chave] = new Promise(ok => { const im = new Image();
+    im.onload = () => { try { const teto=(n.startsWith('ceu')||n.startsWith('faixa'))?1024:512, esc=pesado?Math.min(1,teto/Math.max(im.width,im.height)):1;
+        if(esc<1){ const c=document.createElement('canvas'); c.width=Math.round(im.width*esc); c.height=Math.round(im.height*esc); c.getContext('2d').drawImage(im,0,0,c.width,c.height); ok(c); return; }
+        const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1); ok(im); } catch (e){ ok(null); } };
+    im.onerror = () => { delete K.img[chave]; ok(null); }; im.src = A3M_DIR + n + '.webp'; })); };
   const bin = K.pecas || (K.pecas = new Promise(ok => { try { const x = new XMLHttpRequest(); x.open('GET', A3M_DIR + 'mundo.bin'); x.responseType = 'arraybuffer';
     x.onload = () => { try { ok(x.response && x.response.byteLength > 1000 ? a3mAbrir(x.response) : null); } catch (e){ ok(null); } }; x.onerror = () => ok(null); x.send(); } catch (e){ ok(null); } })
     .then(r => { if (!r) K.pecas = null; return r; }));

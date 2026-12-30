@@ -472,6 +472,7 @@ const SOM = (() => {
       const el = document.createElement('script'); el.src = 'js/data/vozes/' + cid + '.js' + (typeof KLEOS_V === 'string' && KLEOS_V ? '?v=' + KLEOS_V : ''); el.async = true;
       el.onload = () => { if (window.FALAS_PT && window.FALAS_PT[cid]) carregarFalas(cid); else FP.falhou[cid] = true; }; el.onerror = () => { FP.falhou[cid] = true; }; document.head.appendChild(el); return; }
     if (FP.buf[cid] || !G) return; const D = FP.buf[cid] = {};
+    const prontos=Object.keys(FP.buf); while(prontos.length>8){ const velho=prontos.shift(); if(velho!==cid){ delete FP.buf[velho]; if(FP.pedido) delete FP.pedido[velho]; } }
     for (const m in F) fetch(F[m]).then(r => r.arrayBuffer()).then(ab => G.ac.decodeAudioData(ab)).then(b => { D[m] = b; }).catch(() => {});
     delete window.FALAS_PT[cid];   /* o texto do áudio não fica na memória */
   }
@@ -517,8 +518,8 @@ const SOM = (() => {
         /* crash iOS: buffer decodificado e grande (float32) e nunca saia; teto de 36 chaves,
            as mais antigas sem uso voltam a ser decodificadas sob demanda (a sintese cobre o meio) */
         const prontas = Object.keys(SG.buf).filter(x => Array.isArray(SG.buf[x]));
-        if (prontas.length > 36){ prontas.sort((a, b) => (SG.uso[a] || 0) - (SG.uso[b] || 0));
-          for (const x of prontas.slice(0, prontas.length - 36)){ delete SG.buf[x]; delete SG.uso[x]; } }
+        const teto=(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)?18:36; if (prontas.length > teto){ prontas.sort((a, b) => (SG.uso[a] || 0) - (SG.uso[b] || 0));
+          for (const x of prontas.slice(0, prontas.length - teto)){ delete SG.buf[x]; delete SG.uso[x]; } }
       }).catch(() => { SG.buf[k] = 'falhou'; });
   }
   function chavesDe(id, P){

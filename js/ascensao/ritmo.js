@@ -72,8 +72,8 @@ function a3Densidade(J,w,h,dpr){
   if(!J.movel)return Math.min(dpr,G.dprPC,Math.sqrt(6000000/(w*h)));   /* teto de ~6 Mpx no computador (monitor grande não estoura a placa) */
   /* crash iOS: no celular Alta/Ultra ficam com teto de 900px/1,9Mpx e densidade 2 (antes Ultra
      desenhava 1179x2556=3,0Mpx + HDR + sombra 2048 no iPhone, ate o Safari matar a pagina) */
-  const lado=Math.min(G.lado,900), pixels=Math.min(G.pixels,1900000);
-  return Math.min(dpr,G.leve?1:2,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
+  const pesado=J.graf==='alta'||J.graf==='ultra'; const lado=Math.min(G.lado,pesado?720:900), pixels=Math.min(G.pixels,pesado?1050000:1900000);
+  return Math.min(dpr,G.leve?1:pesado?1.6:2,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
 }
 function a3Preferencia(k,v){
   if(k==='a3Graf'){
@@ -99,7 +99,7 @@ function a3Qualidade(J){
   J.economia=J.movel && G.economia;
   if(J.dyn)J.dyn.alvoMax=J.movel?60:0;   /* celular: teto de 60 fps em todos os níveis */
   J.r.shadowMap.enabled=G.sombra>0;
-  const lado=J.movel?Math.min(G.sombra,1024):(G.sombraPC||G.sombra);   /* Ultra no celular: sombra 1024, nao 2048 */
+  const lado=J.movel?Math.min(G.sombra,(J.graf==='alta'||J.graf==='ultra')?512:1024):(G.sombraPC||G.sombra);   /* Ultra no celular: sombra 1024, nao 2048 */
   if(J.sol && lado && J.sol.shadow.mapSize.x!==lado){
     J.sol.shadow.mapSize.set(lado,lado);
     if(J.sol.shadow.map){J.sol.shadow.map.dispose();J.sol.shadow.map=null;}

@@ -126,7 +126,7 @@ function poseHadesAlvo(R, s){
      esconde as pernas — só sobram as botas soltas embaixo da barra. Base erguida e aberta em leque: a barra
      sobe para a canela e o meio abre, então coxa/canela/bota leem de costas parado e andando. Correndo, o
      vento de baixo já ergue, por isso a base encolhe com a velocidade; em golpe/hab/especial fica só um resto. */
-  const capaBase = (s.estado === 'livre' ? 1 : .35) * (1 - .55 * Math.min(1, s.vel || 0));
+  const capaBase = (s.estado === 'livre' ? 1 : s.coreo ? .85 : .35) /* coreografia nao ergue a capa: base quase inteira */ * (1 - .55 * Math.min(1, s.vel || 0));
   /* a capa é um cone fechado ao redor das pernas: só erguer/abrir alarga o cone e a barra continua na bota.
      Quem nasceu com a barra a <=0,22 m do chão (medido na malha) encurta a capa no osso (escala y do capa*1),
      levando a barra para a canela (~0,5 m, como a do Perseu, 0,54 m) sem tocar na malha nem nos dados.
@@ -302,7 +302,7 @@ function poseHadesAlvo(R, s){
     add('coxaE', -1.3 * k); add('canelaE', 1.6 * k); add('coxaD', .35 * k); add('canelaD', 1.9 * k); add('peD', -.6 * k);
     add('raiz', 0, .1 * k); add('coluna', .45 * k); add('cabeca', .4 * k);
     add('bracoD', -.7 * k, 0, -.2 * k); add('antebracoD', -.5 * k); add('bracoE', .3 * k, 0, .15 * k); add('antebracoE', -.6 * k);
-    add('asaE1', 0, .3 * k, .35 * k); add('asaD1', 0, -.3 * k, -.35 * k); add('capaE1', -.1 * k); add('capaD1', -.1 * k);
+    add('asaE1', 0, .3 * k, .35 * k); add('asaD1', 0, -.3 * k, -.35 * k); add('capaE1', .15 * k); add('capaD1', .15 * k);
   }
   /* v0.14: reação ao levar um golpe (por cima de qualquer estado): tronco e cabeça para trás, joelhos cedem, capa sacode */
   const dn = Math.min(1, s.dano || 0);
@@ -407,7 +407,7 @@ function poseHades(R, s){
     if (m){
       const pano=b.name.startsWith('capa'), cabelo=b.name.startsWith('cabelo');
       const ondula=(pano||cabelo) ? Math.sin((s.tempo||0)*5.6+Number(b.name.slice(-1))*1.7+(s.vel||0)*2)*(.014+.035*(s.vel||0)) : 0;
-      R.em.set(m.x*(pano ? .64 : 1)+ondula, ondula*.55, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
+      R.em.set((pano ? Math.max(-.08, m.x * .64) : m.x)+ondula /* pano nao atravessa as pernas ao frear */, ondula*.55, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
   });
   if (typeof passadaChao === 'function') passadaChao(R, s, dt);   /* v1.50: o quadril assenta até o pé tocar o chão */
   if (typeof coreoLamina === 'function' && (s.coreo || R.punhos)) coreoLamina(R, s, dt);

@@ -80,7 +80,7 @@ const PELE3D_ELEM = k => { try { const c = typeof C === 'function' && C(k), e = 
 
 /* ---------- material ---------- */
 function pele3dMaterial(T, tex, D, k){
-  const m = new T.MeshStandardMaterial({map:tex.cor, normalMap:tex.nrm, normalScale:new T.Vector2(1, 1), roughness:1, metalness:1});
+  const m = new T.MeshStandardMaterial({map:tex.cor, normalMap:tex.nrm, normalScale:new T.Vector2(1, 1), roughness:1, metalness:1, side:T.DoubleSide, shadowSide:T.BackSide}); /* dobras da coxa/capa: verso nao some */
   const el = new T.Color(PELE3D_ELEM(k)).convertSRGBToLinear(), mx = Math.max(el.r, el.g, el.b, .01), aceso = new T.Color(el.r / mx, el.g / mx, el.b / mx), luz = D.luz ? new T.Color().fromArray(D.luz) : aceso;
   const U = m.userData.U = {
     tMat:{value:tex.mat}, uTempo:{value:0}, uVento:{value:new T.Vector4(0, 0, 0, 1)}, uRecorte:{value:aceso.clone().lerp(new T.Color(1, .82, .62), .35).multiplyScalar(PELE3D.recorte)},
@@ -158,7 +158,7 @@ function pele3dVento(mesh){
     if (novo || Math.hypot(vx, vz) > 40) vx = vy = vz = w = 0;
     const c = Math.cos(g), s = Math.sin(g), alvo = sutil ? [0, 0, 0] : [-(vx * c - vz * s) * V.empurra - w * .006, -vy * V.empurra * .8, -(vx * s + vz * c) * V.empurra];
     for (let i = 0; i < 3; i++){ R.v[i] += ((alvo[i] - R.o[i]) * V.k - R.v[i] * V.c) * dt; R.o[i] = Math.max(-V.lim, Math.min(V.lim, R.o[i] + R.v[i] * dt)); }
-    const rap = Math.min(1, Math.hypot(vx, vz) / 6); U.uTempo.value = t % 1000; U.uVento.value.set(R.o[0], R.o[1], Math.min(.02, R.o[2]), sutil ? 0 : V.onda * (1 + 1.6 * rap));   /* nunca empurra o pano para dentro das pernas */
+    const rap = Math.min(1, Math.hypot(vx, vz) / 6); U.uTempo.value = t % 1000; U.uVento.value.set(Math.max(-.03,Math.min(.03,R.o[0])), Math.max(-.02,R.o[1]), Math.min(.02, R.o[2]), sutil ? 0 : V.onda * (1 + 1.6 * rap));   /* nunca empurra o pano para dentro das pernas */
   };
 }
 
@@ -178,7 +178,7 @@ function pele3dCriar(T, k){
   const D = window.PELE3D_DADOS && window.PELE3D_DADOS[k]; if (!D || !D.imgs) return null;
   try {
     const g = D.geo && D.geo.isBufferGeometry ? D.geo : (D.geo = pele3dGeometria(T, D.lida)), tex = {};
-    for (const n of ['cor', 'nrm', 'mat']){ const t = new T.Texture(D.imgs[n]); t.flipY = false; if (n === 'cor') t.encoding = T.sRGBEncoding; t.anisotropy = n === 'cor' ? 4 : 2; t.needsUpdate = true; tex[n] = t; }
+    for (const n of ['cor', 'nrm', 'mat']){ let img=D.imgs[n]; try{const pesado=(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)&&typeof a3NivelGrafico==='function'&&['alta','ultra'].includes(a3NivelGrafico()); if(pesado&&n==='cor'&&Math.max(img.width,img.height)>512){ if(!D.imgs.cor512){const c=document.createElement('canvas'),e=512/Math.max(img.width,img.height);c.width=Math.round(img.width*e);c.height=Math.round(img.height*e);c.getContext('2d').drawImage(img,0,0,c.width,c.height);D.imgs.cor512=c;} img=D.imgs.cor512; }}catch(e){} const t = new T.Texture(img); t.flipY = false; if (n === 'cor') t.encoding = T.sRGBEncoding; t.anisotropy = n === 'cor' ? 4 : 2; t.needsUpdate = true; tex[n] = t; }
     const mat = pele3dMaterial(T, tex, D, k), ossos = D.ossos.map(o => { const b = new T.Bone(); b.name = o.n; return b; });
     D.ossos.forEach((o, i) => { const p = o.p, q = o.pai < 0 ? [0, 0, 0] : D.ossos[o.pai].p; ossos[i].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); if (o.pai >= 0) ossos[o.pai].add(ossos[i]); });
     const por = {}; ossos.forEach(b => { por[b.name] = b; });

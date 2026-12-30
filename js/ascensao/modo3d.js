@@ -190,7 +190,7 @@ async function iniciarAscensao3D(nivel, grupo, soChefe = false){
   document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
   const J = A3 = {vivo:true, ov, nivel, treino, soChefe, domId:progresso.dom, dom:A3D_DONS[progresso.dom], grupoIds:grupo, auto:S.settings.a3Auto !== false, raf:0, tempo:0, inimigos:[], efeitos:[], projeteis:[], perigos:[], lento:0, tremor:0, parado:0, fase:'subindo', acabou:false, quedas:0, abates:0, nivelSel:nivel};
   try {
-    const cv=ov.querySelector('canvas');
+    if(typeof Teatro3D!=='undefined'&&Teatro3D.soltar)try{Teatro3D.soltar('ascensao');}catch(e){} const cv=ov.querySelector('canvas');
     const opcoes={antialias:!(typeof DESEMPENHO==='object'&&DESEMPENHO.movel)||devicePixelRatio<1.5,powerPreference:'high-performance'};
     J.contexto=cv.getContext('webgl2',opcoes)||cv.getContext('webgl',opcoes);
     if(!J.contexto)return a3dFalhaGrafica(J,'WebGL indisponível. Ative a aceleração gráfica ou use outro navegador.');
@@ -2643,6 +2643,21 @@ function a3dFim(J, venceu){
     if (venceu && typeof som === 'function') for (let i = 0; i < est; i++) setTimeout(() => { if (A3 === J) som('estrela', {intervalo:0}); }, 380 + i * 350);
   }, venceu ? (J.solar ? 4400 : J.templo ? 3300 : 2400) : 1500);   /* v0.14: tempo para ver o golpe final e a pose do Hades; v0.23.1: + o templo purificado; v0.42: a queda inteira do Hipérion */
 }
+function a3dSoltarObjetos(raizes, extras){
+  const geometrias=new Set(), materiais=new Set(), texturas=new Set(extras||[]);
+  for(const raiz of raizes||[]){ if(!raiz) continue;
+    const visita=o=>{ if(o.geometry) geometrias.add(o.geometry);
+      if(o.skeleton&&o.skeleton.dispose) try{o.skeleton.dispose();}catch(e){}
+      if(o.isInstancedMesh&&o.dispose) try{o.dispose();}catch(e){}
+      for(const m of (Array.isArray(o.material)?o.material:o.material?[o.material]:[])){ materiais.add(m);
+        for(const k in m) if(m[k]&&m[k].isTexture) texturas.add(m[k]);
+        const U=m.userData&&m.userData.U; if(U) for(const k in U) if(U[k]&&U[k].value&&U[k].value.isTexture) texturas.add(U[k].value);
+        if(m.uniforms) for(const k in m.uniforms) if(m.uniforms[k]&&m.uniforms[k].value&&m.uniforms[k].value.isTexture) texturas.add(m.uniforms[k].value); } };
+    if(raiz.traverse) raiz.traverse(visita); else visita(raiz); }
+  for(const t of texturas) try{t.dispose();}catch(e){}
+  for(const m of materiais) try{m.dispose();}catch(e){}
+  for(const g of geometrias) try{g.dispose();}catch(e){}
+}
 function sairAscensao3D(silencioso){
   const J = A3; if (!J || !J.ov) { A3 = null; return; }
   /* C3PO: abandono conta na telemetria (não em treino, não ao cancelar a carga, não depois do fim) */
@@ -2656,22 +2671,17 @@ function sairAscensao3D(silencioso){
   clearInterval(J.seguir);
   // O Three compartilha a geometria de Sprite entre renderers. Os eventos de
   // dispose dela e das malhas reutilizadas retêm o contexto de cada partida.
-  const geometrias = new Set(), materiais = new Set(), texturas = new Set();
-  if (J.geoSprite) geometrias.add(J.geoSprite);
-  J.cena?.traverse(o => { if (o.geometry) geometrias.add(o.geometry);
-    for (const m of (Array.isArray(o.material) ? o.material : o.material ? [o.material] : [])){
-      materiais.add(m);
-      for (const k in m) if (m[k] && m[k].isTexture) texturas.add(m[k]);
-      const U = m.userData && m.userData.U;   /* materiais do mundo guardam as texturas nos uniforms */
-      if (U) for (const k in U) if (U[k] && U[k].value && U[k].value.isTexture) texturas.add(U[k].value);
-      if (m.uniforms) for (const k in m.uniforms) if (m.uniforms[k] && m.uniforms[k].value && m.uniforms[k].value.isTexture) texturas.add(m.uniforms[k].value);
-    } });
-  /* dispose de textura so devolve a memoria de video: a imagem guardada nos caches sobe de novo
-     na proxima partida. Sem isto, entrar/sair acumulava textura ate o Safari recarregar a pagina. */
-  for (const t of texturas){ try { t.dispose(); } catch (e){} }
-  for (const m of materiais){ try { m.dispose(); } catch (e){} }
-  for (const g of geometrias){ try { g.dispose(); } catch (e){} }
-  J.imgs = null; J.arteCacada = null; J.atlasSolar = null;
+  const extras=[]; if(J.geoSprite) extras.push(J.geoSprite);
+  for(const mapa of [J.texCache,J.texFx,J.texEsp]) if(mapa&&mapa.forEach) mapa.forEach(x=>{if(x&&x.isTexture)extras.push(x);});
+  if(J.mundo&&J.mundo.tex) extras.push(...Object.values(J.mundo.tex));
+  if(J.pedraHD&&J.pedraHD.tex) extras.push(...Object.values(J.pedraHD.tex));
+  const pool=[]; if(J.poolSpr) J.poolSpr.forEach(l=>pool.push(...l));
+  a3dSoltarObjetos([J.cena,...(J.mundoSolar||[]),...(J.salaOculta||[]),...pool],extras.filter(x=>x&&x.isTexture));
+  J.imgs = null; J.arteCacada = null; J.atlasSolar = null; J.mundo=null; J.pedraHD=null;
+  if(J.movel){ if(typeof T3_CARGA!=='undefined') for(const k in T3_CARGA) delete T3_CARGA[k];
+    const manter=new Set(J.grupoIds||[]);
+    for(const fonte of [window.PELE3D_DADOS,window.HEROI3D_DADOS]) if(fonte) for(const k in fonte) if(!manter.has(k)) delete fonte[k];
+    if(typeof a3MundoSoltarCache==='function') a3MundoSoltarCache(); }
   if (typeof cineSoltar === 'function') try { cineSoltar(J); } catch (e){}
   try { J.r?.dispose(); } catch (e){}
   // Cancelar antes de montar o renderer também precisa devolver o contexto.
