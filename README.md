@@ -9,6 +9,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.64 — Cada modo, um lugar
+
+[Abrir KLEOS v1.64](https://fajard-creator.github.io/saint-seiya-idle/?v=1.64)
+
+- **Nove arenas novas:** anfiteatro com público na Provação de Equipe, bigorna sob o rio de metal na Forja, galerias acesas na Torre, muralha com portão na Defesa, pirâmide nas Ruínas, portal nas Fendas, aros no céu no Desafio Infinito, a casa do guardião e os obeliscos de cristal das Provações.
+- **Inimigos em 3D de volta:** na 1.63, algumas criaturas da luta por turnos tinham voltado a aparecer como figura pintada.
+- **Titãs:** Tifão com dragões verdes, Cronos com cabelo dentro da coroa e capelo da Équidna com escamas maiores. Em pé, a cabeça deles não esconde mais o rosto.
+
 ## v1.63 — O senhor do submundo
 
 [Abrir KLEOS v1.63](https://fajard-creator.github.io/saint-seiya-idle/?v=1.63)

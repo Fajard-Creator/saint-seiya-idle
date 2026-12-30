@@ -37,7 +37,7 @@ nv,nu=26,41;Pc=np.zeros((nv,nu,3))
 for i,v_ in enumerate(np.linspace(0,1,nv)):
     larg=.35+3.35*np.sin(np.pi*(.10+.80*v_))**.75*(1-.25*v_)
     for j,u_ in enumerate(np.linspace(-1,1,nu)):
-        cst=abs(np.sin(u_*np.pi*5));Pc[i,j]=(u_*larg,10.35+DY-5.35*v_-.35*u_*u_+(.16*cst if i in(0,nv-1) else 0),-1.05-.55*np.sin(np.pi*v_)*(1-u_*u_)+.75*abs(u_)**2.2+.10*cst)
+        cst=abs(np.sin(u_*np.pi*3))**1.6;Pc[i,j]=(u_*larg,10.35+DY-5.35*v_-.35*u_*u_+(.30*cst if i==0 else 0),-1.05-.55*np.sin(np.pi*v_)*(1-u_*u_)+.75*abs(u_)**2.2+.05*cst)
 m1=G(Pc);V=np.r_[m1[0],m1[0]-m1[3]['N']*.05];F=np.r_[m1[1],m1[1][:,::-1]+len(m1[0])];uv=np.repeat(np.linspace(0,1,nv),nu);ku=np.tile(np.linspace(-1,1,nu),nv);qq=np.c_[ku,uv,0*uv,0*uv+1];W=np.zeros((len(V),110));k=np.r_[uv,uv];k=ss(k,.45,.95);W[:,H.nomes.index('cabeca')]=1-k;W[:,H.nomes.index('peito')]=k
 P.append(Peca(V,F,'capelo',W,np.r_[qq,qq],.75,'capelo',R=dict(N=np.r_[m1[3]['N'],-m1[3]['N']],ab=np.r_[m1[3]['ab'],m1[3]['ab']],rid=np.r_[m1[3]['rid'],m1[3]['rid']+1])))
 P+=cobra(g,20.,1.12,30,'cauda','cauda',.40,64,14,20,ponta=True)
@@ -62,9 +62,9 @@ def corpete(c):
 def cauda(c):
     q=c['A'];u,v,t,r=q.T;hh,bo,cid=escama_h(u*22,v*120);fr=np.cos(u*2*np.pi);ba=ss(fr,.45,.85)*(t<1);cr=t>1.9;n=fbm(c['P']*2.2,3);des=ss(np.sin(v*78+2.2*np.sin(u*4*np.pi)),.1,.7)*ss(-fr,-.3,.6);cor=mist(mist(hexc(0x0a1812)*.8,hexc(0x357a54)*.66,hh*(.45+.8*cid)),hexc(0x2a1838)*.7,.65*des);cor=mist(cor,hexc(0xa79a78)*.55,ba)*(.7+.6*n)[:,None];pl=np.abs((v*60)%1-.5)*2;cor=np.where(cr[:,None],hexc(0xb8a488)*(.3+.4*(t-1.9)[:,None]),cor);return dict(cor=cor,h=np.where(cr,0,np.where(ba>.5,.10*ss(pl,0,.4),.13*hh)),rug=.24+.2*n,met=.12*(1-ba),emi=np.where(cr,0,.42*(1-ss(np.abs(fbm(c['P']*1.0,3,8)-.5),0,.022))))
 def capelo(c):  # escamas, costelas claras, beira de osso e o par de olhos falsos que acende
-    u,v=c['A'][:,0],c['A'][:,1];hh,bo,cid=escama_h(u*26,v*34);n=fbm(c['P']*2.4,3);cos=(1-ss(np.abs(((u*5)%1)-.5)*-1+.5,.0,.14));cor=mist(hexc(0x10221a)*.8,hexc(0x3f8a5e)*.62,hh*(.4+.8*cid));cor=mist(cor,hexc(0x6a3a78)*.55,.75*ss(np.abs(u),.35,.8));cor=mist(cor,hexc(0xc2a888)*.55,.55*cos)
+    u,v=c['A'][:,0],c['A'][:,1];hh,bo,cid=escama_h(u*13,v*15);n=fbm(c['P']*2.4,3);cos=(1-ss(np.abs(((u*3)%1)-.5)*-1+.5,.0,.14));cor=mist(hexc(0x10221a)*.8,hexc(0x3f8a5e)*.62,hh*(.4+.8*cid));cor=mist(cor,hexc(0x6a3a78)*.55,.75*ss(np.abs(u),.35,.8));cor=mist(cor,hexc(0xc2a888)*.55,.55*cos)
     be=np.maximum(ss(np.abs(u),.93,.985),1-ss(v,.0,.03));cor=mist(cor,hexc(0xd0b890)*.6,be);d=np.hypot((np.abs(u)-.56)/.23,(v-.40)/.135);an=(1-ss(np.abs(d-.86),.10,.22));mi=(1-ss(d,.30,.46));cor=mist(cor,hexc(0x0a0a0c),(1-ss(d,1.1,1.25))*.8);cor=mist(cor,hexc(0xc8f070)*.7,np.maximum(an,mi))
-    return dict(cor=cor*(.75+.5*n)[:,None],h=.07*hh+.12*cos,rug=.34+.15*n,emi=np.maximum(.72*np.maximum(an,mi),0*u))
+    return dict(cor=cor*(.75+.5*n)[:,None],h=.17*hh+.08*cos,rug=.34+.15*n,emi=np.maximum(.72*np.maximum(an,mi),0*u))
 def pelo(c):v=c['A'][:,1];cor,h,f=fios(c,mist(hexc(0x100c14)*.9,hexc(0x3c3048)*.8,ss(v,0,.8)));return dict(cor=cor*1.4,h=h,rug=.42+0*v,emi=0*v)
 def gruta(c):P_=c['P']*K;n=crista(P_*A(.6,.8,.6),4);l=ss(fbm(P_*.5,3,2),.5,.68)*ss(c['N'][:,1],-.2,.6);e,b=fendas(P_,A(.4,.35,.4),.10,ss(fbm(P_*.25,2,5),.5,.6),.8,9);cor=mist(hexc(0x16121c)*.8,hexc(0x4e4458)*.6,n**1.4);cor=mist(cor,hexc(0x2c5a3a)*.5,.6*l);return dict(cor=cor,h=.18*n,rug=.55-.2*l,emi=.62*e)
 def ninho(c):n=fbm(c['P']*K*A(2,6,2),3);return dict(cor=mist(hexc(0x201820)*.7,hexc(0x7a6a5c)*.55,n),h=.08*n,rug=.8+0*n)

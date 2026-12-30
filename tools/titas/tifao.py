@@ -38,7 +38,7 @@ def pele(c):
     cor,h,emi=rosto_pintado(H,Pn,R_,Pp,N,cor,h,.98*e,1.25,(0,-.5,.86));L=cor.mean(1);return dict(cor=cor*(1-.6*b*(1-e))[:,None],h=h,rug=.62-.15*fbm(Pp*4,2),emi=emi)
 def dragao(c):
     q=c['A'];Pp=c['P'];cab=(q[:,3]==0);u,v,t,r=q.T;big=c['p'].grupo=='cauda';nu,nv=(16,64) if big else (12,46);hh,bo,cid=escama_h(np.where(cab,np.arctan2(Pp[:,0],-Pp[:,2])*1.6,u*nu),np.where(cab,Pp[:,1]*7,v*nv));ba=ss(np.cos(u*2*np.pi),.35,.8)*(~cab);cr=t>1.9
-    cor=mist(hexc(0x2c2226)*.8,hexc(0x7c5648)*.72,hh*(.5+.8*cid));cor=mist(cor,hexc(0xa8764e)*.6,ba);f1,b1=fendas(Pp,A(1.5,1.1,1.5)*(.8 if big else 1.5),.13,ss(fbm(Pp*1.1,2,6),.40,.58),.4,4);n=fbm(Pp*3,3);cor=cor*(.75+.5*n)[:,None];placa=np.abs((v*nv*.5)%1-.5)*2;h=np.where(cr,0,np.where(ba>.5,.05*ss(placa,.0,.4),.09*hh))*(1.7 if big else 1.)
+    cor=mist(hexc(0x141f1c)*.8,hexc(0x3f7a62)*.74,hh*(.5+.8*cid));cor=mist(cor,hexc(0xb89a5e)*.6,ba);f1,b1=fendas(Pp,A(1.5,1.1,1.5)*(.8 if big else 1.5),.13,ss(fbm(Pp*1.1,2,6),.40,.58),.4,4);n=fbm(Pp*3,3);cor=cor*(.75+.5*n)[:,None];placa=np.abs((v*nv*.5)%1-.5)*2;h=np.where(cr,0,np.where(ba>.5,.05*ss(placa,.0,.4),.09*hh))*(1.7 if big else 1.)
     cor=np.where(cr[:,None],mist(hexc(0x2a1814),hexc(0x8a6248),ss(t-2,.3,1))*.7,cor);boca=cab&(np.abs(Pp[:,2]-.14)<.12)&(np.abs(Pp[:,0])<.17)&(Pp[:,1]>6.4+.5);return dict(cor=np.where(boca[:,None],hexc(0x5a1408)*.6,cor)*(1-.5*b1*(1-f1))[:,None],h=h-.05*b1,rug=.42+.2*n,emi=np.maximum(np.where(boca,.85,.95*f1)*(~cr),.55*bo*ba*0))
 def escama(c):
     q=c['A'];hh,bo,cid=escama_h(q[:,0]*13,q[:,1]*4.5);n=fbm(c['P']*4,3);cor=mist(hexc(0x2a2024)*.8,hexc(0x84584a)*.75,hh*(.5+.7*cid))*(.7+.6*n)[:,None];f1,b1=fendas(c['P'],A(1.3,1.3,1.3),.12,ss(fbm(c['P'],2,6),.42,.6));return dict(cor=cor,h=.12*hh-.05*b1,rug=.40+.2*n,emi=.9*f1)

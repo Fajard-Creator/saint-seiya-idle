@@ -34,7 +34,7 @@ const Palco3D = (() => {
         if (u.side === 'hero'){ const h = Teatro3D.temCorpo(u.cid) && this.prontos.has(u.cid) && Teatro3D.tomarCorpo(u.cid, this); if (h) A = new Teatro3D.Heroi(J, h, {cor, cls:u.cls, raio:.42}); }
         else if (Teatro3D.temMonstro(u.key)) A = new Teatro3D.Monstro(J, u.key, {cor, chefe:!!u.boss, escala:u.cria ? .8 : 1});
         else if (PALCO3D.duble[u.key] && this.prontos.has(PALCO3D.duble[u.key])){ const h = Teatro3D.tomarCorpo(PALCO3D.duble[u.key], this); if (h){ const ve = h.malha.material.userData.vestir; if (ve) ve('eclipse'); A = new Teatro3D.Heroi(J, h, {cor, cls:'assassino', raio:.42}); A.sombrio = true; } }
-      } catch (e){ console.warn('palco: ficou a figura de', u.cid || u.key, e && e.message); A = null; }
+      } catch (e){ console.warn('palco: ficou a figura de', u.cid || u.key, e && (window.__pilha ? e.stack : e.message)); A = null; }
       if (!A){ A = new Teatro3D.Figura(J, {cor, altura:u.boss ? 3.1 : 1.85, raio:u.boss ? .9 : .45}); const bd = u.bd.getBoundingClientRect(), fig = u.dom.offsetWidth || 1; A.prop = fig / Math.max(20, bd.height); }
       A.u = u; this.atores.set(u, A); const c = this.casa(u); A.por(c.x, c.z); A.casa = {x:c.x, z:c.z}; this.virar(A, true); if (!u.alive){ A.morrer(); A.t = 5; if (A.e) A.sumiu = true; }
       if (!this.ensaio) this.assumir(u, A); this.sombras(); return A;

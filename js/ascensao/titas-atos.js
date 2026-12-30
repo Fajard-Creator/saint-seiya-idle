@@ -214,7 +214,7 @@ T3_ATOS.cronos={voz:['bronze',1.15,.13,1],alto:18.5,K:2.6,pos:[0,-11.9,13],po:0x
 };
 /* queda comum: agonia, desaba e some; cada titã usa do seu jeito */
 /* v1.60: cada titã cai do seu jeito e o rosto fica para a câmera até o fim. cab: cabeça; tom: tronco; lado: tomba; desce: [metros, início, fim] */
-const T3_MORTE={hiperion:{cab:-.42,tom:-.16,lado:.05,desce:[6,2.0,4.4],arfa:.5},tifao:{cab:-.30,tom:.20,lado:.30,desce:[9,1.5,4.0],arfa:.9},encelado:{cab:-.34,tom:-.30,lado:-.10,desce:[7.5,1.4,3.6],arfa:.7},
+const T3_MORTE={hiperion:{cab:-.42,tom:-.16,lado:.05,desce:[6,2.0,4.4],arfa:.5},tifao:{cab:-.46,tom:-.14,lado:.24,desce:[9,1.5,4.0],arfa:.9},encelado:{cab:-.34,tom:-.30,lado:-.10,desce:[7.5,1.4,3.6],arfa:.7},
   equidna:{cab:-.24,tom:.06,lado:-.42,desce:[4.5,1.6,4.2],arfa:1.1},hecatonquiro:{cab:-.30,tom:.10,lado:.26,desce:[10,1.7,4.0],arfa:.6},cronos:{cab:-.20,tom:-.10,lado:.08,desce:[3,2.2,4.4],arfa:.4}};
 function t3Morte(S,C,v){
   const o=S._morte||(S._morte={y:0,z:0,pitch:0,roll:0,cab:0,boca:0,solta:0,fim:0});if(!v.morto){o.y=o.z=o.pitch=o.roll=o.cab=o.boca=o.solta=o.fim=0;return o;}
@@ -265,7 +265,7 @@ T3_ATOS.kraken={voz:['agua',5.5,.32],alto:27,K:2.1,pos:[0,1.6,18.6],po:0x6fb6ae,
           /* no chão a ponta se fecha em laço sobre a marca */
           const G=(k,an,rr,y)=>{const c=Math.cos(an),n=Math.sin(an)*d,X=x+(-ux*c-uz*n)*rr,Z=z+(-uz*c+ux*n)*rr,Xr=x+ux*(k-5)*1.5,Zr=z+uz*(k-5)*1.5;mist(k,t3mix(Xr,X,ap),t3mix(.55,y,ap)+arco*(k-4)*.35,t3mix(Zr,Z,ap),f);};G(5,.2,r,.62);G(6,2.2,r,.7);G(7,4.3,r*.8,1.15);}}
       if(meu&&a.varre){const z=a.z-S.centro,l=a.varre,u=id<0?t3ss(a.k,.05,.7):1-t3ss(id,A3_VARREDURA+.06,1.15),x=a3PunhoX(a,Math.max(0,id))-(id>A3_VARREDURA?l*2.6*t3ss(id,A3_VARREDURA,.7):0),ap=id<0?1-t3ss(a.k,.8,1):t3ss(id,A3_VARREDURA+.05,.9),y=.72+4.5*ap;
-        mist(1,l*12.4,1.6,12,u);mist(2,t3mix(l*12.4,x,.14),4.6+ap*2,t3mix(11.5,z,.2),u);mist(3,t3mix(l*12.4,x,.42),4.9+ap*2,t3mix(11.5,z,.48),u);mist(4,t3mix(l*12.4,x,.72),2.9+ap*2.5,t3mix(11.5,z,.80),u);mist(5,x,y,z,u);mist(6,x+l*2.0*(id>=0&&id<.4?1:.3),y-.05,z-1.5,u);mist(7,x+l*3.6*(id>=0&&id<.4?1:.35),y+.2+ap,z-1.9,u);}
+        mist(1,l*12.4,1.6,12,u);mist(2,t3mix(l*12.4,x,.14),4.6+ap*2,t3mix(11.5,z,.2),u);mist(3,t3mix(l*12.4,x,.42),4.9+ap*2,t3mix(11.5,z,.48),u);mist(4,t3mix(l*12.4,x,.72),2.9+ap*2.5,t3mix(11.5,z,.80),u);{const rt=id<0&&J.retrato?1-t3ss(a.k,.70,.96):0,X=t3mix(x,l*2.7,rt),Y=t3mix(y,7.0,rt);mist(5,X,Y,z,u);mist(6,X+l*2.0*(id>=0&&id<.4?1:.3)*(1-rt),Y-.05+1.6*rt,z-1.5,u);mist(7,X+l*3.6*(id>=0&&id<.4?1:.35)*(1-rt),Y+.2+ap*(1-rt)+2*rt,z-1.9,u);}}
       if(q>0){mist(3,d*10.6,3,8.6,q);mist(4,d*9.4,.8,6.6,q);mist(5,d*8.6,.5,4.4,q);mist(6,d*7.6,.5,2.8,q);mist(7,d*6.2,.45,2,q);}
       if(lim>0)for(let k=0;k<8;k++)P[k].y-=lim*(k?6+k*2.4:18);
       if(v.morto&&lim<1)for(let k=3;k<8;k++){P[k].x+=Math.sin(t*9+k)*1.6*(1-lim);P[k].y+=Math.cos(t*8+k*1.7)*1.6*(1-lim);}
@@ -303,7 +303,7 @@ function t3Dupla(J,e,S,C,v,a,s,o){
     if(o.livre)o.livre(i,sx,t,p,f,n,x=>c=x);
     if(v.ruge>0&&!a){const u=v.ruge;p.lerp(F.d.set(sx*11.5,8.5,8.5),u);f.lerp(F.d.set(sx*.45,.75,-.5),u);n.lerp(F.d.set(-sx*.3,.1,-1),u);c=t3mix(c,.42,u);}
     if(meu&&cr&&id<0){const u=s.lev,A=o.alto||[6.6,14.5,11.5];p.lerp(F.d.set(sx*A[0],A[1]+.35*Math.sin(t*33)*s.seg,A[2]+.8*s.seg),u);if(o.punho){f.lerp(F.d.set(sx*-.1,.75,-.5),u);n.lerp(F.d.set(sx*-.35,-.35,-.9),u);}else{f.lerp(F.d.set(sx*-.1,.92,-.25),u);n.lerp(F.d.set(sx*-.1,-.15,-1),u);}c=t3mix(c,o.punho?1:.16,t3ss(a.k,.05,.4));lq=o.punho?.2:1;vel=6;polo=u;}
-    if(meu&&va&&id<0){const u=s.lev;p.lerp(F.d.set(va*12,2.6-1.2*t3ss(a.k,.75,1),t3mix(6,z,.55)),u);f.lerp(F.d.set(va*.35,-.10,-1),u);n.lerp(F.d.set(-va,-.12,-.1),u);c=t3mix(c,.18,u);lq=.7;vel=6;}
+    if(meu&&va&&id<0){const u=s.lev;const rt=J.retrato?1-t3ss(a.k,.70,.96):0;p.lerp(F.d.set(va*t3mix(12,3.1,rt),t3mix(2.6-1.2*t3ss(a.k,.75,1),7.4,rt),t3mix(6,z,.55)),u);   /* v1.64: em pé, a mão arma dentro da tela antes de varrer */f.lerp(F.d.set(va*.35,-.10,-1),u);n.lerp(F.d.set(-va,-.12,-.1),u);c=t3mix(c,.18,u);lq=.7;vel=6;}
     if(!meu&&(cr||va)&&id<1.2){const u=id<0?s.lev:1-t3ss(id,.4,1.2);p.y-=.12*u;c=t3mix(c,.62,u);}   /* a outra mão agarra a borda e segura o peso */
     if(chu&&o.chuva)c=o.chuva(i,sx,F,p,f,n,c,id<0?s.lev:1-t3ss(id,.5,1.5),id,s,t);
     if(cone){const u=id<0?s.lev:1-t3ss(id,.45,1.2);if(o.cone)c=o.cone(i,sx,F,p,f,n,c,u,id,a,t);else{p.lerp(F.d.set(sx*8.6,2.2+.8*u,6.4),u);c=t3mix(c,.75,u);}}
@@ -363,7 +363,7 @@ T3_ATOS.hiperion={voz:['luz',7,.28],alto:18,K:2.6,pos:[0,-11.9,13],po:0xe8b878,o
     if(v.ruge>0){E+=.14*v.ruge;k+=.6*v.ruge;}if(v.quebra){k*=1-.55*v.quebra*(.7+.3*Math.sin(t*19));E-=.10*v.quebra;}
     const w=1-Math.exp(-dt*(chu&&id>=0&&id<.5?12:3));P.x+=(x-P.x)*w;P.y+=(y-P.y)*w;P.z+=(z-P.z)*w;S.solE+=(E-S.solE)*w;S.solK=t3Mola(S.solK??1,k,5,dt);
     const f=v.morto?v.tm:0,ec=v.morto?t3ss(f,.9,2.6):0;S.solM.position.copy(P);S.solM.position.y-=v.morto?9*t3ss(f,1.4,4.2):0;S.solM.scale.setScalar(S.solE*(v.morto?1+.5*t3ss(f,0,.8)*(1-t3ss(f,.8,1.6))-.25*ec:t3ss(v.entra,.5,1.8)));
-    const U=S.solU;U.t.value=t;U.k.value=S.solK*(v.morto?1+1.6*Math.exp(-Math.pow((f-.7)*4,2)):1);U.apaga.value=ec;const Mt=C.mat.uniforms;Mt.emiK.value=v.morto?Math.max(.0,1+1.2*Math.exp(-Math.pow((f-.7)*4,2))-ec):1;Mt.pedra.value=v.morto?t3ss(f,1.2,3)*.9:0;
+    const U=S.solU;U.t.value=t;U.k.value=S.solK*(J.retrato&&!v.morto?.72:1)*(v.morto?1+1.6*Math.exp(-Math.pow((f-.7)*4,2)):1);U.apaga.value=ec;const Mt=C.mat.uniforms;Mt.emiK.value=v.morto?Math.max(.0,1+1.2*Math.exp(-Math.pow((f-.7)*4,2))-ec):1;Mt.pedra.value=v.morto?t3ss(f,1.2,3)*.9:0;
   }
 };
 
@@ -374,7 +374,8 @@ function t3Varre(S,C,mole,c,a,o){ /* o.repouso(P): 8 pontos em descanso */
   const L=S['cl'+c]||(S['cl'+c]={l:o.lado||1});let some=0;if(va&&id<0&&L.l!==a.varre){if(a.k<.16)some=1;else{L.l=a.varre;for(const p of fil){p.x*=-1;p.y=Math.min(p.y,-7);}}}
   o.repouso(alvo,L.l);if(some)for(const p of alvo)p.y-=12;const m=(k,x,y,z,u)=>{const p=alvo[k];p.x+=(x-p.x)*u;p.y+=(y-p.y)*u;p.z+=(z-p.z)*u;};let duro=false;
   if(va){const z=a.z-S.centro,l=va,V=A3_VARREDURA,u=id<0?t3ss(a.k,.04,.62):1-t3ss(id,V+.10,1.35),x=a3PunhoX(a,Math.max(0,id))-(id>V?l*3*t3ss(id,V,.75):0),ap=id<0?1-t3ss(a.k,.78,1):t3ss(id,V+.05,1),y=(o.solo||.95)+5*ap,ch=id>=0&&id<.45?1:.2;
-    m(0,l*10,-7,15,u);m(1,l*13.6,1.4,13.4,u);m(2,t3mix(l*13.6,x,.16),2.3+ap*1.4,t3mix(12.5,z,.34),u);m(3,t3mix(l*13.6,x,.44),2.0+ap*1.8,t3mix(12.5,z,.66),u);m(4,t3mix(l*13.6,x,.74),1.5+ap*2.4,t3mix(12.5,z,.90),u);m(5,x,y,z,u);m(6,x+l*2.4*ch,y-.1,z-1.7,u);m(7,x+l*4.6*ch,y+.25+ap,z-2.2,u);
+    const rt=id<0&&typeof A3==='object'&&A3&&A3.retrato?1-t3ss(a.k,.70,.96):0,xp=t3mix(x,l*2.9,rt),yp=t3mix(y,6.6,rt);
+    m(0,l*10,-7,15,u);m(1,l*13.6,1.4,13.4,u);m(2,t3mix(l*13.6,x,.16),2.3+ap*1.4,t3mix(12.5,z,.34),u);m(3,t3mix(l*13.6,x,.44),2.0+ap*1.8,t3mix(12.5,z,.66),u);m(4,t3mix(l*13.6,x,.74),1.5+ap*2.4,t3mix(12.5,z,.90),u);m(5,xp,yp,z,u);m(6,xp+l*2.4*ch*(1-rt),yp-.1+1.3*rt,z-1.7,u);m(7,xp+l*4.6*ch*(1-rt),yp+.25+ap*(1-rt)+1.6*rt,z-2.2,u);
     duro=id>=0&&id<V+.03||id<0&&a.k>.80;const b=S.bracos[a.mao];b.pulso.set(x,y,z);}
   const w=duro?1:1-Math.exp(-dt*(some?16:va?7.5:3.2));for(const [k,p] of fil.entries())p.lerp(alvo[k],w);
   mole.curva(c,fil,S.aux.set(0,-1,.05),o.esp||1);return fil;

@@ -102,7 +102,7 @@ const Teatro3D = (() => {
   }
   /* ---------- a luz de toda cena: um sol com sombra, uma contraluz e o céu ---------- */
   function criarJ(o = {}){
-    const J = Object.create(base), c = J.cena = new T.Scene(); J.tempo = 0; J.h = {x:0, y:0, z:0}; J.cam = new T.PerspectiveCamera(30, 1.5, .1, 230); J.exposicaoK = 1; J.cine3 = K; J.adotar = 0; J.lento = 0;
+    const J = Object.create(base), c = J.cena = new T.Scene(); J.tempo = 0; J.h = {x:0, y:0, z:0}; J.cam = new T.PerspectiveCamera(30, 1.5, .1, 230); J.exposicaoK = 1; J.cine3 = K; J.adotar = 0; J.lento = 0; J.inimigos = []; J.perigos = []; J.seg = [{t:'arena', z0:-80, z1:80, y:0, y0:0, y1:0, meia:9.4, comp:160}];   /* v1.64: o corpo das criaturas é o mesmo da Ascensão e espera estas listas */
     c.fog = new T.Fog(0x503a4e, 20, 200); c.background = null;
     J.hemi = new T.HemisphereLight(0xffebd2, 0x473857, .5); J.contra = new T.DirectionalLight(0xd9906a, .5); J.contra.position.set(6, 6, 12);
     const s = J.sol = new T.DirectionalLight(0xffce91, 2), q = TEATRO.sombra[base.movel ? 'movel' : 'mesa'], a = o.area || 8.5; s.castShadow = !base.leve; s.shadow.mapSize.set(q, q); s.shadow.bias = -.0005; s.shadow.normalBias = .045; s.shadow.radius = 1.6;

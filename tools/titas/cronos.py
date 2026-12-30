@@ -87,6 +87,12 @@ for cam in range(3):
         for t in np.linspace(0,1,8):pts.append(p+fora*(.38*np.sin(np.pi*min(1,t*.72))+(.42+.25*g.random())*t*t+.03*cam)+A(.17*np.sin(fa+9*t)*t**.6+.12*t*t,-c*t,.14*np.cos(fa+8*t)*t**.6-.12*t*(at<.3)))
         m_=mecha(pts,.27*(.8+.4*g.random()),.42,12,6,g.random(),up=tuple(fora+A(0,.01,0)),torce=1.2*(g.random()-.5));L.append(m_);tt=m_[2][:,1];lado='L' if s>0 else 'R';Wl.append(pesos_cadeia(len(tt),H,['cabeca','cab'+lado,'cab'+lado+'2'],tt))
 V,F,q,K=junta(L);P.append(Peca(V,F,'cabelo',np.concatenate(Wl),q,1.1,'cabelo',flex=.3*q[:,1]**2,R=K))
+# casquete de cachos curtos dentro da coroa: antes aparecia a calota lisa da cabeça (v1.64)
+_t=H.V[np.abs(H.V[:,0])<.5][:,1].max();_L=[]
+for i in range(74):
+    a_=i*2.39996;ra_=1.02*np.sqrt((i+.5)/74);c0=A(ra_*np.sin(a_),_t-.03-.62*ra_**2.2,-.12+1.05*ra_*np.cos(a_));n_=norma(A(ra_*np.sin(a_)*.9,1.,ra_*np.cos(a_)*.9)[None])[0];tg=norma(A(np.cos(a_),0,-np.sin(a_))[None])[0]
+    _L.append(mecha([c0-n_*.05,c0+n_*.12+tg*.05,c0+n_*.19+tg*.20,c0+n_*.10+tg*.33,c0+n_*.01+tg*.36],.135,.6,7,5,g.random(),up=tuple(n_),torce=.4))
+V,F,q,K=junta(_L);P.append(Peca(V,F,'cabelo',H.peso(len(V),'cabeca'),q,.9,'cabelo',R=K))
 
 def amostra(q,esc):return lambda a,b:Pn.ler(quad(None,a*esc,b*esc,q))
 COURO=((95,520),(235,500),(255,640),(80,660));MCR=None

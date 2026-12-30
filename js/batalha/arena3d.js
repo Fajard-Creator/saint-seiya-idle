@@ -17,6 +17,16 @@ const ARENA3D = {
     estige:{dom:'kraken', colunas:[6, .7], guardas:['deus', 'hoplita'], pedras:['navio_s', 'corrente_s', 'mao_s'], piras:4, arvores:[['morta', 6]], densa:.8},
     tartaro:{dom:'encelado', colunas:[8, .55], muro:2.6, guardas:['leao', 'hoplita'], pedras:['basalto_s', 'basalto_s', 'corrente_s', 'mao_s'], piras:4, arvores:[['morta', 5]], densa:.3},
     tempestade:{dom:'tifao', colunas:[8, .6], guardas:['deus', 'leao'], pedras:['basalto_s', 'basalto_s'], piras:4, estandartes:2, arvores:[['morta', 5]], densa:.3},
+    /* v1.64: um lugar próprio por atividade; `marco` vem de marcos3d.js e `ilha` solta o terreiro no vazio */
+    m_equipe:{dom:'hiperion', marco:'anfiteatro', colunas:[0, 0], guardas:[], piras:2, estandartes:2, arvores:[], densa:.3},
+    m_forja:{dom:'encelado', marco:'forja', colunas:[0, 0], guardas:[], pedras:['corrente_s', 'corrente_s'], piras:4, arvores:[], densa:.1},
+    m_torre:{dom:'hecatonquiro', marco:'torre', ilha:1, colunas:[0, 0], guardas:[], piras:4, arvores:[], densa:0},
+    m_defesa:{dom:'hiperion', marco:'muralha', colunas:[0, 0], guardas:['hoplita', 'leao'], estandartes:0, piras:2, arvores:[['cipreste', 5]], densa:.7},
+    m_ruinas:{dom:'cronos', marco:'ruina', colunas:[7, .9], guardas:[], pedras:['deus_s', 'cavalo_s'], piras:2, arvores:[['oliva1', 3], ['morta', 3]], densa:.8},
+    m_fendas:{dom:'equidna', marco:'portal', ilha:1, colunas:[6, .95], guardas:[], piras:0, arvores:[['morta', 4]], densa:.8},
+    m_infinito:{dom:'tifao', marco:'aros', ilha:1, colunas:[8, .4], guardas:[], piras:2, arvores:[], densa:.15},
+    m_guardioes:{dom:'hecatonquiro', marco:'casa', colunas:[0, 0], guardas:['leao', 'leao'], piras:4, estandartes:0, arvores:[['cipreste', 6]], densa:.6},
+    m_ascensao:{dom:'kraken', marco:'cristais', colunas:[8, .5], guardas:[], piras:0, arvores:[['cipreste', 3]], densa:.9, cor:0x6fe0ff},
     reliquias:{dom:'cronos', colunas:[11, .7], guardas:['deus', 'leao'], pedras:['ampulheta_s', 'relogio_s'], piras:2, templo:1, arvores:[['oliva1', 3], ['cipreste', 3]], densa:.7},
   },
   /* cor de cada lugar no passe final (js/ascensao/cinema3d.js): sombra fria, luz quente, contraste de verdade */
@@ -30,7 +40,7 @@ const ARENA3D = {
     tifao:{sombra:[.90, .90, 1.10], luz:[1.08, 1.0, .90], sat:.70, contraste:1.20, brilho:1.1},
   },
   historia:[['muralhas', 'bosque', 'labirinto'], ['agora', 'pantano', 'escadarias'], ['asfodelos', 'estige', 'tartaro']],
-  modo:{equipe:'agora', forja:'tartaro', torre:'escadarias', defesa:'muralhas', ruinas:'reliquias', fendas:'asfodelos', infinito:'tempestade', guardioes:'tempestade', ascensao:'agora'},
+  modo:{equipe:'m_equipe', forja:'m_forja', torre:'m_torre', defesa:'m_defesa', ruinas:'m_ruinas', fendas:'m_fendas', infinito:'m_infinito', guardioes:'m_guardioes', ascensao:'m_ascensao'},
 };
 const arena3dNivel = dom => { const L = typeof A3_DOMINIOS === 'object' ? A3_DOMINIOS : [], d = L.find(x => x.id === dom); return d ? d.inicio : 1; };
 function arena3dReceita(o){
@@ -58,7 +68,7 @@ async function arena3dMontar(J, T, nome, livre, folga = () => null){
   const aneis = [RP + .9, RP + 1.5, RP + 2.3, RP + 3.3, RP + 4.6, RP + 6.4, RP + 8.8, 21.5, 26, 32, 40, 52, 70], nA = leve ? 48 : 76, nR = aneis.length;
   const altura = (x, z) => { const r = Math.hypot(x, z), a = Math.atan2(x, z), d = Math.max(0, r - RP - .9), morro = Math.pow(Math.max(0, Math.cos((a - 1.15) * .72)), 2.2), vao = Math.pow(Math.max(0, Math.cos((a + 1.05) * .62)), 1.6), frente = Math.pow(Math.max(0, -Math.cos(a)), 2);
     let h = -.62 - .05 * Math.min(d, 4) + (Z.fbm(x * .23 + 4, z * .23) - .5) * .9 * a3mS(.6, 4, d);
-    h += morro * (1 - frente) * (3.2 * a3mS(3, 9, d) + 13 * a3mS(8, 34, d)) * (.6 + .8 * Z.crista(x * .045 + 3, z * .045)); h -= (vao * 15 + frente * 7) * a3mS(3.2, 17, d); h += (Z.fbm(x * .1, z * .1 + 9) - .5) * 3 * a3mS(4, 16, d); return h; };
+    h += morro * (1 - frente) * (3.2 * a3mS(3, 9, d) + 13 * a3mS(8, 34, d)) * (.6 + .8 * Z.crista(x * .045 + 3, z * .045)); h -= (vao * 15 + frente * 7) * a3mS(3.2, 17, d); h += (Z.fbm(x * .1, z * .1 + 9) - .5) * 3 * a3mS(4, 16, d); if (Q.ilha) h = -.62 - .3 * d - 34 * a3mS(1.6, 7, d) - (Z.fbm(x * .23, z * .23) - .5) * 2 * a3mS(.8, 4, d); else if (Q.marco && z > RP) h = Math.min(h, -.4 + 6 * a3mS(20, 40, d)); return h; };
   { const nv = (nA + 1) * nR, pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), mix = new Float32Array(nv * 2), idx = [];
     for (let j = 0; j < nR; j++) for (let i = 0; i <= nA; i++){ const a = i % nA / nA * Math.PI * 2, r = aneis[j] * (j > 3 ? 1 + (Z.fbm(Math.sin(a) * 3 + j, Math.cos(a) * 3) - .5) * .12 : 1), x = Math.sin(a) * r, z = Math.cos(a) * r, o = j * (nA + 1) + i, y = altura(x, z); pos.set([x, y, z], o * 3);
         const t = Z.fbm(x * .07 + 8, z * .07), ao = (j < 2 ? .5 + .2 * j : 1) * (.72 + .5 * t); col.set([ao * 1.03, ao, ao * .97], o * 3); mix[o * 2] = lim01((Z.fbm(x * .1 + 40, z * .1) - (D.denso > .8 ? .2 : .34)) * 2.4) * Math.min(1, .3 + D.denso * .8) * (.5 + .5 * a3mS(0, 2, r - RP - 1)); mix[o * 2 + 1] = D.lava ? a3mS(1.5, 6, r - RP) : 0;
@@ -74,10 +84,11 @@ async function arena3dMontar(J, T, nome, livre, folga = () => null){
   (Q.pedras || []).forEach((n, i) => { const a = [1.35, -1.25, .28, -.16, 1.7][i % 5] + (al() - .5) * .1, r = RP + 5 + al() * 4, [x, z] = pol(a, r), grande = /mao|navio|basalto|corrente|relogio/.test(n); lote('peca|1', n, x, altura(x, z) - (grande ? .5 : .15), z, a + Math.PI + (al() - .5), grande ? 1.5 : 1.25, {rx:(al() - .5) * .2, rz:(al() - .5) * .25}); });
   for (let i = 0; i < (Q.estandartes || 0); i++){ const a = -1.05 + 2.1 * (i + .5) / Q.estandartes, [x, z] = pol(a, RP + 1.25); if (!livre(a, RP + 1.2)) lote('peca|0', 'estandarte', x, -.5, z, a + Math.PI, 1.15, {brilho:.05, cor:[.5, .4, .38]}); }
   const fogo = []; for (let i = 0; i < (Q.piras || 0); i++){ const a = [.98, -.98, 1.75, -1.75][i], [x, z] = pol(a, RP - .15); if (livre(a, RP)) continue; lote('peca|0', 'pira', x, 0, z, al() * 6, 1); fogo.push([x, 1.5, z, 1]); }
+  const marco = Q.marco && typeof MARCOS3D === 'object' && MARCOS3D.tem(Q.marco) ? MARCOS3D.montar(J, T, Q.marco, {RP, al, D, cor:Q.cor}) : null;
   if (Q.templo){ const a = 1.02, [x, z] = pol(a, 33), y = altura(x, z) + .6; lote('peca|1', 'templo_s', x, y, z, a + Math.PI * .5 - .5, 1.25); }
   for (let i = 0; i < 3; i++){ const a = -.25 - i * .42, r = 34 + i * 9, [x, z] = pol(a, r); if (i === 1) a3mPinaculos(J); if (M.pecas.pina0) lote('rocha|1', 'pina' + i % 3, x, -26, z, i * 2, 5.5 + i, {ey:1.55 + .25 * al(), cor:[1, 1, 1], mix:[.7, D.lava ? .8 : 0]}); }
-  for (let i = 0; i < (leve ? 22 : 40); i++){ const a = al() * 6.283, g2 = al() < .22, r = RP + (g2 ? 4 + al() * 8 : 1.7 + al() * al() * 7), [x, z] = pol(a, r), e = g2 ? 1.5 + al() * 2.2 : .35 + al() * .9; if (livre(a, r) && g2) continue; lote('rocha|0', 'pedra' + Math.floor(al() * (g2 ? 5 : 3)), x, altura(x, z) - e * .12, z, al() * 6.3, e, {rx:(al() - .5) * .5, rz:(al() - .5) * .5, cor:[1, 1, 1].map(() => .82 + al() * .3), mix:[g2 ? .7 : .3, D.lava ? .4 : 0]}); }
-  for (let i = 0; i < 3; i++){ const a = .55 + i * .55, [x, z] = pol(a, 24 + i * 3); lote('rocha|1', 'falesia' + i + '_s', x, altura(x, z) - 1.2, z, a + Math.PI, 1.25, {cor:[1, 1, 1], mix:[.8, D.lava ? .7 : 0]}); }
+  for (let i = 0; i < (leve ? 22 : 40); i++){ const a = al() * 6.283, g2 = al() < .22, r = RP + (g2 ? 4 + al() * 8 : 1.7 + al() * al() * 7), [x, z] = pol(a, r), e = g2 ? 1.5 + al() * 2.2 : .35 + al() * .9; if (livre(a, r) && g2 || Q.ilha && g2 || Q.marco && Math.cos(a) > .4 && g2) continue; lote('rocha|0', 'pedra' + Math.floor(al() * (g2 ? 5 : 3)), x, altura(x, z) - e * .12, z, al() * 6.3, e, {rx:(al() - .5) * .5, rz:(al() - .5) * .5, cor:[1, 1, 1].map(() => .82 + al() * .3), mix:[g2 ? .7 : .3, D.lava ? .4 : 0]}); }
+  if (!Q.ilha && !Q.marco) for (let i = 0; i < 3; i++){ const a = .55 + i * .55, [x, z] = pol(a, 24 + i * 3); lote('rocha|1', 'falesia' + i + '_s', x, altura(x, z) - 1.2, z, a + Math.PI, 1.25, {cor:[1, 1, 1], mix:[.8, D.lava ? .7 : 0]}); }
   const muro = a3mMalha(J, T, F, a3mMat(J, T, 'muro'), 'Degraus e muros'); muro.receiveShadow = !leve; J.cena.add(muro);
   await folga(); a3mFecharLotes(J, T); M.trechos.forEach(t => { t.o.visible = !t.lv; const longe = / [a-z]+\|1/.test(t.o.name); if (t.caster){ t.caster.visible = !longe; if (longe) t.caster.castShadow = false; } });
   { const some = M.trechos.filter(t => t.lv || t.caster && !t.caster.visible); some.forEach(t => { if (t.lv){ J.cena.remove(t.o); if (!t.caster || !t.caster.visible) t.o.geometry.dispose(); } if (t.caster && !t.caster.visible) J.cena.remove(t.caster); }); }
@@ -103,7 +114,7 @@ async function arena3dMontar(J, T, nome, livre, folga = () => null){
   a3MundoLuz(J, T); J.sol.intensity *= 2.0; J.hemi.intensity *= 1.0; J.contra.intensity *= 1.1; J.hemi.color.lerp(new T.Color(0xa9b8ea), .35); J.exposicao0 = J.r.toneMappingExposure; J.r.toneMappingExposure = .9;
   const L0 = {sol:J.sol.intensity, hemi:J.hemi.intensity, contra:J.contra.intensity, corContra:J.contra.color.clone()}; let t = 0;
   return {receita:Q, nome, luz:L0, altura,
-    atualizar(dt, cam){ t += dt; U.uT.value = t; U.uCamP.value.copy(cam.position); U.uH.value.set(cam.position.x, -60, cam.position.z); J.ceu.position.copy(cam.position); },
+    atualizar(dt, cam){ t += dt; if (marco) marco(t); U.uT.value = t; U.uCamP.value.copy(cam.position); U.uH.value.set(cam.position.x, -60, cam.position.z); J.ceu.position.copy(cam.position); },
     sol(x, z){ J.sol.position.set(x - 6.6, 9.6, z - 7.6); J.sol.target.position.set(x, 0, z); J.contra.position.set(x + 5, 6, z + 11); J.contra.target.position.set(x, 1, z); },
     dispor(){ for (const k in M.tex) M.tex[k].dispose(); for (const k in M.mat) M.mat[k].dispose(); J.mundo = null; }};
 }

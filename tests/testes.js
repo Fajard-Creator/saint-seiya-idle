@@ -1814,6 +1814,11 @@
       J.apertos={};toque();ok(!J.pc&&vis(joy),'toque não voltou ao celular');ok(!J.apertos.atk,'toque no cenário atacou');
     }finally{sairAscensao3D(true);fresh();}
   });
+  test('Arenas v1.64: cada atividade tem lugar próprio com marco, e as criaturas da luta por turnos nascem em 3D',()=>{
+    const ids=['equipe','forja','torre','defesa','ruinas','fendas','infinito','guardioes','ascensao'],r=ids.map(id=>arena3dReceita({fundo:'atividades/'+id}));
+    eq(new Set(r).size,ids.length,'lugares repetidos');r.forEach(n=>ok(MARCOS3D.tem(ARENA3D.receitas[n].marco),'marco de '+n));
+    const J=Teatro3D.criarJ.toString();for(const x of ['J.inimigos','J.perigos','J.seg'])ok(J.includes(x),'o palco precisa de '+x+' para os corpos da Ascensão');
+  });
   test('Tudo no máximo v1.62: libera tudo, fica visível nas Configurações e devolve o progresso real ao desligar',()=>{
     fresh();S.a3d=a3dEstado();S.gold=123;S.nick='Real';save();const real=JSON.stringify({o:S.owned,g:S.gold,c:S.chapter,st:S.stage,i:S.inv,a:S.a3d.max,n:S.storage.length,k:S.cartas.length});
     try{
