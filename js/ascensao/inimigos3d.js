@@ -260,7 +260,8 @@ function a3dDicas(J, dt){
   if (k && A3D_DICAS_INIMIGO.includes(k) && !J.inimigos.some(e => e.vivo && e.tipo === k)){ J.filaDicas.shift(); const E = J.treino ? J : a3dEstado(); if (E.dicas) delete E.dicas[k]; return; }
   const d = J.filaDicas.shift(), el = $('a3Dica'); if (!el) return;
   el.textContent = d; el.getAnimations().forEach(a => a.cancel());
-  el.animate([{opacity:0, transform:'translate(-50%,8px)'}, {opacity:1, transform:'translate(-50%,0)', offset:.08}, {opacity:1, offset:.88}, {opacity:0}], {duration:4600, fill:'forwards'});
+  const lado = getComputedStyle(el).textAlign === 'left' ? '0' : '-50%';   /* v1.50: deitado ela encosta à esquerda; o -50% a cortava */
+  el.animate([{opacity:0, transform:`translate(${lado},8px)`}, {opacity:1, transform:`translate(${lado},0)`, offset:.08}, {opacity:1, transform:`translate(${lado},0)`, offset:.88}, {opacity:0, transform:`translate(${lado},0)`}], {duration:4600, fill:'forwards'});
   J.dicaAte = performance.now() + 4800;
 }
 
