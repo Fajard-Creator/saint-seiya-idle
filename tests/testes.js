@@ -6,7 +6,9 @@
    ========================================================= */
 (function(){
   const T = [];
-  const test = (nome, fn) => T.push({nome, fn});
+  /* v1.50: estes conferem o corpo ANTIGO das criaturas, que continua de reserva quando a escultura não chega a tempo */
+  const CORPO_RESERVA = ['Trilha · contato, recuo', 'Ascensão v0.24 (§13)', 'Ascensão v0.26:', 'Ascensão v0.41:', 'Ascensão v0.46 (PDF', 'Ascensão v0.47 (PDF', 'Ascensão v0.48 (PDF'];
+  const test = (nome, fn) => T.push({nome, fn:!CORPO_RESERVA.some(n => nome.startsWith(n)) ? fn : async () => { const novo = window.a3BichoNovo; window.a3BichoNovo = () => null; try { await fn(); } finally { window.a3BichoNovo = novo; } }});
   const eq = (a, b, msg) => { if (a !== b) throw new Error(`${msg ? msg + ': ' : ''}esperado ${JSON.stringify(b)}, obtido ${JSON.stringify(a)}`); };
   const ok = (v, msg) => { if (!v) throw new Error(msg || 'condição falsa'); };
   const fresh = () => { S = estadoDemonstracao(); S.showHades = false; };
@@ -1546,6 +1548,36 @@
       }
       J.r.render(J.cena,J.cam);
     }finally{sairAscensao3D(true);fresh();}
+  });
+  test('v1.50 · criaturas esculpidas: pé não desliza, golpe com antecipação e contato, reação com direção e queda', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      await Promise.all(Object.keys(A3_JEITO).map(a3BichoCarregar)); eq(Object.keys(A3_BICHOS.pronto).length, 12, 'esculturas');
+      await iniciarAscensao3D(1, ['hades']); const J = A3; cancelAnimationFrame(J.raf); J.auto = false; J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dInimigos(J, .01);
+      for (const [tipo, o] of [...Object.keys(A3D.mobs).map(t => [t, {}]), ['minotauro', {sub:true}], ['quimera', {chefe:true}]]){
+        const e = a3dCriarInimigo(J, tipo, 0, J.h.z + 4, o), M = e.m3; ok(M && M.viva === a3BichoViva, tipo + ' sem escultura'); e.entra = 0; e.alvo = J.h; e.cd = 99;
+        a3dVisualInimigo(J, e, 1 / 30); let desliza = 0, passos = 0;
+        for (let i = 0; i < 70; i++){ const antes = M.pernas.map(p => [p.t, p.pe.x, p.pe.z]); e.x += e.b.vel / 60; a3dVisualInimigo(J, e, 1 / 60); M.pernas.forEach((p, k) => { if (p.t < 0 && antes[k][0] < 0 && i > 4) desliza = Math.max(desliza, Math.hypot(p.pe.x - antes[k][1], p.pe.z - antes[k][2])); if (p.t >= 0 && antes[k][0] < 0) passos++; }); }
+        ok(desliza < 1e-6, tipo + ' desliza o pé: ' + desliza); if (M.pernas.length && !e.voa && !M.jeito.flutua) ok(passos >= 2, tipo + ' não deu passos');
+        ok(M.ossos.every(b => Number.isFinite(b.position.x + b.position.y + b.position.z + b.quaternion.w)), tipo + ' com osso inválido');
+        e.estado = 'andar'; a3dPreparar(J, e, 0, -1); const p = e.golpe.prep; for (let t = 0; t < p * .55; t += 1 / 60){ e.t = t; a3dVisualInimigo(J, e, 1 / 60); } ok(M.acao.x > .45, tipo + ' sem antecipação'); ok(M.ato, tipo + ' sem ato para ' + e.golpe.tipo);
+        e.estado = 'atq'; e.t = 0; a3dVisualInimigo(J, e, 1 / 60); eq(M.acao.y, 1, tipo + ' contato'); e.t = .4; a3dVisualInimigo(J, e, 1 / 60); eq(M.acao.y, 0, tipo + ' recuperação'); a3dCancelarGolpe(J, e); e.salto = null; e.altSalto = 0;
+        const vira = x => { M.mo.fill(0); a3dRegistrarImpacto(e, x, 0, true, false, false); return M.mo[8]; }; ok(vira(1) * vira(-1) < 0, tipo + ' reage sempre para o mesmo lado');
+        a3dVisualInimigo(J, e, 1 / 60); const alto = M.W[M.idx.cabeca].y * M.grp.scale.y; e.hp = 0; e.vivo = false; e.estado = 'morto'; e.t = 0; const v = new THREE.Vector3(); for (let t = 0; t < a3BxFim(e) * .8; t += 1 / 60){ e.t = t; a3dVisualInimigo(J, e, 1 / 60); }
+        M.grp.updateMatrixWorld(true); M.por.cabeca.getWorldPosition(v); ok(v.y - e.y < alto * (e.voa ? 1 : .62), tipo + ' morreu em pé (' + (v.y - e.y).toFixed(2) + ' de ' + alto.toFixed(2) + ')'); e.t = 9; a3dInimigos(J, .01); ok(!e.m3, tipo + ' ficou na cena'); }
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR);
+    } finally { sairAscensao3D(true); fresh(); }
+  });
+  test('v1.50 · Hidra: a boca chega na área marcada, a cabeça cortada cai, rebrota e a morte é uma por vez', async () => {
+    fresh(); S.settings.a3Auto = false;
+    try {
+      a3dEstado().max = 11; ok(await a3HidraCarregar(), 'malha'); await iniciarAscensao3D(4, ['hades']); const J = A3; cancelAnimationFrame(J.raf); J.auto = false;
+      const e = a3dCriarInimigo(J, 'hidra', J.h.x, J.h.z + 5.5, {chefe:true}), M = e.m3; ok(M.viva === a3HidraViva); e.entra = 0; e.alvo = J.h; e.cd = 99; const vis = (n, d = 1 / 60) => { for (let i = 0; i < n; i++) a3dVisualInimigo(J, e, d); }; vis(60);
+      for (const seq of [0, 1]){ e.sequencia = seq; a3dPreparar(J, e, 0, -1); const g = e.golpe; for (let t = 0; t < g.prep; t += 1 / 60){ e.t = t; vis(1); } e.estado = 'atq'; let deu = 0; for (let t = 0; t < .2; t += 1 / 60){ e.t = t; vis(1); for (const h of M.cabecas) if (h.golpeG === g && h.fechou){ const q = new THREE.Vector3(0, -.05, .85 * h.k); h.cab.updateWorldMatrix(true, false); h.cab.localToWorld(q); if (Math.hypot(q.x - e.x, q.z - e.z) < g.r + .9) deu |= 1 << h.n; } } const n = deu.toString(2).replace(/0/g, '').length; ok(n >= (seq ? 3 : 1), 'só ' + n + ' boca(s) chegaram'); a3dCancelarGolpe(J, e); vis(40); }
+      e.hp = e.max * .83; vis(2); eq(M.cabecas.filter(h => h.corte >= 0).length, 1, 'cortes'); const c = M.cabecas.find(h => h.corte >= 0); vis(90); ok(c.rope && c.cab.position.y < 1.2, 'a cabeça não caiu'); vis(60 * 10); ok(c.corte < 0 && !c.rope, 'não rebrotou');
+      e.hp = 0; e.vivo = false; e.estado = 'morto'; let quedas = []; for (let t = 0; t < 1.6; t += 1 / 60){ e.t = t; vis(1); quedas.push(M.cabecas.filter(h => h.rope).length); } ok(new Set(quedas).size >= 7, 'caíram juntas'); eq(quedas.at(-1), 7); ok(M.ossos.every(b => Number.isFinite(b.position.x + b.quaternion.w)));
+      J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR);
+    } finally { sairAscensao3D(true); fresh(); }
   });
   test('v1.39: saves antigos sem daily, side, mainClaimed ou mclaimed carregam e abrem as missões', () => {
     const casos = [s => delete s.daily, s => { delete s.side; delete s.mainClaimed; }, s => delete s.daily.mclaimed];

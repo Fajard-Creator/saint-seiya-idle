@@ -11,7 +11,7 @@ function a3Couro(T, o){
   m.skinning = o.skinning !== false;
   const U = {tRel:{value:o.relevo}, uRel:{value:o.forca || 1}, uMolha:{value:o.molha == null ? .5 : o.molha}, uOp:{value:1}, uCinza:{value:0},
     uBrasa:{value:new T.Color(o.brasa == null ? 0xffffff : o.brasa)}, uBrasaK:{value:0}, uOlhoCor:{value:new T.Color(o.olho == null ? 0xffffff : o.olho)}, uFlash:{value:new T.Vector4(1, .8, .6, 0)}, uBorda:{value:new T.Color(o.borda == null ? 0x2c3a52 : o.borda)},
-    uTinta:{value:new T.Color(1, 1, 1)}, uCeu:{value:new T.Color(...A3_COURO_CEU.ceu)}, uChao:{value:new T.Color(...A3_COURO_CEU.chao)}, uFimCor:{value:new T.Color(o.fim == null ? 0xff8a30 : o.fim)}};
+    uTinta:{value:new T.Color(1, 1, 1)}, uDom:{value:new T.Vector4(0, 0, 0, 0)}, uAlt:{value:1 / (o.alt || 2)}, uCeu:{value:new T.Color(...A3_COURO_CEU.ceu)}, uChao:{value:new T.Color(...A3_COURO_CEU.chao)}, uFimCor:{value:new T.Color(o.fim == null ? 0xff8a30 : o.fim)}};
   if (o.lustro) m.defines = {A3_LUSTRO:1};
   if (o.partes) U.uCab = {value:Array.from({length:8}, () => new T.Vector4())};
   m.userData.U = U; m.userData.couro = true;
@@ -26,7 +26,7 @@ varying float vLustro;
 #else
 #define vLustro 0.
 #endif
-uniform sampler2D tRel; uniform float uRel,uMolha,uOp,uCinza,uBrasaK; uniform vec3 uBrasa,uOlhoCor,uBorda,uTinta,uCeu,uChao,uFimCor; uniform vec4 uFlash;
+uniform sampler2D tRel; uniform float uRel,uMolha,uOp,uCinza,uBrasaK; uniform vec3 uBrasa,uOlhoCor,uBorda,uTinta,uCeu,uChao,uFimCor; uniform vec4 uFlash,uDom; uniform float uAlt;
 float a3Grade(vec2 p){ p=floor(mod(p,4.)); float a=mod(p.x+p.y*2.,4.), b=mod(floor(p.x*.5)+floor(p.y*.5)*2.,4.); return (a*4.+b+.5)/16.; }
 ` + sh.fragmentShader
       .replace('#include <uv_pars_fragment>', `#include <uv_pars_fragment>
@@ -40,6 +40,9 @@ vec3 a3Relevo(vec3 P,vec3 N,vec3 m,float fd){
   if(uCinza>.001){ vec3 q=vCouro*5.; float n=.5+.22*sin(q.x*1.7+sin(q.y*2.3)*1.4)+.22*sin(q.y*2.9+sin(q.z*1.9)*1.3)+.12*sin(q.z*6.1+q.x*4.7); corte=uCinza*1.16-n; if(corte>0.) discard; corte=smoothstep(-.13,0.,corte); }
   vec4 rel=texture2D(tRel,vUv); vec4 cor=mapTexelToLinear(texture2D(map,vUv));
   float sulco=clamp(dot(cor.rgb,vec3(.33))*9.,0.,1.);
+  vec3 couroDom=vec3(0.);
+  if(uDom.w>.01){ vec3 q=vCouro*uAlt*9.; float n=.5+.25*sin(q.x*2.1+sin(q.y*1.7+q.z)*1.6)+.25*sin(q.z*2.7-q.y*1.9+sin(q.x*2.3)), t=uDom.w*smoothstep(.62,.02,vCouro.y*uAlt+n*.34-.12);   /* o elemento do domínio sobe pelas pernas */
+    cor.rgb=mix(cor.rgb,(dot(cor.rgb,vec3(.33))*1.5+.03)*uDom.rgb,t*.8); couroDom=uDom.rgb*smoothstep(.055,.0,abs(n-.5))*t*t*1.7; }
   diffuseColor.rgb*=cor.rgb*uTinta;` + (o.partes ? `
   float pele=1.-step(.5,vTipo);
   { float q=vUv.x*61.+vUv.y*37., r=vUv.x*23.-vUv.y*58., g=abs(fract(q*.31+.13*sin(r*.9))-.5), t=smoothstep(.17*vCab.z,.0,g-.02)*smoothstep(.15,.8,sin(r*.42+1.)*.5+.5)*pele*step(.02,vCab.z);
@@ -52,7 +55,7 @@ vec3 a3Relevo(vec3 P,vec3 N,vec3 m,float fd){
   { vec3 mn=vec3((rel.xy*2.-1.)*uRel,0.); mn.z=sqrt(max(.04,1.-dot(mn.xy,mn.xy))); normal=a3Relevo(-vViewPosition,normal,mn,gl_FrontFacing?1.:-1.); }`)
       .replace('#include <emissivemap_fragment>', o.partes ? `
   totalEmissiveRadiance+=rel.b*rel.b*mix(uBrasa*vCab.y,uOlhoCor*vCab.x,step(.5,vTipo)*step(vTipo,1.5));` : `
-  totalEmissiveRadiance+=rel.b*rel.b*uBrasa*uBrasaK;`)
+  totalEmissiveRadiance+=rel.b*rel.b*uBrasa*uBrasaK+couroDom;`)
       .replace('#include <tonemapping_fragment>', `
   { vec3 V=normalize(vViewPosition),up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R=reflect(-V,normal); float nv=clamp(dot(normal,V),0.,1.),f=1.-nv; f*=f; f=.05+.95*f*f*(1.-nv);
     float h=dot(R,up)*.5+.5; vec3 amb=mix(uChao,uCeu,smoothstep(.3,.72,h)); amb+=uCeu*1.6*smoothstep(.86,.98,h);
