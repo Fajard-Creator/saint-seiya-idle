@@ -70,7 +70,7 @@ function a3ClimaDominio(J,T){
   const mat=new T.PointsMaterial({color:c.cor,size:chuva?c.tam*1.4:c.tam,map:J.texPoeira||null,transparent:true,opacity:chuva?.55:.85,depthWrite:false,
     blending:chuva?T.NormalBlending:T.AdditiveBlending,sizeAttenuation:true});
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=5;J.cena.add(pts);
-  let t=0,raio=0,prox=4+R.aleat()*5;const base=J.sol.intensity;
+  let t=0,raio=0,prox=4+R.aleat()*5,base=null;
   return dt=>{
     t+=dt;const cam=J.cam.position,a=g.attributes.position.array;
     pts.position.set(cam.x,cam.y-4,cam.z);
@@ -82,6 +82,7 @@ function a3ClimaDominio(J,T){
     }
     g.attributes.position.needsUpdate=true;
     if(c.raios&&!J.solar){
+      if(base==null)base=J.sol.intensity;   /* v1.50: depois dos ajustes da luz final */
       prox-=dt;
       if(prox<=0){raio=.22;prox=5+Math.random()*7;if(typeof som==='function')try{som('trovao',{intervalo:3000});}catch(e){}}
       if(raio>0){raio-=dt;J.sol.intensity=base*(1+3.2*Math.max(0,raio)/.22);}else J.sol.intensity=base;
@@ -110,7 +111,7 @@ function a3Ambiente(J){
 }
 /* Céu, horizonte pintado, névoa e luz. Chamado depois de a3dEntorno. */
 function a3AmbienteCeu(J,T){
-  const A=a3Ambiente(J);if(!A)return;
+  const A=a3Ambiente(J);if(!A){if(J.mundo)a3MundoLuz(J,T);return;}
   if(J.ceu){const u=J.ceu.material.uniforms;u.cTopo.value.setHex(A.topo);u.cHor.value.setHex(A.hor);u.cBaixo.value.setHex(A.baixo);u.cSol.value.setHex(A.sol);}
   if(J.panorama){const u=J.panorama.material.uniforms;if(u.tinta)u.tinta.value.set(...A.pano);u.escuro.value=.72;}
   J.cena.background=new T.Color(A.baixo);
@@ -123,6 +124,7 @@ function a3AmbienteCeu(J,T){
   if(J.brilhoAbismo)J.brilhoAbismo.material.color.copy(new T.Color(A.hor)).lerp(new T.Color(0xffffff),.3);
   if(J.nevoas)J.nevoas.forEach((m,i)=>{m.material.color.copy(new T.Color(A.nevoa)).lerp(new T.Color(A.hor),.25+.15*i);});
   if(J.brasasAbismo)J.brasasAbismo.material.color.copy(new T.Color(A.sol)).lerp(new T.Color(0xffffff),.45);
+  if(J.mundo)a3MundoLuz(J,T);   /* v1.50: luz, ar e exposição do mundo novo, nos 7 domínios */
 }
 
 /* v0.78: o golpe das criaturas carrega o elemento do domínio (pedido: "criaturas voltadas para o elemento").

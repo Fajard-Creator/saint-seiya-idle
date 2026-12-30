@@ -181,6 +181,7 @@ function a3Passadeira(J,T){
 
 /* Rosácea de bronze no mármore. Fica abaixo das marcas de perigo. */
 function a3Mosaico(J,T){
+  if(J.mundo)return;   /* v1.50: a estrela agora é embutida no mármore (mundo3d.js) */
   const tela=document.createElement('canvas'); tela.width=tela.height=1024;
   const p=tela.getContext('2d');
   p.translate(512,512); p.strokeStyle='#482d33';p.fillStyle='#603039';

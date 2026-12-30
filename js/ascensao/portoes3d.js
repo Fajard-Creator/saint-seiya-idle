@@ -20,17 +20,17 @@ function a3dPortoes(J, T){
   const peca = (lista, g, x, y, z, c, o = {}) => { e.set(o.rx || 0, o.ry || 0, o.rz || 0); q.setFromEuler(e);
     lista.push({g, m:new T.Matrix4().compose(new T.Vector3(x, y, z), q, new T.Vector3(o.sx || 1, o.sy || 1, o.sz || 1)), cor:cor(c), escurece:o.escurece, plano:o.plano}); };
   /* fuste canelado: 20 caneluras rasas (o raio varia com o ângulo), um pouco mais fino no alto */
-  const fuste = (() => { const g = new T.CylinderGeometry(.4, .46, 1, 40, 6), p = g.attributes.position;
+  const fuste = (() => { const g = new T.CylinderGeometry(.4, .46, 1, 40, 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++){ const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), f = 1 - .055 * Math.pow(.5 + .5 * Math.cos(a * 20), 2); p.setX(i, x * f); p.setZ(i, z * f); }
     g.computeVertexNormals(); return g; })();
-  const caixa = new T.BoxGeometry(1, 1, 1), cil = new T.CylinderGeometry(1, 1, 1, 28), tri = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(0, 1); s.lineTo(-.5, 0);
+  const caixa = new T.BoxGeometry(1, 1, 1), cil = new T.CylinderGeometry(1, 1, 1, 18), tri = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(0, 1); s.lineTo(-.5, 0);
     const g = new T.ExtrudeGeometry(s, {depth:1, bevelEnabled:false}); g.translate(0, 0, -.5); return g; })();
-  const disco = new T.CylinderGeometry(1, 1, 1, 20), argola = new T.TorusGeometry(.3, .055, 6, 18), equino = new T.CylinderGeometry(.62, .44, .32, 28);
+  const disco = new T.CylinderGeometry(1, 1, 1, 20), argola = new T.TorusGeometry(.3, .055, 6, 18), equino = new T.CylinderGeometry(.62, .44, .32, 18);
   J.portoes = []; J.colisores = J.colisores || [];
   /* pórtico (colunas + entablamento + frontão) em (0, y, z): malha própria, que some quando a câmera chega perto
      da altura da viga (ela sobe com a escada e passaria por dentro do entablamento) */
   // A gola e os filetes usam o mesmo lote dos fustes, sem novos materiais.
-  const gola = new T.CylinderGeometry(1,1,1,20,1,true);
+  const gola = new T.CylinderGeometry(1,1,1,16,1,true);
   J.porticos = []; const estandartes = [];
   const portico = (y0, z, colide) => {
     const pecas = [], y = 0;

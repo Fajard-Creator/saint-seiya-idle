@@ -360,6 +360,7 @@ function a3Largura(s,z){
   return s.meia+4.15*Math.pow(Math.sin(t*Math.PI),2);
 }
 function a3ConstruirVia(J,s,T){
+  if(J.mundo)return a3MundoVia(J,s,T);   /* v1.50: mundo-obra3d.js */
   const solar=!!A3_AURORA[J.nivel-1];
   const geo=new T.PlaneGeometry(s.meia*2,s.comp,4,s.comp);
   geo.rotateX(-Math.PI/2);

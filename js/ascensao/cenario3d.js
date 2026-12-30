@@ -72,6 +72,7 @@ function a3dTexNevoa(T, R){
 
 var TITA_RET = {x:5, z:22, y:24};   /* titã com a tela em pé: metros além da borda do portão, depois do fim dele e acima do piso */
 function a3dEntorno(J, T, imgs){
+  if (J.mundo) return a3MundoEntorno(J, T);   /* v1.50: mundo-obra3d.js */
   const cena = J.cena, R = a3dRuido(11), fimZ = J.fimZ, yFim = J.seg[J.seg.length - 1].y;
   const chao = z => a3dChao(J, Math.max(0, Math.min(z, fimZ)));
   /* largura da obra (escada/patamar) em cada z: o terreno começa na borda dela */

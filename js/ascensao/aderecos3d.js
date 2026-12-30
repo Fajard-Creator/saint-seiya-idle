@@ -76,18 +76,18 @@ function a3dBraseiros(J, T, lista, imgFogo){
   /* um braseiro (centro no chão), montado uma vez */
   const pecas = [], mt = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3(), cor = c => new T.Color(c);
   const peca = (g, x, y, z, c, o = {}) => { e.set(o.rx || 0, o.ry || 0, o.rz || 0); q.setFromEuler(e); pecas.push({g, m:new T.Matrix4().compose(new T.Vector3(x, y, z), q, new T.Vector3(o.sx || 1, o.sy || 1, o.sz || 1)), cor:cor(c), escurece:o.escurece}); };
-  const perna = new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.08, .76, 0), new T.Vector3(.2, .6, 0), new T.Vector3(.15, .36, 0), new T.Vector3(.21, .15, 0), new T.Vector3(.31, .05, 0)]), 10, .028, 5);
-  const pe = new T.SphereGeometry(.055, 7, 5);
+  const perna = new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.08, .76, 0), new T.Vector3(.2, .6, 0), new T.Vector3(.15, .36, 0), new T.Vector3(.21, .15, 0), new T.Vector3(.31, .05, 0)]), 6, .028, 4);
+  const pe = new T.SphereGeometry(.055, 5, 3);
   for (let k = 0; k < 3; k++){ const a = k * 2 * Math.PI / 3 + Math.PI / 6;
     peca(perna, 0, 0, 0, A.bronze, {ry:a});
     peca(pe, Math.cos(a) * .33, .035, -Math.sin(a) * .33, A.bronzeClaro, {ry:a, sx:1.5, sy:.7, sz:1}); }   /* pés de garra */
-  peca(new T.TorusGeometry(.16, .02, 5, 18), 0, .36, 0, A.bronzeClaro, {rx:Math.PI / 2});                    /* anel que prende as pernas */
+  peca(new T.TorusGeometry(.16, .02, 4, 10), 0, .36, 0, A.bronzeClaro, {rx:Math.PI / 2});                    /* anel que prende as pernas */
   peca(new T.CylinderGeometry(.06, .1, .1, 12), 0, .73, 0, A.bronzeClaro);                                    /* encaixe da bacia */
   const perfil = [[.01, .74], [.12, .75], [.22, .79], [.3, .85], [.355, .93], [.385, 1], [.395, 1.06]].map(([r, y]) => new T.Vector2(r, y));
-  peca(new T.LatheGeometry(perfil, 22), 0, 0, 0, A.bronze, {escurece:{y0:.74, y1:1.02, forca:.35}});        /* bacia */
-  peca(new T.CylinderGeometry(.394, .376, .07, 22, 1, true), 0, .965, 0, A.bronzeClaro);                      /* faixa de meandro */
-  peca(new T.TorusGeometry(.395, .022, 5, 24), 0, 1.06, 0, A.bronzeClaro, {rx:Math.PI / 2});                  /* borda */
-  const alca = new T.TorusGeometry(.085, .017, 5, 10, Math.PI * 1.3);
+  peca(new T.LatheGeometry(perfil, 14), 0, 0, 0, A.bronze, {escurece:{y0:.74, y1:1.02, forca:.35}});        /* bacia */
+  peca(new T.CylinderGeometry(.394, .376, .07, 14, 1, true), 0, .965, 0, A.bronzeClaro);                      /* faixa de meandro */
+  peca(new T.TorusGeometry(.395, .022, 4, 14), 0, 1.06, 0, A.bronzeClaro, {rx:Math.PI / 2});                  /* borda */
+  const alca = new T.TorusGeometry(.085, .017, 4, 6, Math.PI * 1.3);
   peca(alca, .45, .99, 0, A.bronzeClaro, {rz:-.65 * Math.PI}); peca(alca, -.45, .99, 0, A.bronzeClaro, {rz:.35 * Math.PI});   /* alças */
   const um = a3dJuntar(T, pecas);
   /* brasas: disco com o centro claro e a borda escura */
@@ -98,7 +98,10 @@ function a3dBraseiros(J, T, lista, imgFogo){
   const tex = a3dTexFogo(T, imgFogo), brilho = a3dTexBrilho(T, [[0, 'rgba(255,170,70,1)'], [.4, 'rgba(255,90,30,.45)'], [1, 'rgba(120,20,10,0)']]);
   J.chamas = []; J.braseiros3d = []; J.brasas3d = [];
   const porTrecho = new Map(); lista.forEach(b => { const l = porTrecho.get(b.s) || []; l.push(b); porTrecho.set(b.s, l); });
-  porTrecho.forEach(bs => {
+  porTrecho.forEach(todos => {
+    /* v1.50: `so` = só a chama (a taça de bronze já veio esculpida do mundo novo) */
+    if (tex) todos.forEach((b, k) => { if (b.so) J.chamas.push({base:new T.Vector3(b.x, b.y, b.z), fase:k * 1.9 + b.z * .37}); });
+    const bs = todos.filter(b => !b.so); if (!bs.length) return;
     const n = um.attributes.position.count, pos = new Float32Array(n * 3 * bs.length), nor = new Float32Array(n * 3 * bs.length), col = new Float32Array(n * 3 * bs.length);
     const cp = new Float32Array(dI.length * 3 * bs.length), cc = new Float32Array(dI.length * 3 * bs.length);
     bs.forEach((b, k) => {
@@ -194,6 +197,7 @@ function a3dChamasPasso(J, dt){
 const A3D_LONGE = {frente:89, atras:12, chama:65, fagulha:35};   /* metros; no modo leve o limite é 60 m */
 function a3dLonge(J){
   const cam = J.cam && J.cam.position; if (!cam) return;
+  const alcance = J.mundo ? (J.leve ? 82 : 128) : J.leve || J.movel ? 60 : A3D_LONGE.frente;   /* v1.50: com horizonte à vista, nada surge do nada */
   if(J.movel && J.h){
     J.cam.updateMatrixWorld();
     a3Detalhe(J,J.h);
@@ -201,7 +205,7 @@ function a3dLonge(J){
   }
   if(J.solar?.ativo)return;
   for(const s of J.seg||[]){
-    const ver=s.z1>cam.z-12 && s.z0<cam.z+(J.leve||J.movel?60:89);
+    const ver=s.z1>cam.z-12 && s.z0<cam.z+alcance;
     if(s.degraus)s.degraus.visible=s.base.visible=ver;
     if(s.patamar)s.patamar.visible=s.borda.visible=ver;
   }
@@ -217,10 +221,10 @@ function a3dLonge(J){
     const reg = o => { if (!o) return; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) J.longe.push({o, z0:b.min.z, z1:b.max.z}); };
     (J.setores || []).forEach(reg);
     (J.colunas3d || []).forEach(reg); (J.braseiros3d || []).forEach(reg); (J.brasas3d || []).forEach(reg);
-    (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg); (J.raiosSol || []).forEach(reg);
+    (J.mundo && J.mundo.blocos || []).forEach(b => J.longe.push(b)); (J.porticos || []).forEach(p => reg(p.m)); (J.portoes || []).forEach(p => reg(p.grp)); (J.templo3d || []).forEach(reg); (J.raiosSol || []).forEach(reg);
   }
   for (const L of J.longe){
-    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + (J.leve || J.movel ? 60 : A3D_LONGE.frente);
+    const fora = L.z1 < cam.z - A3D_LONGE.atras || L.z0 > cam.z + alcance;
     if (fora){ if (L.o.visible){ L.o.visible = false; L.o.userData.longe = true; } }
     else if (L.o.userData.longe){ L.o.visible = true; L.o.userData.longe = false; }
   }
