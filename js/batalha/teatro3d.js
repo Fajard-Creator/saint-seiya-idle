@@ -68,7 +68,7 @@ const Teatro3D = (() => {
     cenas.add(c); cena = c; lentos = 0; if (antes) onde.insertBefore(cv, antes); else onde.appendChild(cv);
     c.J.cine3 = K; K.corDom = null; r.toneMappingExposure = .9; W = H = 0; dyn = null; ociosoDesde = 0; ant = 0; r.shadowMap.needsUpdate = true; acordar();
   }
-  function sair(c){ cenas.delete(c); if (cena === c){ cena = null; if (cv) cv.remove(); const v = [...cenas].pop(); if (v && v.voltar) v.voltar(); } }
+  function sair(c){ cenas.delete(c); if (cena === c){ cena = null; if (cv) cv.remove(); const v = [...cenas].reverse().find(x => x.voltar); if (v) v.voltar(); } }
   function acordar(){ if (!raf && base){ ant = 0; raf = requestAnimationFrame(quadro); } }
   function medir(c){
     const p = cv.parentElement; if (!p) return false; const w = p.clientWidth, h = p.clientHeight; if (!w || !h) return false;
@@ -82,7 +82,7 @@ const Teatro3D = (() => {
     raf = 0; if (!base || !cena) return; const c = cena;
     if (document.hidden || !c.visivel()){ ant = 0; return; }   /* parado: quem acorda é o vigia (ou a própria tela) */
     raf = requestAnimationFrame(quadro);
-    const bruto = ant ? (t - ant) / 1000 : .016, teto = c.fps || 60; if (ant && bruto < 1 / teto - .004) return;
+    const bruto = ant ? (t - ant) / 1000 : .016, teto = Math.min(c.fps || 60, typeof DESEMPENHO === 'object' && DESEMPENHO.alvoFps || 60); if (ant && bruto < 1 / teto - .004) return;
     ant = t; if (!medir(c)) return;
     const dt = Math.min(bruto, .5);
     try { c.quadro(dt, t); c.J.cine3 = K; cineDesenhar(c.J, K, Math.min(dt, .05)); if (window.TEATRO_FILME) TEATRO_FILME(cv, t); }

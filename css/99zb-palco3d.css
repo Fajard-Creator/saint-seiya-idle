@@ -48,3 +48,12 @@
 #scene.salao3d .vignette{background:linear-gradient(rgba(0,0,0,.28),transparent 24%,transparent 78%,rgba(0,0,0,.42))}
 @media (max-aspect-ratio:1/1){#scene.salao3d .hero.h3-fundo .tag,#scene.salao3d .hero.h3-fundo .h-titulo{display:none}}
 #scene.salao-foco .hero .tag,#scene.salao-foco .hero .h-titulo{opacity:0;transition:opacity .2s}
+/* FICHA 3D (detalhe do personagem): o herói é o protagonista da coluna e o traje vem logo abaixo dele */
+#b-detalhe .d-hero>*{order:3}
+#b-detalhe .d-hero>.det-palco,#b-detalhe .d-hero>.pedestal{order:0}
+#b-detalhe .d-hero>.trajes{order:1}
+#b-detalhe .big.ficha3d{position:relative;width:100%;height:clamp(300px,52vh,460px);-webkit-mask:linear-gradient(#0000,#000 9%,#000 90%,#0000),linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 9%,#000 90%,#0000),linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);mask-composite:intersect}
+#b-detalhe .big.ficha3d>:not(.teatro3d),#b-detalhe .det-palco:has(.ficha3d)+.pedestal{display:none!important}
+#b-detalhe .det-palco:has(.ficha3d){width:100%}
+@media (orientation:landscape) and (max-height:500px){#b-detalhe .big.ficha3d{height:calc(100dvh - 116px);min-height:190px}}
+#b-detalhe .trajes .traje i{height:52px}

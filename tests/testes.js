@@ -3378,6 +3378,21 @@
     ok(ex,'a reserva é o corpo antigo');
     const t0=S.trajes;try{S.trajes=undefined;vestirTraje('theron','eclipse');eq(S.trajes.theron,'eclipse');eq(pele3dTraje('theron'),'eclipse');vestirTraje('theron','origem');eq(pele3dTraje('theron'),'origem');S.trajes={theron:'nada'};eq(pele3dTraje('theron'),'origem','traje desconhecido');}finally{S.trajes=t0;save();}
   });
+  test('v1.50 · Palco 3D da batalha: não segura o começo da luta, o golpe conta uma vez, a barra segue o corpo e a reserva volta se o contexto cair',async()=>{
+    const espera=ms=>new Promise(r=>setTimeout(r,ms));fresh();ok(!Teatro3D.disponivel(),'o perfil de testes usa a apresentação de reserva');window.TEATRO_QA=true;
+    try{
+      if(!Teatro3D.disponivel())return;   /* sem WebGL2 não há palco */
+      S.settings.speed=4;openBattle({mode:'story',chapter:1,stage:3,title:'Palco'});const b=BT;ok(!b.p3,'a luta não espera o 3D');
+      for(let i=0;i<900&&!(b.p3&&b.p3.on)&&Teatro3D.disponivel()&&!b.over;i++)await espera(100);
+      if(!(b.p3&&b.p3.on)){ok(b.over||!Teatro3D.disponivel(),'o palco não entrou');return;}
+      b.paused=true;for(let i=0;i<100&&b.p3.ocupa;i++)await espera(60);
+      eq(b.p3.atores.size,b.heroes.length+b.enemies.length,'um ator por combatente');ok($('s-batalha').querySelector('.teatro3d'),'canvas no palco');
+      const u=b.heroes.find(h=>h.alive),t=b.enemies.find(e=>e.alive);let n=0;await lunge(b,u,t,()=>n++,false);eq(n,1,'golpe no palco');await shoot(b,u,t,'orb',()=>n++);eq(n,2,'magia no palco');
+      const r=u.bd.getBoundingClientRect(),c=center(b,u);ok(r.height>40&&c.x>0&&c.x<innerWidth,'o DOM não acompanhou o corpo');
+      Teatro3D.soltar('teste');ok(!b.p3&&!$('s-batalha').classList.contains('p3'),'o palco não saiu');ok(b.heroes.every(h=>h.dom.isConnected&&h.bd.children.length),'faltou a figura de reserva');
+      n=0;await lunge(b,u,t,()=>n++,false);eq(n,1,'golpe na reserva');
+    }finally{window.TEATRO_QA=false;Teatro3D.soltar('teste');closeBattle();fresh();}
+  });
   test('v0.65 · Aurélios em 3D (feito só com ferramentas locais): rig, vistas e golpe de montante',async()=>{
     ok(heroi3dPronto('aurelios'),'Aurélios fora da lista 3D');eq(HEROIS3D.aurelios.arma,'montante');
     ok(POSE_ARMA.montante&&typeof POSE_ARMA.montante.golpe==='function','golpe de montante ausente');
