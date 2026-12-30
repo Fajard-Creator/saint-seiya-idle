@@ -51,7 +51,7 @@ const HN_COMUM = `uniform sampler2D tMat; uniform vec3 uRecorte, uVeio; uniform 
 vec3 ceuHN(vec3 d, float r){
   float a = .03 + r * .75, h = d.y; vec3 c = mix(vec3(.040, .032, .050), vec3(.62, .44, .36), smoothstep(-a, a * .5, h)); c = mix(c, vec3(.15, .19, .36), smoothstep(-.02, .20 + a * 1.2, h - .06));
   float f1 = smoothstep(.09 + a * .6, .0, abs(h - .36 - d.x * .25)), f2 = smoothstep(.05 + a * .5, .0, abs(h - .78 + d.z * .15));
-  return c + (vec3(1.55, 1.22, .92) * f1 * (.5 + .5 * d.x) + vec3(.55, .66, .95) * f2 * .8) * (1. - r * .85);
+  return c + (vec3(1.55, 1.22, .92) * f1 * (.5 + .5 * d.x) + vec3(.62, .64, .78) * f2 * .55) * (1. - r * .85);
 }
 vec3 tingirHN(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), q = pow(l + .0005, .62); return mix(c, t.rgb * (.22 + 1.30 * q) + (t.rgb * .55 + .035) * q * q * q, w * t.a); }
 `;
@@ -81,7 +81,7 @@ function hadesNovoMaterial(T, tex, tipo, U){
   { vec3 rv = inverseTransformDirection(reflect(-geometry.viewDir, geometry.normal), viewMatrix); radiance += ceuHN(rv, roughnessFactor) * mix(.30, 1.45, gMat.r) * smoothstep(.0, .75, vEx.x + .12); }`)
       .replace('#include <aomap_fragment>', `
   float oc = clamp(vEx.x * 1.12 + .04, 0., 1.); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= mix(oc, 1., .25); reflectedLight.directDiffuse *= mix(.45, 1., oc); reflectedLight.directSpecular = min(reflectedLight.directSpecular * smoothstep(.05, .7, oc), vec3(${cab ? '.12' : '1.6'}));
-  reflectedLight.indirectDiffuse += diffuseColor.rgb * (.16 + .10 * gSkin) * oc;`)
+  { float up = inverseTransformDirection(normal, viewMatrix).y; reflectedLight.indirectDiffuse += diffuseColor.rgb * (.16 + .06 * gSkin) * oc + diffuseColor.rgb * gMat.r * smoothstep(.22, .75, lb) * (.20 + .16 * up) * oc; }`)
       .replace('#include <tonemapping_fragment>', `
   { vec3 vd = normalize(vViewPosition); float nv = clamp(dot(normal, vd), 0., 1.), alto = inverseTransformDirection(normal, viewMatrix).y;
     gl_FragColor.rgb += uRecorte * pow(1. - nv, 3.4) * (.45 + .55 * smoothstep(-.35, .7, alto)) * (.12 + .70 * oc) * (.22 + .5 * lb) * (1. - .6 * gSkin);
@@ -92,8 +92,8 @@ function hadesNovoMaterial(T, tex, tipo, U){
       float tras = max(0., -nl) * max(0., .35 + .65 * dot(vd, -ld)); gl_FragColor.rgb += cb * lc * tras * .10 * gPano * oc;
       ${cab ? `/* fio: dois brilhos em faixa, um claro e um azulado, deslocados pela mecha */
       { vec3 t1 = normalize(vFio + normal * (.10 + .50 * (tn.y - .5))), t2 = normalize(vFio + normal * (-.16 + .6 * (tn.x - .5))), hv = normalize(ld + vd); float a1 = dot(t1, hv), a2 = dot(t2, hv), li = smoothstep(-.25, .45, nl) * oc;
-        gl_FragColor.rgb += lc * li * (vec3(.30, .34, .46) * pow(sqrt(max(0., 1. - a1 * a1)), 90.) * .34 + cb * 2.2 * pow(sqrt(max(0., 1. - a2 * a2)), 22.) * .40);
-        vec3 zc = normalize((viewMatrix * vec4(.15, .9, .35, 0.)).xyz + vd); float a3 = dot(t1, zc); gl_FragColor.rgb += vec3(.10, .14, .26) * pow(sqrt(max(0., 1. - a3 * a3)), 38.) * oc * .55; }` : ''}
+        gl_FragColor.rgb += lc * li * (vec3(.30, .34, .46) * pow(sqrt(max(0., 1. - a1 * a1)), 110.) * .16 + cb * 2.0 * pow(sqrt(max(0., 1. - a2 * a2)), 26.) * .34);
+        vec3 zc = normalize((viewMatrix * vec4(.15, .9, .35, 0.)).xyz + vd); float a3 = dot(t1, zc); gl_FragColor.rgb += vec3(.07, .10, .20) * pow(sqrt(max(0., 1. - a3 * a3)), 44.) * oc * .45; }` : ''}
     #endif
   }
   #include <tonemapping_fragment>`);

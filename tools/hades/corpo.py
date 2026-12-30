@@ -72,18 +72,18 @@ def corpo(R):
     p=lambda q,W,lista=L: (lista.append(q.liga(W)),q)[1]
     cT=(0,1.4,0)
     # ===== malha de baixo: tronco, braços, pernas (couro de escamas) =====
-    def St(t,k): y=1.00+t*.745; return TRO.P(y,k*360-180,0)
-    p(tubo(St,13,20,R,'couro',uv=(1,1),nome='tronco'),w_tronco,U)
+    def St(t,k): y=1.00+t*.690; return TRO.P(y,k*360-180,0)
+    p(tubo(St,12,16,R,'couro',uv=(1,1),nome='tronco'),w_tronco,U)
     def Sb(t,k): s=t*2.02-.10; b=(s<1)[...,None]; w=sm(.82,1.18,s)[...,None]; return BRA.P(np.minimum(s,1.2),k*360,0)*(1-w)+ANT.P(np.maximum(s-1,-.2),k*360,0)*w
-    p(tubo(Sb,14,10,R,'couro2',nome='braço'),w_braco)
+    p(tubo(Sb,12,8,R,'couro2',nome='braço'),w_braco)
     def Sp(t,k): s=t*2.0-.06; w=sm(.84,1.16,s)[...,None]; return COX.P(np.minimum(s,1.15),k*360,.0)*(1-w)+CAN.P(np.maximum(s-1,-.15),k*360,0)*w
-    p(tubo(Sp,14,10,R,'couro2',nome='perna'),w_perna)
+    p(tubo(Sp,12,8,R,'couro2',nome='perna'),w_perna)
     # ===== peitoral =====
     def rel(a,b):   # peito em dois volumes, vinco no esterno que desce em ponta
         x=2*a-1; pe=np.exp(-((abs(x)-.40)/.26)**2)*np.exp(-((b-.36)/.30)**2)*.020; v=np.maximum(0,1-abs(x)/.10)*.010*sm(.15,.5,b); s=-np.exp(-((b-.60)/.09)**2)*.006*np.exp(-((abs(x)-.42)/.35)**2); return pe+v+s
     I=[(-72,1.565,.012),(-52,1.655,.010),(-26,1.640,.012),(0,1.600,.016),(26,1.640,.012),(52,1.655,.010),(72,1.565,.012)]
     B=[(-80,1.415,.010),(-55,1.400,.012),(-26,1.375,.016),(0,1.315,.022),(26,1.375,.016),(55,1.400,.012),(80,1.415,.010)]
-    p(placa(casca(TRO,I,B),18,11,R,'peito',borda=.011,alto=.005,esp=.010,centro=cT,verso=False,topo=rel,nome='peitoral'),lambda V:{'peito':1-.35*(1-sm(1.33,1.45,V[:,1])),'coluna':.35*(1-sm(1.33,1.45,V[:,1]))},U)
+    p(placa(casca(TRO,I,B),16,9,R,'peito',borda=.011,alto=.005,esp=.010,centro=cT,verso=False,topo=rel,nome='peitoral'),lambda V:{'peito':1-.35*(1-sm(1.33,1.45,V[:,1])),'coluna':.35*(1-sm(1.33,1.45,V[:,1]))},U)
     # gola-peitoral de prata: asas de prata que descem do pescoço até a gema
     for sg in (1,-1):
         P=TRO.P(np.array([1.668,1.655,1.632,1.606,1.588,1.572]),np.array([58,46,33,20,10,1.5])*sg,np.array([.022,.024,.026,.029,.034,.036])); N=nz(P-[0,1.60,-.02]); p(fio(P,N,[.006,.011,.012,.013,.013,.010],.010,R,afina=(1,0)),rig(('peito',1)),U)
@@ -104,12 +104,12 @@ def corpo(R):
         y=1.372-.056*i; h=.013+.001*i; T=[(-86,y+.012,h),(-50,y+.004,h),(-20,y-.010,h+.002),(0,y-.034,h+.006),(20,y-.010,h+.002),(50,y+.004,h),(86,y+.012,h)]; D=[(g,q-.066-(0.012 if g==0 else 0),k+.004) for g,q,k in T]
         p(placa(casca(TRO,T,D,abre=.003),12,3,R,'lame',borda=.0065,alto=.0035,esp=.006,lados=(0,1,1,1),centro=(0,1.25,0),verso=False,nome='lame',fino=True),w_tronco,U)
     I=[(98,1.60,.012),(130,1.665,.014),(160,1.672,.016),(180,1.665,.022),(200,1.672,.016),(230,1.665,.014),(262,1.60,.012)]; D=[(96,1.42,.010),(130,1.39,.012),(160,1.365,.014),(180,1.325,.020),(200,1.365,.014),(230,1.39,.012),(264,1.42,.010)]
-    p(placa(casca(TRO,I,D),14,7,R,'costas',borda=.010,esp=.008,centro=cT,verso=False,nome='costas'),rig(('peito',1)),U)
+    p(placa(casca(TRO,I,D),10,5,R,'costas',borda=.010,esp=.008,centro=cT,verso=False,nome='costas'),rig(('peito',1)),U)
     for i in range(3):
         y=1.375-.066*i; h=.012; T=[(94,y+.01,h),(140,y,h),(180,y-.03,h+.006),(220,y,h),(266,y+.01,h)]; D=[(g,q-.080,k+.004) for g,q,k in T]; p(placa(casca(TRO,T,D),10,2,R,'lame',borda=.007,esp=.006,lados=(0,1,1,1),centro=(0,1.25,0),verso=False,nome='lame',fino=True),w_tronco,U)
     # ===== gola alta =====
     I=[(14,1.690,.020),(40,1.690,.016),(100,1.700,.014),(180,1.715,.016),(260,1.700,.014),(320,1.690,.016),(346,1.690,.020)]; D=[(26,1.792,.030),(48,1.806,.026),(100,1.820,.028),(180,1.835,.034),(260,1.820,.028),(312,1.806,.026),(334,1.792,.030)]
-    p(placa(casca(TRO,I,D),16,4,R,'gola',borda=.0065,alto=.004,esp=.006,centro=(0,1.75,0),nome='gola'),lambda V:{'peito':1-.5*sm(1.70,1.80,V[:,1]),'pescoco':.5*sm(1.70,1.80,V[:,1])},U)
+    p(placa(casca(TRO,I,D),12,3,R,'gola',borda=.0085,alto=.004,esp=.006,centro=(0,1.75,0),nome='gola'),lambda V:{'peito':1-.5*sm(1.70,1.80,V[:,1]),'pescoco':.5*sm(1.70,1.80,V[:,1])},U)
     # ===== cinturão, emblema, saiote de placas =====
     I=[(g,1.128+.006*abs(np.cos(np.radians(g))),.018) for g in range(-180,181,30)]; D=[(g,1.082+.004*np.cos(np.radians(g)),.020) for g in range(-180,181,30)]
     p(placa(casca(TRO,I,D,arco=.003),24,2,R,'cinto',borda=.008,alto=.005,esp=.004,lados=(1,0,1,0),centro=(0,1.1,0),verso=False,nome='cinto',fino=True),w_tronco,U)
@@ -129,22 +129,22 @@ def corpo(R):
     # ===== ombreiras: três camadas em telhado, pontas para fora, chifre para cima =====
     cO=np.array([.17,1.62,-.01])
     I=[(.100,1.640,.085),(.095,1.722,.062),(.100,1.762,0),(.095,1.730,-.070),(.100,1.655,-.100)]
-    D=[(.128,1.500,.150),(.235,1.590,.140),(.330,1.655,.085),(.445,1.735,-.008),(.330,1.660,-.100),(.235,1.600,-.150),(.125,1.520,-.165)]
-    p(placa(loft(I,D,arco=(.030,.062,0),quina=.0),14,8,R,'ombro1',borda=.0125,alto=.0065,esp=.010,centro=cO,nome='ombreira1',topo=lambda a,b:.014*np.maximum(0,1-abs(2*a-1)/.13)*sm(.0,.4,b)),rig(('ombroE',.62),('bracoE',.38)))
-    I=[(.150,1.590,.120),(.250,1.640,.110),(.315,1.665,0),(.250,1.640,-.125),(.150,1.600,-.135)]; D=[(.175,1.450,.118),(.265,1.500,.110),(.330,1.530,.066),(.425,1.560,-.010),(.330,1.530,-.086),(.265,1.500,-.128),(.175,1.460,-.132)]
-    p(placa(loft(I,D,arco=(.022,.016,0)),12,5,R,'ombro2',borda=.011,alto=.006,esp=.009,centro=cO,nome='ombreira2',topo=lambda a,b:.010*np.maximum(0,1-abs(2*a-1)/.14)),rig(('ombroE',.28),('bracoE',.72)))
-    I=[(.190,1.500,.095),(.270,1.540,.080),(.318,1.560,-.008),(.270,1.540,-.098),(.190,1.505,-.108)]; D=[(.210,1.385,.082),(.280,1.415,.076),(.335,1.440,.048),(.402,1.452,-.012),(.335,1.440,-.070),(.280,1.415,-.098),(.210,1.390,-.100)]
-    p(placa(loft(I,D,arco=(.018,.010,0)),12,4,R,'ombro2',borda=.010,alto=.0055,esp=.008,centro=cO,nome='ombreira3',fino=True,topo=lambda a,b:.008*np.maximum(0,1-abs(2*a-1)/.14)),rig(('bracoE',1)))
+    D=[(.118,1.470,.158),(.225,1.598,.140),(.345,1.640,.098),(.462,1.752,-.008),(.345,1.645,-.112),(.225,1.606,-.150),(.115,1.490,-.172)]
+    p(placa(loft(I,D,arco=(.028,.058,0),reta=.8),12,7,R,'ombro1',borda=.0165,alto=.0075,esp=.010,centro=cO,nome='ombreira1',topo=lambda a,b:.014*np.maximum(0,1-abs(2*a-1)/.13)*sm(.0,.4,b)),rig(('ombroE',.62),('bracoE',.38)))
+    I=[(.150,1.590,.120),(.250,1.640,.110),(.315,1.665,0),(.250,1.640,-.125),(.150,1.600,-.135)]; D=[(.170,1.428,.122),(.262,1.508,.112),(.340,1.512,.076),(.436,1.574,-.010),(.340,1.512,-.096),(.262,1.508,-.130),(.170,1.438,-.136)]
+    p(placa(loft(I,D,arco=(.022,.016,0),reta=.8),12,4,R,'ombro2',borda=.0145,alto=.006,esp=.009,centro=cO,nome='ombreira2',topo=lambda a,b:.010*np.maximum(0,1-abs(2*a-1)/.14)),rig(('ombroE',.28),('bracoE',.72)))
+    I=[(.190,1.500,.095),(.270,1.540,.080),(.318,1.560,-.008),(.270,1.540,-.098),(.190,1.505,-.108)]; D=[(.206,1.366,.084),(.280,1.424,.078),(.340,1.424,.054),(.410,1.462,-.012),(.340,1.424,-.076),(.280,1.424,-.100),(.206,1.372,-.102)]
+    p(placa(loft(I,D,arco=(.018,.010,0),reta=.8),12,3,R,'ombro2',borda=.0135,alto=.0055,esp=.008,centro=cO,nome='ombreira3',fino=True,topo=lambda a,b:.008*np.maximum(0,1-abs(2*a-1)/.14)),rig(('bracoE',1)))
     # chifres da ombreira (lâminas curvas, dentro e fora) e friso em Y
     for P,w,e in (([(.170,1.735,.020),(.176,1.800,.026),(.160,1.865,.022),(.118,1.925,.010)],[.030,.024,.014,0],.010),([(.112,1.735,.040),(.108,1.778,.045),(.094,1.818,.042)],[.018,.012,0],.007),([(.235,1.735,-.045),(.250,1.790,-.060),(.250,1.835,-.066)],[.020,.013,0],.008)):
         C=curva(P,np.linspace(0,1,7)); p(lamina(C,np.interp(np.linspace(0,1,7),np.linspace(0,1,len(w)),w),np.linspace(e,.001,7),R,'espinho',n=(.55,.1,.8),nome='chifre'),rig(('ombroE',.62),('bracoE',.38)))
-    So=loft([(.100,1.640,.085),(.095,1.722,.062),(.100,1.762,0),(.095,1.730,-.070),(.100,1.655,-.100)],[(.128,1.500,.150),(.235,1.590,.140),(.330,1.655,.085),(.445,1.735,-.008),(.330,1.660,-.100),(.235,1.600,-.150),(.125,1.520,-.165)],arco=(.030,.062,0))
+    So=loft([(.100,1.640,.085),(.095,1.722,.062),(.100,1.762,0),(.095,1.730,-.070),(.100,1.655,-.100)],[(.118,1.470,.158),(.225,1.598,.140),(.345,1.640,.098),(.462,1.752,-.008),(.345,1.645,-.112),(.225,1.606,-.150),(.115,1.490,-.172)],arco=(.028,.058,0),reta=.8)
     for ab in ([(.03,.95),(.14,.62),(.24,.40),(.36,.22),(.46,.10)],[(.14,.62),(.22,.66),(.30,.60)],[(.97,.95),(.86,.62),(.76,.40),(.64,.22),(.54,.10)]):
         q=curva(np.array(ab),np.linspace(0,1,7)); P=So(q[:,0],q[:,1]); N=normalS(So,q[:,0],q[:,1]); N=N*np.sign(np.sum(N*(P-cO),-1,keepdims=True)); p(fio(P+N*.001,N,.0095,.008,R,afina=(0,1),nome='friso'),rig(('ombroE',.62),('bracoE',.38)))
     # ===== braçadeira e cotoveleira =====
     I=[(-128,.10,.012),(-70,.02,.014),(-25,-.26,.024),(0,-.44,.034),(25,-.26,.024),(70,.02,.014),(128,.10,.012)]; D=[(-140,.80,.010),(-70,.80,.013),(0,.86,.017),(70,.80,.013),(140,.80,.010)]
     def Sa(a,b,I=np.array(I,float),D=np.array(D,float)): q=curva(I,a)*(1-b[...,None])+curva(D,a)*b[...,None]; g,t,h=q[...,0]-18,q[...,1],q[...,2]; return ANT.P(np.maximum(t,0),g,h+.004*np.sin(np.pi*b))+ANT.T*np.minimum(t,0)[...,None]*.27+ANT.out*(np.minimum(t,0)**2*.16)[...,None]
-    p(placa(Sa,14,9,R,'bracal',borda=.0085,alto=.005,esp=.007,centro=(.37,1.2,0),nome='braçal',topo=lambda a,b:.009*np.maximum(0,1-abs(2*a-1)/.12)),rig(('antebracoE',1)))
+    p(placa(Sa,12,7,R,'bracal',borda=.010,alto=.005,esp=.007,centro=(.37,1.2,0),nome='braçal',topo=lambda a,b:.009*np.maximum(0,1-abs(2*a-1)/.12)),rig(('antebracoE',1)))
     for t0,t1,h in ((.34,.60,.017),(.60,.86,.016)):
         I=[(-120,t0,h),(-60,t0+.02,h),(0,t0+.10,h+.004),(60,t0+.02,h),(120,t0,h)]; D=[(-124,t1-.06,h+.002),(-60,t1-.02,h+.004),(0,t1+.08,h+.010),(60,t1-.02,h+.004),(124,t1-.06,h+.002)]; 
         p(placa(casca(ANT,[(g-18,a,b) for g,a,b in I],[(g-18,a,b) for g,a,b in D]),10,2,R,'lame',borda=.006,alto=.004,esp=.005,lados=(0,1,1,1),centro=(.37,1.2,0),verso=False,nome='lame',fino=True),rig(('antebracoE',1)))
@@ -159,13 +159,13 @@ def corpo(R):
     # joelheira: escudo em ponta para cima, com três asas para baixo
     def Sk(a,b):
         x=2*a-1; g=90-x*82; top=.232*(1-abs(x)**.9)-.062; bot=-.075-.045*(1-abs(x)); y=top+(bot-top)*b; r=.066+.020*(1-abs(x))-.004*b; C=POS['canelaE']; return np.stack([C[0]+np.cos(np.radians(g))*r*1.08,C[1]+y,C[2]+np.sin(np.radians(g))*r*(1.0+.12*(1-abs(x)))+.004],-1)
-    p(placa(Sk,10,7,R,'joelho',borda=.0095,alto=.0055,esp=.008,centro=(.14,.58,0),nome='joelheira',topo=lambda a,b:.012*np.maximum(0,1-abs(2*a-1)/.30)*np.exp(-((b-.5)/.4)**2)),rig(('coxaE',.42),('canelaE',.58)))
+    p(placa(Sk,10,5,R,'joelho',borda=.011,alto=.0055,esp=.008,centro=(.14,.58,0),nome='joelheira',topo=lambda a,b:.012*np.maximum(0,1-abs(2*a-1)/.30)*np.exp(-((b-.5)/.4)**2)),rig(('coxaE',.42),('canelaE',.58)))
     for i,(t0,ln,h) in enumerate(((.06,.20,.016),(.19,.19,.014),(.31,.19,.012))):
         I=[(-10,t0-.02,h),(40,t0+.02,h),(90,t0+.075,h+.006),(140,t0+.02,h),(190,t0-.02,h)]; D=[(-16,t0+ln-.13,h+.012),(20,t0+ln-.06,h+.004),(55,t0+ln-.02,h+.004),(90,t0+ln+.075,h+.012),(125,t0+ln-.02,h+.004),(160,t0+ln-.06,h+.004),(196,t0+ln-.13,h+.012)]
         p(placa(casca(CAN,I,D),10,3,R,'lame',borda=.0085,alto=.005,esp=.006,lados=(0,1,1,1),centro=(.15,.4,0),verso=False,nome='greva-lame',fino=True),rig(('canelaE',1)))
     # greva lisa com vinco e pontas junto ao tornozelo
     I=[(-60,.30,.008),(0,.32,.009),(90,.36,.011),(180,.32,.009),(240,.30,.008)]; D=[(-60,.90,.008),(0,.90,.010),(90,.95,.012),(180,.90,.010),(240,.90,.008)]
-    p(placa(casca(CAN,I,D),12,6,R,'greva',borda=.007,alto=.004,esp=.006,lados=(0,1,1,1),centro=(.15,.3,0),verso=False,nome='greva',topo=lambda a,b:.012*np.maximum(0,1-abs(2*a-1)/.20)),rig(('canelaE',1)))
+    p(placa(casca(CAN,I,D),10,4,R,'greva',borda=.007,alto=.004,esp=.006,lados=(0,1,1,1),centro=(.15,.3,0),verso=False,nome='greva',topo=lambda a,b:.012*np.maximum(0,1-abs(2*a-1)/.20)),rig(('canelaE',1)))
     for sx in (-1,1):   # duas pontas erguidas no tornozelo
         C0=CAN.P(np.array([.98,.88,.76,.60]),np.array([90-sx*70,90-sx*78,90-sx*84,90-sx*88.]),np.array([.010,.016,.022,.030])); C=curva(C0,np.linspace(0,1,6)); p(lamina(C,np.array([.014,.016,.014,.011,.006,0]),np.linspace(.007,.001,6),R,'espinho',n=(sx*.75,.1,.6),nome='ponta'),rig(('canelaE',.7),('peE',.3)))
         P=CAN.P(np.linspace(.97,.78,5),90-sx*np.linspace(8,64,5),np.linspace(.024,.016,5)); p(fio(P,nz(P-CAN.P(np.linspace(.97,.78,5),0.*np.ones(5),-.03)),.008,.007,R,afina=(0,0)),rig(('canelaE',1)))
@@ -182,7 +182,7 @@ def corpo(R):
         def Sl(a,b,z0=z0,z1=z1,hh=hh): x=2*a-1; z=z0+(z1-z0)*b+.026*(1-abs(x))*(b*.8+.2); top=np.interp(z,pc[:,0],pc[:,1])+hh*.55+.006*b; w=np.interp(z,pc[:,0],pc[:,2])+.010; g=x*1.28; return np.array([Q[0],.012,Q[2]])+ax*z[...,None]+lx*(np.sin(g)*w)[...,None]+np.array([0,1.,0])*(np.maximum(0,np.cos(g))**.8*top+.012)[...,None]
         p(placa(Sl,8,2,R,'lame',borda=.0065,alto=.0045,esp=.005,lados=(0,1,1,1),centro=(Q[0],.0,Q[2]+.05),verso=False,nome='pé-lame',fino=True),rig(('peE',1)))
     def Sb2(a,b): x=2*a-1; z=.104+.118*b*(1-.42*abs(x)**2.2)+.010*(1-abs(x))*(1-b); w=(np.interp(z,pc[:,0],pc[:,2])+.008)*(1-.55*b**3); top=np.interp(z,pc[:,0],pc[:,1])*1.02+.010; g=x*1.36; return np.array([Q[0],.010,Q[2]])+ax*z[...,None]+lx*(np.sin(g)*w)[...,None]+np.array([0,1.,0])*(np.maximum(0,np.cos(g))**.75*top+.006)[...,None]
-    p(placa(Sb2,10,6,R,'biqueira',borda=.007,alto=.0045,esp=.006,centro=(Q[0],0,Q[2]+.12),verso=False,nome='biqueira',topo=lambda a,b:.007*np.maximum(0,1-abs(2*a-1)/.16)),rig(('peE',1)))
+    p(placa(Sb2,8,5,R,'biqueira',borda=.007,alto=.0045,esp=.006,centro=(Q[0],0,Q[2]+.12),verso=False,nome='biqueira',topo=lambda a,b:.007*np.maximum(0,1-abs(2*a-1)/.16)),rig(('peE',1)))
     def Sc(a,b): g=(a*200-190)*np.pi/180; r=.046+.004*b; return np.array([Q[0],0,Q[2]-.012])+lx*(np.cos(g)*r)[...,None]+ax*(np.sin(g)*r*1.25)[...,None]+np.array([0,1.,0])*(.020+.085*b*(1+.35*np.sin(np.pi*a)))[...,None]
     p(placa(Sc,8,3,R,'cinto',borda=.006,alto=.004,esp=.005,centro=(Q[0],.05,Q[2]),verso=False,nome='calcanhar',fino=True),rig(('peE',1)))
     # ===== mãos =====
@@ -197,7 +197,7 @@ def mao(R,punho):
     def Sp(s,k): a=-.012+s*.108; g=k*2*np.pi; w=np.interp(s,[0,.25,.7,1],[.029,.040,.046,.042]); e=np.interp(s,[0,.3,.8,1],[.025,.021,.019,.014]); c,n=np.cos(g),np.sin(g); return G(a,e*np.sign(n)*abs(n)**.75,w*np.sign(c)*abs(c)**.75)
     X.append(tubo(Sp,4,10,R,'couro2',tampa=(0,1),nome='palma').liga(rig((osso,1))))
     def Sd(a,b): x=2*a-1; s=.006+b*(.100+.012*(1-abs(x))); w=np.interp(b,[0,.6,1],[.036,.049,.050]); return G(s,-(.024+.010*(1-x**2)-.004*b),x*w)
-    X.append(placa(Sd,8,4,R,'mao',borda=.006,alto=.004,esp=.005,centro=G(np.array(.05),np.array(.0),np.array(0.)),verso=False,nome='dorso',topo=lambda a,b:.007*np.maximum(0,1-abs(2*a-1)/.2)).liga(rig((osso,1))))
+    X.append(placa(Sd,6,3,R,'mao',borda=.006,alto=.004,esp=.005,centro=G(np.array(.05),np.array(.0),np.array(0.)),verso=False,nome='dorso',topo=lambda a,b:.007*np.maximum(0,1-abs(2*a-1)/.2)).liga(rig((osso,1))))
     fing=[(.033,.92),(.0115,1.04),(-.0105,1.0),(-.031,.86)]; 
     for i,(tt,l) in enumerate(fing):
         if punho: c=np.array([.088,.036]); fi=np.radians([-68,2,80,150]); ra=[.034,.0325,.032,.027]; J=[np.append(c+r*np.array([np.cos(a),np.sin(a)]),tt) for r,a in zip(ra,fi)]
@@ -235,7 +235,7 @@ def asa(R):
     H=curva([a2+[-.03,-.05,0],a2+[.035,.05,-.005],a2+[.02,.14,-.005],a2+[-.055,.215,0]],np.linspace(0,1,9)); X.append(lamina(H,np.array([.034,.050,.050,.044,.036,.027,.018,.009,0]),np.linspace(.018,.001,9),R,'pena',n=(0,0,1),nome='gancho').liga(rig(('asaE2',1))))
     pts=[[(0,0),(.20,.03),(.37,-.22),(.455,-.72)],[(0,0),(.17,-.03),(.33,-.35),(.405,-1.02)],[(0,0),(.13,-.08),(.235,-.34),(.255,-.80)],[(0,0),(.09,-.10),(.165,-.31),(.190,-.63)],[(0,0),(.05,-.10),(.105,-.27),(.135,-.50)]]; W=[.052,.056,.046,.040,.034]
     for i,(P,w) in enumerate(zip(pts,W)):
-        o=np.array(PENAS[i]); C=o+np.stack([[x for x,_ in P],[y for _,y in P],[0,-.012,-.010,.02]],-1); n=14 if i<2 else 11; s=np.linspace(0,1,n); C=curva(C,s); L=w*np.interp(s,[0,.12,.30,.62,.86,1],[.42,.86,1.,.86,.46,0]); D=np.stack([L*1.0,L*.85],-1)
+        o=np.array(PENAS[i]); C=o+np.stack([[x for x,_ in P],[y for _,y in P],[0,-.012,-.010,.02]],-1); n=12 if i<2 else 9; s=np.linspace(0,1,n); C=curva(C,s); L=w*np.interp(s,[0,.12,.30,.62,.86,1],[.42,.86,1.,.86,.46,0]); D=np.stack([L*1.0,L*.85],-1)
         for k in (int(n*.36),int(n*.64)): D[k,1]*=1.28; D[k+1,1]*=.80    # entalhes no fio de fora
         X.append(lamina(C,D,.0105*np.interp(s,[0,.5,1],[1.2,1,.15]),R,'pena',n=(.10,0,1),perf=((-1,0),(-.50,.72),(0,1),(1,0)),nome='pena').liga(rig(('penaE%d'%(i+1),1))))
     return X
@@ -261,7 +261,7 @@ def coroa(R):
     X=[]; c=np.array(CO['c']); W=rig(('cabeca',1))
     def an(g,h,d=0.): r=np.radians(g); x=np.sin(r)*(CO['rx']+d); z=np.cos(r)*(CO['rz']+d); return c+np.stack([x,h-z*CO['tomba']*(-1)*-1*0+(-.0)*z+z*.16,z],-1)
     def S(a,b): g=a*360-180; return an(g,-.012+.030*b+.012*np.cos(np.radians(g*9))*b-.010*np.cos(np.radians(g*9))*(1-b),.004*np.sin(np.pi*b)+.003*b)
-    X.append(placa(S,36,1,R,'prata2',borda=.006,alto=.004,esp=.006,lados=(1,0,1,0),centro=c,nome='coroa').liga(W))
+    X.append(placa(S,36,1,R,'prata2',borda=.006,alto=.004,esp=.006,lados=(1,0,1,0),centro=c,nome='coroa',fino=True).liga(W))
     for i in range(9):
         g=i*40.; h=[.158,.125,.108,.100,.092,.092,.100,.108,.125][i]; b=an(np.array([g]),np.array([.004]),np.array([.004]))[0]; d=nz(np.array([np.sin(np.radians(g))*.10,1.,np.cos(np.radians(g))*.10])); n=np.array([np.sin(np.radians(g)),0,np.cos(np.radians(g))]); s=np.array([-.17,-.02,.10,.22,.34,.60,1.]); C=b+np.outer(s*h,d)
         X.append(lamina(C,np.array([0,.012,.0070,.0125,.0100,.0055,0]),np.array([.001,.009,.006,.0100,.0085,.0045,.0005]),R,'prata',n=n,nome='ponta-coroa',longe=3).liga(W))

@@ -56,11 +56,13 @@ def placa(S,na,nb,R,rect,prata='prata',borda=.010,alto=.0045,esp=.007,lados=(1,1
     if verso:
         c=np.ix_(sub(na+1,2),sub(nb+1,2)); x,y=a[c],b[c]; j=poe(S(x,y)-normalS(S,x,y)*esp,uvr(R[escuro],x,y)); F.append(grade(j)[:,::-1]); FL.append(grade(j[np.ix_(sub(j.shape[0]),sub(j.shape[1]))])[:,::-1])
     V=np.concatenate(V); return Peca(V,limpa(V,np.concatenate(F)),np.concatenate(UV),limpa(V,np.concatenate(FL)),nome)
-def loft(I,E,arco=(0,0,0),quina=0.,exp=1.,k=.5):
+def linha(P,t):
+    P=np.asarray(P,float); x=np.linspace(0,1,len(P)); return np.stack([np.interp(t,x,P[:,k]) for k in range(P.shape[1])],-1)
+def loft(I,E,arco=(0,0,0),quina=0.,exp=1.,k=.5,reta=.0):
     """superfície entre duas curvas (de cima para baixo), com barriga e vinco no meio"""
     arco=np.asarray(arco,float)
     def S(a,b):
-        p=curva(I,a); q=curva(E,a); t=b[...,None]**exp; w=4*b*(1-b)*(1-.0*a)
+        p=curva(I,a); q=curva(E,a)*(1-reta)+linha(E,a)*reta; t=b[...,None]**exp; w=4*b*(1-b)*(1-.0*a)
         return p+(q-p)*t+arco*(w*(1-(2*a-1)**2*.55)+quina*np.maximum(0,1-abs(a-k)/.16)*(b*0+1))[...,None]
     return S
 def lamina(C,L,E,R,rect,n=(0,0,1),perf=((-1,0),(0,1),(1,0)),assim=(1,1),rect2=None,longe=2,nome='',fecha=True,larg_dir=None):
