@@ -7,7 +7,8 @@
 .battle.p3 .unit .u-plat{display:none}
 .battle.p3 .unit.p3-vivo .u-body{height:var(--ph,120px);filter:none!important;animation:none!important;transform:none!important}
 .battle.p3 .unit.p3-vivo .u-body>*{visibility:hidden!important}
-.battle.p3 .unit.dead,.battle.p3 .unit.side-hero.dead{opacity:1;filter:none}
+.battle.p3 .unit.p3-vivo.dead{opacity:1!important}
+.battle.p3 .unit.p3-fig.side-hero.dead .u-body{filter:grayscale(.75) brightness(.55)!important;transform:rotate(-8deg) translateY(6%)}
 .battle.p3 .unit.p3-fig .sp2d{filter:brightness(.92) saturate(.95) drop-shadow(0 0 1px rgba(255,214,160,.35)) drop-shadow(0 5px 5px rgba(0,0,0,.55))}
 .battle.p3 .unit.p3-fig.side-enemy.dead{opacity:0;transition:opacity .6s .5s!important}
 .battle.p3 .unit .u-bars{width:clamp(44px,var(--pw,60px),78px);margin-bottom:3px;transition:opacity .16s}
@@ -38,7 +39,10 @@
 @keyframes p3Resultado{from{opacity:0;visibility:hidden}1%{visibility:visible}to{opacity:1;visibility:visible}}
 /* SALÃO 3D (tela inicial): a pintura passa a ser o fundo da cena; o DOM fica com o toque e as plaquinhas */
 #scene.salao3d .cena-pintada,#scene.salao3d .cena-nevoa,#scene.salao3d .cena-fogo,#scene.salao3d .cena-reflexo,#scene.salao3d .rays{display:none!important}
-#scene.salao3d .hero.h3{left:0!important;top:0!important;width:var(--hw,80px)!important;height:var(--hh,160px)}
+#scene.salao3d .hero.h3,#scene.salao3d .hero.h3-pintado{left:0!important;top:0!important;width:var(--hw,80px)!important}
+#scene.salao3d .hero.h3,#scene.salao3d .hero.h3-pintado{height:var(--hh,160px)}
+#scene.salao3d .hero.h3-pintado>svg{position:absolute;left:50%;bottom:0;height:104%;width:auto;margin-left:calc(var(--hh,160px) * -.367);max-width:none}
+#scene.salao3d .hero.h3-pintado>svg,#scene.salao3d .hero.h3-pintado>canvas{filter:brightness(.92) saturate(.94) drop-shadow(0 0 1px rgba(255,220,170,.4)) drop-shadow(0 6px 6px rgba(0,0,0,.5))}
 #scene.salao3d .hero.h3>svg,#scene.salao3d .hero.h3>.plat,#scene.salao3d .hero.h3>canvas{display:none}
 #scene.salao3d .hero.h3 .tag{top:-4px}
 #scene.salao3d .vignette{background:linear-gradient(rgba(0,0,0,.28),transparent 24%,transparent 78%,rgba(0,0,0,.42))}

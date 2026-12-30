@@ -10,7 +10,7 @@ const TEATRO = {
   guarda:[60000, 15000], /* ms sem nenhuma cena à vista até soltar tudo da placa: [normal, aparelho com pouca memória] */
   heroisNaMao:9,       /* corpos de herói guardados entre uma cena e outra */
   sombra:{movel:1024, mesa:1536},
-  malhaSombra:11,      /* células por metro da malha reduzida que faz sombra e reflexo */
+  malhaSombra:9,     /* células por metro da malha reduzida que faz sombra e reflexo */
   desiste:{quadros:45, seg:.16},   /* nem na menor resolução passa de ~6 quadros por segundo: volta à apresentação de antes */
 };
 const Teatro3D = (() => {
@@ -51,7 +51,7 @@ const Teatro3D = (() => {
   /* a Ascensão tem o próprio contexto: o teatro sai da placa antes; parado por muito tempo, também */
   function vigiar(){
     if (!base) return;
-    if (typeof A3 === 'object' && A3 && A3.vivo){ soltar('ascensao'); return; }
+    if (typeof A3 === 'object' && A3 && A3.vivo){ soltar('ascensao'); return; } if (calmo()){ soltar('reduzido'); return; }
     const vista = cena && cena.visivel(); if (vista){ ociosoDesde = 0; acordar(); return; }
     ociosoDesde = ociosoDesde || performance.now(); if (performance.now() - ociosoDesde > TEATRO.guarda[base.leve ? 1 : 0]) soltar('ocioso');
   }
@@ -89,6 +89,15 @@ const Teatro3D = (() => {
     catch (e){ console.warn('Teatro 3D parou:', e); falhas = 2; soltar('erro'); return; }
     dyn.amostra(bruto);
     if (!bancada() && dyn.pr <= dyn.prMin + .01 && bruto > TEATRO.desiste.seg && bruto < 2){ if (++lentos > TEATRO.desiste.quadros){ recusa = 'lento'; soltar('lento'); } } else if (lentos) lentos--;
+  }
+  /* aquecimento: cada material é preparado num quadro próprio, com a tela antiga ainda no ar. Sem isso o primeiro
+     quadro prepararia mais de vinte de uma vez e a luta travaria no celular. */
+  const folga = (n = 1) => new Promise(ok => { const t = setTimeout(ok, 400); const f = () => { if (--n < 0){ clearTimeout(t); ok(); } else requestAnimationFrame(f); }; f(); });
+  async function aquecer(J, vale){
+    const L = [], b = base, alvo = new T.WebGLRenderTarget(32, 32), ja = new Set(); J.cena.traverse(o => { if (o.isMesh && o.visible){ L.push([o, o.frustumCulled]); } }); const um = o => { r.setRenderTarget(alvo); r.render(J.cena, J.cam); r.setRenderTarget(null); };
+    L.forEach(([o]) => { o.visible = false; o.frustumCulled = false; }); J.cam.updateMatrixWorld(true); if (J.cine3 && typeof cineAdotar === 'function') cineAdotar(J);
+    try { for (const [o] of L){ const ch = [].concat(o.material).map(m => m.type + (m.customProgramCacheKey ? m.customProgramCacheKey() : '') + (m.isShaderMaterial ? m.uuid : '')).join() + !!o.isSkinnedMesh + !!o.isInstancedMesh + (o.geometry.uuid.length ? o.castShadow : ''); o.visible = true; if (!ja.has(ch) || o.isSkinnedMesh){ ja.add(ch); if (!vale() || base !== b) break; um(o); await folga(); } o.visible = false; } }
+    finally { L.forEach(([o, f]) => { o.visible = true; o.frustumCulled = f; }); if (base === b) alvo.dispose(); }
   }
   /* ---------- a luz de toda cena: um sol com sombra, uma contraluz e o céu ---------- */
   function criarJ(o = {}){
@@ -228,6 +237,6 @@ const Teatro3D = (() => {
     pose(){ this.grp.position.set(this.x, this.y, this.z); }
     dispor(){ this.J.cena.remove(this.grp); }
   }
-  return {disponivel, abrir, soltar, entrar, sair, acordar, criarJ, descartar, temCorpo, carregarCorpo, tomarCorpo, devolverCorpo, temMonstro, carregarMonstros, imagem, calmo, lim, liso, passa, angulo, Heroi, Monstro, Figura,
+  return {disponivel, aquecer, folga, abrir, soltar, entrar, sair, acordar, criarJ, descartar, temCorpo, carregarCorpo, tomarCorpo, devolverCorpo, temMonstro, carregarMonstros, imagem, calmo, lim, liso, passa, angulo, Heroi, Monstro, Figura,
     get T(){ return T; }, get r(){ return r; }, get base(){ return base; }, get canvas(){ return cv; }, get cena(){ return cena; }, get K(){ return K; }, info:() => r && ({recusa, w:cv.width, h:cv.height, pr:dyn && +dyn.pr.toFixed(2), calls:r.info.render.calls, tri:r.info.render.triangles, geo:r.info.memory.geometries, tex:r.info.memory.textures, prog:r.info.programs.length, corpos:corpos.length})};
 })();

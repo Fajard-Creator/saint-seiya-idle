@@ -58,14 +58,14 @@ const Salao3D = (() => {
     }
     tirar(v){ if (v.r){ this.J.cena.remove(v.r); v.r.geometry.dispose(); v.r.material.dispose(); v.r = null; } if (v.A){ v.A.dispor(); v.A = null; } v.h = null; }
     entregou(h){ const v = this.vagas.find(x => x.h === h); if (v) this.tirar(v); }
-    luzSombras(){ this.J.sombrasLeves = (this.J.sombrasLeves || []).filter(m => m.parent && this.vagas.some(v => v.A && v.A.malha === m)); try { a3SombrasLeves(this.J, this.vagas.filter(v => v.A).map(v => v.A.malha)); } catch (e){} for (const v of this.vagas) if (v.A && !v.r) this.reflexo(v); }
+    luzSombras(){ const sl = this.J.sombrasLeves; if (sl) for (let i = sl.length - 1; i >= 0; i--) if (!this.vagas.some(v => v.A && v.A.malha === sl[i])) sl.splice(i, 1); try { a3SombrasLeves(this.J, this.vagas.filter(v => v.A).map(v => v.A.malha)); } catch (e){} for (const v of this.vagas) if (v.A && !v.r) this.reflexo(v); }
     /* reflexo no mármore: o mesmo esqueleto, espelhado no chão, com a malha reduzida da sombra */
     reflexo(v){ const m = v.A.malha, g0 = m.geometry, s = g0.userData.sombra, T = this.T; if (v.r || !s || this.J.leve || !m.isSkinnedMesh || !m.material.map) return; const g = new T.BufferGeometry(); for (const k of ['position', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, g0.attributes[k]); g.setIndex(new T.BufferAttribute(g0.index.array.slice(s[0], s[0] + s[1]), 1));
       const mt = new T.MeshBasicMaterial({map:m.material.map, skinning:true, transparent:true, opacity:.34, color:0x9a8f88, fog:false}); mt.onBeforeCompile = sh => { sh.vertexShader = 'varying float vAl;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vAl = (modelMatrix * vec4(transformed, 1.0)).y;'); sh.fragmentShader = 'varying float vAl;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= smoothstep(-1.5, .05, vAl);'); }; mt.customProgramCacheKey = () => 'salao-reflexo';
       const r = v.r = new T.SkinnedMesh(g, mt); r.bindMode = 'detached'; r.bind(m.skeleton, new T.Matrix4()); r.frustumCulled = false; r.matrixAutoUpdate = false; r.matrix.makeScale(1, -1, 1); r.matrixWorldNeedsUpdate = true; r.renderOrder = 0; this.J.cena.add(r); }
     arrumar(){ const c = this.cfg(); this.alvoJan(this.alvo || (this.alvo = {})); for (const v of this.vagas){ const p = c.vagas[v.i] || c.vagas[5]; const q = this.Q.perto || 1; v.x = p[0] * q; v.z = -p[1] * q; v.g = p[2]; if (v.A){ if (!v.i && emPe()) v.z *= lim(Math.pow(v.A.altura / 1.8, .55), .84, 1.04);   /* em pé, líder baixo ou agachado vem mais à frente */ v.A.por(v.x, v.z, v.g); } } this.dom = true; this.ligarDom(); }
     /* o DOM continua dono do toque e das plaquinhas; aqui ele só acompanha o corpo */
-    ligarDom(){ const L = [...document.querySelectorAll('#heroes .hero')]; for (const v of this.vagas){ v.el = L.find(e => e.dataset.cid === v.cid) || null; if (v.el){ v.el.classList.toggle('h3', !!v.A); v.el.classList.toggle('h3-fundo', v.i > 2); } } }
+    ligarDom(){ const L = [...document.querySelectorAll('#heroes .hero')]; for (const v of this.vagas){ v.el = L.find(e => e.dataset.cid === v.cid) || null; if (v.el){ v.el.classList.toggle('h3', !!v.A); v.el.classList.toggle('h3-pintado', !v.A); v.el.classList.toggle('h3-fundo', v.i > 2); } } }
     /* ---------- quadro ---------- */
     camera(dt){
       const Q = this.Q, d = this.alvo, j = this.jan, r = this.rel, foco = this.foco, cs = getComputedStyle ? this.par || (this.par = {x:0, y:0}) : null; let ax = d.x + this.olho.x * .006, ay = d.y + this.olho.y * .004, as = d.s * (1 - .012 * (1 + Math.sin(r * .22)));
@@ -84,16 +84,16 @@ const Salao3D = (() => {
     pose(v, seg){ v.A.ir('vitoria'); v.solta = this.rel + seg; }
     focar(cid){ const v = this.vagas.find(x => x.cid === cid); if (!v || !v.A) return false; this.foco = v; v.solta = 0; $('scene').classList.add('salao-foco'); v.A.ir('vitoria'); this.fx.onda(v.x, v.z, 1.5, v.A.cor, 1.1, 1); this.fx.brasas(this.V[0].set(v.x, .1, v.z), v.A.cor, 40, .8, 1.2, 1.2); this.toque = performance.now() + 2500; return true; }
     desfocar(){ if (!this.foco) return; const v = this.foco; this.foco = null; $('scene').classList.remove('salao-foco'); if (v.A) v.A.ir('livre'); }
-    voltar(){ if (SL !== this) return; const s = $('scene'); if (!s) return; Teatro3D.entrar(this, s, s.querySelector('.cena-reflexo')); this.elenco(); }
+    voltar(){ if (SL !== this) return; const s = $('scene'); if (!s) return; Teatro3D.entrar(this, s, s.querySelector('.cena-reflexo')); this.elenco(); if (!this.on) this.ligar(); }
     ligar(){ this.on = true; $('scene').classList.add('salao3d'); this.dom = true; const cv = Teatro3D.canvas; if (cv && cv.animate) cv.animate([{opacity:0}, {opacity:1}], {duration:600, easing:'ease-out'}); }
-    perdeu(){ this.on = false; if (SL === this) SL = null; const s = $('scene'); if (s) s.classList.remove('salao3d'); document.querySelectorAll('#heroes .hero.h3').forEach(e => { e.classList.remove('h3'); e.style.translate = ''; }); this.vagas.forEach(v => { if (v.el){ v.el.style.translate = ''; } if (v.r){ v.r.geometry.dispose(); v.r.material.dispose(); } if (v.A) try { v.A.dispor(); } catch (e){} }); this.vagas = []; this.tex.dispose(); try { Teatro3D.descartar(this.J.cena); } catch (e){} const h = $('heroes'); if (h && h.children.length && !coberto()) renderHeroes(); }
+    perdeu(){ this.on = false; if (SL === this) SL = null; const s = $('scene'); if (s) s.classList.remove('salao3d'); document.querySelectorAll('#heroes .hero').forEach(e => { e.classList.remove('h3', 'h3-pintado', 'h3-fundo'); e.style.translate = ''; }); this.vagas.forEach(v => { if (v.el){ v.el.style.translate = ''; } if (v.r){ v.r.geometry.dispose(); v.r.material.dispose(); } if (v.A) try { v.A.dispor(); } catch (e){} }); this.vagas = []; this.tex.dispose(); try { Teatro3D.descartar(this.J.cena); } catch (e){} const h = $('heroes'); if (h && h.children.length && !coberto()) renderHeroes(); }
   }
   const chaveCena = () => capituloDaCena() >= 2 ? 'acropole' : 'treino';
   async function montar(){
     if (SL || montando || !Teatro3D.disponivel() || falhou > 1) return; if (coberto() || document.hidden){ marcar(700); return; } montando = true; let s = null;
     try { const base = await Teatro3D.abrir(); if (!base) return; const chave = chaveCena(), img = await Teatro3D.imagem(SALAO3D.cenas[chave].img); if (!img || Teatro3D.base !== base) return;
       const J = Teatro3D.criarJ({area:5}); s = SL = new Salao(J, chave, img); await s.elenco(); if (SL !== s || Teatro3D.base !== base) return; if (!s.vagas.some(v => v.A)){ SL = null; falhou = 9; return; }
-      s.asp = innerWidth / innerHeight; s.alvoJan(s.jan); s.camera(.016); if (typeof BT === 'object' && BT && BT.p3) return; Teatro3D.entrar(s, $('scene'), $('scene').querySelector('.cena-reflexo')); requestAnimationFrame(() => requestAnimationFrame(() => { if (SL === s){ s.ligar(); s.ligarDom(); } })); }
+      s.asp = innerWidth / innerHeight; s.alvoJan(s.jan); s.camera(.016); await Teatro3D.aquecer(J, () => SL === s && !BT); if (SL !== s || Teatro3D.base !== base || BT) return; Teatro3D.entrar(s, $('scene'), $('scene').querySelector('.cena-reflexo')); requestAnimationFrame(() => requestAnimationFrame(() => { if (SL === s){ s.ligar(); s.ligarDom(); } })); }
     catch (e){ console.warn('Salão 3D indisponível:', e); falhou++; if (s) s.perdeu(); SL = null; }
     finally { montando = false; }
   }
@@ -102,7 +102,7 @@ const Salao3D = (() => {
   function arrumar(){
     if (!SL){ if (typeof Teatro3D === 'object' && Teatro3D.disponivel()) marcar(document.getElementById('abertura') ? 900 : 350); return; }
     if (SL.chave !== chaveCena()){ const v = SL; SL = null; v.on = false; v.vagas.forEach(x => v.tirar(x)); Teatro3D.descartar(v.J.cena); v.tex.dispose(); Teatro3D.sair(v); $('scene').classList.remove('salao3d'); marcar(50); return; }
-    SL.ligarDom(); SL.dom = true; if (Teatro3D.cena === SL) Teatro3D.acordar(); SL.elenco();
+    SL.ligarDom(); SL.dom = true; if (Teatro3D.cena === SL){ Teatro3D.acordar(); SL.elenco(); } else if (!BT && !montando) SL.voltar();
   }
   addEventListener('pointermove', e => { if (SL && e.pointerType === 'mouse'){ SL.olho.x = e.clientX / innerWidth * 2 - 1; SL.olho.y = e.clientY / innerHeight * 2 - 1; } }, {passive:true});
   addEventListener('pointerdown', () => { if (SL) SL.toque = performance.now() + 1500; }, {passive:true});

@@ -17,8 +17,8 @@ const palco3d = b => b && b.p3 && b.p3.on && !b.fast ? b.p3 : null;
 const Palco3D = (() => {
   const {lim, liso, passa, angulo} = Teatro3D, soma = (a, b, k) => a + (b - a) * k, retrato = () => telaRetrato();
   class Palco {
-    constructor(b, J, arena){
-      const T = Teatro3D.T; Object.assign(this, {b, J, T, arena, on:false, fps:60, atores:new Map(), relogio:0, golpeDir:{x:0, z:1}, ocupa:0, lento:0, escuro:0, V:Array.from({length:6}, () => new T.Vector3())});
+    constructor(b, J, arena, ensaio){
+      const T = Teatro3D.T; Object.assign(this, {b, J, T, arena, ensaio, on:false, fps:60, atores:new Map(), relogio:0, golpeDir:{x:0, z:1}, ocupa:0, lento:0, escuro:0, V:Array.from({length:6}, () => new T.Vector3())});
       this.fx = efeitos3dCriar(T, J.cena, {leve:J.leve}); this.cam = {pos:new T.Vector3(), alvo:new T.Vector3(), fov:30, modo:'base', ate:0, tremor:0, tt:0, vel:4, dpos:new T.Vector3(), dalvo:new T.Vector3(), dfov:30, ini:0}; this.medidas = null; arena.sol(0, 0);
       [...b.heroes, ...b.enemies].forEach(u => this.criar(u)); this.arrumar(true);
     }
@@ -37,16 +37,21 @@ const Palco3D = (() => {
       } catch (e){ console.warn('palco: ficou a figura de', u.cid || u.key, e && e.message); A = null; }
       if (!A){ A = new Teatro3D.Figura(J, {cor, altura:u.boss ? 3.1 : 1.85, raio:u.boss ? .9 : .45}); const bd = u.bd.getBoundingClientRect(), fig = u.dom.offsetWidth || 1; A.prop = fig / Math.max(20, bd.height); }
       A.u = u; this.atores.set(u, A); const c = this.casa(u); A.por(c.x, c.z); A.casa = {x:c.x, z:c.z}; this.virar(A, true); if (!u.alive){ A.morrer(); A.t = 5; if (A.e) A.sumiu = true; }
-      u.dom.classList.add(A.figura ? 'p3-fig' : 'p3-vivo'); if (!A.figura){ if (u.sp && u.sp.destruir) u.sp.destruir(); u.sp = fachada(this, u, A); }
-      this.sombras(); return A;
+      if (!this.ensaio) this.assumir(u, A); this.sombras(); return A;
     }
-    sombras(){ if (typeof a3SombrasLeves !== 'function') return; const ms = []; for (const A of this.atores.values()){ const m = A.malha || A.e && A.e.m3 && A.e.m3.m1; if (m && m.isMesh && m.geometry && m.geometry.index) ms.push(m); if (A.e && A.e.m3 && A.e.m3.m2 && A.e.m3.m2.geometry.index) ms.push(A.e.m3.m2); } this.J.sombrasLeves = (this.J.sombrasLeves || []).filter(m => m.parent); try { ms.forEach(m => a3SombraLeve(this.T, m, TEATRO.malhaSombra)); a3SombrasLeves(this.J, ms); } catch (e){} }
+    assumir(u, A){ u.dom.classList.add(A.figura ? 'p3-fig' : 'p3-vivo'); if (!A.figura){ if (u.sp && u.sp.destruir) u.sp.destruir(); u.sp = fachada(this, u, A); } }
+    /* enquanto o 3D se prepara a luta segue na apresentação antiga: aqui o elenco confere quem caiu ou chegou e assume o DOM */
+    vestir(){ this.ensaio = false; this.limpar(); for (const u of [...this.b.heroes, ...this.b.enemies]) if (!this.atores.has(u)) this.criar(u); else this.assumir(u, this.atores.get(u)); for (const [u, A] of this.atores) if (!u.alive && A.vivo){ A.morrer(0, 1); A.t = 5; if (u.side === 'enemy') A.sumiu = true; } }
+    sombras(){ if (typeof a3SombrasLeves !== 'function') return; const ms = []; for (const A of this.atores.values()){ const m = A.malha || A.e && A.e.m3 && A.e.m3.m1; if (m && m.isMesh && m.geometry && m.geometry.index) ms.push(m); if (A.e && A.e.m3 && A.e.m3.m2 && A.e.m3.m2.geometry.index) ms.push(A.e.m3.m2); } const sl = this.J.sombrasLeves; if (sl) for (let i = sl.length - 1; i >= 0; i--) if (!sl[i].parent) sl.splice(i, 1); try { ms.forEach(m => a3SombraLeve(this.T, m, TEATRO.malhaSombra)); a3SombrasLeves(this.J, ms); } catch (e){} }
     virar(A, ja){ const c = this.cfg(), heroi = A.u.side === 'hero'; if (retrato()) A.rumo = heroi ? A.x * .07 : Math.PI + A.x * -.07; else A.rumo = Math.atan2(heroi ? -Math.cos(c.giro) : Math.cos(c.giro), heroi ? Math.sin(c.giro) : -Math.sin(c.giro)) + (heroi ? -.10 : .16); if (ja) A.giro = A.rumo; }
-    arrumar(ja){ for (const [u, A] of this.atores){ const c = this.casa(u); A.casa = {x:c.x, z:c.z}; if (ja || !A.mov) A.por(c.x, c.z); this.virar(A, ja); } this.cam.modo = 'base'; this.enquadrar(true); this.medidas = null; }
-    entrar(u){ if (!this.on) return; const A = this.criar(u); if (!A) return; if (A.e){ A.entra = .5 + (u.pk || 0) * .08; this.fx.onda(A.x, A.z, A.raio * 2.4, A.cor, .7); } }
-    limpar(){ const vivos = new Set([...this.b.heroes, ...this.b.enemies]); for (const [u, A] of this.atores) if (!vivos.has(u) || !u.dom.isConnected && this.on){ A.dispor(); this.atores.delete(u); } }
+    arrumar(ja){ for (const [u, A] of this.atores){ const c = this.casa(u); A.casa = {x:c.x, z:c.z}; if (ja || !A.mov) A.por(c.x, c.z); this.virar(A, ja); } this.cam.modo = 'base'; this.caber(); this.enquadrar(true); this.medidas = null; }
+    /* seis de cada lado ou só dois: a câmera acha o meio do grupo e abre o quanto precisa */
+    caber(){ const T = this.T, c = this.cfg(), cam = new T.PerspectiveCamera(c.fov, this.asp || innerWidth / innerHeight, .1, 100), v = this.V[0], r = retrato(), borda = r ? .93 : .95; let sx = 0, k = 1; const L = [...this.atores.values()].filter(A => A.vivo || A.u.side === 'hero'); if (!L.length) return;
+      for (let i = 0; i < 4; i++){ cam.position.set(c.cam[0] + sx, c.cam[1], c.cam[2]); cam.lookAt(c.alvo[0] + sx, c.alvo[1], c.alvo[2]); cam.fov = c.fov * k; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); let a = 9, b = -9; for (const A of L) for (const e of [-1, 1]){ v.set(A.casa.x + e * (A.raio + .12), 1, A.casa.z).project(cam); a = Math.min(a, v.x); b = Math.max(b, v.x); } sx -= (a + b) / 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * Math.abs(c.cam[2]); k = lim(k * (b - a) / 2 / borda, .93, r ? 1.22 : 1.3); } this.ajuste = {x:sx, k}; }
+    entrar(u){ if (!this.on) return; const A = this.criar(u); if (!A) return; this.caber(); if (A.e){ A.entra = .5 + (u.pk || 0) * .08; this.fx.onda(A.x, A.z, A.raio * 2.4, A.cor, .7); } }
+    limpar(){ const vivos = new Set([...this.b.heroes, ...this.b.enemies]); for (const [u, A] of this.atores) if (!vivos.has(u) || !u.dom || !u.dom.isConnected){ A.dispor(); this.atores.delete(u); } }
     /* ---------- câmera ---------- */
-    enquadrar(ja){ const c = this.cfg(), K = this.cam, t = this.relogio, r = retrato(), afk = this.b.mode === 'afk' && !r ? 1 : 0, ch = this.grande = (this.grande || 0) + (([...this.atores.values()].some(A => A.chefe && !A.sumiu) ? 1 : 0) - (this.grande || 0)) * (ja ? 1 : .03); K.dpos.set(c.cam[0] + Math.sin(t * .21) * .32 - afk * 1.0, c.cam[1] + Math.sin(t * .17 + 1) * .1, c.cam[2] + Math.sin(t * .13) * .18 - afk * .9 - ch * (r ? .6 : .9)); K.dalvo.set(c.alvo[0] + Math.sin(t * .21) * .08 - afk * 1.0, c.alvo[1] + ch * (r ? .25 : .42), c.alvo[2]); K.dfov = c.fov + ch * (r ? 1 : 2); if (ja){ K.pos.copy(K.dpos); K.alvo.copy(K.dalvo); K.fov = K.dfov; } }
+    enquadrar(ja){ const c = this.cfg(), K = this.cam, t = this.relogio, r = retrato(), J_ = this.ajuste || {x:0, k:1}, ch = this.grande = (this.grande || 0) + (([...this.atores.values()].some(A => A.chefe && !A.sumiu) ? 1 : 0) - (this.grande || 0)) * (ja ? 1 : .03); K.dpos.set(c.cam[0] + J_.x + Math.sin(t * .21) * .32, c.cam[1] + Math.sin(t * .17 + 1) * .1, c.cam[2] + Math.sin(t * .13) * .18 - ch * (r ? .6 : .9)); K.dalvo.set(c.alvo[0] + J_.x + Math.sin(t * .21) * .08, c.alvo[1] + ch * (r ? .25 : .42), c.alvo[2]); K.dfov = c.fov * J_.k + ch * (r ? 1 : 2); if (ja){ K.pos.copy(K.dpos); K.alvo.copy(K.dalvo); K.fov = K.dfov; } }
     foco(modo, ms, o = {}){ Object.assign(this.cam, {modo, ate:this.relogio + ms / 1000, o, ini:this.relogio}); if (o.corte) this.cam.cortar = true; }
     camera(dt){
       const K = this.cam, V = this.V, r = retrato(); if (K.modo !== 'base' && this.relogio > K.ate && !K.o.fica){ if (K.o.corte) K.cortar = true; K.modo = 'base'; } this.enquadrar(); let vel = 3.2; const o = K.o || {};
@@ -59,7 +64,7 @@ const Palco3D = (() => {
     tremer(f){ this.cam.tremor = Math.max(this.cam.tremor, f); }
     /* ---------- quadro ---------- */
     visivel(){ const s = $('s-batalha'); return !!s && s.classList.contains('on') && BT === this.b; }
-    tamanho(w, h){ this.asp = w / h; this.medidas = null; }
+    tamanho(w, h){ this.asp = w / h; this.medidas = null; this.caber(); }
     quadro(dt){
       const b = this.b, J = this.J, scr = $('s-batalha'); if (!b.paused) this.relogio += dt; const lento = this.lento > 0 ? .22 : 1; if (this.lento > 0) this.lento -= dt; const ritmo = (b.paused ? 0 : b.speed || 1) * lento;
       const so = this.cam.modo === 'perto' ? this.cam.o.a : null;   /* no corte de perto só quem lança está em cena */
@@ -152,15 +157,17 @@ const Palco3D = (() => {
     if (b.fast || b.colosso || !Teatro3D.disponivel()) return; const base = await Teatro3D.abrir(), vale = () => base && Teatro3D.base === base && BT === b && !b.cancel && !b.fast && !b.over; if (!vale()) return;
     const nome = arena3dReceita(b.mode === 'afk' ? {chapter:S.chapter, stage:S.stage} : o), J = Teatro3D.criarJ(); J.nivel = arena3dNivel(ARENA3D.receitas[nome].dom); let P = null;
     try { const L = await carregar(J, chaves(b)); if (!vale()) return; if (!L.mundo) throw new Error('cenário não carregou'); const T = Teatro3D.T;
-      const arena = arena3dMontar(J, T, nome, (a, r) => Math.cos(a) < (retrato() ? -.55 : -.38)); await folga(); if (!vale()){ Teatro3D.descartar(J.cena); return; }
-      Palco.prototype.prontos = L.prontos; P = b.p3 = new Palco(b, J, arena); P.J.cam.aspect = innerWidth / innerHeight; P.fx.aquecer(J.cam); await folga(); if (!vale()){ P.fechar(); return; }
-      Teatro3D.entrar(P, $('s-batalha'), $('bfBg').nextSibling); await folga(2); for (let i = 0; i < 60 && b.movendo > 0 && vale(); i++) await new Promise(r => setTimeout(r, 60)); if (!vale() || b.p3 !== P){ if (b.p3 === P) P.fechar(); return; }
+      const arena = await arena3dMontar(J, T, nome, (a, r) => Math.cos(a) < (retrato() ? -.55 : -.38), Teatro3D.folga); if (!vale()){ Teatro3D.descartar(J.cena); return; }
+      Palco.prototype.prontos = L.prontos; P = new Palco(b, J, arena, true); P.asp = J.cam.aspect = innerWidth / innerHeight; P.caber(); P.enquadrar(true); P.camera(.016); P.fx.aquecer(J.cam); await Teatro3D.aquecer(J, vale); if (!vale()){ P.fechar(); return; }
+      b.p3 = P; await Teatro3D.folga(); for (let i = 0; i < 80 && b.movendo > 0 && vale(); i++) await new Promise(r => setTimeout(r, 50)); if (!vale() || b.p3 !== P){ P.fechar(); return; }
+      P.vestir(); Teatro3D.entrar(P, $('s-batalha'), $('bfBg').nextSibling);
       P.ativar(); }
     catch (e){ console.warn('Palco 3D indisponível:', e); if (P) P.fechar(); }
   }
-  const folga = (n = 1) => new Promise(r => { let t = setTimeout(r, 400); const f = () => { if (--n < 0){ clearTimeout(t); r(); } else requestAnimationFrame(f); }; f(); });
   /* na tela da História e na Central, baixa antes o que a luta vai pedir */
   let adiantou = '';
   async function adiantar(o = {}){ if (!Teatro3D.disponivel()) return; const nome = arena3dReceita(o), k = nome + '|' + (S.team || []).join(); if (adiantou === k) return; adiantou = k; try { await loadThree(); await a3MundoCarregar({nivel:arena3dNivel(ARENA3D.receitas[nome].dom), contexto:Object.create(WebGL2RenderingContext.prototype)}); if (typeof MODELOS_MONSTROS !== 'object') await carregarMalhasAscensao(); for (const c of S.team || []) if (c) await Teatro3D.carregarCorpo(c); } catch (e){ adiantou = ''; } }
   return {abrir, adiantar, fechar(b){ if (b && b.p3) b.p3.fechar(); }};
 })();
+/* a carga da próxima luta começa na tela em que ela é escolhida */
+{ const abre = openScreen; openScreen = function(n){ const r = abre.apply(this, arguments); if (n === 'historia' && typeof S === 'object') setTimeout(() => { if ($('s-historia').classList.contains('on')) Palco3D.adiantar({chapter:S.chapter, stage:Math.min(30, (S.stage || 0) + 1)}); }, 500); return r; }; }

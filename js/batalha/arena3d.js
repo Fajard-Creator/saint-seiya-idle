@@ -22,12 +22,12 @@ const ARENA3D = {
   /* cor de cada lugar no passe final (js/ascensao/cinema3d.js): sombra fria, luz quente, contraste de verdade */
   cor:{
     hiperion:{sombra:[.80, .88, 1.18], luz:[1.07, 1.0, .88], sat:1.02, contraste:1.24, brilho:1.05},
-    cronos:{sombra:[.86, .90, 1.12], luz:[1.08, 1.02, .84], sat:1.0, contraste:1.22, brilho:.95},
+    cronos:{sombra:[.84, .90, 1.14], luz:[1.05, 1.01, .92], sat:.76, contraste:1.22, brilho:.95},
     equidna:{sombra:[.86, .88, 1.16], luz:[1.05, 1.0, .98], sat:.74, contraste:1.22, brilho:1.0},
     kraken:{sombra:[.80, .94, 1.14], luz:[1.0, 1.02, 1.0], sat:.86, contraste:1.16, brilho:1.0},
     hecatonquiro:{sombra:[.84, .90, 1.18], luz:[1.04, 1.02, 1.04], sat:.92, contraste:1.20, brilho:1.05},
     encelado:{sombra:[.92, .88, 1.02], luz:[1.10, .98, .84], sat:.98, contraste:1.20, brilho:1.1},
-    tifao:{sombra:[.94, .88, 1.02], luz:[1.08, .98, .88], sat:.92, contraste:1.20, brilho:1.1},
+    tifao:{sombra:[.90, .90, 1.10], luz:[1.08, 1.0, .90], sat:.70, contraste:1.20, brilho:1.1},
   },
   historia:[['muralhas', 'bosque', 'labirinto'], ['agora', 'pantano', 'escadarias'], ['asfodelos', 'estige', 'tartaro']],
   modo:{equipe:'agora', forja:'tartaro', torre:'escadarias', defesa:'muralhas', ruinas:'reliquias', fendas:'asfodelos', infinito:'tempestade', guardioes:'tempestade', ascensao:'agora'},
@@ -38,7 +38,7 @@ function arena3dReceita(o){
   const cap = Math.max(1, o.chapter || (typeof S === 'object' && S.chapter) || 1), fase = o.stage || (typeof S === 'object' && S.stage) || 1; return ARENA3D.historia[(cap - 1) % 3][typeof regiaoFase === 'function' ? regiaoFase(fase) : 0];
 }
 /* monta a arena em J (que já tem J.mundo); devolve {atualizar, luzes, dispor} */
-function arena3dMontar(J, T, nome, livre){
+async function arena3dMontar(J, T, nome, livre, folga = () => null){
   const Q = ARENA3D.receitas[nome] || ARENA3D.receitas.agora, M = J.mundo, D = M.D, U = a3mU(J, T), sem = [...nome].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) & 1023, Z = a3dRuido(sem), al = () => Z.aleat(), RP = ARENA3D.raio, leve = J.leve;
   livre = livre || (() => false);   /* (ângulo, raio) que precisa ficar vazio por causa da câmera */
   { const id = J.nivel > 12 && typeof a3TemaDominio === 'function' ? a3TemaDominio(J.nivel) : null; for (const k in ARENA3D.cor) CINE.cor['arena-' + k] = ARENA3D.cor[k];
@@ -67,6 +67,7 @@ function arena3dMontar(J, T, nome, livre){
     for (let j = 0; j < nR; j++) for (let c = 0; c < 3; c++){ const A = tg.attributes.normal.array, a = j * (nA + 1) * 3 + c, b = a + nA * 3, m = (A[a] + A[b]) / 2; A[a] = A[b] = m; }
     tg.setAttribute('color', new T.BufferAttribute(col, 3)); tg.setAttribute('aMix', new T.BufferAttribute(mix, 2)); const m = new T.Mesh(tg, a3mMat(J, T, 'rocha')); m.name = 'Crista'; m.receiveShadow = !leve; J.cena.add(m); }
   function lim01(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
+  await folga();
   /* ---------- obras ---------- */
   const [nc, qb] = Q.colunas; for (let i = 0; i < nc; i++){ const a = -1.95 + 3.9 * (i + .5) / nc + (al() - .5) * .06, r = RP + .62 + (i % 2) * .0; if (livre(a, r)) continue; const [x, z] = pol(a, r), q = al() < qb; lote('peca|0', 'pedestal', x, -.62, z, a, 1.12, {ey:.8}); lote('peca|0', q ? 'coluna_quebrada' : 'coluna', x, .1, z, al() * 6, 1.06); if (q && al() < .7){ const [tx, tz] = pol(a + .12, r + 1.7); lote('peca|0', 'tambor', tx, altura(tx, tz) + .2, tz, al() * 6, 1.1, {rx:1.3}); } }
   Q.guardas.forEach((n, i) => { const a = i ? -.62 : .74, r = RP + 2.5, [x, z] = pol(a, r); a3mBloco(F, x, -1.6, z, 2.3, 3.0, 2.3, a, .95); a3mBloco(F, x, 1.4, z, 2.6, .2, 2.6, a, 1.12, 0); lote('peca|1', n, x, 1.58, z, a + Math.PI + (i ? -.3 : .3), n === 'leao' ? 2.1 : n === 'cavalo' ? 1.7 : 1.55); });
@@ -78,8 +79,9 @@ function arena3dMontar(J, T, nome, livre){
   for (let i = 0; i < (leve ? 22 : 40); i++){ const a = al() * 6.283, g2 = al() < .22, r = RP + (g2 ? 4 + al() * 8 : 1.7 + al() * al() * 7), [x, z] = pol(a, r), e = g2 ? 1.5 + al() * 2.2 : .35 + al() * .9; if (livre(a, r) && g2) continue; lote('rocha|0', 'pedra' + Math.floor(al() * (g2 ? 5 : 3)), x, altura(x, z) - e * .12, z, al() * 6.3, e, {rx:(al() - .5) * .5, rz:(al() - .5) * .5, cor:[1, 1, 1].map(() => .82 + al() * .3), mix:[g2 ? .7 : .3, D.lava ? .4 : 0]}); }
   for (let i = 0; i < 3; i++){ const a = .55 + i * .55, [x, z] = pol(a, 24 + i * 3); lote('rocha|1', 'falesia' + i + '_s', x, altura(x, z) - 1.2, z, a + Math.PI, 1.25, {cor:[1, 1, 1], mix:[.8, D.lava ? .7 : 0]}); }
   const muro = a3mMalha(J, T, F, a3mMat(J, T, 'muro'), 'Degraus e muros'); muro.receiveShadow = !leve; J.cena.add(muro);
-  a3mFecharLotes(J, T); M.trechos.forEach(t => { t.o.visible = !t.lv; const longe = / [a-z]+\|1/.test(t.o.name); if (t.caster){ t.caster.visible = !longe; if (longe) t.caster.castShadow = false; } });
+  await folga(); a3mFecharLotes(J, T); M.trechos.forEach(t => { t.o.visible = !t.lv; const longe = / [a-z]+\|1/.test(t.o.name); if (t.caster){ t.caster.visible = !longe; if (longe) t.caster.castShadow = false; } });
   { const some = M.trechos.filter(t => t.lv || t.caster && !t.caster.visible); some.forEach(t => { if (t.lv){ J.cena.remove(t.o); if (!t.caster || !t.caster.visible) t.o.geometry.dispose(); } if (t.caster && !t.caster.visible) J.cena.remove(t.caster); }); }
+  await folga();
   /* ---------- vegetação ---------- */
   const veg = {}, por = (k, x, z, e, cel, cor) => (veg[k] || (veg[k] = [])).push({x, y:altura(x, z) - .08, z, e, ry:al() * 6.3, cel, cor}), C = M.pecas.celulas, nomes = Object.keys(C);
   const tinta = k => { const v = 1 + (al() - .5) * 2 * k, h = (al() - .5) * k; return [D.folha[0] * v * (1 + h), D.folha[1] * v, D.folha[2] * v * (1 - h)]; };
