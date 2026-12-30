@@ -2959,7 +2959,7 @@
       for(let t=0;t<25&&H.estado==='golpe';t++)a3dPasso(J,1/60);
       eq(H.estado,'esp');eq(H.energia,0);
       ok(J.efeitos.some(f=>f.ascende===H));J.r.render(J.cena,J.cam);
-      for(let t=0;t<75;t++)a3dEfeitos(J,1/60);
+      for(let t=0;t<150;t++)a3dEfeitos(J,1/60);   /* v1.50: a invocação dura até o fim da fala */
       ok(!J.efeitos.some(f=>f.ascende||f.raios));
     }finally{sairAscensao3D(true);fresh();}
   });

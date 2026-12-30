@@ -327,7 +327,7 @@ function g3Rastro(J, H, osso, cabo, ponta){
   const lote = () => { const G = g3(J); if (G && !G.rastros.includes(R)) G.rastros.push(R); return G; };
   return {g3:R,
     ler(){ a.copy(cabo).applyMatrix4(osso.matrixWorld); b.copy(ponta).applyMatrix4(osso.matrixWorld); R.cabo.copy(a); R.ponta.copy(b); return R; },
-    atualizar(ativo, dt, tipo, vida){
+    atualizar(ativo, dt, tipo, vida){ R.solto = 0;
       for (const s of R.am) s.idade += dt; while (R.am.length && R.am[0].idade > R.vida) R.am.shift(); if (!ativo){ R.liga = false; return; }
       if (!lote()) return; if (!R.liga){ R.liga = true; R.am.length = 0; R.semente = Math.random(); }
       R.vida = vida || .2; this.ler(); const d = b.clone().sub(a), u = R.am[R.am.length - 1]; b.addScaledVector(d, R.estica - 1); if (u && dt > 0){ const v = [b.x - u.p[0], b.y - u.p[1], b.z - u.p[2]], l = Math.hypot(...v); if (l > .02) R.dir = [v[0] / l, v[1] / l, v[2] / l]; }
@@ -381,7 +381,7 @@ function g3Passo(J, dt){
   G.t += dt; if (G.t > 900 && G.t > G.p.fim && G.t > G.c.fim) G.t = 0, G.p.fim = G.c.fim = 0;
   G.U.tempo.value = G.t;
   for (const L of [G.p, G.c, ...Object.values(G.solidos)]){ L.o.visible = G.t < L.fim; if (!L.o.visible){ L.o.geometry.instanceCount = 0; L.i = L === G.p ? G.reserva : 0; L.fim = 0; continue; } if (L.sujo){ for (const k in L.A) L.A[k].needsUpdate = true; L.sujo = false; } }
-  G.nv = 0; const cam = J.cam.position; for (const R of G.rastros) if (R.am.length > 1) g3EscreveRastro(G, R, cam);
+  G.nv = 0; const cam = J.cam.position; for (const R of G.rastros){ if ((R.solto = (R.solto || 0) + dt) > .5) R.am.length = 0; if (R.am.length > 1) g3EscreveRastro(G, R, cam); }   /* arma que parou de ser lida (fim da luta) não deixa rastro preso */
   for (let i = G.fitas.length - 1; i >= 0; i--){ const f = G.fitas[i]; f.t += dt; if (f.t >= f.dur){ G.fitas.splice(i, 1); continue; } if (f.segue) f.segue(f); if (f.t >= 0) g3EscreveFita(G, f, cam); }
   G.fita.visible = G.nv > 3; if (G.fita.visible){ G.fita.geometry.setDrawRange(0, (G.nv / 2 - 1) * 6); for (const a of [G.fp, G.fa, G.fb]){ a.updateRange.count = G.nv * a.itemSize; a.needsUpdate = true; } }
   if (G.escuro || G.escuroAlvo){ G.escuroT = (G.escuroT || 0) - dt; if (G.escuroT <= 0) G.escuroAlvo = 0; G.escuro += (G.escuroAlvo - G.escuro) * Math.min(1, dt * (G.escuroAlvo ? 5 : 3.2)); if (!G.escuroAlvo && G.escuro < .01) G.escuro = 0; J.exposicaoK = 1 - G.escuro; }
