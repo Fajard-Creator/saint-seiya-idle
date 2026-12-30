@@ -48,15 +48,17 @@ function hadesVida(T, rig, D, U){
       f.copy(FE0).applyQuaternion(Q[IX.antebracoE]); w.copy(f); maoNoCabo(ME, pE, w, lam, q2); Q[IX.maoE].multiplyQuaternions(Q[IX.antebracoE], rig.ossos[IX.maoE].quaternion); q1.copy(Q[IX.maoE]).slerp(q2, pE.k); giraLocal(IX.maoE, q1); } else { f.copy(FE0).applyQuaternion(Q[IX.antebracoE]); pE.N.set(-1, 0, 0).applyQuaternion(Q[IX.antebracoE]); }
   }
   /* ---------- asas e rosto ---------- */
+  let tem = 0, chao = -9; const aura = {f:{value:.3}, t:{value:0}, o:null};
   const mola1 = (k, c) => ({x:0, v:0, k, c}), passoM = (m, alvo, dt) => { const h = dt / 3; for (let i = 0; i < 3; i++){ m.v += ((alvo - m.x) * m.k - m.v * m.c) * h; m.x += m.v * h; } return m.x; };
-  const AS = {}; for (const l of ['E', 'D']) AS[l] = {ab:mola1(70, 12), arm:mola1(90, 13), y:mola1(60, 11), p:[0, 1, 2, 3, 4].map(i => mola1(80 - i * 8, 10.5 - i * .6))};
-  const FOLHA = [[-.50, 1.02], [-.40, .74], [-.33, .48], [-.29, .26], [-.25, .10]]; let abre = 0, aberto = 0;
+  const AS = {}; for (const l of ['E', 'D']) AS[l] = {ab:mola1(70, 12), arm:mola1(90, 13), y:mola1(60, 11), p:[0, 1, 2, 3, 4, 5, 6, 7].map(i => mola1(80 - i * 6, 10.5 - i * .5))};
+  const FOLHA = [[-.60, 1.02], [-.50, .74], [-.42, .48], [-.36, .26], [-.31, .10], [-.62, .46], [-.46, .16], [-.32, -.04]]; let abre = 0, aberto = 0;
   function asas(s, dt){
     const st = s.estado, v = lim(s.vel || 0, 0, 1), t = s.tempo || 0, P = s.alvos && s.alvos.asaE1, extra = P ? -P[2] * 1.5 : 0; let q = .06 + .20 * lim(s.guarda || 0, 0, 1);
     if (st === 'livre') q = Math.max(q, .10 + .52 * sua(.3, .9, v)); if (st === 'golpe') q = .30 + Math.max(0, extra); if (st === 'esq') q = .12; if (st === 'hab') q = .85; if (st === 'esp') q = .55 + Math.max(-.4, extra); if (st === 'vitoria') q = 1; if (st === 'derrota') q = -.15;
-    if (s.corpo && s.corpo.y - (s.corpo.chao ?? s.corpo.y) > .25) q = Math.max(q, .95); abre = q; aberto = q; const bat = st === 'livre' ? .035 * Math.sin(t * 1.4) + v * .06 * Math.sin(rig.fase * 2) : 0, tras = sua(.3, .9, v) * (st === 'livre' ? 1 : 0) * .55 + (st === 'esq' ? .7 : 0);
-    for (const l of ['E', 'D']){ const g = l === 'E' ? 1 : -1, A = AS[l], x = passoM(A.ab, q, dt) + bat; rig.eu.set(0, g * (.10 + passoM(A.y, tras, dt) * .8), g * (-.30 + .52 * x)); por['asa' + l + '1'].quaternion.setFromEuler(rig.eu); rig.eu.set(0, g * A.y.x * .35, g * (-.10 + .20 * x)); por['asa' + l + '2'].quaternion.setFromEuler(rig.eu);
-      for (let i = 0; i < 5; i++){ const F = FOLHA[i], z = passoM(A.p[i], F[0] + (F[1] - F[0]) * q + bat * (1 + i * .3), dt); rig.eu.set(-.04 * i * (1 - q), g * (.05 * i - .02), g * z); por['pena' + l + (i + 1)].quaternion.setFromEuler(rig.eu); } }
+    if (s.corpo && s.corpo.y - (s.corpo.chao ?? s.corpo.y) > .25) q = Math.max(q, .95); if (tem < 2.2 && st === 'livre') q = Math.max(q, 1 * (1 - sua(1.3, 2.2, tem)));   /* entra em cena de asas abertas */
+    abre = q; aberto = q; aura.f.value += ((st === 'esp' ? 1.25 : st === 'hab' || st === 'vitoria' ? .85 : st === 'golpe' ? .50 : st === 'derrota' ? .1 : .30) - aura.f.value) * Math.min(1, dt * 5); aura.t.value = tem % 600; if (aura.o){ aura.o.position.y = chao > -8 ? chao : 0; aura.o.visible = !(typeof S === 'object' && S.settings && S.settings.fxReduz); } const bat = st === 'livre' ? .035 * Math.sin(t * 1.4) + v * .06 * Math.sin(rig.fase * 2) : 0, tras = sua(.3, .9, v) * (st === 'livre' ? 1 : 0) * .55 + (st === 'esq' ? .7 : 0);
+    for (const l of ['E', 'D']){ const g = l === 'E' ? 1 : -1, A = AS[l], x = passoM(A.ab, q, dt) + bat; rig.eu.set(0, g * (.10 + .26 * Math.max(0, 1 - x * 1.6) + passoM(A.y, tras, dt) * .8), g * (-.36 + .58 * x)); por['asa' + l + '1'].quaternion.setFromEuler(rig.eu); rig.eu.set(0, g * A.y.x * .35, g * (-.10 + .20 * x)); por['asa' + l + '2'].quaternion.setFromEuler(rig.eu);
+      for (let i = 0; i < 8; i++){ const F = FOLHA[i], z = passoM(A.p[i], F[0] + (F[1] - F[0]) * q + bat * (1 + i * .3), dt); rig.eu.set(-.04 * i * (1 - q), g * (.05 * (i % 5) - .02 + .16 * (1 - q)), g * z); por['pena' + l + (i + 1)].quaternion.setFromEuler(rig.eu); } }
   }
   let pisca = 2.2, brasa = [2, .5, .6, .8]; const ang = QT();
   function rosto(s, dt){
@@ -67,7 +69,7 @@ function hadesVida(T, rig, D, U){
     por.dedosE1.quaternion.setFromEuler(rig.eu.set(0, 0, -1.02 * x)); por.dedosE2.quaternion.setFromEuler(rig.eu.set(0, 0, -1.35 * x)); por.polegarE.quaternion.setFromEuler(rig.eu.set(0, .55 * x, -.55 * x));
   }
   /* ---------- espaço: leva pontos do quadro anterior para o de agora, guardando a inércia do mundo ---------- */
-  const E = .82; let ant = null; const inerc = {x:0, z:0, g:0, y:0, vale:false}; let vento = 0, tem = 0, chao = -9;
+  const E = .82; let ant = null; const inerc = {x:0, z:0, g:0, y:0, vale:false}; let vento = 0;
   function corpoAndou(s, dt){
     const c = s.corpo; inerc.vale = false; tem += dt; chao = -9; if (!c) { ant = null; return; } if (c.chao != null) chao = (c.chao - c.y) / E + .012;
     if (ant && dt > 0){ const dx = c.x - ant.x, dz = c.z - ant.z, dy = c.y - ant.y; let dg = c.giro - ant.giro; dg = Math.atan2(Math.sin(dg), Math.cos(dg)); if (Math.hypot(dx, dz) < 1.1 && Math.abs(dy) < 1){ const cs = Math.cos(c.giro), sn = Math.sin(c.giro); inerc.x = (dx * cs - dz * sn) / E; inerc.z = (dx * sn + dz * cs) / E; inerc.y = dy / E; inerc.g = dg; inerc.vale = true; } }
@@ -181,7 +183,7 @@ function hadesVida(T, rig, D, U){
     add('raiz', .10 * cor); add('coluna', .26 * cor); add('peito', .10 * cor); add('cabeca', -.38 * cor); add('coxaE', -.16 * cor); add('coxaD', -.16 * cor); add('canelaE', .26 * cor); add('canelaD', .26 * cor);
     add('ombroD', 0, .22 * cor, 0); add('bracoD', .82 * cor, 0, -.42 * cor); add('antebracoD', -.12 * cor); add('bracoE', .10 * cor, 0, .16 * cor); add('peito', 0, -.12 * cor, 0);
     /* parado: porte de rei, espada um pouco afastada, mão livre solta */
-    add('coluna', -.045 * cal); add('peito', -.03 * cal); add('cabeca', .05 * cal, .10 * cal); add('bracoD', -.10 * cal, 0, -.02 * cal); add('antebracoD', -.24 * cal); add('bracoE', .05 * cal, 0, -.02 * cal); add('antebracoE', -.20 * cal);
+    add('coluna', -.06 * cal); add('peito', -.05 * cal); add('cabeca', .13 * cal, .05 * cal); add('bracoD', -.10 * cal, 0, -.02 * cal); add('antebracoD', -.24 * cal); add('bracoE', .05 * cal, 0, -.02 * cal); add('antebracoE', -.20 * cal);
     /* guarda: base larga, espada à frente, mão esquerda como garra */
     add('bracoD', -.10 * gd, 0, .06 * gd); add('antebracoD', -.55 * gd); add('coxaE', -.16 * gd, 0, .06 * gd); add('coxaD', .10 * gd, 0, -.10 * gd); add('canelaE', .20 * gd); add('canelaD', .26 * gd); add('peito', 0, -.16 * gd); add('cabeca', 0, .12 * gd); add('bracoE', .22 * gd, 0, .10 * gd); add('antebracoE', -.35 * gd);
     /* freada: o corpo passa do ponto, o pé da frente trava e desliza */
@@ -194,5 +196,5 @@ function hadesVida(T, rig, D, U){
       const vx = inerc.vale ? inerc.x / dt : 0, vz = inerc.vale ? inerc.z / dt : 0, k = s.estado === 'livre' ? .042 : 0; passoM(est.lz, lim(-vz * k, -.30, .30), dt); passoM(est.lx, lim(-vx * k, -.2, .2), dt); por.raiz.position.x = POS0[0].x + est.lx.x; por.raiz.position.z = POS0[0].z + est.lz.x; }
     if (solto.gira) por.raiz.quaternion.premultiply(q1.setFromAxisAngle(a.set(0, 1, 0), solto.gira)); pisa(s, dt); asas(s, dt); rosto(s, dt); cine(); punho(s, dt); cine(); cabelo(s, dt); panos(s, dt);
   }
-  return {panos:{geo:G}, prepara, passo, estilo, punho, X, Q, IX, cine, est, PN};
+  return {aura, panos:{geo:G}, prepara, passo, estilo, punho, X, Q, IX, cine, est, PN};
 }

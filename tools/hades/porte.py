@@ -19,7 +19,7 @@ def pe(d): o=np.array([.16*d,.0,-.01]); return lambda V: o*[1.10,1,1]+(V-o)*[1.1
 def asa(d): o=POS['asaE1']*[d,1,1]; return lambda V: o*[1.15,1,1.08]+(V-o)*P['asa']+[0,P['perna'],0]
 def fios(V): return np.stack([V[:,0]*1.16,V[:,1]+P['perna'],V[:,2]*1.14],1)
 def de(n):
-    d=1 if n.rstrip('12345').endswith('E') else -1
+    d=1 if n.rstrip('12345678').endswith('E') else -1
     if n in('raiz','coluna','peito'): return tronco
     if n=='pescoco': return lambda V: tronco(V)*.5+cabeca(V)*.5
     if n in('cabeca','palpebra') or n.startswith('franja'): return cabeca

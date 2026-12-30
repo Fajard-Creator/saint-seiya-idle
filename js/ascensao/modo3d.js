@@ -473,7 +473,7 @@ function a3dCriarHeroi(J, T, k, imgs, i){
     energia:0, cdHab:0, cdEsq:0, inv:0, estado:'livre', t:0, combo:0, comboT:0, fila:false, fase0:i * 1.7};   /* fase0: cada um respira no seu tempo */
   H.tintas = a3Tintas(h);
   /* aura sob os pés: verde-água no Hades (fogo das almas); nos outros, a cor do elemento */
-  const cor = k === 'hades' ? 0xc8405a : new T.Color(ELEM[(C(k) || {}).el] ? ELEM[C(k).el].c : '#e6b84f').getHex();
+  const cor = k === 'hades' ? 0x6a3ed0 : new T.Color(ELEM[(C(k) || {}).el] ? ELEM[C(k).el].c : '#e6b84f').getHex();
   const aura = new T.Mesh(new T.RingGeometry(.55, .9, 40), new T.MeshBasicMaterial({color:cor, transparent:true, opacity:.35, blending:T.AdditiveBlending, depthWrite:false}));
   aura.rotation.x = -Math.PI / 2; J.cena.add(aura); H.aura = aura;
   const ar = h.userData.arma, rig = h.userData.rig;
@@ -1690,7 +1690,7 @@ function a3dFantasma(J, H = J.h){
   /* Congela os ossos da pose no início da esquiva. A malha segue compartilhada. */
   const h = H.malha, T = THREE;
   H.grp.updateMatrixWorld(true);
-  const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0xc8405a : H.aura.material.color.getHex(),
+  const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0x6a3ed0 : H.aura.material.color.getHex(),
     transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
   if (h.geometry.attributes.normal && h.skeleton){ a3dSoBorda(mat, .03, 1.3); mat.blending = T.AdditiveBlending; mat.opacity = .5; }
   const m = h.skeleton ? new T.SkinnedMesh(h.userData.leve || h.geometry,mat) : new T.Mesh(h.geometry,mat);

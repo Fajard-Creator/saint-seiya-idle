@@ -4,15 +4,16 @@ from malha import *
 OSSOS=[('raiz',None,(0,1.05,.01)),('coluna','raiz',(0,1.17,.01)),('peito','coluna',(0,1.40,0)),('pescoco','peito',(0,1.72,-.005)),('cabeca','pescoco',(0,1.845,.02)),('palpebra','cabeca',(0,1.944,.144))]
 _e=[('ombro','peito',(.06,1.67,-.005)),('braco','ombro',(.225,1.655,-.01)),('antebraco','braco',(.335,1.345,-.015)),('mao','antebraco',(.405,1.075,.025)),('coxa','raiz',(.105,1.03,.01)),('canela','coxa',(.14,.575,.025)),('pe','canela',(.16,.10,-.01)),
     ('asa1','peito',(.10,1.60,-.13)),('asa2','asa1',(.33,1.95,-.20))]
+PENAS2=[(.150,1.640,-.185),(.140,1.590,-.200),(.125,1.545,-.212)]   # par de baixo, preso às costas
 PENAS=[(.335,1.975,-.196),(.340,1.955,-.210),(.335,1.930,-.224),(.320,1.905,-.238),(.300,1.880,-.252)]
 def _n(b,l): return b[:-1]+l+b[-1] if b[-1] in '12' and b.startswith('asa') else b+l
 for l,s in (('E',1),('D',-1)):
     for n,p,q in _e: OSSOS.append((_n(n,l),{'peito':'peito','raiz':'raiz'}.get(p) or _n(p,l),(q[0]*s,q[1],q[2])))
-    OSSOS+=[('pena%s%d'%(l,i+1),'asa'+l+'2',(q[0]*s,q[1],q[2])) for i,q in enumerate(PENAS)]
+    OSSOS+=[('pena%s%d'%(l,i+1),'asa'+l+'2',(q[0]*s,q[1],q[2])) for i,q in enumerate(PENAS)]+[('pena%s%d'%(l,i+6),'asa'+l+'1',(q[0]*s,q[1],q[2])) for i,q in enumerate(PENAS2)]
 MAO=np.array([.405,1.075,.025])
 OSSOS+=[('dedosE1','maoE',(.415,.972,.030)),('dedosE2','dedosE1',(.405,.925,.035)),('polegarE','maoE',(.400,1.035,.062)),('espada','maoD',(-.379,.985,.030))]
 CAB={}   # cadeias do cabelo: nome -> pontos (do couro para a ponta)
-for i,x in enumerate((-.135,-.065,0,.065,.135)): CAB['cbT%d'%(i+1)]=[(x*.72,1.86,-.095),(x*1.05,1.68,-.175),(x*1.25,1.46,-.215),(x*1.38,1.24,-.225),(x*1.45,1.03,-.215)]
+for i,x in enumerate((-.135,-.065,0,.065,.135)): CAB['cbT%d'%(i+1)]=[(x*.72,1.86,-.095),(x*1.05,1.64,-.180),(x*1.25,1.36,-.220),(x*1.38,1.07,-.228),(x*1.42,.78,-.215)]
 CAB['cbE']=[(.102,1.88,.035),(.125,1.72,.085),(.125,1.54,.150),(.122,1.36,.158),(.125,1.17,.150)]; CAB['cbD']=[(-x,y,z) for x,y,z in CAB['cbE']]
 for c,P in CAB.items():
     for j,p in enumerate(P[:-1]): OSSOS.append((c+'_%d'%(j+1),'cabeca' if j==0 else c+'_%d'%j,p))
@@ -122,7 +123,7 @@ def corpo(R):
     p(placa(Sv,6,6,R,'ventre',borda=.007,esp=.006,lados=(0,1,1,1),centro=(0,1.0,0),nome='ventre'),rig(('raiz',1)),U)
     for k,(g0,g1,y0,y1,pt,h,b) in enumerate(((22,74,1.098,.905,.055,.020,.13),(66,128,1.100,.900,.060,.020,.16),(118,172,1.098,.925,.045,.018,.12))):   # três placas de quadril por lado, abertas para fora
         gm=(g0+g1)/2; I=[(g0,y0,h),(gm,y0+.004,h+.004),(g1,y0,h)]; D=[(g0-2,y1+pt,h+.040),(g0+(g1-g0)*.25,y1+pt*.62,h+.052),(gm,y1,h+.066),(g0+(g1-g0)*.75,y1+pt*.62,h+.052),(g1+2,y1+pt,h+.040)]
-        p(placa(casca(TRO,I,D,arco=.010),8,4,R,'quadril',borda=.0095,alto=.005,esp=.007,lados=(0,1,1,1),centro=(0,1.0,0),nome='quadril',topo=lambda a,b:.010*np.maximum(0,1-abs(2*a-1)/.35)),(lambda b:(lambda V:{'raiz':1-.55*sm(1.09,.93,V[:,1])*1,'coxaE':.55*sm(1.09,.93,V[:,1])}))(b))
+        p(placa(casca(TRO,I,D,arco=.010),6,3,R,'quadril',borda=.0095,alto=.005,esp=.007,lados=(0,1,1,1),centro=(0,1.0,0),nome='quadril',topo=lambda a,b:.010*np.maximum(0,1-abs(2*a-1)/.35)),(lambda b:(lambda V:{'raiz':1-.55*sm(1.09,.93,V[:,1])*1,'coxaE':.55*sm(1.09,.93,V[:,1])}))(b))
     # pendentes de prata
     c=TRO.P(np.array(1.095),np.array(40.),np.array(.045)); p(lamina(c+np.outer(np.linspace(0,1,5),[.004,-.075,.012]),np.array([.004,.013,.010,.005,0]),np.array([.004,.010,.008,.004,.001]),R,'prata',nome='pendente'),rig(('raiz',.8),('coxaE',.2)))
     p(joia(c+[0,-.012,.010],(.007,0,0),(0,.010,0),(0,0,.005),R,'gema'),rig(('raiz',.8),('coxaE',.2)))
@@ -160,7 +161,7 @@ def corpo(R):
     def Sk(a,b):
         x=2*a-1; g=90-x*82; top=.232*(1-abs(x)**.9)-.062; bot=-.075-.045*(1-abs(x)); y=top+(bot-top)*b; r=.066+.020*(1-abs(x))-.004*b; C=POS['canelaE']; return np.stack([C[0]+np.cos(np.radians(g))*r*1.08,C[1]+y,C[2]+np.sin(np.radians(g))*r*(1.0+.12*(1-abs(x)))+.004],-1)
     p(placa(Sk,10,5,R,'joelho',borda=.011,alto=.0055,esp=.008,centro=(.14,.58,0),nome='joelheira',topo=lambda a,b:.012*np.maximum(0,1-abs(2*a-1)/.30)*np.exp(-((b-.5)/.4)**2)),rig(('coxaE',.42),('canelaE',.58)))
-    for i,(t0,ln,h) in enumerate(((.06,.20,.016),(.19,.19,.014),(.31,.19,.012))):
+    for i,(t0,ln,h) in enumerate(((.06,.22,.016),(.24,.21,.013))):
         I=[(-10,t0-.02,h),(40,t0+.02,h),(90,t0+.075,h+.006),(140,t0+.02,h),(190,t0-.02,h)]; D=[(-16,t0+ln-.13,h+.012),(20,t0+ln-.06,h+.004),(55,t0+ln-.02,h+.004),(90,t0+ln+.075,h+.012),(125,t0+ln-.02,h+.004),(160,t0+ln-.06,h+.004),(196,t0+ln-.13,h+.012)]
         p(placa(casca(CAN,I,D),10,3,R,'lame',borda=.0085,alto=.005,esp=.006,lados=(0,1,1,1),centro=(.15,.4,0),verso=False,nome='greva-lame',fino=True),rig(('canelaE',1)))
     # greva lisa com vinco e pontas junto ao tornozelo
@@ -238,6 +239,9 @@ def asa(R):
         o=np.array(PENAS[i]); C=o+np.stack([[x for x,_ in P],[y for _,y in P],[0,-.012,-.010,.02]],-1); n=12 if i<2 else 9; s=np.linspace(0,1,n); C=curva(C,s); L=w*np.interp(s,[0,.12,.30,.62,.86,1],[.42,.86,1.,.86,.46,0]); D=np.stack([L*1.0,L*.85],-1)
         for k in (int(n*.36),int(n*.64)): D[k,1]*=1.30; D[k+1,1]*=.74    # entalhes no fio de fora
         X.append(lamina(C,D,.0185*np.interp(s,[0,.5,1],[1.25,1,.12]),R,'pena',n=(.10,0,1),perf=((-1,0),(-.62,.62),(-.12,1),(.52,.55),(1,0)),nome='pena').liga(rig(('penaE%d'%(i+1),1))))
+    for i,(P,w) in enumerate((([(0,0),(.17,.05),(.36,-.10),(.52,-.44)],.080),([(0,0),(.14,-.02),(.29,-.22),(.38,-.60)],.072),([(0,0),(.10,-.07),(.19,-.28),(.235,-.58)],.060))):
+        o=np.array(PENAS2[i]); n=9; s=np.linspace(0,1,n); C=curva(o+np.stack([[x for x,_ in P],[y for _,y in P],[0,-.02,-.02,.01]],-1),s); L=w*np.interp(s,[0,.12,.30,.62,.86,1],[.40,.84,1.,.84,.45,0]); D=np.stack([L,L*.85],-1); D[4,1]*=1.28; D[5,1]*=.76
+        X.append(lamina(C,D,.0165*np.interp(s,[0,.5,1],[1.25,1,.12]),R,'pena',n=(.10,0,1),perf=((-1,0),(-.62,.62),(-.12,1),(1,0)),nome='pena').liga(rig(('penaE%d'%(i+6),1))))
     return X
 LAM=1.13   # do centro do punho à ponta
 def espada(R):

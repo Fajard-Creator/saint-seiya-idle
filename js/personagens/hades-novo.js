@@ -49,9 +49,9 @@ function hadesNovoCarregar(){
 const HN_COMUM = `uniform sampler2D tMat; uniform vec3 uRecorte, uVeio; uniform vec4 uTA, uTB, uTM, uBrasa; uniform float uPolido, uTempo; varying vec2 vEx; vec3 gMat; float gPano, gSkin;
 /* entardecer em conta: chão escuro, risca clara no horizonte, céu frio em cima e uma janela de luz que corre no metal */
 vec3 ceuHN(vec3 d, float r){
-  float a = .03 + r * .75, h = d.y; vec3 c = mix(vec3(.040, .032, .050), vec3(.62, .44, .36), smoothstep(-a, a * .5, h)); c = mix(c, vec3(.15, .19, .36), smoothstep(-.02, .20 + a * 1.2, h - .06));
+  float a = .03 + r * .75, h = d.y; vec3 c = mix(vec3(.040, .032, .050), vec3(.62, .44, .36), smoothstep(-a, a * .5, h)); c = mix(c, vec3(.15, .14, .38), smoothstep(-.02, .20 + a * 1.2, h - .06));
   float f1 = smoothstep(.09 + a * .6, .0, abs(h - .36 - d.x * .25)), f2 = smoothstep(.05 + a * .5, .0, abs(h - .78 + d.z * .15));
-  return c + (vec3(1.55, 1.22, .92) * f1 * (.5 + .5 * d.x) + vec3(.62, .64, .78) * f2 * .55) * (1. - r * .85);
+  return c + (vec3(1.55, 1.22, .92) * f1 * (.5 + .5 * d.x) + vec3(.50, .40, .98) * f2 * .85) * (1. - r * .85);
 }
 vec3 tingirHN(vec3 c, vec4 t, float w){ float l = dot(c, vec3(.299, .587, .114)), q = pow(l + .0005, .62); return mix(c, t.rgb * (.22 + 1.30 * q) + (t.rgb * .55 + .035) * q * q * q, w * t.a); }
 `;
@@ -68,7 +68,7 @@ function hadesNovoMaterial(T, tex, tipo, U){
   vec2 uvx = ${pano ? 'gl_FrontFacing ? vUv : vUvD' : 'vUv'}; gMat = texture2D(tMat, uvx).rgb; vec4 tx = mapTexelToLinear(texture2D(map, uvx)); gSkin = ${cab || pano ? '0.' : 'step(.5, vEx.y) * step(vEx.y, 1.5)'};
   float mA = smoothstep(.62, .92, gMat.g), mB = smoothstep(.22, .30, gMat.g) * (1. - mA); gPano = max(mA, mB) * (1. - gMat.r); vec3 cb = tx.rgb; float lb = dot(cb, vec3(.299, .587, .114));
   cb = tingirHN(cb, uTA, mA * (1. - gMat.r)); cb = tingirHN(cb, uTB, mB * (1. - gMat.r)); cb = tingirHN(cb, uTM, gMat.r * step(.02, uTM.a));
-  diffuseColor.rgb *= min(cb, vec3(.92)) * mix(1., .46, gSkin);`)
+  diffuseColor.rgb *= min(cb, vec3(.92)) * mix(1., .50, gSkin);`)
       .replace('#include <roughnessmap_fragment>', `vec3 tn = texture2D(normalMap, uvx).xyz; float roughnessFactor = clamp(tn.z - uPolido * gMat.r, .14, 1.);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMat.r;')
       .replace('#include <normal_fragment_maps>', `vec3 mapN = vec3(tn.xy * 2. - 1., 0.); mapN.xy *= normalScale * ${cab ? '.5' : '1.'}; mapN.z = sqrt(max(.04, 1. - dot(mapN.xy, mapN.xy))); normal = perturbNormal2Arb(-vViewPosition, normal, mapN, ${cab ? '1.' : 'faceDirection'});`)
@@ -102,6 +102,18 @@ function hadesNovoMaterial(T, tex, tipo, U){
   };
   m.customProgramCacheKey = () => 'hades-novo-1-' + tipo; return m;
 }
+/* aura: véu violeta-escuro que sobe dos pés; discreto parado, forte no especial (uma chamada, sem luz) */
+function hadesAura(T, V){
+  const g = new T.CylinderGeometry(.74, .46, 1.9, 28, 5, true); g.translate(0, .95, 0);
+  const m = new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneMinusSrcAlphaFactor, uniforms:{f:V.aura.f, t:V.aura.t},
+    vertexShader:'uniform float t, f; varying vec2 u; varying float b; void main(){ u = uv; vec3 p = position; float a = atan(p.x, p.z); p.xz *= 1. + .13 * uv.y * sin(a * 3. + t * 1.1) + .06 * sin(a * 7. - t * 1.7 + uv.y * 4.); p.y *= .55 + .45 * f; vec4 q = modelViewMatrix * vec4(p, 1.); vec3 n = normalize(normalMatrix * vec3(normal.x, 0., normal.z)); b = abs(dot(n, normalize(q.xyz))); gl_Position = projectionMatrix * q; }',
+    fragmentShader:`uniform float t, f; varying vec2 u; varying float b; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q); vec2 k = vec2(14., 999.); return mix(mix(h(mod(i, k)), h(mod(i + vec2(1., 0.), k)), q.x), mix(h(mod(i + vec2(0., 1.), k)), h(mod(i + 1., k)), q.x), q.y); }
+      void main(){ float a = n(vec2(u.x * 14., u.y * 2.2 - t * .75)), c = n(vec2(u.x * 28., u.y * 5. - t * 1.35)), lin = smoothstep(.26 + .44 * u.y, .86, a * .65 + c * .45); float k = lin * smoothstep(0., .10, u.y) * (1. - u.y) * smoothstep(.02, .5, b) * f; vec3 cor = mix(vec3(.050, .018, .120), vec3(.42, .20, 1.10), smoothstep(.45, 1., lin) * .55); gl_FragColor = vec4(cor * k, k * .70);
+      #include <tonemapping_fragment>
+      #include <encodings_fragment>
+      }`});
+  const o = new T.Mesh(g, m); o.name = 'aura do Hades'; o.frustumCulled = false; o.renderOrder = 4; V.aura.o = o; return o;
+}
 function hadesNovoVestir(U){ return nome => {
   const t = PELE3D_TRAJES[nome] || PELE3D_TRAJES.origem, v = (u, c) => c ? u.value.set(c[0], c[1], c[2], c[3]) : u.value.set(0, 0, 0, 0), a = U.aceso;
   v(U.uTA, t.a); v(U.uTB, t.b); v(U.uTM, t.m); if (t.el) U.uTA.value.set(a.r * .22 + .012, a.g * .22 + .012, a.b * .22 + .012, t.a[3]);
@@ -132,7 +144,7 @@ function hadesNovoCriar(T){
     const mesh = new T.SkinnedMesh(D.geo.corpo, mC); mesh.add(ossos[0]); mesh.updateMatrixWorld(true); mesh.bind(rig.esq); const cab = new T.SkinnedMesh(D.geo.cabelo, mK); cab.bind(rig.esq, mesh.bindMatrix); cab.name = 'cabelo'; mesh.add(cab);
     const V = rig.vida = hadesVida(T, rig, D, U), pano = new T.Mesh(V.panos.geo, mP); pano.name = 'panos'; mesh.add(pano);
     for (const m of [mesh, cab, pano]){ m.frustumCulled = false; m.castShadow = true; }
-    Object.assign(mesh.userData, {rig, heroi:'hades', arma:{osso:'espada', tipo:'espada', lamina:HADES_NOVO.lamina}, pele:true, partes:[mesh, cab, pano], leve:D.leve});
+    const au = hadesAura(T, V); mesh.add(au); Object.assign(mesh.userData, {rig, heroi:'hades', arma:{osso:'espada', tipo:'espada', lamina:HADES_NOVO.lamina}, pele:true, partes:[mesh, cab, pano], leve:D.leve});
     rig.prepara = s => V.prepara(s); rig.depois = (R, s, dt) => V.passo(s, dt); rig.antes = (add, R, s, t, v) => V.estilo(add, s, t, v); rig.punho = (s, dt) => V.punho(s, dt);
     /* de longe, a malha leve (mesmos pontos, outro índice) */
     const c = new T.Vector3(), tam = new T.Vector2(), lod = g => function(r, cena, cam){ const n = g.userData.sombra; c.setFromMatrixPosition(mesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse); r.getSize(tam); const alto = r.getRenderTarget() ? r.getRenderTarget().height : tam.y * r.getPixelRatio(), px = 1.7 * alto * .5 * cam.projectionMatrix.elements[5] / Math.max(.1, -c.z); g.setDrawRange(px < HADES_NOVO.longe ? n[0] : 0, px < HADES_NOVO.longe ? n[1] : n[0]); U.uTempo.value = performance.now() / 1000 % 1000; const k = 1 + 1.1 * Math.max(0, Math.min(1, (230 - px) / 150)); U.uRecorte.value.setRGB(.62 * k, .50 * k, .66 * k); };   /* pequeno na tela: contorno mais aceso */

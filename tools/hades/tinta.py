@@ -37,9 +37,9 @@ class Tela:
             P=np.array(P,float); n=max(8,len(P)*6); q=curva(P,np.linspace(0,1,n)); q=q*[s.w*ss,-s.h*ss]+[0,s.h*ss]; t=np.gradient(q,axis=0); t/=np.maximum(1e-6,np.linalg.norm(t,axis=1,keepdims=True)); m=np.stack([-t[:,1],t[:,0]],1); w=np.linspace(w0,w1,n)[:,None]*ss/2
             d.polygon([tuple(x) for x in np.concatenate([q+m*w,(q-m*w)[::-1]])],fill=255)
         return np.asarray(im.resize((s.w,s.h),Image.LANCZOS))/255.
-ESC,CLA=C(.125,.118,.142),C(.335,.318,.365); PRA,PRS=C(.80,.77,.80),C(.44,.41,.46)
+ESC,CLA=C(.118,.108,.150),C(.330,.302,.400); PRA,PRS=C(.80,.77,.80),C(.44,.41,.46)
 def aco(s,luz=1.,rug=.30,escala=(3,5)):
-    n=fbm(s.h,s.w,escala,5); m=fbm(s.h,s.w,(escala[0]*9,escala[1]*2),3); s.cor=lerp(ESC,CLA,np.clip((n-.32)*1.25+.25*(1-s.b)+.12*(m-.5),0,1)*.8*luz); s.met[:]=.96; s.rug=rug+.16*(n-.5)+.12*(m-.5); s.alt+=.10*gf(m,1)
+    n=fbm(s.h,s.w,escala,5); m=fbm(s.h,s.w,(escala[0]*9,escala[1]*2),3); s.cor=lerp(ESC,CLA,np.clip((n-.32)*1.25+.25*(1-s.b)+.12*(m-.5),0,1)*.8*luz); s.met[:]=.97; s.rug=rug*.72+.13*(n-.5)+.09*(m-.5); s.alt+=.10*gf(m,1)
     k=[]   # riscos de uso
     for _ in range(int(s.w*s.h/2600)): p=rng.random(2); d=(rng.random(2)-.5)*[.16,.10]; k.append(([p,p+d*.5+.004,p+d],.9,.3))
     r=s.tracos(k); s.cor=lerp(s.cor,CLA*1.15,r*.30); s.alt-=r*.10
@@ -113,7 +113,7 @@ def t_garra(): s=Tela('garra'); aco(s,1.3,.25); prata(s,sm(.18,.75,s.a),.6,False
 def t_cabelo():
     s=Tela('cabelo'); f=np.zeros((s.h,s.w)); 
     for k,a in ((18,.5),(46,.8),(110,.7),(200,.45)): q=zoom(rng.random((5,k)),((s.h)/5+.01,s.w/k+.01),order=1,mode='nearest')[:s.h,:s.w]; q=np.pad(q,((0,s.h-q.shape[0]),(0,s.w-q.shape[1])),'edge'); f+=q*a
-    f=(f-f.min())/(f.max()-f.min()); t=1-s.b; s.cor=lerp(C(.010,.014,.042),C(.080,.118,.285),np.clip((f-.30)*1.5,0,1)*(.45+.55*sm(.0,.5,t))); s.cor=lerp(s.cor,C(.07,.13,.27),sm(.72,1.,t)*.40); s.rug=.42+.2*(f-.5); s.alt=f*2.; return s
+    f=(f-f.min())/(f.max()-f.min()); t=1-s.b; s.cor=lerp(C(.008,.009,.024),C(.062,.076,.180),np.clip((f-.30)*1.5,0,1)*(.45+.55*sm(.0,.5,t))); s.cor=lerp(s.cor,C(.07,.13,.27),sm(.72,1.,t)*.40); s.rug=.42+.2*(f-.5); s.alt=f*2.; return s
 def pregas(s,n,f=1.): q=.5+.5*np.sin(s.a*n*2*np.pi+1.8*np.sin(s.a*7.)+.7*np.sin(s.b*5)); return q*f*(.35+.65*(1-s.b))
 def barra(s,w=.022,recorte=True):
     d=np.minimum(s.b*s.h,np.minimum(s.a,1-s.a)*s.w*1.) ; m=(1-sm(w*s.h*.85,w*s.h,d))*(d>1); return m
@@ -151,14 +151,14 @@ def t_rosto(V,N):
     from scipy.interpolate import LinearNDInterpolator as LI, NearestNDInterpolator as NI
     s=Tela('rosto'); k=N[:,2]>-.35; x,y,z=V[k].T; fi=np.arctan2(x,z-.030); f=(s.a-.5)*np.radians(210); yy=2.10-(1-s.b)*.42; q=np.stack([fi,y*6],1); X=LI(q,x)(f,yy*6); X=np.where(np.isnan(X),NI(q,x)(f,yy*6),X); X=np.where(abs(f)>.75,np.sin(f)*gf(np.abs(X/np.where(abs(np.sin(f))<.2,.2,np.sin(f))),14),X); ax=gf(abs(X),1.5); n=fbm(s.h,s.w,(6,6),5); po=rng.random((s.h,s.w))
     frente=np.exp(-(f/1.25)**6); g=lambda cx,cy,rx,ry,p=2: np.exp(-(np.hypot((ax-cx)/rx,(yy-cy)/ry))**p)
-    pele=lerp(C(.770,.690,.685),C(.850,.780,.770),np.clip(.35+n*.6,0,1)); pele=lerp(pele,C(.86,.60,.60),.12*g(.052,1.905,.026,.020)+.14*g(0,1.893,.014,.012)); pele=lerp(pele,C(.60,.46,.58),.42*g(.040,1.945,.034,.017)+.20*g(.024,1.950,.012,.014)); pele=lerp(pele,C(.66,.52,.56),.42*sm(1.835,1.785,yy)+.40*sm(.045,.080,ax)*sm(1.925,1.85,yy)*sm(1.80,1.84,yy)); pele=lerp(pele,C(.97,.93,.92),.45*g(0,1.925,.006,.030)+.30*g(0,2.005,.040,.022))
+    pele=lerp(C(.800,.745,.755),C(.880,.835,.840),np.clip(.35+n*.6,0,1)); pele=lerp(pele,C(.86,.60,.60),.12*g(.052,1.905,.026,.020)+.14*g(0,1.893,.014,.012)); pele=lerp(pele,C(.60,.46,.58),.42*g(.040,1.945,.034,.017)+.20*g(.024,1.950,.012,.014)); pele=lerp(pele,C(.66,.52,.56),.42*sm(1.835,1.785,yy)+.40*sm(.045,.080,ax)*sm(1.925,1.85,yy)*sm(1.80,1.84,yy)); pele=lerp(pele,C(.97,.93,.92),.45*g(0,1.925,.006,.030)+.30*g(0,2.005,.040,.022))
     pele=lerp(pele,C(.52,.36,.40),.30*g(0,1.8805,.012,.0028)+.40*g(0,1.8365,.013,.0032)); pele=lerp(pele,C(.30,.26,.36),.55*sm(2.035,2.065,yy)+.5*sm(.082,.10,ax)*sm(1.96,2.0,yy))
     rug=.50+.06*(n-.5)+.03*(po-.5); cor=pele
     # boca
     cx=.0235; t=np.clip(ax/cx,0,1); meio=1.8512+.0010*np.sin(t*np.pi)-.0022*t**2; cima=meio+(.0098+.0012*np.exp(-((ax-.005)/.0035)**2)-.0008*np.exp(-(ax/.0025)**2))*(1-t**1.7)*.72; baixo=meio-.0092*(1-t**2.4)**.8; sv=.0008
     lab=sm(baixo-sv,baixo+sv,yy)*(1-sm(cima-sv,cima+sv,yy))*(ax<cx); L=lerp(C(.62,.45,.45),C(.74,.57,.56),np.clip(.35+.5*(yy<meio)*g(0,1.8445,.012,.004)*1.6+.3*(n-.5),0,1)); L=lerp(L,C(.50,.35,.37),(yy>meio)*.45); cor=lerp(cor,L,lab*.72*frente); rug=rug-.16*lab*(yy<meio); li=np.exp(-((yy-meio)/.0013)**2)*(1-sm(.0215,.0250,ax)); cor=lerp(cor,C(.20,.08,.11),np.clip(li*1.15,0,1)*frente)
     # sobrancelhas: finas, inclinadas para o meio, com fios
-    e=np.clip((ax-.0105)/.057,0,1); eixo=1.9566+.0118*np.sin(np.clip(e*1.04,0,1)*np.pi*.54)-.0030*np.maximum(0,e-.75)*3.; gr=.0050*np.interp(e,[0,.10,.55,1],[.70,1.,.88,.10]); fio=.75+.25*np.sin((ax*2400)+(yy-eixo)*2600); so=(1-sm(gr*.72,gr*1.15,abs(yy-eixo)))*(ax>.0095)*(ax<.0685)*sm(.009,.014,ax); cor=lerp(cor,C(.085,.085,.14),np.clip(so*(.72+.35*fio),0,1)*.95*frente)
+    e=np.clip((ax-.0105)/.062,0,1); eixo=1.9592+.0104*np.sin(np.clip(e*1.02,0,1)*np.pi*.58)-.0030*np.maximum(0,e-.75)*3.; gr=.0041*np.interp(e,[0,.12,.55,1],[.60,1.,.82,.10]); fio=.75+.25*np.sin((ax*2400)+(yy-eixo)*2600); so=(1-sm(gr*.72,gr*1.15,abs(yy-eixo)))*(ax>.0095)*(ax<.0735)*sm(.009,.014,ax); cor=lerp(cor,C(.085,.085,.14),np.clip(so*(.72+.35*fio),0,1)*.95*frente)
     # contorno dos olhos: linha de cima grossa que puxa para fora, dobra e linha de baixo leve
     u=np.clip((ax-.0195)/.0415,0,1); sup=1.9432+.0092*np.sin(u**.86*np.pi)**.80+.0026*u; inf=1.9428-.0078*np.sin(u**1.1*np.pi)**.85+.0024*u; dz=(ax>.0165)*(ax<.0665)
     li=np.exp(-(np.maximum(0,yy-sup)/(.0011+.0007*u))**2)*(yy>sup-.004)*sm(.017,.021,ax)*(1-sm(.0625,.0665,ax)); cor=lerp(cor,C(.05,.035,.06),np.clip(li*1.1,0,1)*dz*frente); cor=lerp(cor,C(.34,.22,.26),np.exp(-((yy-inf)/.0009)**2)*.45*dz*frente); cor=lerp(cor,C(.50,.34,.38),np.exp(-((yy-sup-.0052)/.0009)**2)*.60*dz*sm(.02,.03,ax)*(1-sm(.056,.064,ax))*frente)

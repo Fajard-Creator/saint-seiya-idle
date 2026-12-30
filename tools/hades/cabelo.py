@@ -59,13 +59,13 @@ def cabelo(R):
         # normal arredondada: segue a mecha, com um pouco do volume da cabeleira
         nn=np.stack([-B*.62+Nn*.8,Nn,B*.62+Nn*.8],1).reshape(-1,3); q.N=nz(nn); q.tan=np.repeat(T,3,axis=0); X.append(q.liga(W)); return q
     # ---- costas: três camadas longas até o quadril
-    for cam,(nl,h,esp_,y1,larg) in enumerate(((9,.006,1.16,1.18,.044),(12,.022,1.28,1.04,.038),(10,.042,1.14,1.08,.031))):
+    for cam,(nl,h,esp_,y1,larg) in enumerate(((9,.006,1.16,1.02,.048),(12,.022,1.28,.80,.042),(10,.042,1.14,.90,.035))):
         for i in range(nl):
             u=(i+.5)/nl*2-1+rng.uniform(-.05,.05); az=180-u*88; h0=h+rng.uniform(0,.004); fim=y1+rng.uniform(-.09,.16)+.10*abs(u)**2
             K=[couro(az,.10+.10*cam*0+.05*(cam==0),h0+.006),couro(az,.42,h0+.016),couro(az,.78,h0+.018)]; ln=np.clip((u*esp_+1)*2,0,4)
-            Y=np.linspace(1.80,fim,4); on=rng.uniform(-1,1); 
+            Y=np.linspace(1.78,fim,4); on=rng.uniform(-1,1); 
             for j,yy in enumerate(Y):
-                cx=np.interp(ln,np.arange(5),[np.interp(-yy,-cadeiaP(n)[:,1],cadeiaP(n)[:,0]) for n in T5]); cz=np.interp(-yy,-cadeiaP('cbT3')[:,1],cadeiaP('cbT3')[:,2]); K.append(np.array([cx*(1+.10*j*(cam-.6)*.5)+.016*np.sin(on*3+j*1.7),yy,cz-h0*.9+.030*(abs(u)**2)*(1-j*.15)]))
+                cx=np.interp(ln,np.arange(5),[np.interp(-yy,-cadeiaP(n)[:,1],cadeiaP(n)[:,0]) for n in T5]); cz=np.interp(-yy,-cadeiaP('cbT3')[:,1],cadeiaP('cbT3')[:,2]); K.append(np.array([cx*(1+.10*j*(cam-.6)*.5)+.009*np.sin(on*3+j*1.4),yy,cz-h0*.9+.030*(abs(u)**2)*(1-j*.15)]))
             K=np.array(K); N=np.array([K[0]-C0,K[1]-C0,K[2]-C0]+[[u*.45,.05,-1.]]*4); mecha(K,larg*rng.uniform(.85,1.2),nz(N),peso_tras,n=11 if cam else 10,ponta=.42)
     # ---- mechas da frente, dos dois lados do peito
     for sg,n in ((1,'cbE'),(-1,'cbD')):
