@@ -1726,8 +1726,8 @@
       J.cam.position.set(0,J.cam.position.y,gz-12);a3dPortoesPasso(J,0);ok(p.fE.visible&&p.fD.visible,'longe: folhas à vista');
       J.cam.position.set(-.6,J.cam.position.y,gz-2);a3dPortoesPasso(J,0);ok(!p.fE.visible&&!p.fD.visible,'cruzando o vão: folhas somem');
       J.cam.position.set(0,J.cam.position.y,gz+6);a3dPortoesPasso(J,0);ok(p.fE.visible,'depois do vão: voltam');
-      const cp=J.ciprestes[0],cx=cp.position.x,cz=cp.position.z;J.h.x=cx;J.h.z=cz+4;J.cam.position.set(cx,J.cam.position.y,cz-4);a3dCiprestes(J);ok(!cp.visible,'cipreste entre a câmera e o herói some');
-      J.h.x=-cx;a3dCiprestes(J);ok(cp.visible,'fora do corredor de visão, volta');
+      if(J.ciprestes){const cp=J.ciprestes[0],cx=cp.position.x,cz=cp.position.z;J.h.x=cx;J.h.z=cz+4;J.cam.position.set(cx,J.cam.position.y,cz-4);a3dCiprestes(J);ok(!cp.visible,'cipreste entre a câmera e o herói some');
+      J.h.x=-cx;a3dCiprestes(J);ok(cp.visible,'fora do corredor de visão, volta');}   /* v1.50: no mundo novo quem abre o corredor é o shader (a3Vao) */
       /* v1.45 (Ascensão r11): o pórtico some por QUEM ELE TAPA (líder além do vão, câmera antes), com transição curta no tempo */
       const o=J.porticos[1],hz=J.h.z;J.h.z=o.z+2;J.cam.position.set(0,o.y+6,o.z-3);a3dPortoesPasso(J,1);ok(!o.m.visible,'câmera alta a 3 m com o líder além: o pórtico não vira placa translúcida');
       J.cam.position.set(0,o.y+6,o.z-12);a3dPortoesPasso(J,1);ok(!o.m.visible,'a 12 m, ainda tapando o líder: some por inteiro');
@@ -1775,7 +1775,7 @@
       for(const g of ordem){
         a3Preferencia('a3Graf',g);eq(J.graf,g);eq(S.settings.a3Graf,g);
         const G=A3_GRAFICOS[g];
-        eq(J.r.shadowMap.enabled,G.sombra>0);eq(J.cena.fog.far,G.nevoa[1]);
+        eq(J.r.shadowMap.enabled,G.sombra>0);eq(J.cena.fog.far,(J.nevoaMundo||G.nevoa)[1]);
         if(G.sombra)eq(J.sol.shadow.mapSize.x,J.movel?G.sombra:(G.sombraPC||G.sombra));
         const pr=a3Densidade({...J,movel:true},393,852,3),pix=393*852*pr*pr;
         ok(pix<=G.pixels+1&&Math.min(393,852)*pr<=G.lado+.01,'teto do celular em '+g);
@@ -2099,11 +2099,15 @@
       await iniciarAscensao3D(1);
       const J = A3; ok(J && J.h && J.r, '3D não montou'); cancelAnimationFrame(J.raf);
       const arenas = J.seg.filter(s => s.t === 'arena'), escadas = J.seg.filter(s => s.t === 'escada');
+      if (J.mundo){   /* v1.50: esculturas e colunas do mundo novo, juntas por trecho, com versão leve ao longe */
+        const T_ = J.mundo.trechos; ok(T_.length > 8 && T_.some(t => t.lv) && T_.every(t => t.o.geometry.attributes.position.array.every(Number.isFinite)), 'trechos do mundo');
+      } else {
       ok(J.colunas3d && J.colunas3d.length >= 1 && J.colunas3d.length <= escadas.length, 'colunas 3D: ' + (J.colunas3d || []).length + ' malhas');
       J.colunas3d.forEach(m => { const p = m.geometry.attributes.position; ok(p.count > 100 && p.count % 3 === 0, 'malha de colunas vazia');
-        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; ok(isFinite(b.min.y) && b.max.y - b.min.y > 4, 'colunas sem altura'); });
+        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; ok(isFinite(b.min.y) && b.max.y - b.min.y > 4, 'colunas sem altura'); }); }
       const nTpl = typeof a3dTemploBraseiros === 'function' ? a3dTemploBraseiros(arenas[arenas.length - 1]).length : 0;   /* v0.23: altar e naves do templo */
-      eq(J.chamas.length, arenas.length * 4 + nTpl, 'chamas (4 braseiros por arena + templo)'); eq(J.posFogos.length, arenas.length * 4 + nTpl, 'luzes dos braseiros');
+      const nVia = (J.fogosMundo || []).length;   /* v1.50: piras ao longo das vias */
+      eq(J.chamas.length, arenas.length * 4 + nTpl + nVia, 'chamas (4 braseiros por arena + templo)'); eq(J.posFogos.length, arenas.length * 4 + nTpl + nVia, 'luzes dos braseiros');
       /* nenhum cartão de coluna ou braseiro sobrou na cena */
       const cartoes = []; J.cena.traverse(o => { if (o.isSprite && o.material.map && [J.imgs['escadaria/coluna'], J.imgs['escadaria/braseiro']].includes(o.material.map.image)) cartoes.push(o); });
       eq(cartoes.length, 0, 'cartões de coluna/braseiro na cena');
@@ -2114,7 +2118,8 @@
       ok(tempos.size === 12 && Math.abs(F.U.uT.value - J.tempo) < 1e-9, 'o fogo não tremula (tempo parado no shader)');
       let sprites = 0; J.cena.traverse(o => { if (o.isSprite && o.material.map === F.camadas.material.map) sprites++; }); eq(sprites, 0, 'sprites de chama sobrando');
       /* titã acorrentado: com a forma gerada ele é 3D (mesmo lugar e altura do cartão); sem ela, o cartão */
-      if (typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS.tita){
+      if (J.mundo) ok(J.mapaCeu && J.mapaCeu.textura.image && J.dirSolCeu, 'céu do mundo não exposto');
+      else if (typeof MODELOS_MONSTROS === 'object' && MODELOS_MONSTROS.tita){
         ok(J.tita && J.tita.isGroup, 'titã não virou 3D'); const bt = new THREE.Box3().setFromObject(J.tita);
         ok(bt.max.y - bt.min.y > 40 && bt.max.y - bt.min.y < 70, 'altura do titã 3D: ' + (bt.max.y - bt.min.y).toFixed(1));
         ok(isFinite(bt.min.x) && Math.abs((bt.min.z + bt.max.z) / 2 - J.tita.position.z) < 20, 'titã fora do lugar');
@@ -2189,7 +2194,7 @@
       /* sombra: dentro do templo o sol enquadra o templo inteiro; fora, volta ao normal */
       ok(J.sol.shadow.camera.right >= 18, 'sombra curta dentro do templo'); J.h.z = 5; a3dTemploPasso(J, .016); eq(J.sol.shadow.camera.right, 8, 'a sombra não voltou ao normal'); eq(SOM.fatorAmbiente, A3D_TEMPLO.ecoFora, 'a escadaria não ficou ao ar livre');
       /* braseiros do altar e das naves; a poeira dourada se move */
-      eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4, 'braseiros (4 por arena + 4 do templo)');
+      eq(J.chamas.length, J.seg.filter(x => x.t === 'arena').length * 4 + 4 + (J.fogosMundo || []).length, 'braseiros (4 por arena + 4 do templo)');
       const py = M.poeira.geometry.attributes.position.array[1]; a3dTemploPasso(J, .5); ok(M.poeira.geometry.attributes.position.array[1] !== py, 'poeira parada');
       /* v0.23.1: fúria da Quimera — na fase 3 as runas ficam vermelhas e o emblema arde; passada a luta, voltam */
       const rBase = M.runa.material.color.clone();   /* v1.39: cada tema tem a sua cor de runa (a Quimera é laranja) */
@@ -2285,7 +2290,7 @@
       /* peças grandes: o que fica atrás da câmera some e volta quando ela retorna */
       const b = J.braseiros3d[0]; b.updateMatrixWorld(true); const zb = new THREE.Box3().setFromObject(b).max.z;
       J.cam.position.z = zb + A3D_LONGE.atras + 10; a3dLonge(J); ok(!b.visible && b.userData.longe, 'braseiro atrás da câmera ainda desenhado');
-      ok(J.longe.length >= J.braseiros3d.length + J.colunas3d.length, 'peças registradas no corte: ' + J.longe.length);
+      ok(J.longe.length >= J.braseiros3d.length + (J.colunas3d || []).length, 'peças registradas no corte: ' + J.longe.length);
       J.cam.position.z = zb - 5; a3dLonge(J); ok(b.visible && !b.userData.longe, 'braseiro não voltou');
       /* resolução dinâmica: quadros lentos baixam, mas não abaixo do piso; teto = a resolução de partida */
       const d = J.dyn; ok(d && d.alvoMax === (J.economia?60:0), 'resolução dinâmica com teto próprio');

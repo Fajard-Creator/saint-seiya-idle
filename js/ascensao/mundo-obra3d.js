@@ -318,7 +318,7 @@ function a3MundoEntorno(J, T){
   J.atualizaVale = () => a3mVegetar(J);
   let t = 0, base = null, calor = 0;
   return {
-    atualizar(dt){ t += dt; U.uT.value = t; const H = J.h, c = J.cam && J.cam.position; if (!c) return;
+    atualizar(dt){ t += dt; U.uT.value = t; U.arK.value = M.D.ar * (J.leve ? .64 : 1); const H = J.h, c = J.cam && J.cam.position; if (!c) return;
       U.uCamP.value.copy(c); if (H) U.uH.value.set(H.x, H.y + 1.0, H.z); J.ceu.position.copy(c); const y = a3dChao(J, Math.max(0, Math.min(c.z + 24, J.fimZ))); M.nivel = M.nivel == null ? y : M.nivel + (y - M.nivel) * Math.min(1, dt * .8); M.fundo.position.set(c.x, M.nivel - (M.D.baixo === 'mar' ? 12.5 : 13.5), c.z + 40);
       if (base == null || J.sol.intensity < base) base = J.sol.intensity; const u = J.ceu.material.uniforms; u.raio.value = Math.max(0, Math.min(1, (J.sol.intensity / (base || 1) - 1) / 2.6)); u.calor.value += (calor - u.calor.value) * Math.min(1, dt); },
     fase(n){ calor = n === 3 ? .55 : .28; }
