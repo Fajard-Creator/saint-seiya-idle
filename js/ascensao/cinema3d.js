@@ -140,7 +140,7 @@ function cineCriar(J, T){
 function cineTamanho(J, K){
   const cv = K.r.domElement, W = Math.max(8, cv.width), H = Math.max(8, cv.height), nivel = CINE.niveis[J.graf] ? J.graf : J.leve ? 'baixa' : 'media';
   if (W === K.W && H === K.H && nivel === K.nivel && K.rt) return;
-  const N = CINE.niveis[nivel];
+  const N = (typeof J!=='undefined'&&J.movel&&(nivel==='alta'||nivel==='ultra'))?{...CINE.niveis[nivel],brilho:3}:CINE.niveis[nivel];
   if (K.rt) K.rt.dispose(); K.cadeia.forEach(c => { c.a.dispose(); c.b.dispose(); });
   K.W = W; K.H = H; K.nivel = nivel;
   K.rt = K.alvo(W, H, true, J.movel ? 0 : N.msaa || (nivel === 'alta' ? 4 : 0));

@@ -37,7 +37,7 @@ function render_atividades(){
       <main class="at-palco" id="atPalco"></main><div class="at-intro" id="atIntro"></div>`;
   }
   /* arte central: troca com dissolução e um leve avanço de câmera */
-  const url = arteAtiv(atSel);
+  const url = atVista === 'hub' && !atLargo() ? 'assets/arte150/atividades.webp' : arteAtiv(atSel);
   if (url !== atUltimaArte){
     const a = $('atBgA'), b = $('atBgB'), ativa = a.classList.contains('on') ? a : b, nova = ativa === a ? b : a;
     nova.style.backgroundImage = url ? `url(${url})` : ''; nova.style.setProperty('--cor', ATIV.modos[atSel].cor);

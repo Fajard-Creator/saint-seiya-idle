@@ -62,7 +62,8 @@ function render_detalhe(){
   $('b-detalhe').innerHTML = `<div class="detail" style="--ec:${ELEM[c.el].c}">
    <div class="d-col d-hero">
      <div class="det-palco" onpointerdown="detToqueIni(event)" onpointerup="detToqueFim(event)" onpointercancel="detToque=null">${seta(-1, ant)}
-       <div class="big ${detAnim}"><div class="d-glow"></div>${heroSVG(c, tier(cid))}</div>${seta(1, seg)}</div><div class="pedestal"></div>
+       <div class="big ${detAnim}"><div class="d-glow"></div>${Arte150.retrato(c, tier(cid))}</div>${seta(1, seg)}</div><div class="pedestal"></div>
+     ${Arte150.botao(cid)}
      <div style="margin-top:8px">${rbadge(c.r)} ${elTag(c.el)} · ${CLASSES[c.cls]} · linha ${ROW_NAME[CLASS_ROW[c.cls]]}</div>
      <div class="det-est" onclick="detAba='estrelas';detAbaPedida=null;render_detalhe()" title="Estrelas">${estrelasHTML(garantirPersonagem(o).stars)} <small>${o.copias ? o.copias + ' cópia(s)' : ''}</small></div>
      <div class="stats">
@@ -105,7 +106,7 @@ function render_detalhe(){
      <div class="items">${avail.map(it => { const cur = o.eq[it.slot] ? itemById(o.eq[it.slot]) : null; const up = !cur || itemPower(it) > itemPower(cur);
        return `<button class="item ${it.r === 'primevo' ? 'primevo' : ''}" style="--rc:${RAR[it.r].hex};${selItem === it.id ? 'outline:2px solid var(--gold-2)' : ''}" onclick="selectItem('${it.id}')">${up ? '<span class="up">▲</span>' : ''}${itemSVG(it.slot, it.r)}<span>${it.name}</span><span class="pw">${itemPower(it)}</span></button>`; }).join('') || '<div style="color:var(--txt-dim)">Nada disponível. Obtenha peças no farm, baús ou AFK.</div>'}</div>
    </div>`}</div></div></div>`;
-  if (typeof vivoNoDetalhe === 'function') vivoNoDetalhe(cid);   /* v0.12.6: retrato vivo por cima da arte */
+  if (Arte150.vestido(cid)) vivoSoltar(); else if (typeof vivoNoDetalhe === 'function') vivoNoDetalhe(cid);   /* v0.12.6: retrato vivo por cima da arte */
 }
 function selectSlot(s){ selSlot = s; selItem = null; eqFilter = s; render_detalhe(); }
 function selectItem(id){ selItem = id; selSlot = itemById(id).slot; render_detalhe(); }

@@ -302,9 +302,20 @@
 .a3-erro-gpu p{margin:0 0 12px;line-height:1.5}
 .a3-erro-gpu button{min-height:44px}
 .a3-joy.solto{transition:none;opacity:1}   /* v1.32: nasce sob o polegar sem deslizar desde o canto */
+/* juiz 1.50: em AUTO/SEMI o circulo em repouso e fantasma e nao recebe toque: o polegar na
+   metade esquerda faz nascer o analogico flutuante (.solto, opacidade cheia) e assume o controle,
+   como ja fazia o override manual. Em MANUAL o circulo volta ao normal. */
+.a3.auto .a3-joy:not(.solto){opacity:.14;pointer-events:none}
 
 /* C3PO (juiz): alvos de toque do combate a 44px — os mais tocados sob pressão não podem ser os menores */
 #a3 .a3-ctl button{min-width:44px;height:44px}
 @media(max-width:380px){#a3.retrato .a3-ctl button{min-width:44px;height:44px;padding:0 4px}}   /* C3PO C2: 44px também no celular estreito */
 .op-sw{height:40px}
 .op-topo button{width:40px;height:40px}
+
+/* ponte legível: placa escura atrás do aviso da escolha (sobre cenário claro o texto dourado sumia) */
+.a3-aviso.ponte{width:min(92vw,560px);padding:10px 18px 12px;border:1px solid #c9a25c88;border-radius:10px;
+  background:linear-gradient(90deg,transparent,#100c14e6 14%,#100c14e6 86%,transparent);
+  color:#ffe9bd;font-size:clamp(17px,4.4vw,27px);text-shadow:0 2px 4px #000}
+.a3-aviso.ponte small{color:#d8b878}
+.op-luta{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}

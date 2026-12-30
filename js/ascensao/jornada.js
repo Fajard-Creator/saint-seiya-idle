@@ -127,7 +127,8 @@ function a3EscolherPonte(J,s,H){
   const t=(H.z-s.z0)/s.comp;
   if(!s.orientou){
     s.orientou=true;
-    a3dAviso(s.inverte?'← Energia　|　Vida →':'← Vida　|　Energia →',2100,'hab');
+    /* ponte legível: o aviso diz o prêmio de cada lado (os mesmos +22%/+44 do bônus) e fica tempo de ler e escolher */
+    a3dAviso('<small>Escolha a ponte pelo lado</small>' + (s.inverte?'← Energia +44　|　Vida +22% →':'← Vida +22%　|　Energia +44 →'),3400,'ponte');
   }
   if(t<.055&&!s.bonus&&!s.proximo){s.lado=0;return;}
   if(!s.lado&&t>=.10){
@@ -135,7 +136,7 @@ function a3EscolherPonte(J,s,H){
     s.lado=J.auto?((ferido?1:-1)*(s.inverte?-1:1)):(H.x<0?-1:1);
     s.cura=(s.lado>0)!==s.inverte;
     s.nomeVia=s.cura?'Ponte das Fontes':'Ponte da Tempestade';
-    a3dAviso(s.nomeVia,950,'ok');
+    a3dAviso(s.nomeVia + (s.cura?' · +22% de vida à frente':' · +44 de energia à frente'),1700,'ok');
   }
   if(!s.bonus&&t>=.52&&s.lado){
     s.bonus=true;

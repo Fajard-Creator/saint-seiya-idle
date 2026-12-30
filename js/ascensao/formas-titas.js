@@ -64,7 +64,7 @@ const A3_CORPO_IA={
   kraken:{esc:5.6,pos:[0,-5.2,-.4],modelo:()=>typeof MODELO_KRAKEN==='object'?MODELO_KRAKEN:null},
   tifao:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_TIFAO==='object'?MODELO_TIFAO:null},
   equidna:{esc:5.4,pos:[0,-4.6,-.4],modelo:()=>typeof MODELO_EQUIDNA==='object'?MODELO_EQUIDNA:null},   /* moldes r5 */
-  hecatonquiro:{esc:6.4,pos:[0,-6.4,-.4],modelo:()=>typeof MODELO_HECATONQUIRO==='object'?MODELO_HECATONQUIRO:null},   /* moldes r5: as cabeças extras do torno somem com o material */
+  /* hecatonquiro fora do corpo IA: tres irmaos, tres cabecas; na malha IA a contagem vem assada */
   encelado:{esc:5.8,pos:[0,-7.2,-.4],modelo:()=>typeof MODELO_ENCELADO==='object'?MODELO_ENCELADO:null},
   cronos:{esc:6.4,pos:[0,-7.6,-.4],modelo:()=>typeof MODELO_CRONOS==='object'?MODELO_CRONOS:null}   /* moldes r6 */
 };
@@ -184,12 +184,9 @@ function a3CorpoCacada(J,S,T){
   if(id!=='hecatonquiro'){const lc=lote(S.liga,S.cabeca);if(ck)lc.visible=false;}   /* moldes r3: faixas e dentes do torno saem com o corpo de IA */
   for(const d of [-1,1]){
     if(id==='hecatonquiro'){
-      for(let i=0;i<2;i++){
-        const rosto=new T.Mesh(S.cabeca.geometry,material);
-        rosto.position.set(d*(2.59+i*2.02),2.85-i*.72,-1.16+i*.4);
-        rosto.scale.setScalar(.89-i*.12);rosto.rotation.y=-d*(.36+i*.26);
-        S.torso.add(rosto);S.apendices.push(rosto);
-      }
+      const rosto=new T.Mesh(S.cabeca.geometry,material);
+      rosto.position.set(d*2.45,2.95,-1.05); rosto.scale.setScalar(.98); rosto.rotation.y=-d*.30;
+      S.torso.add(rosto);S.apendices.push(rosto);
       continue;
     }
     if(id==='encelado'||id==='cronos')continue;   /* moldes r6: sem tubos de serpente nos ombros */

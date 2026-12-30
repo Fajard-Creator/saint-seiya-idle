@@ -64,7 +64,7 @@ function a3ClimaDominio(J,T){
   const c=tema.clima,n=Math.round(c.n*(J.leve?.4:J.movel?.65:1)),pos=new Float32Array(n*3),R=a3dRuido(J.nivel*71);
   const W=26,H=14,D=34;
   for(let i=0;i<n;i++){pos[i*3]=(R.aleat()-.5)*W;pos[i*3+1]=R.aleat()*H;pos[i*3+2]=(R.aleat()-.5)*D;}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
+  const g=new T.BufferGeometry();const atrPos=new T.BufferAttribute(pos,3);atrPos.setUsage(T.DynamicDrawUsage);g.setAttribute('position',atrPos);   /* C3PO frente A: buffer reescrito por quadro */
   const chuva=c.tipo==='chuva';
   if(!J.texPoeira&&typeof a3dPoeira==='function')a3dPoeira(J,0,0,0,0);   /* partícula redonda, sem quadradinho */
   const mat=new T.PointsMaterial({color:c.cor,size:chuva?c.tam*1.4:c.tam,map:J.texPoeira||null,transparent:true,opacity:chuva?.55:.85,depthWrite:false,
@@ -166,7 +166,7 @@ const A3_AURA={
 function a3AuraDominio(J,T){
   const tema=J.dominioTema,A=tema&&A3_AURA[tema.id];if(!A)return null;
   const porMob=J.leve?5:J.movel?8:14,max=28*porMob,pos=new Float32Array(max*3);
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setDrawRange(0,0);
+  const g=new T.BufferGeometry();const atrPos=new T.BufferAttribute(pos,3);atrPos.setUsage(T.DynamicDrawUsage);g.setAttribute('position',atrPos);g.setDrawRange(0,0);   /* C3PO frente A */
   if(!J.texPoeira&&typeof a3dPoeira==='function')a3dPoeira(J,0,0,0,0);   /* textura redonda e macia */
   const mat=new T.PointsMaterial({color:A.cor,size:A.tam*3.6,map:J.texPoeira||null,transparent:true,opacity:.45,depthWrite:false,fog:true,blending:T.NormalBlending,sizeAttenuation:true});   /* C3PO B8 */
   const pts=new T.Points(g,mat);pts.frustumCulled=false;pts.renderOrder=6;J.cena.add(pts);J.aura=pts;

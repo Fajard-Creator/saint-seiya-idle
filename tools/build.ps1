@@ -9,6 +9,7 @@ $root = Split-Path $PSScriptRoot
 $enc = New-Object System.Text.UTF8Encoding $false
 $index = [IO.File]::ReadAllText((Join-Path $root 'index.html'), $enc).Replace("`r`n", "`n")
 $css = ([regex]::Matches($index, '<link rel="stylesheet" href="(css/[^"]+)">') | ForEach-Object { [IO.File]::ReadAllText((Join-Path $root $_.Groups[1].Value), $enc).Trim() }) -join "`n"
+$css = $css.Replace("../assets/arte150/", "assets/arte150/")
 $scripts = [regex]::Matches($index, '<script src="(js/[^"]+)"></script>')
 $b = $index.IndexOf("<body>`n") + 7; $e = $index.IndexOf('<script src="', $b)
 $markup = $index.Substring($b, $e - $b).Trim()
@@ -46,6 +47,9 @@ foreach ($m in $scripts){
 }
 $file = Join-Path $dist 'kleos.html'
 [IO.File]::WriteAllText($file, $out.ToString(), $enc)
+$arte = Join-Path $dist 'assets/arte150'
+New-Item -ItemType Directory -Force $arte | Out-Null
+Copy-Item (Join-Path $root 'assets/arte150/*.webp') $arte -Force
 # v0.12.6: retratos vivos (vídeos) ficam AO LADO do HTML, no mesmo caminho relativo que no projeto (assets/vivos)
 $vivos = Join-Path $root 'assets/vivos'
 if (Test-Path $vivos){ $dv = Join-Path $dist 'assets/vivos'; New-Item -ItemType Directory -Force $dv | Out-Null; Copy-Item (Join-Path $vivos '*.webm') $dv -Force -ErrorAction SilentlyContinue }

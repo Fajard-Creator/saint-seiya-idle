@@ -100,7 +100,7 @@ function a3MundoVia(J, s, T){
   /* piso: lajes em metros, com a grega de mármore nas bordas */
   const g = new T.BufferGeometry(), p = [], n = [], u = [], a = [], ix = [], K = 8; let S = 0;
   for (let j = 0; j <= N; j++){ const z = s.z0 + s.comp * j / N, x = a3Eixo(s, z), w = a3Largura(s, z); if (j) S += Math.hypot(s.comp / N, x - a3Eixo(s, z - s.comp / N));
-    for (let i = 0; i <= K; i++){ const t = i / K * 2 - 1; p.push(x + t * w, s.y, z); n.push(0, 1, 0); u.push(t * w, S); a.push(S / 3.12, 1 - w * (1 - Math.abs(t)) / .82); if (j && i){ const q = j * (K + 1) + i; ix.push(q, q - K - 1, q - K - 2, q, q - K - 2, q - 1); } } }
+    for (let i = 0; i <= K; i++){ const t = i / K * 2 - 1; p.push(x + t * w, s.y, z); n.push(0, 1, 0); u.push(t * w, S); const junto = s.bif && Math.abs(x) < w + .5 && t * a3Eixo(s, s.z0 + s.comp * .5) < 0; a.push(S / 3.12, junto ? -1 : 1 - w * (1 - Math.abs(t)) / .82);   /* sem a grega de dentro onde os pisos se juntam */ if (j && i){ const q = j * (K + 1) + i; ix.push(q, q - K - 1, q - K - 2, q, q - K - 2, q - 1); } } }
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setAttribute('aArte', new T.Float32BufferAttribute(a, 2)); g.setIndex(ix); g.computeBoundingSphere();
   s.piso = a3mPiso(J, T, g, 'friso');
   /* parapeito e contenção: ponte sobre arcadas quando há vão embaixo */
@@ -108,8 +108,11 @@ function a3MundoVia(J, s, T){
   for (const lado of [-1, 1]){
     const L = a3mBorda(s, lado, s.comp / N);
     /* na bifurcação, o trecho em que as duas pistas se cruzam não leva muro */
-    let ini = 0, fim = L.length - 1; if (s.bif){ const dentro = i => lado * a3Eixo(s, L[i].z) < 0 && Math.abs(a3Eixo(s, L[i].z)) < s.meia + .4; while (ini < fim && dentro(ini)) ini++; while (fim > ini && dentro(fim)) fim--; }
+    let ini = 0, fim = L.length - 1; if (s.bif){ const interno = lado * a3Eixo(s, s.z0 + s.comp * .5) < 0, dentro = i => interno && Math.abs(a3Eixo(s, L[i].z)) < a3Largura(s, L[i].z) + .5;   /* v1.54: na boca o eixo vale zero; o lado de dentro sai do meio da ponte */ while (ini < fim && dentro(ini)) ini++; while (fim > ini && dentro(fim)) fim--; }
     const T_ = L.slice(ini, fim + 1), corte = i => arco(i + ini);
+    /* onde as duas muretas de dentro se encontram, um pilar com pira fecha a ponta (uma vez por ponte) */
+    if (s.bif && s.curva > 0 && lado * a3Eixo(s, s.z0 + s.comp * .5) < 0) for (const [q, d] of [[ini, -1], [fim, 1]]){ if (q <= 0 || q >= L.length - 1) continue; const zz = L[q].z + d * .1;
+      a3mBloco(F, 0, s.y - .5, zz, 1.5, 1.35, 1.5, Math.PI / 4, 1); a3mBloco(F, 0, s.y + .85, zz, 1.72, .14, 1.72, Math.PI / 4, 1.1, 0); a3mPoe(J, 'peca', 'pira', 0, s.y + .99, zz, 0, .8); (J.fogosMundo || (J.fogosMundo = [])).push({x:0, y:s.y + .93, z:zz, s:J.seg.indexOf(s), so:true}); }
     if (T_.length > 1) a3mVarre(F, T_, a3mParapeito(ponte ? corte : -9, s.praca ? .46 : .54, ponte ? .55 : .35));
     if (ponte && lado > 0){ /* intradorso */
       for (let i = 0; i < N; i++){ const ya = Math.max(-26, arco(i)), yb = Math.max(-26, arco(i + 1)), A = L[i], B = L[i + 1], wa = 2 * a3Largura(s, A.z) + .4, wb = 2 * a3Largura(s, B.z) + .4, v = F.p.length / 3, dz = B.z - A.z, dy = yb - ya, k = Math.hypot(dz, dy);

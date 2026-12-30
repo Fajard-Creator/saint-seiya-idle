@@ -28,7 +28,7 @@ function renderHeroes(){
     const c = C(cid), p = lobbyPos(i);
     const el = document.createElement('div');
     el.className = 'hero' + (p.r === 'tras' ? ' back' : '');
-    el.style.left = p.x + '%'; el.style.top = p.y + '%';
+    el.style.left = p.x + '%'; el.style.top = p.y + '%'; el.dataset.cid = cid;
     el.style.zIndex = {tras:2, meio:3, frente:4}[p.r];
     el.style.setProperty('--ec', ELEM[c.el].c);
     const tit = cid === avatarCid() && tituloAtual() ? `<div class="h-titulo">${TITULOS[tituloAtual()]}</div>` : '';
@@ -44,6 +44,7 @@ function renderHeroes(){
   $('scene').classList.toggle('pintado', !!pint);
   if (pint && $('cenaPintada').dataset.k !== String(cap >= 2)){ $('cenaPintada').style.backgroundImage = `url(${pint})`; $('cenaPintada').dataset.k = String(cap >= 2); }
   $('sceneLabel').textContent = (cap >= 2 ? 'Acrópole ao Entardecer' : 'Sala de Treinamento') + (cenaPreview ? ' · prévia' : '');
+  if (typeof Salao3D === 'object') Salao3D.arrumar();   /* v1.50: a equipe em 3D no salão (js/ui/salao3d.js); sem ela, ficam estas figuras */
 }
 /* prévia do cenário: só visual e só nesta sessão — nunca altera o capítulo salvo
    (antes o botão gravava S.chapter: voltava o progresso ao Cap. 1 ou liberava o Cap. 2) */
@@ -79,14 +80,17 @@ let focusing = false;
 function focusHero(cid, i, el){
   if (focusing) return; focusing = true;
   const p = lobbyPos(i), sc = $('scene');
-  sc.style.transformOrigin = `${p.x}% ${p.y - 12}%`;
-  sc.style.transform = 'scale(2.1)';
+  if (!(typeof Salao3D === 'object' && Salao3D.focar(cid))){
+    sc.style.transformOrigin = `${p.x}% ${p.y - 12}%`;
+    sc.style.transform = 'scale(2.1)';
+  }
   document.querySelectorAll('.hud').forEach(h => h.style.opacity = '0');
   el.classList.add('jump');
   setTimeout(() => openDetail(cid), 800);
 }
 function resetCamera(){
   const sc = $('scene'); sc.style.transform = '';
+  if (typeof Salao3D === 'object') Salao3D.desfocar();
   document.querySelectorAll('.hud').forEach(h => h.style.opacity = '');
   document.querySelectorAll('.hero.jump').forEach(h => h.classList.remove('jump'));
   focusing = false;

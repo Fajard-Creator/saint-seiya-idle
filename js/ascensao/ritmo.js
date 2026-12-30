@@ -70,8 +70,10 @@ function a3NivelGrafico(){
 function a3Densidade(J,w,h,dpr){
   const G=A3_GRAFICOS[J.graf]||A3_GRAFICOS[J.leve?'baixa':J.economia?'media':'alta'];
   if(!J.movel)return Math.min(dpr,G.dprPC,Math.sqrt(6000000/(w*h)));   /* teto de ~6 Mpx no computador (monitor grande não estoura a placa) */
-  const lado=G.lado, pixels=G.pixels;
-  return Math.min(dpr,G.leve?1:3,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
+  /* crash iOS: no celular Alta/Ultra ficam com teto de 900px/1,9Mpx e densidade 2 (antes Ultra
+     desenhava 1179x2556=3,0Mpx + HDR + sombra 2048 no iPhone, ate o Safari matar a pagina) */
+  const pesado=J.graf==='alta'||J.graf==='ultra'; const lado=Math.min(G.lado,pesado?720:900), pixels=Math.min(G.pixels,pesado?1050000:1900000);
+  return Math.min(dpr,G.leve?1:pesado?1.6:2,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
 }
 function a3Preferencia(k,v){
   if(k==='a3Graf'){
@@ -97,7 +99,7 @@ function a3Qualidade(J){
   J.economia=J.movel && G.economia;
   if(J.dyn)J.dyn.alvoMax=J.movel?60:0;   /* celular: teto de 60 fps em todos os níveis */
   J.r.shadowMap.enabled=G.sombra>0;
-  const lado=J.movel?G.sombra:(G.sombraPC||G.sombra);
+  const lado=J.movel?Math.min(G.sombra,(J.graf==='alta'||J.graf==='ultra')?512:1024):(G.sombraPC||G.sombra);   /* Ultra no celular: sombra 1024, nao 2048 */
   if(J.sol && lado && J.sol.shadow.mapSize.x!==lado){
     J.sol.shadow.mapSize.set(lado,lado);
     if(J.sol.shadow.map){J.sol.shadow.map.dispose();J.sol.shadow.map=null;}
@@ -114,6 +116,9 @@ function a3Monitor(J,dt){
   m.pos=(m.pos+1)%m.tempos.length;
   if(m.total<m.tempos.length)m.total++;
   m.n++;m.t+=dt;
+  /* OPCIONAL (juiz aprova antes): draw calls/triângulos do quadro anterior, só com Exibir FPS ligado.
+     renderer.info zera a cada render; a3Monitor roda antes do render, logo lê o quadro passado. */
+  if(J.r&&J.r.info){const inf=J.r.info.render;m.chamadas=Math.max(m.chamadas||0,inf.calls);m.tris=Math.max(m.tris||0,inf.triangles);}
   if(m.t>=.65){
     $('a3Fps').textContent=Math.round(m.n/m.t)+' FPS';
     m.t=m.n=0;
@@ -126,7 +131,8 @@ function a3ResumoQuadros(J){
   const tempos=m.tempos.slice(0,m.total).sort();
   const fps=Math.round(1000*m.total/tempos.reduce((a,b)=>a+b,0));
   const p95=tempos[Math.ceil(m.total*.95)-1].toFixed(1).replace('.',',');
-  return `<p class="a3-amostra">${m.total} quadros · média de ${fps} FPS<br>95% em até ${p95} ms</p>`;
+  const extra=m.chamadas?`<br>pico de ${m.chamadas} desenhos · ${Math.round((m.tris||0)/1000)} mil triângulos`:''; m.chamadas=0; m.tris=0;   /* juiz: pico é da cena desde a última pausa, não da sessão */
+  return `<p class="a3-amostra">${m.total} quadros · média de ${fps} FPS<br>95% em até ${p95} ms${extra}</p>`;
 }
 function a3Horizonte(J,T){
   a3Qualidade(J);

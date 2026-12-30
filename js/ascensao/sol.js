@@ -92,6 +92,7 @@ function a3SolAbrir(J,s,e){
   const S=J.solar={ativo:true,centro,z:centro+2.2,cura:10};
   J.ov.classList.add('solar');
   for(const o of J.mundoSolar)J.cena.remove(o);
+  if(typeof a3dSoltarObjetos==='function')a3dSoltarObjetos([...(J.mundoSolar||[]),...(J.salaOculta||[])],J.mundo&&J.mundo.tex?Object.values(J.mundo.tex):[]); J.mundoSolar=[]; J.salaOculta=[]; /* crash iOS: mundo nao fica residente no chefe */
   e.sp.visible=e.sombra.visible=false;e.z=S.z;
   S.piso=s.y; S.chefe=e; a3Colosso(J,S,T);
   if(S.t3){t3Arena(J,S,T,e);a3SolNucleo(J,S,T);a3SolVisual(J,e,1);return;}
