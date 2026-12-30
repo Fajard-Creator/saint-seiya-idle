@@ -290,9 +290,9 @@ def quadru(B, H, comp, larg, cab, casco=False, cauda=None, tras=.05):
     B.par('coxa','raiz',(larg*.42,H*.78,t+.02*H)); B.par('canela','coxa',(larg*.52,H*.48,t+.14*H+tras*0)); B.par('mT','canela',(larg*.52,H*.27,t-.13*H-tras)); B.par('dT','mT',(larg*.53,.02*H,t-.0*H))
     for i,q in enumerate(cauda or []): j('cauda%d'%(i+1),'raiz' if i == 0 else 'cauda%d'%i,q)
     return lambda n: J(B, n)
-def fera(B, b, m=1., peito=1., barriga=1., coxa=1., patas=1., K=.06):
+def fera(B, b, m=1., peito=1., barriga=1., coxa=1., patas=1., K=.06, pesc=True):
     H = B.esc; g = lambda n: J(B, n); k = K*H; L = g('bracoE')[0]*2; E = lambda *v: A(*v)*H; r, c, p = g('raiz'), g('coluna'), g('peito')
-    b.ell(p+E(0,-.17,.0),(L*.62*peito,.3*H*peito,.33*H),k*2); b.ell(c+E(0,-.13,0),(L*.52*barriga,.22*H*barriga,.36*H),k*2); b.ell(r+E(0,-.1,.02),(L*.52,.23*H,.27*H),k*2); b.cap(p+E(0,.0,-.1),g('pescoco'),.2*H*peito,.17*H*peito,k*2); b.cap(g('pescoco'),g('cabeca'),.17*H*peito,.125*H,k*1.5); b.cap(r+E(0,.0,0),p+E(0,.02,-.1),.09*H,.1*H,k)
+    b.ell(p+E(0,-.17,.0),(L*.62*peito,.3*H*peito,.33*H),k*2); b.ell(c+E(0,-.13,0),(L*.52*barriga,.22*H*barriga,.36*H),k*2); b.ell(r+E(0,-.1,.02),(L*.52,.23*H,.27*H),k*2); pesc and b.cap(p+E(0,.0,-.1),g('pescoco'),.2*H*peito,.17*H*peito,k*2) and b.cap(g('pescoco'),g('cabeca'),.17*H*peito,.125*H,k*1.5); b.cap(r+E(0,.0,0),p+E(0,.02,-.1),.09*H,.1*H,k)
     a, e, w, t = g('bracoE'), g('antebE'), g('mFE'), g('dFE'); b.ell(a+E(-.01,.02,0),(.12*H*m,.2*H*m,.15*H*m),k); b.cap(a,e,.1*H*m,.072*H*m,k*.8); b.cap(e,w,.066*H*m,.042*H*m,k*.6); b.ell(e*.7+w*.3+E(.005,0,.015),(.06*H*m,.11*H,.062*H*m),k*.6)
     A1, k1, h1, t1 = g('coxaE'), g('canelaE'), g('mTE'), g('dTE'); b.ell(A1*.6+k1*.4+E(-.01,.03,-.02),(.115*H*m*coxa,.22*H*m*coxa,.19*H*m*coxa),k); b.cap(A1,k1,.13*H*m*coxa,.075*H*m,k); b.cap(k1,h1,.068*H*m,.04*H*m,k*.6); b.ell(k1*.7+h1*.3+E(0,0,-.03),(.052*H*m,.09*H,.06*H*m),k*.6); b.cap(h1,t1*.8+h1*.2,.042*H*m,.04*H*m,k*.5)
     for W,T in ((w,t),(t1*.75+h1*.25,t1)):

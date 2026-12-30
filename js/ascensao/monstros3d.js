@@ -339,6 +339,10 @@ const A3D_GESTOS = {
   cauda:    {disparo:.16,  volta:.35, giro:.43, passo:.04,  ergue:.06, alcance:.09},
   orbe:     {disparo:.145, volta:.36, giro:.23, passo:.02,  ergue:.21, alcance:.13},
   clava:    {disparo:.29,  volta:.4, giro:.24, passo:.065, ergue:.48, alcance:.13},
+  centauro: {disparo:.17,  volta:.36, giro:.1,  passo:.2,   ergue:.2,  alcance:.24},
+  karkinos: {disparo:.15,  volta:.36, giro:.1,  passo:.06,  ergue:.3,  alcance:.2},
+  piton:    {disparo:.14,  volta:.32, giro:.06, passo:.05,  ergue:.14, alcance:.1},
+  ortro:    {disparo:.13,  volta:.25, giro:.04, passo:.18,  ergue:0,   alcance:0},
   lepus:    {disparo:.21,  volta:.38, giro:.18, passo:.06,  ergue:.46, alcance:.12}
 };
 /* v1.42 (rodada 9): nos corpos sem gesto (chefes, subchefes e modelos com esqueleto) a inclinação do acerto segue a direção do golpe.

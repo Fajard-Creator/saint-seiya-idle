@@ -12,12 +12,12 @@ const A3_DOMINIO_TEMA={
   tifao:{elemento:'fogo',
     regioes:['Fendas Fumegantes','Garganta das Serpentes','Campos de Cinza','Rio de Brasas','Torres da Tempestade','Covil das Cem Cabeças',
       'Ponte do Enxofre','Caldeiras Gêmeas','Montanha Uivante','Muralhas Calcinadas','Trono de Fumaça','Caldeira de Tifão'],
-    rapido:['lobo','satiro'],voador:['harpia'],pesado:['ciclope','automato'],distancia:['gorgona'],
+    rapido:['ortro','satiro','lobo'],voador:['harpia'],pesado:['ciclope','automato'],distancia:['gorgona'],
     tinta:[1,.62,.5],brilho:0xff4a12,clima:{tipo:'brasas',cor:0xff7a2a,n:320,vel:1.1,tam:.09}},
   kraken:{elemento:'água',
     regioes:['Praia dos Naufrágios','Recifes Partidos','Grutas das Marés','Cemitério de Navios','Escadaria Submersa','Jardins de Coral',
       'Templo Afogado','Ponte das Ondas','Abismo Azul','Correntes Negras','Portal das Profundezas','Fossa das Marés'],
-    rapido:['esqueleto','lobo'],voador:['harpia'],pesado:['hoplita'],distancia:['gorgona','sacerdote'],
+    rapido:['esqueleto','lobo'],voador:['harpia'],pesado:['karkinos','hoplita'],distancia:['gorgona','sacerdote'],
     tinta:[.62,.86,.92],brilho:0x2fd8ef,clima:{tipo:'chuva',cor:0x9fdff0,n:420,vel:-9,tam:.05}},
   encelado:{elemento:'terra',
     regioes:['Encosta do Etna','Campos de Basalto','Rios de Lava','Pedreiras dos Gigantes','Cratera Fendida','Forjas Subterrâneas',
@@ -27,7 +27,7 @@ const A3_DOMINIO_TEMA={
   equidna:{elemento:'veneno',
     regioes:['Pântano das Víboras','Caverna dos Ovos','Bosque Peçonhento','Ruínas da Ninhada','Covil das Quimeras','Escamas de Pedra',
       'Fonte Venenosa','Galeria das Serpentes','Jardim de Espinhos','Toca da Esfinge','Câmara das Crias','Ninho de Équidna'],
-    rapido:['lobo','satiro'],voador:['harpia'],pesado:['hoplita'],distancia:['gorgona'],
+    rapido:['lobo','satiro'],voador:['harpia'],pesado:['piton','hoplita','piton'],distancia:['gorgona'],
     tinta:[.8,.72,.95],brilho:0x9cff4a,clima:{tipo:'esporos',cor:0xb8ff7a,n:240,vel:.18,tam:.08}},
   hecatonquiro:{elemento:'tempestade',
     regioes:['Portões do Tártaro','Correntes de Bronze','Escadaria dos Cem','Campo dos Raios','Muralhas Rachadas','Cárcere dos Titãs',
@@ -35,7 +35,7 @@ const A3_DOMINIO_TEMA={
     rapido:['esqueleto','satiro'],voador:['harpia'],pesado:['ciclope','automato','hoplita'],distancia:['sacerdote'],
     tinta:[.72,.8,1],brilho:0x9cc4ff,clima:{tipo:'chuva',cor:0xc8d8ff,n:480,vel:-12,tam:.05,raios:true}}
 };
-const A3_PAPEL={lobo:'rapido',satiro:'rapido',esqueleto:'rapido',harpia:'voador',automato:'pesado',ciclope:'pesado',hoplita:'pesado',gorgona:'distancia',sacerdote:'distancia'};
+const A3_PAPEL={lobo:'rapido',satiro:'rapido',esqueleto:'rapido',harpia:'voador',automato:'pesado',ciclope:'pesado',hoplita:'pesado',gorgona:'distancia',sacerdote:'distancia',centauro:'pesado',karkinos:'pesado',piton:'pesado',ortro:'rapido'};
 function a3TemaDominio(n){
   const d=typeof a3Dominio==='function'?a3Dominio(n):null;
   return d&&A3_DOMINIO_TEMA[d.id]?{id:d.id,inicio:d.inicio,...A3_DOMINIO_TEMA[d.id]}:null;
@@ -47,13 +47,14 @@ function a3MobDominio(tema,tipo,k){
 }
 /* Aplica o domínio a uma rota inteira: nome da região e todas as criaturas (menos guardião e subchefe). */
 function a3AplicarDominio(n,rota){
-  const tema=a3TemaDominio(n);if(!tema)return rota;
+  const tema=a3TemaDominio(n);if(!tema)return typeof a3BestasHiperion==='function'?a3BestasHiperion(n,rota):rota;
   rota.regiao=tema.regioes[n-tema.inicio]||rota.regiao;
-  let k=n;
-  for(const s of rota.seg)for(const p of s.postos||[])if(p.bando)p.bando=p.bando.map(t=>a3MobDominio(tema,t,k++));
+  /* v1.58: onde há espécie nova, cada papel tem a sua vez (com uma conta só, a paridade podia nunca chamar a nova) */
+  let k=n;const vez={},nova=/karkinos|piton|ortro/.test([...tema.rapido,...tema.pesado].join()),conta=t=>{if(!nova)return k++;const p=A3_PAPEL[t];return n+(vez[p]=(vez[p]||0)+1);};
+  for(const s of rota.seg)for(const p of s.postos||[])if(p.bando)p.bando=p.bando.map(t=>a3MobDominio(tema,t,conta(t)));
   for(const a of rota.arenas){
     const o=a.onda;if(!o||o.chefe||!o.mobs)continue;
-    o.mobs=o.mobs.map(t=>a3MobDominio(tema,t,k++));
+    o.mobs=o.mobs.map(t=>a3MobDominio(tema,t,conta(t)));
   }
   rota.elemento=tema.id;
   return rota;

@@ -34,6 +34,11 @@ const A3D = {
        Elite fixa do templo 3: salta e esmaga onde cai, pisoteia em volta e, ferido, chama as Lebres de Órion. Números PROVISÓRIOS. */
     lepus:{img:'inimigos2d/lepus', nome:'Rei Lépus', alt:2.5, hp:2600, atk:100, vel:2.5, alc:3, prep:.85, cd:2.3, ia:'lepus', pesado:true},
     lebre:{img:'inimigos2d/lepus', nome:'Lebre de Órion', alt:1.05, hp:420, atk:55, vel:4.2, alc:3.6, prep:.42, cd:1.5, ia:'bote'},
+    /* v1.58 BESTIÁRIO (bestas3d.js): cada um herda vida, ataque e ritmo do bicho que substitui no domínio dele; `som` = voz emprestada */
+    centauro:{img:'inimigos2d/automato', nome:'Centauro Lanceiro', alt:2.45, hp:1600, atk:95, vel:2.5, alc:3.7, prep:.75, cd:2.35, ia:'centauro', pesado:true, som:'satiro', toque:2.35},
+    karkinos:{img:'inimigos2d/hoplita', nome:'Karkinos', alt:1.72, hp:1500, atk:80, vel:2.1, alc:2.9, prep:.65, cd:2.1, ia:'karkinos', escudo:true, som:'automato', toque:1.75},
+    piton:{img:'inimigos2d/gorgona', nome:'Píton do Ninho', alt:2.35, hp:1700, atk:80, vel:2.1, alc:3.2, prep:.65, cd:2.1, ia:'piton', som:'gorgona', toque:1.45},
+    ortro:{img:'inimigos2d/lobo', nome:'Filhote de Ortro', alt:1.6, hp:800, atk:95, vel:3.5, alc:3.8, prep:.45, cd:1.75, ia:'ortro', som:'lobo', toque:1.45},
   },
   subchefe:{img:'inimigos2d/minotauro', nome:'Minotauro, Guardião da Escadaria', alt:4.2, hp:14000, atk:170, vel:2.4, alc:3.6, prep:.9, cd:2.2},
   chefe:{img:'inimigos2d/quimera', nome:'Quimera do Templo', alt:6, hp:32000, atk:190, vel:2.6, alc:4.4, prep:.95, cd:2},
@@ -884,6 +889,7 @@ const A3D_NUM_PILHA = {ms:550, raio:46, degrau:22, lado:30};   /* v1.02: afastam
 const A3D_RITMO = {
   esqueleto:{rec:.45, combo:.5}, hoplita:{rec:.55, combo:.4, tonto:.9}, lobo:{rec:.3, combo:.35, tonto:.7}, satiro:{rec:.35},
   automato:{rec:.8}, harpia:{rec:.35}, gorgona:{rec:.6}, sacerdote:{rec:.5}, ciclope:{rec:.9}, lepus:{rec:.75}, lebre:{rec:.3, tonto:.6},
+  centauro:{rec:.8}, karkinos:{rec:.55, combo:.4}, piton:{rec:.55, combo:.4, tonto:.7}, ortro:{rec:.3, combo:.35, tonto:.7},
 };
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
@@ -911,9 +917,9 @@ function a3dFerir(J, e, mult, o = {}){
   const pesado = e.chefe || e.sub || e.b.pesado;
   // Um golpe comum abre uma janela de resposta. Golpes fortes ainda
   // interrompem o revide, mas não indefinidamente. Quebra de postura é separada.
-  const resistente=e.firme>0 && !o.forte || e.tenaz>0;
+  const resistente=e.firme>0 && !o.forte || e.tenaz>0; let parou=false;
   if (v>0 && !bloq && !e.b.tita && !resistente && (!pesado || o.forte) && e.estado!=='atq'){
-    const dur=Math.min(o.stun || .25,pesado?.32:.55);
+    const dur=Math.min(o.stun || .25,pesado?.32:.55); parou=true;
     e.stun=Math.max(e.stun,dur);
     e.firme=dur+1.18;
     if(o.forte)e.tenaz=dur+(pesado?1.46:.87);
@@ -937,6 +943,7 @@ function a3dFerir(J, e, mult, o = {}){
     M.cabecas[Math.round(3+3*lado)].choque=o.forte?1:.64;
   }
   let ix = dx / d, iz = dz / d; if (o.dir){ const l = Math.hypot(o.dir[0], o.dir[2]); if (l > .2){ ix = o.dir[0] / l; iz = o.dir[2] / l; } }   /* v1.50: o corpo cede para onde a lâmina foi */
+  if(typeof a3Impacto==='function')a3Impacto(J,H,e,{ix,iz,v,bloq,crit,parou,forte:!!o.forte,o});   /* v1.50: região e grau da pancada (impacto-corpo.js) */
   if(v>0 && e.m3?.gesto)a3dRegistrarImpacto(e,ix*d,iz*d,o.forte,crit,bloq);
   e.impX = ix; e.impZ = iz; e.impForte = !!o.forte;   /* v1.42: direção do golpe, para a inclinação do corpo */
   e.vx += (dx / d * .72 + ix * .28) * k * 3; e.vz += (dz / d * .72 + iz * .28) * k * 3;
@@ -955,7 +962,7 @@ function a3dFerir(J, e, mult, o = {}){
     /* v0.24: o último da arena também marca o fim da luta — câmera lenta curta, aproximação e onda dourada no chão */
     else if (J.arenaFechada && !J.inimigos.some(x => x.vivo)){ const U = A3D_ULTIMO; J.finalLento = Math.max(J.finalLento || 0, U.lento); J.camZoom = Math.max(J.camZoom || 0, U.zoom);
       a3dOnda(J, e.x, e.z, 0xffd27a, U.onda, .7); a3dTremor(J, U.tremor); J.ultimoAbate = (J.ultimoAbate || 0) + 1; }
-    if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), 'morte');
+    if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.b.som || e.tipo), 'morte');
     if (typeof g3Abate !== 'function' || !g3Abate(J, H, e, [ix, .25, iz])) a3dFx(J, 'vfx/hades-impacto', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), e.b.alt * 1.2, .5);
     /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários
        caem em sequência (menos de 0,8 s entre um e outro), aparece "Abate duplo / triplo" */
@@ -1338,6 +1345,7 @@ function a3dApresentarQuadro(J,dt){
 function a3dPasso(J, real, quadro = null){
   if (J.pausado) return;
   if (J.travessia && typeof a3dTravessiaPasso === 'function') a3dTravessiaPasso(J, real);   /* v0.25: tela de carregamento do chefe */
+  if (typeof a3FinalPasso === 'function' && (J.fin || real > 0 && a3FinalTenta(J)) && a3FinalPasso(J, real, quadro)) return;   /* v1.50: finalização (finalizacao3d.js) */
   let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
   a3dTremeAlvos(J, real);
   if (typeof paCapaPasso === 'function') paCapaPasso(J, real);   /* v0.88: capa do protagonista */
@@ -1353,7 +1361,7 @@ function a3dPasso(J, real, quadro = null){
     J.solar.tempoEntrada=(J.solar.tempoEntrada||0)+real;
     a3SolVisual(J,J.chefeAtual,1);
   }
-  a3dEfeitos(J, real); a3dSilhuetaPasso(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real);
+  a3dEfeitos(J, real); a3dSilhuetaPasso(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (J.finVolta) a3FinalCamVolta(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real);
   if(quadro) quadro.dt+=real; else a3dApresentarQuadro(J,real);
   a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
@@ -1754,7 +1762,7 @@ function a3ResolverArea(J, e, g){
     }
     const antes = A.hp;
     a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
-    if (A.hp < antes) g.acertou = true;
+    if (A.hp < antes){ g.acertou = true; if (typeof a3dContatoHeroi === 'function') a3dContatoHeroi(J, e, A, g); }
   }
 }
 
@@ -1847,7 +1855,7 @@ function a3dInimigos(J, dt){
           const flanco=e.tipo==='harpia'||e.tipo==='satiro';
           const margem=flanco?a3dSeg(J,e.z).meia-Math.abs(e.x):0;
           const lateral=flanco&&margem>1.6?(indice%2?1:-1)*Math.min(.65,Math.max(0,(d-b.alc)/3)):0;
-          const v=b.vel/Math.sqrt(1+lateral*lateral)*(e.m3?.jeito?Math.max(.35,Math.cos(Math.atan2(dx,dz)-(e.m3.giro??Math.atan2(dx,dz)))):1);   /* v1.50: primeiro vira o corpo, depois acelera */
+          const v=b.vel/Math.sqrt(1+lateral*lateral)*(e.m3?.jeito?e.m3.jeito.lateral?1:Math.max(.35,Math.cos(Math.atan2(dx,dz)-(e.m3.giro??Math.atan2(dx,dz)))):1);   /* v1.50: primeiro vira o corpo, depois acelera */
           e.x+=((fx+fz*lateral)*v+sx*1.5)*dt;
           e.z+=((fz-fx*lateral)*v+sz*1.5)*dt;
         } else { e.x += sx * 1.5 * dt; e.z += sz * 1.5 * dt; if(e.cd>.2) a3dCerco(J,e,b,d,fx,fz,indice,dt); }
@@ -1873,10 +1881,10 @@ function a3dInimigos(J, dt){
           if (e.salto){ const gr = e.chefe || e.sub; e.salto = null; e.altSalto = 0; a3dOnda(J, e.x, e.z, 0xff6a3a, gr ? 7 : 3, gr ? .6 : .4); a3dPoeira(J, e.x, e.z, gr ? 14 : 6, gr ? 1.5 : .8); if (gr) a3dLascas(J, e.x, e.z, A3D_LASCAS.n + 4, 1.15); }
           if(e.b.tita)a3SolImpacto(J,e);
           a3dAtaqueIA(J, e);
-          if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
+          if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.b.som || e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
           if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
-          if (g.tipo === 'linha' && !e.sub){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
+          if (g.tipo === 'linha' && !e.sub){ const v = g.dash || 22; const q = g.avancou != null ? g.pegou ? .10 : Math.max(0, Math.min(1, (g.comp - g.avancou) * 3.2 / v)) : 1; e.vx += g.fx * v * q; e.vz += g.fz * v * q; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           a3ResolverArea(J, e, g);
           { const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo];   /* v1.02: investida que erra deixa o monstro tonto */
             if (R && R.tonto && g.tipo === 'linha' && !g.acertou){ e.stun = Math.max(e.stun || 0, R.tonto); a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .4, e.z), 'Tonto', 'bloq'); } }
@@ -1889,7 +1897,7 @@ function a3dInimigos(J, dt){
             a3dPoeira(J,g.x,g.z,8,1.3,{cor:0x927151});
             a3dTremor(J,.36);
           }else if (g.forte){ a3dTremor(J, .5); if (e.b.alt >= A3D_PISADA_GIG.desde) a3dLascas(J, g.x, g.z, A3D_LASCAS.n, .85);   /* v0.25 */
-            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', new THREE.Vector3(g.x + (g.tipo === 'cone' ? g.fx * g.r * .6 : 0), a3dChao(J, g.z) + .6, g.z + (g.tipo === 'cone' ? g.fz * g.r * .6 : 0)), g.r ? g.r * (g.tipo === 'cone' ? .9 : 1.6) : 3, .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
+            a3dFx(J, 'vfx/neutro-explosao', g.cor || '#ff7a4a', g.avancou != null ? new THREE.Vector3(e.x + g.fx * 1.4, e.y + 1, e.z + g.fz * 1.4) : new THREE.Vector3(g.x + (g.tipo === 'cone' ? g.fx * g.r * .6 : 0), a3dChao(J, g.z) + .6, g.z + (g.tipo === 'cone' ? g.fz * g.r * .6 : 0)), (g.r ? g.r * (g.tipo === 'cone' ? .9 : 1.6) : 3) * (e.chefe || e.sub ? 1 : .45), .45); if (typeof som === 'function') som('pesado', {intervalo:120}); }
           if (g.decal) g.decal.material.opacity = 0;
         }
       } else if (e.estado === 'atq'){
@@ -1985,7 +1993,7 @@ function a3dVisualInimigo(J, e, dt){
   else if (e.stun > 0 && e.estado !== 'morto') rot += Math.sin(J.tempo * 13 + e.x) * .07 * peso;
   if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3; rot += rosto * .12 * Math.sin(Math.min(1, k * 1.6) * Math.PI); const p = 1 + .06 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
   let cor = 1, op = e.entra > 0 ? 1 - Math.max(0, e.entra) / .5 : 1;
-  if (e.estado === 'morto' && !e.cinzas && e.t > (e.m3?.viva ? a3BxFim(e) * .55 : .5) && !e.chefe){ e.cinzas = true; a3dCinzas(J, e); }
+  if (e.estado === 'morto' && !e.cinzas && e.t > (e.m3?.viva ? e.cinzaT ? e.cinzaT + .15 : a3BxFim(e) * .55 : .5) && !e.chefe){ e.cinzas = true; a3dCinzas(J, e); }
   let brasaM = 0;
   if (e.estado === 'morto' && e.chefe){   /* v0.23.1: o chefe agoniza (treme e acende por dentro), explode em brasas de ouro e o templo se purifica */
     const ag = Math.min(1, e.t / A3D_MORTE_CHEFE.agonia), q = Math.min(1, Math.max(0, (e.t - A3D_MORTE_CHEFE.agonia) / .6));
@@ -1997,7 +2005,7 @@ function a3dVisualInimigo(J, e, dt){
     if (!e.cinza && !viva && e.t > 1.2){ e.cinza = true; a3dPoeira(J, e.x, e.z, 12, .8, {cor:0x2b2326, sobe:1.8}); } }
   else if (e.estado === 'morto'){ const k = Math.min(1, e.t / .38); rot = rosto * 1.45 * k * k; sy *= 1 - .08 * k; cor = 1 - .72 * Math.min(1, e.t / .5); op = e.t < .55 ? 1 : Math.max(0, 1 - (e.t - .55) / .45);
     if (e.m3?.viva) op = 1;
-    if (!e.cinza && e.t > (e.m3?.viva ? a3BxFim(e) * .6 : .42)){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
+    if (!e.cinza && e.t > (e.m3?.viva ? e.cinzaT ? e.cinzaT + .2 : a3BxFim(e) * .6 : .42)){ e.cinza = true; a3dPoeira(J, e.x, e.z, 8, .45, {cor:0x2b2326, sobe:1.6}); } }
   if(e.vooCombo)a3Suspensao(J,e,dt);
   else e.altSalto = e.estado === 'prep' ? (e.altSalto || 0) : Math.max(0, (e.altSalto || 0) - dt * 8);
   let voo = e.voa ? 1.2 + Math.sin(J.tempo * 3 + e.x) * .15 : 0;
@@ -2007,7 +2015,8 @@ function a3dVisualInimigo(J, e, dt){
   if (e.voa && e.estado === 'prep' && e.golpe && e.golpe.sobe){
     const p=e.golpe.prep;
     voo+=.9*THREE.MathUtils.smoothstep(e.t,0,p*.62)*(1-THREE.MathUtils.smoothstep(e.t,p-.17,p));
-  }
+    voo-=.62*THREE.MathUtils.smoothstep(e.t,p-.2,p);
+  } else if (e.voa && e.estado === 'atq' && e.golpe && e.golpe.sobe) voo-=.62*(1-THREE.MathUtils.smoothstep(e.t,.08,.42));   /* v1.50: as garras chegam no peito do herói */
   if (e.quebra > 0){ sy *= .9; rot += Math.sin(J.tempo * 7) * .06; }
   const mm = a3dMolaMob(e, dt, rot, sx, sy); rot = mm.r + tremor; sx = mm.x; sy = mm.y;   /* v0.24: o corpo balança em vez de pular de pose */
   e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
@@ -2150,7 +2159,8 @@ function a3dPreparar(J, e, fx, fz, encadeia){
       new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide}));
     faixa.position.z = .01; faixa.scale.y = .01; m.add(faixa);
     J.efeitos.push({o:m, t:0, dur:g.prep, decal:true, enche:true, relogio:faixa, contorno:borda, raio:g.comp, linha:true, geoPropria:true}); g.decal = m; }
-  if (g.salto) e.salto = {x0:e.x, z0:e.z, x1:g.x, z1:g.z - .01, alt:g.altSalto};   /* o salto em arco acontece durante a preparação */
+  if (g.salto){ const dx = g.x - e.x, dz = g.z - e.z, d = Math.hypot(dx, dz) || 1, q = Math.max(0, d - Math.min(d * .5, a3dToque(e) * .72)) / d; e.salto = {x0:e.x, z0:e.z, x1:e.x + dx * q, z1:e.z + dz * q - .01, alt:g.altSalto}; }   /* v1.50: cai encostado no alvo, não dentro dele */
+    /* o salto em arco acontece durante a preparação */
 }
 /* fases do chefe: a 70% e 35% ruge (invulnerável por instantes), muda os golpes e chama reforços */
 /* v1.50: fala de um momento (js/core/som.js, falaDe); sem a gravação, silêncio */
@@ -2227,10 +2237,14 @@ function a3dLascas(J, x, z, n = A3D_LASCAS.n, forca = 1){
   if (S.settings && S.settings.fxReduz) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++){
     const a = Math.random() * Math.PI * 2, v = P.vel * forca * (.45 + Math.random() * .7), r = P.tam[0] + Math.random() * (P.tam[1] - P.tam[0]);
-    const o = new THREE.Mesh(g, m); o.position.set(x + Math.cos(a) * .6, ch + r, z + Math.sin(a) * .6); o.scale.setScalar(r / .62); o.rotation.set(Math.random() * 6, Math.random() * 6, 0); J.cena.add(o);
+    const o = new THREE.Mesh(g, m); o.position.set(x + Math.cos(a) * .6, ch + r, z + Math.sin(a) * .6); o.scale.setScalar(r / .62); o.rotation.set(Math.random() * 6, Math.random() * 6, 0);   /* v1.58: quem desenha é o lote (a3dLascasLote): uma chamada para todas */
     J.efeitos.push({o, t:0, dur:P.dur * (.8 + Math.random() * .4), lasca:true, comp:true, r, chao:ch,
       vel:new THREE.Vector3(Math.cos(a) * v, P.sobe * forca * (.6 + Math.random() * .6), Math.sin(a) * v), giro:new THREE.Vector3((Math.random() - .5) * 14, 0, (Math.random() - .5) * 14)});
   }
+}
+function a3dLascasLote(J){
+  let L = J.loteLasca, n = 0; for (const f of J.efeitos) if (f.lasca){ if (!L){ L = J.loteLasca = new THREE.InstancedMesh(a3dGeoPedra(J), J.matLasca, 72); L.frustumCulled = false; L.name = 'Lascas'; J.cena.add(L); } if (n >= 72) break; f.o.updateMatrix(); L.setMatrixAt(n++, f.o.matrix); }
+  if (L){ L.count = n; L.visible = n > 0; if (n) L.instanceMatrix.needsUpdate = true; }
 }
 function a3dLascaPasso(f, dt, k){
   const P = A3D_LASCAS, o = f.o; f.vel.y -= P.grav * dt; o.position.addScaledVector(f.vel, dt); o.rotation.x += f.giro.x * dt; o.rotation.z += f.giro.z * dt;
@@ -2292,6 +2306,7 @@ function a3dEfeitos(J, dt){
       if (f.contorno){ f.contorno.material.dispose(); if (f.geoPropria) f.contorno.geometry.dispose(); }
       J.efeitos.splice(i, 1); }
   }
+  a3dLascasLote(J);
   if (J.arenaFechada || J.barreiraAlvo != null) J.seg.forEach(s => { if (s.barreira){ const alvo = s === J.arenaFechada ? (J.barreiraAlvo || 0) : 0; s.barreira.material.opacity += (alvo - s.barreira.material.opacity) * Math.min(1, dt * 4); s.barreira.rotation.y += dt * .3;
       s.barreira.visible = s.barreira.material.opacity > .01 || alvo > 0; } });
   /* as 4 luzes seguem os braseiros mais próximos (reordena 4x por segundo; troca só o que mudou de lugar) */
