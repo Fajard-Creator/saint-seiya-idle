@@ -6,7 +6,7 @@
    Sem WebGL2, com efeitos reduzidos ou se algo falhar, `disponivel()` diz não e as telas ficam como sempre foram.
    ========================================================= */
 const TEATRO = {
-  pixels:{movel:1.05e6, mesa:2.2e6}, dpr:{movel:1.6, mesa:2}, prMin:.6,   /* teto da resolução; a dinâmica desce sozinha */
+  pixels:{movel:1.05e6, mesa:3.6e6}, sobra:1.6 /* no computador desenha acima da tela e reduz: contorno sem serrilhado */, dpr:{movel:1.6, mesa:2}, prMin:.6,   /* teto da resolução; a dinâmica desce sozinha */
   guarda:[60000, 15000], /* ms sem nenhuma cena à vista até soltar tudo da placa: [normal, aparelho com pouca memória] */
   heroisNaMao:9,       /* corpos de herói guardados entre uma cena e outra */
   sombra:{movel:1024, mesa:1536},
@@ -39,7 +39,7 @@ const Teatro3D = (() => {
       const movel = typeof DESEMPENHO === 'object' && DESEMPENHO.movel, leve = movel && (navigator.deviceMemory || 4) <= 2;
       r.shadowMap.enabled = true; r.shadowMap.type = movel ? T.PCFShadowMap : T.PCFSoftShadowMap;
       const b = {r, contexto:ctx, movel, leve, graf:leve ? 'baixa' : movel ? 'media' : 'alta', vivo:true, sutil:false, sem3d:false, imgs:imagens, W:0, H:0};
-      b.tex = img => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; t.anisotropy = 4; return t; };
+      b.tex = img => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; t.anisotropy = base && base.movel ? 4 : 8; return t; };
       K = cineCriar(b, T); if (!K){ recusa = 'sem hdr'; r.dispose(); r = cv = null; return null; }
       cv.addEventListener('webglcontextlost', perdeu);
       base = b; dyn = null; W = H = 0; ociosoDesde = 0; clearInterval(vigia); vigia = setInterval(vigiar, 500);
@@ -73,7 +73,7 @@ const Teatro3D = (() => {
   function acordar(){ if (!raf && base){ ant = 0; raf = requestAnimationFrame(quadro); } }
   function medir(c){
     const p = cv.parentElement; if (!p) return false; const w = p.clientWidth, h = p.clientHeight; if (!w || !h) return false;
-    if (w !== W || h !== H){ W = w; H = h; const m = base.movel ? 'movel' : 'mesa', teto = Math.min(devicePixelRatio || 1, TEATRO.dpr[m], Math.sqrt(TEATRO.pixels[m] / (w * h)));
+    if (w !== W || h !== H){ W = w; H = h; const m = base.movel ? 'movel' : 'mesa', teto = Math.min(m === 'mesa' ? Math.max(devicePixelRatio || 1, TEATRO.sobra) : devicePixelRatio || 1, TEATRO.dpr[m], Math.sqrt(TEATRO.pixels[m] / (w * h)));
       dyn = typeof criarResolucaoDinamica === 'function' ? criarResolucaoDinamica(teto, {alvoMax:c.fps || 60, prMin:window.TEATRO_FILME ? teto : Math.min(teto, TEATRO.prMin), prMax:teto}) : {pr:teto, amostra(){ return false; }};
       c.tamanho && c.tamanho(w, h); }
     const a = Math.max(8, Math.round(w * dyn.pr)), b = Math.max(8, Math.round(h * dyn.pr)); if (cv.width !== a || cv.height !== b) r.setSize(a, b, false);

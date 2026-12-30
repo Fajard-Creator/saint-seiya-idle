@@ -9,6 +9,17 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.60 — O corpo do Kraken
+
+[Abrir KLEOS v1.60](https://fajard-creator.github.io/saint-seiya-idle/?v=1.60)
+
+- **Kraken com corpo inteiro:** peito de placas, guelras, costas encouraçadas e uma serra de espinhos saindo do mar. Ele respira e se inclina no bote.
+- **Titãs sem defeito à vista:** sumiu a vara que cortava a tela na Équidna e no Tifão, o raio do Hipérion voltou a aparecer e a cauda não tapa mais a luta.
+- **Mortes próprias:** cada titã cai do seu jeito, com o rosto à vista, e as crias caem com ele.
+- **Hecatonquiro:** os braços de trás voltaram a bater, um punho em cada marca no chão.
+- **Em pé, no celular:** a câmera recua quando o titã arma o golpe.
+- **Tela inicial no computador:** retrato, nome e nível alinhados, heróis mais nítidos, objetivos e caçada do dia na lateral.
+
 ## v1.59 — A ilha desaba
 
 [Abrir KLEOS v1.59](https://fajard-creator.github.io/saint-seiya-idle/?v=1.59)

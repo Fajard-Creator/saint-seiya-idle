@@ -20,8 +20,22 @@
     el.classList.toggle('pronta', pronta); el.setAttribute('aria-label', 'Missão: ' + m.t + (pronta ? ', recompensa pronta' : '') + '. Abrir missões');
     el.innerHTML = `<i aria-hidden="true"></i><span><small>${pronta ? 'Recompensa pronta' : 'Missão'}</small><b>${m.t}</b><u style="--p:${Math.min(1, m.p / Math.max(1, m.goal))}"></u></span>`;
   }
+  /* computador: três objetivos com prêmio e a caçada do dia ocupam a lateral esquerda (v1.60) */
+  let mesa = null;
+  function premio(r){ return !r ? '' : r.gems ? `<em class="g">${fmt(r.gems)} diamantes</em>` : r.gold ? `<em>${fmt(r.gold)} dracmas</em>` : ''; }
+  function painel(){
+    if (!novo() || !matchMedia('(min-width:1100px) and (min-height:600px)').matches){ if (mesa) mesa.hidden = true; return; }
+    if (!mesa){ mesa = document.createElement('div'); mesa.id = 'painelMesa'; mesa.className = 'hud painel-mesa'; app.appendChild(mesa); }
+    mesa.hidden = false; let L = [], T = null; const pr = x => x.p >= x.goal, col = x => S.mainClaimed[x.id] || (S.side && S.side.claimed[x.id]);
+    try { L = [...mainMissions(), ...sideMissions()].filter(x => !col(x)).sort((a, b) => pr(b) - pr(a)).slice(0, 3); T = titaDoDia(); } catch (e){}
+    const k = L.map(x => [x.id, x.p, x.goal].join()).join('|') + (T && T.id); if (mesa.dataset.k === k) return; mesa.dataset.k = k;
+    mesa.innerHTML = `<header><b>Objetivos</b><button type="button" data-t="1">Ver todos</button></header>` + L.map((x, i) => `<button type="button" class="pm-i${pr(x) ? ' ok' : ''}" data-i="${i}"><span><b>${x.t}</b><small>${pr(x) ? 'Coletar recompensa' : fmt(x.p) + ' de ' + fmt(x.goal)}</small></span>${premio(x.rw)}<u style="--p:${Math.min(1, x.p / Math.max(1, x.goal))}"></u></button>`).join('')
+      + (T ? `<button type="button" class="pm-caca" data-c="1" style="background-image:linear-gradient(90deg,#140b10 4%,#140b10b8 46%,#140b1000),url(assets/elementais/${T.cena}.webp)"><small>Caçada Elemental de hoje</small><b>${T.n}</b><i>${T.t || ''}</i></button>` : '');
+    mesa.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) return abrirAtividade('titas'); const x = L[b.dataset.i]; if (x && !pr(x) && x.go) return x.go(); e.stopPropagation(); if (!app.classList.contains('missoes-abertas')) el.click(); };
+  }
+  addEventListener('resize', () => painel());
   /* tocar fora fecha o painel de missões */
-  app.addEventListener('click', e => { if (app.classList.contains('missoes-abertas') && !e.target.closest('#missions,#trilhaMissao')){ app.classList.remove('missoes-abertas'); $('missions').classList.add('collapsed'); } });
-  const base = window.renderMissions; if (typeof base === 'function') window.renderMissions = function(){ const r = base.apply(this, arguments); trilha(); return r; };
-  trilha();
+  app.addEventListener('click', e => { if (app.classList.contains('missoes-abertas') && !e.target.closest('#missions,#trilhaMissao,#painelMesa')){ app.classList.remove('missoes-abertas'); $('missions').classList.add('collapsed'); } });
+  const base = window.renderMissions; if (typeof base === 'function') window.renderMissions = function(){ const r = base.apply(this, arguments); trilha(); painel(); return r; };
+  trilha(); painel();
 })();
