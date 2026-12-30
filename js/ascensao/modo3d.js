@@ -1583,7 +1583,7 @@ function a3dAtor(J, H, ent, dt){
     const deslocamento=H.passoX==null?0:Math.hypot(H.x-H.passoX,H.z-H.passoZ);
     H.passoX=H.x;H.passoZ=H.z;
     const passo=({hercules:1.62,panaceia:1.27,perseu:1.36,poseidon:1.54,zeus:1.5})[H.k]||1.48;
-    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado === 'carga' ? 'golpe' : H.estado, t:H.estado === 'carga' ? a3dSeguraPose(H) : H.t, k:H.estado === 'carga' ? a3dSeguraPose(H) / durG : kG, combo:H.estado === 'carga' ? 2 : H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
+    poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado === 'carga' ? 'golpe' : H.estado, t:H.estado === 'carga' ? a3dSeguraPose(H) : H.t, k:H.estado === 'carga' ? a3dSeguraPose(H) / durG : kG, combo:H.estado === 'carga' ? 2 : H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, quem:H.k, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco,
       corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */

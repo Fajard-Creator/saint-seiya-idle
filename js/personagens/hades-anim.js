@@ -122,7 +122,10 @@ function poseHadesAlvo(R, s){
   ['E', 'D'].forEach((l, j) => { for (let k = 1; k <= 3; k++) add('capa' + l + k, (k === 1 ? .03 : 0) + (R.mola && R.mola.capaE1 ? 0 : .035 * Math.sin(t * 1.2 - k * .6 + j * .9))); });   /* com molas, o vento vem delas */
   /* v0.18: parado e sem perigo por perto, o corpo vive: o peso passa de uma perna à outra e a cabeça olha em volta */
   const calmo = s.estado === 'livre' ? Math.max(0, 1 - Math.min(1, (s.vel || 0) * 6)) * (1 - Math.min(1, s.guarda || 0)) : 0;
-  if (calmo > .01){
+  /* v1.50: andar, correr e respirar saem de passada.js (juntas de verdade, descontando a pose em que o corpo nasceu) */
+  const PN = s.estado === 'livre' && typeof passadaAlvo === 'function' && passadaAlvo(add, R, s, t);
+  if (PN) add('cabeca', .04 * Math.sin(t * .37) * calmo, .34 * Math.sin(t * .23) * Math.sin(t * .11 + 1.3) * calmo);
+  else if (calmo > .01){
     const pe = Math.sin(t * .62), olha = Math.sin(t * .23) * Math.sin(t * .11 + 1.3);
     add('raiz', 0, .05 * pe * calmo, .035 * pe * calmo); add('coluna', 0, -.04 * pe * calmo, -.03 * pe * calmo);
     add('coxaE', -.05 * Math.max(0, pe) * calmo); add('canelaE', .1 * Math.max(0, pe) * calmo); add('coxaD', -.05 * Math.max(0, -pe) * calmo); add('canelaD', .1 * Math.max(0, -pe) * calmo);
@@ -137,6 +140,7 @@ function poseHadesAlvo(R, s){
     const f = R.fase, sE = Math.sin(f), sD = Math.sin(f + Math.PI);
     /* A coxa puxa a passada, o joelho recolhe na recuperação e o tornozelo estende no impulso. */
     const corrida = HA_SUAVE(.36, .94, v), passo = .42 + .29*corrida;
+    if (!PN){
     add('coxaE', -passo*sE*v); add('coxaD', -passo*sD*v);
     add('coluna', .06*corrida, (s.curva || 0)*.22, 0);
     add('cabeca', 0, (s.curva || 0)*.27, (s.curva || 0)*.11);
@@ -152,9 +156,10 @@ function poseHadesAlvo(R, s){
     add('raiz', 0, 0, .06 * sE * v); add('peito', .03 * v, -.12 * sE * v, -.04 * sE * v); add('cabeca', 0, .1 * sE * v, -.02 * sE * v);
     add('bracoE', .45 * sE * v, 0, .08 * v); add('antebracoE', -.5 * v);
     add('bracoD', (.3 + .12 * sD) * v, 0, -.22 * v); add('antebracoD', -.3 * v);
+    }
     add('asaE1', 0, .35 * v, .08 * v); add('asaD1', 0, -.35 * v, -.08 * v);
-    add('coluna',.095*corrida);add('cabeca',-.084*corrida);
-    add('bracoE',.22*sE*corrida);add('antebracoE',-.21*corrida);
+    if (!PN){ add('coluna',.095*corrida);add('cabeca',-.084*corrida);
+    add('bracoE',.22*sE*corrida);add('antebracoE',-.21*corrida); }
     add('capaE1',.25*corrida);add('capaD1',.25*corrida);
     const vento = Math.sin(2 * f);
     ['E', 'D'].forEach(l => { add('capa' + l + '1', (.27 + .05 * vento) * v); add('capa' + l + '2', (.12 + .06 * Math.sin(2 * f - 1)) * v); add('capa' + l + '3', (.11 + .09 * Math.sin(2 * f - 2)) * v); });
@@ -164,7 +169,7 @@ function poseHadesAlvo(R, s){
   const gd = s.estado === 'livre' ? Math.min(1, s.guarda || 0) * (1 - v) : 0;
   /* v0.21.1: os heróis novos nasceram em pose "A" (braços abertos, para a IA ver o corpo); em pé e correndo os braços
      descem para junto do corpo (R.abaixa, por herói em HEROIS3D.bracos); na guarda e nos golpes a pose da arma manda */
-  const ab = (R.abaixa || 0) * (s.estado === 'livre' ? 1 - .7 * gd : s.estado === 'vitoria' ? .5 : 0);
+  const ab = (R.abaixa || 0) * (PN ? .55 : 1) * (s.estado === 'livre' ? 1 - .7 * gd : s.estado === 'vitoria' ? .5 : 0);
   if (ab > .001){ add('bracoE', 0, 0, -ab); add('bracoD', 0, 0, ab); }
   if (gd > .01 && PA && PA.guarda) PA.guarda(add, gd);
   else if (gd > .01){
@@ -367,10 +372,10 @@ function poseHades(R, s){
   const forte = (s.dano || 0) > .5;
   const rapido = s.estado === 'golpe' || s.estado === 'esp' || forte ? 28 : s.estado === 'vitoria' || s.estado === 'derrota' ? 9 : s.estado === 'esq' || s.estado === 'hab' ? 20 : 11;
   const w0 = rapido * HA_MOLA.ganho, ze = forte ? .55 : HA_AMORT[s.estado] || .85;
-  const n = Math.max(1, Math.ceil(dt * HA_MOLA.passos)), h = dt / n;
+  const n = Math.max(1, Math.ceil(dt * HA_MOLA.passos * (R.passo && s.estado === 'livre' && R.passo.mov > .02 ? 1.6 : 1))), h = dt / n;
   if (!R.ang) R.ang = R.ossos.map(() => new Float32Array(6));   /* ângulos (x, y, z) e velocidades de cada osso */
   R.ossos.forEach((b, i) => {
-    const v = P[b.name], A = R.ang[i], w = w0 * (HA_ELO[b.name] || .8), k = w * w, c = 2 * ze * w;
+    const v = P[b.name], A = R.ang[i], w = w0 * (HA_ELO[b.name] || .8) * (R.passo && s.estado === 'livre' && PASSADA_CICLO.has(b.name) ? 1 + (PASSADA.mola - 1) * R.passo.mov : 1), k = w * w, c = 2 * ze * w;
     for (let e = 0; e < 3; e++){
       const alvo = v ? v[e] : 0; let x = A[e], vel = A[e + 3];
       for (let j = 0; j < n; j++){ vel += (k * (alvo - x) - c * vel) * h; x += vel * h; }
@@ -383,4 +388,5 @@ function poseHades(R, s){
       const ondula=(pano||cabelo) ? Math.sin((s.tempo||0)*5.6+Number(b.name.slice(-1))*1.7+(s.vel||0)*2)*(.014+.035*(s.vel||0)) : 0;
       R.em.set(m.x*(pano ? .64 : 1)+ondula, ondula*.55, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
   });
+  if (typeof passadaChao === 'function') passadaChao(R, s, dt);   /* v1.50: o quadril assenta até o pé tocar o chão */
 }
