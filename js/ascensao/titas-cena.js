@@ -64,10 +64,10 @@ function a3TitaCenaPasso(J, e, S){
   /* entrada: no relógio da travessia; sem travessia (treino, revanche), no da cena de entrada, deslocado para casar com ela */
   const tE = V ? V.t : J.intro && J.intro.e === e ? J.intro.t + E.semTravessia : null;
   if (tE != null && e.vivo){
-    S.raiz.scale.setScalar(E.escala + (1 - E.escala) * ss(tE, E.cresceDe, E.cresceAte));
+    if (!S.t3) S.raiz.scale.setScalar(E.escala + (1 - E.escala) * ss(tE, E.cresceDe, E.cresceAte));   /* o titã novo emerge por conta própria (titas-atos.js) */
     if (!S.cenaRajada && tE >= E.rajada){ S.cenaRajada = true; a3TitaRajada(J, C, tp.x, S.piso + 1, tp.z - 3, 1); a3dTremor(J, .35); }
     if (!S.cenaRugido && tE >= E.rugido){ S.cenaRugido = true; e.ruge = Math.max(e.ruge || 0, 1.3);
-      if (typeof SOM === 'object') SOM.ataque('monstro:' + e.tipo, 'especial'); a3dTremor(J, .8); a3dVibrar(J, A3D_VIBRA.forte);
+      if (typeof SOM === 'object') SOM.ataque('monstro:' + e.tipo, 'especial'); a3Fala(e.tipo, 'entra', {atraso:.9}); a3dTremor(J, .8); a3dVibrar(J, A3D_VIBRA.forte);
       const tm = A3_COLOSSO_TEMAS[e.tipo]; if (tm) a3dAviso(`<small>${tm.lugar}</small>${tm.titulo}`, A3_TITA_ENTRADA.titulo, 'chefe'); }
   } else if (S.raiz.scale.x !== 1 && e.vivo) S.raiz.scale.setScalar(1);
   /* faísca do elemento no núcleo a cada golpe sofrido (com intervalo) */
@@ -102,7 +102,7 @@ const A3_TITA_PLANO = {altura:1.75, larg:1.15, folga:1.15, sobe:[.08, .42], olha
 /* o voo antigo da travessia fica parado na posição de luta (o plano entra por cima, depois do lookAt) */
 function a3TitaCamEntrada(J, S, ret, t){ return S.aux.copy(J.cam.position); }
 function a3TitaCamPlano(J, S, c, ret, f){
-  const e = J.chefeAtual, C = e && a3TitaDe(e); if (!C || !S.cabeca) return;
+  const e = J.chefeAtual || S.chefe, C = e && a3TitaDe(e); if (!C || !S.cabeca) return;
   const P = A3_TITA_PLANO, ss = THREE.MathUtils.smoothstep, I = J.intro, V = J.travessia;
   let w = 0, k = 1;
   if (!e.vivo){ w = ss(e.t, 0, P.morte[0]) * (1 - ss(e.t, P.morte[1], P.morte[2])); }
@@ -110,7 +110,7 @@ function a3TitaCamPlano(J, S, c, ret, f){
   else if (I && I.e === e){ const q = I.t / I.dur; w = Math.sin(Math.min(1, q * 3) * Math.PI / 2) * (q > .78 ? Math.max(0, (1 - q) / .22) : 1); k = ss(I.t, 0, P.grua); }
   if (w <= .001) return;
   const cab = S.cabeca.getWorldPosition(S.planoCab || (S.planoCab = new THREE.Vector3()));
-  const alto = Math.max(5, (cab.y - S.piso) * P.altura / Math.max(.5, S.raiz.scale.x)), tx = e.vivo ? cab.x : 0, tz = e.vivo ? cab.z : S.z + 3;
+  const alto = S.t3 ? S.C3.cfg.alto || 17 : Math.max(5, (cab.y - S.piso) * P.altura / Math.max(.5, S.raiz.scale.x)), tx = e.vivo ? cab.x : 0, tz = e.vivo ? cab.z : S.z + 3;
   const vf = THREE.MathUtils.degToRad(c.fov) / 2, hf = Math.atan(Math.tan(vf) * c.aspect), util = J.ov.classList.contains('cinema') ? .78 : .86;
   const D = Math.max(alto * P.folga / 2 / (Math.tan(vf) * util), alto * P.larg * P.folga / 2 / Math.tan(hf));
   const cy = S.piso + alto * (P.sobe[0] + (P.sobe[1] - P.sobe[0]) * k), ly = S.piso + alto * (P.olha[0] + (P.olha[1] - P.olha[0]) * k);

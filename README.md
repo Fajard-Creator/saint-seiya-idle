@@ -9,6 +9,21 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.50 — O Olimpo desperta
+
+[Abrir KLEOS v1.50](https://fajard-creator.github.io/saint-seiya-idle/?v=1.50)
+
+- **Mundo novo na Ascensão:** os sete domínios viraram lugares de verdade, com mármore, falésias, pontes, vegetação e céu próprios.
+- **Luz de cinema:** o sol recorta o contorno dos heróis, o ouro e a magia brilham, e o golpe forte puxa a imagem para o ponto do acerto.
+- **Heróis refeitos:** corpo, tecido e armadura novos nos 17 personagens 3D, com quatro trajes grátis para cada um: Origem, Bronze de Troia, Eclipse e Elemental.
+- **Sete titãs únicos** nos templos 12, 24, 36, 48, 60, 72 e 84: cada um com corpo, arena, golpes e queda próprios.
+- **Hidra de Lerna:** sete cabeças com vontade própria. Cada uma olha, provoca, recua e morde no seu tempo.
+- **Criaturas esculpidas:** lobos, harpias, sátiros, minotauro, quimera e guardiões com forma e movimento novos.
+- **Caçada Elemental em 3D:** sete chefes vivos, um por elemento, que sentem cada golpe onde acertou e racham conforme perdem vida.
+- **Vozes em português:** deuses, heróis e titãs falam na entrada, no especial, na fúria e na vitória.
+- **Tela de luta mais limpa:** os avisos encostam nas bordas e deixam o centro para o combate.
+- **Correções:** o golpe de magos, arqueiros e curandeiros não trava mais a batalha por turnos, e a esquiva apertada antes da hora não se perde.
+
 ## v1.49 — Impactos e templos da Ascensão
 
 [Abrir KLEOS v1.49](https://fajard-creator.github.io/saint-seiya-idle/?v=1.49)
