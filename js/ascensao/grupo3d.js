@@ -309,7 +309,7 @@ function a3dIraTrovao(J, H){
 /* Panaceia — Bênção da Serpente: cura o grupo perto dela */
 function a3dBencao(J, H){
   let n = 0; for (const A of a3dHerois(J)) if (Math.hypot(A.x - H.x, A.z - H.z) < 10){ if (a3dCurar(J, A, .22) > 0) n++; if (!(typeof g3Cura === 'function' && g3Cura(J, H, A))) a3dOnda(J, A.x, A.z, 0xf2d46a, 2.2, .45); }
-  { const G3 = typeof g3 === 'function' && g3(J); if (G3){ const id = g3Nome(H); g3Ondear(J, id, H.x, H.z, 9, .8); g3Materia(J, id, H.x, H.z, 1.3); } else a3dOnda(J, H.x, H.z, 0x8fe0a0, 10, .7); }
+  { const G3 = typeof g3 === 'function' && g3(J); if (G3){ const id = g3Nome(H); g3Ondear(J, id, H.x, H.z, 9, .8); g3Materia(J, id, H.x, H.z, .85); } else a3dOnda(J, H.x, H.z, 0x8fe0a0, 10, .7); }
   if (typeof som === 'function') som('magia', {intervalo:150});
 }
 /* Panaceia — especial (Elixir de Todas as Curas): levanta quem caiu, cura muito e protege; a luz queima quem está perto */

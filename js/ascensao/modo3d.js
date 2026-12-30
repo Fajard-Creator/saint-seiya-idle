@@ -947,7 +947,7 @@ function a3dFerir(J, e, mult, o = {}){
     /* v0.22.1: o golpe final "estala" — faíscas saltam do corpo, a pausa de impacto é um pouco maior e, se vários
        caem em sequência (menos de 0,8 s entre um e outro), aparece "Abate duplo / triplo" */
     const grande = e.chefe || e.sub;
-    a3dFaiscas(J, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), grande ? 30 : e.elite ? 20 : 14, e.elite || grande ? 0xffe09a : 0xffc070, grande ? 1.5 : 1);
+    if (!J.g3 || grande) a3dFaiscas(J, new THREE.Vector3(e.x, e.y + e.b.alt * .55, e.z), grande ? 30 : e.elite ? 20 : 14, e.elite || grande ? 0xffe09a : 0xffc070, grande ? 1.5 : 1);
     if (e.elite) a3dOnda(J, e.x, e.z, 0xffd27a, 3.2, .45);
     if (lider && !grande){ J.parado = Math.max(J.parado, .09); a3dTremor(J, .16); }
     const M = J.multi || (J.multi = {n:0, t:-9}); M.n = J.tempo - M.t < .8 ? M.n + 1 : 1; M.t = J.tempo;
@@ -2039,6 +2039,9 @@ function a3dSaque(J, e){
   a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .4, e.z), '+' + fmt(300 + 120 * Math.min(J.nivel, 24)) + ' dracmas', 'saque');
 }
 function a3dAlma(J, de){
+  if (typeof g3 === 'function' && g3(J)){   /* v1.50: a energia do caído corre até o líder como fagulhas, sem bola de luz */
+    let resto = 0; J.efeitos.push({o:new THREE.Object3D(), t:0, dur:.8, g3:(f, k, dt) => { const H = J.h, q = Math.min(1, k), u = 1 - q, x = u * u * de.x + 2 * u * q * de.x + q * q * H.x, y = u * u * de.y + 2 * u * q * (de.y + 2.2) + q * q * (H.y + 1.3), z = u * u * de.z + 2 * u * q * de.z + q * q * H.z;
+      resto += dt; while (resto > .02){ resto -= .02; g3P(J.g3, 'brasa', g3Nome(H), x, y, z, {v:[(Math.random() - .5) * .7, (Math.random() - .3) * .7, (Math.random() - .5) * .7], tam:.17 - .05 * q, dur:.32, freio:2}); } if (q >= 1 && H.aura) H.auraBrilho = 1; }}); return; }
   if (!J.texPoeira) a3dPoeira(J, 0, 0, 0, 0);   /* cria a textura macia */
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:J.texPoeira, color:0xf0c890, transparent:true, opacity:1, depthWrite:false}));   /* mistura normal: somada, ficava branca sobre o mármore; v1.29: ouro pálido, como as cinzas (era verde-água) */
   sp.scale.set(.75, .75, 1); sp.position.copy(de); J.cena.add(sp);
