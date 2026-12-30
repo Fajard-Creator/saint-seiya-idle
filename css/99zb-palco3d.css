@@ -60,3 +60,5 @@
 /* no corte de perto a tela é do herói: cartões e topo saem por menos de um segundo (o toque continua valendo) */
 .battle.p3 .b-cards,.battle.p3 .b-top,.battle.p3 .b-bonus{transition:opacity .16s}
 .battle.p3:has(.field.p3-perto) .b-cards,.battle.p3:has(.field.p3-perto) .b-top,.battle.p3:has(.field.p3-perto) .b-bonus{opacity:0}
+
+#scene.salao3d .hero.h3-espera{opacity:0!important;transition:none!important}

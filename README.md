@@ -9,6 +9,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.63 — O senhor do submundo
+
+[Abrir KLEOS v1.63](https://fajard-creator.github.io/saint-seiya-idle/?v=1.63)
+
+- **Hades refeito por inteiro:** rosto, cabelo longo com movimento, armadura negra em placas, dois pares de asas de lâminas que se fecham como um manto e se abrem no golpe, manto rasgado que deixa as pernas à vista e espada firme na mão.
+- **Combo de cinco golpes emendados**, corrida baixa, freada que desliza e execução com as duas mãos.
+- **Hecatonquiro e Encélado:** rostos legíveis, coroa de bronze e crina nova. Encélado luta num campo de cinza, sem o mar de lava.
+- **Queda da ilha:** os olhos no abismo têm a cor de cada titã.
+
 ## v1.62 — Tudo no máximo
 
 [Abrir KLEOS v1.62](https://fajard-creator.github.io/saint-seiya-idle/?v=1.62)
