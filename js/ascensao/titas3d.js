@@ -5,22 +5,26 @@
    A atuação de cada um está em titas-atos.js e a arena em titas-arena.js. Se algo faltar, a Ascensão usa o corpo antigo.
    ========================================================= */
 const T3_CARGA={};
+/* o arquivo de um titã é grande: espera mais que o carregador comum antes de desistir */
+function t3Script(src){return new Promise((ok,er)=>{const s=document.createElement('script'),v=typeof KLEOS_V==='string'&&KLEOS_V?'?v='+KLEOS_V:'',l=setTimeout(()=>{s.remove();er(new Error('tempo esgotado: '+src));},60000);s.src=src+v;s.onload=()=>{clearTimeout(l);ok();};s.onerror=()=>{clearTimeout(l);er(new Error(src));};document.head.appendChild(s);});}
 async function t3Carregar(id){
   if(typeof T3_ATOS==='undefined'||!T3_ATOS[id])return null;
+  for(const k in T3_CARGA)if(k!==id)delete T3_CARGA[k];   /* um titã por vez na memória */
   if(!T3_CARGA[id])T3_CARGA[id]=(async()=>{
-    if(typeof MeshoptDecoder==='undefined')await loadScript('js/vendor/meshopt_decoder.js');
-    if(!(window.TITA3D_DADOS||{})[id])await loadScript('js/data/titas/'+id+'.js');
+    if((window.TITA3D_DADOS||{})[id]?.lido)delete window.TITA3D_DADOS[id];
+    if(typeof MeshoptDecoder==='undefined')await t3Script('js/vendor/meshopt_decoder.js');
+    if(!(window.TITA3D_DADOS||{})[id])await t3Script('js/data/titas/'+id+'.js');
     await MeshoptDecoder.ready;
     const D=window.TITA3D_DADOS[id],malhas={};
     const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a;};
     for(const [k,g] of Object.entries(D.malhas)){
       const v=new Uint8Array(g.n*24),ix=new Uint8Array(g.nf*3*g.ib);
       MeshoptDecoder.decodeVertexBuffer(v,g.n,24,bytes(g.v));MeshoptDecoder.decodeIndexBuffer(ix,g.nf*3,g.ib,bytes(g.i));
-      const u16=new Uint16Array(v.buffer),i8=new Int8Array(v.buffer),n=g.n,p=new Float32Array(n*3),no=new Int8Array(n*4),uv=new Uint16Array(n*2),si=new Uint16Array(n*4),sw=new Uint8Array(n*4),e=g.esc/65532;
+      const u16=new Uint16Array(v.buffer),i8=new Int8Array(v.buffer),n=g.n,p=new Float32Array(n*3),no=new Int8Array(n*4),uv=new Uint16Array(n*2),si=new Uint16Array(n*4),sw=new Uint8Array(n*4),e=g.esc/8191;
       for(let i=0;i<n;i++){const a=i*12,b=i*24;
-        for(let j=0;j<3;j++){p[i*3+j]=u16[a+j]*e+g.min[j];no[i*4+j]=i8[b+8+j];}
-        no[i*4+3]=v[b+11]>>1;uv[i*2]=u16[a+6];uv[i*2+1]=u16[a+7];
-        for(let j=0;j<4;j++){si[i*4+j]=v[b+16+j];sw[i*4+j]=v[b+20+j];}}
+        for(let j=0;j<3;j++){p[i*3+j]=u16[a+j]*e+g.min[j];no[i*4+j]=i8[b+8+j]*3;}
+        no[i*4+3]=v[b+11]*8;uv[i*2]=u16[a+6]*16;uv[i*2+1]=u16[a+7]*16;
+        for(let j=0;j<4;j++){si[i*4+j]=v[b+16+j];sw[i*4+j]=v[b+20+j]*17;}}
       malhas[k]={p,no,uv,si,sw,ix:g.ib===4?new Uint32Array(ix.buffer):new Uint16Array(ix.buffer)};
     }
     const tex={};
@@ -90,7 +94,7 @@ function t3Materia(T,tex,L,o={}){
       vec3 cor=dif*(solC*luz+amb*2.)+F0*solC*min(D*vis,9.)*luz+(F0+(1.-F0)*fr*(1.-rug)*.7)*ref*ao*(1.-.45*rug);
       cor+=contraC*(c*.75+.045)*pow(1.-nv,2.6)*clamp(dot(N,contraD)*.7+.55,0.,1.)*ao;
       /* fendas: as que já vivem acesas e as que abrem com a carga do golpe e os ferimentos */
-      float fl=.72+.34*sin(vR.y*2.6-t*1.9+2.2*sin(vR.x*1.7+t*.5)),lim=mix(.66,.10,clamp(ferida,0.,1.)),e=smoothstep(lim,lim+.22,k.r)*(fl+carga*.40)+k.r*k.r*carga*.35;
+      float fl=.72+.34*sin(vR.y*2.6-t*1.9+2.2*sin(vR.x*1.7+t*.5)),lim=mix(.66,.26,clamp(ferida,0.,1.)),e=smoothstep(lim,lim+.22,k.r)*(fl+carga*.40)+k.r*k.r*carga*.35;
       cor+=mix(mix(emi2,emi,smoothstep(.25,1.,e)),c*4.2,step(.97,k.b))*e*emiK*(1.-pedra);   /* metal pleno marca olho: brilha na própria cor */
       for(int i=0;i<3;i++){float r=distance(vW,golpe[i].xyz),g=golpe[i].w*exp(-r*r*.42);cor+=golpeC*g*(.10+.5*c+.9*smoothstep(.10,.5,k.r))*(.6+.6*max(dot(N,V),0.));}
       {float r=distance(vW,bate.xyz);cor+=golpeC*bate.w*exp(-r*r*.05)*(c+.03);}

@@ -93,7 +93,7 @@ function a3SolAbrir(J,s,e){
   J.ov.classList.add('solar');
   for(const o of J.mundoSolar)J.cena.remove(o);
   e.sp.visible=e.sombra.visible=false;e.z=S.z;
-  S.piso=s.y; a3Colosso(J,S,T);
+  S.piso=s.y; S.chefe=e; a3Colosso(J,S,T);
   if(S.t3){t3Arena(J,S,T,e);a3SolNucleo(J,S,T);a3SolVisual(J,e,1);return;}
   a3Eclipse(J,S,T);
   if(S.relogio&&S.halo)S.halo.visible=false;   /* v1.01: no Cronos o Relógio das Eras toma o lugar do sol */

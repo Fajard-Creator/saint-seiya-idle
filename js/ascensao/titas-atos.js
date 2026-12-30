@@ -19,7 +19,7 @@ function t3Ato(J,e,S){
 }
 /* curvas comuns: ergue, segura no alto (treme) e desce acelerando; depois do contato, afunda, vibra e solta devagar */
 function t3Sinais(S,a){
-  const o=S.sinal||(S.sinal={}),k=a?a.k:0,id=a?a.idade:9,J=S.janela,pre=J&&J.t>0?t3ss(J.dur-J.t,-.01,.02)*t3ss(J.t,0,.5):0;
+  const o=S.sinal||(S.sinal={}),k=a?a.k:0,id=a?a.idade:9,J=S.janela,pre=J&&J.t>0?t3ss(J.t,0,.5):0;
   o.lev=a&&id<0?t3ss(k,0,.52):0;o.seg=a&&id<0?t3ss(k,.45,.75)*(1-t3ss(k,.8,.9)):0;o.bat=a?(id<0?Math.pow(t3lim((k-.78)/.22,0,1),2.6):1):0;
   o.pos=a&&id>=0?id:9;o.preso=pre;o.solta=a&&id>=0?(a.crava?1-pre:t3ss(id,.22,1.15)):1;if(a&&id>=0&&a.crava&&!J)o.solta=t3ss(id,.3,1.1);
   o.firme=a?(id<0?o.bat:1-o.solta):0;o.choque=a&&id>=0?Math.exp(-id*6.5)*Math.cos(id*24):0;o.pancada=a&&id>=0?Math.exp(-id*3.2):0;return o;
@@ -92,6 +92,9 @@ function t3Animar(J,e){
   const Jn=S.janela,b=S.bracos[Jn?Jn.mao:0];
   if(Jn&&Jn.t>0&&s.preso>0)S.nucleo.position.set(Jn.x,S.piso+(Jn.foice?1.15:b.pulso.y+(cfg.nucleoMao??2.2)),Jn.z);
   else{const p=cfg.nucleo?cfg.nucleo(S,C,S.aux):C.ponto(S.aux,C.R.o.peito?'peito':'cabeca');S.nucleo.position.set(p.x*.8,S.piso+t3lim(p.y,1.6,6.5),Math.min(S.z+.9,p.z+S.centro));}
+  S.nucleo.visible=!J.travessia&&!(J.intro&&J.intro.t<J.intro.dur*.8);
+  /* som de presença: o relógio de Cronos, o fôlego dos dragões, o mar, a montanha */
+  const vz=cfg.voz;if(vz&&e.vivo&&!J.acabou&&typeof som==='function'&&C.dt>0){S.vozT=(S.vozT??vz[1])-C.dt;if(S.vozT<=0){S.vozT=vz[1]*(vz[3]?1:.8+.5*Math.random());if(!(vz[3]&&a&&a.idade<0&&a.k>.5))som(vz[0],{vol:vz[2],intervalo:300});}}
   if(S.passaArena)S.passaArena(J,e,S,C,v,a,s);
   if(typeof a3TitaCenaPasso==='function')a3TitaCenaPasso(J,e,S);
 }
@@ -134,7 +137,7 @@ function t3Foice(S,C,pose,peso){  /* pose: {x: direção da ponta, y: cabo acima
   if(pose.ponta)F.pa.copy(pose.ponta).addScaledVector(F.x,-P.x*T3_FO.esc*K).addScaledVector(F.y,-(P.y*T3_FO.esc+pose.desliza)*K);else F.pa.copy(pose.pega);
   return F;
 }
-T3_ATOS.cronos={K:2.6,pos:[0,-11.9,13],po:0xc8a060,onda:0xf0c878,racha:[3.2,1.7,.45],
+T3_ATOS.cronos={voz:['bronze',1.15,.13,1],alto:18.5,K:2.6,pos:[0,-11.9,13],po:0xc8a060,onda:0xf0c878,racha:[3.2,1.7,.45],
   luz:{solC:[2.0,1.5,1.0],ceu:[.09,.12,.21],chao:[.07,.045,.03],contraC:[1.5,.95,.4],contraD:[.45,.3,1],emi:[3.6,2.1,.6],emi2:[1.6,.7,.12],nevoa:[.115,.10,.10],golpeC:[2.6,1.7,.7]},def:{FIM_AREIA:1},
   monta(J,S,T,C){
     const h=S.harpe=new T.Group(),R=C.R,B=C.maos.R;S.pontaHarpe=new T.Vector3(...C.B.D.ponta);
@@ -216,7 +219,7 @@ function t3Morte(S,C,v){
 /* =====================  KRAKEN  =====================
    Não tem mãos: a cabeça-casco vigia por trás da borda e nove tentáculos agem. 0 e 1 são os que batem. */
 function t3Pontos(S,k,n,f){const L=S.pts||(S.pts={}),P=L[k]||(L[k]=Array.from({length:n},()=>new THREE.Vector3()));f(P);return P;}
-T3_ATOS.kraken={K:2.35,pos:[0,-2.2,17.2],po:0x6fb6ae,onda:0x7ff6ec,racha:[.35,2.1,1.9],nucleoMao:1.4,
+T3_ATOS.kraken={voz:['agua',5.5,.32],alto:21,K:2.35,pos:[0,-2.2,17.2],po:0x6fb6ae,onda:0x7ff6ec,racha:[.35,2.1,1.9],nucleoMao:1.4,
   luz:{solC:[1.25,1.5,1.5],solD:[-.5,.75,-.45],ceu:[.055,.115,.125],chao:[.02,.05,.055],contraC:[.55,1.7,1.5],contraD:[.3,.5,.9],emi:[3.6,1.9,.35],emi2:[.15,1.1,.95],nevoa:[.030,.075,.080],nevoaY:[-.6,-4.5],golpeC:[.7,2.2,2.0],vento:.6},
   nucleo:(S,C,o)=>o.set(0,3.2,13),
   monta(J,S,T,C){
@@ -319,7 +322,7 @@ function t3Toque(J,S,C,a,o={}){
 
 /* =====================  HIPÉRION  =====================
    A mão direita é luz. O sol atrás da cabeça obedece ao braço: sobe com ele e desce no golpe. */
-T3_ATOS.hiperion={K:2.6,pos:[0,-11.9,13],po:0xe8b878,onda:0xffc35a,racha:[4,2.1,.5],
+T3_ATOS.hiperion={voz:['luz',7,.28],alto:18,K:2.6,pos:[0,-11.9,13],po:0xe8b878,onda:0xffc35a,racha:[4,2.1,.5],
   luz:{solC:[1.75,1.35,.95],ceu:[.075,.085,.13],chao:[.10,.055,.03],contraC:[3.2,1.7,.5],contraD:[.1,.35,1],emi:[4.4,2.5,.75],emi2:[2.1,.75,.12],nevoa:[.16,.085,.035],golpeC:[3,1.9,.7],vento:.9},
   monta(J,S,T,C){
     C.cadeia(['barba1','barba2','barba3'],{rig:44,am:5,peso:6});for(const l of 'LR')C.cadeia(['cab'+l,'cab'+l+'2'],{rig:58,am:5,peso:4,vento:2.6,f:l==='L'?0:2});
@@ -367,7 +370,7 @@ function t3Varre(S,C,mole,c,a,o){ /* o.repouso(P): 8 pontos em descanso */
 }
 /* =====================  TIFÃO  =====================
    Sete dragões nas costas, cada um com humor próprio; a cauda faz a varredura; as garras cravam. */
-T3_ATOS.tifao={K:2.6,pos:[0,-11.9,13.2],po:0x5a4238,onda:0xff6a2a,racha:[3.0,.62,.05],
+T3_ATOS.tifao={voz:['fogo',4.5,.30],alto:19,K:2.6,pos:[0,-11.9,13.2],po:0x5a4238,onda:0xff6a2a,racha:[3.0,.62,.05],
   luz:{solC:[2.1,1.75,1.65],solD:[-.55,.7,-.45],ceu:[.10,.11,.17],chao:[.17,.05,.02],contraC:[3.4,1.05,.22],contraD:[.25,.35,.9],emi:[3.3,.72,.08],emi2:[1.5,.17,.012],nevoa:[.14,.035,.012],nevoaY:[.6,-5],golpeC:[2.2,.6,.12],vento:.8},
   monta(J,S,T,C){
     const D=C.B.D;S.nD=J.leve?5:7;const y=D.compS;S.dr=t3Moles(J,S,T,C,'serpente',S.nD,D.nbS,D.compS,{extra:2,pos:[[0,y,0],[0,y+.15,.12]]});S.ca=t3Moles(J,S,T,C,'cauda',1,D.nbC,D.compC);
@@ -407,7 +410,7 @@ T3_ATOS.tifao={K:2.6,pos:[0,-11.9,13.2],po:0x5a4238,onda:0xff6a2a,racha:[3.0,.62
 
 /* =====================  ÉQUIDNA  =====================
    Nunca fica parada: desliza de lado sobre o próprio corpo, que dá a volta na arena. A cauda varre, as garras cravam. */
-T3_ATOS.equidna={K:2.6,pos:[0,-11.7,13],po:0x6a5a78,onda:0xb87aff,racha:[.75,2.0,.45],nucleoMao:1.6,
+T3_ATOS.equidna={voz:['sombra',6,.30],alto:18,K:2.6,pos:[0,-11.7,13],po:0x6a5a78,onda:0xb87aff,racha:[.75,2.0,.45],nucleoMao:1.6,
   luz:{solC:[1.5,1.45,1.75],solD:[-.5,.75,-.45],ceu:[.10,.075,.16],chao:[.03,.05,.035],contraC:[1.5,.75,2.6],contraD:[.35,.3,.9],emi:[1.0,2.5,.42],emi2:[.45,.12,.95],nevoa:[.055,.032,.085],nevoaY:[.4,-4.6],golpeC:[1.4,.6,2.4],vento:.7},
   monta(J,S,T,C){
     const D=C.B.D;S.ca=t3Moles(J,S,T,C,'cauda',2,D.nbC,D.compC);S.fogo=t3Raio(J,S,T,[.42,1.35,.16],{vel:4.5});
@@ -424,14 +427,14 @@ T3_ATOS.equidna={K:2.6,pos:[0,-11.7,13],po:0x6a5a78,onda:0xb87aff,racha:[.75,2.0
     if(!v.morto)C.mat.uniforms.pedra.value=0;else C.mat.uniforms.pedra.value=t3ss(mt,1.4,3.2);
     /* corpo de serpente: um laço fecha a arena por fora, outro se amontoa sob ela */
     const de2=t3ss(v.entra,.4,2.2),af=(1-de2)*9+(v.morto?5*t3ss(mt,1.8,4):0),cv=v.morto?Math.sin(t*10)*1.3*(1-t3ss(mt,.6,2.2)):0,esp=1+.03*on;
-    t3Varre(S,C,S.ca,0,a,{esp,lado:1,solo:1.05,repouso:(P,l)=>{const w=t*.6,o=k=>.9*Math.sin(w+k*1.1);P[0].set(x*.5,-7,14.5);P[1].set(l*9,-1.6-af+.3*o(1),17.5);P[2].set(l*16+o(2),1.0-af+.4*o(2),14);P[3].set(l*17.4+o(3),.6-af,6);P[4].set(l*16.6+o(4),.2-af+cv,-1.5);P[5].set(l*14.6+o(5),-.2-af+cv,-7.5);P[6].set(l*11.4+o(6),.4-af+.6*o(1)+cv,-11.4);P[7].set(l*8.6+o(7),1.5-af+.8*Math.sin(w*2.2),-12.6);}});
+    t3Varre(S,C,S.ca,0,a,{esp,lado:1,solo:1.05,repouso:(P,l)=>{const w=t*.6,o=k=>.9*Math.sin(w+k*1.1);P[0].set(x*.5,-7,14.5);P[1].set(l*9,-1.6-af+.3*o(1),17.5);P[2].set(l*16+o(2),1.0-af+.4*o(2),14);P[3].set(l*18+o(3),.8-af,7.5);P[4].set(l*15.6+o(4),.4-af+cv,2.2);P[5].set(l*18.2+o(5),-.2-af+cv,-1.6);P[6].set(l*21+o(6),.6-af+.6*o(1)+cv,1.5);P[7].set(l*22+o(7),2.6-af+.9*Math.sin(w*2.2),5);}});
     const Q=t3Pontos(S,'laco',9,P=>{for(let k=0;k<9;k++){const an=k*.92+.18*Math.sin(t*.45+k*.5)+t*.03,r=5.6+.55*k*.5+.5*Math.sin(t*.6+k);P[k].set(x*.7+Math.sin(an)*r*1.25,-1.6+.52*k*.55-af+.35*Math.sin(t*.8+k*1.3)+(k===8?1.4:0),15.6+Math.cos(an)*r*.62);}});
     S.ca.curva(1,Q,S.aux.set(0,-1,.02),.92);
   }
 };
 /* =====================  ENCÉLADO  =====================
    A montanha que acorda: lento, punhos fechados, grilhões partidos que arrastam e chicoteiam. */
-T3_ATOS.encelado={K:2.75,pos:[0,-12.9,13.4],po:0x4a3832,onda:0xff7a2a,racha:[3.2,.66,.05],
+T3_ATOS.encelado={voz:['pesado',6.5,.20],alto:18,K:2.75,pos:[0,-12.9,13.4],po:0x4a3832,onda:0xff7a2a,racha:[3.2,.66,.05],
   luz:{solC:[2.0,1.75,1.65],solD:[-.6,.62,-.5],ceu:[.10,.10,.14],chao:[.20,.055,.018],contraC:[3.2,1.0,.22],contraD:[.3,.4,.9],emi:[3.2,.62,.05],emi2:[1.5,.14,.01],nevoa:[.13,.022,.012],nevoaY:[1.4,-4],golpeC:[2.4,.75,.16],vento:.6},
   monta(J,S,T,C){
     S.fogo=t3Raio(J,S,T,[1.3,.32,.04],{vel:5});S.elos=['L','R'].map((l,i)=>t3Corrente(J,S,T,C,'elo',J.leve?8:11,1.12,{x:i?7:-7,esc:C.K}));
@@ -453,7 +456,7 @@ T3_ATOS.encelado={K:2.75,pos:[0,-12.9,13.4],po:0x4a3832,onda:0xff7a2a,racha:[3.2
 };
 /* =====================  HECATONQUIRO  =====================
    Coro de braços: os dois da frente mandam, os de trás repetem em onda; rochas e correntes nas mãos. */
-T3_ATOS.hecatonquiro={K:2.6,pos:[0,-12.1,13.2],po:0x8a86a0,onda:0xa8c0ff,racha:[.9,1.4,3.4],
+T3_ATOS.hecatonquiro={voz:['trovao',8,.22],alto:20,K:2.6,pos:[0,-12.1,13.2],po:0x8a86a0,onda:0xa8c0ff,racha:[.9,1.4,3.4],
   luz:{solC:[2.3,2.15,2.1],solD:[-.6,.66,-.45],ceu:[.085,.095,.16],chao:[.045,.04,.065],contraC:[.75,.80,1.75],contraD:[.3,.45,.85],emi:[1.4,1.9,3.8],emi2:[.35,.32,1.2],nevoa:[.060,.055,.095],nevoaY:[.6,-4.8],golpeC:[1.2,1.5,3],vento:.4},
   monta(J,S,T,C){
     const D=C.B.D,n=S.nB=J.leve?12:22;S.bx=t3Moles(J,S,T,C,'bracox',n,3,1,{repouso:D.bracoR});S.cx=t3Moles(J,S,T,C,'cabx',J.leve?5:8,2,1,{repouso:D.cabR});S.fogo=t3Raio(J,S,T,[.55,.75,1.9],{vel:9});

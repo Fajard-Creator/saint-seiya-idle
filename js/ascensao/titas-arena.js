@@ -5,11 +5,17 @@
    ========================================================= */
 const T3_RUIDO=`float hs(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
   float rd(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
-  float nv(vec2 p){return rd(p)*.55+rd(p*2.1+7.)*.28+rd(p*4.6-3.)*.17;}
+  float nv(vec2 p){
+  #ifdef LEVE
+    return rd(p)*.62+rd(p*2.4+7.)*.38;
+  #else
+    return rd(p)*.55+rd(p*2.1+7.)*.28+rd(p*4.6-3.)*.17;
+  #endif
+  }
   float raioz(vec2 p,float t,float s){float k=floor(t*1.3+s*7.),l=fract(t*1.3+s*7.),v=step(.62,hs(vec2(k,s)))*exp(-l*7.)*(.6+.4*step(.5,fract(l*9.)));float x=(hs(vec2(k,s+3.))-.5)*90.,d=abs(p.x-x+(rd(vec2(p.y*.35,k))-.5)*13.+(rd(vec2(p.y*1.3,k+4.))-.5)*4.);return v*(1.6/(.35+d)*smoothstep(-8.,14.,p.y)*.55+.12*exp(-d*.05));}`;
 function t3Ceu(J,S,T,corpo,o={}){
   const U={t:{value:0},fase:{value:0},carga:{value:0},morte:{value:0}};
-  const m=new T.Mesh(new T.PlaneGeometry(320,150),new T.ShaderMaterial({depthWrite:false,fog:false,uniforms:U,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  const m=new T.Mesh(new T.PlaneGeometry(320,150),new T.ShaderMaterial({depthWrite:false,fog:false,defines:J.leve?{LEVE:1}:{},uniforms:U,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying vec2 p;uniform float t,fase,carga,morte;${T3_RUIDO}
     void main(){vec3 c;${corpo}
       gl_FragColor=vec4(max(c,0.),1.);
