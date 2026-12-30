@@ -124,7 +124,7 @@ function t3Corpo(J,S,T,B,cfg){
   const G=C.G=new T.Group();G.rotation.order='YXZ';G.rotation.y=Math.PI;G.scale.setScalar(cfg.K);G.position.set(...cfg.pos);S.raiz.add(G);
   const m=B.malhas.corpo;m.nOssos=R.n;const corpo=C.malha=new T.SkinnedMesh(t3Geo(T,m),mat);corpo.name='Titã · '+B.id;corpo.frustumCulled=false;corpo.add(...R.raizes);G.add(corpo);G.updateMatrixWorld(true);
   C.esq=new T.Skeleton(R.B);corpo.bind(C.esq,corpo.matrixWorld);corpo.castShadow=false;
-  C.solta=(nome,pai)=>{if(!C.matS){C.matS=mat.clone();C.matS.uniforms=mat.uniforms;C.matS.skinning=false;}const x=new T.Mesh(t3Geo(T,B.malhas[nome]),C.matS);x.name=nome;x.frustumCulled=false;(pai||G).add(x);return x;};   /* peça sem ossos, com a mesma matéria (no r128 o material com ossos não serve às duas) */
+  C.solta=(nome,pai)=>{if(!C.matS){C.matS=mat.clone();C.matS.uniforms={...mat.uniforms,fim:{value:0}};C.matS.skinning=false;}const x=new T.Mesh(t3Geo(T,B.malhas[nome]),C.matS);x.name=nome;x.frustumCulled=false;(pai||G).add(x);return x;};   /* peça sem ossos, com a mesma matéria (no r128 o material com ossos não serve às duas) */
   const V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),v1=V(),v2=V(),v3=V(),v4=V(),v5=V(),v6=V(),q1=Q(),q2=Q(),q3=Q(),um=new T.Vector3(1,1,1),base=t3Base(T);
   const inv=Q();C.paraCorpo=(o,p)=>o.copy(p).sub(G.position).applyQuaternion(inv).divideScalar(C.K);C.dirCorpo=(o,d)=>o.copy(d).applyQuaternion(inv);
   C.paraArena=(o,p)=>o.copy(p).multiplyScalar(C.K).applyQuaternion(G.quaternion).add(G.position);C.ponto=(o,n)=>C.paraArena(o,R.gp[R.i[n]]);
