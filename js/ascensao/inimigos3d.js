@@ -68,7 +68,7 @@ function a3dChegada(J, e, g){
 function a3dContatoHeroi(J, e, H, g){
   if (J.sutil) return; const G = typeof g3 === 'function' && g3(J), dx = H.x - e.x, dz = H.z - e.z, d = Math.hypot(dx, dz) || 1, M = e.m3; if (!g.forte){ H.vx += dx / d * 2.2; H.vz += dz / d * 2.2; } if (M && M.mo){ M.mo[15] -= 1.4 * M.E; M.mo[1] -= 1.6; }   /* a criatura sente a batida que deu */
   if (!G) return; const id = g3Cor(G, J.dominioTema && !e.chefe && !e.sub ? J.dominioTema.brilho : M && M.D ? M.D.brasa : 0xffb070), lado = g.lateral || g.encadeada ? -1 : 1, D = g3n(dx / d + dz / d * .5 * lado, g.sobe || g.clava || g.salto ? -.5 : .2, dz / d - dx / d * .5 * lado), p = {x:H.x - dx / d * .28, y:(H.y || 0) + (e.b.alt < 1.6 ? .9 : 1.25), z:H.z - dz / d * .28};
-  g3P(G, 'corte', id, p.x, p.y, p.z, {v:[D[0] * .02, D[1] * .02, D[2] * .02], tam:g.forte ? .72 : .5, dur:.16, alonga:3.4}); g3Solta(G, id, p, [D[0] * .8, .25, D[2] * .8], H === J.h ? 8 : 4, .8, .5, (H.y || 0) + .04);
+  g3P(G, 'corte', id, p.x, p.y, p.z, {v:[D[0] * .02, D[1] * .02, D[2] * .02], tam:g.forte ? .42 : .28, dur:.14, alonga:2.8}); g3Solta(G, id, p, [D[0] * .8, .25, D[2] * .8], H === J.h ? 8 : 4, .8, .5, (H.y || 0) + .04);
 }
 function a3dPrepIA(J, e){
   const g = e.golpe; if (!g) return;

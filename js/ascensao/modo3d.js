@@ -1962,7 +1962,8 @@ function a3dVisualInimigo(J, e, dt){
   if (e.voa && e.estado === 'prep' && e.golpe && e.golpe.sobe){
     const p=e.golpe.prep;
     voo+=.9*THREE.MathUtils.smoothstep(e.t,0,p*.62)*(1-THREE.MathUtils.smoothstep(e.t,p-.17,p));
-  }
+    voo-=.62*THREE.MathUtils.smoothstep(e.t,p-.2,p);
+  } else if (e.voa && e.estado === 'atq' && e.golpe && e.golpe.sobe) voo-=.62*(1-THREE.MathUtils.smoothstep(e.t,.08,.42));   /* v1.50: as garras chegam no peito do herói */
   if (e.quebra > 0){ sy *= .9; rot += Math.sin(J.tempo * 7) * .06; }
   const mm = a3dMolaMob(e, dt, rot, sx, sy); rot = mm.r + tremor; sx = mm.x; sy = mm.y;   /* v0.24: o corpo balança em vez de pular de pose */
   e.sp.position.set(e.x, e.y + voo + alt + e.altSalto, e.z); e.sombra.position.set(e.x, e.y + .02, e.z);
