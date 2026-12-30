@@ -427,8 +427,7 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
     S.settings.a3Auto = J.auto; S.settings.a3Semi = J.semi; save(); modoAuto(); };
   J.alternarVel = () => { J.vel2 = !J.vel2; S.settings.a3Vel2 = J.vel2; save(); modoAuto(); };
   modoAuto();
-  if (typeof SOM === 'object'){ SOM.prepararVozes(J.nivel % 12 === 0 ? [...ids, a3Dominio(J.nivel).id] : ids);   /* v1.50: o titã também fala */
-    setTimeout(() => { if (A3 === J && J.vivo && !J.acabou && !J.chefeAtual) a3Voz(J.h.k, 'entra'); }, 2300);
+  if (typeof SOM === 'object'){ SOM.prepararVozes([...ids, a3Guardiao(J.nivel).tipo]);   /* v1.54: o guardião também fala */
     SOM.efeitos.prepararChaves(SOM.efeitos.chaves('monstro:'+a3Guardiao(J.nivel).tipo)); }
   if (typeof a3dHudLider === 'function') a3dHudLider(J);
   a3dHud(J);
@@ -2157,7 +2156,6 @@ function a3dFases(J, e){
     /* Frente D: o guardião fala na virada de fase (legenda), mantendo o aviso de fúria */
     const falaChefe = typeof a3FalaChefe === 'function' ? a3FalaChefe(e.tipo, alvo === 2 ? 'fase2' : 'fase3') : null;
     a3dAviso(falaChefe ? `<small>${e.b.nome} · ${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}</small>“${falaChefe}”` : `<small>${e.b.nome}</small>${alvo === 2 ? 'Fúria desperta!' : 'Último fôlego!'}`, falaChefe ? 2200 : 1600, 'chefe');
-    if (e.chefe && alvo === 2) a3Voz(e.tipo, 'fase', {atraso:.55});
     if (e.chefe){ if (J.templo) J.templo.clarao = 1;   /* v0.23.1: as runas do templo dão um clarão */
       const ambF = typeof a3Ambiente === 'function' ? a3Ambiente(J) : null;   /* C3PO B2: fase intensifica o domínio, não pinta laranja fixo */
       J.faseLuz = {t:0, deSol:J.sol.color.clone(),
@@ -2585,7 +2583,7 @@ function a3dHud(J, dt = 1 / 60){
 
 /* ---------- fim ---------- */
 function a3dFim(J, venceu){
-  if (J.acabou) return; J.acabou = true; J.venceu = !!venceu; if (venceu) a3Voz(J.h.k, 'vence', {atraso:J.solar ? 2.2 : 1, prioridade:true}); J.intro = null; J.ov.classList.remove('cinema'); a3dLimparPerigos(J); if (typeof a3dGrupoLimpar === 'function') a3dGrupoLimpar(J);
+  if (J.acabou) return; J.acabou = true; J.venceu = !!venceu; J.intro = null; J.ov.classList.remove('cinema'); a3dLimparPerigos(J); if (typeof a3dGrupoLimpar === 'function') a3dGrupoLimpar(J);
   const Hf = J.h, todos = [Hf, ...(J.aliados || [])], grupo = todos.length > 1; J.camZoom = Math.max(J.camZoom || 0, venceu ? 1 : .6);
   for (const A of todos){ A.estado = venceu && !A.caido ? 'vitoria' : 'derrota'; A.t = A === Hf ? 0 : -.25 * Math.random(); A.vx = A.vz = 0; if (A.rastro) A.rastro.limpar();
     if (venceu && J.chefeAtual){ const c = J.chefeAtual; A.rot = Math.atan2(c.x - A.x, c.z - A.z); A.grp.rotation.y = A.rot; } }

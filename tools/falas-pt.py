@@ -1,8 +1,8 @@
 import sys,os,subprocess,base64,json
-# Falas em português dos heróis, deuses e titãs (js/data/vozes-pt.js).
+# Falas em português dos heróis, deuses e titãs (js/data/vozes/<id>.js).
 # Modelo aberto Kokoro v1.0 (Apache 2.0), publicado em github.com/thewh1teagle/kokoro-onnx; roda sem placa de vídeo e sem custo.
 # Preparo: pip install kokoro-onnx scipy soundfile ; baixe kokoro-v1.0.fp16.onnx e voices-v1.0.bin para ./modelo ; precisa de ffmpeg.
-# Uso: python falas-pt.py [personagem...]  (sem nomes: todos) e depois python falas-pt.py --juntar ../js/data/vozes-pt.js
+# Uso: python falas-pt.py [personagem...]  (sem nomes: todos) e depois python falas-pt.py --juntar ../js/data/vozes/<id>.js
 V={
  'hades':(dict(pm_alex=.85,am_onyx=.15),-3.8,.88,dict(sub=.3,sala=.4,escuro=1)),
  'zeus':    (dict(pm_santa=.6,am_fenrir=.4),-2.5,.92,dict(sub=.18,sala=.55,brilho=1)),
@@ -57,6 +57,19 @@ N=dict(aurelios=('Julgamento dourado!','Pela luz!'),damon=('Gládio da legião!'
  nyxara=('Eclipse de obsidiana!','Apaguem as luzes.'),panaceia=('Ninguém cai hoje!','Eu cuido de vocês.'),thalassa=('Flecha da maré alta!','Sigam a corrente!'))
 for k,(e,h) in N.items(): F[k]={'esp':e,'hab':h}
 
+import json as _j, os as _o
+V.update({
+ 'kraken':(dict(pm_santa=.7,am_onyx=.3),-6,.8,dict(sub=.5,sala=.6,rouco=.35,eco=.18)),
+ 'quimera':(dict(pm_alex=.7,am_fenrir=.3),-5,.94,dict(sub=.35,sala=.4,rouco=.4,coro=2)),
+ 'ciclope':(dict(pm_santa=.8,am_fenrir=.2),-5.5,.84,dict(sub=.45,sala=.4,rouco=.3)),
+ 'gorgona':(dict(pf_dora=.75,bf_emma=.25),-1.8,.88,dict(sala=.5,sopro=.35,coro=1)),
+ 'automato':(dict(pm_alex=1.0),-3,.88,dict(sub=.2,sala=.35,rouco=.5,brilho=1)),
+ 'hidra':(dict(pm_alex=.5,pf_dora=.5),-4.5,.88,dict(sub=.35,sala=.5,sopro=.25,coro=3)),
+ 'minotauro':(dict(pm_alex=.8,am_fenrir=.2),-5,.9,dict(sub=.4,sala=.35,rouco=.35)),
+})
+for _k,_m in _j.load(open(_o.path.join(_o.path.dirname(__file__),'falas-pt-textos.json'))).items(): F.setdefault(_k,{}).update(_m)
+for _k in F: F[_k].pop('x',None)
+
 if '--juntar' in sys.argv:
     o={};tot=0
     for p in F:
@@ -64,8 +77,9 @@ if '--juntar' in sys.argv:
         for m in F[p]:
             f=f'saida/{p}-{m}'; subprocess.run(['ffmpeg','-v','error','-y','-i',f+'.wav','-af','loudnorm=I=-15:TP=-1.2:LRA=7','-ar','48000','-ac','1','-c:a','libopus','-b:a','28k','-application','voip',f+'.webm'],check=True)
             b=open(f+'.webm','rb').read(); tot+=len(b); o[p][m]='data:audio/webm;base64,'+base64.b64encode(b).decode()
-    s="/* GERADO por tools/falas-pt.py: falas em português por momento. Vozes sintéticas feitas com o modelo aberto Kokoro (Apache 2.0),\n   misturadas e tratadas aqui; textos originais do KLEOS. Só é baixado quando alguém vai falar (js/core/som.js, falaDe). */\nconst FALAS_PT = {\n"+',\n'.join(f"{p}:{{{','.join(m+':'+json.dumps(u) for m,u in d.items())}}}" for p,d in o.items())+"\n};\n"
-    open(sys.argv[-1],'w').write(s); print(len(o),'personagens',sum(map(len,o.values())),'falas',tot//1024,'KB')
+    import os; dst=sys.argv[-1]; os.makedirs(dst,exist_ok=True)
+    for p,d in o.items(): open(f"{dst}/{p}.js","w").write("/* GERADO por tools/falas-pt.py: falas em português (modelo aberto Kokoro, Apache 2.0). Texto original do KLEOS. */\n(window.FALAS_PT=window.FALAS_PT||{}).%s={%s};\n"%(p,",".join(m+":"+json.dumps(u) for m,u in d.items())))
+    print(len(o),'personagens',sum(map(len,o.values())),'falas',tot//1024,'KB')
     sys.exit()
 import numpy as np, soundfile as sf
 from scipy import signal
@@ -76,15 +90,17 @@ so=ort.SessionOptions(); so.intra_op_num_threads=2
 K=Kokoro.from_session(ort.InferenceSession('modelo/kokoro-v1.0.fp16.onnx',so,providers=['CPUExecutionProvider']),'modelo/voices-v1.0.bin')
 rng=np.random.default_rng(7)
 def tom(x,st):   # muda tom e corpo juntos (garganta maior), depois recupera a duração por WSOLA do ffmpeg
-    r=2**(st/12); sf.write('t.wav',x,SR)
-    subprocess.run(['ffmpeg','-v','error','-y','-i','t.wav','-af',f'asetrate={int(SR*r)},aresample={SR},atempo={min(2,max(.5,1/r**.62)):.4f}','t2.wav'],check=True)
-    return sf.read('t2.wav')[0]
+    r=2**(st/12); sf.write(f't{os.getpid()}.wav',x,SR)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',f't{os.getpid()}.wav','-af',f'asetrate={int(SR*r)},aresample={SR},atempo={min(2,max(.5,1/r**.62)):.4f}',f't2{os.getpid()}.wav'],check=True)
+    return sf.read(f't2{os.getpid()}.wav')[0]
 def sala(x,q,s=1.6):
     n=int(SR*s); ir=rng.normal(size=n)*np.exp(-np.arange(n)/SR*4.2/s*1.6); b,a=signal.butter(2,[180/(SR/2),3800/(SR/2)],'band'); ir=signal.lfilter(b,a,ir); ir/=np.sqrt((ir**2).sum())
     w=signal.fftconvolve(np.r_[x,np.zeros(int(SR*.9))],ir)[:len(x)+int(SR*.9)]; return np.r_[x,np.zeros(int(SR*.9))]+w*q*.55
 for p in quem:
     mist,st,vel,fx=V[p]; est=sum(K.get_voice_style(v)*w for v,w in mist.items())
     for m,t in F[p].items():
+        if os.environ.get('SO') and m not in os.environ['SO'].split(','): continue
+        if m=='entra' and p=='automato' or t.isupper(): t=t.capitalize()
         x,_=K.create(t,voice=est,speed=vel,lang='pt-br'); x=x.astype(float); x=np.trim_zeros(np.where(abs(x)<.004,0,x)); x/=abs(x).max()
         y=tom(x,st)
         if fx.get('coro'):

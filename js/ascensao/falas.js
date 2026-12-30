@@ -1,6 +1,7 @@
 /* KLEOS · Frente D (C3PO, p/ revisão do JARVIS): falas originais dos heróis e guardiões.
    Texto original do KLEOS, curto, em pt-BR — nenhuma fala copiada de anime/filme, nenhuma voz clonada.
-   ESTADO: legenda sem áudio novo. O especial continua falando o NOME gravado (VOZES, Qwen3-TTS local);
+   v1.54 (Ultron): entrada, vitória, chefe, queda e fases têm voz gravada com ESTE texto (tools/falas-pt.py). Mudou a frase aqui? Grave de novo.
+   Antes: legenda sem áudio novo. O especial continua falando o NOME gravado (VOZES, Qwen3-TTS local);
    as variantes `especialExtra` só entram em cena depois da gravação aprovada pelo Alessandro
    (amostra de voz primeiro), para a legenda nunca desencontrar do áudio.
    Estrutura pronta p/ gravação: cada frase vira uma chave `heroi:evento:indice` no pipeline local. */
@@ -108,6 +109,8 @@ const A3_FALAS_CHEFE = {
 };
 /* Legenda de fala com trava própria (não empilha no AUTO ×2) e prioridade do chefe.
    Sem áudio novo: quando a gravação existir, ligar aqui via SOM.falar(cid, {evento}) — ver README. */
+/* evento da legenda → momento gravado em js/data/vozes/<id>.js */
+const A3_FALA_VOZ = {entrada:'entra', vitoria:'vence', chefe:'chefe', queda:'queda', fase2:'fase', fase3:'fase3'};
 const A3_FALA_TRAVA = {ultima:0, contadores:{}};
 function a3FalaTexto(cid, evento){
   const F = A3_FALAS[cid]; if (!F || !F[evento]) return null;
@@ -118,15 +121,18 @@ function a3FalaTexto(cid, evento){
 }
 function a3Fala(J, H, evento, o = {}){
   if (!J || !H || typeof a3dAviso !== 'function') return false;
-  if (typeof cfg === 'function' && cfg('legendas', true) === false) return false;
-  const txt = a3FalaTexto(H.k, evento); if (!txt) return false;
   const ms = performance.now();
   if (!o.prioridade && ms - A3_FALA_TRAVA.ultima < 2500) return false;
   A3_FALA_TRAVA.ultima = ms;
+  if (typeof a3Voz === 'function' && A3_FALA_VOZ[evento]) a3Voz(H.k, A3_FALA_VOZ[evento]);   /* v1.54: a mesma frase, agora gravada em português */
+  if (typeof cfg === 'function' && cfg('legendas', true) === false) return false;
+  const txt = a3FalaTexto(H.k, evento); if (!txt) return false;
   const nome = typeof a3dNome === 'function' ? a3dNome(H) : H.k;
   a3dAviso(`<small>${nome}</small>“${txt}”`, o.ms || 1800, o.cls || 'hab');
   return true;
 }
 function a3FalaChefe(tipo, evento){
-  const F = A3_FALAS_CHEFE[tipo]; return F && F[evento] ? F[evento] : null;
+  const F = A3_FALAS_CHEFE[tipo]; if (!F || !F[evento]) return null;
+  if (typeof a3Voz === 'function' && A3_FALA_VOZ[evento]) a3Voz(tipo, A3_FALA_VOZ[evento]);
+  return F[evento];
 }
