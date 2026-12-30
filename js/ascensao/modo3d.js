@@ -477,7 +477,7 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   aura.rotation.x = -Math.PI / 2; J.cena.add(aura); H.aura = aura;
   const ar = h.userData.arma, rig = h.userData.rig;
   if (rig && ar){ rig.lamina = ar.lamina || null; rig.armaOsso = ar.osso; rig.semPunho = /arco|orbe|espelho/.test(cfg.arma); }
-  H.rastro = typeof criarRastroEspada !== 'function' ? null : k === 'hades' ? criarRastroEspada(T, J.cena, rig)
+  H.rastro = typeof criarRastroEspada !== 'function' ? null : k === 'hades' ? criarRastroEspada(T, J.cena, rig, 'espada', ar && ar.lamina || undefined)
     : ar && !H.kit.tiro && rig && rig.por[ar.osso] ? criarRastroEspada(T, J.cena, rig, ar.osso, ar.lamina) : null;
   if (typeof g3RastrosDe === 'function') g3RastrosDe(J, H, ar, rig);   /* v1.50: rastro no lote único, no idioma do herói */
   if (k === 'protagonista' && typeof a3dRastroProt === 'function') H.rastroProt = a3dRastroProt(T);   /* v0.89 */
@@ -1056,7 +1056,7 @@ function a3dCarregado(J, H, n){
 function a3dMostrarContatos(J,H,contatos){
   const dados=H.malha?.userData, arma=dados?.arma;
   const osso=dados?.rig?.por?.[H.k==='hades'?'espada':arma?.osso];
-  const L=H.k==='hades' && typeof HA_LAMINA!=='undefined' ? HA_LAMINA : arma?.lamina;
+  const L=arma?.lamina || (H.k==='hades' && typeof HA_LAMINA!=='undefined' ? HA_LAMINA : null);
   let base, fio, comprimento2;
   if(osso?.updateWorldMatrix && L && L.length>=3){
     osso.updateWorldMatrix(true,false);
@@ -1607,7 +1607,7 @@ function a3dAtor(J, H, ent, dt){
     H.passoX=H.x;H.passoZ=H.z;
     const passo=({hercules:1.62,panaceia:1.27,perseu:1.36,poseidon:1.54,zeus:1.5})[H.k]||1.48;
     poseHades(rig, {avanco:H.estado==='livre'?Math.min(deslocamento,dt*9)*Math.PI/passo:0,estado:H.estado === 'carga' ? 'golpe' : H.estado, t:H.estado === 'carga' ? a3dSeguraPose(H) : H.t, k:H.estado === 'carga' ? a3dSeguraPose(H) / durG : kG, combo:H.estado === 'carga' ? 2 : H.combo, giroSaida:H.giroSaida, vel:H.estado === 'livre' ? Math.min(1, velH / 5.2) : 0, tempo:J.tempo + (H.fase0 || 0), dt, guarda:H.guarda, dano:H.dano, danoFrente:H.danoFrente, danoLado:H.danoLado, arma:H.arma, quem:H.k, classe:H.k === 'protagonista' ? H.cls : null, curva:H.banco, coreo, tau,
-      corpo:{x:H.x, y:H.y + salto, z:H.z, giro}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
+      corpo:{x:H.x, y:H.y + salto, z:H.z, giro, chao:H.y}});   /* v0.18: posição real do corpo → molas da capa e do cabelo */
     if (H.estado === 'esq') incl = .12;
   } else {   /* sem esqueleto: inclina o boneco inteiro (versão antiga) */
     if (andando) incl = .12;

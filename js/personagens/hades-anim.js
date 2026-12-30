@@ -300,6 +300,7 @@ function poseHadesAlvo(R, s){
   }
   /* v0.55: o protagonista soma a postura da classe (parado, corrida, esquiva, golpe recebido, vitória) — protagonista-movimento.js */
   if (s.classe && typeof posturaClasse === 'function') posturaClasse(add, s, v, gd);
+  if (R.antes) R.antes(add, R, s, t, v);   /* v1.50: jeito próprio do corpo novo do Hades (hades-vida.js) */
   return P;
 }
 /* ---- rastro da lâmina ----  fita presa ao osso da espada (do fio perto da guarda até a ponta), em coordenadas
@@ -392,5 +393,6 @@ function poseHades(R, s){
       R.em.set(m.x*(pano ? .64 : 1)+ondula, ondula*.55, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
   });
   if (typeof passadaChao === 'function') passadaChao(R, s, dt);   /* v1.50: o quadril assenta até o pé tocar o chão */
+  if (R.depois){ s.alvos = P; R.depois(R, s, dt); return; }   /* v1.50: punho, asas, cabelo e panos do Hades */
   if (typeof coreoLamina === 'function' && (s.coreo || R.punhos)) coreoLamina(R, s, dt);
 }

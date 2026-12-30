@@ -38,6 +38,7 @@ HEROIS3D_PRONTOS.unshift('protagonista');
 
 /* carrega o arquivo do herói e as 4 vistas (imagens); devolve true/false (sem lançar erro) */
 function carregarHeroi3D(k){   /* v1.50: primeiro o corpo novo (pele3d.js); se ele falhar, o de antes */
+  if (k === 'hades' && typeof hadesNovoCarregar === 'function') return hadesNovoCarregar().then(ok => ok || (typeof pele3dCarregar === 'function' ? pele3dCarregar(k) : false)).then(ok => ok || carregarHeroi3DAntigo(k));
   if (k !== 'protagonista' && heroi3dPronto(k) && typeof pele3dCarregar === 'function') return pele3dCarregar(k).then(ok => ok || carregarHeroi3DAntigo(k));
   return carregarHeroi3DAntigo(k);
 }
@@ -56,6 +57,7 @@ function carregarHeroi3DAntigo(k){
 
 /* malha animada do herói (SkinnedMesh com a pintura projetada); imgsHades só para o Hades */
 function criarHeroi3D(T, k, imgsHades){
+  if (k === 'hades' && typeof hadesNovoCriar === 'function'){ const p = hadesNovoCriar(T); if (p) return p; }
   if (k !== 'protagonista' && typeof pele3dCriar === 'function'){ const p = pele3dCriar(T, k); if (p){ p.userData.rig.abaixa = HEROIS3D[k] && HEROIS3D[k].bracos || 0; return p; } }
   if (k === 'hades') return typeof criarHadesIA === 'function' ? criarHadesIA(T, imgsHades) : null;
   if (k === 'protagonista') return typeof criarProtagonista3DLuta === 'function' ? criarProtagonista3DLuta(T) : null;   /* P-E3 */
