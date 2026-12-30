@@ -1834,6 +1834,7 @@
       const h=J.h;
       await atlasFisionomia.decode();
       for(const a of [h,...J.aliados]){
+        if(a.malha.userData.pele){ok(a.malha.isSkinnedMesh&&a.malha.geometry.attributes.position.array.every(Number.isFinite),a.k+' corpo novo');continue;}   /* v1.50: rosto e armadura já vêm no corpo novo */
         const arm=a.malha.getObjectByName('armadura-'+a.k);
         ok(arm && arm.skeleton===a.malha.skeleton);
         for(const lado of ['E','D'])for(const parte of ['coxa','canela','pe']){
