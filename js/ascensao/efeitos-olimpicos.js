@@ -41,9 +41,10 @@ function a3PassoSelo(J,dt){
   selo.position.set(h.x,h.y+(seg.t==='arena' ? .04 : .16),h.z);
   selo.rotation.x= -Math.PI/2-(seg.t==='escada'?Math.atan2(seg.alto,seg.fundo):0);
   selo.rotation.z=J.sutil?0:J.tempo*.32;
-  selo.scale.setScalar(1+carga*.85); selo.material.opacity=h.caido?0:.64+pulso+carga*.3;
+  selo.scale.setScalar(1+carga*(J.g3?.25:.85)); selo.material.opacity=h.caido?0:J.sutil?.64:(.20+pulso*.4)*(1-carga*.8);   /* v1.50: marca discreta; quem brilha é o golpe */
   J.luzDom.position.set(h.x,h.y+1.6,h.z-.95);
   J.luzDom.intensity=J.sutil ? .45 : .58+carga*2.3+(J.pulsoDom||0);
+  if(J.g3){J.luzDom.intensity*=.55;J.luzDom.color.setHex(a3CorElemento(h));J.seloDom.material.color.setHex(a3CorElemento(h));}   /* v1.50: a luz e a marca do líder vestem a cor dele */
   J.pulsoDom=(J.pulsoDom||0)*Math.exp(-dt*10);
   if(J.faiscasDom){
     const a=J.faiscasDom.geometry.attributes.position;
@@ -61,6 +62,7 @@ function a3Fita(J,H,tipo){
   // A água já indica o alcance de Maré e Dilúvio. Reserve a fita para o corte físico.
   if(H.k==='poseidon' && tipo!=='golpe')return;
   if(J.sutil || !J.seloDom) return;
+  if(typeof g3==='function'&&g3(J)){J.efeitos.push({o:new THREE.Object3D(),t:0,dur:.3,fita:true,g3(){}});if(H===J.h)J.pulsoDom=tipo==='esp'?2.6:H.combo===2?1.5:.65;return;}   /* v1.50: o rastro da lâmina e as assinaturas tomaram o lugar do arco no chão */
   const T=THREE, esp=tipo==='esp', hab=tipo==='hab', tiro=H.kit.tiro && tipo==='golpe';
   const pesado=tipo==='golpe' && H.combo===2 && !tiro, corte=!esp && !hab && !tiro;
   const cores={poseidon:0x498997,hades:0x4bffdd,hercules:0xff9947,phaedra:0xe071ff,perseu:0xffe493,panaceia:0x68ffa5,zeus:0x9cd5ff,thalassa:0x30dff9};
@@ -210,6 +212,7 @@ function a3Mosaico(J,T){
 /* Estilhaços radiais em um único lote por contato crítico, bloqueio ou golpe pesado. */
 function a3Centelhas(J,e,bloq){
   if(J.sutil || !J.seloDom) return;
+  if(typeof g3==='function'&&g3(J)){if(bloq){const G=J.g3,dx=J.h.x-e.x,dz=J.h.z-e.z,d=Math.hypot(dx,dz)||1,p={x:e.x+dx/d*.5,y:e.y+e.b.alt*.55,z:e.z+dz/d*.5};g3Solta(G,'metal',p,[dx/d,.4,dz/d],10,.9,.6);g3P(G,'aro','metal',p.x,p.y,p.z,{tam:1.3,dur:.2});}return;}
   const T=THREE,pos=[];
   for(let i=0;i<16;i++){
     const a=i*2.39996, h=i/8-1, r=Math.sqrt(1-h*h);

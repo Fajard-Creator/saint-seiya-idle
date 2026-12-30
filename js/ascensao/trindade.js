@@ -20,11 +20,12 @@ function a3Mare(J,H){
     a3dFerir(J,e,1.52,{de:H,empurra:1.8,stun:.65,forte:true});
   }
   a3dDesfazerProjeteis(J,5,null,H);
-  a3Ressaca(J,H,5,.74,false);
+  a3Ressaca(J,H,5,.74,false); if(typeof g3==='function'&&g3(J)){g3Chao(J,'espuma','agua',H.x,H.z,5.2,1.5);g3Jato(J,'gota','agua',H.x,H.y+.2,H.z,26,{r0:1,r1:2,fora:4.4,sobe:5,grav:13,tam:.17,dur:.75,alonga:1.7,piso:H.y+.04});}
   a3dNum(J,a3dV(H.x,H.y+2.3,H.z),'Maré de Guarda','buff');
   if(typeof som==='function') som('agua');
 }
 function a3Diluvio(J,H){
+  if(typeof g3==='function'&&g3(J))return g3Diluvio(J,H);   /* v1.50: a onda atravessa a arena e o tridente irrompe (especiais3d.js) */
   const x=H.x,z=H.z, atingidos=new Set();
   a3Ressaca(J,H,10,1.04,true);
   for(let i=1;i<=8;i++){
@@ -105,6 +106,7 @@ function a3QuebrarOnda(f,k){
 }
 /* Descarga bifurcada: fita com núcleo branco e halo azul no mesmo lote. */
 function a3Relampago(J,pts,dur){
+  if(typeof g3==='function'&&g3(J)){for(let i=1;i<pts.length;i++)g3Raio(J,pts[i-1].toArray(),pts[i].toArray(),{larg:pts.length>2?.42:.62,dur,ramos:3,n:12});return;}
   const T=THREE,v=[],co=[],ix=[];
   function ramo(a,b,raio,n,filho){
     const d=b.clone().sub(a), lado=d.clone().cross(J.cam.position.clone().sub(a)).normalize();

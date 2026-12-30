@@ -2191,9 +2191,10 @@
       /* golpe final: faíscas com gravidade e pausa de impacto maior; dois abates seguidos mostram "Abate duplo" */
       const e1 = a3dCriarInimigo(J, 'esqueleto', 0, J.h.z + 2), e2 = a3dCriarInimigo(J, 'esqueleto', 1, J.h.z + 2); e1.entra = e2.entra = 0;
       a3dCamera(J, .016); J.r.render(J.cena, J.cam);   /* o texto flutuante projeta pela câmera do último quadro */
-      const n0 = J.efeitos.length, b0 = J.brasas ? J.brasas.i : 0; J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
+      const n0 = J.efeitos.length, b0 = J.brasas ? J.brasas.i : 0; const g0 = J.g3 && J.g3.total || 0;   /* v1.50: o abate solta a matéria do herói no lote dos golpes (golpes3d.js) */
+      J.parado = 0; e1.hp = 1; a3dFerir(J, e1, 1, {de:J.h});
       /* v1.38: as faíscas viraram brasas por instâncias (a3Brasas); conta as duas formas */
-      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0), nb = J.brasas ? (J.brasas.i - b0 + J.brasas.limite) % J.brasas.limite : 0; ok(fs.length + nb >= 12, 'faíscas no abate: ' + (fs.length + nb));
+      const fs = J.efeitos.slice(n0).filter(f => f.grav > 0), nb = J.brasas ? (J.brasas.i - b0 + J.brasas.limite) % J.brasas.limite : 0; const ng = J.g3 ? J.g3.total - g0 : 0; ok(fs.length + nb + ng >= 12, 'faíscas no abate: ' + (fs.length + nb + ng));
       ok(J.parado >= .09 - 1e-9, 'pausa de impacto do abate: ' + J.parado);
       ok(!$('a3Flut').querySelector('.a3-num.multi'), 'um abate só não é "duplo"');
       const vy = fs.map(f => f.vel.y); a3dEfeitos(J, .1); ok(fs.every((f, i) => f.vel.y < vy[i]), 'faíscas sem gravidade');
@@ -2958,7 +2959,7 @@
       for(let t=0;t<25&&H.estado==='golpe';t++)a3dPasso(J,1/60);
       eq(H.estado,'esp');eq(H.energia,0);
       ok(J.efeitos.some(f=>f.ascende===H));J.r.render(J.cena,J.cam);
-      for(let t=0;t<75;t++)a3dEfeitos(J,1/60);
+      for(let t=0;t<150;t++)a3dEfeitos(J,1/60);   /* v1.50: a invocação dura até o fim da fala */
       ok(!J.efeitos.some(f=>f.ascende||f.raios));
     }finally{sairAscensao3D(true);fresh();}
   });

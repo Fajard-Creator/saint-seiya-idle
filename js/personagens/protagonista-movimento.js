@@ -77,7 +77,7 @@ function posturaClasse(add, s, v, gd){
     esq:s.estado === 'esq' ? Math.sin(Math.PI * Math.min(1, t / .36)) : 0, vit:s.estado === 'vitoria' ? PM_S(0, .5, t) : 0, dn:Math.min(1, s.dano || 0)};
   f(add, c);
   /* v0.90: a finalização (3º golpe) exagera a pose da classe — investida funda, golpe no chão, salto para trás no tiro */
-  const fin = s.estado === 'golpe' && s.combo === 2 && POSE_FINAL[s.classe];
+  const fin = s.estado === 'golpe' && s.combo === 2 && !s.coreo && POSE_FINAL[s.classe];
   if (fin) fin(add, Math.sin(Math.PI * Math.max(0, Math.min(1, s.k || 0))));
 }
 /* e = envelope 0→1→0 ao longo do golpe. Ângulos de ajuste visual. */
