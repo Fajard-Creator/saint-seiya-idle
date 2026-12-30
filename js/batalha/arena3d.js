@@ -19,6 +19,16 @@ const ARENA3D = {
     tempestade:{dom:'tifao', colunas:[8, .6], guardas:['deus', 'leao'], pedras:['basalto_s', 'basalto_s'], piras:4, estandartes:2, arvores:[['morta', 5]], densa:.3},
     reliquias:{dom:'cronos', colunas:[11, .7], guardas:['deus', 'leao'], pedras:['ampulheta_s', 'relogio_s'], piras:2, templo:1, arvores:[['oliva1', 3], ['cipreste', 3]], densa:.7},
   },
+  /* cor de cada lugar no passe final (js/ascensao/cinema3d.js): sombra fria, luz quente, contraste de verdade */
+  cor:{
+    hiperion:{sombra:[.80, .88, 1.18], luz:[1.07, 1.0, .88], sat:1.02, contraste:1.24, brilho:1.05},
+    cronos:{sombra:[.86, .90, 1.12], luz:[1.08, 1.02, .84], sat:1.0, contraste:1.22, brilho:.95},
+    equidna:{sombra:[.86, .88, 1.16], luz:[1.05, 1.0, .98], sat:.74, contraste:1.22, brilho:1.0},
+    kraken:{sombra:[.80, .94, 1.14], luz:[1.0, 1.02, 1.0], sat:.86, contraste:1.16, brilho:1.0},
+    hecatonquiro:{sombra:[.84, .90, 1.18], luz:[1.04, 1.02, 1.04], sat:.92, contraste:1.20, brilho:1.05},
+    encelado:{sombra:[.92, .88, 1.02], luz:[1.10, .98, .84], sat:.98, contraste:1.20, brilho:1.1},
+    tifao:{sombra:[.94, .88, 1.02], luz:[1.08, .98, .88], sat:.92, contraste:1.20, brilho:1.1},
+  },
   historia:[['muralhas', 'bosque', 'labirinto'], ['agora', 'pantano', 'escadarias'], ['asfodelos', 'estige', 'tartaro']],
   modo:{equipe:'agora', forja:'tartaro', torre:'escadarias', defesa:'muralhas', ruinas:'reliquias', fendas:'asfodelos', infinito:'tempestade', guardioes:'tempestade', ascensao:'agora'},
 };
@@ -31,11 +41,12 @@ function arena3dReceita(o){
 function arena3dMontar(J, T, nome, livre){
   const Q = ARENA3D.receitas[nome] || ARENA3D.receitas.agora, M = J.mundo, D = M.D, U = a3mU(J, T), sem = [...nome].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) & 1023, Z = a3dRuido(sem), al = () => Z.aleat(), RP = ARENA3D.raio, leve = J.leve;
   livre = livre || (() => false);   /* (ângulo, raio) que precisa ficar vazio por causa da câmera */
-  { const id = J.nivel > 12 && typeof a3TemaDominio === 'function' ? a3TemaDominio(J.nivel) : null; J.dominioTema = id || null; }
-  a3mCeu(J, T); { const c = J.ceu.material.uniforms; c.f0.value.multiplyScalar(.45); c.f1.value.multiplyScalar(.72); U.cAr.value.multiplyScalar(.72); U.arK.value = D.ar * 1.5; } J.ceu.position.set(0, 0, 0); M.fundo.position.set(0, -13, 0);
+  { const id = J.nivel > 12 && typeof a3TemaDominio === 'function' ? a3TemaDominio(J.nivel) : null; for (const k in ARENA3D.cor) CINE.cor['arena-' + k] = ARENA3D.cor[k];
+    J.dominioTema = ARENA3D.cor[Q.dom] ? {id:'arena-' + Q.dom} : id || null; }
+  a3mCeu(J, T); { const c = J.ceu.material.uniforms; c.ganho.value *= .82; c.f0.value.multiplyScalar(.45); c.f1.value.multiplyScalar(.72); U.cAr.value.multiplyScalar(.72); U.arK.value = D.ar * 1.5; } J.ceu.position.set(0, 0, 0); M.fundo.position.set(0, -13, 0);
   /* ---------- terreiro ---------- */
   const seg = 72, g = new T.CircleGeometry(RP + .02, seg); g.rotateX(-Math.PI / 2); { const P = g.attributes.position, u = [], a = [], E = 12.4; for (let i = 0; i < P.count; i++){ u.push(P.getX(i), P.getZ(i)); a.push(.5 + P.getX(i) / E, .5 + P.getZ(i) / E); } g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setAttribute('aArte', new T.Float32BufferAttribute(a, 2)); }
-  const piso = a3mPiso(J, T, g, 'emblema'); piso.name = 'Terreiro'; piso.material.userData.U.cP.value.multiplyScalar(.62); piso.material.userData.U.cC.value.multiplyScalar(.7);
+  const piso = a3mPiso(J, T, g, 'emblema'); piso.name = 'Terreiro'; piso.material.userData.U.cP.value.multiplyScalar(.62); piso.material.userData.U.cC.value.multiplyScalar(.7); piso.material.specular.setScalar(.3);
   const F = a3mFaixa(), volta = r => Array.from({length:seg + 1}, (_, i) => { const a = i / seg * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); return {x:s * r, y:0, z:c * r, ox:s, oz:c, s:a * r}; });
   a3mVarre(F, volta(RP), [[0, .0, 1.1, .4], [.10, .0, 1.1, .4], [.10, -.24, .8, .5], [.62, -.24, 1.05, .5], [.62, -.48, .75, .6], [1.2, -.48, 1, .6], [1.2, -1.7, .35, .8]]);
   /* muro de fundo: guarda baixa (1) ou paredão com arco (mais de 2 m) */
@@ -60,7 +71,7 @@ function arena3dMontar(J, T, nome, livre){
   const [nc, qb] = Q.colunas; for (let i = 0; i < nc; i++){ const a = -1.95 + 3.9 * (i + .5) / nc + (al() - .5) * .06, r = RP + .62 + (i % 2) * .0; if (livre(a, r)) continue; const [x, z] = pol(a, r), q = al() < qb; lote('peca|0', 'pedestal', x, -.62, z, a, 1.12, {ey:.8}); lote('peca|0', q ? 'coluna_quebrada' : 'coluna', x, .1, z, al() * 6, 1.06); if (q && al() < .7){ const [tx, tz] = pol(a + .12, r + 1.7); lote('peca|0', 'tambor', tx, altura(tx, tz) + .2, tz, al() * 6, 1.1, {rx:1.3}); } }
   Q.guardas.forEach((n, i) => { const a = i ? -.62 : .74, r = RP + 2.5, [x, z] = pol(a, r); a3mBloco(F, x, -1.6, z, 2.3, 3.0, 2.3, a, .95); a3mBloco(F, x, 1.4, z, 2.6, .2, 2.6, a, 1.12, 0); lote('peca|1', n, x, 1.58, z, a + Math.PI + (i ? -.3 : .3), n === 'leao' ? 2.1 : n === 'cavalo' ? 1.7 : 1.55); });
   (Q.pedras || []).forEach((n, i) => { const a = [1.35, -1.25, .28, -.16, 1.7][i % 5] + (al() - .5) * .1, r = RP + 5 + al() * 4, [x, z] = pol(a, r), grande = /mao|navio|basalto|corrente|relogio/.test(n); lote('peca|1', n, x, altura(x, z) - (grande ? .5 : .15), z, a + Math.PI + (al() - .5), grande ? 1.5 : 1.25, {rx:(al() - .5) * .2, rz:(al() - .5) * .25}); });
-  for (let i = 0; i < (Q.estandartes || 0); i++){ const a = -1.05 + 2.1 * (i + .5) / Q.estandartes, [x, z] = pol(a, RP + 1.25); if (!livre(a, RP + 1.2)) lote('peca|0', 'estandarte', x, -.5, z, a + Math.PI, 1.15, {brilho:.12, cor:[.8, .8, .8]}); }
+  for (let i = 0; i < (Q.estandartes || 0); i++){ const a = -1.05 + 2.1 * (i + .5) / Q.estandartes, [x, z] = pol(a, RP + 1.25); if (!livre(a, RP + 1.2)) lote('peca|0', 'estandarte', x, -.5, z, a + Math.PI, 1.15, {brilho:.05, cor:[.5, .4, .38]}); }
   const fogo = []; for (let i = 0; i < (Q.piras || 0); i++){ const a = [.98, -.98, 1.75, -1.75][i], [x, z] = pol(a, RP - .15); if (livre(a, RP)) continue; lote('peca|0', 'pira', x, 0, z, al() * 6, 1); fogo.push([x, 1.5, z, 1]); }
   if (Q.templo){ const a = 1.02, [x, z] = pol(a, 33), y = altura(x, z) + .6; lote('peca|1', 'templo_s', x, y, z, a + Math.PI * .5 - .5, 1.25); }
   for (let i = 0; i < 3; i++){ const a = -.25 - i * .42, r = 34 + i * 9, [x, z] = pol(a, r); if (i === 1) a3mPinaculos(J); if (M.pecas.pina0) lote('rocha|1', 'pina' + i % 3, x, -26, z, i * 2, 5.5 + i, {ey:1.55 + .25 * al(), cor:[1, 1, 1], mix:[.7, D.lava ? .8 : 0]}); }

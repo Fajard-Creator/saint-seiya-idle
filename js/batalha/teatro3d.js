@@ -179,7 +179,7 @@ const Teatro3D = (() => {
     dispor(){ this.grp.parent && this.grp.parent.remove(this.grp); if (this.rastro){ this.rastro.malha.parent && this.rastro.malha.parent.remove(this.rastro.malha); this.rastro.malha.geometry.dispose(); this.rastro.malha.material.dispose(); } if (this.mat && this.mat.emissive){ this.mat.emissive.setRGB(0, 0, 0); this.mat.color.setRGB(1, 1, 1); } devolverCorpo(this.h); }
   }
   /* ---------- criatura: as mesmas formas, esqueletos e gestos da Ascensão ---------- */
-  const MONSTRO = {esqueleto:['espartoi', 1.8], hoplita:['hoplita', 1.92], lobo:['lobo', 1.5], satiro:['satiro', 1.8], automato:['automato', 2.3], harpia:['harpia', 1.75], gorgona:['gorgona', 2.2, 3.1], sacerdote:['sacerdote', 1.88], ciclope:['ciclope', 2.6, 3.9], minotauro:['minotauro', 2.6, 3.5], quimera:['quimera', 2.5, 3.7], hidra:['hidra', 2.6, 3.9], lepus:['lepus', 2.2, 3]};
+  const MONSTRO = {esqueleto:['espartoi', 1.8], hoplita:['hoplita', 1.92], lobo:['lobo', 1.5], satiro:['satiro', 1.8], automato:['automato', 2.3], harpia:['harpia', 1.75], gorgona:['gorgona', 2.2, 3.1], sacerdote:['sacerdote', 1.88], ciclope:['ciclope', 2.6, 3.6], minotauro:['minotauro', 2.6, 3.4], quimera:['quimera', 2.5, 3.5], hidra:['hidra', 2.6, 3.7], lepus:['lepus', 2.2, 3]};
   const temMonstro = key => !!MONSTRO[key] && typeof a3dCorpo3D === 'function';
   async function carregarMonstros(keys){
     keys = [...new Set(keys)].filter(temMonstro); if (!keys.length) return; if (typeof MODELOS_MONSTROS !== 'object') await carregarMalhasAscensao();
@@ -211,7 +211,7 @@ const Teatro3D = (() => {
       if (e.ruge > 0){ e.ruge -= dt; const k = 1 - e.ruge / 1.3, p = 1 + .05 * Math.max(0, Math.sin(k * Math.PI * 5)); sx *= p; sy *= p; }
       let cor = 1, op = 1; if (e.estado === 'morto'){ const L = this.chefe ? 1.5 : 1, k = Math.min(1, e.t / (.4 * L)); if (!M.gesto) rot = lado * 1.35 * k * k; cor = 1 - .7 * Math.min(1, e.t / (.6 * L)); op = e.t < .85 * L ? 1 : Math.max(0, 1 - (e.t - .85 * L) / (.55 * L)); if (op <= 0) this.sumiu = true; }
       if (this.entra > 0){ this.entra = Math.max(0, this.entra - dt); const q = Math.min(1, this.entra / .5); op *= 1 - q; if (e.voa) alt += q * q * 4; else alt -= q * q * A * .6; }
-      const voo = e.voa ? .55 + Math.sin(this.idade * 3 + this.fase) * .12 : 0, f = this.flash * this.flash; let R = cor + f * .9, G = cor * .97 + f * .66, B = cor * .98 + f * .45; R *= 1.4; G *= 1.34; B *= 1.34; const q = this.tinta; if (q){ const p = q.f * .5; R = R * (1 - (q.escuro || 0)) + q.r * p; G = G * (1 - (q.escuro || 0)) + q.g * p; B = B * (1 - (q.escuro || 0)) + q.b * p; }
+      const voo = e.voa ? .55 + Math.sin(this.idade * 3 + this.fase) * .12 : 0, f = this.flash * this.flash; let R = cor + f * .9, G = cor * .97 + f * .66, B = cor * .98 + f * .45; R *= 1.75; G *= 1.68; B *= 1.68; const q = this.tinta; if (q){ const p = q.f * .5; R = R * (1 - (q.escuro || 0)) + q.r * p; G = G * (1 - (q.escuro || 0)) + q.g * p; B = B * (1 - (q.escuro || 0)) + q.b * p; }
       const tema = J.dominioTema; J.dominioTema = null;   /* a tinta do lugar não esconde o elemento da criatura */
       e.sp.position.set(e.x, this.y + voo + alt, e.z); J.tempo = this.idade + this.fase; const vis = this.visivel && !this.sumiu; if (!vis){ M.grp.visible = false; J.dominioTema = tema; return; } M.grp.visible = true;
       a3dCorpo3DPasso(J, e, dt || 1e-4, rot, sx, sy, op, R, G, B); J.dominioTema = tema;
