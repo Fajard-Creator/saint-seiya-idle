@@ -9,6 +9,12 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.55 — Salão novo
+
+[Abrir KLEOS v1.55](https://fajard-creator.github.io/saint-seiya-idle/?v=1.55)
+
+- **Menu inicial redesenhado:** os heróis tomam a tela e a interface encosta nas bordas. A Ascensão vira a ação principal, os modos aparecem em lista, e a missão da vez fica sempre à vista: toque nela para abrir todas.
+
 ## v1.54 — Batalhas e salão em 3D
 
 [Abrir KLEOS v1.54](https://fajard-creator.github.io/saint-seiya-idle/?v=1.54)
