@@ -60,7 +60,7 @@ function hadesVida(T, rig, D, U){
   }
   let pisca = 2.2, brasa = [2, .5, .6, .8]; const ang = QT();
   function rosto(s, dt){
-    pisca -= dt; if (pisca < -.16) pisca = 2.4 + ((s.tempo || 0) * 7.3 % 3.1); const p = pisca < 0 ? Math.sin(Math.min(1, -pisca / .15) * Math.PI) : 0, cerra = s.estado === 'golpe' || s.estado === 'esp' ? .14 : s.estado === 'derrota' ? .5 : .03; por.palpebra.quaternion.setFromEuler(rig.eu.set(Math.max(p * .60, cerra), 0, 0));
+    pisca -= dt; if (pisca < -.16) pisca = 2.4 + ((s.tempo || 0) * 7.3 % 3.1); const p = pisca < 0 ? Math.sin(Math.min(1, -pisca / .15) * Math.PI) : 0, cerra = s.estado === 'golpe' || s.estado === 'esp' ? .20 : s.estado === 'derrota' ? .5 : .11; por.palpebra.quaternion.setFromEuler(rig.eu.set(Math.max(p * .60, cerra), 0, 0));
     const at = s.estado === 'golpe' ? sua(.35, .95, s.tau ?? s.k * 2 ?? 1) * (1 - sua(1.35, 1.9, s.tau ?? 1)) : s.estado === 'esp' || s.estado === 'hab' ? 1 : 0, alvo = [1.9 + 1.1 * at, .55 + 2.9 * at + (s.estado === 'esp' ? 1 : 0), .55 + 1.9 * lim(aberto - .25, 0, 1), .75 + .6 * at]; for (let i = 0; i < 4; i++) brasa[i] += (alvo[i] - brasa[i]) * Math.min(1, dt * 14 || 1); U.uBrasa.value.fromArray(brasa);
     /* dedos da mão esquerda: fechados no golpe e na corrida, meio soltos parado, garra aberta na magia */
     const v = lim(s.vel || 0, 0, 1), fe = Math.max(pE.k, s.estado === 'hab' || s.estado === 'esp' && !(pE.k > .2) ? -.25 : s.estado === 'golpe' ? .55 : .10 + .45 * v + .25 * lim(s.guarda || 0, 0, 1)); rosto.f = (rosto.f ?? fe) + (fe - (rosto.f ?? fe)) * Math.min(1, dt * 14 || 1); const x = rosto.f;
