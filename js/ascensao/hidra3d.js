@@ -132,7 +132,7 @@ function a3HidraNova(J, e){
       P:v(), Vel:v(), D:new T.Vector3(0, 0, 1), alvoP:v(), olha:v(), h1:v(), h2:v(), v1:v(), v2:v(), B:[v(), v(), v(), v()], q:new T.Quaternion(), meio:v(), empurra:v(), golpeDe:v(), contato:v(), rolo:0, giroR:0,
       boca:.05, cristaK:.4, lingua:0, olho:1, veia:0, ferida:0, palidez:0, bolo:-1, tosse:0,
       estado:'vigia', t:0, dur:1 + n * .37, alvo:null, alvoT:0, fase:n * 2.13, choque:0, disparo:-1, tiros:[], corte:-1, cresce:1, rope:null, frame:v()}; });
-  const mat = a3Couro(T, {cor:tx[0], relevo:tx[1], partes:true, lados:true, brilho:46, especular:0x4a544a, molha:.7, forca:1.05, brasa:0xffffff, olho:0xffffff, borda:0x2a4a44, fim:0x9ef04a});
+  const mat = a3Couro(T, {furo:a3Furo(J), cor:tx[0], relevo:tx[1], partes:true, lados:true, brilho:46, especular:0x4a544a, molha:.7, forca:1.05, brasa:0xffffff, olho:0xffffff, borda:0x2a4a44, fim:0x9ef04a});
   mat.vertexColors = true; mat.userData.U.uBrasa.value.setRGB(...C.veia); mat.userData.U.uOlhoCor.value.setRGB(...C.olho);
   const geom = J.hiGeo || (J.hiGeo = new T.BufferGeometry()); if (!geom.index){ for (const n in geo.attributes) geom.setAttribute(n, new T.BufferAttribute(geo.attributes[n].array, geo.attributes[n].itemSize)); geom.setIndex(new T.BufferAttribute(geo.index.array, 1)); if (J.leve) geom.setDrawRange(0, geo.userData.grosso); }
   const m = new T.SkinnedMesh(geom, mat); m.add(raiz); m.bind(new T.Skeleton(ossos, inv), id); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; grp.add(m); J.cena.add(grp); e.sp.visible = false;
@@ -183,7 +183,7 @@ function a3HidraViva(J, e, dt, op){
   else if (emGolpe && g.mordida){ const arma = a3HiSuave(tc, -g.prep, -.25) * (1 - a3HiSuave(tc, -C.bote, 0)), vai = a3HiSuave(tc, -C.bote, 0) * (1 - a3HiSuave(tc, .12, .4)); pava = -.32 * arma + .62 * vai; py += -.14 * arma + .02 * vai; ppit += -.07 * arma + .12 * vai; prol += .06 * dirC * (g.mordida === 'trio' ? arma - vai : 0); }
   else if (veneno){ const a = a3HiSuave(tc, -g.prep, -.1); ppit -= .1 * a; py += .1 * a; }
   if (e.ruge > 0){ ppit -= .14 * Math.sin(Math.min(1, e.ruge) * 3.1); py += .08; }
-  if (e.quebra > 0){ py -= .42; ppit += .1; prol += .05 * Math.sin(tp * 2.2); } else if (e.stun > 0) py -= .12;
+  if (e.quebra > 0){ py -= .26; ppit += .1; prol += .05 * Math.sin(tp * 2.2); } else if (e.stun > 0) py -= .12;
   const and = Math.min(1, Math.hypot(M.vx, M.vz) / 1.6); M.anda = (M.anda || 0) + (and - (M.anda || 0)) * (1 - Math.exp(-dt * 6));
   let morre = 0; if (!vivo){ morre = a3HiSuave(e.t, .3, 1.35); py = -.72 * morre; ppit = .16 * morre; prol = .2 * morre; pyaw = 0; pava = 0; }
   if (dt > 0){ a3HiMola(c, 'y', 'vy', py, vivo ? 9 : 5, .62, dt); a3HiMola(c, 'pit', 'vpit', ppit, 10, .6, dt); a3HiMola(c, 'rol', 'vrol', prol - M.vgiro * .05, 8, .6, dt); a3HiMola(c, 'ava', 'vava', pava, 14, .75, dt); a3HiMola(c, 'yaw', 'vyaw', pyaw, cauda ? 20 : 9, .8, dt); }
@@ -236,7 +236,7 @@ function a3HidraViva(J, e, dt, op){
   /* ---- pele */
   const U = M.U, V = U.uCab.value; for (const h of M.cabecas){ const v = V[h.n]; v.x = h.olho * (vivo && h.corte < 0 ? 1 : 0); v.y = h.veia; v.z = Math.min(1, h.ferida); v.w = h.palidez; }
   V[7].set(0, veneno ? .8 * a3HiSuave(tc, -g.prep, -.1) : .06, Math.max(0, .55 - e.hp / e.max), 0);
-  U.uOp.value = Math.max(.5, op); U.uFlash.value.w = Math.min(.55, (e.flash || 0) * .32 + (e.arm || 0) * .2); const sm = vivo ? 0 : a3HiSuave(e.t, C.morte.some, C.morte.fim - .1); U.uCinza.value = sm; M.m1.castShadow = sm < .5;
+  a3Furo(J); U.uOp.value = 1 - Math.min(1, (1 - op) * 1.6) * .88; U.uFlash.value.w = 0; for (const h of M.cabecas) U.uDor.value[h.n] = Math.min(.42, (h.dor || 0) * (h.dor || 0) * .42); U.uDor.value[7] = Math.min(.12, (e.flash || 0) * (e.flash || 0) * .1);   /* o clarão é só de quem apanhou */ const sm = vivo ? 0 : a3HiSuave(e.t, C.morte.some, C.morte.fim - .1); U.uCinza.value = sm; M.m1.castShadow = sm < .5;
 }
 function a3HiPisada(J, e, M, P, forca){
   const d = Math.hypot(J.h.x - e.x, J.h.z - e.z), q = Math.max(0, 1 - d / 16); M.pousos++;
@@ -260,7 +260,7 @@ function a3HidraMentes(J, e, M, dt, H, vivo, g, tc, mundo){
   /* briga entre vizinhas */
   M.briga -= dt; if (vivo && M.briga < 0 && !g && !(e.stun > 0)){ M.briga = 3.5 + R() * 4; const L = M.cabecas.filter(h => h.corte < 0 && (h.estado === 'vigia' || h.estado === 'estranha')); for (const h of L){ const o = M.cabecas[h.n + (h.i < 0 ? 1 : -1)]; if (o && o !== h && L.includes(o) && R() < h.G.ousadia * .6){ a3HiEstado(h, 'briga', 1.15); h.rival = o; a3HiEstado(o, 'encolhe', 1.3); o.rival = h; break; } } }
   if (e.ruge > 0 && !(M.rugiu > 0)){ M.rugiu = 1.6; for (const h of M.cabecas) if (h.corte < 0) a3HiEstado(h, 'ruge', 1.1 + .1 * Math.abs(h.i)); } M.rugiu = Math.max(0, (M.rugiu || 0) - dt);
-  const caido = e.quebra > 0 || e.stun > .35;
+  const caido = e.quebra > 0 || e.stun > .5;
   for (const h of M.cabecas){
     h.t += dt; h.fase += dt * h.G.ritmo; const G = h.G, s = h.i < 0 ? -1 : 1, f = h.fase;
     if (h.corte >= 0){ h.corte += dt; h.olho *= Math.exp(-dt * 3); h.veia += ((h.corte % 3.4 < .5 ? 1 : .25) - h.veia) * Math.min(1, dt * 5); continue; }
@@ -291,7 +291,7 @@ function a3HidraMentes(J, e, M, dt, H, vivo, g, tc, mundo){
       case 'dor': { const q = 1 - h.t / h.dur; h.alvoP.x += (e.impX || 0) * 1.3 * q * k; h.alvoP.z += (e.impZ || 0) * 1.3 * q * k; h.alvoP.y -= .4 * q; h.olha.x -= (e.impX || 0) * 9; h.olha.z -= (e.impZ || 0) * 9; h.olha.x += s * 6 * q; h.olha.y += 3 * q; boca = .85 * q; crista = .05; olho = .5; rolo += s * .5 * q; w = 9; giraV = 11; break; }
       case 'recua': crista = .5; boca = .22 * (1 - h.t / h.dur); w = 5.5; break;
       case 'firma': h.alvoP.y += .5 * k; crista = .9; boca = .35; w = 7; break;
-      case 'tonta': h.alvoP.y = e.y + (1.3 + .35 * Math.sin(f * 1.4 + h.n) + .25 * Math.abs(h.i) * .3) * k; h.alvoP.x += .5 * Math.sin(f * 1.7) * k; h.olha.y = e.y; boca = .45 + .06 * Math.sin(f * 2); crista = 0; olho = .3; lingua = .8; rolo = .5 * Math.sin(f * 1.1); w = 3.4; giraV = 3; break;
+      case 'tonta': h.alvoP.y = e.y + ((h.i ? h.n % 2 ? 1.5 : 2.9 : 3.5) + .4 * Math.sin(f * 1.4 + h.n)) * k; h.alvoP.x += .5 * Math.sin(f * 1.7) * k; h.olha.y = e.y; boca = .45 + .06 * Math.sin(f * 2); crista = 0; olho = .3; lingua = .8; rolo = .5 * Math.sin(f * 1.1); w = 3.4; giraV = 3; break;
       case 'cospe': { const q = h.ordemV || 0, a = g && g.veneno ? a3HiSuave(tc, -g.prep, -.12) : 1; h.alvoP.y += (.55 + .1 * (q % 2)) * k * a; h.olha.y += 3.2 * a; veia = .3 + 1.1 * a; crista = .6 + .5 * a; olho = 1 + a; h.bolo = Math.max(-.2, a * .9 - .05); w = 7; boca = .12 + .1 * a; break; }
       case 'bote': { const p = (h.golpeG || g || {prep:.8}).prep, q = a3HiSuave(h.tcg, -p, -p * .45), gx = Math.sin(M.giro), gz = Math.cos(M.giro); h.alvoP.x -= gx * 1.25 * q * k; h.alvoP.z -= gz * 1.25 * q * k; h.alvoP.y += .25 * q * k; h.alvoP.x += .04 * Math.sin(tp * 43) * q; boca = .16 + .78 * q; crista = .4 + .75 * q; olho = 1 + 1.3 * q; w = 8; giraV = 12; rolo = .22 * (h.lado || 0) * q; break; }
     }
