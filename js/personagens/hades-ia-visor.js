@@ -4,18 +4,21 @@
    v0.12: com esqueleto (rig-hades.js + hades-anim.js) e botões para ver cada animação. Feito para celular (em pé e deitado).
    ========================================================= */
 let VISOR3D = null;
-async function abrirHades3D(){
+/* v1.50: vale para qualquer herói com corpo 3D e deixa trocar o traje ali mesmo (js/personagens/trajes3d.js) */
+async function abrirHades3D(k = 'hades'){
   if (VISOR3D) return;
   const ov = document.createElement('div'); ov.className = 'visor3d'; ov.id = 'visor3d';
-  ov.innerHTML = `<canvas></canvas><div class="v3-topo"><div><small>Prévia · em produção</small><b class="serif">Hades — 3D</b></div><button class="btn" onclick="fecharHades3D()">✕</button></div>
-    <div class="v3-anims" id="v3Anims" hidden>${[['parado', 'Parado'], ['correr', 'Correr'], ['golpes', 'Golpes'], ['correntes', 'Correntes'], ['julgamento', 'Julgamento']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-a="${k}">${n}</button>`).join('')}</div>
-    <div class="v3-dica">Arraste para girar · pinça ou roda para aproximar</div><div class="v3-carregando">Carregando o modelo…</div>`;
+  ov.innerHTML = `<canvas></canvas><div class="v3-topo"><div><small>${k === 'hades' ? 'Rei do Submundo' : 'Corpo da Ascensão'}</small><b class="serif">${(C(k) || {n:'Hades'}).n}</b></div><button class="btn" onclick="fecharHades3D()">✕</button></div>
+    <div class="v3-anims" id="v3Anims" hidden>${[['parado', 'Parado'], ['correr', 'Correr'], ['golpes', 'Golpes'], ['correntes', k === 'hades' ? 'Correntes' : 'Habilidade'], ['julgamento', k === 'hades' ? 'Julgamento' : 'Especial']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-a="${k}">${n}</button>`).join('')}</div>
+    ${typeof trajesHTML === 'function' ? trajesHTML(k, true) : ''}<div class="v3-dica">Arraste para girar · pinça ou roda para aproximar</div><div class="v3-carregando">Carregando o modelo…</div>`;
   document.body.appendChild(ov);
   const st = VISOR3D = {ov, raf:0, vivo:true, anim:'parado', ta:0};
   try {
     await loadThree();
-    const carregar = k => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = ASSETS_IMG['hades3d/' + k]; });
-    const imgs = {frente:await carregar('frente'), costas:await carregar('costas'), esq:await carregar('perfil-esq'), dir:await carregar('perfil-dir')};
+    const carregar = v => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = ASSETS_IMG['hades3d/' + v]; });
+    if (!await carregarHeroi3D(k)) throw new Error('modelo ausente');
+    const nova = window.PELE3D_DADOS && window.PELE3D_DADOS[k] && window.PELE3D_DADOS[k].imgs;   /* as 4 pinturas só fazem falta no corpo antigo do Hades */
+    const imgs = k === 'hades' && !nova ? {frente:await carregar('frente'), costas:await carregar('costas'), esq:await carregar('perfil-esq'), dir:await carregar('perfil-dir')} : null;
     if (!st.vivo) return;
     const T = THREE, cv = ov.querySelector('canvas');
     const r = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:false});
@@ -25,15 +28,15 @@ async function abrirHades3D(){
     cena.add(new T.HemisphereLight(0xb8c8ff, 0x251a14, .75));
     const sol = new T.DirectionalLight(0xfff0d8, 1.7); sol.position.set(2.5, 5, 3.5); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
     Object.assign(sol.shadow.camera, {left:-2, right:2, top:3, bottom:-1, near:1, far:12}); cena.add(sol);
-    const contra = new T.DirectionalLight(0xc8405a, 1.1); contra.position.set(-3, 2.5, -3.5); cena.add(contra);   /* recorte vinho (fogo das almas, v1.25: era verde-azulado) */
-    const rubro = new T.PointLight(0xc51f36, 1.2, 6); rubro.position.set(0, .4, -1.2); cena.add(rubro);
+    const contra = new T.DirectionalLight(k === 'hades' ? 0xc8405a : PELE3D_ELEM(k), 1.1); contra.position.set(-3, 2.5, -3.5); cena.add(contra);   /* recorte vinho (fogo das almas, v1.25: era verde-azulado) */
+    const rubro = new T.PointLight(k === 'hades' ? 0xc51f36 : PELE3D_ELEM(k), 1.2, 6); rubro.position.set(0, .4, -1.2); cena.add(rubro);
     /* chão: disco de pedra escura com brilho suave */
     const ch = document.createElement('canvas'); ch.width = ch.height = 256; const cx = ch.getContext('2d'), rg = cx.createRadialGradient(128, 128, 10, 128, 128, 128);
     rg.addColorStop(0, '#3a2a30'); rg.addColorStop(.6, '#181219'); rg.addColorStop(1, '#0a0c14'); cx.fillStyle = rg; cx.fillRect(0, 0, 256, 256);
     const tch = new T.CanvasTexture(ch); tch.encoding = T.sRGBEncoding;
     const chao = new T.Mesh(new T.CircleGeometry(3.2, 64), new T.MeshStandardMaterial({map:tch, color:0x3a3036, roughness:.95})); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
-    const h = criarHadesIA(T, imgs); if (!h) throw new Error('modelo ausente');
-    const grupo = new T.Group(); grupo.add(h); cena.add(grupo);
+    const h = st.malha = criarHeroi3D(T, k, imgs); if (!h) throw new Error('modelo ausente');
+    const arma = k === 'hades' ? null : HEROIS3D[k].arma; const grupo = new T.Group(); grupo.add(h); cena.add(grupo);
     const cam = new T.PerspectiveCamera(32, 1, .1, 40);
     let ang = .35, alt = .08, dist = 5.6, arr = null, pin = 0, auto = true;
     const tam = () => { const w = ov.clientWidth, hh = ov.clientHeight; r.setSize(w, hh, false); cam.aspect = w / hh; cam.fov = w < hh ? 44 : 32; cam.updateProjectionMatrix(); };
@@ -56,10 +59,10 @@ async function abrirHades3D(){
       if(document.hidden || pularQuadro(st,agora,tetoMovel()))return;
       const t = (agora - t0) / 1000, dt = Math.min(.05, (agora - ult) / 1000); ult = agora;
       if (auto) ang += .27*dt;
-      if (rig){ st.ta += dt; poseHades(rig, visorEstado(st, grupo, t, dt)); }
+      if (rig){ st.ta += dt; poseHades(rig, Object.assign(visorEstado(st, grupo, t, dt), {arma})); }
       else { h.scale.set(1, 1 + Math.sin(t * 2) * .006, 1); grupo.rotation.z = Math.sin(t * .9) * .008; }   /* respiração (sem esqueleto) */
       rubro.intensity = 1.1 + Math.sin(t * 3.1) * .25;
-      cam.position.set(Math.sin(ang) * dist, 1.15 + alt * dist, Math.cos(ang) * dist); cam.lookAt(0, 1.1, 0);
+      cam.position.set(Math.sin(ang) * dist, 1.15 + alt * dist, Math.cos(ang) * dist); cam.lookAt(0, cam.aspect < 1 && ov.querySelector('.trajes') ? .66 : 1.1, 0);
       r.render(cena, cam);
     };
     st.raf = requestAnimationFrame(quadro);

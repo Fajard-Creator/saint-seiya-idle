@@ -461,8 +461,8 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   const cfg = typeof HEROIS3D === 'object' && HEROIS3D[k] || {cls:'guerreiro', arma:'espada', escala:.82};
   h.scale.setScalar(cfg.escala || .82); h.castShadow = true;
   const grp = new T.Group(); grp.add(h); J.cena.add(grp);
-  // As placas finas e as dobras continuam visíveis durante a passada.
-  if(!Array.isArray(h.material))h.material.side=T.DoubleSide;h.frustumCulled=false;
+  // As placas finas e as dobras continuam visíveis durante a passada. O corpo novo (pele3d.js) é casca fechada: um lado basta.
+  if(!Array.isArray(h.material)&&!h.userData.pele)h.material.side=T.DoubleSide;h.frustumCulled=false;
   const st = a3dStatsHeroi(k), al = i > 0 && typeof A3D_GRUPO === 'object' ? A3D_GRUPO : null;
   const pos=J.grupoIds.length===6 ? (i?a3FormacaoSeis(i-1):{x:0,z:0}) : null;
   const H = {k, cls:cfg.cls, arma:k === 'hades' ? null : cfg.arma, kit:a3dKit(k), grp, malha:h, x:pos?pos.x:i ? (i%2?-1:1)*(i>2?1.05:J.grupoIds.length>3?2.5:1.7) : 0, z:pos?2.62+pos.z:J.grupoIds.length>3 ? (i>2 ? .65 : i?2.55:1.9) : (i ? .5 : 1.2), y:0, rot:0, vx:0, vz:0,
@@ -1269,9 +1269,20 @@ const A3D_MORDE = .35;   /* fração do avanço pós-impacto que sobra quando o 
    Desenha só os pixels do herói que ficam ATRÁS de alguma coisa (depthFunc = GreaterDepth): onde ele está visível nada muda.
    Mesma geometria e mesmo esqueleto do corpo (nenhuma malha nova na memória, 1 chamada de desenho quando aparece). */
 const A3D_SILHUETA = {cor:0xe8a646, opac:.72, opacTapa:.3, vel:6, perto:1.2};   /* perto: m além do raio do gigante em que o contorno já liga. v1.39 (crítica 1.38): ouro quente e mais forte; opacTapa: com o gigante já transparente */
+/* v1.50: fantasma e contorno deixam de ser um recorte chapado: o miolo quase some e a borda do corpo acende */
+function a3dSoBorda(mat, miolo, brilho){
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vNB, vVB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <defaultnormal_vertex>\nvNB = transformedNormal;\n#include <begin_vertex>')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvVB = -mvPosition.xyz;');
+    sh.fragmentShader = 'varying vec3 vNB, vVB;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float rb = pow(1. - abs(dot(normalize(vNB), normalize(vVB))), 1.7); diffuseColor.a *= ${miolo.toFixed(2)} + ${(1 - miolo).toFixed(2)} * rb; diffuseColor.rgb *= 1. + ${brilho.toFixed(2)} * rb; }`);
+  };
+  mat.customProgramCacheKey = () => 'so-borda-' + miolo + '-' + brilho; return mat;
+}
 function a3dSilhueta(H){
   const m = H.malha; if (!m || !m.isSkinnedMesh) return null;
   const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(A3D_SILHUETA.cor).convertSRGBToLinear(), transparent:true, opacity:0, depthWrite:false, depthFunc:THREE.GreaterDepth, skinning:true, fog:false, toneMapped:false});
+  if (m.geometry.attributes.normal) a3dSoBorda(mat, .30, .5);
   const s = new THREE.SkinnedMesh(m.geometry, mat); s.bind(m.skeleton, m.bindMatrix); s.renderOrder = 5; s.frustumCulled = false; s.visible = false; s.name = 'Silhueta do herói';
   m.add(s); return s;
 }
@@ -1635,6 +1646,7 @@ function a3dFantasma(J, H = J.h){
   H.grp.updateMatrixWorld(true);
   const mat = new T.MeshBasicMaterial({color:H.k === 'hades' ? 0xc8405a : H.aura.material.color.getHex(),
     transparent:true, opacity:.35, depthWrite:false, skinning:!!h.skeleton});
+  if (h.geometry.attributes.normal && h.skeleton){ a3dSoBorda(mat, .03, 1.3); mat.blending = T.AdditiveBlending; mat.opacity = .5; }
   const m = h.skeleton ? new T.SkinnedMesh(h.geometry,mat) : new T.Mesh(h.geometry,mat);
   m.matrixAutoUpdate=false; m.matrix.copy(h.matrixWorld);
   if(h.skeleton){

@@ -3365,54 +3365,66 @@
       A3.vivo=false;ok(!K.arena,'Ascensão encerrada');
     }finally{A3=antes;}
   });
+  test('v1.50 · Corpo novo dos heróis: todo pacote abre, pesos somam 1, a arma tem osso, o pacote ruim volta ao corpo antigo e o traje fica no save',async()=>{
+    for(const k of HEROIS3D_PRONTOS.filter(k=>k!=='protagonista')){
+      ok(await pele3dCarregar(k),k+': pacote não abriu');const D=PELE3D_DADOS[k],L=D.lida||pele3dLer(D),n=L.position[0].length/3;
+      ok(D.nt>8000&&D.nt<=12000,k+': '+D.nt+' triângulos');ok(D.ossos.some(o=>o.n===D.arma.osso)&&D.ossos.some(o=>o.n==='cabeca')&&D.ossos.some(o=>o.n==='maoD'),k+': ossos');
+      for(let i=0;i<n;i+=97){const w=L.skinWeight[0],j=L.skinIndex[0];ok(Math.abs(w[i*4]+w[i*4+1]+w[i*4+2]+w[i*4+3]-1)<.01&&j[i*4]<D.ossos.length,k+': peso');ok(L.uv[0][i*2]>=0&&L.uv[0][i*2]<=1,k+': uv');}
+      ok(L.idx.every(v=>v<n),k+': índice');
+    }
+    const bom=PELE3D_DADOS.theron,aviso=console.warn;let ex=false;console.warn=()=>{};
+    try{PELE3D_DADOS.theron={...bom,imgs:null,malha:btoa('estragado'.repeat(9))};ok(await carregarHeroi3D('theron'),'sem reserva');ex=!!HEROI3D_DADOS.theron.imgs;}finally{PELE3D_DADOS.theron=bom;console.warn=aviso;}
+    ok(ex,'a reserva é o corpo antigo');
+    const t0=S.trajes;try{S.trajes=undefined;vestirTraje('theron','eclipse');eq(S.trajes.theron,'eclipse');eq(pele3dTraje('theron'),'eclipse');vestirTraje('theron','origem');eq(pele3dTraje('theron'),'origem');S.trajes={theron:'nada'};eq(pele3dTraje('theron'),'origem','traje desconhecido');}finally{S.trajes=t0;save();}
+  });
   test('v0.65 · Aurélios em 3D (feito só com ferramentas locais): rig, vistas e golpe de montante',async()=>{
     ok(heroi3dPronto('aurelios'),'Aurélios fora da lista 3D');eq(HEROIS3D.aurelios.arma,'montante');
     ok(POSE_ARMA.montante&&typeof POSE_ARMA.montante.golpe==='function','golpe de montante ausente');
-    ok(await carregarHeroi3D('aurelios'),'arquivo 3D não carregou');
+    ok(await carregarHeroi3DAntigo('aurelios'),'arquivo 3D não carregou');
     const D=HEROI3D_DADOS.aurelios;eq(D.arma.osso,'arma');ok(['frente','costas','esq','dir'].every(v=>D.imgs[v]&&D.imgs[v].width>0),'vistas');
     const n=D.rig.ossos?D.rig.ossos.length:(D.rig.nomes||[]).length;ok(n>=20,'ossos: '+n);
     const usados=new Set();POSE_ARMA.montante.golpe((o)=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoE')&&usados.has('antebracoE'),'o golpe move a mão do espadão');
   });
   test('v0.66 · Nyxara em 3D: rig, vistas e magia com o espelho',async()=>{
     ok(heroi3dPronto('nyxara'),'Nyxara fora da lista 3D');eq(HEROIS3D.nyxara.arma,'espelho');
-    ok(await carregarHeroi3D('nyxara'),'arquivo 3D não carregou');
+    ok(await carregarHeroi3DAntigo('nyxara'),'arquivo 3D não carregou');
     const D=HEROI3D_DADOS.nyxara;eq(D.arma.osso,'arma');ok(['frente','costas','esq','dir'].every(v=>D.imgs[v]&&D.imgs[v].width>0),'vistas');
     const usados=new Set();POSE_ARMA.espelho.golpe(o=>usados.add(o),{k:.45,combo:0});ok(usados.has('bracoD')&&usados.has('maoE'),'a mão livre lança e o espelho acompanha');
   });
   test('v0.66 · Hélion em 3D: glaive de duas mãos com golpe pelo tronco',async()=>{
     ok(heroi3dPronto('helion'),'Hélion fora da lista 3D');eq(HEROIS3D.helion.arma,'glaive');
-    ok(await carregarHeroi3D('helion'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.helion.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('helion'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.helion.arma.osso,'arma');
     const r={};POSE_ARMA.glaive.golpe((o,x=0,y=0,z=0)=>{r[o]=Math.max(r[o]||0,Math.abs(x),Math.abs(y),Math.abs(z));},{k:.45,combo:0});
     ok((r.coluna||0)>.1&&(r.coxaE||0)>.2,'o golpe vem do tronco e do passo');ok((r.bracoD||0)<.6,'braço direito contido (a capa sobre ele não estica)');
   });
   test('v0.67 · Érebo em 3D: orbe de sombra e conjuração com o braço contido',async()=>{
     ok(heroi3dPronto('erebos'),'Érebo fora da lista 3D');eq(HEROIS3D.erebos.arma,'orbe');
-    ok(await carregarHeroi3D('erebos'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.erebos.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('erebos'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.erebos.arma.osso,'arma');
     const a={},b={};POSE_ARMA.espelho.golpe((o,x=0)=>{a[o]=x;},{k:.45,combo:0});POSE_ARMA.orbe.golpe((o,x=0)=>{b[o]=x;},{k:.45,combo:0});
     ok(Math.abs(b.bracoD)<Math.abs(a.bracoD),'braço direito do Érebo mais contido que o da Nyxara');
   });
   test('v0.67 · Theron em 3D: cajado de gelo à frente do corpo',async()=>{
     ok(heroi3dPronto('theron'),'Theron fora da lista 3D');eq(HEROIS3D.theron.arma,'cajado');
-    ok(await carregarHeroi3D('theron'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.theron.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('theron'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.theron.arma.osso,'arma');
     ok(['frente','costas','esq','dir'].every(v=>HEROI3D_DADOS.theron.imgs[v].width>0),'vistas');
   });
   test('v0.68 · Chloris em 3D: cajado de lótus',async()=>{
     ok(heroi3dPronto('chloris'),'Chloris fora da lista 3D');eq(HEROIS3D.chloris.arma,'cajado');eq(HEROIS3D.chloris.cls,'curandeiro');
-    ok(await carregarHeroi3D('chloris'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.chloris.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('chloris'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.chloris.arma.osso,'arma');
   });
   test('v0.68 · Leandros em 3D: lança e escudo firme (parede de escudo)',async()=>{
     ok(heroi3dPronto('leandros'),'Leandros fora da lista 3D');eq(HEROIS3D.leandros.arma,'lanca');
-    ok(await carregarHeroi3D('leandros'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.leandros.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('leandros'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.leandros.arma.osso,'arma');
     ok(HEROI3D_DADOS.leandros.rig.ossos.some(o=>(o.nome||o.n||o[0])==='escudo')||JSON.stringify(HEROI3D_DADOS.leandros.rig).includes('escudo'),'osso do escudo');
     [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.lanca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
   });
   test('v0.69 · Kallias em 3D: espada curva na mão direita',async()=>{
     ok(heroi3dPronto('kallias'),'Kallias fora da lista 3D');eq(HEROIS3D.kallias.arma,'espada');
-    ok(await carregarHeroi3D('kallias'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.kallias.arma.osso,'arma');
+    ok(await carregarHeroi3DAntigo('kallias'),'arquivo 3D não carregou');eq(HEROI3D_DADOS.kallias.arma.osso,'arma');
   });
   test('v0.69 · Nikias em 3D: maça e escudo-torre firme',async()=>{
     ok(heroi3dPronto('nikias'),'Nikias fora da lista 3D');eq(HEROIS3D.nikias.arma,'maca');
-    ok(await carregarHeroi3D('nikias'),'arquivo 3D não carregou');ok(JSON.stringify(HEROI3D_DADOS.nikias.rig).includes('escudo'),'osso do escudo');
+    ok(await carregarHeroi3DAntigo('nikias'),'arquivo 3D não carregou');ok(JSON.stringify(HEROI3D_DADOS.nikias.rig).includes('escudo'),'osso do escudo');
     [0,1,2].forEach(c=>{const u=new Set();POSE_ARMA.maca.golpe(o=>u.add(o),{k:.45,combo:c});ok(!u.has('bracoE')&&!u.has('antebracoE'),'o braço do escudo não se mexe no golpe '+c);});
   });
   test('v0.70 · Ascensão sem o sol dourado sobre os arcos das arenas',async()=>{
