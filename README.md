@@ -17,6 +17,9 @@ Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, manten
 - **Combo de cinco golpes emendados**, corrida baixa, freada que desliza e execução com as duas mãos.
 - **Hecatonquiro e Encélado:** rostos legíveis, coroa de bronze e crina nova. Encélado luta num campo de cinza, sem o mar de lava.
 - **Queda da ilha:** os olhos no abismo têm a cor de cada titã.
+- **Criaturas novas:** centauro lanceiro, filhote de Ortro com duas cabeças, o caranguejo Karkinos e a píton do ninho, cada um com golpes próprios.
+- **Impacto:** as criaturas reagem no ponto do golpe e caem conforme o elemento que as derrotou. Alvos quebrados podem receber uma finalização com câmera própria; um toque pula.
+- **Tela inicial:** trocar a equipe não mostra mais heróis duplicados.
 
 ## v1.62 — Tudo no máximo
 
