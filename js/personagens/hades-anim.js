@@ -318,6 +318,7 @@ function poseHadesAlvo(R, s){
   }
   /* v0.55: o protagonista soma a postura da classe (parado, corrida, esquiva, golpe recebido, vitória) — protagonista-movimento.js */
   if (s.classe && typeof posturaClasse === 'function') posturaClasse(add, s, v, gd);
+  if (R.antes) R.antes(add, R, s, t, v);   /* v1.50: jeito próprio do corpo novo do Hades (hades-vida.js) */
   return P;
 }
 /* ---- rastro da lâmina ----  fita presa ao osso da espada (do fio perto da guarda até a ponta), em coordenadas
@@ -386,7 +387,8 @@ const HA_MOLA = {ganho:1.25, passos:240};   /* ω = rapidez do estado × ganho; 
 /* aplica a pose (v0.18: com s.corpo = {x, y, z, giro}, capa, cabelo, saia e asas ganham as molas de inércia por cima) */
 function poseHades(R, s){
   if (!R) return;
-  const dt = Math.min(.05, s.dt ?? .016);
+  const dt = Math.max(0, Math.min(.05, s.dt ?? .016));   /* o 1º quadro do visor pode vir com relógio para trás */
+  if (R.prepara) R.prepara(s, dt);   /* v1.58: Hades fora da Ascensão ganha a mesma coreografia (hades-vida.js) */
   R.fase += s.avanco ?? (dt * (s.vel || 0) * 11);   /* passos acompanham a velocidade */
   const P = poseHadesAlvo(R, s);
   const M = molasHades(R, s, P, dt);
@@ -410,5 +412,6 @@ function poseHades(R, s){
       R.em.set((pano ? Math.max(-.08, m.x * .64) : m.x)+ondula /* pano nao atravessa as pernas ao frear */, ondula*.55, m.z); R.qm.setFromEuler(R.em); b.quaternion.multiply(R.qm); }
   });
   if (typeof passadaChao === 'function') passadaChao(R, s, dt);   /* v1.50: o quadril assenta até o pé tocar o chão */
+  if (R.depois){ s.alvos = P; R.depois(R, s, dt); return; }   /* v1.50: punho, asas, cabelo e panos do Hades */
   if (typeof coreoLamina === 'function' && (s.coreo || R.punhos)) coreoLamina(R, s, dt);
 }

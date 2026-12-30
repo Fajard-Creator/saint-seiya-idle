@@ -73,6 +73,7 @@ async function abrirHades3D(k = 'hades'){
 /* demonstração de cada animação no visor (mesmos estados da Ascensão 3D) */
 function visorEstado(st, grupo, tempo, dt){
   const ta = st.ta; grupo.rotation.y = 0; grupo.position.y = 0;
+  const novo = visorCoreo(st, grupo, tempo, dt); if (novo) return novo;
   if (st.anim === 'correr') return {estado:'livre', vel:1, tempo, dt};
   if (st.anim === 'golpes'){
     const seq = [[0, .36], [1, .36], [2, .55]], pausa = .28, tot = seq.reduce((a, s) => a + s[1] + pausa, 0) + .5;
@@ -83,6 +84,22 @@ function visorEstado(st, grupo, tempo, dt){
   if (st.anim === 'correntes'){ const r = ta % 1.4; if (r < .55){ grupo.rotation.y = Math.min(1, r / .4) * Math.PI * 2; return {estado:'hab', t:r, tempo, dt}; } return {estado:'livre', vel:0, tempo, dt}; }
   if (st.anim === 'julgamento'){ const r = ta % 2.4; if (r < 1.3){ grupo.position.y = Math.sin(Math.min(1, r / .9) * Math.PI) * .45; return {estado:'esp', t:r, tempo, dt}; } return {estado:'livre', vel:0, tempo, dt}; }
   return {estado:'livre', vel:0, tempo, dt};
+}
+/* v1.58: os golpes, a habilidade e o especial de verdade do herói (kit e coreografia da Ascensão), emendados como na luta */
+function visorCoreo(st, grupo, tempo, dt){
+  const k = st.malha && st.malha.userData.heroi, K = k && k !== 'protagonista' && typeof a3dKit === 'function' && typeof coreoDe === 'function' && coreoDe(k, 'golpe', 0) ? a3dKit(k) : null; if (!K || K.tiro) return null;
+  const ta = st.ta, corpo = {x:0, y:0, z:0, giro:0, chao:0}, livre = v => { if (v) st.vz = (st.vz || 0) + 5.2 * dt; corpo.z = st.vz || 0; return {estado:'livre', vel:v, tempo, dt, corpo, guarda:0}; }, sv = THREE.MathUtils.smoothstep;
+  if (st.anim === 'correr') return livre(1);
+  const faz = (estado, combo, t, imp, fim, G) => { const coreo = coreoDe(k, estado, combo), tau = t < imp ? t / imp : 1 + Math.min(1, (t - imp) / Math.max(.05, fim - imp)); let y = typeof coreoAltura === 'function' ? coreoAltura(coreo, tau) : 0;
+    if (estado === 'golpe' && G.salto){ const v = Math.max(0, Math.min(1, (t / imp - .1) / .9)); y += 4 * v * (1 - v) * G.salto - .095 * Math.sin(Math.min(1, Math.max(0, (t - imp) / .15)) * Math.PI); }
+    if (estado === 'esp' && G.salto) y += .55 * G.salto * sv(tau, .22, .62) * (1 - Math.pow(Math.max(0, Math.min(1, (tau - .86) / .14)), 2));
+    if (G.gira){ const u = Math.min(1, t / imp); grupo.rotation.y = G.gira * Math.PI * 2 * (estado === 'hab' ? Math.min(1, t / G.gira) / G.gira : u * u * (3 - 2 * u)); }
+    grupo.position.y = Math.max(-.4, y); corpo.y = grupo.position.y; corpo.giro = grupo.rotation.y; corpo.z = st.vz || 0; return {estado, combo, t, k:t / fim, tempo, dt, coreo, tau, corpo}; };
+  if (st.anim === 'golpes'){ const L = K.golpes, tot = L.reduce((a, G, i) => a + G.dur * (i < L.length - 1 ? .84 : 1), 0) + .9; let r = ta % tot;
+    for (let i = 0; i < L.length; i++){ const G = L[i], d = G.dur * (i < L.length - 1 ? .84 : 1); if (r < d) return faz('golpe', i, r, G.imp, G.dur, G); r -= d; } return livre(0); }
+  if (st.anim === 'correntes'){ const r = ta % 1.5; return r < K.hab.fim && coreoDe(k, 'hab') ? faz('hab', 0, r, K.hab.imp, K.hab.fim, K.hab) : coreoDe(k, 'hab') ? livre(0) : null; }
+  if (st.anim === 'julgamento'){ const r = ta % (K.esp.fim + 1); return r < K.esp.fim && coreoDe(k, 'esp') ? faz('esp', 0, r, K.esp.imp, K.esp.fim, K.esp) : livre(0); }
+  return livre(0);
 }
 function fecharHades3D(){
   const st = VISOR3D; if (!st) return; VISOR3D = null; st.vivo = false; cancelAnimationFrame(st.raf);
