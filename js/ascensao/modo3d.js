@@ -1324,6 +1324,7 @@ function a3dApresentarQuadro(J,dt){
 function a3dPasso(J, real, quadro = null){
   if (J.pausado) return;
   if (J.travessia && typeof a3dTravessiaPasso === 'function') a3dTravessiaPasso(J, real);   /* v0.25: tela de carregamento do chefe */
+  if (typeof a3FinalPasso === 'function' && (J.fin || real > 0 && a3FinalTenta(J)) && a3FinalPasso(J, real, quadro)) return;   /* v1.50: finalização (finalizacao3d.js) */
   let dt = real; if (J.parado > 0){ J.parado -= real; dt = 0; }
   a3dTremeAlvos(J, real);
   if (typeof paCapaPasso === 'function') paCapaPasso(J, real);   /* v0.88: capa do protagonista */
@@ -1339,7 +1340,7 @@ function a3dPasso(J, real, quadro = null){
     J.solar.tempoEntrada=(J.solar.tempoEntrada||0)+real;
     a3SolVisual(J,J.chefeAtual,1);
   }
-  a3dEfeitos(J, real); a3dSilhuetaPasso(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real);
+  a3dEfeitos(J, real); a3dSilhuetaPasso(J, real); if (!J.solar && typeof a3dPortoesPasso === 'function') a3dPortoesPasso(J, real); if (!J.solar && typeof a3dChamasPasso === 'function') a3dChamasPasso(J, real); a3dCamera(J, real); if (J.finVolta) a3FinalCamVolta(J, real); if (typeof a3dTemploPasso === 'function') a3dTemploPasso(J, real);
   if(quadro) quadro.dt+=real; else a3dApresentarQuadro(J,real);
   a3dDicas(J, real);
   if (J.entorno && !J.solar) J.entorno.atualizar(real);
@@ -1734,7 +1735,7 @@ function a3ResolverArea(J, e, g){
     }
     const antes = A.hp;
     a3dSofrer(J, g.mult, e, {forte:g.forte, petrifica:g.petrifica}, A);
-    if (A.hp < antes) g.acertou = true;
+    if (A.hp < antes){ g.acertou = true; if (typeof a3dContatoHeroi === 'function') a3dContatoHeroi(J, e, A, g); }
   }
 }
 
@@ -1831,7 +1832,7 @@ function a3dInimigos(J, dt){
           if (typeof SOM === 'object') SOM.ataque('monstro:' + (e.sub ? 'minotauro' : e.tipo), e.chefe || e.sub ? 'forte' : 'golpe', {intervalo:60});
           const g = e.golpe;
           if(e.b.finalDominio||a3ColossoMecanico(e))a3FinalContato(J,e,g);
-          if (g.tipo === 'linha' && !e.sub){ const v = g.dash || 22; e.vx += g.fx * v; e.vz += g.fz * v; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
+          if (g.tipo === 'linha' && !e.sub){ const v = g.dash || 22; const q = g.avancou != null ? g.pegou ? .10 : Math.max(0, Math.min(1, (g.comp - g.avancou) * 3.2 / v)) : 1; e.vx += g.fx * v * q; e.vz += g.fz * v * q; if (!e.voa) a3dPoeira(J, e.x, e.z, 6, .6); }
           a3ResolverArea(J, e, g);
           { const R = !e.chefe && !e.sub && A3D_RITMO[e.tipo];   /* v1.02: investida que erra deixa o monstro tonto */
             if (R && R.tonto && g.tipo === 'linha' && !g.acertou){ e.stun = Math.max(e.stun || 0, R.tonto); a3dNum(J, new THREE.Vector3(e.x, e.y + e.b.alt + .4, e.z), 'Tonto', 'bloq'); } }
@@ -2104,7 +2105,8 @@ function a3dPreparar(J, e, fx, fz, encadeia){
       new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide}));
     faixa.position.z = .01; faixa.scale.y = .01; m.add(faixa);
     J.efeitos.push({o:m, t:0, dur:g.prep, decal:true, enche:true, relogio:faixa, contorno:borda, raio:g.comp, linha:true, geoPropria:true}); g.decal = m; }
-  if (g.salto) e.salto = {x0:e.x, z0:e.z, x1:g.x, z1:g.z - .01, alt:g.altSalto};   /* o salto em arco acontece durante a preparação */
+  if (g.salto){ const dx = g.x - e.x, dz = g.z - e.z, d = Math.hypot(dx, dz) || 1, q = Math.max(0, d - Math.min(d * .5, a3dToque(e) * .72)) / d; e.salto = {x0:e.x, z0:e.z, x1:e.x + dx * q, z1:e.z + dz * q - .01, alt:g.altSalto}; }   /* v1.50: cai encostado no alvo, não dentro dele */
+    /* o salto em arco acontece durante a preparação */
 }
 /* fases do chefe: a 70% e 35% ruge (invulnerável por instantes), muda os golpes e chama reforços */
 /* v1.50: fala de um momento (js/core/som.js, falaDe); sem a gravação, silêncio */

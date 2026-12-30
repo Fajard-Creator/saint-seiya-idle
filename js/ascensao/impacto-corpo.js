@@ -180,7 +180,7 @@ function a3Morre(J, e, M, V, dt, X){
   if (C.pano){ a3BxMorrendo(J, e, M, V, dt, X); return; }
   if (C.cheio && C.K.congela){ if (dt > 0 && t < C.pre) M.parou = true; if (t >= C.pre && !C.quebrou){ C.quebrou = true; a3Estilhaca(J, e, C); } return; }
   if (t >= C.pre && dt > 0 && !M.trapo){ const K = C.cheio ? C.K : {}, P = C.grande, f = C.forte ? 1 : .55, corte = C.forte && (C.causa === 'metal' || C.causa === 'sombra' || M.sorte() < .4), pecas = A3_PECAS[M.nome] && (M.nome === 'esqueleto' || C.forte) && !K.traga && !K.treme;
-    M.solta = {vivo:false, larga:true, parte:corte, solta:pecas ? A3_PECAS[M.nome] : [], ix:C.ix, iz:C.iz, reg:C.reg, vx:C.vx * .6, vz:C.vz * .6, v:(P ? 1.5 : e.b.pesado ? 2.9 : 5.4) * f * (K.v || 1) * (K.esmaga ? .35 : 1), sobe:(P ? .2 : e.b.pesado ? 1.1 : 2.7) * f * (K.esmaga ? -3 : 1) * (K.sobe || 1), duro:C.pedra || !!K.treme, rola:M.D.tipo !== 'bipede' ? (C.lx > 0 ? 1 : -1) * (.6 + M.sorte() * .6) : 0, giro:(M.sorte() - .5) * (C.forte ? 5 : 2), tonus:C.pedra ? () => 1 : K.tonus || (P ? t => .55 * (1 - a3BxS(t, .2, .9)) + .05 : null), causa:K}; }
+    M.solta = {vivo:false, larga:true, parte:corte, solta:pecas ? A3_PECAS[M.nome] : [], ix:C.ix, iz:C.iz, reg:C.reg, vx:C.vx * .6, vz:C.vz * .6, v:(P ? 1.5 : e.b.pesado ? 2.9 : 5.4) * f * (K.v || 1) * (K.esmaga ? .35 : 1), sobe:(P ? .2 : e.b.pesado ? 1.1 : 2.7) * f * (K.esmaga ? -3 : 1) * (K.sobe || 1) - (e.impCrava ? 11 : 0), duro:C.pedra || !!K.treme, rola:M.D.tipo !== 'bipede' ? (C.lx > 0 ? 1 : -1) * (.6 + M.sorte() * .6) : 0, giro:(M.sorte() - .5) * (C.forte ? 5 : 2), tonus:C.pedra ? () => 1 : K.tonus || (P ? t => .55 * (1 - a3BxS(t, .2, .9)) + .05 : null), causa:K}; }
 }
 /* o que o elemento deixa no lugar, no instante do golpe final */
 function a3CausaNasce(J, e, C){
