@@ -40,3 +40,6 @@
 #a3 .a3-al-en{position:relative;width:40px;height:5px;background:rgba(10,10,14,.85);border:1px solid rgba(201,162,92,.45);border-radius:2px;overflow:hidden}
 #a3 .a3-al-en i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#f0d078,#b8862e);transition:width .2s ease-out}
 @media (max-height:500px){#a3 .a3-al-en{width:34px}}
+
+/* v1.59: queda da ilha — só a cena e o título na tela */
+.a3.queda .a3-bts,.a3.queda .a3-joy,.a3.queda .a3-grupo,.a3.queda .a3-topo,.a3.queda #a3Prog,.a3.queda .a3-mapa,.a3.queda .a3-dica,.a3.queda .a3-passo,.a3.queda .a3-en,.a3.queda .a3-flut,.a3.queda .a3-distancia,.a3.queda .a3-rota,.a3.queda .a3-preparo,.a3.queda .a3-cadeia,.a3.queda .a3-res{opacity:0!important;transition:opacity .35s;pointer-events:none}

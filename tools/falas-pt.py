@@ -68,6 +68,10 @@ V.update({
  'minotauro':(dict(pm_alex=.8,am_fenrir=.2),-5,.9,dict(sub=.4,sala=.35,rouco=.35)),
 })
 for _k,_m in _j.load(open(_o.path.join(_o.path.dirname(__file__),'falas-pt-textos.json'))).items(): F.setdefault(_k,{}).update(_m)
+EN='--golpes-en' in sys.argv   # nomes dos golpes em inglês (v1.59): só as falas esp, esp2 e hab de golpes-en.json, com vozes nativas
+if EN:
+    sys.argv.remove('--golpes-en'); _d=_j.load(open(_o.path.join(_o.path.dirname(__file__),'golpes-en.json')))
+    V.update({k:(d['voz'],d['tom'],d['vel'],d['fx']) for k,d in _d.items()}); F.clear(); F.update({k:d['falas'] for k,d in _d.items()})
 for _k in F: F[_k].pop('x',None)
 
 if '--juntar' in sys.argv:
@@ -101,7 +105,7 @@ for p in quem:
     for m,t in F[p].items():
         if os.environ.get('SO') and m not in os.environ['SO'].split(','): continue
         if m=='entra' and p=='automato' or t.isupper(): t=t.capitalize()
-        x,_=K.create(t,voice=est,speed=vel,lang='pt-br'); x=x.astype(float); x=np.trim_zeros(np.where(abs(x)<.004,0,x)); x/=abs(x).max()
+        x,_=K.create(t,voice=est,speed=vel,lang='pt-br' if not EN else 'en-gb' if max(mist,key=mist.get)[0]=='b' else 'en-us'); x=x.astype(float); x=np.trim_zeros(np.where(abs(x)<.004,0,x)); x/=abs(x).max()
         y=tom(x,st)
         if fx.get('coro'):
             z=y.copy()

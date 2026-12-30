@@ -857,8 +857,9 @@
     hs.forEach(r => ok(r.bottom > t.bottom, 'herói acima do tronco do titã')); ok(hs.every(r => r.left >= -1 && r.right <= innerWidth + 1), 'herói fora da tela');
     const ro = TITA_CENAS[pr.cfg.colosso.cena].rosto; ok(q.top + ro[1] * q.height > scr.querySelector('.turnbar').getBoundingClientRect().bottom, 'rosto atrás da fila de turnos');
     /* golpe do titã: acerta e deixa onda de choque e poeira no chão */
-    let n = 0; await lunge(b, T, b.heroes[0], () => n++, false); eq(n, 1, 'golpe do titã');
-    ok($('fxl').querySelector('.tc-onda') || $('fxl').querySelector('.tc-poeira'), 'golpe sem impacto no chão');
+    let n = 0, chao = 0; const vigia = new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(x => { if (x.classList && (x.classList.contains('tc-onda') || x.classList.contains('tc-poeira'))) chao++; }))); vigia.observe($('fxl'), {childList:true, subtree:true});   /* o efeito dura 0,7 s: numa máquina ocupada já saiu da tela quando o golpe termina */
+    await lunge(b, T, b.heroes[0], () => n++, false); eq(n, 1, 'golpe do titã'); await new Promise(r => setTimeout(r)); vigia.disconnect();
+    ok(chao, 'golpe sem impacto no chão');
     /* herói salta até o corpo do titã: o golpe acerta um ponto do tronco */
     let pt = null; await lunge(b, b.heroes[1], T, () => { pt = center(b, T); }, false); const f = $('field').getBoundingClientRect();
     ok(pt && pt.y + f.top >= t.top - 2 && pt.y + f.top <= t.bottom + 2 && pt.x + f.left >= t.left - 2 && pt.x + f.left <= t.right + 2, 'golpe fora do tronco'); ok(!T.fxPonto, 'ponto do golpe ficou preso');
@@ -1682,6 +1683,7 @@
       J.arenas.slice(0,-2).forEach(a=>a.feita=true);
       J.h.z=s.z0+6;J.h.y=s.y;J.arenaFechada=s;
       a3dRoteiro(J);ok(J.travessia&&!J.solar);
+      for(let i=0;i<130&&!J.travessia.quedaFim;i++)a3dPasso(J,1/30);   /* v1.59: a ilha desaba antes */
       for(let i=0;i<51;i++)a3dPasso(J,1/30);
       ok(J.solar.rugido.value>.9 && J.solar.tempoEntrada>0,'animação durante a travessia');
       for(let i=51;i<115;i++)a3dPasso(J,1/30);
@@ -1738,7 +1740,8 @@
       const s=J.arenas.at(-2);J.arenas.slice(0,-2).forEach(a=>a.feita=true);
       J.h.z=s.z0+6;J.h.y=s.y;J.arenaFechada=s;a3dRoteiro(J);
       const passo=n=>{for(let i=0;i<n;i++){J.h.inv=9;J.h.hp=J.h.max;if(e&&e.vivo)e.cd=99;a3dPasso(J,1/30);}};
-      let e=null;passo(130);e=J.chefeAtual;ok(e&&e.b.tita);
+      let e=null;passo(235);e=J.chefeAtual;   /* v1.59: mais 3,5 s da queda da ilha */
+      ok(e&&e.b.tita);
       passo(10);
       const S3=J.solar;
       if(S3.t3){   /* v1.50: corpo esculpido. Vale a mesma cena: cede, levanta, urra, afunda inteiro e só então some. */
@@ -1810,6 +1813,25 @@
       const menu=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});cv.dispatchEvent(menu);ok(menu.defaultPrevented,'menu do navegador abriu');
       J.apertos={};toque();ok(!J.pc&&vis(joy),'toque não voltou ao celular');ok(!J.apertos.atk,'toque no cenário atacou');
     }finally{sairAscensao3D(true);fresh();}
+  });
+  test('Ascensão v1.59: a ilha desaba antes do titã — piso em blocos, grupo cai e a arena abre inteira',async()=>{
+    fresh();a3dEstado().max=84;await iniciarAscensao3D(12,['hades','zeus','poseidon']);
+    const J=A3;cancelAnimationFrame(J.raf);
+    try{
+      const s=J.arenas.at(-2);J.arenas.slice(0,-1).forEach(a=>a.feita=true);
+      a3dHerois(J).forEach((h,i)=>{h.x=i-1;h.z=(s.z0+s.z1)/2;h.y=s.y;h.grp.position.set(h.x,s.y,h.z)});
+      J.arenaQueda=s;a3dTravessia(J,J.arenas.at(-1));let pior=0;
+      for(let i=0;i<12;i++)a3dPasso(J,1/15);
+      const Q=J.travessia.queda;ok(Q&&Q.blocos.length>20,'piso partido em blocos');
+      let area=0;const p=Q.topo.userData.base;for(let k=0;k<p.length;k+=9)area+=Math.abs((p[k+3]-p[k])*(p[k+8]-p[k+2])-(p[k+6]-p[k])*(p[k+5]-p[k+2]))/2;
+      ok(Math.abs(area/(s.meia*2*(s.z1-s.z0))-.97)<.02,'os blocos cobrem o piso: '+area);
+      for(let i=0;i<70&&!J.travessia.quedaFim;i++){a3dPasso(J,1/15);if(!J.travessia.quedaFim)pior=Math.min(pior,J.h.grp.position.y-s.y);}
+      ok(J.travessia.quedaFim&&pior<-4,'o grupo despenca: '+pior);
+      ok(!J.cena.children.some(o=>/^Queda/.test(o.name||'')),'blocos retirados da cena');
+      for(let i=0;i<80&&J.travessia;i++)a3dPasso(J,1/15);
+      ok(!J.travessia&&J.solar&&J.chefeAtual,'o titã desperta');
+      for(const h of a3dHerois(J)){ok(Math.abs(h.grp.position.y-J.solar.piso)<1.2,'herói no chão da arena: '+h.k+' '+h.grp.position.y);ok(Math.abs(h.grp.rotation.x)<.6,'em pé');}
+    }finally{sairAscensao3D(true);}
   });
   test('Ascensão v0.42: gráficos Baixa/Média/Alta/Ultra — sombra, névoa, resolução e preferência antiga',async()=>{
     fresh();S.settings.a3Auto=false;const antes={g:S.settings.a3Graf,l:S.settings.a3Leve,h:S.settings.a3HD};

@@ -2214,7 +2214,7 @@ function a3dRoteiro(J,despertar=false){
     if (typeof a3dGrupoLevantar === 'function') a3dGrupoLevantar(J);   /* v0.21: os caídos se levantam com 35% */
     /* v0.25: depois da última arena, a travessia (tela de carregamento) leva o grupo para dentro do templo do chefe */
     const sc = typeof a3dArenaChefeDepois === 'function' && a3dArenaChefeDepois(J, s);
-    if (sc){J.finalLento=0;a3dTravessia(J,sc);}
+    if (sc){J.finalLento=0;J.arenaQueda=s;a3dTravessia(J,sc);}
     else a3dAviso('Caminho livre — continue subindo', 1300, 'ok');
   }
 }
@@ -2462,6 +2462,7 @@ function a3dCamera(J, dt){
     J.planoVia.value.set(H.y+.13,H.z-.38);
     if(J.luzVia)J.luzVia.opacity=.83+.13*Math.sin(J.tempo*9);
   }
+  if(J.travessia&&J.travessia.queda&&typeof a3QuedaCam==='function')a3QuedaCam(J,c);
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
   const passoTexel = 2 * A3D_SOL.area / (J.sol.shadow.mapSize.x || 1024), tx = Math.round(H.x / passoTexel) * passoTexel, tz = Math.round(H.z / passoTexel) * passoTexel;
   J.sol.target.position.set(tx, H.y, tz); J.sol.position.set(tx + A3D_SOL.x, H.y + A3D_SOL.y, tz + A3D_SOL.z);   /* alvo quantizado no texel: a sombra não ferve ao andar */

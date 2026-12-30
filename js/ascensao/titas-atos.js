@@ -233,7 +233,7 @@ T3_ATOS.kraken={voz:['agua',5.5,.32],alto:21,K:2.35,pos:[0,-2.2,17.2],po:0x6fb6a
         for(let i=0;i<p.count;i++){const y=p.getY(i),r=Math.hypot(p.getX(i),p.getZ(i))||1,f=Math.max(0,p.getZ(i)/r);
           tmp.copy(A).lerp(B,f*.55).multiplyScalar(.72+.28*Math.min(1,Math.max(0,(y+1)/3.4))*(.92+.08*Math.sin(y*7)));c.push(tmp.r,tmp.g,tmp.b);}
         g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g;};
-      const grupo=S.manto=new T.Group();grupo.position.set(0,0,-.7);C.G.add(grupo);
+      const grupo=S.manto=new T.Group();grupo.visible=false; /* v1.59: sai de cena até o corpo novo */grupo.position.set(0,0,-.7);C.G.add(grupo);
       const perfil=[[0,-1.15],[3.9,-1.05],[4.35,-.35],[4.15,.55],[3.75,1.35],[3.35,2.05],[2.75,2.55],[1.7,2.85],[0,2.95]].map(p=>new T.Vector2(p[0],p[1]));
       const manto=new T.Mesh(tinta(new T.LatheGeometry(perfil,48),0x103845,0x3a2a3a),pele);
       manto.name='Kraken manto';manto.scale.set(1,1,.78);manto.frustumCulled=false;grupo.add(manto);

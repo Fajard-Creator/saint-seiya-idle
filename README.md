@@ -9,6 +9,14 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.59 — A ilha desaba
+
+[Abrir KLEOS v1.59](https://fajard-creator.github.io/saint-seiya-idle/?v=1.59)
+
+- **Chegada aos sete titãs:** vencida a última arena, a ilha racha, se parte em blocos e o grupo despenca na direção da luz do titã. Um toque pula a cena.
+- **Golpes em inglês:** os 22 heróis com voz gritam o nome da habilidade e do especial em inglês, cada um com o seu timbre.
+- **Imagem mais nítida:** no celular, a qualidade Alta estava mais borrada que a Média; agora está acima dela.
+
 ## v1.58 — Titãs de pé e arte nova
 
 [Abrir KLEOS v1.58](https://fajard-creator.github.io/saint-seiya-idle/?v=1.58)

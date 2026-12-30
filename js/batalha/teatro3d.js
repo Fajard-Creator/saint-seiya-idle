@@ -65,6 +65,7 @@ const Teatro3D = (() => {
   }
   /* ---------- a cena da vez ---------- */
   function entrar(c, onde, antes){
+    if (!cv) return false;   /* o contexto já foi solto (Ascensão aberta): a cena renasce quando o motor voltar */
     cenas.add(c); cena = c; lentos = 0; if (antes) onde.insertBefore(cv, antes); else onde.appendChild(cv);
     c.J.cine3 = K; K.corDom = null; r.toneMappingExposure = .9; W = H = 0; dyn = null; ociosoDesde = 0; ant = 0; r.shadowMap.needsUpdate = true; acordar();
   }
