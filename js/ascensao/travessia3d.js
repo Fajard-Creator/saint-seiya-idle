@@ -39,6 +39,7 @@ function a3dTravessia(J, alvo){
 /* a cada quadro (relógio real do jogo) */
 function a3dTravessiaPasso(J, real){
   const V = J.travessia; if (!V) return;
+  if (typeof a3QuedaPasso === 'function' && a3QuedaPasso(J, V, real)) return;   /* v1.59: nos titãs, a ilha se parte e o grupo cai (queda-ilha.js) */
   const P = A3D_TRAVESSIA, el = J.travEl; V.t += real;
   const t1 = P.espera, t2 = t1 + P.entra, t3 = t2 + P.segura, t4 = t3 + P.sai;
   if (V.t < t1){J.parado=.1;return;}

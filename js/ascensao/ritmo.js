@@ -72,8 +72,8 @@ function a3Densidade(J,w,h,dpr){
   if(!J.movel)return Math.min(dpr,G.dprPC,Math.sqrt(6000000/(w*h)));   /* teto de ~6 Mpx no computador (monitor grande não estoura a placa) */
   /* crash iOS: no celular Alta/Ultra ficam com teto de 900px/1,9Mpx e densidade 2 (antes Ultra
      desenhava 1179x2556=3,0Mpx + HDR + sombra 2048 no iPhone, ate o Safari matar a pagina) */
-  const pesado=J.graf==='alta'||J.graf==='ultra'; const lado=Math.min(G.lado,pesado?720:900), pixels=Math.min(G.pixels,pesado?1050000:1900000);
-  return Math.min(dpr,G.leve?1:pesado?1.6:2,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
+  const lado=Math.min(G.lado,900), pixels=Math.min(G.pixels,1300000);   /* v1.58: Alta voltou a ser mais nítida que Média (1,3 contra 1,12 Mpx), sem passar do teto do iPhone */
+  return Math.min(dpr,G.leve?1:2,lado/Math.min(w,h),Math.sqrt(pixels/(w*h)));
 }
 function a3Preferencia(k,v){
   if(k==='a3Graf'){

@@ -1,0 +1,349 @@
+{
+ "hades": {
+  "voz": {
+   "am_onyx": 0.7,
+   "bm_george": 0.3
+  },
+  "tom": -3.2,
+  "vel": 0.86,
+  "fx": {
+   "sub": 0.3,
+   "sala": 0.5,
+   "escuro": 1
+  },
+  "falas": {
+   "esp": "Judgment of the Underworld!",
+   "esp2": "Wrath of the Underworld!",
+   "hab": "Chains of the Dead!"
+  }
+ },
+ "zeus": {
+  "voz": {
+   "am_fenrir": 0.6,
+   "am_michael": 0.4
+  },
+  "tom": -2.8,
+  "vel": 0.94,
+  "fx": {
+   "sub": 0.2,
+   "sala": 0.55,
+   "brilho": 1
+  },
+  "falas": {
+   "esp": "The Wrath of Thunder!",
+   "esp2": "Heavenly Judgment!",
+   "hab": "Lightning Strike!"
+  }
+ },
+ "poseidon": {
+  "voz": {
+   "bm_george": 0.7,
+   "am_onyx": 0.3
+  },
+  "tom": -2.6,
+  "vel": 0.92,
+  "fx": {
+   "sub": 0.22,
+   "sala": 0.45
+  },
+  "falas": {
+   "esp": "Fury of the Tides!",
+   "esp2": "Abyssal Deluge!",
+   "hab": "Guardian Tide!"
+  }
+ },
+ "kallias": {
+  "voz": {
+   "am_liam": 0.7,
+   "am_puck": 0.3
+  },
+  "tom": 0,
+  "vel": 1.05,
+  "fx": {
+   "sala": 0.22,
+   "brilho": 1
+  },
+  "falas": {
+   "esp": "Rising Sun Slash!",
+   "hab": "Solar Spin!"
+  }
+ },
+ "leandros": {
+  "voz": {
+   "am_michael": 0.6,
+   "am_adam": 0.4
+  },
+  "tom": -2,
+  "vel": 0.98,
+  "fx": {
+   "sala": 0.25
+  },
+  "falas": {
+   "esp": "Aegis of Mycenae!",
+   "hab": "Wall of Mycenae!"
+  }
+ },
+ "theron": {
+  "voz": {
+   "bm_fable": 0.6,
+   "bm_lewis": 0.4
+  },
+  "tom": -1.6,
+  "vel": 0.92,
+  "fx": {
+   "sala": 0.45,
+   "brilho": 1
+  },
+  "falas": {
+   "esp": "Eternal Blizzard!",
+   "hab": "Frozen Trail!"
+  }
+ },
+ "phaedra": {
+  "voz": {
+   "af_nicole": 0.35,
+   "af_kore": 0.65
+  },
+  "tom": -0.8,
+  "vel": 1.04,
+  "fx": {
+   "sala": 0.3
+  },
+  "falas": {
+   "esp": "Twilight Blade!",
+   "hab": "Twilight Step!"
+  }
+ },
+ "aurelios": {
+  "voz": {
+   "bm_lewis": 0.7,
+   "am_michael": 0.3
+  },
+  "tom": -0.8,
+  "vel": 0.98,
+  "fx": {
+   "sala": 0.38,
+   "brilho": 1
+  },
+  "falas": {
+   "esp": "Golden Judgment!",
+   "hab": "Circle of Dawn!"
+  }
+ },
+ "damon": {
+  "voz": {
+   "am_adam": 0.7,
+   "am_eric": 0.3
+  },
+  "tom": -2.2,
+  "vel": 1.0,
+  "fx": {
+   "sala": 0.22
+  },
+  "falas": {
+   "esp": "Gladius of the Legion!",
+   "hab": "Forward Charge!"
+  }
+ },
+ "erebos": {
+  "voz": {
+   "am_onyx": 0.5,
+   "bm_lewis": 0.5
+  },
+  "tom": -3.8,
+  "vel": 0.88,
+  "fx": {
+   "sub": 0.25,
+   "sala": 0.55,
+   "escuro": 1
+  },
+  "falas": {
+   "esp": "Vortex of the Abyss!",
+   "hab": "Abyssal Well!"
+  }
+ },
+ "helion": {
+  "voz": {
+   "am_echo": 0.7,
+   "am_liam": 0.3
+  },
+  "tom": 0.6,
+  "vel": 1.02,
+  "fx": {
+   "sala": 0.35,
+   "brilho": 1
+  },
+  "falas": {
+   "esp": "Golden Sun Strike!",
+   "hab": "Zenith Wheel!"
+  }
+ },
+ "hercules": {
+  "voz": {
+   "am_fenrir": 0.7,
+   "am_adam": 0.3
+  },
+  "tom": -4,
+  "vel": 0.94,
+  "fx": {
+   "sub": 0.25,
+   "sala": 0.3,
+   "rouco": 0.15
+  },
+  "falas": {
+   "esp": "Wrath of the Twelve Labors!",
+   "hab": "Earth Shaker!"
+  }
+ },
+ "lykos": {
+  "voz": {
+   "bm_fable": 0.5,
+   "am_echo": 0.5
+  },
+  "tom": -1.2,
+  "vel": 1.08,
+  "fx": {
+   "sala": 0.28
+  },
+  "falas": {
+   "esp": "Fangs of the Blizzard!",
+   "hab": "Snowstorm Pounce!"
+  }
+ },
+ "myron": {
+  "voz": {
+   "am_puck": 0.8,
+   "am_liam": 0.2
+  },
+  "tom": 1.4,
+  "vel": 1.05,
+  "fx": {
+   "sala": 0.28
+  },
+  "falas": {
+   "esp": "Arrows of the Sacred Grove!",
+   "hab": "Forest Rain!"
+  }
+ },
+ "nikias": {
+  "voz": {
+   "bm_daniel": 0.6,
+   "am_adam": 0.4
+  },
+  "tom": -2.8,
+  "vel": 0.95,
+  "fx": {
+   "sala": 0.28
+  },
+  "falas": {
+   "esp": "Iron Bastion!",
+   "hab": "Iron Wall!"
+  }
+ },
+ "perseu": {
+  "voz": {
+   "bm_daniel": 0.7,
+   "am_puck": 0.3
+  },
+  "tom": 0.8,
+  "vel": 1.05,
+  "fx": {
+   "sala": 0.26
+  },
+  "falas": {
+   "esp": "Mirror of the Gorgon!",
+   "hab": "Winged Step!"
+  }
+ },
+ "chloris": {
+  "voz": {
+   "bf_lily": 0.7,
+   "af_heart": 0.3
+  },
+  "tom": 0.8,
+  "vel": 0.97,
+  "fx": {
+   "sala": 0.42
+  },
+  "falas": {
+   "esp": "Lotus of Renewal!",
+   "hab": "Garden of Renewal!"
+  }
+ },
+ "eudora": {
+  "voz": {
+   "af_bella": 0.7,
+   "af_nova": 0.3
+  },
+  "tom": 0,
+  "vel": 1.06,
+  "fx": {
+   "sala": 0.32,
+   "brilho": 1
+  },
+  "falas": {
+   "esp": "Rain of Embers!",
+   "hab": "Trail of Embers!"
+  }
+ },
+ "ianthe": {
+  "voz": {
+   "bf_isabella": 0.6,
+   "af_sky": 0.4
+  },
+  "tom": 0.4,
+  "vel": 0.97,
+  "fx": {
+   "sala": 0.45
+  },
+  "falas": {
+   "esp": "Blessing of the Living Waters!",
+   "hab": "Living Fountain!"
+  }
+ },
+ "nyxara": {
+  "voz": {
+   "bf_emma": 0.6,
+   "af_aoede": 0.4
+  },
+  "tom": -2.2,
+  "vel": 0.92,
+  "fx": {
+   "sala": 0.52
+  },
+  "falas": {
+   "esp": "Obsidian Eclipse!",
+   "hab": "Shards of Night!"
+  }
+ },
+ "panaceia": {
+  "voz": {
+   "af_sarah": 0.7,
+   "bf_alice": 0.3
+  },
+  "tom": -0.4,
+  "vel": 0.98,
+  "fx": {
+   "sala": 0.42
+  },
+  "falas": {
+   "esp": "Elixir of All Cures!",
+   "hab": "Serpent's Blessing!"
+  }
+ },
+ "thalassa": {
+  "voz": {
+   "af_jessica": 0.6,
+   "af_sky": 0.4
+  },
+  "tom": 1.0,
+  "vel": 1.06,
+  "fx": {
+   "sala": 0.28
+  },
+  "falas": {
+   "esp": "High Tide Arrow!",
+   "hab": "Rain of the Tides!"
+  }
+ }
+}
