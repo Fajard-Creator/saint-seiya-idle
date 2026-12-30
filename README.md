@@ -9,6 +9,15 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.58 — Titãs de pé e arte nova
+
+[Abrir KLEOS v1.58](https://fajard-creator.github.io/saint-seiya-idle/?v=1.58)
+
+- **Hecatonquiro de volta:** o titã do templo 84 não aparecia na 1.57; a luta funciona de novo.
+- **Arte nova:** Ianthe, Myron, Damon, Eudora e Lykos ganharam pinturas na ficha, sete trajes têm pintura própria e Atividades, Oráculo e Mercado têm fundos novos.
+- **Combate mais legível:** o aviso de golpe em cone tem borda, e o inimigo comum não atravessa mais colunas e muros.
+- **Mais estável no iPhone:** menos memória na Ascensão e capas mais curtas, que deixam as pernas à vista.
+
 ## v1.55 — Salão novo
 
 [Abrir KLEOS v1.55](https://fajard-creator.github.io/saint-seiya-idle/?v=1.55)

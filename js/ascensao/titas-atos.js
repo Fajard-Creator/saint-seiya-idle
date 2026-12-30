@@ -511,3 +511,10 @@ T3_ATOS.hecatonquiro={voz:['trovao',8,.22],alto:20,K:2.6,pos:[0,-12.1,13.2],po:0
     const U=C.mat.uniforms;U.pedra.value=v.morto?t3ss(mt,1.3,3):0;U.emiK.value=v.morto?1+1.4*Math.exp(-Math.pow((mt-.6)*4,2))-t3ss(mt,1.1,2.8):1;
   }
 };
+/* rochas nas mãos de trás: na chuva voam em arco e voltam a nascer na palma */
+function t3Pedras(J,S,T,C,nome,n){
+  S.raiz.remove(C.solta(nome,S.raiz));const m=new T.InstancedMesh(t3Geo(T,C.B.malhas[nome]),C.matS,n);m.frustumCulled=false;S.raiz.add(m);const M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),ei=new T.Vector3(.4,1,.2).normalize(),st=Array.from({length:n},()=>({k:1,v:null,p:new T.Vector3(),r:0}));
+  return {n,m,poe(i,mao,dir,g,a,id,chu,l,dt,t){const x=st[i];if(chu&&id>=.02+l*.07&&id<1&&!x.v&&x.k>.9){x.p.copy(mao);x.v=new T.Vector3((Math.random()-.5)*9-mao.x*.8,7,-13-Math.random()*7);}
+    if(x.v){x.v.y-=22*dt;x.p.addScaledVector(x.v,dt);x.r+=dt*6;if(x.p.y<.4){a3dPoeira(J,x.p.x,x.p.z+S.centro,6,1.1);a3dLascas(J,x.p.x,x.p.z+S.centro,J.leve?2:5,1);x.v=null;x.k=0;}else p.copy(x.p);}
+    if(!x.v){x.k=Math.min(1,x.k+dt*.45);p.copy(mao).addScaledVector(dir,2.0);x.r+=dt*.1;}q.setFromAxisAngle(ei,x.r+i);m.setMatrixAt(i,M.compose(p,q,s.setScalar(C.K*(.46+.09*(i%3))*t3ss(x.k,.2,1)+.001)));m.instanceMatrix.needsUpdate=true;}};
+}
