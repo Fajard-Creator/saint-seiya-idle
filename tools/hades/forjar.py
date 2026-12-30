@@ -59,6 +59,6 @@ else:
     im=tinta.pinta(np.load(AQ+'/rosto.npz')['V'].astype(float),np.load(AQ+'/rosto.npz')['N'].astype(float)); 
     if ras: [i.save(ras+'/'+n+'.png') for i,n in zip(im,('cor','mat','nrm'))]
 def webp(i,l,q): i=i.resize((l,l),1) if i.width!=l else i; b=io.BytesIO(); i.save(b,'WEBP',quality=q,method=6); return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
-D['cor']=webp(im[0],2048,80); D['mat']=webp(im[1],1024,78); D['nrm']=webp(im[2],1024,86)
+D['cor']=webp(im[0],2048,89); D['mat']=webp(im[1],1024,84); D['nrm']=webp(im[2],1536,84)
 s='/* GERADO por tools/hades/forjar.py - nao editar a mao. Corpo do Hades (js/personagens/hades-novo.js): %d triangulos de perto, %d de longe. Origem: tools/hades/ORIGEM.md */\nwindow.HADES_NOVO_DADOS = '%(D['corpo']['nt']+D['cabelo']['nt'],D['corpo']['nl']+D['cabelo']['nl'])+json.dumps(D,separators=(',',':'))+';\n'
 open(AQ+'/../../js/data/herois3d/hades-novo.js','w').write(s); print('pacote',len(s)//1024,'KB | malha',(len(D['corpo']['b'])+len(D['cabelo']['b']))//1024,'cor',len(D['cor'])//1024,'mat',len(D['mat'])//1024,'nrm',len(D['nrm'])//1024,'| ossos',NB,'|',round(time.time()-t0,1),'s')

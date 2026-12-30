@@ -226,6 +226,8 @@ function g3Assina(J, H, combo){
     if ((H.k === 'perseu' || H.k === 'damon') && combo === (H.k === 'damon' ? 0 : 1)) g3Risco(J, [H.x + fx * .7, y + 1.15, H.z + fz * .7], [H.x + fx * 3, y + 1.12, H.z + fz * 3], {idioma:id, larg:.36 * k, dur:.22, varre:.05});
     if (H.k === 'nikias' && combo === 1 || H.k === 'hercules' && combo === 0) g3Jato(J, 'estilhaco', id, x, y + .1, z, 7 * k, {r0:.1, r1:.5, fora:2.4, sobe:4.4, grav:15, tam:.18, dur:.6, alonga:1.2, gira:16, piso:y + .03}), g3Chao(J, G3_CHAO[id], id, x, z, 1.4 * k, .8);
     if (H.k === 'helion' && combo === 1) for (let i = 0; i < 5; i++){ const a = H.rot + (i - 2) * .55; g3Risco(J, [H.x + Math.sin(a) * 1.1, y + .2, H.z + Math.cos(a) * 1.1], [H.x + Math.sin(a) * 4.2, y + .12, H.z + Math.cos(a) * 4.2], {idioma:id, larg:.40 * k, dur:.32, varre:.08, atraso:Math.abs(i - 2) * .02, afia:.5}); }   /* os raios correm pelo chão */
+    if (H.k === 'hades' && H.combo === 2) g3Jato(J, 'alma', id, H.x, y + .2, H.z, 3 * k, {r0:.6, r1:1.4, fora:1.6, sobe:1.4, tam:.55, dur:.55, gira:0});   /* o giro solta almas em volta */
+    if (H.k === 'hades' && H.combo === 3) g3Chao(J, 'corte', id, x + fx * .3, z + fz * .3, 2 * k, .9, {ang:H.rot + 1, prop:.16}), g3Jato(J, 'fumaca', id, x, y + .15, z, 4 * k, {r0:.2, r1:.5, fora:1.8, sobe:.6, tam:.9, dur:.5});   /* o salto rasga o chão */
     if (H.k === 'aurelios') g3Chao(J, 'corte', id, x + fx * .8, z + fz * .8, 1.8 * k, .8, {ang:H.rot + (combo ? 1.2 : -.3), prop:.16});
     return; }
   switch (H.k){

@@ -1984,7 +1984,7 @@
       J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); J.lento = 0; J.h.contra = 0; J.parado = 0; J.finalLento = 0; J.cine = 0;
       J.h.estado = 'livre'; J.h.cdEsq = 0; J.apertos.esq = true; a3dPasso(J, 1 / 30); eq(J.h.estado, 'esq', 'não esquivou');
       J.apertos.atk = true; for (let i = 0; i < 12; i++) a3dPasso(J, 1 / 30);
-      ok(J.h.estado === 'golpe' && J.h.combo === 2, 'corte de saída não saiu (' + J.h.estado + '/' + J.h.combo + ')');
+      ok(J.h.estado === 'golpe' && J.h.combo === a3dUltimo(J.h), 'corte de saída não saiu (' + J.h.estado + '/' + J.h.combo + ')');
       /* limpa e sobe o templo inteiro no AUTO, em tempo acelerado (lógica sem desenhar) */
       J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dPasso(J, 1 / 30);
       J.lento = 0; J.h.contra = 0; J.h.max = J.h.hp = J.h.max * 50; J.h.atk *= 4;
@@ -3426,6 +3426,18 @@
     try{PELE3D_DADOS.theron={...bom,imgs:null,malha:btoa('estragado'.repeat(9))};ok(await carregarHeroi3D('theron'),'sem reserva');ex=!!HEROI3D_DADOS.theron.imgs;}finally{PELE3D_DADOS.theron=bom;console.warn=aviso;}
     ok(ex,'a reserva é o corpo antigo');
     const t0=S.trajes;try{S.trajes=undefined;vestirTraje('theron','eclipse');eq(S.trajes.theron,'eclipse');eq(pele3dTraje('theron'),'eclipse');vestirTraje('theron','origem');eq(pele3dTraje('theron'),'origem');S.trajes={theron:'nada'};eq(pele3dTraje('theron'),'origem','traje desconhecido');}finally{S.trajes=t0;save();}
+  });
+  test('v1.58 · Hades novo: três peças, cinco golpes que emendam, a espada aponta para onde o golpe pede, as duas mãos no cabo e reserva se falhar',async()=>{
+    ok(await hadesNovoCarregar(),'pacote não abriu');const D=HADES_NOVO_DADOS,L=D.lido,alto=L.corpo.t/3+L.cabelo.t/3,baixo=L.corpo.l/3+L.cabelo.l/3;ok(alto<=26000&&baixo<=9000,'triângulos '+alto+'/'+baixo);
+    const m=criarHeroi3D(THREE,'hades'),R=m.userData.rig,U=m.userData;eq(U.partes.length,3,'três chamadas de desenho');for(const n of ['raiz','coluna','peito','cabeca','maoD','maoE','espada','asaE2','peD'])ok(R.por[n],'osso '+n);ok(R.por.espada.parent===R.por.maoD,'a espada sai da mão direita');
+    const K=a3dKit('hades');eq(K.golpes.length,5);eq(COREO.hades.golpes.length,5);eq(a3dUltimo({kit:K}),4);ok(K.golpes[4].forte&&K.golpes.every(g=>g.imp<g.dur),'kit');
+    for(let i=1;i<5;i++){const A=COREO.hades.golpes[i-1],B=COREO.hades.golpes[i],a=coreoDir(A.L,1.6,new THREE.Vector3()).clone(),b=new THREE.Vector3().fromArray(B.L[0][1]).normalize();ok(a.dot(b)>.80,'golpe '+(i+1)+' não emenda no anterior: '+a.dot(b).toFixed(2));}
+    const passo=(o)=>poseHades(R,Object.assign({dt:1/60,tempo:1,vel:0,guarda:1,quem:'hades',corpo:{x:0,y:0,z:0,giro:0,chao:0}},o)),v=new THREE.Vector3(),w=new THREE.Vector3(),q=new THREE.Quaternion();for(let i=0;i<30;i++)passo({estado:'livre',t:0});
+    K.golpes.forEach((G,i)=>{const M=COREO.hades.golpes[i];for(let t=0;t<G.imp;t+=1/60)passo({estado:'golpe',combo:i,t,k:t/G.dur,coreo:M,tau:t/G.imp});m.updateMatrixWorld(true);v.set(0,0,1).applyQuaternion(R.por.espada.getWorldQuaternion(q));coreoDir(M.L,1,w);ok(v.dot(w)>.55,'golpe '+(i+1)+': lâmina a '+(Math.acos(v.dot(w))*57.3|0)+'° do pedido');
+      for(let t=G.imp;t<G.dur*.8;t+=1/60)passo({estado:'golpe',combo:i,t,k:t/G.dur,coreo:M,tau:1+(t-G.imp)/(G.dur-G.imp)});});
+    const mao=R.por.maoE.getWorldPosition(new THREE.Vector3()),cabo=R.por.espada.getWorldPosition(w);ok(mao.distanceTo(cabo)<.34,'mão esquerda longe do cabo: '+mao.distanceTo(cabo).toFixed(2));
+    for(let i=0;i<40;i++)passo({estado:'livre',vel:1,dt:i%7?1/60:-.4,corpo:{x:0,y:0,z:i*.09,giro:i*.02,chao:0}});const P=U.partes[2].geometry.attributes.position.array;ok(P.every(x=>isFinite(x)&&Math.abs(x)<4),'pano escapou');ok(R.ossos.every(o=>isFinite(o.quaternion.x)),'osso inválido');
+    U.partes.forEach(o=>o.material.dispose());const aviso=console.warn,bom=window.HADES_NOVO_DADOS;console.warn=()=>{};try{window.HADES_NOVO_DADOS={ossos:[],imgs:{}};ok(await pele3dCarregar('hades')&&criarHeroi3D(THREE,'hades').userData.heroi==='hades','sem reserva');}finally{window.HADES_NOVO_DADOS=bom;console.warn=aviso;}
   });
   test('v1.50 · Palco 3D da batalha: não segura o começo da luta, o golpe conta uma vez, a barra segue o corpo e a reserva volta se o contexto cair',async()=>{
     const espera=ms=>new Promise(r=>setTimeout(r,ms));fresh();ok(!Teatro3D.disponivel(),'o perfil de testes usa a apresentação de reserva');window.TEATRO_QA=true;

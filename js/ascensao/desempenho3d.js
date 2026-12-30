@@ -78,7 +78,7 @@ function a3LodDistante(cam,pos,altura,distante,lider,leve){
 }
 function a3Detalhe(J,H){
   if(!H.sombraLeve&&H.malha?.isSkinnedMesh){ H.sombraLeve=true; const ms=[]; H.grp.traverse(o=>{if(o.isMesh&&(o.geometry?.index?.count||0)>6000)ms.push(o);}); a3SombrasLeves(J,ms); }
-  if(!J.movel||!H.malha?.isSkinnedMesh)return;
+  if(!J.movel||!H.malha?.isSkinnedMesh||H.malha.userData.partes)return;   /* o Hades novo troca de malha sozinho (hades-novo.js) */
   if(!H.detalhe){
     H.detalhe=[];
     const registrar=(m,res)=>{
