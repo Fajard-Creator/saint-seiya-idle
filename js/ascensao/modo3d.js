@@ -865,6 +865,7 @@ const A3D_RITMO = {
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 /* v1.42 (rodada 9): armadura — elite e pesado comum não param com golpe leve: lampejo dourado curto, faíscas e som seco (intervalo s, faíscas, volume, queda do lampejo por s) */
+function a3CorElemento(H){ if (H.corEl == null){ const c = typeof C === 'function' && C(H.k), el = c && ELEM[c.el]; H.corEl = el ? parseInt(el.c.slice(1), 16) : 0xffc070; } return H.corEl; }
 const A3D_ARMADURA = {intervalo:.25, faiscas:4, vol:.7, decai:12};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
@@ -917,6 +918,9 @@ function a3dFerir(J, e, mult, o = {}){
   e.vx += dx / d * k * 3; e.vz += dz / d * k * 3;
   H.energia = Math.min(100, H.energia + (bloq ? 2 : o.energia != null ? o.energia : 5));
   if(o.etapa!=null && !bloq && v>0)a3Sequencia(J,H,e,o.etapa);
+  /* v1.50: o golpe que importa puxa a imagem para o ponto do acerto (cinema3d.js); no máximo um a cada 0,12 s */
+  if (lider && v > 0 && !bloq && J.cine3){ const F = e.hp <= 0 ? (e.chefe || e.sub ? 1 : .5) : o.forte ? .4 : crit ? .26 : 0;
+    if (F && !(J.tempo - (J.cineT ?? -9) < .12)){ J.cineT = J.tempo; cineImpacto(J, F, (J.cineP || (J.cineP = new THREE.Vector3())).set(e.x, e.y + e.b.alt * .5, e.z), a3CorElemento(H)); } }
   if (lider && crit && !bloq) J.ultimoCrit = true;   /* C3PO: crítico de verdade também pesa no corpo */
   if (e.hp <= 0){
     // A tenacidade evita o atordoamento, mas não mantém uma carga após a morte.
@@ -1206,7 +1210,7 @@ function a3dJulgamento(J, H = J.h){
   if (J.projeteis.length) a3dDesfazerProjeteis(J, 11, null, H);
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
   a3dPoeira(J, H.x + fx * .9, H.z + fz * .9, 14, 1.4);
-  a3dTremor(J, H === J.h ? .8 : .4); if (H === J.h){ J.parado = Math.max(J.parado, .14); if (J.chute) J.chute.set(0, -.35, 0); }
+  if (H === J.h && J.cine3) cineImpacto(J, .9, H.grp.position, a3CorElemento(H)); a3dTremor(J, H === J.h ? .8 : .4); if (H === J.h){ J.parado = Math.max(J.parado, .14); if (J.chute) J.chute.set(0, -.35, 0); }
   if (typeof som === 'function') som('pesado');
 }
 
