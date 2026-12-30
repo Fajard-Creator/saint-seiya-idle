@@ -655,7 +655,7 @@ function a3dDecal(J, x, z, raio, cor, dur, o = {}){
     relogio = new THREE.Mesh(new THREE.CircleGeometry(1, 32, -o.cone / 2, o.cone),
       new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide}));
     relogio.position.z = .01; relogio.scale.setScalar(.01); m.add(relogio);
-    const borda = new THREE.Mesh(new THREE.CircleGeometry(1.04, 32, -o.cone / 2, o.cone),
+    const borda = new THREE.Mesh(new THREE.CircleGeometry(1.10, 32, -o.cone / 2, o.cone),   /* juiz 1.50: aro de 4% sumia no piso; 10% casa com o contorno do circulo (12%) */
       new THREE.MeshBasicMaterial({color:0x140608, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide}));
     borda.position.z = -.005; borda.scale.setScalar(raio); m.add(borda);
     J.efeitos.push({o:m, t:0, dur, decal:true, enche:true, relogio, contorno:borda, raio, geoPropria:true}); return m; }
@@ -1105,7 +1105,7 @@ function a3dGolpe(J, H = J.h, contatos = null){
   if (H.cargaSolta){ const n = H.cargaSolta; H.cargaSolta = 0; return a3dCarregado(J, H, n); }   /* v1.42: golpe carregado */
   const K = H.kit || A3D_KIT_HADES, G = K.golpes[H.combo], lider = H === J.h;
   if (H.k === 'protagonista' && H.combo === 2 && typeof a3dFinalProt === 'function') a3dFinalProt(J, H);   /* v0.90: finalização da classe */
-  const G3 = typeof g3 === 'function' && g3(J); if (G3) g3Assina(J, H, H.combo);
+  const G3 = typeof g3 === 'function' && g3(J); if (G3 && typeof g3Assina === 'function') g3Assina(J, H, H.combo);
   if (K.tiro && typeof a3dTiro === 'function'){ a3dTiro(J, H, G); return; }   /* v0.21: arqueira, mago e curandeira atiram */
   const forte = !!G.forte, alc = G.alc, mult = G.mult;
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
@@ -1212,16 +1212,16 @@ function a3dFaiscas(J, pos, n, cor = 0xffc070, forca = 1){
 /* Correntes do Estige: o círculo avisa na hora; o puxão e o dano saem quando os braços abrem no giro (H.t ≈ .16) */
 function a3dHabilidade(J, H = J.h){
   H.cdHab = 6; H.estado = 'hab'; H.t = 0; H.habFeito = false;
-  if (H === J.h) a3dAviso('<small>Hades</small>Correntes do Estige', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa'); a3dVoz(J, H, 'hab');
+  if (H === J.h) a3dAviso('<small>Hades</small>Correntes do Estige', 900, 'hab'); if (typeof SOM === 'object') SOM.ataque('heroi:hades', 'ativa'); if (typeof a3dVoz === 'function') a3dVoz(J, H, 'hab');
   a3Elos(J,H);
-  if (typeof g3 === 'function' && g3(J)){ g3Chao(J, 'fenda', 'almas', H.x, H.z, 3.1, 1.25, {prop:.9}); g3Jato(J, 'alma', 'almas', H.x, H.y + .1, H.z, 8, {r0:1, r1:2.4, sobe:2.2, roda:3, tam:.8, dur:.9, espalha:.25, gira:0}); g3Jato(J, 'fumaca', 'almas', H.x, H.y + .1, H.z, 10, {r0:3, r1:5.5, fora:-5, sobe:.7, tam:1.3, dur:.7}); }
+  if (typeof g3 === 'function' && g3(J)){ g3Chao(J, 'fenda', 'almas', H.x, H.z, 3.1, 1.25, {prop:.9}); if (typeof g3Jato === 'function'){ g3Jato(J, 'alma', 'almas', H.x, H.y + .1, H.z, 8, {r0:1, r1:2.4, sobe:2.2, roda:3, tam:.8, dur:.9, espalha:.25, gira:0}); g3Jato(J, 'fumaca', 'almas', H.x, H.y + .1, H.z, 10, {r0:3, r1:5.5, fora:-5, sobe:.7, tam:1.3, dur:.7}); } }
   else a3dDecal(J, H.x, H.z, 7, 0x6e1226, .7, {enche:false});   /* v1.26: vinho escuro; claro, no mármore, parecia aviso de inimigo */
 }
 function a3dCorrentes(J, H = J.h){
   let n = 0;
   for (const e of J.inimigos){ if (!e.vivo) continue; const dx = e.x - H.x, dz = e.z - H.z, d = Math.hypot(dx, dz); if (d > 7.5) continue;
     if (!e.chefe && !e.sub && d > .001){ e.x = H.x + dx / d * 1.6; e.z = H.z + dz / d * 1.6; }
-    a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2, de:H}); if (!g3Acerta(J, H, e)) a3dFx(J, 'vfx/hades-impacto', '#c8405a', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
+    a3dFerir(J, e, 2.2, {stun:1.2, forte:true, empurra:.2, de:H}); if (!(typeof g3Acerta === 'function' && g3Acerta(J, H, e))) a3dFx(J, 'vfx/hades-impacto', '#c8405a', new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 1.8, .4); n++; }
   if (J.projeteis.length) a3dDesfazerProjeteis(J, 7.5, null, H);
   a3dTremor(J, .3); if (n) J.parado = Math.max(J.parado, .06);
 }
@@ -1230,18 +1230,18 @@ function a3dCorrentes(J, H = J.h){
 function a3dEspecial(J, H = J.h){
   const A = (H.kit || A3D_KIT_HADES).esp, lider = H === J.h, pula = especialSemAnimacao() || !lider; H.energia = 0; H.estado = 'esp'; H.t = pula ? A.pulo || .78 : 0; H.inv = A.fim + .5; H.espFeito = false; H.espCheia = !pula; H.espC = null;
   if (lider){ J.cine = pula ? .28 : A.cine || 1.1; J.camZoom = pula ? 0 : 1.2; }   /* v0.21: o especial de um aliado não para a luta */
-  if (typeof som === 'function') som('especial'); if (typeof SOM === 'object'){ SOM.ataque('heroi:hades', 'especial'); if (lider) a3dVoz(J, H, 'esp', () => SOM.falar('hades', {atraso:.1, prioridade:true})); else a3dVoz(J, H, 'esp', () => false); }
+  if (typeof som === 'function') som('especial'); if (typeof SOM === 'object'){ SOM.ataque('heroi:hades', 'especial'); if (lider){ if (typeof a3dVoz === 'function') a3dVoz(J, H, 'esp', () => SOM.falar('hades', {atraso:.1, prioridade:true})); else SOM.falar('hades', {atraso:.1, prioridade:true}); } else if (typeof a3dVoz === 'function') a3dVoz(J, H, 'esp', () => false); }
   if (!pula && typeof G3_INVOCA === 'object' && typeof g3 === 'function' && g3(J)) G3_INVOCA.hades(J, H, A.imp);
   a3dAviso('<small>Hades</small>Julgamento do Submundo', pula ? 900 : 1600, pula ? 'hab' : 'esp');
 }
 function a3dJulgamento(J, H = J.h){
-  const G3 = typeof g3 === 'function' && g3(J); if (G3) G3_CLIMAX.hades(J, H, !!H.espCheia);
+  const G3 = typeof g3 === 'function' && g3(J); if (G3 && typeof G3_CLIMAX === 'object') G3_CLIMAX.hades(J, H, !!H.espCheia);
   const g = G3 ? null : new THREE.PlaneGeometry(16, 16), src = !G3 && vfxSrc('vfx/hades-selo-julgamento');
   if (src){ const im = new Image(); im.src = src; const t = new THREE.Texture(im); im.onload = () => t.needsUpdate = true; t.encoding = THREE.sRGBEncoding;
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); m.rotation.x = -Math.PI / 2; m.position.set(H.x, H.y + .06, H.z); J.cena.add(m);
     J.efeitos.push({o:m, t:0, dur:1.4, selo:true}); }
   for (const e of J.inimigos){ if (!e.vivo) continue; const d = Math.hypot(e.x - H.x, e.z - H.z); if (d > 11) continue;
-    a3dFerir(J, e, 6.5, {stun:1, forte:true, empurra:3, energia:0, postura:35, de:H}); if (!g3Acerta(J, H, e)) a3dFx(J, 'vfx/hades-corte', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 3.6, .35, {prop:.32, rot:Math.random() * 3}); }
+    a3dFerir(J, e, 6.5, {stun:1, forte:true, empurra:3, energia:0, postura:35, de:H}); if (!(typeof g3Acerta === 'function' && g3Acerta(J, H, e))) a3dFx(J, 'vfx/hades-corte', null, new THREE.Vector3(e.x, e.y + e.b.alt * .5, e.z), 3.6, .35, {prop:.32, rot:Math.random() * 3}); }
   if (J.projeteis.length) a3dDesfazerProjeteis(J, 11, null, H);
   const fx = Math.sin(H.rot), fz = Math.cos(H.rot);
   if (!G3) a3dPoeira(J, H.x + fx * .9, H.z + fz * .9, 14, 1.4);
@@ -1652,7 +1652,7 @@ function a3dAtor(J, H, ent, dt){
     else if (H.estado === 'hab' && K.hab.rastro){ ativo = H.t > K.hab.rastro[0] && H.t < K.hab.rastro[1]; tipo = 'hab'; }
     else if (H.estado === 'esp' && K.esp.rastro){ ativo = H.t > K.esp.rastro[0] && H.t < K.esp.rastro[1]; tipo = 'esp'; }
     if (ativo) g.updateMatrixWorld(true);
-    if (H.rastro.g3 && !J.sutil) g3RastroPasso(J, H, G, ativo, tipo, dt); else {
+    if (H.rastro.g3 && !J.sutil && typeof g3RastroPasso === 'function') g3RastroPasso(J, H, G, ativo, tipo, dt); else {
     const RP = H.rastroProt;   /* v0.89: o protagonista corta na cor do seu elemento, mais longo a cada estágio da armadura */
     const vidaClasse = {assassino:.65, guerreiro:.9, tanque:1.3}[H.cls] || 1;   /* C3PO B7 */
     H.rastro.atualizar(ativo, dt, RP ? RP[tipo === 'esp' ? 'esp' : 'golpe'] : K.rastroCor && tipo !== 'esp' ? K.rastroCor : a3dRastroElemento(H) || tipo, (tipo === 'hab' ? .24 : tipo === 'forte' ? A3D_RASTRO_FORTE : .2) * (RP ? RP.vida : 1) * vidaClasse); }
@@ -1902,6 +1902,7 @@ function a3dInimigos(J, dt){
     if(J.matilha)e.z=Math.max(J.matilha.z0+.5,Math.min(J.matilha.z1-.5,e.z));
     if (J.arenaFechada){ const A = J.arenaFechada; e.z = Math.max(A.z0 + .5, Math.min(A.z1 - .5, e.z)); }
     a3LimitarVia(a3dSeg(J,e.z),e,.4);
+    if (typeof a3dColidirInimigo === 'function') a3dColidirInimigo(J, e);   /* juiz 1.50: muro/coluna tambem para inimigo comum */
     if(e.b.tita)a3SolPasso(J,e,dt);
     e.y = a3dChao(J, e.z);
     a3dVisualInimigo(J, e, dt);
@@ -2235,7 +2236,7 @@ function a3dLascaPasso(f, dt, k){
 }
 function a3dEfeitos(J, dt){
   a3PassoSelo(J,dt);
-  a3NuvemPasso(J,dt); a3BrasasPasso(J, dt); if (J.g3) g3Passo(J, dt);
+  a3NuvemPasso(J,dt); a3BrasasPasso(J, dt); if (J.g3 && typeof g3Passo === 'function') g3Passo(J, dt);
   for (let i = J.efeitos.length - 1; i >= 0; i--){
     const f = J.efeitos[i]; f.t += f.enche || f.carga ? (J.dtInim || 0) : dt; const k = f.t / f.dur;
     if(f.g3) f.g3(f,k,dt);
@@ -2260,7 +2261,7 @@ function a3dEfeitos(J, dt){
       if (f.relogio){ const q = Math.min(1, k);
         if (f.linha) f.relogio.scale.y = Math.max(.01, q); else f.relogio.scale.setScalar(Math.max(.01, f.raio * q));
         f.relogio.material.opacity = .12 + .3 * q * q; }
-      if (f.contorno) f.contorno.material.opacity = Math.min(.7, f.o.material.opacity * 1.2); }   /* v1.04: disco interno cresce até a borda no impacto (pesquisa Lost Ark) */
+      if (f.contorno) f.contorno.material.opacity = f.enche ? Math.min(.85, .35 + f.o.material.opacity) : Math.min(.7, f.o.material.opacity * 1.2);   /* juiz 1.50: borda legivel desde o inicio do aviso, nao so no impacto */ }   /* v1.04: disco interno cresce até a borda no impacto (pesquisa Lost Ark) */
     else if (f.selo){ f.o.material.opacity = .58*(k < .2 ? k / .2 : 1 - (k - .2) / .8); f.o.rotation.z += dt * .8; f.o.scale.setScalar(.6 + .5 * Math.min(1, k * 2)); }
     else if (f.fantasma){ f.o.material.opacity = .35 * (1 - k); }
     else if (f.carga){ const q = Math.min(1, k), s = f.base * (.3 + .9 * q) * (1 + .08 * Math.sin(f.t * 40)); f.o.scale.set(s, s, 1); f.o.material.opacity = .3 + .7 * q; }
