@@ -44,6 +44,7 @@ function a3PassoSelo(J,dt){
   selo.scale.setScalar(1+carga*(J.g3?.25:.85)); selo.material.opacity=h.caido?0:J.sutil?.64:(.20+pulso*.4)*(1-carga*.8);   /* v1.50: marca discreta; quem brilha é o golpe */
   J.luzDom.position.set(h.x,h.y+1.6,h.z-.95);
   J.luzDom.intensity=J.sutil ? .45 : .58+carga*2.3+(J.pulsoDom||0);
+  if(J.g3){J.luzDom.intensity*=.55;J.luzDom.color.setHex(a3CorElemento(h));J.seloDom.material.color.setHex(a3CorElemento(h));}   /* v1.50: a luz e a marca do líder vestem a cor dele */
   J.pulsoDom=(J.pulsoDom||0)*Math.exp(-dt*10);
   if(J.faiscasDom){
     const a=J.faiscasDom.geometry.attributes.position;

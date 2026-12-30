@@ -268,9 +268,9 @@ function a3dChuvaMare(J, H){
   const pts = alvos.map(e => ({x:e.x, z:e.z}));
   const f0 = {x:H.x + Math.sin(H.rot) * 6, z:H.z + Math.cos(H.rot) * 6};
   while (pts.length < 3){ const a = Math.random() * Math.PI * 2; pts.push({x:(pts[0] || f0).x + Math.cos(a) * 2.4, z:(pts[0] || f0).z + Math.sin(a) * 2.4}); }
-  const G3 = typeof g3 === 'function' && g3(J);
-  pts.forEach((p, i) => { if (G3){ const y = a3dChao(J, p.z); g3Chao(J, 'espuma', 'agua', p.x, p.z, 1.6, .55 + i * .06); for (let q = 0; q < 3; q++){ const a = q * 2.1 + i, x = p.x + Math.sin(a) * .7, z = p.z + Math.cos(a) * .7; g3Risco(J, [x - .8, y + 9, z - 1], [x, y + .1, z], {idioma:'agua', larg:.26, dur:.34, varre:.10, atraso:.36 + i * .06 + q * .03, corre:1, afia:.4}); } } else a3dDecal(J, p.x, p.z, 2, 0x2f8fd8, .5 + i * .06, {});
-    a3dDepois(J, .5 + i * .06, () => { if (G3){ const y = a3dChao(J, p.z); g3Chao(J, 'espuma', 'agua', p.x, p.z, 2.4, 1.1); g3Jato(J, 'gota', 'agua', p.x, y + .1, p.z, 16, {r0:.2, r1:.8, fora:3, sobe:6, grav:15, tam:.17, dur:.7, alonga:1.7, piso:y + .04}); } else a3dFx(J, 'vfx/neutro-explosao', '#7fd6ee', a3dV(p.x, a3dChao(J, p.z) + .6, p.z), 3, .35); if (!G3) a3dOnda(J, p.x, p.z, 0x7fd6ee, 2.4, .35);
+  const G3 = typeof g3 === 'function' && g3(J), id = G3 && g3Nome(H);
+  pts.forEach((p, i) => { if (G3){ const y = a3dChao(J, p.z); g3Chao(J, 'onda', id, p.x, p.z, 1.6, .55 + i * .06); for (let q = 0; q < 3; q++){ const a = q * 2.1 + i, x = p.x + Math.sin(a) * .7, z = p.z + Math.cos(a) * .7; g3Risco(J, [x - .8, y + 9, z - 1], [x, y + .1, z], {idioma:id, larg:.26, dur:.34, varre:.10, atraso:.36 + i * .06 + q * .03, corre:1, afia:.4}); } } else a3dDecal(J, p.x, p.z, 2, 0x2f8fd8, .5 + i * .06, {});
+    a3dDepois(J, .5 + i * .06, () => { if (G3) { g3Materia(J, id, p.x, p.z, 1); } else a3dFx(J, 'vfx/neutro-explosao', '#7fd6ee', a3dV(p.x, a3dChao(J, p.z) + .6, p.z), 3, .35); if (!G3) a3dOnda(J, p.x, p.z, 0x7fd6ee, 2.4, .35);
       for (const e of a3dEmVolta(J, p.x, p.z, 2)) a3dFerir(J, e, 1.7, {de:H, stun:.4, forte:true, empurra:1});
       if (typeof som === 'function') som('agua', {intervalo:90, vol:.6}); }); });
 }
@@ -278,7 +278,7 @@ function a3dChuvaMare(J, H){
 function a3dFlechaMare(J, H){
   const a = a3dMaisPerto(J, 14, H); if (a) H.rot = Math.atan2(a.x - H.x, a.z - H.z);
   a3dNovoTiro(J, H, {tipo:'flecha', ang:H.rot, mult:5, forte:true, perfura:true, raio:1.3, escala:2.6, vel:22, alc:17});
-  if (typeof g3 === 'function' && g3(J)){ g3Chao(J, 'espuma', 'agua', H.x, H.z, 3.4, 1.2); g3Jato(J, 'gota', 'agua', H.x, H.y + .6, H.z, 22, {r0:.3, r1:1, fora:3.4, sobe:4, grav:11, tam:.17, dur:.8, alonga:1.7}); } else a3dOnda(J, H.x, H.z, 0x2f8fd8, 4, .45); a3dTremor(J, H === J.h ? .35 : .15);
+  if (typeof g3FlechaCheia === 'function' && g3FlechaCheia(J, H));  else a3dOnda(J, H.x, H.z, 0x2f8fd8, 4, .45); a3dTremor(J, H === J.h ? .35 : .15);
   if (typeof som === 'function') som('agua', {vol:.9});
 }
 /* Zeus — Raio Encadeado: salta de inimigo em inimigo (até 5), cada salto um pouco mais fraco */
@@ -309,7 +309,7 @@ function a3dIraTrovao(J, H){
 /* Panaceia — Bênção da Serpente: cura o grupo perto dela */
 function a3dBencao(J, H){
   let n = 0; for (const A of a3dHerois(J)) if (Math.hypot(A.x - H.x, A.z - H.z) < 10){ if (a3dCurar(J, A, .22) > 0) n++; if (!(typeof g3Cura === 'function' && g3Cura(J, H, A))) a3dOnda(J, A.x, A.z, 0xf2d46a, 2.2, .45); }
-  a3dOnda(J, H.x, H.z, 0x8fe0a0, 10, .7);
+  { const G3 = typeof g3 === 'function' && g3(J); if (G3){ const id = g3Nome(H); g3Ondear(J, id, H.x, H.z, 9, .8); g3Materia(J, id, H.x, H.z, 1.3); } else a3dOnda(J, H.x, H.z, 0x8fe0a0, 10, .7); }
   if (typeof som === 'function') som('magia', {intervalo:150});
 }
 /* Panaceia — especial (Elixir de Todas as Curas): levanta quem caiu, cura muito e protege; a luz queima quem está perto */
@@ -317,6 +317,7 @@ function a3dElixir(J, H){
   const todos = [J.h, ...(J.aliados || [])];
   for (const A of todos){ if (A.caido) a3dLevantar(J, A, .4); else a3dCurar(J, A, .4); A.escudoT = Math.max(A.escudoT || 0, 3); if (typeof g3Cura === 'function') g3Cura(J, H, A, true); }
   for (const e of a3dEmVolta(J, H.x, H.z, 5)) a3dFerir(J, e, 2.2, {de:H, stun:.6, forte:true, empurra:2, energia:0});
+  if (typeof g3CuraCheia === 'function' && g3CuraCheia(J, H)){ if (typeof som === 'function') som('magia'); return; }
   a3dOnda(J, H.x, H.z, 0xf2d46a, 12, .9); a3dFx(J, 'vfx/neutro-explosao', '#f2d46a', a3dV(H.x, H.y + 1.2, H.z), 6, .5);
   if (typeof som === 'function') som('magia');
 }

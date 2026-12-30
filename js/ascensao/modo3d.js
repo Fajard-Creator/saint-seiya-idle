@@ -476,7 +476,7 @@ function a3dCriarHeroi(J, T, k, imgs, i){
   const aura = new T.Mesh(new T.RingGeometry(.55, .9, 40), new T.MeshBasicMaterial({color:cor, transparent:true, opacity:.35, blending:T.AdditiveBlending, depthWrite:false}));
   aura.rotation.x = -Math.PI / 2; J.cena.add(aura); H.aura = aura;
   const ar = h.userData.arma, rig = h.userData.rig;
-  if (rig && ar && ar.lamina) rig.lamina = ar.lamina;
+  if (rig && ar){ rig.lamina = ar.lamina || null; rig.armaOsso = ar.osso; rig.semPunho = /arco|orbe|espelho/.test(cfg.arma); }
   H.rastro = typeof criarRastroEspada !== 'function' ? null : k === 'hades' ? criarRastroEspada(T, J.cena, rig)
     : ar && !H.kit.tiro && rig && rig.por[ar.osso] ? criarRastroEspada(T, J.cena, rig, ar.osso, ar.lamina) : null;
   if (typeof g3RastrosDe === 'function') g3RastrosDe(J, H, ar, rig);   /* v1.50: rastro no lote único, no idioma do herói */
@@ -875,7 +875,7 @@ const A3D_RITMO = {
 const A3_CRONOS_LENTO = .6;   /* v1.01: areia do Cronos deixa o herói a 60% da velocidade (PROVISÓRIO) */
 const A3D_RECUO = {comum:.5, bloq:.3, elite:.3, pesado:.15, chefe:.03};
 /* v1.42 (rodada 9): armadura — elite e pesado comum não param com golpe leve: lampejo dourado curto, faíscas e som seco (intervalo s, faíscas, volume, queda do lampejo por s) */
-function a3CorElemento(H){ if (H.corEl == null){ const c = typeof C === 'function' && C(H.k), el = c && ELEM[c.el]; H.corEl = el ? parseInt(el.c.slice(1), 16) : 0xffc070; } return H.corEl; }
+function a3CorElemento(H){ if (typeof g3Hex === 'function') return g3Hex(H); if (H.corEl == null){ const c = typeof C === 'function' && C(H.k), el = c && ELEM[c.el]; H.corEl = el ? parseInt(el.c.slice(1), 16) : 0xffc070; } return H.corEl; }
 const A3D_ARMADURA = {intervalo:.25, faiscas:4, vol:.7, decai:12};
 function a3dFerir(J, e, mult, o = {}){
   if (!e.vivo || e.entra > 0) return 0;
@@ -1565,8 +1565,8 @@ function a3dAtor(J, H, ent, dt){
   const curva = Math.sin(H.rot - (H.giroV ?? H.rot));
   H.banco = (H.banco || 0) + ((andando ? curva : 0) - (H.banco || 0)) * (1 - Math.exp(-dt*9));
   if (H.estado === 'esq') salto = -.13 * Math.sin(Math.PI * Math.min(1,H.t/.32));
-  const coreo = typeof coreoDe === 'function' && !H.giroSaida && (H.estado === 'golpe' || H.estado === 'hab' || H.estado === 'esp') ? coreoDe(H.k, H.estado, H.combo) : null;
-  const tI = H.estado === 'golpe' ? G.imp : H.estado === 'hab' ? K.hab.imp : K.esp.imp, tF = H.estado === 'golpe' ? durG : H.estado === 'hab' ? K.hab.fim : K.esp.fim, tau = H.t < tI ? H.t / tI : 1 + Math.min(1, (H.t - tI) / Math.max(.05, tF - tI));   /* 0 começo, 1 contato, 2 fim */
+  const coreo = typeof coreoDe === 'function' && !H.giroSaida && (H.estado === 'golpe' || H.estado === 'carga' || H.estado === 'hab' || H.estado === 'esp') ? coreoDe(H.k, H.estado === 'carga' ? 'golpe' : H.estado, H.estado === 'carga' ? 2 : H.combo, H.cls) : null;
+  const tI = H.estado === 'golpe' ? G.imp : H.estado === 'hab' ? K.hab.imp : K.esp.imp, tF = H.estado === 'golpe' ? durG : H.estado === 'hab' ? K.hab.fim : K.esp.fim, tau = H.estado === 'carga' ? a3dSeguraPose(H) / K.golpes[2].imp : H.t < tI ? H.t / tI : 1 + Math.min(1, (H.t - tI) / Math.max(.05, tF - tI));   /* 0 começo, 1 contato, 2 fim */
   if (coreo) salto += coreoAltura(coreo, tau);
   else if (H.estado === 'golpe' && !K.tiro) salto -= .08 * Math.sin(Math.PI*Math.min(1,kG*2));
   if(H.estado==='golpe' && !H.giroSaida && H.combo===2 && H.k==='poseidon'){

@@ -24,12 +24,23 @@ const G3_IDIOMAS = {
   sombra:    {cor:[.36, .07, .95], miolo:[.76, .48, 1], fundo:[.010, .002, .03], opac:.96, ganho:2.4, r:[2.0, .60, .2, .10, 0]},
   natureza:  {cor:[.13, .72, .07], miolo:[.74, 1, .36], fundo:[.014, .075, .012], opac:.70, ganho:1.8, r:[2.4, .34, 0, .40, 0]},
   luz:       {cor:[1, .50, .08],  miolo:[1, .86, .48], fundo:[.20, .095, .015], opac:.52, ganho:2.3, r:[2.4, .28, .4, .42, 0]},
+  /* segundos idiomas: dois heróis do mesmo elemento não usam a mesma tinta */
+  aurora:    {cor:[1, .60, .26],  miolo:[1, .92, .76], fundo:[.22, .13, .06],   opac:.38, ganho:2.6, r:[5.0, .08, .5, .34, 0]},
+  serpente:  {cor:[.62, .78, .07], miolo:[1, .95, .48], fundo:[.05, .075, .008], opac:.56, ganho:2.0, r:[1.6, .34, 0, .44, 0]},
+  magma:     {cor:[1, .10, .006], miolo:[1, .38, .06], fundo:[.045, .022, .014], opac:.96, ganho:2.8, r:[1.5, .75, .1, .14, 0]},
+  prata:     {cor:[.42, .80, .86], miolo:[.95, 1, 1],  fundo:[.05, .10, .12],   opac:.50, ganho:2.1, r:[6.0, .06, 1, .30, .25]},
+  abismo:    {cor:[.07, .13, 1],  miolo:[.42, .62, 1], fundo:[.001, .001, .012], opac:.98, ganho:2.8, r:[1.2, .80, .2, .07, 0]},
+  obsidiana: {cor:[1, .07, .42],  miolo:[1, .66, .62], fundo:[.007, .003, .010], opac:.97, ganho:2.3, r:[4.6, .06, .9, .12, 0]},
+  mare:      {cor:[.010, .44, .46], miolo:[.72, 1, .96], fundo:[.002, .075, .085], opac:.84, ganho:1.5, r:[3.2, .30, .1, .75, .7]},
 };
-const G3_NOMES = Object.keys(G3_IDIOMAS), G3_LIVRES = 8;
-const G3_HEROI = {kallias:'sol', phaedra:'crepusculo', theron:'gelo', leandros:'bronze', hades:'almas', zeus:'raio', poseidon:'agua', helion:'luz', aurelios:'luz', erebos:'sombra', nyxara:'sombra'};
+const G3_NOMES = Object.keys(G3_IDIOMAS), G3_LIVRES = 6;
+/* a matéria de cada idioma: o que ela deixa no lugar do golpe */
+const G3_MAT = {sol:'fogo', magma:'fogo', mare:'agua', bronze:'terra', prata:'metal', almas:'sombra', crepusculo:'sombra', abismo:'sombra', obsidiana:'sombra', aurora:'luz', serpente:'luz'};
+const g3Mat = id => G3_MAT[id] || id;
+const G3_HEROI = {kallias:'sol', phaedra:'crepusculo', theron:'gelo', leandros:'bronze', hades:'almas', zeus:'raio', poseidon:'agua', erebos:'abismo', nyxara:'obsidiana', aurelios:'aurora', helion:'luz', hercules:'magma', perseu:'prata', thalassa:'mare', panaceia:'serpente'};
 /* tipos de partícula e de marca no chão */
 const G3P = {faisca:0, brasa:1, estilhaco:2, gota:3, fumaca:4, alma:5, corte:6, floco:7, folha:8, orbe:9, aro:10};
-const G3C = {onda:0, rachadura:1, geada:2, queimado:3, espuma:4, fenda:5, sol:6, corte:7, brasas:8};
+const G3C = {onda:0, rachadura:1, geada:2, queimado:3, espuma:4, fenda:5, sol:6, corte:7, brasas:8, flor:9};
 /* o que se solta do corpo atingido: [tipo, peso, tamanho, velocidade, duração, gravidade, freio, alongamento] */
 const G3_SOLTA = {
   sol:[['faisca', 5, .10, 8, .34, 9, 2, 3.4], ['brasa', 5, .15, 3.4, .75, -1.2, 2.4, 1], ['fumaca', 1, .75, 1.1, .55, -.6, 2, 1]],
@@ -43,7 +54,8 @@ const G3_SOLTA = {
   luz:[['faisca', 4, .09, 7, .32, 2, 2.4, 3.4], ['brasa', 5, .12, 2.8, .8, -1.1, 2.2, 1]],
 };
 G3_SOLTA.fogo = G3_SOLTA.sol; G3_SOLTA.terra = G3_SOLTA.bronze; G3_SOLTA.metal = [['faisca', 8, .09, 8.5, .36, 12, 1.5, 3.8], ['estilhaco', 2, .12, 5, .55, 14, 1, 1.4]]; G3_SOLTA.sombra = G3_SOLTA.crepusculo;
-const G3_CHAO = {sol:'brasas', fogo:'brasas', crepusculo:'corte', sombra:'corte', gelo:'geada', bronze:'rachadura', terra:'rachadura', metal:'corte', almas:'brasas', raio:'queimado', agua:'espuma', natureza:'onda', luz:'onda'};
+for (const [a, b] of Object.entries({aurora:'luz', serpente:'luz', magma:'sol', prata:'metal', abismo:'almas', obsidiana:'crepusculo', mare:'agua'})) G3_SOLTA[a] = G3_SOLTA[b];
+const G3_CHAO = {aurora:'corte', serpente:'onda', magma:'rachadura', prata:'corte', abismo:'fenda', obsidiana:'corte', mare:'espuma', sol:'brasas', fogo:'brasas', crepusculo:'corte', sombra:'corte', gelo:'geada', bronze:'rachadura', terra:'rachadura', metal:'corte', almas:'brasas', raio:'queimado', agua:'espuma', natureza:'flor', luz:'sol'};
 
 /* idioma de um herói: o do nome, senão o do elemento */
 function g3Nome(H){
@@ -52,6 +64,8 @@ function g3Nome(H){
   const el = H.k === 'protagonista' ? S.protagonista && S.protagonista.el : typeof a3dElemento === 'function' && a3dElemento(H);
   const n = G3_IDIOMAS[el] ? el : 'luz'; if (H.k !== 'protagonista') H.g3n = n; return n;
 }
+/* cor do idioma em hexadecimal (luz do líder, clarão do impacto) */
+function g3Hex(H){ const n = g3Nome(H); return g3Hex[n] ?? (g3Hex[n] = (() => { const e = G3_IDIOMAS[n].cor, m = Math.max(...e), f = v => Math.round(255 * Math.pow(Math.min(1, v / m), 1 / 2.2)); return f(e[0]) << 16 | f(e[1]) << 8 | f(e[2]); })()); }
 const g3Idx = n => typeof n === 'number' ? n : Math.max(0, G3_NOMES.indexOf(n));
 /* idioma avulso para uma cor solta (ondas e impactos de quem não tem idioma): 8 vagas que se revezam */
 function g3Cor(G, cor){
@@ -180,7 +194,7 @@ function g3Criar(J){
       float nasce = smoothstep(0., .16, t);
       if (tp < .5){   /* onda: crista de ar e pó que corre para fora */
         float R = 1. - pow(1. - t, 2.6), d = (R * .93 - r + (n - .5) * .16), cr = smoothstep(.0, .035, d) * smoothstep(.20 * (1. - t) + .03, .0, d), po = smoothstep(.0, .06, d) * smoothstep(.55, .05, d) * n;
-        c = vCor.rgb * g * .62 * cr + vMiolo.rgb * g * .5 * cr * cr * (1. - t) + vFundo.rgb * po; a = (1. - t) ; cob = clamp(cr * .5 + po * vCor.a * .75, 0., 1.); }
+        float ini = smoothstep(.10, .34, R); c = (vCor.rgb * g * .50 * cr + vMiolo.rgb * g * .30 * cr * cr * (1. - t)) * ini + vFundo.rgb * po; a = (1. - t) * (.3 + .7 * ini); cob = clamp(cr * .5 + po * vCor.a * .75, 0., 1.); }
       else if (tp < 1.5){   /* rachadura: gretas que se abrem e esfriam */
         float raio = abs(fract(an * 1.114 + n4.r * 1.1 + vP.z * 7.) - .5) * 2., ab = nasce * (1.05 - r); float g1 = smoothstep(.17 * ab + .015, .0, raio * (.18 + r)) * step(r, .25 + .8 * nasce), g2 = smoothstep(.35, .85, m4.b) * smoothstep(1., .25, r / (.35 + .6 * nasce));
         float gr = max(g1, g2 * .8) * smoothstep(1., .72, r); float q = exp(-t * 5.); c = vFundo.rgb * .25 * gr + (vCor.rgb * q + vMiolo.rgb * q * q) * g * .85 * gr; float pe = smoothstep(.9, .1, r) * n * .35; c += vFundo.rgb * pe * .6; a = sai; cob = clamp(gr * .92 + pe, 0., 1.); }
@@ -192,7 +206,7 @@ function g3Criar(J){
         c = vec3(.012, .012, .02) * (l + ce) + (vCor.rgb * 1.1 + vMiolo.rgb * q) * g * q * (l + ce * .35); a = sai; cob = clamp(l * .75 + ce * .6 * (1. - t * .5), 0., 1.); }
       else if (tp < 4.5){   /* água espalhada: lâmina escura com espuma na borda */
         float R = (1. - pow(1. - t, 3.)) * .92, d = R - r + (n - .5) * .22, dentro = smoothstep(.0, .05, d), bo = smoothstep(.17, .0, abs(d - .07) * (.6 + m4.r)) , es = smoothstep(.56, .74, m4.r * .6 + n4.g * .4 + bo * .28) ; float onda = .5 + .5 * sin(r * 26. - vP.w * 11. + n * 16.);
-        c = mix(vFundo.rgb * 1.4, vCor.rgb * .55, onda * .45 + n * .2) + vMiolo.rgb * (es * bo * 1.25 + pow(onda, 6.) * .16); a = dentro * sai; cob = .52 + .45 * es * bo; }
+        c = mix(vFundo.rgb * 1.4, vCor.rgb * .55, onda * .45 + n * .2) + vMiolo.rgb * (es * bo * .62 + pow(onda, 6.) * .10); a = dentro * sai; cob = .50 + .40 * es * bo; }
       else if (tp < 5.5){   /* fenda: o chão se abre num buraco sem fundo com a borda em brasa */
         float ab = smoothstep(0., .22, t) * (1. - smoothstep(.80, 1., t)); vec2 q = st; q.y /= .62 + .3 * n; float d = length(q) * (1. + .5 * (abs(sin(an * 3.5 + n * 6.)) - .4)), b = ab * .74 + (n - .5) * .24; float dentro = smoothstep(b, b - .05, d), bo = smoothstep(.11, .0, abs(d - b + .01)) * ab, fu = smoothstep(b, b - .5, d);
         float br = texture2D(ruido, vec2(an * .4, d * .5 - tempo * .5)).r; c = vec3(.003, .001, .005) * dentro + vCor.rgb * g * (bo * (.7 + br) + dentro * (1. - fu) * smoothstep(.45, .9, br) * .45) + vMiolo.rgb * g * bo * bo * .8;
@@ -202,6 +216,9 @@ function g3Criar(J){
         c = vCor.rgb * g * .55 * f * (.6 + .7 * n) + vMiolo.rgb * g * .5 * f * f * (1. - t) + vFundo.rgb * .3 * smoothstep(1., .2, r); a = sai * smoothstep(0., .1, t); cob = clamp(f * .6 + .12, 0., 1.) * step(r, 1.); }
       else if (tp < 7.5){   /* corte reto no piso */
         float w = pow(max(0., 1. - st.x * st.x), .8), d = abs(st.y + (n - .5) * .5) / max(.02, w * .55), nu = smoothstep(.55, .0, d), q = exp(-t * 5.); c = vFundo.rgb * .3 * nu + (vCor.rgb * q + vMiolo.rgb * q * q * nu) * g * (nu + smoothstep(1.2, .2, d) * .35 * q); a = sai * step(abs(st.x), nasce * 1.2); cob = nu * .9; }
+      else if (tp > 8.5){   /* flor: pétalas que abrem do meio, com nervura acesa */
+        if (r > 1.) discard; float ab = smoothstep(0., .30, t), p5 = abs(cos(an * 3.5 + vP.z * 6. + r * .7)), p2 = abs(cos(an * 5. + vP.z * 3. - r)); float f1 = smoothstep(.0, .06, p5 * .92 * ab - r), f2 = smoothstep(.0, .06, (p2 * .30 + .22) * ab - r), ne = smoothstep(.90, 1., p5) * smoothstep(.85, .2, r), bo = smoothstep(.12, .0, abs(p5 * .92 * ab - r - .03));
+        c = mix(vFundo.rgb * 1.6, vCor.rgb * .5, r + n * .3) * f1 + vMiolo.rgb * g * (bo * .5 + ne * .22) * f1 * (1. - t * .6) + mix(vCor.rgb, vMiolo.rgb, .7) * g * .35 * f2; a = sai; cob = f1 * .74; }
       else {   /* brasas: o piso chamuscado que ainda arde */
         if (r > 1.) discard; float d = smoothstep(1., .25, r + (n - .5) * .7), q = exp(-t * 3.2), v = smoothstep(.35, .85, m4.b) + smoothstep(.66, .8, n4.r) * .6; c = vFundo.rgb * .22 * d + (vCor.rgb * v + vMiolo.rgb * v * v * .5) * g * .8 * q * d; a = sai; cob = d * .55; }
       if (a * (cob + max(c.r, max(c.g, c.b))) < .004) discard;
@@ -225,7 +242,7 @@ function g3Criar(J){
     void main(){
       vec3 N = normalize(vN), V = normalize(vV); if (dot(N, V) < 0.) N = -N; float g = vMiolo.a; vec4 n4 = texture2D(ruido, vec2(vL.x + vL.z * .7, vL.y * vP.w) * .9 + vP.z); float fim = smoothstep(.70, 1., vP.x); if (n4.r * .8 + .1 < fim) discard;
       float l = max(dot(N, sol), 0.), rim = pow(1. - max(dot(N, V), 0.), 2.4), metal = vEst.y; vec3 h = normalize(sol + V); float esp = pow(max(dot(N, h), 0.), 28.);
-      vec3 b = mix(vFundo.rgb * 1.5, vCor.rgb * .55, (.22 + .35 * n4.r + metal * .15) * min(1., vEst.z * 2.)) + vMiolo.rgb * .10 * (1. - vCor.a * .8); float ceu = smoothstep(-.1, .9, reflect(-V, N).y);
+      vec3 b = mix(vFundo.rgb * 1.5, vCor.rgb * .55, (.22 + .35 * n4.r + metal * .15) * min(1., vEst.z * 2.)) + vMiolo.rgb * .10 * (1. - vCor.a * .8); b *= 1. - .45 * metal; float ceu = smoothstep(-.1, .9, reflect(-V, N).y);
       vec3 c = b * (.30 + l * solCor) + vMiolo.rgb * esp * (.6 + metal) + b * ceu * metal * 1.1; c += vCor.rgb * g * (rim * (.18 + vEst.z) + pow(rim, 3.) * .55) + vMiolo.rgb * g * pow(rim, 4.) * .45;
       float v = smoothstep(.55, .95, n4.b) * (1. - metal * .7); c += vCor.rgb * g * v * .55 * exp(-vP.y * 1.2); c += (vCor.rgb + vMiolo.rgb * .5) * g * smoothstep(.10, .0, n4.r * .8 + .1 - fim) * step(.001, fim);
       gl_FragColor = vec4(c, 1.);${G3_FIM}
@@ -402,8 +419,10 @@ function g3RastrosDe(J, H, ar, rig){
 }
 function g3RastroPasso(J, H, G, ativo, tipo, dt){
   const K = H.kit, lider = H === J.h, forte = tipo === 'forte', t = H.t / G.imp; if (K.tiro && H.estado === 'golpe') ativo = t > .5 && t < 1.35; if (ativo) H.grp.updateMatrixWorld(true);
-  const est = tipo === 'esp' ? (lider ? 2.1 : 1.6) : tipo === 'hab' ? (lider ? 1.75 : 1.4) : forte ? (lider ? 1.6 : 1.35) : lider ? 1.36 : 1.2, vida = (tipo === 'esp' ? .36 : tipo === 'hab' ? .28 : forte ? .27 : .18) * ({assassino:.85, tanque:1.15}[H.cls] || 1) * (H.rastroProt ? H.rastroProt.vida : 1);
+  const est = tipo === 'esp' ? (lider ? 1.55 : 1.4) : tipo === 'hab' ? (lider ? 1.75 : 1.4) : forte ? (lider ? 1.6 : 1.35) : lider ? 1.36 : 1.2, vida = (tipo === 'esp' ? .36 : tipo === 'hab' ? .28 : forte ? .27 : .18) * ({assassino:.85, tanque:1.15}[H.cls] || 1) * (H.rastroProt ? H.rastroProt.vida : 1);
   const A = H.rastro, B = H.rastro2; for (const r of [A, B]) if (r){ r.g3.estica = K.tiro ? 1 + (est - 1) * .5 : est; r.g3.brilho = lider ? 1 : .78; r.g3.largo = (tipo === 'esp' ? 1.25 : forte || tipo === 'hab' ? .95 : .62) * (lider ? 1 : .68) * (H.kit.rastroFino ? .55 : H.rastro2 ? .72 : 1); }
+  if (ativo && dt > 0 && J.g3){ H.solta3 = (H.solta3 || 0) + dt; const id = g3Nome(H), m = g3Mat(id), p = A.g3.ponta, d = A.g3.dir; while (H.solta3 > .022 / J.g3.k){ H.solta3 -= .022 / J.g3.k; if (!lider && Math.random() < .5) continue; const tp = {fogo:'brasa', gelo:'floco', agua:'gota', natureza:'folha', raio:'faisca', metal:'faisca', terra:'faisca', luz:'brasa', sombra:Math.random() < .5 ? 'fumaca' : 'brasa'}[m];
+    g3P(J.g3, tp, id, p.x, p.y, p.z, {v:[d[0] * 2.4 + (Math.random() - .5) * 1.6, d[1] * 2 + (Math.random() - .3) * 1.6, d[2] * 2.4 + (Math.random() - .5) * 1.6], tam:{brasa:.14, floco:.13, gota:.13, folha:.17, faisca:.08, fumaca:.6}[tp], dur:.5, grav:{gota:10, faisca:7, brasa:-1, fumaca:-.4}[tp] || 1.2, freio:2, alonga:tp === 'faisca' ? 3.4 : tp === 'gota' ? 1.7 : 1, ang:Math.random() * 6, giro:5}); } }
   const sai = H.giroSaida || H.estado !== 'golpe'; A.atualizar(ativo && (!B || sai || H.combo !== 1), dt, tipo, vida); if (B) B.atualizar(ativo && (sai || H.combo > 0), dt, tipo, vida);
 }
 /* a3dFx dos efeitos antigos: vira marca e fagulha na cor pedida */
@@ -428,21 +447,23 @@ function a3dVoz(J, H, momento, antigo){
 
 /* ---------- projéteis: fita presa ao tiro + cabeça em vaga reservada ---------- */
 function g3TiroNasce(J, p){
-  const G = g3(J); if (!G) return false; const id = p.g3id = g3Nome(p.de), v = G.vagas || (G.vagas = new Set()); p.vaga = -1; for (let i = 0; i < G.reserva; i++) if (!v.has(i)){ v.add(i); p.vaga = i; break; }
+  const G = g3(J); if (!G) return false; const id = p.g3id = g3Nome(p.de), mt = p.mat = g3Mat(p.g3id), v = G.vagas || (G.vagas = new Set()); p.vaga = -1; for (let i = 0; i < G.reserva; i++) if (!v.has(i)){ v.add(i); p.vaga = i; break; }
   p.y0 = p.de.saiDe ? p.de.saiDe.y : null; if (p.de.saiDe){ p.x += (p.de.saiDe.x - p.x) * .7; p.z += (p.de.saiDe.z - p.z) * .7; } const a = [p.x, p.y0 || 0, p.z];
-  p.fita = id === 'raio' ? g3Raio(J, a, a.slice(), {larg:.40 * p.escala, dur:.16, ramos:2, n:9, caos:.13}) : g3Risco(J, a, a.slice(), {idioma:id, larg:(p.P.flecha ? .30 : .42) * p.escala, dur:.24, varre:0, ponta:0, afia:.55, corre:1, brilho:p.de === J.h ? 1 : .8}); return true;
+  p.fita = mt === 'raio' ? g3Raio(J, a, a.slice(), {larg:.40 * p.escala, dur:.16, ramos:2, n:9, caos:.13}) : g3Risco(J, a, a.slice(), {idioma:id, larg:(p.P.flecha ? .30 : .42) * p.escala, dur:.24, varre:0, ponta:0, afia:.55, corre:1, brilho:p.de === J.h ? 1 : .8}); p.gemea = id === 'serpente' ? g3Risco(J, a, a.slice(), {idioma:id, larg:.24 * p.escala, dur:.24, varre:0, ponta:0, afia:.55, corre:1, brilho:.9}) : null; return true;
 }
 function g3TiroPasso(J, p, y, dt){
   const G = J.g3; if (!G || !p.fita) return y; if (p.y0 != null) y = p.y0 + (y - p.y0) * Math.min(1, p.dist / 3); const L = Math.min(p.dist, p.P.flecha ? 2.6 : 2.0) * Math.min(1.5, p.escala) + .15, id = p.g3id, e = p.escala, f = p.fita; f.a = [p.x - p.fx * L, y + (p.y0 != null ? 0 : 0), p.z - p.fz * L]; f.b = [p.x + p.fx * .25, y, p.z + p.fz * .25]; f.t = Math.min(f.t, .02); if (f.L && (p.treme = (p.treme || 0) + dt) > .035){ p.treme = 0; f.L = null; f.troca = 1; }
-  if (p.vaga >= 0){ const d = {v:[p.fx * .4, 0, p.fz * .4], dur:.12, vaga:p.vaga, ang:p.t * 7}; if (id === 'gelo') g3P(G, 'estilhaco', id, p.x, y, p.z, Object.assign(d, {tam:.40 * e, alonga:2.7, giro:0})); else if (id === 'raio') g3P(G, 'faisca', id, p.x, y, p.z, Object.assign(d, {tam:.26 * e, alonga:3.4})); else if (p.P.flecha) g3P(G, 'faisca', id, p.x, y, p.z, Object.assign(d, {tam:.16 * e, alonga:7})); else g3P(G, 'orbe', id, p.x, y, p.z, Object.assign(d, {tam:.62 * e})); }
-  p.solta = (p.solta || 0) + dt; if (p.solta > .03){ p.solta = 0; const tp = {gelo:'floco', agua:'gota', natureza:'folha', raio:'faisca'}[id] || (id === 'sombra' ? 'fumaca' : 'brasa'); g3P(G, tp, id, p.x, y, p.z, {v:[(Math.random() - .5) * 1.6 - p.fx, Math.random() * 1.2, (Math.random() - .5) * 1.6 - p.fz], tam:({fumaca:.5, folha:.17, gota:.12, floco:.15, faisca:.07}[tp] || .12) * Math.min(1.6, e), dur:.4, grav:tp === 'gota' ? 9 : .5, freio:1.5, alonga:tp === 'faisca' ? 4 : 1, ang:Math.random() * 6, giro:4}); }
+  if (p.vaga >= 0){ const d = {v:[p.fx * .4, 0, p.fz * .4], dur:.12, vaga:p.vaga, ang:p.t * 7}; if (id === 'gelo' || id === 'obsidiana') g3P(G, 'estilhaco', id, p.x, y, p.z, Object.assign(d, {tam:(id === 'gelo' ? .40 : .34) * e, alonga:id === 'gelo' ? 2.7 : 1.9, giro:id === 'gelo' ? 0 : 1})); else if (p.mat === 'raio') g3P(G, 'faisca', id, p.x, y, p.z, Object.assign(d, {tam:.26 * e, alonga:3.4})); else if (p.P.flecha) g3P(G, 'faisca', id, p.x, y, p.z, Object.assign(d, {tam:.16 * e, alonga:7})); else g3P(G, p.mat === 'natureza' ? 'folha' : 'orbe', id, p.x, y, p.z, Object.assign(d, {tam:(id === 'abismo' ? .88 : p.mat === 'natureza' ? .44 : .60) * e, ang:p.t * 13})); }
+  if (p.gemea){ const w = p.t * 15, r = .34, sx = Math.sin(w) * r, sy = Math.cos(w) * r, q = p.gemea; f.a[0] += p.fz * -sx; f.a[1] -= sy; f.a[2] += p.fx * sx; q.a = [p.x - p.fx * L + p.fz * sx, y + sy, p.z - p.fz * L - p.fx * sx]; q.b = f.b; q.t = Math.min(q.t, .02); }
+  p.solta = (p.solta || 0) + dt; if (p.solta > .03){ p.solta = 0; const tp = {gelo:'floco', agua:'gota', natureza:'folha', raio:'faisca'}[p.mat] || (p.mat === 'sombra' ? 'fumaca' : 'brasa'); g3P(G, tp, id, p.x, y, p.z, {v:[(Math.random() - .5) * 1.6 - p.fx, Math.random() * 1.2, (Math.random() - .5) * 1.6 - p.fz], tam:({fumaca:.5, folha:.17, gota:.12, floco:.15, faisca:.07}[tp] || .12) * Math.min(1.6, e), dur:.4, grav:tp === 'gota' ? 9 : .5, freio:1.5, alonga:tp === 'faisca' ? 4 : 1, ang:Math.random() * 6, giro:4}); }
   return y;
 }
-function g3TiroSome(J, p){ if (p.fita){ p.fita.t = Math.max(p.fita.t, .05); p.fita = null; } if (p.vaga >= 0 && J.g3 && J.g3.vagas) J.g3.vagas.delete(p.vaga); }
+function g3TiroSome(J, p){ for (const f of [p.fita, p.gemea]) if (f) f.t = Math.max(f.t, .05); p.fita = p.gemea = null; if (p.vaga >= 0 && J.g3 && J.g3.vagas) J.g3.vagas.delete(p.vaga); }
 /* o golpe forte dos atiradores explode no idioma de cada um */
 function g3Explode(J, p, y, r){
   const G = g3(J); if (!G) return false; const id = g3Nome(p.de), k = p.de === J.h ? 1 : .75, x = p.x, z = p.z, piso = a3dChao(J, z);
   if (id === 'raio') g3Coluna(J, x, z, k); else if (id === 'gelo'){ g3Cristais(J, id, x, z, Math.round(7 * G.k) + 1, 1.9 * k, {r:r * .42, dur:1}); g3Chao(J, 'geada', id, x, z, r * 1.25, 1.5); g3Jato(J, 'fumaca', id, x, piso + .2, z, 7, {r0:.3, r1:1, fora:2, sobe:.7, freio:2, tam:1.3, dur:.7}); g3Jato(J, 'estilhaco', id, x, piso + .5, z, 14 * k, {r0:.1, r1:.5, fora:4, sobe:5, grav:13, tam:.2, dur:.65, alonga:1.7, gira:18, piso:piso + .03}); }
+  else if (typeof g3Materia === 'function' && g3Mat(id) !== 'luz') g3Materia(J, id, x, z, k * r / 2.3);
   else { g3P(G, 'orbe', id, x, y, z, {tam:r * 1.1, dur:.3}); for (let i = 0; i < 5; i++){ const a = i * 1.257 + Math.random(); g3Risco(J, [x, piso + .1, z], [x + Math.sin(a) * r * .7, piso + 1.4 + (i % 2) * .8, z + Math.cos(a) * r * .7], {idioma:id, larg:.5 * k, dur:.38, varre:.07, sobe:.8, ponta:1}); } g3Chao(J, G3_CHAO[id] === 'corte' ? 'brasas' : 'onda', id, x, z, r * 1.2, .9); g3Jato(J, id === 'natureza' ? 'folha' : 'brasa', id, x, y, z, 14 * k, {r0:.1, r1:.5, fora:2.6, sobe:2.4, grav:.5, freio:1, tam:id === 'natureza' ? .22 : .15, dur:.9}); }
   return true;
 }
