@@ -2732,6 +2732,19 @@
       J.r.render(J.cena, J.cam); const gl = J.r.getContext(); eq(gl.getError(), gl.NO_ERROR, 'erro do WebGL com a malha de pele');
     } finally { sairAscensao3D(true); fresh(); }
   });
+  test('Ascensão v1.58: impacto e finalização — quebra não aumenta o tempo parado, a finalização mata, devolve o controle e respeita as opções', async () => {
+    fresh(); S.settings.a3Auto = false; const pula0 = S.settings.pularEspecial, reduz0 = S.settings.fxReduz;
+    try {
+      /* razão parado/resistente da quebra = a do golpe forte comum (.55 a cada 1,42 s; pesado .32 a cada 1,78 s) */
+      const Q = A3_IMP; ok(Q.quebra.leve / Q.resiste.leve <= .55 / 1.42 + .005, 'quebra leve prende mais'); ok(Q.quebra.pesado / Q.resiste.pesado <= .32 / 1.78 + .005, 'quebra pesada prende mais');
+      S.settings.pularEspecial = false; S.settings.fxReduz = false; await Promise.all(['hoplita', 'centauro'].map(a3BichoCarregar)); await iniciarAscensao3D(1, ['hades']); const J = A3; cancelAnimationFrame(J.raf); J.auto = false; J.sutil = false;
+      for (const tipo of ['hoplita', 'centauro']){ J.inimigos.forEach(x => { x.vivo = false; x.estado = 'morto'; x.t = 9; }); a3dInimigos(J, .01);
+        const H = J.h, e = a3dCriarInimigo(J, tipo, H.x, H.z + 2.6, {elite:true}); e.entra = 0; e.cd = 99; for (let i = 0; i < 4; i++) a3dVisualInimigo(J, e, 1 / 30); H.estado = 'livre'; J.finT = -99; J.finVe = 0; e.stun = .5;
+        eq(a3FinalAlvo(J), null, 'finalizou com a vida cheia'); e.hp = Math.round(e.max * .05); eq(a3FinalAlvo(J), e, tipo + ' não aceita a finalização'); S.settings.pularEspecial = true; eq(a3FinalAlvo(J), null, 'ignorou pular animação'); S.settings.pularEspecial = false; H.hp = H.max * .2; eq(a3FinalAlvo(J), null, 'finalizou com o herói em perigo'); H.hp = H.max;
+        ok(a3FinalComeca(J, e), 'não começou'); let t = 0; while (J.fin && t < 3){ a3dPasso(J, 1 / 30); t += 1 / 30; ok(H.hp === H.max, 'apanhou durante a finalização'); } ok(!J.fin && t > .9 && t < 2.2, 'duração ' + t.toFixed(2)); ok(!e.vivo && e.hp === 0, tipo + ' sobreviveu'); eq(H.estado, 'livre'); eq(a3FinalAlvo(J), null, 'sem intervalo entre finalizações');
+        for (let i = 0; i < 30; i++) a3dPasso(J, 1 / 30); ok(!J.finVolta && Number.isFinite(J.cam.position.x + J.cam.quaternion.w), 'câmera não voltou'); }
+    } finally { S.settings.pularEspecial = pula0; S.settings.fxReduz = reduz0; sairAscensao3D(true); fresh(); }
+  });
   test('Ascensão v0.25: lascas do piso nos impactos pesados — saltam, quicam sem atravessar o chão e somem sem apagar a forma compartilhada', async () => {
     fresh(); S.settings.a3Auto = false;
     try {
