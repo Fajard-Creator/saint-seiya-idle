@@ -9,6 +9,7 @@ const A3_SENTINELAS={
 // Cada bloco traz as cinco espécies, em ordem própria. A última é colossal.
 // A derivação pelo número permite revisitar qualquer templo sem guardar a rota.
 const A3_ROTA=['quimera','ciclope','gorgona','hidra','automato'];
+const A3_TITA_ORDEM={hiperion:'SRVSCR',tifao:'CSVRS',kraken:'VSVCSR',encelado:'SSCVRS',equidna:'VVSRSC',hecatonquiro:'SSSCSV'};   /* v1.61: ritmo próprio de cada titã */
 const A3_COLOSSOS=['automato','ciclope','gorgona','quimera','hidra'];
 function a3TipoGuardiao(n){
   const col=a3TemaColosso(n);if(col)return col.id;   /* v0.73: todo fim de domínio é um colosso */
@@ -53,12 +54,13 @@ function a3AtaqueGuardiao(J,e,H,fx,fz){
        varredura de um lado ao outro, soco da outra mão, e raio ou chuva. Valores de ritmo PROVISÓRIOS. */
     const S=J.solar,c=S?S.centro:e.z,mao=H.x<0?0:1,fase=e.fase||1;
     if(t==='cronos'&&typeof a3CronosAtaque==='function')return a3ColossoCurva(J,a3MecanicaColosso(e,a3CronosAtaque(J,e,H,i,base),i));   /* v1.01: Cronos com golpes próprios */
-    const ciclo=i%4;
+    /* v1.61: cada titã tem a sua ordem (S soco que crava, V varredura, C chuva, R raio). Sem ordem própria, vale a antiga. */
+    const ordem=A3_TITA_ORDEM[t],letra=ordem?ordem[i%ordem.length]:'SVXS'[i%4],ciclo=letra==='S'?(ordem?(e.maoUlt==null?0:3):i%4):letra==='V'?1:2,chove=letra==='C'||letra==='X'&&(i>>2)%2===0;
     let g;
-    if(ciclo===0||ciclo===3)g={...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+fase*.32,mult:1.35,prep:b.prep*1.12,mao:ciclo===0?(e.maoUlt=mao):1-(e.maoUlt ?? mao),crava:true};   /* v1.00: soco, varredura, raio ou chuva, soco da outra mão */
-    else if(ciclo===1){const lado=Math.random()<.5?-1:1,zb=Math.max(c-8.5,Math.min((S?S.z:c)-.6,H.z));
+    if(ciclo===0||ciclo===3)g={...base,tipo:'circulo',x:H.x,z:H.z,r:3.1+fase*.32,mult:1.35,prep:b.prep*1.12,mao:ordem?(e.maoUlt=e.maoUlt==null?mao:1-e.maoUlt):ciclo===0?(e.maoUlt=mao):1-(e.maoUlt ?? mao),crava:true};   /* v1.00: soco, varredura, raio ou chuva, soco da outra mão */
+    else if(ciclo===1){const lado=ordem?(e.ladoUlt=-(e.ladoUlt||(H.x<0?1:-1))):Math.random()<.5?-1:1,zb=Math.max(c-8.5,Math.min((S?S.z:c)-.6,H.z));
       g={...base,tipo:'linha',x:lado*11,z:zb,fx:-lado,fz:0,comp:22,larg:1.35+.12*fase,mult:1.3,dash:.001,prep:b.prep*1.1,varre:lado,mao:lado<0?0:1,corDecal:b.cor||0xff621a};}
-    else g=(i>>2)%2===0?{...base,tipo:'chuva',n:3+fase,mult:1,forte:false}:{...base,tipo:'cone',r:13,ang:.74+.1*fase,corDecal:b.cor||0xff621a};
+    else g=chove?{...base,tipo:'chuva',n:3+fase,mult:1,forte:false}:{...base,tipo:'cone',r:13,ang:.74+.1*fase,corDecal:b.cor||0xff621a};
     const gc=a3ColossoCurva(J,a3MecanicaColosso(e,g,i));
     return typeof a3TitaForma==='function'?a3TitaForma(J,e,gc,i):gc;   /* v1.44: assinatura do titã nos golpes */
   }

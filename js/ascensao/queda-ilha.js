@@ -9,6 +9,10 @@
    Um toque depois do tremor pula a cena. Com "efeitos reduzidos" vale a passagem antiga. Tempos em segundos, medidas em metros.
    ========================================================= */
 const A3_QUEDA = {treme:.7, desaba:1.55, cai:1.25, clarao:.16, blocos:34, grossura:[1.5, 3.4], abismo:27};
+const A3_QUEDA_OLHOS = {hiperion:[[176, 250, 120, .10], [336, 250, 120, -.10]], cronos:[[180, 250, 104, .20], [332, 250, 104, -.20]],
+  tifao:[[196, 270, 92, .30], [316, 270, 92, -.30], [70, 190, 44, .3], [122, 176, 44, -.3], [390, 176, 44, .3], [442, 190, 44, -.3], [92, 346, 38, .3], [138, 336, 38, -.3], [374, 336, 38, .3], [420, 346, 38, -.3]],
+  kraken:[[204, 300, 70, .5], [308, 300, 70, -.5], [160, 250, 54, .6], [352, 250, 54, -.6], [132, 204, 44, .7], [380, 204, 44, -.7]], encelado:[[178, 256, 112, .28], [334, 256, 112, -.28]],
+  equidna:[[186, 250, 96, -.22], [326, 250, 96, .22]], hecatonquiro:[[204, 250, 78, .15], [308, 250, 78, -.15], [62, 214, 54, .15], [132, 214, 54, -.15], [380, 214, 54, .15], [450, 214, 54, -.15]]};
 function a3QuedaUsa(J){ return !J.sutil && a3Colossal(J.nivel) && !!J.arenaQueda && !!J.arenaQueda.patamar && !(typeof S === 'object' && S.settings && S.settings.a3SemQueda); }
 /* recorta o retângulo do piso em células irregulares (Voronoi por meios-planos) */
 function a3QuedaCelulas(meia, comp, n, al){
@@ -48,10 +52,15 @@ function a3QuedaMontar(J, V){
   gr.addColorStop(0, css(1, 1.5)); gr.addColorStop(.22, css(.85, 1)); gr.addColorStop(.6, css(.3, .8)); gr.addColorStop(1, css(0, .6)); c2.fillStyle = gr; c2.fillRect(0, 0, 256, 256);
   /* abismo: escuro nas bordas, com o titã brilhando no fundo */
   const cw = document.createElement('canvas'); cw.width = cw.height = 256; const c3 = cw.getContext('2d'), g3a = c3.createRadialGradient(128, 128, 2, 128, 128, 127);
-  g3a.addColorStop(0, css(1, 1.6)); g3a.addColorStop(.07, css(1, 1.05)); g3a.addColorStop(.2, css(1, .5)); g3a.addColorStop(.42, css(1, .16)); g3a.addColorStop(.78, css(1, .05)); g3a.addColorStop(1, css(0, .03)); c3.fillStyle = g3a; c3.fillRect(0, 0, 256, 256);
+  g3a.addColorStop(0, css(1, .20)); g3a.addColorStop(.10, css(1, .13)); g3a.addColorStop(.25, css(1, .06)); g3a.addColorStop(.5, css(1, .025)); g3a.addColorStop(.8, css(1, .012)); g3a.addColorStop(1, css(0, .01)); c3.fillStyle = g3a; c3.fillRect(0, 0, 256, 256);
   const brilho = (r, y, ordem) => { const m = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({map:Q.tex, transparent:true, opacity:0, depthWrite:false, fog:false, blending:T.AdditiveBlending, side:T.DoubleSide})); m.position.set(gx, s.y + y, zc + gz); m.renderOrder = ordem; m.frustumCulled = false; J.cena.add(m); return m; };
   Q.tex = new T.CanvasTexture(cv); Q.fundo = brilho(95, -A3_QUEDA.abismo, 0); Q.tex2 = new T.CanvasTexture(cw); Q.fundo.material.map = Q.tex2; Q.fundo.material.blending = T.NormalBlending; Q.fundo.material.toneMapped = false;
   Q.nevoa = J.cena.fog ? {de:J.cena.fog.color.clone(), para:new T.Color(cor.r * .10 + .012, cor.g * .10 + .010, cor.b * .10 + .016)} : null; Q.luz = J.sol ? J.sol.intensity : 0; Q.fenda = brilho(s.meia * 1.5, -1.2, 1);
+  /* v1.61: os olhos do titã se abrem no fundo, na cor dele: [x, y, largura, inclinação] numa tela de 512 */
+  { const tipo = a3Guardiao(J.nivel).tipo, O = A3_QUEDA_OLHOS[tipo] || A3_QUEDA_OLHOS.hiperion, co = document.createElement('canvas'); co.width = co.height = 512; const c = co.getContext('2d');
+    for (const [ox, oy, w, inc] of O){ c.save(); c.translate(ox, oy); c.rotate(inc); const h = w * .42; c.shadowColor = css(1, 1.4); c.shadowBlur = w * .5; const g = c.createRadialGradient(0, 0, 1, 0, 0, w * .55); g.addColorStop(0, '#fff'); g.addColorStop(.35, css(1, 1.7)); g.addColorStop(1, css(1, .9)); c.fillStyle = g;
+      c.beginPath(); c.moveTo(-w / 2, 0); c.quadraticCurveTo(0, -h, w / 2, 0); c.quadraticCurveTo(0, h * .7, -w / 2, 0); c.fill(); c.shadowBlur = 0; c.fillStyle = 'rgba(8,3,4,.92)'; c.beginPath(); c.ellipse(0, -h * .04, w * .05, h * .34, 0, 0, 7); c.fill(); c.restore(); }
+    Q.texO = new T.CanvasTexture(co); Q.olhos = brilho(17, -A3_QUEDA.abismo + 2.5, 2); Q.olhos.material.map = Q.texO; Q.olhos.rotation.y = Math.PI; Q.olhos.position.z += 3; }
   /* o resto do mundo: cada peça cai inteira, da mais distante do grupo para a mais perto; céu e horizonte ficam */
   const cx = new T.Box3(), v = new T.Vector3(), t = new T.Vector3();
   for (const o of J.mundoSolar || []){ if (o === s.patamar || !o.visible || !o.isMesh || !o.geometry) continue;
@@ -77,7 +86,8 @@ function a3QuedaPasso(J, V, real){
     const G = a3Guardiao(J.nivel); a3dAviso(`<small>${G.lugar || ''}</small>A ilha desaba`, 1500, 'chefe'); a3dTremor(J, 1); a3dVibrar(J, A3D_VIBRA.forte); if (typeof som === 'function') som('pesado', {intervalo:0});
     if (typeof SOM === 'object') SOM.ataque('monstro:' + G.tipo, 'especial'); const sb = J.cena.getObjectByName('Contato dos heróis'); if (sb) sb.visible = false;
     for (const e of J.inimigos || []){ if (e.golpe && typeof a3dCancelarGolpe === 'function') a3dCancelarGolpe(J, e); for (const o of [e.aura, e.grp, e.sp, e.sombra, e.m3 && e.m3.grp]) if (o && o.isObject3D) o.visible = false; } }
-  a3dTremor(J, .32); Q.fenda.material.opacity = .95 * ss(t, P.treme, P.treme + .3) * (1 - ss(t, P.treme + P.desaba, P.treme + P.desaba + .5)); Q.fundo.material.opacity = ss(t, P.treme, P.treme + .7); if (Q.nevoa) J.cena.fog.color.copy(Q.nevoa.de).lerp(Q.nevoa.para, ss(t, P.treme, P.treme + 1.3)); if (J.sol) J.sol.intensity = Q.luz * (1 - .55 * ss(t, P.treme, P.treme + 1.6));
+  a3dTremor(J, .32); Q.fenda.material.opacity = .95 * ss(t, P.treme, P.treme + .3) * (1 - ss(t, P.treme + .7, P.treme + 1.4)); Q.fundo.material.opacity = ss(t, P.treme, P.treme + .7); if (Q.nevoa) J.cena.fog.color.copy(Q.nevoa.de).lerp(Q.nevoa.para, ss(t, P.treme, P.treme + 1.3)); if (J.sol) J.sol.intensity = Q.luz * (1 - .55 * ss(t, P.treme, P.treme + 1.6));
+  if (Q.olhos){ const ab = ss(t, P.treme + .85, P.treme + 1.35), pis = Math.abs(t - P.treme - 1.95) < .08 ? .1 : 1; Q.olhos.scale.set(1, 1, Math.max(.02, ab * pis)); Q.olhos.material.opacity = Math.min(1, ab * 1.4); Q.olhos.position.x = Q.gx + .3 * Math.sin(t * 3); }
   /* blocos */
   const q = Q.quat || (Q.quat = new T.Quaternion()), v = Q.vec || (Q.vec = new T.Vector3());
   for (const b of Q.blocos){ const u = Math.max(0, t - b.ini), pre = b.grupo ? 0 : Math.max(0, Math.min(1, (t - b.ini + .22) / .22)), dy = u > 0 ? -.5 * b.g * u * u : -.05 * pre + .03 * Math.sin(t * 60 + b.c[0]) * pre; b.dy = dy; if (u > 0 && !b.pop){ b.pop = 1; if (b.t0 % 3 < 2) a3dPoeira(J, b.c[0], Q.zc + b.c[1], 5, .9); if (typeof som === 'function' && !(t - (Q.somT || 0) < .16)){ Q.somT = t; som('terra', {intervalo:0}); } }
@@ -113,7 +123,7 @@ function a3QuedaCam(J, c){
 }
 function a3QuedaLimpar(J, V){
   const Q = V.queda; V.quedaFim = true; J.ov.classList.remove('queda'); if (!Q) return; if (Q.soltar) Q.soltar();
-  for (const m of [Q.topo, Q.lado, Q.fundo, Q.fenda]) if (m){ J.cena.remove(m); m.geometry.dispose(); if (m !== Q.topo) m.material.dispose(); } if (Q.tex) Q.tex.dispose(); if (Q.tex2) Q.tex2.dispose(); if (Q.nevoa && J.cena.fog) J.cena.fog.color.copy(Q.nevoa.de); if (J.sol && Q.luz) J.sol.intensity = Q.luz;
+  for (const m of [Q.topo, Q.lado, Q.fundo, Q.fenda, Q.olhos]) if (m){ J.cena.remove(m); m.geometry.dispose(); if (m !== Q.topo) m.material.dispose(); } if (Q.tex) Q.tex.dispose(); if (Q.tex2) Q.tex2.dispose(); if (Q.texO) Q.texO.dispose(); if (Q.nevoa && J.cena.fog) J.cena.fog.color.copy(Q.nevoa.de); if (J.sol && Q.luz) J.sol.intensity = Q.luz;
   for (const n of Q.grupo || []) if (n.h.grp){ n.h.grp.rotation.x = n.h.grp.rotation.z = 0; if (n.h.aura) n.h.aura.visible = true; if (n.gy != null) n.h.grp.position.y = n.gy; if (n.ry != null) n.h.grp.rotation.y = n.ry; }
   const sb = J.cena.getObjectByName('Contato dos heróis'); if (sb) sb.visible = true; J.tremor = 0;
 }

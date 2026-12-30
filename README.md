@@ -9,6 +9,22 @@ Acompanhamento do desenvolvimento: [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIME
 Abra `index.html` no Chrome ou Edge. Para testar apenas a distribuição, mantenha a pasta `dist` inteira e abra `dist/kleos.html`. A Ascensão 3D e o visualizador usam as cópias locais do Three.js e dos módulos de glTF. No celular, sirva a pasta inteira por HTTP ou HTTPS e abra `kleos.html` no navegador.
 
 
+## v1.62 — Tudo no máximo
+
+[Abrir KLEOS v1.62](https://fajard-creator.github.io/saint-seiya-idle/?v=1.62)
+
+- **Maximizar tudo:** em **Configurações**, no topo, um botão libera todos os heróis no nível 100 e 6★, com equipamentos, cartas, habilidades, materiais, História, Escadaria e templos. O progresso real fica guardado e volta ao desligar.
+
+## v1.61 — Sete titãs, sete rostos
+
+[Abrir KLEOS v1.61](https://fajard-creator.github.io/saint-seiya-idle/?v=1.61)
+
+- **Équidna refeita:** capelo de naja aberto atrás da cabeça, com dois olhos falsos que brilham, cabelo cheio e coroa de osso.
+- **Rostos próprios:** Cronos, Tifão, Encélado e Hecatonquiro deixaram de repetir o rosto do Hipérion. A pele ganhou poros, rugas, cicatrizes e uma segunda cor.
+- **Olhos no abismo:** durante a queda da ilha, os olhos do titã se abrem lá embaixo, cada um do seu jeito.
+- **Ritmo próprio:** cada titã tem a sua ordem de golpes.
+- **Encélado em cenário novo:** noite de cinza sobre o Etna, no lugar do mar de lava que repetia o do Tifão.
+
 ## v1.60 — O corpo do Kraken
 
 [Abrir KLEOS v1.60](https://fajard-creator.github.io/saint-seiya-idle/?v=1.60)
