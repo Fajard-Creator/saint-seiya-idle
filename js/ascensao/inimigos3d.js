@@ -48,7 +48,9 @@ function a3dCancelarGolpe(J, e){
   const g = e.golpe;
   if (g){ if (g.mira) g.mira.visible=false; if (g.decal) g.decal.visible = false; if (g.carga) g.carga.visible = false;
   }
-  e.golpe = null; e.estado = 'andar'; e.salto = null; e.altSalto = 0;
+  /* C3PO frente B: não zera altSalto — quem foi interrompido em salto desce pela
+     queda suave de a3dVisualInimigo em vez de teleportar para o chão. */
+  e.golpe = null; e.estado = 'andar'; e.salto = null;
 }
 
 /* durante a preparação: subida da harpia (o resto já é feito em a3dInimigos) */

@@ -286,7 +286,7 @@ function damage(b, tgt, amount, o = {}){
 function hit(b, src, tgt, mult, stChance, forceCrit){
   if (!tgt.alive) return;
   const r = calcDmg(src, tgt, mult, forceCrit, b);
-  const d = damage(b, tgt, r.d, {crit:r.crit, cid:src.cid});
+  const d = damage(b, tgt, r.d, {crit:r.crit, cid:src.cid}); b.ultimoCrit = !!r.crit;   /* C3PO frente C: p/ o hit-stop do impacto somar o crítico */
   if (src.roubo > 0 && src.alive && d > 0) healUnit(b, src, Math.round(d * src.roubo)); /* roubo de vida (cartas) */
   if (tgt.alive && stChance) applyStatus(b, src, tgt, stChance);
 }

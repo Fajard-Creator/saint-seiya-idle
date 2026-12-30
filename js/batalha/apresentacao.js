@@ -300,8 +300,8 @@ async function lunge(b, u, t, onHit, big, blink){
   }
   if (sp) sp.acao('impacto');
   somUnidade(u, big ? 'forte' : 'acerto'); if (big) som('pesado', {intervalo:90});
-  onHit();
-  const hs = fxPausaImpacto(b, [u, t], u.side === 'hero' ? (big ? 110 : pb ? pb.hs : 50) : (u.boss ? (big ? 70 : 45) : (big ? 55 : 25)));   /* C3PO: massa do chefe também pesa */
+  b.ultimoCrit = false; onHit();
+  const hs = fxPausaImpacto(b, [u, t], (u.side === 'hero' ? (big ? 110 : pb ? pb.hs : 50) : (u.boss ? (big ? 70 : 45) : (big ? 55 : 25))) + (b.ultimoCrit ? 25 : 0));   /* C3PO frente C: crítico segura o quadro um pouco mais */   /* C3PO: massa do chefe também pesa */
   const ladoCorte = dir * (u.comboVis ? -1 : 1); u.comboVis = !u.comboVis;   /* C3PO: arco com direção, alternando 1-2 */
   if (!(sp && fxCorteArte(b, t, big, u.elem, ladoCorte))) fxSlash(b, t, ELEM[u.elem].c, big, ladoCorte);
   { const nd = Math.hypot(dx, dy) || 1; if (big) fxTremor(b, 7, dx / nd, dy / nd); else if (sp) fxTremor(b, 3, dx / nd, dy / nd); }
@@ -335,10 +335,10 @@ async function shoot(b, u, t, type, onHit){
   const recPx = pbTiro ? pbTiro.recua : 8;
   const rec = anim(b, u.bd, [{transform:'none'}, {transform:`translateX(${u.side === 'hero' ? -recPx : recPx}px)`}, {transform:'none'}], 220);
   await projectile(b, u, a, z, type);
-  onHit();
+  b.ultimoCrit = false; onHit();
   if (type !== 'heal') somUnidade(u, 'acerto', {intervalo:60});
   if (type !== 'arrow') fxImpactoMagico(b, z, type === 'heal' ? '#d6e08c' : ELEM[u.elem].c, 90);
-  else { fxBurst(b, z, '#f3e3c0', 46); fxPausaImpacto(b, [t], pbTiro ? pbTiro.hs : 30); }   /* r2: a flecha crava; C3PO: pausa por classe */
+  else { fxBurst(b, z, '#f3e3c0', 46); fxPausaImpacto(b, [t], (pbTiro ? pbTiro.hs : 30) + (b.ultimoCrit ? 20 : 0)); }   /* C3PO frente C: flecha crítica crava mais */   /* r2: a flecha crava; C3PO: pausa por classe */
   t.fxPonto = null;
   await sleep(b, 160); rec.cancel();
   if (u.sp) u.sp.acao('idle');
@@ -662,6 +662,17 @@ const ESP_ASSINATURA = {
   odin:(b, u, foes) => { fxRunas(b, foes); const t = frontTarget(foes); if (t && t.bd) setTimeout(() => t.bd && fxLanca(b, center(b, t), '#d8eaf0'), 260 / b.speed); return 400; },
   ra:(b, u, foes) => { fxBarca(b, foes); return 420; },
   panaceia:(b, u, foes, allies) => { fxTaca(b, allies); return 380; },
+  /* C3PO frente C: os 9 que caíam na forma genérica da classe ganham forma própria
+     (primitivas já provadas acima; o efeito mecânico continua o da classe) */
+  ianthe:(b, u, foes, allies) => { fxHalo(b, u, ELEM.agua.c); fxEgide(b, allies); return 300; },          /* sino das águas: halo + égide */
+  myron:(b, u, foes) => { fxHalo(b, u, ELEM.natureza.c); foes.forEach((t, i) => setTimeout(() => t.bd && fxRaio(b, center(b, t), ELEM.natureza.c), (80 + i * 70) / b.speed)); return 260; },
+  damon:(b, u, foes) => { const t = frontTarget(foes); fxAnelChao(b, u, ELEM.metal.c); if (t && t.bd) setTimeout(() => t.bd && fxCorteX(b, center(b, t), ELEM.metal.c), 120 / b.speed); return 280; },
+  eudora:(b, u, foes) => { fxClarao(b, '#ffb27a', .14); foes.forEach((t, i) => setTimeout(() => t.bd && fxColuna(b, center(b, t), ELEM.fogo.c, false), i * 80 / b.speed)); return 300; },
+  nikias:(b, u, foes, allies) => { fxAnelChao(b, u, ELEM.metal.c); fxEgide(b, allies); fxTremor(b, 4, 0, 1); return 300; },   /* bastião: anel de ferro + égide */
+  lykos:(b, u, foes) => { fxNevasca(b, foes); [...foes].sort((x, y) => x.hp - y.hp).slice(0, 2).forEach((t, i) => setTimeout(() => t.bd && fxCorteX(b, center(b, t), ELEM.gelo.c), (140 + i * 130) / b.speed)); return 360; },
+  thor:(b, u, foes) => { fxClarao(b, '#e8f2ff', .16); foes.forEach((t, i) => setTimeout(() => { if (!t.bd) return; fxRaio(b, center(b, t), '#cfe4ff'); fxTremor(b, 4, 0, 1); }, (50 + i * 80) / b.speed)); return 320; },
+  freyja:(b, u, foes) => { fxHalo(b, u, ELEM.natureza.c); foes.forEach((t, i) => setTimeout(() => t.bd && fxRaio(b, center(b, t), '#bfe8a8'), (90 + i * 70) / b.speed)); return 300; },
+  isis:(b, u, foes, allies) => { fxMare(b, allies); fxHalo(b, u, ELEM.luz.c); return 340; },              /* asas de luz sobre a maré */
 };
 /* r3: X de cortes (traço que se desenha; o CSS anima o stroke) */
 /* r4: crepúsculo da Phaedra: véu escuro de cima para baixo com a faixa do poente no horizonte (não pisca) */
@@ -812,7 +823,7 @@ function fxEgide(b, allies){
   const s = fxEl('egide', (x0 + x1) / 2, y), w = x1 - x0; s.style.width = w.toFixed(0) + 'px'; s.style.height = (Math.min(w * .5, y)).toFixed(0) + 'px';
   anim(b, s, [{transform:'translate(-50%,-100%) scaleY(.15)', opacity:0}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:1, offset:.35}, {transform:'translate(-50%,-100%) scaleY(1)', opacity:.85, offset:.75}, {transform:'translate(-50%,-100%) scaleY(1.03)', opacity:0}], 950, 'cubic-bezier(.2,.7,.3,1)').finished.then(() => s.remove());
 }
-const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros', 'kallias', 'chloris', 'erebos', 'odin', 'ra', 'panaceia']);   /* r6, r13, r14 */
+const ASS_LEGIVEL = new Set(['phaedra', 'anubis', 'thalassa', 'helion', 'perseu', 'hercules', 'theron', 'leandros', 'kallias', 'chloris', 'erebos', 'odin', 'ra', 'panaceia', 'thor', 'freyja', 'isis']);   /* C3PO frente C: lendários novos no ritmo legível */   /* r6, r13, r14 */
 /* r7: Ira do Olimpo (depois de 120 ações o dano cresce): faixa curta no meio da arena, uma vez por luta, e véu vinho nas bordas */
 function fxIra(b){
   if (b.fast || b.iraVista) return; b.iraVista = true;
