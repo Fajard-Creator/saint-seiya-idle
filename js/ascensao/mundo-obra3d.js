@@ -118,6 +118,7 @@ function a3MundoVia(J, s, T){
     for (let i = 2; i < T_.length - 1; i++){ const S_ = T_[i], z = i + ini;
       if (z % 4 === 2 && !(s.muralha && lado === (J.nivel % 2 ? 1 : -1))){ const x = S_.x + S_.ox * .2, zz = S_.z + S_.oz * .2; a3mBloco(F, x, s.y - .1, zz, .62, .82, .62, S_.ry, 1); a3mBloco(F, x, s.y + .72, zz, .76, .1, .76, S_.ry, 1.1, 0); a3mBloco(F, x, s.y + .82, zz, .5, .07, .5, S_.ry, 1, 0, 0);
         if (z % 12 === 6){ a3mPoe(J, 'peca', 'pira', x, s.y + .88, zz, S_.ry, .62); (J.fogosMundo || (J.fogosMundo = [])).push({x, y:s.y + .82, z:zz, s:J.seg.indexOf(s), so:true}); }
+        else if (s.final && z % 8 === 2) a3mPoe(J, 'peca', 'estandarte', x, s.y + .84, zz, Math.PI - lado * .4, 1.15);
         else if (z % 8 === 2 && R.aleat() < .7) a3mPoe(J, 'peca', R.aleat() < .35 ? 'anfora' : 'busto', x, s.y + .88, zz, lado > 0 ? Math.PI / 2 : -Math.PI / 2, 1, {ey:1}); }
       /* ruínas e estátuas da praça aberta */
       if (s.praca && z % 8 === 5){ const x = S_.x + S_.ox * 1.55, zz = S_.z + S_.oz * 1.55, q = (z >> 3) + (lado > 0 ? 0 : 1);
@@ -160,7 +161,7 @@ function a3MundoArena(J, T, s){
   const p = a3mPiso(J, T, g, 'emblema'); p.position.set(0, s.y, (s.z0 + s.z1) / 2); s.patamar = p;
   const F = a3mFaixa(), z0 = s.z0, z1 = s.z1, w = s.meia, i = J.arenas.indexOf(s);
   for (const lado of [-1, 1]){ const S = [0, .25, .5, .75, 1].map(t => ({x:lado * w, y:s.y, z:z0 + c * t, ox:lado, oz:0, s:c * t})); a3mVarre(F, S, a3mParapeito(-10, .56));
-    for (const t of [.25, .5, .75]){ const z = z0 + c * t; a3mBloco(F, lado * (w + .2), s.y - .1, z, .7, .86, .7, 0, 1); a3mBloco(F, lado * (w + .2), s.y + .76, z, .84, .1, .84, 0, 1.1, 0); if (t !== .5) a3mPoe(J, 'peca', 'anfora', lado * (w + .2), s.y + .86, z, t * 9, 1); else a3mPoe(J, 'peca', 'busto', lado * (w + .2), s.y + .86, z, -lado * Math.PI / 2, 1.5); }
+    for (const t of [.25, .5, .75]){ const z = z0 + c * t; a3mBloco(F, lado * (w + .2), s.y - .1, z, .7, .86, .7, 0, 1); a3mBloco(F, lado * (w + .2), s.y + .76, z, .84, .1, .84, 0, 1.1, 0); if (t !== .5) a3mPoe(J, 'peca', 'estandarte', lado * (w + .2), s.y + .82, z, Math.PI - lado * .5, 1.05); else a3mPoe(J, 'peca', 'busto', lado * (w + .2), s.y + .86, z, -lado * Math.PI / 2, 1.5); }
     /* guardiões nos quatro cantos, voltados para quem chega */
     for (const [z, est] of [[z0 + .9, ['leao', 'cavalo', 'leao', 'deus', 'leao'][i % 5]], [z1 - .9, ['hoplita', 'hoplita', 'deus', 'hoplita', 'cavalo'][i % 5]]]){ const x = lado * (w + 1.05); a3mBloco(F, x, s.y - 7, z, 1.9, 7.6, 1.9, 0, .9); a3mBloco(F, x, s.y + .6, z, 2.1, .16, 2.1, 0, 1.1, 0); a3mBloco(F, x, s.y + .56, z, 2.02, .05, 2.02, 0, 1, 0, 1); a3mPoe(J, 'peca', est, x, s.y + .82, z, Math.PI - lado * .35, est === 'leao' ? 1.25 : 1.2); } }
   for (const [z, d] of [[z0, -1], [z1, 1]]){ const S = [-w - .4, 0, w + .4].map(x => ({x, y:s.y, z, ox:0, oz:d, s:x + w})); a3mVarre(F, S, [[-.02, -.03, 1], [.06, -.03, 1, 0], [.06, -.34, .95, 0], [0, -.40, .7], [0, -10, .35]]); }
@@ -216,7 +217,7 @@ function a3mTerreno(J, T){
     for (const [dj, di] of viz){ const a = Math.max(0, Math.min(nz, j + dj)), b = Math.max(0, Math.min(nx - 1, i + di)), q = a * nx + b, l = Math.hypot(X[q] - x, (a - j) * passo) || 1, s = (Y[q] - y) / l; if (s > 0) oc += s / Math.sqrt(1 + s * s); }
     const ao = Math.max(.24, 1 - oc / viz.length * 1.75) * (DD[k] >= 0 && DD[k] < 1 ? .62 + .38 * DD[k] : 1), tm = R.fbm(x * .06, z * .06), q = .74 + .52 * tm, quente = (R.fbm(x * .11 + 20, z * .11) - .5) * .22;
     col.set([ao * q * (1 + quente), ao * q, ao * q * (1 - quente)], k * 3);
-    mix[k * 2] = Math.max(0, Math.min(1, (R.fbm(x * .09 + 40, z * .09) - (D.denso > .8 ? .24 : .34)) * 2.6)) * Math.min(1, .35 + D.denso * .75) * a3mS(.55, .85, N[k * 3 + 1]) * (.45 + .55 * a3mS(.2, 2.2, DD[k]));
+    mix[k * 2] = Math.max(0, Math.min(1, (R.fbm(x * .09 + 40, z * .09) - (D.denso > .8 ? .24 : .34)) * 2.6)) * Math.min(1, .35 + D.denso * .75) * (.45 + .55 * a3mS(.2, 2.2, DD[k]));
     mix[k * 2 + 1] = D.lava ? a3mS(.8, 4.5, DD[k]) * (.55 + .45 * a3mS(.45, .7, R.fbm(x * .05, z * .05 + 60))) : 0; }
   g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('aMix', new T.BufferAttribute(mix, 2));
   const m = new T.Mesh(g, a3mMat(J, T, 'rocha')); m.name = 'Terreno do mundo'; m.frustumCulled = false; m.receiveShadow = !J.leve; m.userData.faixas = {zA, passo, nz, linha:(nx - 1) * 6}; J.cena.add(m); J.terreno = [m]; J.alturaEntorno = M.altura;
@@ -250,6 +251,7 @@ function a3mPlantar(J, T){
     const b = M.bordas(z)[l < 0 ? 0 : 1], P = M.par(z), larg = l > 0 ? P[0] + 2 : P[3] + 1.5;
     if (al() < .50 * D.denso + .12){ const d = 3.1 + al() * Math.max(2.5, larg - 2.2), x = b + l * d; if (!boca(z, d) && incl(x, z) < .75) plantar(sorteio(D.arvores), x, z, M.altura(x, z)); }
     if (l > 0 && al() < .42 * D.denso){ const d = P[0] + P[2] + 1 + al() * 16, x = b + d; if (incl(x, z) < .9) plantar(sorteio(D.arvores), x, z, M.altura(x, z)); }   /* no alto do paredão */
+    for (let v = 0; v < (l > 0 ? 2 : 1); v++) if (D.arbustos.length && al() < .85 * D.denso){ const H = l > 0 ? P[1] : P[4], d = (l > 0 ? P[0] : P[3]) + (l > 0 ? P[2] : P[5]) * al() * (H > 0 ? .95 : .4), x = b + l * d, y = M.altura(x, z); if (!boca(z, d - 1)) plantar(al() < .16 && D.arvores[0][0] !== 'coral' ? sorteio(D.arvores) : sorteio(D.arbustos), x, z, y - .25); }   /* agarrados na escarpa */
     if (D.arbustos.length && al() < .55 * D.denso){ const d = 1.7 + al() * Math.max(1.5, larg - 1.5), x = b + l * d; if (!boca(z, d - 1.5) && incl(x, z) < .9) plantar(sorteio(D.arbustos), x, z, M.altura(x, z)); }
   }
   let q = J.nivel % 3; for (let z = 7; z < fimZ; z += 8.5 + al() * 5){ const l = q % 2 ? 1 : -1, b = M.bordas(z)[l < 0 ? 0 : 1], P = M.par(z), d = 3.4 + al() * Math.max(1.2, (l > 0 ? P[0] : P[3]) - 2.4), x = b + l * d, k = D.formas[q++ % D.formas.length]; if (boca(z, d) || incl(x, z) > 1.1) continue; const y = M.altura(x, z), [a, c] = A3M_ESC[k] || [1, 1.2];
@@ -266,7 +268,7 @@ function a3mPlantar(J, T){
   M.grupos = [];
   for (const k in G){ const L = G[k].sort((a, b) => a.z - b.z), n = L.length, mt = new Float32Array(n * 16), co = new Float32Array(n * 4), ce = k === 'tufo' ? new Float32Array(n * 4) : null, zs = new Float32Array(n), xs = new Float32Array(n), B = new T.Object3D();
     L.forEach((t, i) => { B.position.set(t.x, t.y, t.z); B.rotation.set(0, t.ry, 0); const as = t.cel ? (C[t.cel][4] || 1) : 1; B.scale.set(t.e * as, t.e, t.e * as); B.updateMatrix(); mt.set(B.matrix.elements, i * 16); co.set([...t.cor, t.y], i * 4); if (ce) ce.set(C[t.cel].slice(0, 4), i * 4); zs[i] = t.z; xs[i] = t.x; });
-    const par = k === 'tufo' ? ['tufo'] : M.pecas[k + '_1'] ? [k + '_0', k + '_1'] : [k], ms = par.map((nome, lod) => { const P = M.pecas[nome], g = new T.BufferGeometry(), max = Math.min(n, k === 'tufo' ? 420 : lod ? 90 : par.length > 1 ? 16 : 40);
+    const par = k === 'tufo' ? ['tufo'] : M.pecas[k + '_1'] ? [k + '_0', k + '_1'] : [k], ms = par.map((nome, lod) => { const P = M.pecas[nome], g = new T.BufferGeometry(), max = Math.min(n, k === 'tufo' ? 420 : lod ? 90 : par.length > 1 ? 16 : 64);
       g.setAttribute('position', new T.BufferAttribute(P.pos, 3)); const no = new Float32Array(P.v * 3); for (let i = 0; i < P.v; i++) for (let c = 0; c < 3; c++) no[i * 3 + c] = P.nor[i * 4 + c] / 127; g.setAttribute('normal', new T.BufferAttribute(no, 3)); g.setAttribute('uv', new T.BufferAttribute(P.uv, 2, true)); g.setAttribute('aCor', new T.BufferAttribute(P.cor, 4, true)); g.setIndex(new T.BufferAttribute(P.idx, 1));
       const ic = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); ic.setUsage(T.DynamicDrawUsage); g.setAttribute('iCor', ic); if (ce){ const q = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); q.setUsage(T.DynamicDrawUsage); g.setAttribute('iCel', q); }
       const m = new T.InstancedMesh(g, a3mMatFolha(J, T, k === 'tufo'), max); m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.name = 'Flora ' + nome; m.receiveShadow = !J.leve && k !== 'tufo';

@@ -13,8 +13,8 @@ const A3M_DIR = 'assets/ascensao/mundo/';
 /* az do sol do céu: graus para a direita da tela (−x); el: altura. A sombra vem do mesmo lado (A3D_SOL). */
 const A3M_SOL = {az:24, el:7};
 const A3M_DOM = {
-  hiperion:{faixa:'egeu', ganho:1.12, solCeu:0xffc070, sol:0xffcf98, solF:1.12, hemi:0xb4a8ea, hemiB:0x6a4a50, hemiF:.46, contra:0xb08cff, contraF:.34, exp:.86, nevoa:0x74464a, ar:118,
-    fx:[0x5d3a5c, 0xffcf96, 0xd08a72], piso:0xf0e8da, pisoE:0x8c3a34, pisoC:0xf4e3c0, bronze:0xd99a48, junta:0x4e5a2c, muro:0xe6dcc8, rocha:0xe8dccb, solo:0xc4ab84, relva:0x86a03c, folha:[1, 1, 1], pedra:0xf0e8dc, acento:0xffb648, pano:0x9c2036,
+  hiperion:{faixa:'egeu', ganho:1.12, solCeu:0xffc070, sol:0xffcf98, solF:1.12, hemi:0xb4a8ea, hemiB:0x6a4a50, hemiF:.54, contra:0xb08cff, contraF:.34, exp:.86, nevoa:0x74464a, ar:118,
+    fx:[0x5d3a5c, 0xffcf96, 0xd08a72], piso:0xf0e8da, pisoE:0x8c3a34, pisoC:0xf4e3c0, bronze:0xd99a48, junta:0x4e5a2c, muro:0xe6dcc8, rocha:0xe8dccb, solo:0xc4ab84, relva:0x86a03c, folha:[1, 1, 1], pedra:0xf0e8dc, acento:0xffb648, pano:0x86102c,
     baixo:'nuvem', baixoC:[0x7a4a62, 0xffc09a], arvores:[['oliva0', 3], ['oliva1', 3], ['cipreste', 4], ['pinheiro', 3]], arbustos:[['louro', 2], ['oleandro', 3]], tufos:[8, 8, 9, 10, 11, 11], denso:1, formas:['coluna_quebrada', 'capitel', 'tambor', 'anfora']},
   cronos:{faixa:'egeu', vira:1, ganho:1.05, solCeu:0xffd890, sol:0xffdca4, solF:1.1, hemi:0x9ab2d6, hemiB:0x5a4834, hemiF:.44, contra:0xffb070, contraF:.32, exp:.90, nevoa:0x7c6440, ar:100,
     fx:[0x6a4a32, 0xffdc9c, 0xd6b076], piso:0xe8dabc, pisoE:0x5a4030, pisoC:0xf2dcae, bronze:0xd8a040, junta:0xb08a52, muro:0xe2d0aa, rocha:0xd2b48c, solo:0xd8bc8a, relva:0xb8a458, folha:[1.0, .86, .5], pedra:0xecdcb8, acento:0xffc04a, pano:0x8a5a1c,
@@ -142,7 +142,7 @@ function a3mMat(J, T, tipo, o = {}){
         vec3 rx = texture2DGradEXT(tR, ux, gx1, gy1).xyz, rz = texture2DGradEXT(tR, uz, gx2, gy2).xyz; vec3 rc = texture2DGradEXT(tC, ux, gx1, gy1).rgb * lado.x + texture2DGradEXT(tC, uz, gx2, gy2).rgb * lado.y; rc *= rc; vec3 rr = rx * lado.x + rz * lado.y;
         vec2 ut = vPm.xz * .165; vec3 sr = texture2D(tV, ut).xyz; vec3 sc = texture2D(tS, ut).rgb; sc *= sc; float sl = dot(sc, vec3(.35, .5, .15));
         float topo = smoothstep(.46, .70, n0.y + (rr.z - .5) * .36 + (sr.z - .5) * .12); float verde = clamp(vMix.x * 1.5 * (.25 + sr.z), 0.0, 1.0);
-        float faixa = .86 + .26 * sin(vPm.y * 1.35 + 2.2 * sin(vPm.x * .11) + 1.7 * sin(vPm.z * .083)); vec3 cr = rc * cP * 2.0 * faixa; vec3 cs = mix(cS, cR, verde) * (.30 + sl * 2.5);
+        float faixa = .86 + .26 * sin(vPm.y * 1.35 + 2.2 * sin(vPm.x * .11) + 1.7 * sin(vPm.z * .083)); vec3 cr = rc * cP * 2.0 * faixa; cr = mix(cr, cr * cR * 2.6, clamp(vMix.x * .75 - rr.z * .30, 0.0, .55)); vec3 cs = mix(cS, cR, verde) * (.30 + sl * 2.5);
         diffuseColor.rgb = mix(cr, cs, topo) * vColor; a3Liso = (1.0 - topo) * (.10 + rr.z * .22) + molha * .55 * (1.0 - .6 * topo); a3Emi = 0.0;
         vec2 px = (rx.xy * 2.0 - 1.0), pz = (rz.xy * 2.0 - 1.0), pt = (sr.xy * 2.0 - 1.0); 
         a3Nw = normalize(n0 + (a3Tg(e1, px) * lado.x + a3Tg(e2, pz) * lado.y) * 1.15 * (1.0 - topo) + vec3(pt.x, 0.0, -pt.y) * 1.0 * topo);
