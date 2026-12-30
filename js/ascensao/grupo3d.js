@@ -589,6 +589,7 @@ function a3dMenuGrupo(n){
 
 // Limites no espaço da câmera. Deslocar a mira lateralmente antes de recuar
 // evita um zoom excessivo quando o grupo contorna uma curva em modo retrato.
+const A3D_CAM_RECUO={deit:{arena:3.4,via:2.6},ret:{arena:5.2,via:5}};
 function a3EnquadrarGrupo(J,dt){
   const c=J.cam;
   if(J.travessia||J.intro||(J.acabou&&!J.solar)){J.recuoGrupo=J.ladoGrupo=0;return;}
@@ -611,7 +612,8 @@ function a3EnquadrarGrupo(J,dt){
   const anterior=J.ladoGrupo||0;
   J.ladoGrupo=anterior+(alvo-anterior)*(1-Math.exp(-dt*8));
   recuo=Math.max(recuo,(dir-J.ladoGrupo)/larg,(J.ladoGrupo-esq)/larg);
-  const teto=J.solar?Infinity:J.arenaFechada?8:14;
+  /* v1.50: recuar até 14 m para caber os seis deixava todo mundo pequeno. O líder manda no quadro; aliado longe pode sair dele. */
+  const R3=A3D_CAM_RECUO[J.retrato?'ret':'deit'],teto=J.solar?Infinity:J.arenaFechada||J.chefeAtual?R3.arena:R3.via;
   J.recuoGrupo=Math.max(Math.min(teto,recuo),(J.recuoGrupo||0)*Math.exp(-dt*2.4));
   if(Math.abs(J.ladoGrupo)>.001)c.translateX(J.ladoGrupo);
   if(J.recuoGrupo>.001)c.translateZ(J.recuoGrupo);

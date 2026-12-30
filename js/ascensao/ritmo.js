@@ -56,10 +56,10 @@ function a3NuvemPasso(J,dt){
    finais de balanço. lado/pixels: teto do canvas no celular; dprPC: teto da densidade no computador; sombra: lado do
    mapa de sombra (0 = sem sombra); nevoa: perto/longe. */
 const A3_GRAFICOS={
-  baixa:{nome:'Baixa',leve:true,economia:true,lado:720,pixels:1120000,dprPC:1,sombra:0,nevoa:[10,54]},
-  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[14,54]},
-  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[14,54]},
-  ultra:{nome:'Ultra',leve:false,economia:false,lado:1440,pixels:3700000,dprPC:2,sombra:2048,nevoa:[13,75]}
+  baixa:{nome:'Baixa',leve:true,economia:true,lado:720,pixels:1120000,dprPC:1,sombra:0,nevoa:[14,76]},
+  media:{nome:'Média',leve:false,economia:true,lado:720,pixels:1120000,dprPC:2,sombra:512,sombraPC:1024,nevoa:[20,98]},
+  alta:{nome:'Alta',leve:false,economia:false,lado:1080,pixels:2550000,dprPC:2,sombra:1024,nevoa:[20,98]},
+  ultra:{nome:'Ultra',leve:false,economia:false,lado:1440,pixels:3700000,dprPC:2,sombra:2048,nevoa:[22,112]}
 };
 /* Preferência antiga (duas caixas) vira o nível equivalente. */
 function a3NivelGrafico(){
@@ -143,6 +143,9 @@ function a3Horizonte(J,T){
   const mascara=p.createLinearGradient(0,0,0,512);
   mascara.addColorStop(0,'#0000');mascara.addColorStop(.52,'#000');mascara.addColorStop(1,'#0000');
   p.fillStyle=mascara;p.fillRect(0,0,256,512);
+  const lados=p.createLinearGradient(0,0,256,0);   /* v1.50: sem borda reta nos lados do feixe */
+  lados.addColorStop(0,'#0000');lados.addColorStop(.3,'#000');lados.addColorStop(.7,'#000');lados.addColorStop(1,'#0000');
+  p.fillStyle=lados;p.fillRect(0,0,256,512);
   const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(tela),opacity:.155,blending:T.AdditiveBlending,transparent:true,depthWrite:false,side:T.DoubleSide});
   const base=new T.PlaneGeometry(6,23);J.raiosSol=[];
   for(const s of J.arenas){

@@ -253,13 +253,14 @@ function a3dMontar(J, imgs){
   const movel=J.movel=typeof DESEMPENHO==='object'&&DESEMPENHO.movel;
   const r = J.r = new T.WebGLRenderer({canvas:cv, context:J.contexto, antialias:!movel||devicePixelRatio<1.5});
   r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .86; /* C3PO: exposição levemente maior com menos preenchimento */
+  if (typeof cineCriar === 'function') try { cineCriar(J, T); } catch (e){ J.cine3 = null; J.desenhar = null; r.toneMapping = T.ACESFilmicToneMapping; r.info.autoReset = true; console.warn('Cinema indisponível', e); }   /* v1.50: imagem HDR */
   r.shadowMap.enabled = true; r.shadowMap.type = movel?T.PCFShadowMap:T.PCFSoftShadowMap;
   /* luz de entardecer: sol baixo e quente de um lado, céu frio do outro, neblina violeta (nada de mármore "estourado") */
   const cena = J.cena = new T.Scene(); cena.background = new T.Color(0x14121c); cena.fog = new T.Fog(0x503a4e, 16, 58);   /* fonte única da névoa base (a3Horizonte não sobrescreve mais) */
   const hemi = J.hemi = new T.HemisphereLight(0xffebd2, 0x473857, .42); cena.add(hemi);   /* v1.04: céu quente (antes azulado; pesquisa Titan Quest II + pedido de não usar azul) */
   const contra = J.contra = new T.DirectionalLight(0xd9906a, .5); contra.position.set(-9, 7, 18); cena.add(contra);
   const sol = J.sol = new T.DirectionalLight(0xffce91, 1.85); sol.castShadow = true; sol.shadow.mapSize.set(movel?512:1024, movel?512:1024); sol.shadow.bias = -.0004; sol.shadow.normalBias=.05;
-  Object.assign(sol.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:2, far:32}); cena.add(sol); cena.add(sol.target);
+  Object.assign(sol.shadow.camera, {left:-A3D_SOL.area, right:A3D_SOL.area, top:A3D_SOL.area, bottom:-A3D_SOL.area, near:.5, far:40}); cena.add(sol); cena.add(sol.target);
   const tex = (img, rep) => { const t = new T.Texture(img); t.encoding = T.sRGBEncoding; t.needsUpdate = true; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; };
   /* céu e nuvens antigos: só se o entorno (cenario3d.js, v0.13) não estiver carregado */
   if (typeof a3dEntorno !== 'function' && imgs['escadaria/fundo3']){ const c = new T.Mesh(new T.CylinderGeometry(90, 90, 70, 48, 1, true), new T.MeshBasicMaterial({map:tex(imgs['escadaria/fundo3'], [3, 1]), side:T.BackSide, fog:false}));
@@ -381,6 +382,10 @@ ${sh.fragmentShader.replace('#include <dithering_fragment>', `#include <ditherin
   a3Selo(J,T);
   a3Horizonte(J,T); a3Caminho(J,T); a3AmbienteCeu(J,T);   /* v0.74: céu e névoa do domínio */
   if(J.mundoSolar)J.mundoSolar.push(...J.cena.children.slice(extras));
+  if (J.cine3){   /* v1.50: com a imagem HDR a luz pode ter contraste de verdade: sol forte, sombra fria, contraluz discreta */
+    J.sol.intensity *= A3D_SOL.forca * (J.colosso ? .8 : 1); J.hemi.intensity *= A3D_SOL.ceu; J.contra.intensity *= A3D_SOL.contra;
+    J.hemi.color.lerp(new T.Color(0xa9b8ea), .35);
+  }
   J.chute = new T.Vector3();   /* tranco da câmera no impacto */
   /* câmera */
   J.cam = new T.PerspectiveCamera(50, 1, .1, 200); J.camAlvo = new T.Vector3();
@@ -815,7 +820,7 @@ async function a3dAquecer(J){
     const ocultos = [J.nuvem && J.nuvem.o].concat([J.h].concat(J.aliados || []).map(H => H && H.rastro && H.rastro.malha))
       .filter(o => o && !o.visible); ocultos.forEach(o => { o.visible = true; });   /* compilavam no 1º golpe/poeira (+2 programas na luta) */
     const culled = []; J.cena.traverse(o => { if (o.frustumCulled){ o.frustumCulled = false; culled.push(o); } });
-    try { J.r.render(J.cena, cam); } finally {   /* C3PO A2: restaurar mesmo se o render lançar */
+    try { if (J.desenhar){ J.adotar = 0; J.desenhar(0); } else J.r.render(J.cena, cam); } finally {   /* C3PO A2: restaurar mesmo se o render lançar */
       culled.forEach(o => { o.frustumCulled = true; });
       ocultos.forEach(o => { o.visible = false; });
       J.cena.remove(grupo);
@@ -1222,7 +1227,7 @@ function a3dQuadro(J, agora){
     if (J.vel2 && J.auto && !J.acabou && !J.travessia && !J.intro) a3dPasso(J, real, quadro);   /* v0.95: ×2 no automático (dois passos de lógica por quadro, o mesmo passo de física) */
     if (quadro.dt>0 || real===0) a3dApresentarQuadro(J,quadro.dt);
     if (typeof a3dLonge === "function") a3dLonge(J);   /* v0.18.2: o que está longe (já na névoa) não é desenhado */
-    J.r.render(J.cena, J.cam);
+    if (J.desenhar) J.desenhar(bruto > .1 ? .016 : bruto); else J.r.render(J.cena, J.cam);
     J.errosSeguidos = 0;
   } catch (e){
     J.errosSeguidos = (J.errosSeguidos || 0) + 1;
@@ -2207,6 +2212,11 @@ function a3dCiprestes(J){
     sp.visible = !tapa;
   }
 }
+/* v1.50: com a tela deitada a câmera olhava quase de cima e só se via o chão. Agora ela desce e o horizonte entra no quadro.
+   ang: quanto ela sobe na luta (rad); mira: quanto o olhar sobe (m) andando / na luta; alt e dist: ajuste do plano base. */
+const A3D_CAM_DEITADO = {ang:.11, mira:[1.25, 1.15], alt:-.75, dist:.1, fov:46};
+/* v1.50: sol de lado e um pouco à frente (recorta o contorno e alonga a sombra); de trás da câmera tudo ficava chapado */
+const A3D_SOL = {x:-9, y:8.6, z:3.6, forca:2.1, ceu:1, contra:.6, area:12};
 function a3dCamera(J, dt){
   const H = J.h, c = J.cam, ret = J.retrato;
   // Ângulo de combate também nas emboscadas. Histerese evita oscilar no limite de alcance.
@@ -2223,8 +2233,8 @@ function a3dCamera(J, dt){
   // Suaviza a aproximação e limita a distância mínima quando a última baixa abre o portão.
   const impulso=J.sutil ? 0 : Math.min(1,J.camZoom||0)*pulso;
   J.lente=(J.lente||0)+(impulso-(J.lente||0))*(1-Math.exp(-dt*11));
-  const zoom=1-.135*J.lente, dist=Math.max(ret ? 9.1 : 7.95, ((ret ? 11.5 : (J.chefeAtual?11.2:9.8)) - J.trilho*(ret ? 1.44 : 2.1) - especial*.88) * zoom),
-    alt = ((ret ? 4.2 : 2.4) - J.trilho*(ret ? .56 : .9) + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
+  const zoom=1-.135*J.lente, dist=Math.max(ret ? 9.1 : 7.95, ((ret ? 11.5 : (J.chefeAtual?11.2:9.8+A3D_CAM_DEITADO.dist)) - J.trilho*(ret ? 1.44 : 2.1) - especial*.88) * zoom),
+    alt = ((ret ? 4.2 : 2.4 + A3D_CAM_DEITADO.alt) - J.trilho*(ret ? .56 : .9) + especial*.75) * zoom;   /* aproxima sem perder o Hades do quadro */
   if (J.camZoom){ J.camZoom = Math.max(0, J.camZoom - dt * .8); }
   /* v0.42: em pé a tela é estreita; seguindo só 55% do lado, numa arena larga o Hades ia para a borda. */
   const segue = ret ? A3D_CAM_SEGUE.retrato : A3D_CAM_SEGUE.deitado;
@@ -2274,19 +2284,19 @@ function a3dCamera(J, dt){
   else J.camAlvo.lerp(mira,1-Math.exp(-dt*6.8));
   const acao=J.sutil||J.chefeAtual?0:(J.batida||0);
   J.batida=(J.batida||0)*Math.exp(-dt*10);
-  const fov=(ret?62:50)+(J.sutil?0:(J.embalo*3.1-especial*2.2-acao*3.4)*pulso);
+  const fov=(ret?62:J.solar?50:A3D_CAM_DEITADO.fov)+(J.sutil?0:(J.embalo*3.1-especial*2.2-acao*3.4)*pulso);
   if(Math.abs(c.fov-fov)>.04){c.fov=fov;c.updateProjectionMatrix();}
   const tr = J.tremor; J.tremor *= Math.pow(.01, dt);
   J.afasta = (J.afasta || 1) + (afasta - (J.afasta || 1)) * Math.min(1, dt * 2);
   const ch = !J.sutil && J.chute || {x:0, y:0, z:0};   /* tranco do impacto: a câmera "acompanha" o golpe e volta rápido */
   const tm = a3dTremorCam(J, dt, J.sutil ? 0 : tr*pulso);
   c.position.set(J.camAlvo.x + ombro + tm.x + ch.x + especial*1.35, J.camAlvo.y + (J.aliados.length===5?1.15:0) - J.aberturaPraca*1.22 + alt * J.afasta + tm.y + ch.y, J.camAlvo.z - dist * J.afasta + ch.z);
-  c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + J.aberturaPraca*.88 + (ret ? -.58 : .5) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
+  c.lookAt(J.camAlvo.x + ombro*.32 + ch.x * .5, J.camAlvo.y + J.aberturaPraca*.88 + (ret ? -.58 : .5+A3D_CAM_DEITADO.mira[0]) - especial*(ret ? .45 : 1.08) - J.lente*.27 + ch.y * .5, J.camAlvo.z + (ret ? 5 : 4) + ch.z * .5);
   if(Math.abs(J.azimute)>.001){
     const a=J.azimute;
     c.position.x-=Math.sin(a)*dist*J.afasta;
     c.position.z+=(1-Math.cos(a))*dist*J.afasta;
-    c.lookAt(J.camAlvo.x+Math.sin(a)*4,J.camAlvo.y+(ret?-.58:.5),J.camAlvo.z+4*Math.cos(a));
+    c.lookAt(J.camAlvo.x+Math.sin(a)*4,J.camAlvo.y+(ret?-.58:.5+A3D_CAM_DEITADO.mira[0]),J.camAlvo.z+4*Math.cos(a));
   }
   if(J.solar){
     const S=J.solar,frente=Math.max(0,H.z-S.centro);
@@ -2310,12 +2320,12 @@ function a3dCamera(J, dt){
     const centro=J.focoLuta||(J.focoLuta=new THREE.Vector3());
     centro.set(J.camAlvo.x,J.camAlvo.y-.46,J.camAlvo.z-1.4);
     const raio=c.position.distanceTo(centro);
-    const ang=(ret?.20:.38)*vista;
+    const ang=(ret?.20:A3D_CAM_DEITADO.ang)*vista;
     const dz=centro.z-c.position.z, dy=c.position.y-centro.y;
     c.position.y=centro.y+dy*Math.cos(ang)+dz*Math.sin(ang);
     c.position.z=centro.z-dz*Math.cos(ang)+dy*Math.sin(ang);
     centro.z+=raio*.068;
-    if(ret)centro.y+=A3D_CAM_RET_MIRA;
+    centro.y+=ret?A3D_CAM_RET_MIRA:A3D_CAM_DEITADO.mira[1];
     const anterior=J.rotLuta||(J.rotLuta=new THREE.Quaternion());
     anterior.copy(c.quaternion);
     c.lookAt(centro);
@@ -2332,8 +2342,8 @@ function a3dCamera(J, dt){
     if(J.luzVia)J.luzVia.opacity=.83+.13*Math.sin(J.tempo*9);
   }
   J.ov.classList.toggle('com-chefe', !!(J.chefeAtual && J.chefeAtual.vivo));
-  const passoTexel = 16 / (J.sol.shadow.mapSize.x || 1024), tx = Math.round(H.x / passoTexel) * passoTexel, tz = Math.round(H.z / passoTexel) * passoTexel;
-  J.sol.target.position.set(tx, H.y, tz); J.sol.position.set(tx + 7.5, H.y + 9.5, tz - 4.5);   /* alvo quantizado no texel: a sombra não ferve ao andar */
+  const passoTexel = 2 * A3D_SOL.area / (J.sol.shadow.mapSize.x || 1024), tx = Math.round(H.x / passoTexel) * passoTexel, tz = Math.round(H.z / passoTexel) * passoTexel;
+  J.sol.target.position.set(tx, H.y, tz); J.sol.position.set(tx + A3D_SOL.x, H.y + A3D_SOL.y, tz + A3D_SOL.z);   /* alvo quantizado no texel: a sombra não ferve ao andar */
   if (J.ceu) J.ceu.position.set(H.x, 18 + H.y * .5, H.z);
 }
 function a3IndicadorDefesa(J,H,esq){
@@ -2531,6 +2541,7 @@ function sairAscensao3D(silencioso){
   if (J.geoSprite) geometrias.add(J.geoSprite);
   J.cena?.traverse(o => { if (o.geometry) geometrias.add(o.geometry); });
   for (const g of geometrias){ try { g.dispose(); } catch (e){} }
+  if (typeof cineSoltar === 'function') try { cineSoltar(J); } catch (e){}
   try { J.r?.dispose(); } catch (e){}
   // Cancelar antes de montar o renderer também precisa devolver o contexto.
   try {
